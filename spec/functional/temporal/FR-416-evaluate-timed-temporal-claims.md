@@ -105,7 +105,9 @@ time-lock. [FR-417](FR-417-settle-time-lock-freedom.md) reports time-locks.
 A run that reaches a time-lock and takes no further step **ends** there with
 time frozen: it adds no new state and no later time stamp, and a product that
 closes it with a stutter repeats its last position, state and time stamp
-unchanged.
+unchanged; those repeats are that one position, not further positions of a
+window ([FR-407](../analysis/FR-407-state-probabilistic-claims.md) "Time
+windows").
 
 #### Time divergence
 
