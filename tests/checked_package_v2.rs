@@ -6117,7 +6117,6 @@ fn model_correspondence_uses_a_closed_type_table_body() {
         "literal_types": [type_ref],
         "members": [{
             "type_ref": 0,
-            "value_kind": "integer",
             "value": "7"
         }]
     });
@@ -6173,9 +6172,16 @@ fn model_correspondence_uses_a_closed_type_table_body() {
     duplicate_type["literal_types"] = json!([type_ref, type_ref]);
     assert!(!validator.is_valid(&duplicate_type), "type table entries are unique");
 
-    let mut extra_member_field = body;
+    let mut extra_member_field = body.clone();
     extra_member_field["members"][0]["type"] = type_ref;
     assert!(!validator.is_valid(&extra_member_field), "member is closed");
+
+    let mut repeated_kind = body.clone();
+    repeated_kind["members"][0]["value_kind"] = json!("integer");
+    assert!(
+        !validator.is_valid(&repeated_kind),
+        "member kind is determined by its type_ref and is not repeated"
+    );
 }
 
 /// FR-340-AC-8: `ModelNode.semantic_form` names all five of FR-208's
