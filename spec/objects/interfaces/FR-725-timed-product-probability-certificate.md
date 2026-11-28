@@ -116,21 +116,26 @@ A time-window-measure form (FR-421 "Time-window measures") is a `steps` or
 `accumulate` measure within a time horizon `h`, or a `fraction` over `[0, h]`
 `weighted by R`, read `on origin`. Its window clock takes the deadline clock's
 slot as `["window", H, w]`: `H` is the scaled horizon `scale · h` and `w` the
-scaled time since the activating position, at most `H + 1`. `w` is 0 at
-position 0, grows with every delay move, is reset by no step and is frozen
-once the measure is decided. Its monitor component is
-`["measure", null, phase]` for `steps` and `accumulate`, `phase` one of
-`inactive`, `active`, `complete`, `censored` and `unactivated`, and
-`["fraction", null, phase]` for the weighted fraction, `phase` `collecting`
-or `complete`. Its accumulator component is `["steps", activated, amount]`
-for `steps`, `["reward", activated, reward, amount]` for `accumulate` and
-`["weighted-fraction", reward, t, T]` for the weighted fraction, where
-`reward` is the reward's `[node, name]`, `activated` whether `A` has held at a
-window position, `amount` the exact integer or rational reached since `a`, or
-`["above-bound"]` for every amount above the claim's threshold, and `t` and `T`
-the exact weighted count and total weight of the window positions read so far.
-Censoring is a phase, never an amount. FSL FR-920 owns the canonical bytes of
-these members. The key names no time-lock: the checker values a time-locked
+scaled time since the activating position. `w` is 0 at position 0, is advanced
+by every delay move while the measure is undecided, capped at `H + 1`, is reset
+by no step and is frozen once the measure is decided. Its monitor and
+accumulator components are FSL FR-196's alternatives, with the monitor's
+`remaining` `null`, because the window is the clock and not a count of
+positions: the monitor is `["measure", null, phase]` for `steps` and
+`accumulate`, `phase` exactly one of `inactive`, `active`, `complete`,
+`censored` and `unactivated`, and `["fraction", null, phase]` for the weighted
+fraction, `phase` `collecting` until the reward of the step leaving the
+window's last position has been read and `complete` after it. The
+accumulator is `["steps", activated, amount]` for `steps`,
+`["reward", activated, reward, unit, amount]` for `accumulate` and
+`["weighted-fraction", weight, unit, true_sum, total_sum]` for the weighted
+fraction, each member as FR-196 defines it: `amount` the exact amount reached
+since `a`, or `["above-bound"]` for every amount above the claim's threshold,
+and `true_sum` and `total_sum` the exact weighted count `t` and total weight
+`T` of the window's positions read so far. Censoring is a phase, never an
+amount. FSL FR-920 owns the canonical bytes of these members and states them
+for the `time-window-measure` form beside its `elapsed-quantile` key slot
+(QSL-3672). The key names no time-lock: the checker values a time-locked
 state from its own window clock and monitor, as FR-416 "How claims read a
 time-lock" and FR-407 "Fraction" read it (FR-751).
 
@@ -158,7 +163,7 @@ and the probabilistic claim), never a proof about them.
 | FR-725-AC-1 | On TC-374's `Retx`, the exact proof of `Deadline` at 0.99 over every scheduler carries a certificate whose `objective.timed` is `{route: digital, unit: ms, scale: 1, form: deadline}`, whose keys give `x` the values 0 to 2 and the deadline clock 0 to 5, and whose initial value is `99/100`; a checker run without the provider accepts it. | Test (TC-1767) |
 | FR-725-AC-2 | With `send`'s guard `x > 1 ms`, the proof of `Deadline` carries `route: region`; two of its keys that differ only in the fractional order of `x` and the deadline clock stay distinct after serialization and reading, and replacing a region key with the digital key of the same integer parts fails the comparison. | Test (TC-1767) |
 | FR-725-AC-3 | A certificate with an added `components` or `time_locks` member is rejected `certificate-rejected`, rule `malformed`, at that member; a checked package emitted for a timed claim contains no certificate node. | Test (TC-1767) |
-| FR-725-AC-4 | On TC-374's `Send` with `reward cost` 1 on `send` and 3 on `reply`, the exact refutation of `mean of (fraction holds(c.phase = 1) over [0 ms, 5 ms] weighted by cost) <= 0.25` under its workload (FR-421-AC-15) carries a certificate whose `objective.timed` is `{route: digital, unit: ms, scale: 1, form: time-window-measure}`, whose keys carry the window clock `["window", 5, w]` with `w` at most 6, the fraction monitor and the sums `t` and `T`, and whose initial value is `3/4`; a checker run without the provider accepts it. The same certificate with one key's `w` raised by 1, and FR-421-AC-16's `steps` certificate with one key's phase `complete` replaced by `censored`, each name a state the checker did not rebuild and are rejected `certificate-rejected`, rule `malformed`, at that key; with `form` changed to `deadline` the certificate is refused `invalid_runtime_input`/`invalid-value`, objective mismatch, before any value is read. | Test (TC-1767) |
+| FR-725-AC-4 | On TC-374's `Send` with `reward cost` 1 on `send` and 3 on `reply`, the exact refutation of `mean of (fraction holds(c.phase = 1) over [0 ms, 5 ms] weighted by cost) <= 0.25` under its workload (FR-421-AC-15) carries a certificate whose `objective.timed` is `{route: digital, unit: ms, scale: 1, form: time-window-measure}`, whose keys carry the window clock `["window", 5, w]` with `w` at most 6, the fraction monitor and the sums `t` and `T`, and whose initial value is `3/4`; a checker run without the provider accepts it. The same certificate with one key's `w` raised by 1, and FR-421-AC-16's `steps` certificate with one key's phase `complete` replaced by `censored`, each name a key the rebuilt product does not reach and omit a reachable state, and each is rejected `certificate-rejected`, rule `malformed`, at `values` (FR-751-AC-3); with `form` changed to `deadline` the certificate is refused `invalid_runtime_input`/`invalid-value`, objective mismatch, before any value is read. | Test (TC-1767) |
 
 ## Dependencies
 

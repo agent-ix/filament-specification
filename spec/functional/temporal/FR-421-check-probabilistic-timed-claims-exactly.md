@@ -54,7 +54,10 @@ An [FR-411](../analysis/FR-411-settle-probabilistic-claims-exactly.md) exact
 verdict over the digital process or the region process, as "Closed and strict
 conditions" admits; an `incomplete` stop while the admitted route cannot decide
 a case; or, for a continuous delay distribution only, `unsupported` with
-`delay-distribution{operation}`.
+`delay-distribution{operation}`. While a case of "Time-window measures" is
+pending QSL-3683, that item settles `unsupported` with the diagnostic
+`unsupported_construct`/`not-yet-implemented` and no `cause`, as that section
+states; this is a stop, not a verdict, and replaces no criterion.
 
 ## Behavior
 
@@ -223,19 +226,31 @@ over `[0, h]` `weighted by R`, each read `on origin` (the second row of "Closed
 and strict conditions"), are decided over the digital process with one extra
 digital clock, the **window clock**, and the measure's monitor. The window
 clock is 0 at the activating position, which `on origin` makes position 0 at
-stamp 0; every delay move advances it, no step resets it, and it is capped at
-`h + 1`. A discrete post-state reached while the window clock is at most `h`
+stamp 0; every delay move advances it while the measure is undecided, capped at
+`h + 1`, no step resets it, and it is frozen once the measure is decided. A
+discrete post-state reached while the window clock is at most `h`
 is a position of the window. The window is read from the activating position,
 not from the first position where `A` holds (FR-407 "Time windows"); only an
 `elapsed` measure starts its time where `A` holds.
 
 The monitor SHALL give the measure's FR-407 value on every behaviour of the
-product. A `steps` or `accumulate` measure is not activated, active, complete
-or censored, and keeps its amount exactly up to the claim's threshold `c`, every
-amount above `c` being one value. A weighted fraction keeps the exact weighted
-count `t` and total weight `T` of the window positions it has read, each
-position weighed by the reward of the step that leaves it even when that step
-lands past `h`, and is complete when its window completes (FR-407 "Fraction").
+product. A `steps` or `accumulate` measure is in exactly one of the phases
+`inactive`, `active`, `complete`, `censored` and `unactivated` (FR-725), and
+keeps its amount exactly up to the claim's threshold `c`, every amount above `c`
+being one value. A weighted fraction keeps the exact weighted count `t` and
+total weight `T` of the window's positions, each position weighed by the reward
+of the step that leaves it even when that step lands past `h` (FR-407 "Time
+windows"). The window's positions are fixed when the window completes (FR-407
+"Fraction"), but the weight of its last position is the reward of the step
+that leaves it, which is taken after the window has completed and lands past
+`h`: the fraction stays `collecting` until that step is taken and its reward is
+added to `T`, and to `t` where `P` holds at that position, and only then is
+`complete`, with value `t/T`. A last position that only the zero-reward
+terminal stutter step leaves, a time-locked position included, weighs 0
+(FR-407-AC-27). Over TC-374's `Send` with `reward cost` 1 on `send` and 3 on
+`reply`, the window `[0, 5]` completes at 5 ms, and the fraction completes at
+12 ms, when `reply` leaves the position stamped 2 ms: `t/T = 3/(1 + 3)`
+(FR-421-AC-15).
 A run that ends in a time-lock is read as FR-416 "How claims read a time-lock"
 states: a `steps` or `accumulate` measure active at the time-lock is censored,
 and one whose `A` holds at none of the run's positions is not activated; a
@@ -250,21 +265,25 @@ with form `time-window-measure`. A weighted fraction whose sums grow on a
 zero-delay cycle of positive reward has no finite product, and the run stops
 `incomplete` at the request's `max_states` (FR-411).
 
-A complete window whose positions weigh 0 in total gives the weighted fraction
-no value: it is undefined, a division by zero. The item SHALL then settle
+A weighted fraction whose complete window weighs 0 in total has no value
+(FR-407 "Fraction"): the claim evaluates undefined, and the item SHALL settle
 `refuted`, cause `undefined-evaluation`, with an FR-413 undefined path, as
-FR-411 and FSL ADR-018 UE-6 read a claim that evaluates undefined at a state
-reached with positive probability. **Pending QSL-3683:** the exact timed route
-has no undefined path for a timed product; until it has one, such an item
-settles `unsupported`, `not-yet-implemented`, never `proved` and never a value.
+FR-411 "Undefined evaluation" and FSL ADR-018 UE-1 and RU-5 read a claim that
+evaluates undefined at a state reached with positive probability. **Pending
+QSL-3683:** the exact timed route has no undefined path for a timed product;
+until it has one, such an item settles `unsupported` with the diagnostic
+`unsupported_construct`/`not-yet-implemented` and no `cause`, as FSL
+FR-203-AC-22 settles a claim form the exact engine cannot yet decide, never
+`proved` and never a value.
 
 **Scope pending QSL-3683.** The provider decides these forms under `W` with
 every racing delay given, where the subject is a Markov chain
 (FR-421-AC-15 to FR-421-AC-17). The Description requires an exact verdict for
 the same forms under every scheduler, over a given or a free subject, and under
 `W` with a free delay; until the provider decides them (QSL-3683), those items
-settle `unsupported`, `not-yet-implemented`, and never a verdict it has not
-decided. That stop is a known gap against this requirement, not a result it
+settle `unsupported` with the diagnostic
+`unsupported_construct`/`not-yet-implemented` and no `cause` (FSL
+FR-203-AC-22), and never a verdict it has not decided. That stop is a known gap against this requirement, not a result it
 admits, and it replaces no criterion.
 
 ### Time divergence
@@ -352,6 +371,6 @@ with the scaled constants and is bounded only by the request's `max_states`.
   over state predicates is read through clock regions.
 - QSL-3672 (draco:QSL:arch rulings of 2026-11-28): a time-lock before `A`
   holds leaves a measure not activated, and one after it censors the measure;
-  a complete window of total weight 0 is undefined. QSL-3683 tracks the
+  a complete window of total weight 0 is undefined (FR-407 "Fraction"). QSL-3683 tracks the
   time-window measures outside `under W` with every delay given, and the timed
   undefined path.

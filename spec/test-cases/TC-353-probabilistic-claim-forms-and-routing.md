@@ -58,6 +58,7 @@ The models below are defined here in full; the citation names the FSL design rec
 | PF-25 | The idle-tail behaviours of FR-407-AC-25 | `(1 + m)/(2 + m)`; `1/2` where the idle tail begins at the window's end |
 | PF-26 | The elapsed and steps traces of FR-407-AC-26 | 3 and censored; 4; censored; 3 and not activated; not activated |
 | PF-27 | The time-locked behaviour of FR-407-AC-27, read by fractions over `[0, 5]`, `[0, 1]` and `[0, 2]` | 0 and 0 over `[0, 5]`; 1 and 1 over `[0, 1]`; `1/2` unweighted and 1 weighted over `[0, 2]` |
+| PF-28 | The zero-weight behaviour of FR-407-AC-28, read by `fraction holds(P) over [0, 1]` weighted by `R` and unweighted | Weighted: window {first position}, total weight 0, undefined (division by zero); unweighted: `1/1 = 1` |
 | RT-01 | `P95` with confidence parameters naming `statistical`, then naming `exact` with no exact candidate | Routed to the statistical backend; `unsupported`, `unsupported_projection`/`unsupported-requested-capability` |
 | RT-02 | A claim `under every scheduler` naming `statistical`; `NoFault` with no confidence parameters naming `statistical`; an expected-reward claim naming `statistical` | `unsupported`, `every-scheduler`; `missing-confidence`; `exact-only-form`; no engine runs |
 | RT-03 | An item with no evidence kind; with evidence kind `approximate` | `invalid-request`, `invalid_capability`/`absent-evidence-kind`; `unknown-evidence-kind` |
