@@ -182,6 +182,11 @@ A **measure** is a value computed from one behaviour over a finite window.
   `h` after the activating position is reached when the window completes. A
   time-lock once the window has completed changes nothing: the fraction keeps
   the value it has at the window's end.
+  With `weighted by R`, a window whose positions weigh 0 in total has no
+  value: the fraction is undefined, a division by zero, and a claim that reads
+  it evaluates undefined there, as FR-411 "Undefined evaluation" and FR-408
+  "Undefined evaluation" settle it. This differs from a long-run fraction, whose
+  end component of total weight 0 takes its unweighted value (FR-411).
 
 A window that reaches a terminal state continues on its stutter steps, other
 than those that repeat a time-locked position ("Time windows").
@@ -369,6 +374,7 @@ carries every member of this identity in the claim's node
 | FR-407-AC-25 | Over a `time dense` behaviour with positions stamped 0 and 2, the second beginning an idle tail, `P` true only at the second, `fraction holds(P) over [0, 5]` over the behaviour with `m` stutter positions stamped within the window is `(1 + m)/(2 + m)`: `1/2` for `m = 0`, `2/3` for `m = 1`, `3/4` for `m = 2`. Where the second position is stamped 5, `m` is 0 and the value is `1/2`. | Test (TC-353) |
 | FR-407-AC-26 | `elapsed from holds(A) until holds(B) within 4` starts its time at the first position where `A` holds. Over positions stamped 0, 3 and 6, `A` holding at the second and `B` at the third, it is `6 − 3 = 3`, while `steps from holds(A) until holds(B) within 4` over the same positions is censored. With the third position stamped 7 the elapsed value is 4; stamped 8, it is censored. Over positions stamped 0, 9 and 12, `A` at the second and `B` at the third, the elapsed value is 3 and the `steps` measure is not activated. With no position where `A` holds, the elapsed measure is not activated. | Test (TC-353) |
 | FR-407-AC-27 | Over positions stamped 0 and 2, the second a time-lock at which no step is enabled and no delay is admissible, `P` true only at the first, and the step leaving the first having reward 1: `fraction holds(P) over [0, 5]` and `fraction holds(P) over [0, 5] weighted by R` are both 0, the time-lock at 2 being reached before the window completes at 5. `over [0, 1]`, the step leaving the first position lands at 2, past 1, and completes the window before the time-lock, so the unweighted and the weighted fraction are both `1/1 = 1`. `over [0, 2]`, the time-lock at the position stamped 2 is reached when the window completes, so the value is fixed there: the stutter steps repeating the time-locked position add no position, so the unweighted fraction is `1/2` (`P` at one of two distinct positions) and the weighted fraction is `1/(1 + 0) = 1`, the time-locked position being left only by the zero-reward terminal stutter step ([FR-406](FR-406-interpret-probabilistic-models.md)). | Test (TC-353) |
+| FR-407-AC-28 | Over positions stamped 0 and 2, `P` true only at the first, and the step leaving the first having reward 0 under `R`: `fraction holds(P) over [0, 1] weighted by R` reads the window of the first position only, of total weight 0, so it has no value and a claim that reads it evaluates undefined, a division by zero; the unweighted `fraction holds(P) over [0, 1]` is `1/1 = 1`. A long-run fraction weighted by `R` over an end component of total weight 0 instead takes its unweighted value (FR-411-AC-6). | Test (TC-353) |
 
 ## Dependencies
 

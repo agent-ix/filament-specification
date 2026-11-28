@@ -19,6 +19,8 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-416
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-407
+    type: references
 ---
 
 # FR-420: Interpret and sample stochastic timed models
@@ -145,11 +147,16 @@ before its horizon ends there and is read over the positions it has, as
 [FR-416](../temporal/FR-416-evaluate-timed-temporal-claims.md) "How claims read
 a time-lock" states: an event not yet met is not met, an `always` that those
 positions satisfy holds, and an `accumulate`, `steps` or `elapsed` measure
-not yet completed is censored. A `fraction` or long-run fraction
+not yet completed is censored once activated and not activated where `A`
+holds at none of those positions. A `fraction` or long-run fraction
 reads such a run by FR-407 "Fraction" and as the exact route does
 ([FR-421](../temporal/FR-421-check-probabilistic-timed-claims-exactly.md)
-"Time divergence"): the run counts 0 in the sample, so a sampler and the exact
-route agree on a model with a reachable time-lock. A sample of a long-run
+"Time divergence"): the run counts 0 in the sample, for a fraction over a time
+horizon where the time-lock is reached before its window completes, so a
+sampler and the exact route agree on a model with a reachable time-lock. A
+`weighted by R` fraction whose complete window weighs 0 in total has no value
+(FR-407 "Fraction"): the sample evaluates undefined, a division by zero, and
+the item settles as FR-408 "Undefined evaluation" states. A sample of a long-run
 fraction that reaches a time-lock contributes 0 to the numerator and the
 denominator of its cycle limit, and no `fraction` or long-run fraction item
 settles `unsupported` on account of a time-lock. The time-lock-freedom item
