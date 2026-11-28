@@ -19,6 +19,10 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-322
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-407
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-725
+    type: references
 ---
 
 # FR-421: Check probabilistic timed claims exactly
@@ -212,6 +216,57 @@ preserves their distinct declaration identities and reports against the
 selected identity. A missing, foreign, wrong-kind or mismatched claim identity
 is an FR-322 checked-package refusal before FR-421 evaluation.
 
+### Time-window measures
+
+A `steps` or `accumulate` measure within a time horizon `h`, and a `fraction`
+over `[0, h]` `weighted by R`, each read `on origin` (the second row of "Closed
+and strict conditions"), are decided over the digital process with one extra
+digital clock, the **window clock**, and the measure's monitor. The window
+clock is 0 at the activating position, which `on origin` makes position 0 at
+stamp 0; every delay move advances it, no step resets it, and it is capped at
+`h + 1`. A discrete post-state reached while the window clock is at most `h`
+is a position of the window. The window is read from the activating position,
+not from the first position where `A` holds (FR-407 "Time windows"); only an
+`elapsed` measure starts its time where `A` holds.
+
+The monitor SHALL give the measure's FR-407 value on every behaviour of the
+product. A `steps` or `accumulate` measure is not activated, active, complete
+or censored, and keeps its amount exactly up to the claim's threshold `c`, every
+amount above `c` being one value. A weighted fraction keeps the exact weighted
+count `t` and total weight `T` of the window positions it has read, each
+position weighed by the reward of the step that leaves it even when that step
+lands past `h`, and is complete when its window completes (FR-407 "Fraction").
+A run that ends in a time-lock is read as FR-416 "How claims read a time-lock"
+states: a `steps` or `accumulate` measure active at the time-lock is censored,
+and one whose `A` holds at none of the run's positions is not activated; a
+fraction counts 0 when the time-lock is reached before its window completes,
+and keeps the value it has at the window's end otherwise, a time-lock at a
+position stamped exactly `h` after the activating position being reached when
+the window completes. FR-407-AC-27 states the vectors: over positions stamped 0
+and 2, the second a time-lock, `P` true only at the first, whose leaving step
+has reward 1, the fraction over `[0, 5]` is 0, over `[0, 1]` it is 1, and over
+`[0, 2]` it is `1/2` unweighted and 1 weighted. The certificate is FR-725's,
+with form `time-window-measure`. A weighted fraction whose sums grow on a
+zero-delay cycle of positive reward has no finite product, and the run stops
+`incomplete` at the request's `max_states` (FR-411).
+
+A complete window whose positions weigh 0 in total gives the weighted fraction
+no value: it is undefined, a division by zero. The item SHALL then settle
+`refuted`, cause `undefined-evaluation`, with an FR-413 undefined path, as
+FR-411 and FSL ADR-018 UE-6 read a claim that evaluates undefined at a state
+reached with positive probability. **Pending QSL-3683:** the exact timed route
+has no undefined path for a timed product; until it has one, such an item
+settles `unsupported`, `not-yet-implemented`, never `proved` and never a value.
+
+**Scope pending QSL-3683.** The provider decides these forms under `W` with
+every racing delay given, where the subject is a Markov chain
+(FR-421-AC-15 to FR-421-AC-17). The Description requires an exact verdict for
+the same forms under every scheduler, over a given or a free subject, and under
+`W` with a free delay; until the provider decides them (QSL-3683), those items
+settle `unsupported`, `not-yet-implemented`, and never a verdict it has not
+decided. That stop is a known gap against this requirement, not a result it
+admits, and it replaces no criterion.
+
 ### Time divergence
 
 A probabilistic item admits schedulers under which time diverges with
@@ -222,7 +277,8 @@ the process with every end component that holds no delay move made transient:
 its states take the value of their best exit for the objective. An end
 component with no exit, and a state from which time cannot advance and no
 discrete move is enabled, is a time-lock. A `fraction` or long-run fraction
-counts a run that ends in a time-lock as 0 (FR-407 "Fraction"), so the sampler
+counts a run that ends in a time-lock as 0, for a fraction over a time horizon
+a time-lock reached before its window completes (FR-407 "Fraction"), so the sampler
 ([FR-420](../analysis/FR-420-sample-stochastic-timed-models.md)) and this route
 agree. On the region process the
 progress test is the one
@@ -262,6 +318,9 @@ with the scaled constants and is bounded only by the request's `max_states`.
 | FR-421-AC-12 | Over the `Pinch` model (TC-374), closed and diagonal-free with a reachable time-lock, `expected elapsed until holds(c.phase = Done) <= 2 ms` under every scheduler never settles `proved`, the maximum being infinite: it settles `refuted`, or `incomplete` while the region process is not built. | Test (TC-374) |
 | FR-421-AC-13 | Over the `FairLoop` model (TC-374), closed and diagonal-free with every delay free and no time-lock, `probability >= 0.9 [eventually holds(c.done)]` under every scheduler with `fair strong Gate::t` never settles `proved`, the minimum being 0: it settles `refuted`, or `incomplete` while the region process is not built. | Test (TC-374) |
 | FR-421-AC-14 | Over the TC-374 `Lock` model, `mean of (fraction holds(c.phase = B) over [0 ms, 2 ms]) <= 0.5` counts the run that ends in the time-lock at `(B, x = 1 ms)` as 0, so its value is 0 and it settles `proved` with an exact verdict that agrees with the sampled value (FR-420-AC-19). | Test (TC-374) |
+| FR-421-AC-15 | On TC-374's `Send` with `reward cost` 1 on `send` and 3 on `reply`, under its workload, every racing delay given, the subject is a Markov chain read on digital clocks with scale 1, whose one run has positions stamped 0, 2 ms and 12 ms with `phase` 0, 1 and 2. `mean of (fraction holds(c.phase = 1) over [0 ms, 5 ms] weighted by cost) <= 0.25` reads the window of the positions stamped 0 and 2 ms: the first weighs 1 (`send`) with `phase = 1` false, the second weighs 3 (`reply`, which lands at 12 ms, past the window) with it true, so the run's value and the mean are `3/(1 + 3) = 3/4`, and the item settles `refuted`, `exact-value{3/4}`. `over [0 ms, 1 ms]` reads the first position only, `0/1 = 0`, and settles `proved`, `exact-value{0}`. With `reply`'s delay `3 ms` the third position, stamped 5 ms, is in the window and weighs 0, being left by the terminal stutter step, so the value is `3/(1 + 3 + 0) = 3/4` and the item settles `refuted`. Each verdict carries an FR-725 `time-window-measure` certificate with that initial value, which a checker run without the provider accepts. This criterion states the `under W` reading with every delay given; the same forms under every scheduler and under `W` with a free delay are required by the Description as well and are tracked in QSL-3683 ("Time-window measures"). | Test (TC-374) |
+| FR-421-AC-16 | On FR-421-AC-15's `Send` (`reply` at 12 ms), under the same workload, `probability >= 0.5 [steps from holds(c.phase = 0) until holds(c.phase = 2) within 12 ms <= 2]` reads the window of every position stamped at most 12 ms, the window being closed at 12 ms and the idle tail beginning there: the positions stamped 0, 2 ms and 12 ms. `a` is the first and `b` the third, the steps into the second and third count 2, and `2 <= 2` holds on the one run, so the probability is 1 and the item settles `proved`, `exact-value{1}`. `probability >= 0.5 [accumulate cost from holds(c.phase = 0) until holds(c.phase = 2) within 12 ms <= 4]` sums `1 + 3 = 4 <= 4` and settles `proved`, `exact-value{1}`. Each verdict carries an FR-725 `time-window-measure` certificate that a checker run without the provider accepts. The scope is FR-421-AC-15's; the remainder is tracked in QSL-3683. | Test (TC-374) |
+| FR-421-AC-17 | On the same `Send`, `probability >= 0.5 [steps from holds(c.phase = 1) until holds(c.phase = 2) within 11 ms <= 5]` and `probability >= 0.5 [accumulate cost from holds(c.phase = 1) until holds(c.phase = 2) within 11 ms <= 5]` read the window from the activating position, position 0: the positions stamped 0 and 2 ms. `a` is the second position and `B` holds at no position of the window, the third being stamped 12 ms, past 11 ms, so each measure is censored and exceeds 5; the probability is 0 and each item settles `refuted`, `exact-value{0}`, by a one-path set of probability 1 that replays. A window started where `A` holds, at 2 ms, would reach 13 ms and take in the third position, giving 1 step, cost 3 and probability 1; this criterion fails that reading. The scope is FR-421-AC-15's; the remainder is tracked in QSL-3683. | Test (TC-374) |
 
 ## Dependencies
 
@@ -291,3 +350,8 @@ with the scaled constants and is bounded only by the request's `max_states`.
   occurrence" could not hold it and is withdrawn. Second ruling (route):
   every bounded-window form other than a deadline event (or its complement)
   over state predicates is read through clock regions.
+- QSL-3672 (draco:QSL:arch rulings of 2026-11-28): a time-lock before `A`
+  holds leaves a measure not activated, and one after it censors the measure;
+  a complete window of total weight 0 is undefined. QSL-3683 tracks the
+  time-window measures outside `under W` with every delay given, and the timed
+  undefined path.

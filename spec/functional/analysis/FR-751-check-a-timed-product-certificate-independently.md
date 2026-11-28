@@ -19,6 +19,8 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-322
     type: references
+  - target: ix://agent-ix/filament-specification/FR-407
+    type: references
 ---
 
 # FR-751: Check a timed-product certificate independently
@@ -99,7 +101,11 @@ it:
    zero time, their exits, and the time-locks (FR-753).
 6. **The measure.** The deadline or elapsed clock, the activation of an
    elapsed measure, its completion and censoring, and the quantile reward
-   (FR-753).
+   (FR-753). For a time-window measure (FR-421 "Time-window measures"), the
+   window clock, each position's membership of the window, the measure's
+   phase, its amount or its sums `t` and `T`, its completion and censoring,
+   the value of a time-locked state (FR-416, FR-407) and the terminal
+   payoff.
 7. **The qualitative sets.** Targets, decided states, `Prob0` and `Prob1`,
    as FR-412 requires.
 

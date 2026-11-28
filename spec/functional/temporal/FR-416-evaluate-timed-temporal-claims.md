@@ -23,6 +23,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-541
     type: references
+  - target: ix://agent-ix/filament-specification/FR-407
+    type: references
 ---
 
 # FR-416: Evaluate timed temporal claims under the timed profile
@@ -139,11 +141,16 @@ on that abstraction.
   meets is never met, so the run counts 0 for it, and an `always` that every
   such position in its window satisfies holds, so the run counts 1 for it. A
   measure whose completing position the run does not have is never completed:
-  it is censored, and an `expected ... until` expectation whose target the run
-  has not reached is infinite, so it exceeds every finite bound
-  (FR-407). A probabilistic item does not settle
+  it is censored once activated, and not activated where `A` holds at none of
+  its positions (FR-407), the positions of a window being the distinct
+  positions FR-407 "Time windows" states. An `expected ... until` expectation
+  whose target the run has not reached is infinite, so it exceeds every finite
+  bound (FR-407). A probabilistic item does not settle
   `no-admitted-behaviour` on account of a time-lock. A `fraction` or a
-  long-run fraction counts a run that ends in a time-lock as 0
+  long-run fraction counts a run that ends in a time-lock as 0, for a
+  fraction over a time horizon a time-lock reached before its window
+  completes (FR-407); a time-lock once the window has completed leaves the
+  fraction the value it has at the window's end (FR-407-AC-27)
   ([FR-420](../analysis/FR-420-sample-stochastic-timed-models.md),
   [FR-421](FR-421-check-probabilistic-timed-claims-exactly.md)).
 
