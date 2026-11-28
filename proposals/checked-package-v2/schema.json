@@ -6878,6 +6878,7 @@
       ]
     },
     "ModelCorrespondenceBody": {
+      "description": "Each member carries its type_ref and value; the kind of a member's value is the kind of the type its type_ref names. A reader validates the value against that exact type.",
       "type": "object",
       "required": [
         "term",
@@ -6903,7 +6904,6 @@
             "type": "object",
             "required": [
               "type_ref",
-              "value_kind",
               "value"
             ],
             "properties": {
@@ -6911,26 +6911,6 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 4294967295
-              },
-              "value_kind": {
-                "enum": [
-                  "boolean",
-                  "integer",
-                  "rational",
-                  "decimal",
-                  "float32_bits",
-                  "float64_bits",
-                  "text",
-                  "string",
-                  "uuid",
-                  "timestamp",
-                  "bytes",
-                  "json_object",
-                  "enum",
-                  "none",
-                  "quantity",
-                  "reference"
-                ]
               },
               "value": {
                 "type": [
