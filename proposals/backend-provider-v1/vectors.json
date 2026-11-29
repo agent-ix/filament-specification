@@ -10210,6 +10210,43 @@
           }
         ]
       }
+    },
+    {
+      "name": "route-unavailable-region-mdp-outcome",
+      "stage": "outcome",
+      "owners": {
+        "/results/0/cause": "FR-331"
+      },
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [
+          {
+            "request_index": 0,
+            "disposition": "supported"
+          }
+        ],
+        "artifacts": [],
+        "results": [
+          {
+            "request_index": 0,
+            "backend": "fsl-model-check",
+            "kind": "probabilistic-satisfaction",
+            "result": "incomplete",
+            "cause": {
+              "type": "route-unavailable",
+              "reason": "region-mdp"
+            }
+          }
+        ],
+        "counterexamples": [],
+        "accounting": [
+          {
+            "request_index": 0,
+            "settled_by": "result"
+          }
+        ]
+      }
     }
   ],
   "adverse": [
@@ -15095,6 +15132,41 @@
               ]
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "route-unavailable-missing-reason",
+      "base": "route-unavailable-region-mdp-outcome",
+      "owner": "FR-331",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/results/0/cause/reason"
+        }
+      ]
+    },
+    {
+      "name": "route-unavailable-unknown-reason",
+      "base": "route-unavailable-region-mdp-outcome",
+      "owner": "FR-331",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/results/0/cause/reason",
+          "value": "digital-mdp"
+        }
+      ]
+    },
+    {
+      "name": "route-unavailable-extra-member",
+      "base": "route-unavailable-region-mdp-outcome",
+      "owner": "FR-331",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/results/0/cause/extra",
+          "value": true
         }
       ]
     }

@@ -109,8 +109,10 @@ witness arm, and on a `proved` `witnessed` result it is the FR-393
 the single FR-391 witness arm for any other witnessed result) and FR-425 protocol-transition identities.
 
 `IncompleteCause` admits `bounded-search-incomplete` with reason
-`certificate-unchecked` without `task_search` (FR-331-AC-58), and the
-statistical verdict wire types a witness step's `scheduled` as a
+`certificate-unchecked` without `task_search` (FR-331-AC-58). The required
+region route has the closed incomplete cause `route-unavailable` with reason
+`region-mdp` when FR-204 cannot build its region MDP. The statistical verdict
+wire types a witness step's `scheduled` as a
 `TransitionIdentity` with only its non-random arguments, gives a witness step's `transition` and
 `scheduled` a local `WitnessStutter` alternative, and adds the `Censored` form for a
 witness value and `Estimate.quantile` (FR-410-AC-6 to FR-410-AC-9).
