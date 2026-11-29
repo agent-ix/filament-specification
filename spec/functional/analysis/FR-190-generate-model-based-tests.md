@@ -471,7 +471,9 @@ the one of the first skipped point in trace order.
   `not-generated` or `undetermined`. An `undetermined` entry, of a
   partition or of an operation, also carries `stopped_by`, the FR-331
   incomplete cause that stopped the exploration: `limit-reached{limit,
-  value, setting}` naming the FR-461 limit, or `cancelled{source}`.
+  value, setting}` naming the FR-461 limit. Caller cancellation of the
+  model-based-test command is an error and writes no result record; it is not
+  an exploration `stopped_by` cause.
   `partition_coverage` is `{status, uncovered}`, summarized as the operation
   `coverage` member is: `status` is `complete` when no entry is
   `uncovered`, so a `refused` entry does not make it `partial`.
@@ -531,7 +533,11 @@ gives the record's members.
   FR-364 `TemporalCounterexample` with the test-trace members below; for a
   `postcondition`, `precondition` or `frame` clause of `o`, as an FR-485
   contract counterexample with the obligation FR-485 gives the clause. No
-  other form, and no implementation's debug text, stands for a value.
+  other form, and no implementation's debug text, stands for a value. For a
+  model-based-test contract clause, `violated.node` is the selected clause's
+  FR-322 `NodeId`, and `violated.occurrence` is its claim occurrence
+  `{"role": "claim", "ordinal": 0}`; operation-parameter identifiers in
+  `arguments` follow the declaration-identity form FR-485 defines.
 - A *test-trace counterexample* has `trace` `model`; `kind` `formula`, or
   the undefined-evaluation envelope when the failing case evaluated
   undefined; `initial_state` the index of the trace's initial state in the
@@ -863,7 +869,8 @@ failing clause is rejected and never retained.
 | FR-190-AC-42 | A value clause over `t: Text[0, 4]` with body `size(t) < 4` settles `refuted` and retains `t` as a `{"type": "text", "value": …}` typed value of length 4. | Test (TC-1600) |
 | FR-190-AC-43 | In FR-190-AC-17's run with `max_value_bits` 8, `provenance.value_bound_cuts.first` is `{initial_state, prefix, transition}` with `initial_state` 0, a `prefix` of FR-181 transition identities of `add`, and a `transition` naming `add`, from whose pre-state `value + by` exceeds 255. | Test (TC-2004) |
 | FR-190-AC-44 | In FR-190-AC-12's work-limited run, the `reset` entry is `{operation, status: "uncovered", reason: "undetermined", stopped_by}`, `stopped_by` a `limit-reached` cause naming that limit, its value and its setting, with no `limit`, `value` or `setting` member beside `stopped_by`. | Test (TC-2004) |
-| FR-190-AC-45 | FR-190-AC-15's run with an exploration limit too small for the coverage exploration to finish writes the `by` 6 partition entry `uncovered` with `reason` `undetermined`, `bounds` `[]` and `stopped_by` a `limit-reached` cause naming that limit, its value and its setting; the partition's own `value` member stays `{"type": "integer", "value": "6"}`. | Test (TC-1600) |
+| FR-190-AC-45 | FR-190-AC-15's run with an exploration limit too small for the coverage exploration to finish writes the `by` 6 partition entry `uncovered` with `reason` `undetermined`, `bounds` `[]` and `stopped_by` a `limit-reached` cause naming that limit, its value and its setting; the limit may be `max_states` under `explore.states` or `max_transitions` under `explore.transitions`; the partition's own `value` member stays `{"type": "integer", "value": "6"}`. | Test (TC-1600) |
+| FR-190-AC-47 | A caller-cancelled model-based-test command returns a cancellation error and writes no result record; it does not settle as a record with `result` `incomplete` or a `stopped_by` cancellation cause. | Test (TC-1600) |
 | FR-190-AC-46 | FR-190-AC-17's model with `max_value_bits` 10 and `max_cases` 1 reports `big` `uncovered`, `reason` `not-generated`, with `enabled_at` `{"initial_state": 0, "prefix": [A, A, A]}`, `A` the FR-181 transition identity of `add` with argument `{"type": "integer", "value": "100"}`: three `add` of 100 is the only invocation prefix of length 3 that reaches `value >= 300`. | Test (TC-2004) |
 
 ## Dependencies
