@@ -22,15 +22,17 @@ clause against the clause's own domain package through the self alias of the
 clause's owner, independently of the unit that imports the package.
 
 A **domain clause** is clause text that a domain package itself carries: a
-`Clause` with `language: quire` of a type definition (an invariant or a
-transition guard, FR-208) and each `pre` and `post` entry of an `Operation`.
-A transition guard of a state machine resolves through the state machine's own
-self alias, and a `post` entry through the self alias of the type that declares
-the operation.
+`Clause` with `language: quire` in a type definition's `clauses[]`, whether
+it is an invariant, a transition guard or a contract clause (FR-208). An
+`Operation`'s `pre` and `post` entries are clause ids naming clauses in the
+`clauses[]` of the type that declares the operation, so an operation's
+precondition and postcondition are domain clauses of that type.
 In a spec artifact each is one `quire` fence under its own heading, with no
 header and no import. The **owner** of a domain clause is the type definition
-that declares it; for an operation's `pre` or `post` entry it is the type that
-declares the operation.
+whose `clauses[]` holds it. A transition guard of a state machine resolves
+through the state machine's own self alias, and a clause an operation's `pre`
+or `post` names through the self alias of the type that declares the
+operation, which is its owner.
 
 ## Inputs
 
@@ -91,8 +93,7 @@ chooses.
 
 ### Refusals
 
-Every refusal of this requirement names the clause's IR node identity (for an
-operation entry, the operation's identity with the entry's kind and position),
+Every refusal of this requirement names the clause's IR node identity,
 the unresolved segment or the absent node identity, and the clause's FCD
 `origin`, as FR-272 states for a `missing-name` during model intake. A
 qualified name whose segments after the self alias name no node of the package
@@ -104,19 +105,24 @@ resolves, a case the variant type does not declare is `ill_typed`/`type-mismatch
 at the name, naming the type and the case. Each occurrence of a refused
 qualified name is reported separately, in source order within the clause.
 
+Resolution depends only on the clause and its owner. A clause that several
+`pre` or `post` entries name, of one operation or of several, is resolved once
+and its refusals are reported once, at the clause's own IR node identity and
+`origin`, never once per entry that names it.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-470-AC-1 | An invariant of `Order`, a member of namespace `OrderManagement`, that names `OrderManagement::OrderStatus::Draft` resolves that name to the case key `(test/orders, ix://test/orders/variant/OrderStatus-Draft)`, and `OrderManagement::OrderStatus::Placed` to `(test/orders, ix://test/orders/variant/OrderStatus-Placed)`, with no refusal. | Test |
-| FR-470-AC-2 | A `pre` entry of operation `Order/place` naming `OrderManagement::OrderStatus::Draft` resolves to the same case key as AC-1, through the self alias of `Order`, the type that declares the operation. | Test |
+| FR-470-AC-2 | A clause of `Order` that the `pre` of operation `Order/place` names, naming `OrderManagement::OrderStatus::Draft`, resolves to the same case key as AC-1, through the self alias of `Order`, the type that declares the operation. | Test |
 | FR-470-AC-3 | The package of AC-1 imported by one unit as `model M = …` and by another as `model Shop = …` gives byte-equal resolved keys and check results for every domain clause; in both units a domain clause naming `M::OrderStatus::Draft` or `Shop::OrderStatus::Draft` refuses `missing_declaration`/`missing-name` at the first segment, naming the clause's IR node identity and its `origin`. | Test |
 | FR-470-AC-4 | A domain clause naming `OrderContext::OrderStatus::Draft`, where `OrderContext` is the title and `OrderManagement` the id of the namespace, refuses `missing_declaration`/`missing-name` at `OrderContext`. | Test |
 | FR-470-AC-5 | An invariant of `Audit`, which no namespace lists, naming `OrderManagement::OrderStatus::Draft` refuses `missing_declaration`/`missing-name` at `OrderManagement`, while its invariant `self.entries >= 0` checks with no refusal. | Test |
 | FR-470-AC-6 | With a second namespace `Billing` listing `Invoice`, an invariant of `Invoice` naming `Billing::OrderStatus::Draft` resolves to the case key of AC-1, and one naming `OrderManagement::OrderStatus::Draft` refuses `missing_declaration`/`missing-name` at `OrderManagement`. | Test |
 | FR-470-AC-7 | A domain clause naming `OrderManagement::OrderStatus::Shipped`, a case the variant type `OrderStatus` does not declare, refuses `ill_typed`/`type-mismatch` at the name, naming `OrderStatus` and `Shipped`; two such names in one clause give two refusals in source order. A name `OrderManagement::Nope::Draft`, whose type resolves to nothing, refuses `missing_declaration`/`missing-name` naming the absent node `ix://test/orders/Nope`. | Test |
 | FR-470-AC-8 | A domain clause whose text begins with `model M = "test/orders";`, with `import`, with `profile` or with a `quire` header refuses `invalid_syntax`/`unexpected-token` at that first token, and no name in the clause is resolved. | Test |
-| FR-470-AC-9 | A `post` entry of operation `Order/place` naming `OrderManagement::OrderStatus::Placed` resolves to `(test/orders, ix://test/orders/variant/OrderStatus-Placed)` through the self alias of `Order`, and the same entry naming `M::OrderStatus::Placed` refuses `missing_declaration`/`missing-name` at `M`. | Test |
+| FR-470-AC-9 | A clause `PlacedAfter` of `Order` that the `post` of operation `Order/place` names, naming `OrderManagement::OrderStatus::Placed`, resolves to `(test/orders, ix://test/orders/variant/OrderStatus-Placed)` through the self alias of `Order`, and the same clause naming `M::OrderStatus::Placed` refuses `missing_declaration`/`missing-name` at `M`, naming the clause's IR node identity `ix://test/orders/Order/PlacedAfter` and its `origin`; when the `pre` of `Order/place` also names that clause, the refusal is still reported exactly once. | Test |
 | FR-470-AC-10 | The guard clause `GuardOpen` of a transition of state machine `Fulfilment`, a member of namespace `OrderManagement`, naming `OrderManagement::OrderStatus::Draft` resolves to the case key of AC-1 through the self alias of `Fulfilment`, byte-equal under both importing units of AC-3; the same guard naming `M::OrderStatus::Draft` refuses `missing_declaration`/`missing-name` at `M`. | Test |
 
 ## Dependencies

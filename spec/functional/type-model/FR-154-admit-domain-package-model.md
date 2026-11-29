@@ -778,7 +778,7 @@ map it to the FSL refusal pair used by TC-235:
 | FCD diagnostic | FSL refusal pair | Scope |
 | --- | --- | --- |
 | `UNRESOLVED_CONSTRUCT_REF` | `missing_declaration`/`missing-name` | A construct member reference names no declared node or member, including an occurrence field, transition state or trigger, or emitted/consumed type. |
-| `DANGLING_CLAUSE_REF` | `missing_declaration`/`missing-name` | A transition guard names no clause of its owning type. |
+| `DANGLING_CLAUSE_REF` | `missing_declaration`/`missing-name` | A transition guard, or an operation's `pre` or `post` entry at `Operation.pre[i]` or `Operation.post[i]`, names no clause of its owning type. |
 | `INVALID_CLOCK_MEMBER` | `invalid_model_binding`/`malformed-declaration` | A clock member shape member only: `Field.*`, `Operation.params[i].*` or `Operation.returns.*`. A `Clock` variant payload or tuple position is admitted (FR-154-AC-25, FR-322), and raises no `INVALID_CLOCK_MEMBER`. |
 | `INVALID_UNIT_GRAPH` | `invalid_model_binding`/`malformed-declaration` | A dimension or unit graph defect, at the member path of its FCD pointer. |
 | `INVALID_OPERAND`, `INTEGER_OUTSIDE_I128` | `invalid_model_binding`/`malformed-declaration` | A term `exponent`, or a unit `scale` or `offset`, at `Dimension.terms[t].exponent`, `Unit.scale` or `Unit.offset`. |
