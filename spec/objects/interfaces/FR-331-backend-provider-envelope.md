@@ -58,6 +58,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-196
     type: references
+  - target: ix://agent-ix/filament-spec-language/FR-204
+    type: references
   - target: ix://agent-ix/filament-specification/FR-272
     type: references
   - target: ix://agent-ix/filament-specification/FR-390
@@ -853,7 +855,7 @@ non-empty `unresolved-choice` frontier applies to reason
 | `inconclusive` | `cause` |
 | `unsupported` | exactly one of `cause` and `diagnostic` |
 | `declined` | `cause` (`refused`, `invalid-input` or `incomplete-input`) and `diagnostic` |
-| `incomplete` | `cause` (`limit-reached`, `bounded-search-incomplete{reason: unresolved-dynamics}`, `bounded-search-incomplete{reason: certificate-unchecked}`, `no-estimate{reason}` (FR-410), `precision-budget`, `cancelled{source}`, `idle-tail-undecided{state, reason}` or `timed-out`); a bounded task-automaton search additionally carries `task_search` |
+| `incomplete` | `cause` (`limit-reached`, `bounded-search-incomplete{reason: unresolved-dynamics}`, `bounded-search-incomplete{reason: certificate-unchecked}`, `no-estimate{reason}` (FR-410), `precision-budget`, `cancelled{source}`, `idle-tail-undecided{state, reason}`, `route-unavailable{reason: region-mdp}` (FSL FR-204), or `timed-out`); a bounded task-automaton search additionally carries `task_search` |
 | `failed` | exactly one of `cause` (`tool-failure{defect}`, with `limit` and `value` for `frame-length`, `total-bytes` and `observed-memory-limit`, FR-462; the defect is one of FR-462's wire or observed-memory-limit defects, or `oracle-disagreement` or `invalid-shrink` for a model-based test run whose refusal case native admission accepted or whose shrink step left the domain or changed the failing clause, FR-190, which only an FR-190 record carries) and `diagnostic` |
 
 The closed proof bases are those of FR-363 (`exhaustive`,
