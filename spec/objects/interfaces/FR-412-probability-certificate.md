@@ -484,6 +484,25 @@ fairness set), two entries for one component, and entries out of the ascending
 order are each rejected `malformed` at `{"member": "components"}`, before any
 equality or inequality is checked.
 
+**Long-run combination values.** For a `long-run` proof of a `minimum` or
+`maximum` objective, `values` has one value at every reachable undecided
+product state, including states in components. Within each component `C`, all
+states have the same value `v_C`. The checker compares this value with the
+component optimum `ρ_C` and with the expected successor value for every enabled
+action that exits `C`: under `minimum`, `v_C <= ρ_C` and `v_C <=
+Σ P(s' | s, a) · values(s')`; under `maximum`, `v_C >= ρ_C` and `v_C >=
+Σ P(s' | s, a) · values(s')`. At least one option must attain `v_C` by exact
+equality: staying at `ρ_C` or taking an exiting action. If any component state
+has a different value, a comparison fails, or no option attains the value, the
+certificate is rejected `inequality-fails` at the component state (the first
+component state for a missing attaining option). For each reachable undecided
+state outside the components, `values(s)` equals the minimum or maximum,
+respectively, of `Σ P(s' | s, a) · values(s')` over all enabled actions. A
+failed equality is rejected `inequality-fails` at that state. These conditions
+make the values the exact quotient solution, including the choice between
+remaining in a component and taking an exit; fixing every component state to
+`ρ_C` alone does not certify that choice.
+
 **The progress ranking of a fair long-run.** A `long-run` certificate for a
 claim that carries a fairness set, under `minimum` or `maximum`, carries
 `ranking` (the member of "Field sources"), one natural number per reachable undecided product state: 0 at
@@ -619,6 +638,7 @@ the initial verdict unchanged. No other profile is refused for a cycle.
 | FR-412-AC-39 | In that multiple-root reset process, `ranking` contains exactly one row for every reachable waiting state under every initial root, and the checker validates root-specific ranking progress. A missing, extra or duplicate root-specific `ranking` row is rejected `malformed` at `{"member": "ranking"}` before arithmetic. | Test |
 | FR-412-AC-40 | When a multiple-root reset process requires a root component, a certificate row whose state key omits that component is rejected `malformed` at the incomplete certificate member (`values`, `policy` or `ranking`) before arithmetic, under the existing reset-row coverage rule. | Test |
 | FR-412-AC-41 | For a single-root model or a model with no reset process, the producer and reader use the original eight-member FR-196 product-key bytes exactly; the certificate has no root member or trailing placeholder, and its existing `state` row shape is unchanged. | Test |
+| FR-412-AC-42 | For a `long-run` `minimum` or `maximum` proof, `values` is constant on each component, lies on the optimizer's correct side of its component value `ρ_C` and every exiting action's expected successor value, and equals at least one of those options. Outside components, each state value equals the optimizer over all enabled actions' expected successor values. The checker rejects a wrong-side comparison, unequal component-state values, a missing attaining option, or a failed outside-component equality as `inequality-fails` at the failing state (or the component's first state when no option attains it). On the two-phase model of TC-2117, maximum values `0` at phase 0 and `1` at phase 1 are rejected because `go` has expected value 1, and minimum values `1` at both phases are rejected because `stay0` has expected value 1 while the component value is 0; the actual extrema are 1 for maximum and 0 for minimum, so the claims `<= 1/2` and `>= 1/2` are refuted. | Test (TC-2117) |
 
 ## Dependencies
 
