@@ -43,6 +43,8 @@ const SELECTED_TIMED_CLAUSE_DOCUMENT: &str =
     include_str!("../proposals/checked-package-v2/domain-package-acme-timed-clauses.json");
 const TIMED_CLAUSE_NODE_VECTORS: &str =
     include_str!("../proposals/checked-package-v2/timed-clause-node-vectors.json");
+const CLOCK_PREDICATE_VECTORS: &str =
+    include_str!("../proposals/checked-package-v2/clock-predicate-vectors.json");
 const DEPENDENCY_SELECTION_VECTORS: &str =
     include_str!("../proposals/checked-package-v2/dependency-selection-vectors.json");
 const TIMED_MODEL_NODE_VECTORS: &str =
@@ -13319,6 +13321,125 @@ fn tc_966_restored_hybrid_shapes_meet_or_fail_the_published_schema() {
     open["body"]["operation"]["member"]["interval"]["upper"] = Value::Null;
     open["body"]["operation"]["member"]["interval"]["upper_end"] = json!("open");
     assert!(node_schema.is_valid(&open), "a timed `[q, *]` meets the schema");
+}
+
+#[trace(
+    "TC-1767",
+    "TC-353",
+    "FR-475-AC-5",
+    "FR-475-AC-6",
+    "FR-322-AC-554",
+    "FR-322-AC-555"
+)]
+#[test]
+fn clock_predicate_body_vectors_match_the_v2_schema() {
+    let vectors = parsed_fixture(CLOCK_PREDICATE_VECTORS);
+    let schema = parsed_fixture(SCHEMA);
+    let node_schema = schema_for_def(&schema, "SemanticNode");
+    let body_schema = schema_for_def(&schema, "ClockPredicateBody");
+    let mut node = vectors["positive_node"].clone();
+    assert!(node_schema.is_valid(&node), "CP-01 is admitted by the V2 schema");
+
+    for refusal in vectors["schema_refusals"]
+        .as_array()
+        .expect("clock-predicate schema refusals are an array")
+    {
+        let id = refusal["id"].as_str().expect("refusal id is a string");
+        node["body"] = refusal["body"].clone();
+        assert!(!node_schema.is_valid(&node), "{id} is refused as an expression node");
+        let errors = body_schema
+            .iter_errors(&node["body"])
+            .map(|error| error.instance_path().to_string())
+            .collect::<Vec<_>>();
+        assert!(!errors.is_empty(), "{id} is refused by the clock-predicate body schema");
+        assert!(
+            errors.iter().all(|path| path.is_empty() || path.starts_with("/members")),
+            "{id} is refused within the expression body: {errors:?}"
+        );
+    }
+}
+
+#[trace("TC-353", "FR-640-AC-13")]
+#[test]
+fn clock_predicate_references_fit_each_probabilistic_claim_schema_slot() {
+    fn bind(aggregate: &mut Value, name: &str, value: Value) {
+        let member = aggregate["members"]
+            .as_array_mut()
+            .expect("aggregate members")
+            .iter_mut()
+            .find(|member| member["name"] == name)
+            .unwrap_or_else(|| panic!("missing binding {name}"));
+        member["value"] = value;
+    }
+
+    let vectors = parsed_fixture(CLOCK_PREDICATE_VECTORS);
+    assert_eq!(
+        vectors["claim_reference_positions"],
+        json!(["from", "until", "predicate", "left", "right", "activation.guard"])
+    );
+    let clock_ref = vectors["claim_reference_target"].clone();
+    let text = |value: &str| json!({"term": "literal", "type": {"package": "example", "path": ["scalar_type", "text"], "ordinal": 0}, "value_kind": "text", "value": value});
+    let aggregate = |members: Vec<Value>| json!({"term": "aggregate", "members": members});
+    let binding = |name: &str, value: Value| json!({"term": "binding", "name": name, "value": value});
+    let reference = |path: Value| json!({"term": "reference", "target": {"package": "example", "path": path, "ordinal": 0}});
+    let base = probabilistic_claim_node();
+    let schema = def_validator("ClaimNode");
+    let mut variants = Vec::new();
+
+    for position in ["from", "until"] {
+        let mut node = base.clone();
+        let measure = &mut node["body"]["members"][5]["value"]["members"][1]["value"]["members"][1]["value"];
+        let from = if position == "from" {
+            clock_ref.clone()
+        } else {
+            reference(json!(["Example", "Flag"]))
+        };
+        let until = if position == "until" {
+            clock_ref.clone()
+        } else {
+            reference(json!(["Example", "Flag"]))
+        };
+        measure["members"] = json!([
+            {"term": "binding", "name": "kind", "value": text("accumulate")},
+            binding("from", from),
+            binding("until", until),
+            {"term": "binding", "name": "within", "value": {"term": "literal", "type": {"package": "example", "path": ["scalar_type", "integer"], "ordinal": 0}, "value_kind": "integer", "value": "2"}}
+        ]);
+        assert!(schema.is_valid(&node), "clock_predicate NodeRef is admitted at {position}");
+        variants.push(position);
+    }
+
+    let mut predicate_node = base.clone();
+    let measure = &mut predicate_node["body"]["members"][5]["value"]["members"][1]["value"]["members"][1]["value"];
+    bind(measure, "predicate", clock_ref.clone());
+    assert!(schema.is_valid(&predicate_node), "clock_predicate NodeRef is admitted at predicate");
+    variants.push("predicate");
+
+    let mut target_node = base.clone();
+    let event = &mut target_node["body"]["members"][5]["value"]["members"][1]["value"];
+    let bound = event["members"][2]["value"].clone();
+    event["members"] = json!([
+        {"term": "binding", "name": "kind", "value": text("reach")},
+        {"term": "binding", "name": "target", "value": aggregate(vec![
+            binding("kind", text("until")),
+            binding("left", clock_ref.clone()),
+            binding("right", clock_ref.clone())
+        ])},
+        binding("bound", bound)
+    ]);
+    assert!(schema.is_valid(&target_node), "clock_predicate NodeRef is admitted at left and right");
+    variants.extend(["left", "right"]);
+
+    let mut guard_node = base;
+    guard_node["body"]["members"][7]["value"] = aggregate(vec![
+        binding("kind", text("each")),
+        binding("trigger", reference(json!(["parameter", "m"]))),
+        binding("guard", clock_ref)
+    ]);
+    assert!(schema.is_valid(&guard_node), "clock_predicate NodeRef is admitted at activation.guard");
+    variants.push("activation.guard");
+
+    assert_eq!(variants, ["from", "until", "predicate", "left", "right", "activation.guard"]);
 }
 
 #[trace("TC-367", "FR-322-AC-123", "FR-322-AC-124", "FR-322-AC-125")]

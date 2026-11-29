@@ -5879,6 +5879,39 @@ dispatch candidate, several candidates of one dispatch table each joined to its
 own row, and the empty member), the schema refusals and the schema-valid reader refusals with exact
 codes, causes and loci; TC-987 consumes it.
 
+### Clock-reading predicate expression
+
+A `clock_predicate` is a closed Boolean `expression` form with exactly one
+required `parts` binding. `parts` is a nonempty aggregate of nonempty
+aggregates in disjunctive normal form. Every part begins with exactly one
+`predicate` binding whose value is a `reference` to a Boolean expression or
+Boolean literal node that does not itself have the `clock_predicate` form;
+the remaining members are one or more bare `reference` terms to
+`clock_constraint` nodes. This is the same flat part shape used by
+`clock_guard.parts`: the constraints are not wrapped in a nested aggregate.
+Each constraint is a closed FR-322 `clock_constraint` body. Its quantity is
+normalized exactly into the canonical unit/value spelling before identity is
+computed, while its comparison and bound remain identity-bearing values.
+Within each part, constraints are strictly ordered by the structural
+`clock_constraint` key defined by FR-322-AC-265; DNF parts are strictly
+ordered by the structural key of their predicate and ordered constraints.
+The producer canonicalizes source order before emission. The reader rejects
+noncanonical wire ordering. Structural identity therefore equates `1 s` and
+`1000 ms`, and reversed source constraint/part order, but distinguishes
+different comparisons or bounds.
+
+The derived identity path begins `["expression", "clock_predicate",
+"parts"]`:
+for each part in canonical order it appends `"predicate"`, an operand segment
+naming that part's predicate node, `"constraints"`, one operand segment for
+each constraint in canonical order, and `"next_part"` between parts. For a
+single-part predicate `P` with constraint `C`, the path is
+`["expression", "clock_predicate", "parts", "predicate", {"operand": p},
+"constraints", {"operand": c}]`, where `p` and `c` are the assigned operand-row
+slots for `P` and `C`. This path includes normalized constraint node
+identities and the predicate node identity; it does not depend on source
+order.
+
 ### Timed-model nodes
 
 CheckedPackage V2 carries admitted timed models in `semantic_graph.nodes`.
@@ -7164,6 +7197,9 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-549 | A `record_value` node whose sole value edge targets itself is a body-walk-only cycle. Even if the node has `recursion_group: "G"`, admission refuses `invalid_semantic_graph`, with no cause, in the graph-shape step at `/semantic_graph/nodes/{i}` for that node, and returns no package. | Test |
 | FR-322-AC-550 | A two-node body-walk-only cycle in one `recursion_group: "G"`, where a `tuple_value` node's element targets an `option_value` node and that option's payload targets the tuple, refuses `invalid_semantic_graph`, with no cause, in the graph-shape step at `/semantic_graph/nodes/{i}` for the lower-`node_id` cycle member, and returns no package. | Test |
 | FR-322-AC-553 | A `correspondence`/`model_correspondence` body has `term: "model_correspondence"`, a nonempty `literal_types` table of distinct `NodeRef` objects in ascending encoded-NodeRef byte order, and `members` with exactly `type_ref` and `value` fields. Every `type_ref` is in range, every table entry is used, and each member's literal value is validated against the exact type named by its table entry; the kind of a member's value is the kind of the type its `type_ref` names. The V2 schema admits the positive compact body and refuses the old aggregate body that repeats `type` on each literal, a missing or extra body/member field, and a duplicate table entry. A strict reader refuses a non-canonically ordered or unused table entry, an out-of-range reference, and a value inconsistent with its resolved type. | Test |
+| FR-322-AC-554 | The checked-package V2 schema admits a Boolean `clock_predicate` expression with one required nonempty `parts` aggregate, each part beginning with one `predicate` binding whose value is a reference term and followed by one or more bare reference terms. | Test (TC-1767-CP-01; TC-353-PF-29) |
+| FR-322-AC-555 | The V2 schema refuses an empty `parts` aggregate, an empty part, a missing or duplicate `predicate` binding, a bare or nested predicate term, a part with no constraint reference, a nested constraint aggregate and extra fields; the schema qualification test does not resolve reference targets. | Test (TC-1767-CP-04; TC-353-PF-31) |
+| FR-322-AC-556 | The producer normalizes clock-constraint quantities and emits constraints and DNF parts in structural-key order; the later FSL reader refuses noncanonical wire order. Equivalent units and source order produce one body and identity, while different comparisons or bounds change expression and dependent claim identities. | Test (TC-1767-CP-02..CP-03; FSL reader route) |
 
 ### FR-322-AC-467
 
@@ -7207,6 +7243,41 @@ paths are `[0, 0]` and `[1, 0]`, encoded canonically as
 record or tuple value. Counting the shared application only once, walking
 parents in reverse order or resetting the previous path between parents
 fails these row-pairing and path assertions.
+
+### FR-322-AC-554
+
+The checked-package V2 schema admits a Boolean `clock_predicate` expression
+body with exactly one required `parts` binding whose value is a nonempty
+aggregate. Each nonempty part begins with one `predicate` binding whose value
+is a reference term, followed by one or more bare reference terms.
+
+Verification: Test (TC-1767-CP-01; TC-353-PF-29).
+
+### FR-322-AC-555
+
+The V2 schema refuses an empty `parts` aggregate, an empty part, a missing or
+duplicate `predicate` binding, a bare or nested predicate term, a part with no
+constraint reference, a nested constraint aggregate and extra fields. This
+repository's qualification test covers these closed-shape refusals; it does
+not resolve reference targets.
+
+Verification: Test (TC-1767-CP-04; TC-353-PF-31).
+
+### FR-322-AC-556
+
+The producer normalizes clock-constraint quantities into the model's
+canonical unit and emits constraints by structural key and DNF parts by their
+structural key. The semantic reader refuses noncanonical constraint order at
+`/semantic_graph/nodes/{i}/body/members/0/value/members/{p}/members/{c}` and
+noncanonical part order at
+`/semantic_graph/nodes/{i}/body/members/0/value/members/{p}`, both
+`invalid_semantic_graph` with no cause at the first descending member.
+Equivalent quantities (`1 s` and `1000 ms`) and reversed source order produce
+one `clock_predicate` body and id; different comparisons or bounds produce
+different expression ids. This structural identity and strict-reader rule
+belongs to the later FSL reader qualification route.
+
+Verification: Test (TC-1767-CP-02..CP-03; FSL reader route).
 
 ## Dependencies
 

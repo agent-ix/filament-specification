@@ -11,6 +11,12 @@ relationships:
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-331
     type: verifies
+  - target: ix://agent-ix/filament-specification/FR-640
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-475
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-322
+    type: verifies
 ---
 
 # TC-353: Probabilistic claim forms, confidence parameters and evidence routing
@@ -21,7 +27,7 @@ Admit each claim form, apply the quantile reduction, check confidence-parameter 
 
 ## Test Procedure
 
-Run each vector through the real local Rust boundary of the frontend or provider named by the requirement, and compare the complete typed result (value, cause and payload) with the expected result. Register a statistical-only backend for RT vectors unless the vector says otherwise.
+Run each claim/provider vector through the real local Rust boundary named by the requirement and compare the complete typed result with the expected result. Checked-package clock-predicate shape vectors are V2 package inputs for schema qualification; they do not assert FSL source lowering or resolve NodeRef targets. PF-32 and PF-33 are downstream FSL semantic-reader contract vectors and are not run by this FSpec Rust crate. Register a statistical-only backend for RT vectors unless the vector says otherwise.
 
 ## Models
 
@@ -59,6 +65,13 @@ The models below are defined here in full; the citation names the FSL design rec
 | PF-26 | The elapsed and steps traces of FR-407-AC-26 | 3 and censored; 4; censored; 3 and not activated; not activated |
 | PF-27 | The time-locked behaviour of FR-407-AC-27, read by fractions over `[0, 5]`, `[0, 1]` and `[0, 2]` | 0 and 0 over `[0, 5]`; 1 and 1 over `[0, 1]`; `1/2` unweighted and 1 weighted over `[0, 2]` |
 | PF-28 | The zero-weight behaviour of FR-407-AC-28, read by `fraction holds(P) over [0, 1]` weighted by `R` and unweighted | Weighted: window {first position}, total weight 0, undefined (division by zero); unweighted: `1/1 = 1` |
+| PF-29 | Schema qualification places a NodeRef with the `clock_predicate` identity path at each closed `probabilistic_claim` body position: `from`, `until`, `predicate`, `left`, `right`, and `activation.guard` for `on each ... when` | The FSpec schema admits each reference shape. It does not resolve the target kind or Boolean type; the later FSL claim-body reader owns those checks and the dependent claim identity |
+| PF-30 | PF-29 package vectors with a clock constraint bound `1 s` versus `1000 ms`, with `ge` versus `gt`, and with reversed DNF part or within-part constraint order | FR-640-AC-14: equivalent unit spelling and source order yield identical canonical bodies and structural ids; comparison changes yield different predicate and claim ids |
+| PF-31 | Schema mutations: empty `parts`; an empty part; omit/duplicate the `predicate` binding; make its value bare or nested instead of a reference term; remove all constraints; nest the constraints aggregate; add an extra field | FR-475-AC-6 and FR-322-AC-555: the schema admits PF-29 positives and refuses each malformed closed shape at the expression body |
+| PF-32 | Resolve the `predicate` reference of a checked `clock_predicate` to itself or to another `clock_predicate` node | FR-475-AC-7: the later FSL semantic reader refuses the recursive predicate target at its reference target locus |
+| PF-33 | Resolve one bare constraint reference of a checked `clock_predicate` to a Boolean expression node rather than a `clock_constraint` node | FR-475-AC-7: the later FSL semantic reader refuses the wrong-kind constraint target at its reference target locus |
+| PF-34 | A schema-valid checked package carries a claim that references `clock_predicate` before the FSL reader route admits it | FSL returns a typed unsupported result until a route reads the form; this vector is not run by the FSpec Rust crate |
+| PF-35 | An FSL source claim uses an on-each clock-reading predicate in its `when` guard | Check-time typed refusal; no checked package or provider item is emitted. This vector is not run by the FSpec Rust crate and remains the QSL-3703 consumer contract |
 | RT-01 | `P95` with confidence parameters naming `statistical`, then naming `exact` with no exact candidate | Routed to the statistical backend; `unsupported`, `unsupported_projection`/`unsupported-requested-capability` |
 | RT-02 | A claim `under every scheduler` naming `statistical`; `NoFault` with no confidence parameters naming `statistical`; an expected-reward claim naming `statistical` | `unsupported`, `every-scheduler`; `missing-confidence`; `exact-only-form`; no engine runs |
 | RT-03 | An item with no evidence kind; with evidence kind `approximate` | `invalid-request`, `invalid_capability`/`absent-evidence-kind`; `unknown-evidence-kind` |

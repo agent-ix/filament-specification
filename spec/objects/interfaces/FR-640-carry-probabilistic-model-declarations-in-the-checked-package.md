@@ -238,7 +238,8 @@ states (FR-407 "Obligation identity"):
      predicate node of that state predicate (the `P` of `holds(P)`), an
      `expression` node or a Boolean `value`/`literal` node, as
      [FR-475](FR-475-checked-package-state-graph-claim-body.md) "predicate
-     nodes" defines one.
+     nodes" defines one. An expression may have the `clock_predicate` form,
+     whose body and identity are defined by FR-322 and FR-475.
    - `level`, `within` and `window`: exact values.
 
    An **exact value** is an inline `literal` term of `value_kind` `integer`,
@@ -280,7 +281,8 @@ states (FR-407 "Obligation identity"):
 8. `activation`: an aggregate of `kind` `origin` alone for `on origin`, or of
    `kind` `each` followed by `trigger`, a `reference` to the `value`/`parameter`
    node of the `on each (x: T)` binder, and `guard`, a `reference` to the
-   predicate node of `g`. A claim written `on each (x: T)` with no `when`
+   predicate node of `g`, including a `clock_predicate` expression. A claim
+   written `on each (x: T)` with no `when`
    references the Boolean `value`/`literal` node of `true`: FR-407
    "Activation" reads no `when` as every position, so `on each (x: T)` and
    `on each (x: T) when (true)` are one activation and encode identically.
@@ -291,7 +293,10 @@ states (FR-407 "Obligation identity"):
 The claim's `dependencies` are those FR-322's `dependencies` rule 1 gives its
 body: the unique node-id-ascending targets of its `reference`s, so every
 predicate, formula and parameter node of bindings 6 to 9 is one. A literal's
-`type` is a type annotation and is not listed.
+`type` is a type annotation and is not listed. A referenced `clock_predicate`
+is an expression node keyed by its body, so any change to its discrete-state
+predicate or clock constraints changes its expression node id and the id of
+each claim whose body references it.
 
 These are not members, because FR-407 places them outside what the claim
 states: the evidence kind, the statistical method and every budget, which are
@@ -607,6 +612,8 @@ claim's node identity.
 | FR-640-AC-4 | Reader mutations each refuse `invalid_package` at the failing member: a support with a repeated value, a support weight 0, a workload missing an operation, a workload with a negative weight, workload members out of order, a reward whose function reads a state field, a reward typed `Boolean`, a delay on an untimed model and a `discrete` delay with weight 0 (`invalid-value`); a second `random_parameter` of one parameter, a second `workload` of one name, a second `reward` of one name on one operation and a second `delay_distribution` of one operation (`conflicting-definition` at the later node). A reader budget one visit short of the package's count returns `incomplete` at the first uncharged member. | Test (TC-1563) |
 | FR-640-AC-5 | A claim `under Steady` over `Service` resolves its scheduler to `Steady`'s `workload` node, and a provider run over the emitted package gives the same step probabilities as FSL FR-187-AC-1. | Test (TC-1563) |
 | FR-640-AC-6 | A package of a unit that declares `object O { d: Clock; operation step() modifies self.d; }`, `object Other { n: Integer; operation poke(k: Int[1, 3]) modifies self.n; }` and `time O dense unit ms;`, with `delay O::step ~ uniform;`, `delay Other::poke ~ discrete { 1 ms: 9, 3 ms: 1 };`, `random Other::poke(k) ~ { 1: 1, 3: 3 };` and `workload W on O { weight O::step = 1; }`, is emitted with operation references whose `declaring` is the source node of `O` or `Other` and a `workload` node whose `model` is the source node of `O`; the strict read and the identity-row join admit it and the typed read gives the delays, the support with probabilities `1/4` and `3/4`, and `W` with weight 1 on `O::step`, its weight rows joined to the `operations` entries of `O`'s identity row. Each refuses `invalid_package`/`invalid-value` at the member: at the identity-row join, an `operation` `nudge` that no `operations` entry of `Other`'s row carries a `parameter` `j` that no `parameters` entry of `Other::poke` carries, and a `W` whose weights omit `O::step` or name `O::nudge`; at the strict read, a `declaring` that is a source-declared `relation`/`population` node, and a delay on a source node of a unit whose source model has no `dense` time member. | Test (TC-2033) |
+| FR-640-AC-13 | The checked-package V2 schema admits reference terms in the closed `probabilistic_claim` body positions `from`, `until`, `predicate`, `left`, `right`, and the `guard` of `activation.kind: each`. The schema checks NodeRef shape and leaves target kind and Boolean type resolution to the later FSL semantic reader; it does not identify a target's expression form. | Test (TC-353-PF-29; FSpec schema qualification) |
+| FR-640-AC-14 | The probabilistic claim id changes when its referenced `clock_predicate` body changes. Equivalent normalized quantities (`1 s` and `1000 ms`) and reversed source part/constraint order produce the same predicate and claim ids; different comparisons or bounds produce different ids. The semantic reader rejects noncanonical wire order. This identity and ordering behavior belongs to the later FSL reader qualification route. | Test (TC-353-PF-30; FSL reader route) |
 
 ## Dependencies
 
