@@ -1797,6 +1797,24 @@ fn tc_431_step_verdicts_admit_the_closed_fsl_wire_forms() {
         assert!(step_verdict.is_valid(&verdict), "{verdict} is a step verdict");
     }
 
+    for path in ["universe", "object_type", "identity"] {
+        let mut incomplete = transition.clone();
+        incomplete["receiver"]
+            .as_object_mut()
+            .expect("receiver object")
+            .remove(path);
+        let verdict = serde_json::json!({"kind": "NoAbstractMatch", "position": "2",
+            "transition": incomplete});
+        assert!(!step_verdict.is_valid(&verdict), "{verdict} omits {path}");
+    }
+    for identity in ["6", "6A"] {
+        let mut malformed = transition.clone();
+        malformed["receiver"]["identity"] = serde_json::json!(identity);
+        let verdict = serde_json::json!({"kind": "NoAbstractMatch", "position": "2",
+            "transition": malformed});
+        assert!(!step_verdict.is_valid(&verdict), "{verdict} has invalid identity hex");
+    }
+
     for locus in [
         "atom", "activation", "capture", "contract", "terminal", "constraint",
         "invariant", "protocol", "mapping", "claim-predicate",
