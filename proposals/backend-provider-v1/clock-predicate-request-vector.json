@@ -1,0 +1,12 @@
+{
+  "name": "clock-predicate-request",
+  "stage": "request",
+  "base_positive_vector": "kani-request",
+  "checked_package_fixture": "checked-package-v2/fixtures/positive-all-families.json",
+  "append_node_vector": "checked-package-v2/clock-predicate-vectors.json#/positive_node",
+  "expected": {
+    "provider_request_schema": "admitted",
+    "package_bytes": "canonical checked-package-v2 bytes",
+    "checked_package_schema": "admitted after the clock_predicate schema change"
+  }
+}

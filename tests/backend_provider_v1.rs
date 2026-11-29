@@ -22,6 +22,10 @@ mod operand_slots;
 const SCHEMA: &str = include_str!("../proposals/backend-provider-v1/schema.json");
 const VECTORS: &str = include_str!("../proposals/backend-provider-v1/vectors.json");
 const LOOP_VECTORS: &str = include_str!("../proposals/backend-provider-v1/loop-proof-vectors.json");
+const CLOCK_PREDICATE_PROVIDER_VECTOR: &str =
+    include_str!("../proposals/backend-provider-v1/clock-predicate-request-vector.json");
+const CLOCK_PREDICATE_VECTORS: &str =
+    include_str!("../proposals/checked-package-v2/clock-predicate-vectors.json");
 const LOOP_PACKAGE: &str =
     include_str!("../proposals/checked-package-v2/fixtures/protocol-node-base.json");
 const FR331: &str =
@@ -1060,6 +1064,52 @@ fn tc_431_package_member_carries_the_v2_bytes_of_its_package() {
         "the bytes are already canonical"
     );
     assert_eq!(package["contract_version"], "filament.checked-package/v2");
+}
+
+/// Provider V1 admits the opaque request envelope; the embedded V2 package
+/// schema independently qualifies the appended clock-predicate node.
+#[trace("TC-431", "FR-331-AC-18", "FR-322-AC-554")]
+#[test]
+fn clock_predicate_request_carries_package_bytes_through_provider_v1() {
+    let vector = parsed(CLOCK_PREDICATE_PROVIDER_VECTOR);
+    assert_eq!(vector["name"], "clock-predicate-request");
+
+    let mut package = parsed(PACKAGE_FIXTURE);
+    let clock_vectors = parsed(CLOCK_PREDICATE_VECTORS);
+    package["semantic_graph"]["nodes"]
+        .as_array_mut()
+        .expect("package graph nodes")
+        .push(clock_vectors["positive_node"].clone());
+    let bytes = jcs_canonicalize(&package).expect("clock-predicate package canonicalizes");
+
+    let base = positive(
+        vector["base_positive_vector"]
+            .as_str()
+            .expect("provider base vector name"),
+    );
+    let mut document = composed(&base);
+    document["request"]["package"] = json!(encode(&bytes));
+    assert_eq!(
+        errors(&validator(), &document),
+        Vec::<String>::new(),
+        "provider V1 admits the opaque package byte string"
+    );
+
+    let embedded = decode(
+        document["request"]["package"]
+            .as_str()
+            .expect("request package bytes"),
+    )
+    .expect("provider package uses canonical base64url");
+    assert_eq!(embedded, bytes, "provider request carries the authored V2 package");
+    let package_validator = jsonschema::options()
+        .build(&parsed(CHECKED_PACKAGE_SCHEMA))
+        .expect("checked-package V2 schema compiles");
+    assert_eq!(
+        errors(&package_validator, &package),
+        Vec::<String>::new(),
+        "the embedded V2 package admits its clock_predicate node"
+    );
 }
 
 /// The strict decoder and the schema's `Base64Url` pattern agree: both refuse
