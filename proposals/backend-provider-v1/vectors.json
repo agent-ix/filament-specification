@@ -10723,7 +10723,7 @@
       ]
     },
     {
-      "name": "step-verdict-engine-undefined-form",
+      "name": "step-verdict-liveness-kind",
       "base": "certificate-rejected-fsl-spellings",
       "owner": "FR-331",
       "patch": [
@@ -10731,8 +10731,12 @@
           "op": "replace",
           "path": "/results/10/cause/at/verdict",
           "value": {
-            "kind": "Undefined",
-            "position": "1"
+            "kind": "Divergence",
+            "constraint": {
+              "kind": "weak",
+              "operation": "eventually",
+              "granularity": "whole"
+            }
           }
         }
       ]
@@ -14283,8 +14287,12 @@
           "op": "replace",
           "path": "/results/2/cause/at/verdict",
           "value": {
-            "kind": "Undefined",
-            "position": "1"
+            "kind": "Divergence",
+            "constraint": {
+              "kind": "weak",
+              "operation": "eventually",
+              "granularity": "whole"
+            }
           }
         }
       ]
