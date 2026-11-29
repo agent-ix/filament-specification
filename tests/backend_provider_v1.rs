@@ -2970,6 +2970,43 @@ fn certificate_unchecked_incomplete_needs_no_task_search() {
     assert!(!stage.is_valid(&unknown), "an unregistered reason is refused");
 }
 
+/// FR-331-AC-74: the required region route has one typed incomplete cause.
+#[trace("TC-431", "FR-331-AC-74")]
+#[test]
+fn tc_431_route_unavailable_for_region_mdp_is_a_closed_incomplete_cause() {
+    let base = positive("task-search-unresolved-dynamics");
+    let stage = definition(stage_definition(base["stage"].as_str().expect("stage")));
+    let mut outcome = base["document"].clone();
+    let result = outcome["results"][0]
+        .as_object_mut()
+        .expect("incomplete result entry");
+    result.remove("task_search");
+    result.insert(
+        "cause".into(),
+        json!({"type": "route-unavailable", "reason": "region-mdp"}),
+    );
+    assert!(
+        stage.is_valid(&outcome),
+        "the required region route has a typed incomplete cause"
+    );
+
+    for (name, cause) in [
+        ("missing reason", json!({"type": "route-unavailable"})),
+        (
+            "unknown reason",
+            json!({"type": "route-unavailable", "reason": "digital-mdp"}),
+        ),
+        (
+            "extra member",
+            json!({"type": "route-unavailable", "reason": "region-mdp", "extra": true}),
+        ),
+    ] {
+        let mut invalid = outcome.clone();
+        invalid["results"][0]["cause"] = cause;
+        assert!(!stage.is_valid(&invalid), "{name} is refused");
+    }
+}
+
 /// FR-413-AC-19: the `expected-total` claim bound is admitted under both
 /// comparisons with exactly its three members, and a `StatisticalVerdict`
 /// does not carry it.
