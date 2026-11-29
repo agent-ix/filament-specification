@@ -155,7 +155,7 @@ and `origin`.
 | Field | `TypeDefinition.fields[]` entry | its type |
 | Relationship | `TypeDefinition.relationships[]` entry | its type |
 | Operation | `Operation` | its receiver type |
-| Invariant | `Clause` with `language: quire` | its type |
+| Clause: an invariant, a guard or an operation's contract clause (FR-208) | `Clause` with `language: quire` in `TypeDefinition.clauses[]`; an `Operation`'s `pre` and `post` entries name clauses of the type that declares it | its type |
 | Population | Population node whose construct meaning is `filament.meaning.model.population/v1` | none |
 | Part, Port, Interface, Connection, Allocation | the `TypeDefinition` whose construct meaning is that kind's `filament.meaning.systems.*` id | none; the `owner` and end references place it in the effective view as below |
 
@@ -375,12 +375,13 @@ effective-member order.
 A record value type, an event type, a state machine and a process are
 qualified like an object type: one owner-less fact, then the phase 3 inherit
 facts for each direct supertype, with their fields, operations and `quire`
-invariant clauses as members owned by the type. A process also has an object
+clauses as members owned by the type. A process also has an object
 universe of runs; no other kind named here does. A persistence interface
 declares no supertype (a non-empty `supertypes` is refused), so it has a
 qualify fact and its operations are its members, with no inherit fact. A
-`quire` invariant clause owned by a type is a member of that type, qualified
-and inherited like a field. A variant type has no inherit fact and no object
+`quire` clause owned by a type is a member of that type, qualified
+and inherited like a field, whether it is an invariant, a guard or a contract
+clause (FR-208). A variant type has no inherit fact and no object
 universe. A variant type's `supertypes` list is admitted only when it is
 acyclic and every entry names another variant type; it is then ignored, so the
 type's declarations are those it has without the list. An entry that names no

@@ -111,8 +111,15 @@ Rules common to the seven meanings:
 ### Invariants
 
 A `quire` clause of a record value type, event type, state machine or process
-is an invariant, except a state machine's guard clause. On a persistence
-interface or namespace a `quire` clause is
+is an invariant, except a state machine's guard clause and a contract clause.
+A **contract clause** is a clause that an operation names in its `pre` or
+`post` (Operation contracts below). It is that operation's precondition or
+postcondition, not an invariant: it is in no effective invariant and is never
+evaluated as one, so a postcondition reading `pre(...)` is not refused
+`forbidden-pre-read`. A `pre` or `post` entry names a clause of the type that
+declares the operation, so whether a clause is a contract clause is fixed by
+the type that declares it and is the same in every subtype that inherits it. On a persistence
+interface or namespace a `quire` clause that is not a contract clause is
 `unsupported_construct`/`declaration-form`. The effective invariant of a type
 is the conjunction of its own invariants with those of every ancestor
 (FR-151).
@@ -159,8 +166,10 @@ is the conjunction of its own invariants with those of every ancestor
   contract).
 - **Guards.** A clause that a transition's `guard` names is that transition's
   guard only. It is not an invariant, it is not conjoined to any
-  precondition, and it is not evaluated. A clause is a guard exactly when some
-  effective transition of the machine names it.
+  precondition, and it is not evaluated as a guard. A clause is a guard exactly when some
+  effective transition of the machine names it. A guard that an operation also
+  names in `pre` or `post` is evaluated only as that operation's contract
+  clause.
 
 ### State-machine context anchors
 
@@ -209,7 +218,12 @@ The anchors of a state-machine clause:
 
 An operation's precondition is its `Pre:` line and its postcondition is its
 `Post:` line, carried as the IR operation's `requires` and `ensures` and the
-model's `Operation.pre` and `Operation.post`.
+model's `Operation.pre` and `Operation.post`. Each `pre` and `post` entry is
+the clause id of one clause in the `clauses[]` of the type that declares the
+operation: the clause is declared once, as a declaration of that type, and the
+entry refers to it. The operation's precondition is the clauses its `pre`
+names and its postcondition the clauses its `post` names, in list order. Each
+is a contract clause and no invariant (Invariants above).
 
 - **State machine and process.** Operations have object-type contract meaning
   (FR-151, state contract). The precondition is observed pre-call (FR-046):
@@ -235,7 +249,9 @@ model's `Operation.pre` and `Operation.post`.
   operations: an operation is `invalid_model_binding`/`malformed-declaration`.
   An operation of a persistence interface binds its name, parameters and
   return, and one with a precondition, a postcondition or a non-empty frame is
-  `unsupported_construct`/`declaration-form`. A process's steps and its
+  `unsupported_construct`/`declaration-form`. A precondition or postcondition
+  is refused at `Operation.pre` or `Operation.post`, and the contract clause
+  its entry names is not refused again. A process's steps and its
   operations are unrelated: no `## Workflow` column names an operation.
 
 ### Generalization
@@ -458,10 +474,10 @@ the names alone, never on the spelling of `Alias`.
 | FR-208-AC-4 | A type definition whose construct names `filament.meaning.model.record-value-type/v1` binds its fields and equality by most-specific type and every field, and one with an identity field is `invalid_model_binding`/`malformed-declaration` and one with an operation is `unsupported_construct`/`declaration-form`. A type definition whose construct names `filament.meaning.model.event-type/v1` binds its occurrence field when that field's type resolves to `Timestamp`; an identity field, an operation or an occurrence field of another type is `invalid_model_binding`/`malformed-declaration`, and an occurrence field naming no field is `missing_declaration`/`missing-name`. | Test (TC-235) |
 | FR-208-AC-5 | A type definition whose construct names `filament.meaning.model.state-machine/v1` binds its states and transitions and no firing, current or initial state. No operations, no states or no transitions, an `emits` entry that is not an event type, or a guard clause not in `quire` is `invalid_model_binding`/`malformed-declaration`; a transition `from`, `to`, `trigger` or `guard` naming nothing is `missing_declaration`/`missing-name`; a repeated state is `invalid_model_binding`/`conflicting-binding`. | Test (TC-235) |
 | FR-208-AC-6 | A type definition whose construct names `filament.meaning.model.process/v1` binds its correlation key, an object universe of runs, and its steps in declaration order and no execution. No identity field, no steps, or a `consumes` or `emits` entry that is not an event type is `invalid_model_binding`/`malformed-declaration`; an entry naming nothing is `missing_declaration`/`missing-name`; a repeated step name is `invalid_model_binding`/`conflicting-binding`. | Test (TC-235) |
-| FR-208-AC-7 | A type definition whose construct names `filament.meaning.model.persistence-interface/v1` binds its operation signatures and `persists` list. A field, no operations, an empty `persists` or a `persists` entry that is not an object type is `invalid_model_binding`/`malformed-declaration`; an entry naming nothing is `missing_declaration`/`missing-name`; an operation contract or a `quire` clause is `unsupported_construct`/`declaration-form`. | Test (TC-235) |
+| FR-208-AC-7 | A type definition whose construct names `filament.meaning.model.persistence-interface/v1` binds its operation signatures and `persists` list. A field, no operations, an empty `persists` or a `persists` entry that is not an object type is `invalid_model_binding`/`malformed-declaration`; an entry naming nothing is `missing_declaration`/`missing-name`; an operation contract is `unsupported_construct`/`declaration-form` at `Operation.pre` or `Operation.post`, and the clause it names is not refused again; a `quire` clause no operation names is `unsupported_construct`/`declaration-form`. | Test (TC-235) |
 | FR-208-AC-8 | A type definition whose construct names `filament.meaning.model.namespace/v1` yields exactly one original declaration with its members and vocabulary and no effective type. A field, an operation, a namespace member, or a member already in an earlier namespace is `invalid_model_binding`/`malformed-declaration`; a member naming nothing is `missing_declaration`/`missing-name`; a `quire` clause is `unsupported_construct`/`declaration-form`. | Test (TC-235) |
 | FR-208-AC-9 | A field `typeRef` may name a record value type, and a population member, a `creates` or `deletes` frame entry or a relationship end may name a process, whose own `relationships[]` entries have object-type relationship meaning. A field `typeRef` naming a node of any other business model meaning, and a population member, frame `creates` or `deletes` entry, relationship end or owned relationship of a node of a business model meaning other than a process, is `invalid_model_binding`/`malformed-declaration`. | Test (TC-235) |
-| FR-208-AC-10 | A `quire` invariant of a record value type or event type is evaluated once for every value of the type reachable through the fields of every object in an invariant observation and through the parameters and results of an evaluated invocation, including collection elements, present optionals and nested record values, with `self` bound to that value; a false result is a logical violation with no diagnostic code, located by its FR-207 runtime value path; `pre` is refused with `wrong_snapshot`/`forbidden-pre-read`. A `quire` invariant of a state machine holds for the one context in the pre and post observation of every invocation of its operations, bound by the State-machine context anchors, and an observation with no context is `invalid_model_binding`/`wrong-context`; a `quire` invariant of a process holds for every run in the population at each invariant observation; a guard clause is not an invariant and is not evaluated. | Test (TC-235) |
+| FR-208-AC-10 | A `quire` invariant of a record value type or event type is evaluated once for every value of the type reachable through the fields of every object in an invariant observation and through the parameters and results of an evaluated invocation, including collection elements, present optionals and nested record values, with `self` bound to that value; a false result is a logical violation with no diagnostic code, located by its FR-207 runtime value path; `pre` is refused with `wrong_snapshot`/`forbidden-pre-read`. A `quire` invariant of a state machine holds for the one context in the pre and post observation of every invocation of its operations, bound by the State-machine context anchors, and an observation with no context is `invalid_model_binding`/`wrong-context`; a `quire` invariant of a process holds for every run in the population at each invariant observation; a guard clause is not an invariant and is not evaluated as a guard; a clause an operation names in `pre` or `post` is that operation's precondition or postcondition, is in no effective invariant and is not evaluated as an invariant, so a postcondition clause reading `pre(...)` is not refused. | Test (TC-235) |
 | FR-208-AC-11 | A `Pre:` precondition of a state-machine or process operation reads the call's pre-call observation and a `Post:` postcondition the invocation's pre and post observations, with `self` the machine context or the run; a `pre` read in a precondition is `wrong_snapshot`/`forbidden-pre-read`, and neither is related to a transition's guard, `from` or `to`. | Test (TC-235) |
 | FR-208-AC-12 | A record value type, event type, state machine or process specializing a node of its own meaning inherits its fields, invariants and operations, an event type its occurrence field, and a state machine its states and transitions, and conforms to each ancestor; a process inherits no steps; a supertype of another meaning is `invalid_model_binding`/`malformed-declaration`; a state or transition declared by two owners, or an ancestor occurrence field the subtype's neither is nor redefines, is `invalid_model_binding`/`derivation-conflict`; a subtype transition whose guard names an ancestor's invariant is `invalid_model_binding`/`malformed-declaration` at that guard; a persistence interface or namespace with supertypes is `unsupported_construct`/`declaration-form`; a `supertypes` cycle among these meanings is refused `invalid_model_binding`/`specialization-cycle` once per declaration on the cycle, each refusal listing the cycle's type keys. | Test (TC-235) |
 | FR-208-AC-13 | A state-machine operation's precondition over a pre-call observation holding one machine context, with no post observation, evaluates over that context and the call's parameters; the same pre-call observation with no context of the machine is `invalid_model_binding`/`wrong-context`. | Test (TC-401) |
