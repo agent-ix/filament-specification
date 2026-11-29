@@ -7197,6 +7197,9 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-549 | A `record_value` node whose sole value edge targets itself is a body-walk-only cycle. Even if the node has `recursion_group: "G"`, admission refuses `invalid_semantic_graph`, with no cause, in the graph-shape step at `/semantic_graph/nodes/{i}` for that node, and returns no package. | Test |
 | FR-322-AC-550 | A two-node body-walk-only cycle in one `recursion_group: "G"`, where a `tuple_value` node's element targets an `option_value` node and that option's payload targets the tuple, refuses `invalid_semantic_graph`, with no cause, in the graph-shape step at `/semantic_graph/nodes/{i}` for the lower-`node_id` cycle member, and returns no package. | Test |
 | FR-322-AC-553 | A `correspondence`/`model_correspondence` body has `term: "model_correspondence"`, a nonempty `literal_types` table of distinct `NodeRef` objects in ascending encoded-NodeRef byte order, and `members` with exactly `type_ref` and `value` fields. Every `type_ref` is in range, every table entry is used, and each member's literal value is validated against the exact type named by its table entry; the kind of a member's value is the kind of the type its `type_ref` names. The V2 schema admits the positive compact body and refuses the old aggregate body that repeats `type` on each literal, a missing or extra body/member field, and a duplicate table entry. A strict reader refuses a non-canonically ordered or unused table entry, an out-of-range reference, and a value inconsistent with its resolved type. | Test |
+| FR-322-AC-554 | The checked-package V2 schema admits a Boolean `clock_predicate` expression with one required nonempty `parts` aggregate, each part beginning with one `predicate` binding whose value is a reference term and followed by one or more bare reference terms. | Test (TC-1767-CP-01; TC-353-PF-29) |
+| FR-322-AC-555 | The V2 schema refuses an empty `parts` aggregate, an empty part, a missing or duplicate `predicate` binding, a bare or nested predicate term, a part with no constraint reference, a nested constraint aggregate and extra fields; the schema qualification test does not resolve reference targets. | Test (TC-1767-CP-04; TC-353-PF-31) |
+| FR-322-AC-556 | The producer normalizes clock-constraint quantities and emits constraints and DNF parts in structural-key order; the later FSL reader refuses noncanonical wire order. Equivalent units and source order produce one body and identity, while different comparisons or bounds change expression and dependent claim identities. | Test (TC-1767-CP-02..CP-03; FSL reader route) |
 
 ### FR-322-AC-467
 
@@ -7241,7 +7244,40 @@ record or tuple value. Counting the shared application only once, walking
 parents in reverse order or resetting the previous path between parents
 fails these row-pairing and path assertions.
 
-| FR-322-AC-554 | The checked-package V2 schema admits only a `clock_predicate` expression body with exactly one required `parts` aggregate; each nonempty part begins with one `predicate` binding to a Boolean expression or Boolean literal that is not itself a `clock_predicate`, followed by one or more bare references to `clock_constraint` nodes. It refuses missing/duplicate predicate bindings, bare or nested predicate terms, empty parts, no constraints, nested constraint aggregates, extra fields and wrong-kind constraint targets. The producer emits constraints in structural-key order and parts in structural order; the strict reader refuses a constraint out of order at `/semantic_graph/nodes/{i}/body/members/0/value/members/{p}/members/{c}` and a part out of order at `/semantic_graph/nodes/{i}/body/members/0/value/members/{p}`, both `invalid_semantic_graph` with no cause, at the first descending member. Canonical identity gives the same body for equivalent normalized quantities (`1 s` and `1000 ms`) and reversed source part/constraint order, while different comparison operators or bounds produce different expression ids. | Test (TC-1767) |
+### FR-322-AC-554
+
+The checked-package V2 schema admits a Boolean `clock_predicate` expression
+body with exactly one required `parts` binding whose value is a nonempty
+aggregate. Each nonempty part begins with one `predicate` binding whose value
+is a reference term, followed by one or more bare reference terms.
+
+Verification: Test (TC-1767-CP-01; TC-353-PF-29).
+
+### FR-322-AC-555
+
+The V2 schema refuses an empty `parts` aggregate, an empty part, a missing or
+duplicate `predicate` binding, a bare or nested predicate term, a part with no
+constraint reference, a nested constraint aggregate and extra fields. This
+repository's qualification test covers these closed-shape refusals; it does
+not resolve reference targets.
+
+Verification: Test (TC-1767-CP-04; TC-353-PF-31).
+
+### FR-322-AC-556
+
+The producer normalizes clock-constraint quantities into the model's
+canonical unit and emits constraints by structural key and DNF parts by their
+structural key. The semantic reader refuses noncanonical constraint order at
+`/semantic_graph/nodes/{i}/body/members/0/value/members/{p}/members/{c}` and
+noncanonical part order at
+`/semantic_graph/nodes/{i}/body/members/0/value/members/{p}`, both
+`invalid_semantic_graph` with no cause at the first descending member.
+Equivalent quantities (`1 s` and `1000 ms`) and reversed source order produce
+one `clock_predicate` body and id; different comparisons or bounds produce
+different expression ids. This structural identity and strict-reader rule
+belongs to the later FSL reader qualification route.
+
+Verification: Test (TC-1767-CP-02..CP-03; FSL reader route).
 
 ## Dependencies
 

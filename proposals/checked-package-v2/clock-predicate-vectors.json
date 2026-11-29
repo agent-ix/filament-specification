@@ -1,0 +1,195 @@
+{
+  "version": "filament.checked-clock-predicate-vectors/v1",
+  "note": "Schema-only qualification vectors for the closed clock_predicate expression shape. NodeRef resolution, recursive-predicate refusal, clock-constraint target-kind refusal, canonical identity and ordering are specified for the later FSL semantic-reader route and are not executed by this FSpec crate.",
+  "positive_node": {
+    "node_id": {
+      "package": "example/clock",
+      "path": [
+        "expression",
+        "clock_predicate",
+        "parts",
+        "predicate",
+        { "operand": 0 },
+        "constraints",
+        { "operand": 1 },
+        { "operand": 2 }
+      ],
+      "ordinal": 0
+    },
+    "schema_version": "filament.checked-semantic-graph/v2",
+    "node_tag": "expression",
+    "semantic_form": "clock_predicate",
+    "semantic_type": {
+      "package": "example/clock",
+      "path": [ "scalar_type", "boolean" ],
+      "ordinal": 0
+    },
+    "dependencies": [
+      {
+        "package": "example/clock",
+        "path": [ "expression", "state-predicate" ],
+        "ordinal": 0
+      },
+      {
+        "package": "example/clock",
+        "path": [ "timed_model", "clock_constraint", "ge", "1000" ],
+        "ordinal": 0
+      },
+      {
+        "package": "example/clock",
+        "path": [ "timed_model", "clock_constraint", "lt", "3000" ],
+        "ordinal": 0
+      }
+    ],
+    "occurrences": [
+      { "role": "expression", "ordinal": 0 }
+    ],
+    "body": {
+      "term": "aggregate",
+      "members": [
+        {
+          "term": "binding",
+          "name": "parts",
+          "value": {
+            "term": "aggregate",
+            "members": [
+              {
+                "term": "aggregate",
+                "members": [
+                  {
+                    "term": "binding",
+                    "name": "predicate",
+                    "value": {
+                      "term": "reference",
+                      "target": {
+                        "package": "example/clock",
+                        "path": [ "expression", "state-predicate" ],
+                        "ordinal": 0
+                      }
+                    }
+                  },
+                  {
+                    "term": "reference",
+                    "target": {
+                      "package": "example/clock",
+                      "path": [ "timed_model", "clock_constraint", "ge", "1000" ],
+                      "ordinal": 0
+                    }
+                  },
+                  {
+                    "term": "reference",
+                    "target": {
+                      "package": "example/clock",
+                      "path": [ "timed_model", "clock_constraint", "lt", "3000" ],
+                      "ordinal": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "schema_refusals": [
+    {
+      "id": "CP-04-empty-parts",
+      "body": {
+        "term": "aggregate",
+        "members": [
+          { "term": "binding", "name": "parts", "value": { "term": "aggregate", "members": [] } }
+        ]
+      }
+    },
+    {
+      "id": "CP-04-empty-part",
+      "body": {
+        "term": "aggregate",
+        "members": [
+          { "term": "binding", "name": "parts", "value": { "term": "aggregate", "members": [ { "term": "aggregate", "members": [] } ] } }
+        ]
+      }
+    },
+    {
+      "id": "CP-04-missing-predicate-binding",
+      "body": {
+        "term": "aggregate",
+        "members": [
+          { "term": "binding", "name": "parts", "value": { "term": "aggregate", "members": [ { "term": "aggregate", "members": [ { "term": "reference", "target": { "package": "example/clock", "path": [ "timed_model", "clock_constraint", "ge", "1000" ], "ordinal": 0 } } ] } ] } }
+        ]
+      }
+    },
+    {
+      "id": "CP-04-duplicate-predicate-binding",
+      "body": {
+        "term": "aggregate",
+        "members": [
+          { "term": "binding", "name": "parts", "value": { "term": "aggregate", "members": [ { "term": "aggregate", "members": [ { "term": "binding", "name": "predicate", "value": { "term": "reference", "target": { "package": "example/clock", "path": [ "expression", "state-predicate" ], "ordinal": 0 } } }, { "term": "binding", "name": "predicate", "value": { "term": "reference", "target": { "package": "example/clock", "path": [ "expression", "state-predicate" ], "ordinal": 0 } } }, { "term": "reference", "target": { "package": "example/clock", "path": [ "timed_model", "clock_constraint", "ge", "1000" ], "ordinal": 0 } } ] } ] } }
+        ]
+      }
+    },
+    {
+      "id": "CP-04-bare-predicate-term",
+      "body": {
+        "term": "aggregate",
+        "members": [
+          { "term": "binding", "name": "parts", "value": { "term": "aggregate", "members": [ { "term": "aggregate", "members": [ { "term": "reference", "target": { "package": "example/clock", "path": [ "expression", "state-predicate" ], "ordinal": 0 } }, { "term": "reference", "target": { "package": "example/clock", "path": [ "timed_model", "clock_constraint", "ge", "1000" ], "ordinal": 0 } } ] } ] } }
+        ]
+      }
+    },
+    {
+      "id": "CP-04-nested-predicate-term",
+      "body": {
+        "term": "aggregate",
+        "members": [
+          { "term": "binding", "name": "parts", "value": { "term": "aggregate", "members": [ { "term": "aggregate", "members": [ { "term": "binding", "name": "predicate", "value": { "term": "aggregate", "members": [] } }, { "term": "reference", "target": { "package": "example/clock", "path": [ "timed_model", "clock_constraint", "ge", "1000" ], "ordinal": 0 } } ] } ] } }
+        ]
+      }
+    },
+    {
+      "id": "CP-04-no-constraint",
+      "body": {
+        "term": "aggregate",
+        "members": [
+          { "term": "binding", "name": "parts", "value": { "term": "aggregate", "members": [ { "term": "aggregate", "members": [ { "term": "binding", "name": "predicate", "value": { "term": "reference", "target": { "package": "example/clock", "path": [ "expression", "state-predicate" ], "ordinal": 0 } } } ] } ] } }
+        ]
+      }
+    },
+    {
+      "id": "CP-04-nested-constraints",
+      "body": {
+        "term": "aggregate",
+        "members": [
+          { "term": "binding", "name": "parts", "value": { "term": "aggregate", "members": [ { "term": "aggregate", "members": [ { "term": "binding", "name": "predicate", "value": { "term": "reference", "target": { "package": "example/clock", "path": [ "expression", "state-predicate" ], "ordinal": 0 } } }, { "term": "aggregate", "members": [] } ] } ] } }
+        ]
+      }
+    },
+    {
+      "id": "CP-04-extra-field",
+      "body": {
+        "term": "aggregate",
+        "members": [
+          { "term": "binding", "name": "parts", "value": { "term": "aggregate", "members": [ { "term": "aggregate", "members": [ { "term": "binding", "name": "predicate", "value": { "term": "reference", "target": { "package": "example/clock", "path": [ "expression", "state-predicate" ], "ordinal": 0 } } }, { "term": "reference", "target": { "package": "example/clock", "path": [ "timed_model", "clock_constraint", "ge", "1000" ], "ordinal": 0 } } ] } ] } },
+          { "term": "binding", "name": "unexpected", "value": { "term": "aggregate", "members": [] } }
+        ]
+      }
+    }
+  ],
+  "claim_reference_positions": [
+    "from",
+    "until",
+    "predicate",
+    "left",
+    "right",
+    "activation.guard"
+  ],
+  "claim_reference_target": {
+    "term": "reference",
+    "target": {
+      "package": "example/clock",
+      "path": ["expression", "clock_predicate", "parts", "predicate", {"operand": 0}, "constraints", {"operand": 1}],
+      "ordinal": 0
+    }
+  }
+}
