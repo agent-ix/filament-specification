@@ -1679,7 +1679,8 @@ fn tc_431_certificate_loci_are_the_catalogued_spellings() {
     let rejection = definition("CertificateRejected");
     let part = definition("QueryPart");
     let model_state = state(1);
-    let verdict = serde_json::json!({"kind": "NoAbstractMatch", "position": "1"});
+    let verdict = serde_json::json!({"kind": "NoAbstractMatch", "position": "1",
+        "transition": {"type": "transition", "operation": "inc", "receiver": null, "arguments": []}});
     let loci: [(Value, &[&str]); 9] = [
         (serde_json::json!("step/3"),
             &["query-mismatch", "shape-mismatch", "malformed", "not-refutation"]),
@@ -1750,7 +1751,8 @@ fn tc_431_certificate_loci_are_the_catalogued_spellings() {
     }
     for refused in [
         serde_json::json!({"kind": "StutterChanged", "position": 2}),
-        serde_json::json!({"kind": "Undefined", "position": "1"}),
+        serde_json::json!({"kind": "Divergence", "constraint": {
+            "kind": "weak", "operation": "eventually", "granularity": "whole"}}),
         serde_json::json!({"kind": "AbstractStepRejected", "position": "2",
             "transition": {"type": "transition", "operation": "inc", "receiver": null, "arguments": []},
             "cause": {"type": "Postcondition"}}),
@@ -1759,6 +1761,73 @@ fn tc_431_certificate_loci_are_the_catalogued_spellings() {
             "evaluation": {"outcome": "incomplete"}}),
     ] {
         assert!(!step_verdict.is_valid(&refused), "{refused} is not a step verdict");
+    }
+}
+
+/// FR-331-AC-24 (TC-431): `StepVerdict` admits each FSL FR-149 wire arm and
+/// refuses missing members, unknown causes and kinds outside step checking.
+#[trace("TC-431", "FR-331-AC-24")]
+#[test]
+fn tc_431_step_verdicts_admit_the_closed_fsl_wire_forms() {
+    let step_verdict = definition("StepVerdict");
+    let state_key = state(1);
+    let transition = serde_json::json!({
+        "type": "transition",
+        "operation": "inc",
+        "receiver": null,
+        "arguments": []
+    });
+    for verdict in [
+        serde_json::json!({"kind": "InitialNotAbstract", "initial": "0"}),
+        serde_json::json!({"kind": "StutterChanged", "position": "2"}),
+        serde_json::json!({"kind": "NoAbstractMatch", "position": "2", "transition": transition}),
+        serde_json::json!({"kind": "AbstractStepRejected", "position": "2",
+            "transition": {"type": "transition", "operation": "inc", "receiver": null, "arguments": []},
+            "cause": {"kind": "Postcondition"}}),
+        serde_json::json!({"kind": "AbstractClockGuard", "position": "2", "operation": "inc"}),
+        serde_json::json!({"kind": "AbstractTimeInvariant", "position": "2", "model": "Spec"}),
+        serde_json::json!({"kind": "Undefined", "position": "2"}),
+        serde_json::json!({"kind": "UndefinedContract", "position": "2"}),
+    ] {
+        assert!(step_verdict.is_valid(&verdict), "{verdict} is a step verdict");
+    }
+
+    for locus in [
+        "atom", "activation", "capture", "contract", "terminal", "constraint",
+        "invariant", "protocol", "mapping", "claim-predicate",
+    ] {
+        for cause in ["kernel", "family", "insufficient-data"] {
+            let verdict = serde_json::json!({"kind": "UndefinedEvaluation",
+                "where": {"position": "2", "state_key": state_key, "locus": locus},
+                "cause": cause});
+            assert!(step_verdict.is_valid(&verdict), "{verdict} is a step verdict");
+        }
+    }
+    for cause in ["MappingUndetermined", "UndecidedSuccessor", "ProtocolAssumptionNotEstablished"] {
+        let verdict = serde_json::json!({"kind": "Undetermined", "cause": cause,
+            "evaluation": {"outcome": "incomplete", "limit": "integer_bits"}});
+        assert!(step_verdict.is_valid(&verdict), "{verdict} is a step verdict");
+    }
+
+    for verdict in [
+        serde_json::json!({"kind": "NoAbstractMatch", "position": "2"}),
+        serde_json::json!({"kind": "NoAbstractMatch", "position": "2", "transition": {
+            "type": "protocol-transition", "operation": "inc", "receiver": null, "arguments": []}}),
+        serde_json::json!({"kind": "AbstractClockGuard", "position": "2", "operation": ""}),
+        serde_json::json!({"kind": "AbstractTimeInvariant", "position": "2"}),
+        serde_json::json!({"kind": "UndefinedEvaluation",
+            "where": {"position": "2", "state_key": state_key, "locus": "fraction-value"},
+            "cause": "family"}),
+        serde_json::json!({"kind": "Undetermined", "cause": "Other",
+            "evaluation": {"outcome": "refused"}}),
+        serde_json::json!({"kind": "Undetermined", "cause": "UndecidedSuccessor",
+            "evaluation": {"outcome": "incomplete"}}),
+        serde_json::json!({"kind": "Divergence", "constraint": {
+            "kind": "weak", "operation": "eventually", "granularity": "whole"}}),
+        serde_json::json!({"kind": "StutterChanged", "position": "2", "extra": true}),
+        serde_json::json!({"kind": "StutterChanged", "position": 2}),
+    ] {
+        assert!(!step_verdict.is_valid(&verdict), "{verdict} is not a step verdict");
     }
 }
 
@@ -2118,7 +2187,8 @@ fn tc_431_derived_items_name_their_anchor_and_follow_the_structural_order() {
 #[test]
 fn tc_431_zone_loci_admit_the_refinement_form_rules_and_the_added_members() {
     let rejection = definition("CertificateRejected");
-    let verdict = serde_json::json!({"kind": "NoAbstractMatch", "position": "1"});
+    let verdict = serde_json::json!({"kind": "NoAbstractMatch", "position": "1",
+        "transition": {"type": "transition", "operation": "inc", "receiver": null, "arguments": []}});
     let loci: [(Value, &[&str]); 5] = [
         (serde_json::json!({"node": 2}), &["successor-missing", "bad-state", "witness-fails", "initial-mismatch", "unreached-node"]),
         (serde_json::json!({"edge": 2}), &["backward-edge", "post-differs", "extra-edge"]),
