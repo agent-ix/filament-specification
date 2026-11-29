@@ -125,7 +125,7 @@ actual ordinals; the example reserves no declaration path or ordinal.
   "objective": {"direction": "minimize", "expression": "length", "value": {"type": "integer", "value": "3"}},
   "plan": {
     "length": 3,
-    "steps": [ {"index": 0, "operation": "inc", "receiver": {"type": "reference", "universe": {"package": "<model package>", "path": ["<actual universe root path segments>"], "ordinal": 0}, "object_type": {"package": "<model package>", "path": ["<actual Counter path segments>"], "ordinal": 0}, "identity": "<hex identity bytes of c>"}, "arguments": []} ],
+    "steps": [ {"index": 0, "operation": "inc", "receiver": {"type": "reference", "universe": {"package": "<model package>", "path": ["<actual universe root path segments>"], "ordinal": 0}, "object_type": {"owner_effective_type": null, "original": {"package": "<model package>", "node": "ix://<model package>/Counter"}}, "identity": "63"}, "arguments": []} ],
     "states": [ {} ]
   },
   "replay": {"outcome": "reproduced", "steps": 3},

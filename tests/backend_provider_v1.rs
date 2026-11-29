@@ -1766,7 +1766,7 @@ fn tc_431_certificate_loci_are_the_catalogued_spellings() {
 
 /// FR-331-AC-24 (TC-431): `StepVerdict` admits each FSL FR-149 wire arm and
 /// refuses missing members, unknown causes and kinds outside step checking.
-#[trace("TC-431", "FR-331-AC-24")]
+#[trace("TC-431", "FR-331-AC-24", "FR-181-AC-21")]
 #[test]
 fn tc_431_step_verdicts_admit_the_closed_fsl_wire_forms() {
     let step_verdict = definition("StepVerdict");
@@ -1774,7 +1774,12 @@ fn tc_431_step_verdicts_admit_the_closed_fsl_wire_forms() {
     let transition = serde_json::json!({
         "type": "transition",
         "operation": "inc",
-        "receiver": null,
+        "receiver": {
+            "type": "reference",
+            "universe": {"package": "example/counter-cas", "path": ["model", "object_type", "ix://example/counter-cas/Counter"], "ordinal": 0},
+            "object_type": {"owner_effective_type": null, "original": {"package": "example/counter-cas", "node": "ix://example/counter-cas/Counter"}},
+            "identity": "63"
+        },
         "arguments": []
     });
     for verdict in [
@@ -1790,6 +1795,24 @@ fn tc_431_step_verdicts_admit_the_closed_fsl_wire_forms() {
         serde_json::json!({"kind": "UndefinedContract", "position": "2"}),
     ] {
         assert!(step_verdict.is_valid(&verdict), "{verdict} is a step verdict");
+    }
+
+    for path in ["universe", "object_type", "identity"] {
+        let mut incomplete = transition.clone();
+        incomplete["receiver"]
+            .as_object_mut()
+            .expect("receiver object")
+            .remove(path);
+        let verdict = serde_json::json!({"kind": "NoAbstractMatch", "position": "2",
+            "transition": incomplete});
+        assert!(!step_verdict.is_valid(&verdict), "{verdict} omits {path}");
+    }
+    for identity in ["6", "6A"] {
+        let mut malformed = transition.clone();
+        malformed["receiver"]["identity"] = serde_json::json!(identity);
+        let verdict = serde_json::json!({"kind": "NoAbstractMatch", "position": "2",
+            "transition": malformed});
+        assert!(!step_verdict.is_valid(&verdict), "{verdict} has invalid identity hex");
     }
 
     for locus in [
@@ -1813,6 +1836,13 @@ fn tc_431_step_verdicts_admit_the_closed_fsl_wire_forms() {
         serde_json::json!({"kind": "NoAbstractMatch", "position": "2"}),
         serde_json::json!({"kind": "NoAbstractMatch", "position": "2", "transition": {
             "type": "protocol-transition", "operation": "inc", "receiver": null, "arguments": []}}),
+        serde_json::json!({"kind": "NoAbstractMatch", "position": "2", "transition": {
+            "type": "transition", "operation": "inc", "receiver": {
+                "type": "reference",
+                "universe": {"package": "example/counter-cas", "path": ["model", "object_type", "ix://example/counter-cas/Counter"], "ordinal": 0},
+                "object_type": {"package": "example/counter-cas", "path": ["model", "object_type", "ix://example/counter-cas/Counter"], "ordinal": 0},
+                "identity": "63"
+            }, "arguments": []}}),
         serde_json::json!({"kind": "AbstractClockGuard", "position": "2", "operation": ""}),
         serde_json::json!({"kind": "AbstractTimeInvariant", "position": "2"}),
         serde_json::json!({"kind": "UndefinedEvaluation",

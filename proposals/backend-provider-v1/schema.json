@@ -64,6 +64,8 @@
     "AffineCount": {"description": "FR-364 queue-growth witness: exact natural number base + cycle * cycle_stride + cohort * cohort_stride; cycle and cohort are independent non-negative integer indices.", "type": "object", "required": ["base", "cycle_stride", "cohort_stride"], "properties": {"base": {"$ref": "#/$defs/Count"}, "cycle_stride": {"$ref": "#/$defs/Count"}, "cohort_stride": {"$ref": "#/$defs/Count"}}, "additionalProperties": false},
     "Package": {"description": "FR-331 (defined): a checked package named by its identity string, the package name member; two packages are the same exactly when their JSON values are equal.", "$ref": "#/$defs/Nonempty"},
     "NodeId": {"$ref": "urn:filament:checked-package:v2#/$defs/NodeId"},
+    "OriginalDeclarationKey": {"description": "FR-150: the source declaration identity retained in an effective declaration identity.", "type": "object", "required": ["package", "node"], "properties": {"package": {"$ref": "#/$defs/Nonempty"}, "node": {"$ref": "#/$defs/Nonempty"}}, "additionalProperties": false},
+    "EffectiveDeclarationIdentity": {"description": "FR-150: the structural effective identity of a type or member; preserves the full owner chain and original declaration key.", "type": "object", "required": ["owner_effective_type", "original"], "properties": {"owner_effective_type": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/EffectiveDeclarationIdentity"}]}, "original": {"$ref": "#/$defs/OriginalDeclarationKey"}}, "additionalProperties": false},
     "Occurrence": {"$ref": "urn:filament:checked-package:v2#/$defs/Occurrence"},
     "Identifier": {"$ref": "urn:filament:checked-package:v2#/$defs/Identifier"},
     "Base64Url": {
@@ -124,7 +126,7 @@
         {"properties": {"type": {"const": "enum"}, "name": {"$ref": "#/$defs/Nonempty"}, "member": {"$ref": "#/$defs/Nonempty"}}, "required": ["type", "name", "member"], "additionalProperties": false},
         {"properties": {"type": {"const": "union"}, "name": {"$ref": "#/$defs/Nonempty"}, "member": {"$ref": "#/$defs/Nonempty"}, "components": {"type": "array", "items": {"$ref": "#/$defs/TypedValue"}}}, "required": ["type", "name", "member", "components"], "additionalProperties": false},
         {"properties": {"type": {"const": "clock_reference"}, "place_id": {"$ref": "#/$defs/Nonempty"}}, "required": ["type", "place_id"], "additionalProperties": false},
-        {"properties": {"type": {"const": "reference"}, "universe": {"$ref": "#/$defs/NodeId"}, "object_type": {"$ref": "#/$defs/NodeId"}, "identity": {"type": "string", "pattern": "^([0-9a-f]{2})*$"}}, "required": ["type", "universe", "object_type", "identity"], "additionalProperties": false}
+        {"properties": {"type": {"const": "reference"}, "universe": {"$ref": "#/$defs/NodeId"}, "object_type": {"$ref": "#/$defs/EffectiveDeclarationIdentity"}, "identity": {"type": "string", "pattern": "^([0-9a-f]{2})*$"}}, "required": ["type", "universe", "object_type", "identity"], "additionalProperties": false}
       ]
     },
     "TransitionIdentity": {
