@@ -97,7 +97,10 @@ component is a timed state:
   to be picked (FR-421 "Delays") is a state of its own: its key also names
   the tied identities not yet picked that are still enabled there, in
   canonical order, and not the drawn delay, which its clocks already
-  include; FSL FR-920 states the bytes.
+  include. That name is a third alternative of the key's pending member,
+  beside none and an identity with its random draw; every other key keeps
+  its pending member byte for byte, and a pending member that mixes the
+  alternatives is malformed. FSL FR-920 states the bytes.
 - **Region.** The same, except that each clock, the deadline clock and the
   elapsed clock carry their integer part (at most the cap), whether the
   fractional part is zero, and the position of the fractional part in the
