@@ -6349,6 +6349,33 @@
           "if": {
             "properties": {
               "node_tag": {
+                "const": "expression"
+              },
+              "semantic_form": {
+                "const": "clock_predicate"
+              }
+            },
+            "required": [
+              "node_tag",
+              "semantic_form"
+            ]
+          },
+          "then": {
+            "description": "FR-322, FR-475: the closed clock-predicate wire shape is schema-checked; NodeRef target resolution and canonical ordering are semantic-reader checks.",
+            "properties": {
+              "body": {
+                "$ref": "#/$defs/ClockPredicateBody"
+              },
+              "dependencies": {
+                "uniqueItems": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "node_tag": {
                 "const": "protocol"
               },
               "semantic_form": {
@@ -6523,7 +6550,8 @@
                 "place_reference",
                 "value_read",
                 "deref",
-                "reachability"
+                "reachability",
+                "clock_predicate"
               ]
             }
           }
@@ -9674,6 +9702,122 @@
             }
           },
           "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "ClockPredicateReferenceTerm": {
+      "type": "object",
+      "required": [
+        "term",
+        "target"
+      ],
+      "properties": {
+        "term": {
+          "const": "reference"
+        },
+        "target": {
+          "$ref": "#/$defs/NodeRef"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ClockPredicatePart": {
+      "type": "object",
+      "required": [
+        "term",
+        "members"
+      ],
+      "properties": {
+        "term": {
+          "const": "aggregate"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "object",
+              "required": [
+                "term",
+                "name",
+                "value"
+              ],
+              "properties": {
+                "term": {
+                  "const": "binding"
+                },
+                "name": {
+                  "const": "predicate"
+                },
+                "value": {
+                  "$ref": "#/$defs/ClockPredicateReferenceTerm"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "items": {
+            "$ref": "#/$defs/ClockPredicateReferenceTerm"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ClockPredicateBody": {
+      "description": "FR-322, FR-475: DNF parts begin with a predicate binding and continue with flat bare clock-constraint NodeRef terms. Target kinds, recursion and structural order are deferred to the semantic reader.",
+      "type": "object",
+      "required": [
+        "term",
+        "members"
+      ],
+      "properties": {
+        "term": {
+          "const": "aggregate"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "prefixItems": [
+            {
+              "type": "object",
+              "required": [
+                "term",
+                "name",
+                "value"
+              ],
+              "properties": {
+                "term": {
+                  "const": "binding"
+                },
+                "name": {
+                  "const": "parts"
+                },
+                "value": {
+                  "type": "object",
+                  "required": [
+                    "term",
+                    "members"
+                  ],
+                  "properties": {
+                    "term": {
+                      "const": "aggregate"
+                    },
+                    "members": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/ClockPredicatePart"
+                      }
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
         }
       },
       "additionalProperties": false

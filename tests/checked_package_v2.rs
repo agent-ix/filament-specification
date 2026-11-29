@@ -13334,7 +13334,9 @@ fn tc_966_restored_hybrid_shapes_meet_or_fail_the_published_schema() {
 #[test]
 fn clock_predicate_body_vectors_match_the_v2_schema() {
     let vectors = parsed_fixture(CLOCK_PREDICATE_VECTORS);
-    let node_schema = schema_for_def(&parsed_fixture(SCHEMA), "SemanticNode");
+    let schema = parsed_fixture(SCHEMA);
+    let node_schema = schema_for_def(&schema, "SemanticNode");
+    let body_schema = schema_for_def(&schema, "ClockPredicateBody");
     let mut node = vectors["positive_node"].clone();
     assert!(node_schema.is_valid(&node), "CP-01 is admitted by the V2 schema");
 
@@ -13344,14 +13346,15 @@ fn clock_predicate_body_vectors_match_the_v2_schema() {
     {
         let id = refusal["id"].as_str().expect("refusal id is a string");
         node["body"] = refusal["body"].clone();
-        let errors = node_schema
-            .iter_errors(&node)
+        assert!(!node_schema.is_valid(&node), "{id} is refused as an expression node");
+        let errors = body_schema
+            .iter_errors(&node["body"])
             .map(|error| error.instance_path().to_string())
             .collect::<Vec<_>>();
-        assert!(!errors.is_empty(), "{id} is refused by the V2 schema");
+        assert!(!errors.is_empty(), "{id} is refused by the clock-predicate body schema");
         assert!(
-            errors.iter().all(|path| path.starts_with("/body")),
-            "{id} is refused at the expression body: {errors:?}"
+            errors.iter().all(|path| path.is_empty() || path.starts_with("/members")),
+            "{id} is refused within the expression body: {errors:?}"
         );
     }
 }
