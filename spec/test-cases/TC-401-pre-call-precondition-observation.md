@@ -21,7 +21,9 @@ its verdict does not depend on any post-side content of an invocation.
 
 Reuse the pre-version=1 operation of TC-046, with the precondition
 `self.version = 1 and delta > 0` and a parameter `delta`, and a state-machine
-operation `advance(step: Integer)` with the precondition `self.count < 10`.
+operation `advance(step: Integer)` whose `pre` is `[CountBelowTen]`, naming the
+machine's `quire` clause `CountBelowTen` (`self.count < 10`) in its
+`clauses[]` (FR-208 "Operation contracts").
 
 | Vector | Input | Expected result/disposition |
 | --- | --- | --- |

@@ -93,9 +93,7 @@ chooses.
 
 ### Refusals
 
-Every refusal of this requirement names the clause's IR node identity (for a
-clause an operation's `pre` or `post` names, the operation's identity with the
-entry's kind and position),
+Every refusal of this requirement names the clause's IR node identity,
 the unresolved segment or the absent node identity, and the clause's FCD
 `origin`, as FR-272 states for a `missing-name` during model intake. A
 qualified name whose segments after the self alias name no node of the package
@@ -106,6 +104,11 @@ absent node identity, for example `ix://test/orders/Nope`; once the type
 resolves, a case the variant type does not declare is `ill_typed`/`type-mismatch`
 at the name, naming the type and the case. Each occurrence of a refused
 qualified name is reported separately, in source order within the clause.
+
+Resolution depends only on the clause and its owner. A clause that several
+`pre` or `post` entries name, of one operation or of several, is resolved once
+and its refusals are reported once, at the clause's own IR node identity and
+`origin`, never once per entry that names it.
 
 ## Acceptance Criteria
 
@@ -119,7 +122,7 @@ qualified name is reported separately, in source order within the clause.
 | FR-470-AC-6 | With a second namespace `Billing` listing `Invoice`, an invariant of `Invoice` naming `Billing::OrderStatus::Draft` resolves to the case key of AC-1, and one naming `OrderManagement::OrderStatus::Draft` refuses `missing_declaration`/`missing-name` at `OrderManagement`. | Test |
 | FR-470-AC-7 | A domain clause naming `OrderManagement::OrderStatus::Shipped`, a case the variant type `OrderStatus` does not declare, refuses `ill_typed`/`type-mismatch` at the name, naming `OrderStatus` and `Shipped`; two such names in one clause give two refusals in source order. A name `OrderManagement::Nope::Draft`, whose type resolves to nothing, refuses `missing_declaration`/`missing-name` naming the absent node `ix://test/orders/Nope`. | Test |
 | FR-470-AC-8 | A domain clause whose text begins with `model M = "test/orders";`, with `import`, with `profile` or with a `quire` header refuses `invalid_syntax`/`unexpected-token` at that first token, and no name in the clause is resolved. | Test |
-| FR-470-AC-9 | A clause of `Order` that the `post` of operation `Order/place` names, naming `OrderManagement::OrderStatus::Placed`, resolves to `(test/orders, ix://test/orders/variant/OrderStatus-Placed)` through the self alias of `Order`, and the same clause naming `M::OrderStatus::Placed` refuses `missing_declaration`/`missing-name` at `M`. | Test |
+| FR-470-AC-9 | A clause `PlacedAfter` of `Order` that the `post` of operation `Order/place` names, naming `OrderManagement::OrderStatus::Placed`, resolves to `(test/orders, ix://test/orders/variant/OrderStatus-Placed)` through the self alias of `Order`, and the same clause naming `M::OrderStatus::Placed` refuses `missing_declaration`/`missing-name` at `M`, naming the clause's IR node identity `ix://test/orders/Order/PlacedAfter` and its `origin`; when the `pre` of `Order/place` also names that clause, the refusal is still reported exactly once. | Test |
 | FR-470-AC-10 | The guard clause `GuardOpen` of a transition of state machine `Fulfilment`, a member of namespace `OrderManagement`, naming `OrderManagement::OrderStatus::Draft` resolves to the case key of AC-1 through the self alias of `Fulfilment`, byte-equal under both importing units of AC-3; the same guard naming `M::OrderStatus::Draft` refuses `missing_declaration`/`missing-name` at `M`. | Test |
 
 ## Dependencies
