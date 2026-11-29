@@ -88,7 +88,8 @@ At `q = 0` a `uniform`, `uniform[a, b]` or `exponential` delay over a window of
 positive length takes no draw value and no choice index: its grid value is
 `u = 0`, and its delay is the derivation above at `u = 0`. A `discrete` delay,
 and a `uniform` or `uniform[a, b]` delay over a window made only of points
-(FR-188's weighted choice), draw and take a choice index at every `q`.
+(FR-188's weighted choice), draw and take a choice index at every `q`, except a one-item choice (a window
+holding one point), which draws nothing.
 
 ## Identity
 
