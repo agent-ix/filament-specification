@@ -72,7 +72,10 @@ no distribution gives and every scheduled identity, and random arguments are
 drawn by FR-406. A `discrete` delay distribution applies under every
 scheduler as it does under a workload: the race draws given delays with their
 probabilities, so the subject is a Markov decision process decided by its
-minimum and maximum.
+minimum and maximum. When two or more identities draw the least delay, the
+scheduler picks them one at a time at that instant, among those not yet
+picked that are still enabled, each pick after the outcome of the one
+before, and once none is left every identity draws afresh.
 
 `under W` resolves the scheduled identity and, through FR-420's race, every
 delay a `discrete` distribution gives: each race outcome at a timed
@@ -314,7 +317,10 @@ witness scheduler chooses each free delay, in units on a digital process, per dr
 given delays (FR-413). A timed path of a path set carries each step's delay and
 replays by FR-181 timed replay; at its last timed state no admissible discrete
 step precedes the event's time horizon, which replay checks from the guards
-and time invariants. A certificate is an FR-725 timed-product certificate, keyed by digital or
+and time invariants. A free step the witness scheduler declines is not
+evidence that no admissible discrete step precedes the horizon: a path that
+waits at a quiescent state records its entry into the idle tail as a step of
+the witness, which replay checks as that scheduler's choice. A certificate is an FR-725 timed-product certificate, keyed by digital or
 region product states, and the checker rebuilds the digital or region process
 itself (FR-751, FR-752, FR-753). The digital process's size grows
 with the scaled constants and is bounded only by the request's `max_states`.
