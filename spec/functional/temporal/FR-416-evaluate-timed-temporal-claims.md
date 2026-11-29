@@ -84,7 +84,9 @@ settle only a verdict that holds on these runs.
 #### Idle tail
 
 A discrete state is **quiescent** when no time invariant applies at it and it
-is not urgent. A run whose discrete steps end at a quiescent state continues
+is not urgent. A time invariant whose body bounds no clock of the state, such
+as one whose body ranges over an empty collection, does not make the state
+non-quiescent. A run whose discrete steps end at a quiescent state continues
 with terminal stutter positions that repeat that state, each stamped after a
 positive delay of any length (one tick period under a tick source). Every such
 choice of delays is an admitted run. An every-behaviour claim quantifies over
