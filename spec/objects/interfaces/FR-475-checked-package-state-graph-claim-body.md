@@ -52,14 +52,29 @@ below.
   - `target` — a `reference` to the predicate node of `P` for `possible`
     and `always possible`, and of `Y` for `unique path`.
 - **predicate nodes** — each `from` and `target` target is exactly one of
-  two node forms, with `semantic_type` the `scalar_type`/`boolean` node: an
-  `expression` node, the predicate's Boolean term, or a `value`/`literal`
-  node, a constant predicate such as `true`, as
+  these node forms, with `semantic_type` the `scalar_type`/`boolean` node: an
+  `expression` node, the predicate's Boolean term, including the
+  `clock_predicate` expression defined below, or a `value`/`literal` node, a
+  constant predicate such as `true`, as
   [FR-322](FR-322-checked-package-artifact.md)'s body grammar encodes it. No
   other node form is a predicate, a Boolean-typed `temporal`, `state` or
   `claim` node or a `function` node included. That a predicate reads no operation anchor, result or
   pre-state is the checker's admission rule (FR-390 "Admission"); the reader
   does not check it again.
+- **`clock_predicate` expression** — a derived Boolean expression node with a
+  closed body containing exactly the required `parts` aggregate. The nonempty
+  aggregate is disjunctive normal form: each part is one conjunction with
+  the first binding `predicate`, whose value is a `reference` to one
+  discrete-state predicate node, followed by one or more bare `reference`
+  terms to `clock_constraint` nodes of FR-322. A part is an aggregate in the
+  flat style of `clock_guard.parts`; it has no extra fields or nested
+  constraint aggregate. The predicate reference is an expression or Boolean
+  literal node as defined here, and is not itself a `clock_predicate` node,
+  so clock predicates cannot recurse.
+  Each constraint reference resolves to an FR-322 `clock_constraint` node.
+  `clock_predicate` is admitted as a predicate reference at the existing
+  state-predicate positions of FR-640, but this package form does not admit a
+  clock-reading source construct in the FSL reader.
 - **semantic_type** — the `scalar_type`/`boolean` node.
 - **declaration** — none. The node has a derived node id, as a
   `temporal`/`temporal_clause` node does: it carries no `declaration` and no
@@ -139,6 +154,7 @@ which precedes this step.
 | FR-475-AC-2 | A claim written without `over` encodes `over` as the empty aggregate; `possible Anything using v { true }` references the Boolean `value`/`literal` node of `true` as its `target` and is admitted; an `always possible` claim written without `from` and the same claim written `from (true)` have one node id, `from` referencing the `true` literal node; two declarations of one claim with different names share one node and carry two `claim` occurrences with ordinals 0 and 1. | Test (TC-960) |
 | FR-475-AC-3 | `possible P` and `always possible P` over one `P` have different node ids and different obligation identities; an `over` claim has one item and one obligation identity over all its instances, which binds no instance, and two requests that differ only in a universe list, its order included, have different obligation identities; one claim requested over two subjects with different initial states keeps one node id and has two obligation identities; a claim that differs only in whitespace and comments has the same node id and obligation identity. | Test (TC-960) |
 | FR-475-AC-4 | A body with `from` and `target` swapped in order refuses `invalid_semantic_graph`; `kind` `eventually-possible` refuses `invalid_package`/`invalid-value` at `/semantic_graph/nodes/{n}/body/members/0`; a `possible` node whose `from` is a reference, a `unique-path` node whose `from` is the empty aggregate, and an `over` that is a text literal each refuse `invalid_semantic_graph`; with `dependencies` rewritten to the body's targets, a `target` naming a `value`/`parameter` node, and a `target` naming a `temporal`/`temporal_clause` node, each refuse `ill_typed`/`operator-ineligible` at the target; a node whose `dependencies` omit its `target` refuses `invalid_semantic_graph` at `/dependencies`. | Test (TC-960) |
+| FR-475-AC-5 | A Boolean `clock_predicate` expression is admitted as a predicate node for `from` or `target` when its nonempty `parts` each begin with exactly one `predicate` binding to a discrete-state predicate and continue with at least one bare `clock_constraint` reference; a part with a missing or duplicate `predicate` binding, a bare or nested predicate reference, no constraint reference, a nested constraint aggregate, an extra field, a recursive `clock_predicate` reference, or a reference to a non-constraint node is refused. A clock-predicate node is a valid predicate reference here, while an FSL source clock-reading predicate remains unavailable until the later reader route. | Test (TC-1767, TC-353) |
 
 ## Published artifacts
 

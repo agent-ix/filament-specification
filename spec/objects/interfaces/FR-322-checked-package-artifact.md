@@ -5879,6 +5879,39 @@ dispatch candidate, several candidates of one dispatch table each joined to its
 own row, and the empty member), the schema refusals and the schema-valid reader refusals with exact
 codes, causes and loci; TC-987 consumes it.
 
+### Clock-reading predicate expression
+
+A `clock_predicate` is a closed Boolean `expression` form with exactly one
+required `parts` binding. `parts` is a nonempty aggregate of nonempty
+aggregates in disjunctive normal form. Every part begins with exactly one
+`predicate` binding whose value is a `reference` to a Boolean expression or
+Boolean literal node that does not itself have the `clock_predicate` form;
+the remaining members are one or more bare `reference` terms to
+`clock_constraint` nodes. This is the same flat part shape used by
+`clock_guard.parts`: the constraints are not wrapped in a nested aggregate.
+Each constraint is a closed FR-322 `clock_constraint` body. Its quantity is
+normalized exactly into the canonical unit/value spelling before identity is
+computed, while its comparison and bound remain identity-bearing values.
+Within each part, constraints are strictly ordered by the structural
+`clock_constraint` key defined by FR-322-AC-265; DNF parts are strictly
+ordered by the structural key of their predicate and ordered constraints.
+The producer canonicalizes source order before emission. The reader rejects
+noncanonical wire ordering. Structural identity therefore equates `1 s` and
+`1000 ms`, and reversed source constraint/part order, but distinguishes
+different comparisons or bounds.
+
+The derived identity path begins `["expression", "clock_predicate",
+"parts"]`:
+for each part in canonical order it appends `"predicate"`, an operand segment
+naming that part's predicate node, `"constraints"`, one operand segment for
+each constraint in canonical order, and `"next_part"` between parts. For a
+single-part predicate `P` with constraint `C`, the path is
+`["expression", "clock_predicate", "parts", "predicate", {"operand": p},
+"constraints", {"operand": c}]`, where `p` and `c` are the assigned operand-row
+slots for `P` and `C`. This path includes normalized constraint node
+identities and the predicate node identity; it does not depend on source
+order.
+
 ### Timed-model nodes
 
 CheckedPackage V2 carries admitted timed models in `semantic_graph.nodes`.
@@ -7207,6 +7240,8 @@ paths are `[0, 0]` and `[1, 0]`, encoded canonically as
 record or tuple value. Counting the shared application only once, walking
 parents in reverse order or resetting the previous path between parents
 fails these row-pairing and path assertions.
+
+| FR-322-AC-554 | The checked-package V2 schema admits only a `clock_predicate` expression body with exactly one required `parts` aggregate; each nonempty part begins with one `predicate` binding to a Boolean expression or Boolean literal that is not itself a `clock_predicate`, followed by one or more bare references to `clock_constraint` nodes. It refuses missing/duplicate predicate bindings, bare or nested predicate terms, empty parts, no constraints, nested constraint aggregates, extra fields and wrong-kind constraint targets. The producer emits constraints in structural-key order and parts in structural order; the strict reader refuses a constraint out of order at `/semantic_graph/nodes/{i}/body/members/0/value/members/{p}/members/{c}` and a part out of order at `/semantic_graph/nodes/{i}/body/members/0/value/members/{p}`, both `invalid_semantic_graph` with no cause, at the first descending member. Canonical identity gives the same body for equivalent normalized quantities (`1 s` and `1000 ms`) and reversed source part/constraint order, while different comparison operators or bounds produce different expression ids. | Test (TC-1767) |
 
 ## Dependencies
 
