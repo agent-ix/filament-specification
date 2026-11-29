@@ -3360,6 +3360,47 @@ fn tc_431_state_graph_result_instance_and_evidence_list() {
     }
 }
 
+/// FR-393-AC-8: an instance's `parameter` and `key` are null together or not
+/// at all, and a state-graph result entry's key stays typed.
+#[trace("TC-431", "FR-393-AC-8")]
+#[test]
+fn tc_431_graph_instance_parameter_and_key_are_null_together() {
+    let evidence = definition("GraphEvidence");
+    let result = definition("Result");
+    let key = json!({"type": "integer", "value": "1"});
+    let instance = |parameter: Value, key: Value| {
+        json!({"type": "instance", "parameter": parameter, "key": key})
+    };
+    let arm = |instance: &Value| {
+        json!({
+            "type": "graph-evidence",
+            "arm": "trap",
+            "instance": instance,
+            "stem": {"type": "model-path", "initial": "0", "steps": []}
+        })
+    };
+    let entry = |instance: &Value| {
+        json!({
+            "request_index": 0,
+            "backend": "engine",
+            "kind": "temporal-satisfaction",
+            "result": "inconclusive",
+            "cause": {"type": "undecided-successor"},
+            "instance": instance
+        })
+    };
+    for admitted in [instance(Value::Null, Value::Null), instance(json!("c"), key.clone())] {
+        let value = arm(&admitted);
+        assert!(evidence.is_valid(&value), "{admitted}: {:?}", errors(&evidence, &value));
+    }
+    for refused in [instance(json!("c"), Value::Null), instance(Value::Null, key)] {
+        assert!(!evidence.is_valid(&arm(&refused)), "{refused}");
+        assert!(!result.is_valid(&entry(&refused)), "result entry: {refused}");
+    }
+    let unbound = instance(Value::Null, Value::Null);
+    assert!(!result.is_valid(&entry(&unbound)), "a result entry's key is never null");
+}
+
 /// FR-331-AC-71, FR-393-AC-7: a proved witnessed entry carries its evidence as
 /// a non-empty array of witness arms, and no other proof basis carries any.
 #[trace("TC-431", "FR-331-AC-71")]

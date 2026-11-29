@@ -50,13 +50,16 @@ runs.
     ([FR-712](../../functional/analysis/FR-712-analyze-state-graph-claims-over-a-timed-model-subject.md))
     also carries `delay`, the FR-181 delay before the step as a
     `{"numerator","denominator"}` exact rational in the model's unit.
-- **Instance** — the `over` binding of the instance the evidence is for:
-  `{"type":"instance","parameter":"<ident>","key":<encoded>}`, with `key`
-  the bound object's universe key in FR-181 typed canonical form, or `null`
-  for a clause with no `over` parameter. For a single-existential claim
-  (FR-396) with two or more object parameters, `instance` is instead the
-  FR-400 `Instance` list, one entry per object parameter in declaration
-  order.
+- **Instance** — the object binding of the instance the evidence is for:
+  `{"type":"instance","parameter":<parameter>,"key":<key>}`. For a clause with
+  one object parameter (a state-graph clause's `over` parameter, or the one
+  object parameter of a single-existential claim (FR-396)), `parameter` is
+  that parameter's identifier and `key` is the bound object's universe key in
+  FR-181 typed canonical form. For a clause with no object parameter,
+  `parameter` and `key` are both `null`; neither member is ever `null` without
+  the other, and neither is omitted. For a single-existential claim with two
+  or more object parameters, `instance` is instead the FR-400 `Instance` list,
+  one entry per object parameter in declaration order.
 - **WitnessSource** — exactly one of
   `{"type":"sampled","seed":"<decimal>","trace_index":"<decimal>"}`,
   `{"type":"explored"}` or `{"type":"unrolled","depth":"<decimal>"}`.
@@ -152,6 +155,7 @@ member:
 - a `loop_entry` on an entry of a form that carries none, an absent
   `loop_entry` on an entry of a form that requires one, or a `loop_entry`
   greater than the path's number of steps;
+- an `instance` with exactly one of `parameter` and `key` `null`;
 - an `instance` whose parameter or key does not match the clause, or is not
   one of the item's instances (FR-390, FR-396); and an `instance` list where the clause has fewer than two object
   parameters, a single-parameter form where it has two or more, or a list
@@ -183,6 +187,7 @@ member:
 | FR-393-AC-4 | Two envelopes whose evidence is equal but whose subject or claim differs have different obligation identities. | Test (TC-335) |
 | FR-393-AC-6 | The evidence of a single-existential claim with two object parameters carries `instance` as a two-entry list in declaration order and reads back byte-identically; a one-entry list, the single-parameter form, a swapped order and a tuple that is not an instance of the item each refuse `invalid_runtime_input`/`invalid-value` before replay. | Test (TC-335) |
 | FR-393-AC-7 | A `proved` single-existential item with two instances `p` then `q` carries `evidence` as an array of exactly two `witness` arms, the first with `instance` `{"type":"instance","parameter":"v","key":<p's key>}` and the second with `<q's key>`, and the array reads back byte-identically; an empty array, a bare object, an array of one, an array in the order `q`, `p`, an array repeating `p`, an array holding a `trap` arm, and an array on a `refuted` item each refuse `invalid_runtime_input`/`invalid-value` before replay. | Test (TC-335, TC-431) |
+| FR-393-AC-8 | The evidence of a clause with no object parameter carries `instance` as `{"type":"instance","parameter":null,"key":null}` and reads back byte-identically. An `instance` with a null `parameter` and a typed `key`, and one with a `parameter` identifier and a null `key`, are refused by the `GraphEvidence` schema and by the reader; the null pair on a clause with an object parameter is refused by the reader. Each reader refusal is `invalid_runtime_input`/`invalid-value` before replay. | Test (TC-335, TC-431) |
 
 ## Dependencies
 

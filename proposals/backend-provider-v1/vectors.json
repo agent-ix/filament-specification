@@ -3647,7 +3647,7 @@
               "arm": "witness",
               "instance": {
                 "type": "instance",
-                "parameter": "a",
+                "parameter": null,
                 "key": null
               },
               "paths": [
@@ -3674,7 +3674,7 @@
               "arm": "trap",
               "instance": {
                 "type": "instance",
-                "parameter": "a",
+                "parameter": null,
                 "key": null
               },
               "stem": {
@@ -12416,6 +12416,33 @@
           "op": "replace",
           "path": "/counterexamples/0/counterexample/arm",
           "value": "cycle"
+        }
+      ]
+    },
+    {
+      "name": "graph-instance-parameter-without-key",
+      "base": "state-graph-and-hyper-outcome",
+      "owner": "FR-393",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/counterexamples/0/counterexample/instance/parameter",
+          "value": "a"
+        }
+      ]
+    },
+    {
+      "name": "graph-instance-key-without-parameter",
+      "base": "state-graph-and-hyper-outcome",
+      "owner": "FR-393",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/counterexamples/0/counterexample/instance/key",
+          "value": {
+            "type": "integer",
+            "value": "1"
+          }
         }
       ]
     },
