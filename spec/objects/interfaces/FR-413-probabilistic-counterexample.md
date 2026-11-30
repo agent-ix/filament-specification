@@ -63,8 +63,10 @@ a timed subject under a workload with free delays
 [FR-421](../../functional/temporal/FR-421-check-probabilistic-timed-claims-exactly.md)),
 per drawn vector of the given delays, the delay of each racing identity whose
 delay is free. Under every scheduler with
-no fairness set the witness is memoryless and deterministic. For a claim with
-a fairness set it is memoryless and randomized: each entry may give a
+no fairness set the witness is memoryless and deterministic, except for the
+derived TS-5 observation-admissibility policy of a timed idle tail. For a claim
+with a fairness set, or for that timed idle policy, it may be memoryless and
+randomized: each entry may give a
 distribution over choices with exact rational probabilities in the form
 `{"type":"randomized","choices":[{"choice":c,"probability":p}, ...]}`.
 It SHALL contain at least two alternatives with distinct `choice` values;
@@ -75,7 +77,15 @@ where a draw has several post-states, or a free delay. The wire schema fixes
 the wrapper and member shapes; replay checks distinctness, positivity, the
 upper bound and exact sum. The randomized witness must be fair: every bottom
 strongly connected component of the chain it induces on the evidence's states
-meets the fair-end-component condition of FR-406. For a
+meets the fair-end-component condition of FR-406 when a fairness set is authored.
+For a derived TS-5 timed policy, replay instead checks the original recurrent
+continuation for almost-sure observation and time progress, including after
+the objective first holds. The canonical idle choices are exactly the
+singleton ProductAction arrays `["enter-idle-delay"]`, `["idle-delay"]` and
+`["idle-observe"]`, the same bodies that a certificate policy uses (FR-412).
+They carry no operation identity or additional member. Replay rederives which
+one is enabled in the actual timed state; a delay is not an observation.
+For a
 long-run refutation with a fairness set, where the infimum need not be
 attained, the provider mixes the actions the optimum leaves out with
 probability `2^-k`, raising `k` until the induced chain's exact value is past
@@ -109,6 +119,7 @@ defined on the evidence's states only.
 | `mean-of-fraction` | `type`, `comparison`, `threshold` | `greater-or-equal` or `less-or-equal` | `threshold` is the exact FR-413 rational |
 | `long-run-fraction` | `type`, `comparison`, `threshold` | `greater-or-equal` or `less-or-equal` | `threshold` is the exact FR-413 rational |
 | `expected-total` | `type`, `comparison`, `threshold` | `greater-or-equal` or `less-or-equal` | the form of an `expected accumulate R until holds(B)` claim (FR-407); `threshold` is the exact FR-413 rational, in the reward's unit; a `StatisticalVerdict` never carries this form, since the claim is exact-only |
+| `expected-elapsed` | `type`, `comparison`, `threshold` | `greater-or-equal` or `less-or-equal` | the form of an `expected elapsed until holds(B)` claim (FR-407); `threshold` is the exact FR-413 rational in the checked time unit; a `StatisticalVerdict` never carries this exact-only form |
 
 The comparison and threshold are the checked claim's own values. For example,
 a `probability <= θ` is written `{"type":"probability",
@@ -296,6 +307,8 @@ the every-behaviour claim "the event holds on every behaviour" (FR-161).
 | FR-413-AC-17 | A `ProbabilisticCounterexample.bound` has exactly one FR-413 form: `probability`, `mean-of-fraction`, and `long-run-fraction` each carry exactly `type`, `comparison`, and `threshold`; `quantile` carries exactly those plus `level`. The schema admits these four type spellings (`expected-total` is FR-413-AC-19) and each comparison permitted by FR-407, preserves the checked claim's comparison and threshold, and keeps quantile `level` separate from its measure threshold. It refuses missing or extra members, an unknown type or comparison, and a non-rational threshold or level; the result reader also refuses a quantile level outside `0 < level < 1` or a bound not equal to the checked claim. | Test (TC-431, TC-358) |
 | FR-413-AC-18 | On a cyclic `INFINITE-TRACE` subject with an unwindowed `eventually`, `always`, or `until` claim, provider path-set search does not start and no path set is emitted, even when a finite set of paths would cross the bound. For an admitted subject, replay derives the accepting/rejecting bottom-component unions and verifies the `lower` certificate for the violating side: the lower bound exceeds `1 − θ` for `>= θ` and exceeds `θ` for `<= θ`. TC-433 covers the `always`, `until`, and `eventually <=` reproductions. | Test |
 | FR-413-AC-19 | The `bound` of a counterexample to an `expected accumulate R until holds(B) <= c` or `>= c` claim is exactly `{"type": "expected-total", "comparison", "threshold"}`, with `comparison` `less-or-equal` or `greater-or-equal` as the claim writes it and `threshold` the exact `c` in the reward's unit. The `ProbabilisticBound` schema admits both and refuses the form with a `level` or any other extra member; the `StatisticalVerdict.bound` schema refuses `expected-total`. | Test (TC-431) |
+| FR-413-AC-20 | The `bound` of an `expected elapsed until holds(B)` counterexample has exactly `type: "expected-elapsed"`, the claim's `comparison` (`less-or-equal` or `greater-or-equal`) and its exact rational `threshold` in the checked time unit. The backend-provider schema admits both comparisons and refuses a missing member, a strict or unknown comparison, a non-rational threshold, a `level` or any other extra member. `StatisticalVerdict.bound` refuses this exact-only form. | Test (TC-431) |
+| FR-413-AC-21 | A timed expected-elapsed counterexample carries the canonical idle ProductActions directly in its scheduler or as alternatives of its existing randomized wrapper, including the exact `3/4` IdleDelay and `1/4` IdleObserve distribution. The schema rejects a one-alternative wrapper, an extra wrapper or alternative member and a non-rational probability. Replay checks the closed action body, enabledness, distinct alternatives, positive probabilities with exact sum 1, and original TS-5 continuation progress; schema admission alone establishes none of those semantic facts. | Test (TC-431) |
 
 ## Dependencies
 
