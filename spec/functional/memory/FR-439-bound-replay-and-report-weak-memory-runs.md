@@ -127,9 +127,11 @@ observation and domain selection for source and checked-package subjects.
 It SHALL retain writing and no-write successor alternatives through this
 decision even when they share one transition identity. Pending loads are
 united across the alternatives: one alternative's acquire load cannot
-erase another alternative's pending load. Potential footprints establish
-sharing and memory backing; they do not establish a concrete no-write
-application. No additional reachable-state exploration is required for
+erase another alternative's pending load. Enabled application footprints
+at the supplied observation determine sharing; a writer whose selected
+precondition is false contributes no enabled footprint. Potential
+footprints reserve memory backing only and do not establish sharing or a
+concrete no-write application. No additional reachable-state exploration is required for
 this pre-check. A pre-check stop retains its existing refusal or budget
 outcome and is not an empty warning set.
 
@@ -193,7 +195,7 @@ race` ([FR-438](FR-438-report-data-races.md)).
 | FR-439-AC-9 | An item over the load-buffering litmus (TC-391 LT-06) resolved to `ra` has the terminal record `warnings` hold two `memory.load-buffering-shape{load, store}` warnings, one per branch's distinct (load, store) shape, with the result, counterexample and obligation identity equal to the settlement without it; the same item resolved to `sc` or `tso` carries none; a candidate whose descriptor has no `memory_models` receives `SB` (TC-390) resolved to `sc` and not `SB` resolved to `tso` or `ra`. | Test (TC-393) |
 | FR-439-AC-10 | The `ra` counterexample of TC-390 SB-05's protocol (every store and load `seq_cst`) to the claim `always holds(not (c1.r = 1 and c2.r = 1))` replays. | Test (TC-394) |
 | FR-439-AC-11 | An `ordering_restrictions` entry with `access` `rmw`, `written` `null` and `effective` `relaxed`, one with `access` `load`, `written` `release` and `effective` `relaxed`, and one with `access` `local`, `written` `release` and `effective` `null` are admitted; an entry whose `access` is outside `load`, `store`, `rmw` and `local`, whose `effective` member is missing, or that carries an extra member is refused. | Test (TC-389, TC-431) |
-| FR-439-AC-12 | For each source and checked-package subject in TC-393 MB-14 through MB-18, the application pre-check distinguishes unchanged shared RMW applications as loads with their read ordering from writing RMW applications, retains both alternatives when they share a transition identity, and produces exactly the specified warning pairs. Effective relaxed loads start pairs; effective acquire or seq_cst loads clear pending loads only on their own alternatives; a writing RMW is neither an endpoint nor an acquire-load barrier. | Test |
+| FR-439-AC-12 | For each source and checked-package subject in TC-393 MB-14 through MB-18 and MB-20, the application pre-check distinguishes unchanged shared RMW applications as loads with their read ordering from writing RMW applications, retains both alternatives when they share a transition identity, and produces exactly the specified warning pairs. Effective relaxed loads start pairs; effective acquire or seq_cst loads clear pending loads only on their own alternatives; a writing RMW is neither an endpoint nor an acquire-load barrier. A disabled writer contributes no enabled footprint and its reserved potential backing alone cannot make an otherwise local load/store pair warning-eligible. | Test |
 | FR-439-AC-13 | In TC-393 MB-19, a parent load pairs with its own later store after a nested parallel but not with a child branch's store; sibling branches do not contribute endpoints to each other's pairs. | Test |
 
 ## Dependencies

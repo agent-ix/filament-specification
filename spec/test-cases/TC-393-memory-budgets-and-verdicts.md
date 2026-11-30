@@ -48,8 +48,9 @@ bound-limited state count and method.
 | MB-17 | under `ra`, `R(x, relaxed); Store(y)`, with one R transition identity admitting both an unchanged and a writing shared post-state; also `Load(x, relaxed); R(z, acquire); Store(y)` with both such R successors | the first has exactly (R, Store) from the unchanged alternative; the second has exactly (Load, Store) from the writing alternative. Neither transition-only deduplication nor the acquire alternative removes another alternative's pair |
 | MB-18 | MB-14's relaxed unchanged RMW followed by a store to the same shared location, then MB-14 and MB-15 resolved to `sc` and `tso` | no warning in any variant |
 | MB-19 | under `ra`, an enclosing branch has `Load(x, relaxed); parallel Inner { branch a Store(y); branch b Load(x, relaxed); } join all [a, b]; Store(y)`, with a separate outer branch making x and y shared | the enclosing load pairs only with the enclosing store after the join; the inner load and store produce no sibling pair, and the enclosing load produces no pair with the inner store |
+| MB-20 | under `ra`, one branch has `Load(x, relaxed); Store(y)` and the other branch's writers of x and y have selected preconditions that are false at the supplied observation; potential footprints still reserve backing | no warning on either source or checked-package input: the disabled writers contribute no enabled footprint, so potential backing does not make x or y shared |
 
-Run MB-14 through MB-19 through both source and strict checked-package
+Run MB-14 through MB-20 through both source and strict checked-package
 subjects with the same observation and domain selections. Compare the
 terminal JSON warning endpoints with the specified transition identities;
 each positive warning remains outside the result, counterexample and
