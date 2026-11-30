@@ -123,6 +123,16 @@ vectors SHALL remain distinct; None is not a fabricated zero component.
 
 ## Checker
 
+The conditional timed delay-weighted long-run family of
+[FR-725](FR-725-timed-product-probability-certificate.md) has its own exact
+member set, endpoint-product rows and document-level realization. Its
+transported component gain equals its dimensionless ratio value; centered
+gain is derived as gain minus value, exactly 0. Its top routing/ranks apply
+only before commit, and its causal recipe proves open-endpoint sharpness.
+Those conditional rules replace the ordinary gain, stationary-witness and
+ranking rules below only for that joint timed family. Other forms retain
+their exact member sets and gain conventions unchanged.
+
 `check_probability_certificate` recompiles the package, re-admits the subject
 and re-enumerates the product through the native transition relation and the
 monitor: every reachable product state for an `upper`, `exact` or `long-run`
@@ -663,6 +673,14 @@ the initial verdict unchanged. No other profile is refused for a cycle.
 | FR-412-AC-42 | For a `long-run` `minimum` or `maximum` proof, `values` is constant on each component, lies on the optimizer's correct side of its component value `ρ_C` and every exiting action's expected successor value, and equals at least one of those options. Outside components, each state value equals the optimizer over all enabled actions' expected successor values. The checker rejects a wrong-side comparison, unequal component-state values, a missing attaining option, or a failed outside-component equality as `inequality-fails` at the failing state (or the component's first state when no option attains it). On the two-phase model of TC-2117, maximum values `0` at phase 0 and `1` at phase 1 are rejected because `go` has expected value 1, and minimum values `1` at both phases are rejected because the shared component value `v_C=1` exceeds `ρ_C=0`; the actual extrema are 1 for maximum and 0 for minimum, so the claims `<= 1/2` and `>= 1/2` are refuted. | Test (TC-2117) |
 | FR-412-AC-43 | The backend-provider schema admits each of `["enter-idle-delay"]`, `["idle-delay"]` and `["idle-observe"]` as a certificate policy choice, directly and within the existing exact-rational randomized wrapper. It rejects an empty or extended idle array, an unknown idle tag, an object-shaped idle alias, a one-alternative randomized wrapper, a malformed probability or an extra wrapper or alternative member. Existing transition, reset and fair-reset randomized forms retain their admission. Action enabledness and TS-5 continuation progress remain independent-checker obligations. | Test (TC-431) |
 | FR-412-AC-44 | `CertificateIdentity` admits all three required members `node_id`, `model` and `ordinal`, with `model` either null for an authored obligation without an owning domain package or its nonempty owner identity. It rejects an omitted member, empty or non-string/non-null model, malformed node or ordinal, and any extra identity member. A referenced subject model is not a replacement for a missing owner. | Test (TC-431) |
+
+### Conditional timed ratio qualification
+
+The wire schema distinguishes FR-725's closed new family from existing
+certificate forms. It does not establish equality of gain and value,
+source-model key/control algebra, causal anchor coverage/interior, component
+equations or recurrence progress. These are native independent-reader/checker
+obligations; transport shape tests cannot discharge them.
 
 ## Dependencies
 
