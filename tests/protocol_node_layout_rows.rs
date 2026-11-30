@@ -233,8 +233,8 @@ fn appended_fence_event_and_await_nodes_are_schema_valid() {
         binding("role", term(0)),
         binding("compensation", term(0)),
         binding("binder", term(0)),
-        binding("related", term(1)),
-        binding("constraint", term(2)),
+        binding("related", term(2)),
+        binding("constraint", term(3)),
     ]);
     nodes.push(("event".to_owned(), event));
     let mut wait = appended.clone();
