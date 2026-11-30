@@ -29,7 +29,7 @@ Scope: FR-824-AC-1 to FR-824-AC-3 and FR-824-AC-8 to FR-824-AC-9.
 4. Execute the bounded plan `verify Release using p { check tested claim
    NoInitial::CheckCells method model_based_test domain M::NoInitial bound
    100; }` over package `test/no-initial`. `NoInitial` declares only
-   `cells: Population<Cell>`, `Cell` is record value type
+   `cells: Population<Cell>`, `Cell` is object type
    `ix://test/no-initial/Cell` with `value: Int[0,1]`, and `CheckCells` is a
    state clause whose predicate is `true`. Send:
    `{"plan":"Release","universe_snapshot":"universe.json","seed":7,"max_trace_length":8}` and no `initial`. The admitted snapshot is:
@@ -68,5 +68,5 @@ Scope: FR-824-AC-1 to FR-824-AC-3 and FR-824-AC-8 to FR-824-AC-9.
   refusal fixture's complete `cells` row and `complete: false`
   `unbounded_cells` row leave `unbounded_cells` without a finite universe and yield `declined`
   with `requires_bound`/`requires-bound`, member `subject`, and the FR-120
-  root list containing member type key `{package:"test/no-initial",path:["model","record_value_type","ix://test/no-initial/Cell"],ordinal:0}` before any case runs; a plan without a
+  root list containing member type key `{package:"test/no-initial",path:["model","object_type","ix://test/no-initial/Cell"],ordinal:0}` before any case runs; a plan without a
   consuming step refuses `unknown-member` at `/universe_snapshot`.
