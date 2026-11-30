@@ -285,11 +285,16 @@ every racing delay given, where the subject is a Markov chain
 route is the digital process, on the minimum or maximum (FR-421-AC-18). The
 Description requires an exact verdict for the same forms under `W` with a free
 delay, and where the admitted route is the region process, as well; until the
-provider decides them (QSL-3683), those items
-settle `unsupported` with the diagnostic
+provider decides them (QSL-3683), an item on digital clocks under `W` with a
+free delay, and an item on a region process the provider builds (the route of
+a strict clock constraint), settle `unsupported` with the diagnostic
 `unsupported_construct`/`not-yet-implemented` and no `cause` (FSL
 FR-203-AC-22), and never a verdict it has not decided. That stop is a known gap against this requirement, not a result it
-admits, and it replaces no criterion.
+admits, and it replaces no criterion. An item whose region process the
+provider does not build (one with a fairness set, one over a subject mixing
+given and free delays, or one over a free subject with a reachable time-lock
+and no strict clock constraint) settles `incomplete`, route unavailable, as
+FR-421-AC-13 reads an unbuilt region process, and never `unsupported`.
 
 ### Time divergence
 
