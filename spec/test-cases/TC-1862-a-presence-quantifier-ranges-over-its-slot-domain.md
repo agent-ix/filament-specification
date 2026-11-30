@@ -20,11 +20,18 @@ segment. Scope: FR-772-AC-1, FR-772-AC-2.
 Read FR-772-AC-1's package and its `exists` variant with a second quantifier
 over `self.q`; then the variants with an extra slot term, no owner, a
 `scalar_type` operand 0, a `Boolean` binder, the application used as a
-`count` operand, and a path embedding the `clock_place` `node_id`.
+`count` operand, and a path embedding the `clock_place` `node_id`. For the
+`field q` plus terminal `slot` place, keep `collection_kind: sequence`,
+`minimum: "0"` and `maximum: "2"` on the resolved `field q` row and spell
+`collection_kind: none`, `minimum: ""` and `maximum: ""` on the terminal slot
+row; also change the result `collection_bounds` maximum from 2 to 3.
 
 ## Expected Results
 
 - The package and the variant are admitted, sharing one slot-domain node.
 - Each negative variant refuses as FR-772-AC-2 states.
+- The `field q` plus `slot` package with result bound `[0, 2]` is admitted;
+  with the same rows and result bound `[0, 3]`, it refuses
+  `ill_typed`/`operator-ineligible` at `/body/result_type`.
 
 Test: filament-spec-language `fsl-package/src/emit/tests/timed_clauses.rs` `a_presence_quantifier_ranges_over_its_slot_domain`, traced `FSpec-TC-1862`.
