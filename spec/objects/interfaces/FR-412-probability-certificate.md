@@ -76,7 +76,7 @@ package owns an authored claim, and otherwise that owner's nonempty identity.
 Neither omission nor substitution of the subject's model identity denotes
 the same obligation.
 
-For a timed idle-tail policy, the wire SHALL admit exactly the canonical
+For an expected-elapsed timed idle-tail policy, the wire SHALL admit the canonical
 singleton ProductAction arrays `["enter-idle-delay"]`, `["idle-delay"]` and
 `["idle-observe"]`, directly or as alternatives in the existing
 `{"type":"randomized","choices":[{choice,probability},...]}` wrapper.

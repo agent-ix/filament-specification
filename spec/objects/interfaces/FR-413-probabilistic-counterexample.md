@@ -78,7 +78,7 @@ the wrapper and member shapes; replay checks distinctness, positivity, the
 upper bound and exact sum. The randomized witness must be fair: every bottom
 strongly connected component of the chain it induces on the evidence's states
 meets the fair-end-component condition of FR-406 when a fairness set is authored.
-For a derived TS-5 timed policy, replay instead checks the original recurrent
+For a derived TS-5 expected-elapsed policy, replay instead checks the original recurrent
 continuation for almost-sure observation and time progress, including after
 the objective first holds. The canonical idle choices are exactly the
 singleton ProductAction arrays `["enter-idle-delay"]`, `["idle-delay"]` and
