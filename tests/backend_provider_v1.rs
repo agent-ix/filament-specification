@@ -3139,6 +3139,175 @@ fn expected_total_claim_bound_wire_forms() {
     }
 }
 
+/// The exact-only elapsed bound keeps its own comparison and has no quantile level.
+#[trace("TC-431", "FR-413-AC-20")]
+#[test]
+fn expected_elapsed_claim_bound_wire_forms() {
+    let bound = definition("ProbabilisticBound");
+    let verdict = definition("StatisticalVerdict");
+    let threshold = json!({"numerator": "3", "denominator": "1"});
+    let mut statistical = published_statistical_verdict();
+    assert!(verdict.is_valid(&statistical), "the published statistical verdict is admitted");
+
+    for comparison in ["less-or-equal", "greater-or-equal"] {
+        let valid = json!({"type": "expected-elapsed", "comparison": comparison, "threshold": threshold});
+        assert_eq!(errors(&bound, &valid), Vec::<String>::new(), "elapsed {comparison}");
+        statistical["bound"] = valid.clone();
+        assert!(!verdict.is_valid(&statistical), "elapsed is exact-only under {comparison}");
+
+        for member in ["type", "comparison", "threshold"] {
+            let mut missing = valid.clone();
+            missing.as_object_mut().expect("bound object").remove(member);
+            assert!(!bound.is_valid(&missing), "elapsed without {member} is refused");
+        }
+        for (member, value) in [
+            ("level", json!({"numerator": "1", "denominator": "2"})),
+            ("unit", json!("ms")),
+            ("reward", json!("elapsed")),
+        ] {
+            let mut extra = valid.clone();
+            extra[member] = value;
+            assert!(!bound.is_valid(&extra), "elapsed with extra {member} is refused");
+        }
+        for invalid_comparison in ["less", "greater", "at-most"] {
+            let mut invalid = valid.clone();
+            invalid["comparison"] = json!(invalid_comparison);
+            assert!(!bound.is_valid(&invalid), "comparison {invalid_comparison} is refused");
+        }
+        for invalid_threshold in [
+            json!(3), json!("3"),
+            json!({"numerator": 3, "denominator": "1"}),
+            json!({"numerator": "3", "denominator": "0"}),
+        ] {
+            let mut invalid = valid.clone();
+            invalid["threshold"] = invalid_threshold;
+            assert!(!bound.is_valid(&invalid), "non-rational threshold is refused: {invalid}");
+        }
+    }
+}
+
+/// Timed idle choices use their complete canonical bodies, including in a mixture.
+#[trace("TC-431", "FR-412-AC-43")]
+#[test]
+fn timed_idle_policy_wire_forms() {
+    let choice = definition("ProbabilityPolicyChoice");
+    let probability = json!({"numerator": "1", "denominator": "4"});
+    let mixture = |action: &Value| json!({"type": "randomized", "choices": [
+        {"choice": ["idle-delay"], "probability": {"numerator": "3", "denominator": "4"}},
+        {"choice": action, "probability": probability}
+    ]});
+    for tag in ["enter-idle-delay", "idle-delay", "idle-observe"] {
+        let action = json!([tag]);
+        assert!(choice.is_valid(&action), "canonical {tag} is admitted");
+        assert!(choice.is_valid(&mixture(&action)), "canonical {tag} alternative is admitted");
+    }
+    for malformed in [
+        json!([]), json!(["idle-unknown"]), json!(["idle_observe"]),
+        json!(["idle-delay", 1]), json!({"type": "idle-observe"}),
+    ] {
+        assert!(!choice.is_valid(&malformed), "malformed idle body is refused: {malformed}");
+        assert!(!choice.is_valid(&mixture(&malformed)), "malformed idle alternative is refused: {malformed}");
+    }
+    let valid = mixture(&json!(["idle-observe"]));
+    assert!(choice.is_valid(&valid), "the geometric idle mixture is admitted");
+    for (name, pointer, value) in [
+        ("one alternative", "/choices", json!([{"choice": ["idle-delay"], "probability": {"numerator": "1", "denominator": "1"}}])),
+        ("non-rational probability", "/choices/0/probability", json!("3/4")),
+        ("unknown alternative member", "/choices/0/extra", json!(true)),
+        ("unknown wrapper member", "/extra", json!(true)),
+    ] {
+        let mut malformed = valid.clone();
+        if pointer == "/extra" {
+            malformed["extra"] = value;
+        } else if pointer == "/choices/0/extra" {
+            malformed["choices"][0]["extra"] = value;
+        } else {
+            *malformed.pointer_mut(pointer).expect("existing mixture member") = value;
+        }
+        assert!(!choice.is_valid(&malformed), "{name} is refused");
+    }
+    let published = positive("fr413-randomized-witness-scheduler");
+    let transition = &published["document"]["counterexamples"][0]["counterexample"]
+        ["scheduler"]["entries"][0]["choice"]["choices"][0]["choice"];
+    assert!(choice.is_valid(transition), "existing transition choice remains admitted");
+    assert!(choice.is_valid(&json!({"type": "reset"})), "existing reset remains admitted");
+    assert!(choice.is_valid(&json!({"type": "randomized", "choices": [
+        {"choice": transition, "probability": probability},
+        {"choice": {"type": "reset"}, "probability": {"numerator": "3", "denominator": "4"}}
+    ]})), "existing randomized reset form remains admitted");
+}
+
+/// An obligation's optional owning model is distinct from its referenced subject model.
+#[trace("TC-431", "FR-412-AC-44")]
+#[test]
+fn certificate_identity_preserves_optional_owner_wire_forms() {
+    let identity = definition("CertificateIdentity");
+    let certificate = definition("ProbabilityCertificate");
+    let published = positive("probabilistic-outcome");
+    let mut document = published["document"]["results"][1]["certificate"].clone();
+    assert!(identity.is_valid(&document["identity"]), "the published owner identity is admitted");
+    assert!(certificate.is_valid(&document), "the published certificate is admitted");
+    document["identity"]["model"] = Value::Null;
+    assert!(identity.is_valid(&document["identity"]), "an absent owner is encoded as null");
+    assert!(certificate.is_valid(&document), "a source-authored claim certificate has no model owner");
+    let valid = &document["identity"];
+    for member in ["node_id", "model", "ordinal"] {
+        let mut missing = valid.clone();
+        missing.as_object_mut().expect("identity object").remove(member);
+        assert!(!identity.is_valid(&missing), "identity without {member} is refused");
+    }
+    for model in [json!(""), json!(0), json!(false), json!({}), json!([])] {
+        let mut malformed = valid.clone();
+        malformed["model"] = model;
+        assert!(!identity.is_valid(&malformed), "invalid model kind or empty identity is refused: {malformed}");
+    }
+    for (member, value) in [("node_id", Value::Null), ("ordinal", json!(-1)), ("extra", json!(true))] {
+        let mut malformed = valid.clone();
+        malformed[member] = value;
+        assert!(!identity.is_valid(&malformed), "invalid identity {member} is refused");
+    }
+}
+
+/// Compose the bound, certificate policy and witness wrapper without claiming replay.
+#[trace("TC-431", "FR-413-AC-20", "FR-413-AC-21", "FR-412-AC-43", "FR-412-AC-44")]
+#[test]
+fn expected_elapsed_counterexample_carries_idle_certificate_policy() {
+    let outcome = definition("Outcome");
+    let counterexample = definition("ProbabilisticCounterexample");
+    let mut document = positive("fr413-randomized-witness-scheduler")["document"].clone();
+    let mut certificate = positive("probabilistic-outcome")["document"]["results"][1]["certificate"].clone();
+    let mixture = json!({"type": "randomized", "choices": [
+        {"choice": ["idle-delay"], "probability": {"numerator": "3", "denominator": "4"}},
+        {"choice": ["idle-observe"], "probability": {"numerator": "1", "denominator": "4"}}
+    ]});
+    // Reuse the published identity/key fixture; this qualifies wire shape, not a graph.
+    certificate["identity"]["model"] = Value::Null;
+    certificate["values"][0]["value"] = json!({"numerator": "5", "denominator": "1"});
+    certificate["policy"] = json!([{ "state": certificate["values"][0]["state"], "choice": mixture }]);
+    let witness = &mut document["counterexamples"][0]["counterexample"];
+    witness["bound"] = json!({"type": "expected-elapsed", "comparison": "less-or-equal", "threshold": {"numerator": "3", "denominator": "1"}});
+    witness["scheduler"]["entries"][0]["choice"] = mixture;
+    witness["evidence"] = json!({"type": "subsystem", "certificates": [certificate]});
+    assert_eq!(errors(&counterexample, witness), Vec::<String>::new(), "closed elapsed counterexample shape");
+    assert_eq!(errors(&outcome, &document), Vec::<String>::new(), "elapsed witness fits the result envelope");
+
+    for (name, pointer, value) in [
+        ("strict bound", "/bound/comparison", json!("less")),
+        ("malformed certificate idle body", "/evidence/certificates/0/policy/0/choice/choices/0/choice", json!(["idle-delay", 1])),
+        ("non-rational scheduler probability", "/scheduler/entries/0/choice/choices/0/probability", json!("3/4")),
+    ] {
+        let mut malformed = document["counterexamples"][0]["counterexample"].clone();
+        *malformed.pointer_mut(pointer).expect("existing witness member") = value;
+        assert!(!counterexample.is_valid(&malformed), "{name} is refused");
+    }
+    let mut malformed = document["counterexamples"][0]["counterexample"].clone();
+    malformed["scheduler"]["entries"][0]["choice"]["extra"] = json!(true);
+    assert!(!counterexample.is_valid(&malformed), "extra randomized scheduler member is refused");
+    malformed["scheduler"]["entries"][0]["choice"].as_object_mut().expect("mixture object").remove("extra");
+    malformed["scheduler"]["entries"][0]["choice"]["choices"].as_array_mut().expect("choices").pop();
+    assert!(!counterexample.is_valid(&malformed), "one-alternative scheduler is refused");
+}
+
 /// The published `probabilistic-outcome` verdict, the base of the FR-410 wire
 /// cases below.
 fn published_statistical_verdict() -> Value {
