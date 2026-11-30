@@ -188,6 +188,15 @@ With a fairness set `F` (FR-406):
 
 ### Long-run fractions
 
+The quantity the provider decides is the direction-specific expected
+pathwise lower or upper limit of
+[FR-407](FR-407-state-probabilistic-claims.md) "Directional long-run
+readings", over every admitted history-dependent randomized scheduler, not
+only a stationary candidate. Where the finite-chain limit exists, both
+readings below coincide. A finite abstraction or ratio certificate establishes
+an extremum only when its soundness and realization argument preserves that
+directional quantity on the source behaviours.
+
 Under a workload, the provider decomposes the chain into bottom strongly
 connected components; in a component `C` the long-run fraction is
 `π_C(R · [P]) / π_C(R)`, `π_C` its stationary distribution, found by an exact

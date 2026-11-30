@@ -227,6 +227,16 @@ before the read is no evidence, because the claim never reads the value.
 
 ## Replay
 
+A refutation of the conditional delay-weighted long-run family carries the
+FR-725 ratio certificate and its single document-level realization. Replay
+checks the original claim/directional reading, full independently rebuilt
+endpoint product, components, top continuation and causal endpoint recipe.
+An open endpoint is not a literal timed step: the checked harmonic recipe
+establishes its limiting ratio. A separate concrete rational timed-chain
+witness requires literal delay/action replay and independently solved
+bottom-class pathwise ratios. This exception to a stationary concrete
+witness is confined to the new FR-725 family; old witness member sets remain.
+
 `replay_probabilistic_witness` recompiles the package and re-admits the
 subject's initial state and universes. For a path set it re-executes each path
 through the native transition relation with FR-181 replay, selects each

@@ -140,6 +140,19 @@ accepted only through this check.
 
 ### Order of checks
 
+For FR-725's conditional delay-weighted long-run family, the checker SHALL
+check identity/member grammar; bind original claim/instances; compare
+profile/form/scheduler/fairness/semantics/optimization/reading/route/unit/LCD/
+projection; independently establish staged premises, full endpoint expansion
+and terminal payoffs; compare key/predicate/component coverage; check bounded
+bias, staging progress and closure-policy ratios; check continuation values,
+policy and ranks; check complete recipe coverage/feasibility/sharpness; then
+compare the original threshold. The first failure in that order and canonical
+key order is the result. Positive recurrent components use ratio checks;
+only transient continuation must reach a commit/payoff almost surely.
+Resource stops remain incomplete. Other timed forms retain their stopping
+and closed-member conditions.
+
 The checker SHALL refuse an identity mismatch, then check the member set
 (FR-725), then compare the stated route, unit, scale and form, then rebuild
 the product, then apply FR-412's conditions with FR-752's and FR-753's

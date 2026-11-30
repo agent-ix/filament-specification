@@ -12,12 +12,15 @@
 
 use std::collections::BTreeSet;
 
-use ix_trace_rs::trace;
+use ix_trace_rs::{implements, trace};
 use filament_verification_contracts::jcs_canonicalize;
 use serde_json::{Value, json};
 
 #[path = "support/operand_slots.rs"]
 mod operand_slots;
+
+#[path = "support/delay_long_run.rs"]
+mod delay_long_run;
 
 const SCHEMA: &str = include_str!("../proposals/backend-provider-v1/schema.json");
 const VECTORS: &str = include_str!("../proposals/backend-provider-v1/vectors.json");
@@ -1399,7 +1402,7 @@ fn tc_431_bounded_descriptors_carry_domains() {
 #[test]
 fn tc_431_canonical_key_bindings_are_complete() {
     let schema = parsed(SCHEMA);
-    let certificate = &schema["$defs"]["ProbabilityCertificate"]["properties"];
+    let certificate = &schema["$defs"]["LegacyProbabilityCertificate"]["properties"];
     for field in ["values", "ranking", "policy"] {
         assert_eq!(certificate[field]["items"]["properties"]["state"]["$ref"],
             "#/$defs/ProbabilityProductKey", "complete key for {field}");
@@ -2733,8 +2736,25 @@ fn tc_431_a_derived_item_takes_provider_defaults_and_inherits_no_limits() {
 /// of the certificate-owned definitions they reference. The shared value types
 /// (`StateKey`, `TransitionIdentity`, `Rational`, `NodeId`,
 /// `Count`) are named by their type and contribute none.
+#[implements("FR-331-AC-46")]
 fn certificate_member_names() -> std::collections::BTreeSet<String> {
-    const OWNED: [&str; 5] = ["CertificateIdentity", "DbmBound", "ComponentReason", "RefinementPart", "ProbabilityProductKey"];
+    const OWNED: [&str; 15] = [
+        "CertificateIdentity",
+        "DbmBound",
+        "ComponentReason",
+        "RefinementPart",
+        "ProbabilityProductKey",
+        "LegacyProbabilityCertificate",
+        "DelayLongRunCertificate",
+        "DelayLongRunObjective",
+        "DelayLongRunRealization",
+        "DelayLongRunAnchor",
+        "DelayLongRunValueRow",
+        "DelayLongRunPolicyRow",
+        "DelayLongRunAction",
+        "DelayLongRunPostState",
+        "DelayLongRunRawKey",
+    ];
     fn walk(node: &Value, defs: &Value, names: &mut std::collections::BTreeSet<String>, seen: &mut Vec<String>) {
         match node {
             Value::Object(map) => {

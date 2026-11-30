@@ -43,6 +43,16 @@ FR-751's result.
 
 ### Time-divergent cycles
 
+For the conditional reset-position family of
+[FR-725](../../objects/interfaces/FR-725-timed-product-probability-certificate.md),
+recurrence progress is checked on the explicit R-to-B-to-D-to-R expansion
+with independently derived tau and bounded staging potential. No per-raw-move
+positive delay is required of arbitrary wait subdivisions, and recurrent
+ratio components are not required to stop. Locks/constant terminal idle tails
+have independently derived payoffs. Failure of a staged premise leaves the
+general region route required; it is not a new run-admission restriction.
+Other forms retain the contraction/progress rules below.
+
 - The checker admits schedulers under which time diverges with probability 1
   (FR-416 "Time divergence"), so no scheduler may stay for ever among moves
   that take no time. The checker SHALL compute the maximal end

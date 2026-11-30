@@ -112,6 +112,15 @@ probability, a finite-horizon expected reward, an expected reward to a target
 and a long-run average reward are attained by a memoryless deterministic
 scheduler.
 
+For a long-run fraction, the two comparison directions read the distinct
+pathwise functionals of
+[FR-407](FR-407-state-probabilistic-claims.md) "Directional long-run
+readings": the infimum of expected lower limits for `>=`, and the supremum
+of expected upper limits for `<=`. These extrema need not be attained in a
+timed model with strict delay guards. The scheduler set includes histories
+whose fraction does not converge; an extremal stationary witness in a finite
+abstraction does not restrict that set.
+
 ### Fair schedulers
 
 A claim `under every scheduler` may state a **fairness set** `F` of weak and

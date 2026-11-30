@@ -228,11 +228,53 @@ states.
 | `probability >= θ [E]`, `probability <= θ [E]` | The probability of `E` meets the bound. |
 | `quantile q of M <= c`, `quantile q of M >= c`, with `M` an accumulate, steps or elapsed measure; a quantile over a fraction measure refuses with `invalid_probabilistic_model`/`quantile-over-fraction` | `Pr(M <= c | activated) >= q`, respectively `Pr(M < c | activated) < q`, with a strict `<`. The `q`-quantile of `M` is `inf {x : Pr(M <= x) >= q}`. It is at most `c` exactly when `Pr(M <= c) >= q`, since a distribution function is right-continuous. It is at least `c` exactly when `Pr(M <= x) < q` for every `x < c`; for a measure with finitely many values that is `Pr(M < c) < q`, and equality `Pr(M < c) = q` makes the claim false. A censored behaviour exceeds every finite threshold. |
 | `mean of F >= θ`, `mean of F <= θ`, with `F` a fraction | The expectation of `F` meets the bound. A mean is admitted over a fraction measure only; a latency is stated as a quantile. |
-| `long_run_fraction holds(P) >= θ` or `<= θ`, optionally `weighted by R` or `weighted by delay` | The expectation of the limit, as `n → ∞`, of the fraction over `[0, n]` meets the bound. In a finite Markov chain the limit exists with probability 1 and is constant on each bottom strongly connected component. |
+| `long_run_fraction holds(P) >= θ` or `<= θ`, optionally `weighted by R` or `weighted by delay` | The expectation of the lower limiting fraction for `>=`, or of the upper limiting fraction for `<=`, meets the bound, as "Directional long-run readings" defines. |
 | `probability >= θ` or `<= θ` over `[eventually holds(P)]`, `[holds(A) until holds(B)]` or `[always holds(P)]`, `P`, `A`, `B` state predicates, under the infinite-trace profile | The reachability or until probability meets the bound; `always holds(P)` reads `1 − Pr(eventually holds(not P))`. |
 | `expected accumulate R until holds(B) <= c` or `>= c`; over a timed subject also `expected elapsed until holds(B) <= c` or `>= c` | The expectation from position 0 of `R` summed over the steps up to the first position where `B` holds meets the bound; where `B` is reached with probability below 1 the expectation exceeds every finite `c`. |
 
 The last two rows are the **exact-only forms**.
+
+### Directional long-run readings
+
+For one behaviour, let `f_n` be its fraction from the activating position
+through horizon `n`, with the claim's position, reward or delay weighting.
+The long-run zero-weight fallback of
+[FR-411](FR-411-settle-probabilistic-claims-exactly.md) applies before the
+limiting reading; it changes no finite-window fraction or its division-by-zero
+rule. A run that reaches a time-lock has long-run value 0 in either direction,
+regardless of the predicate. An admitted idle tail whose predicate is constant
+has that predicate's value, 0 or 1; it is not a time-lock.
+
+For each admitted scheduler `σ`, the lower reading is
+`L_σ = E_σ[liminf(n → ∞) f_n]` and the upper reading is
+`U_σ = E_σ[limsup(n → ∞) f_n]`. The provider SHALL read a claim `>= θ`
+using `L_σ` and a claim `<= θ` using `U_σ`. Under every scheduler, including
+a stated fairness set, the lower claim holds exactly when
+`inf_σ L_σ >= θ`, and the upper claim holds exactly when
+`sup_σ U_σ <= θ`, over the admitted schedulers satisfying that set. Under a
+workload, the same readings apply to its admitted measure and any delay
+choices that remain nondeterministic. Expectation is taken after the
+pathwise lower or upper limit; a ratio of expected accumulated weights is a
+different quantity.
+
+Where the fraction converges with probability 1, these two readings agree
+with the expectation of its limit. In a finite Markov chain the limiting
+fraction is constant on each bottom strongly connected component, so the
+existing stationary-ratio and expected-component calculations are unchanged.
+On nonconvergent histories the readings can differ. They are direction-specific
+functionals, not a single scheduler quantity whose two extrema are being
+reported. A provider SHALL retain the history-dependent randomized schedulers
+of [FR-406](FR-406-interpret-probabilistic-models.md); neither convergence of
+the fraction nor a stationary scheduler is an additional admission premise.
+
+For delay weighting on a time-divergent behaviour, the horizon is elapsed
+model time: `f_t` is the true residence time divided by total elapsed time
+through horizon `t`, clipping the last residence at `t`. The limits above
+are taken as `t → ∞`. Delays add no observation positions, and splitting a
+wait into delay moves changes neither residence. A terminal idle tail has
+unbounded elapsed time and a constant held predicate; any finite prefix has
+zero limiting weight. The time-lock value 0 takes precedence over a
+zero-total-delay fallback.
 
 A quantile claim reads a probability conditioned on its measure's
 activation, and is read as "Conditioned values" below states for every
@@ -375,6 +417,10 @@ carries every member of this identity in the claim's node
 | FR-407-AC-26 | `elapsed from holds(A) until holds(B) within 4` starts its time at the first position where `A` holds. Over positions stamped 0, 3 and 6, `A` holding at the second and `B` at the third, it is `6 − 3 = 3`, while `steps from holds(A) until holds(B) within 4` over the same positions is censored. With the third position stamped 7 the elapsed value is 4; stamped 8, it is censored. Over positions stamped 0, 9 and 12, `A` at the second and `B` at the third, the elapsed value is 3 and the `steps` measure is not activated. With no position where `A` holds, the elapsed measure is not activated. | Test (TC-353) |
 | FR-407-AC-27 | Over positions stamped 0 and 2, the second a time-lock at which no step is enabled and no delay is admissible, `P` true only at the first, and the step leaving the first having reward 1: `fraction holds(P) over [0, 5]` and `fraction holds(P) over [0, 5] weighted by R` are both 0, the time-lock at 2 being reached before the window completes at 5. `over [0, 1]`, the step leaving the first position lands at 2, past 1, and completes the window before the time-lock, so the unweighted and the weighted fraction are both `1/1 = 1`. `over [0, 2]`, the time-lock at the position stamped 2 is reached when the window completes, so the value is fixed there: the stutter steps repeating the time-locked position add no position, so the unweighted fraction is `1/2` (`P` at one of two distinct positions) and the weighted fraction is `1/(1 + 0) = 1`, the time-locked position being left only by the zero-reward terminal stutter step ([FR-406](FR-406-interpret-probabilistic-models.md)). | Test (TC-353) |
 | FR-407-AC-28 | Over positions stamped 0 and 2, `P` true only at the first, and the step leaving the first having reward 0 under `R`: `fraction holds(P) over [0, 1] weighted by R` reads the window of the first position only, of total weight 0, so it has no value and a claim that reads it evaluates undefined, a division by zero; the unweighted `fraction holds(P) over [0, 1]` is `1/1 = 1`. A long-run fraction weighted by `R` over an end component of total weight 0 instead takes its unweighted value (FR-411-AC-6). | Test (TC-353) |
+| FR-407-AC-29 | In the unit-duration two-state process of TC-353 PF-36, the admitted deterministic history scheduler alternates true and false blocks of lengths `B_k = 2^(2^k)`. Its delay-weighted fraction has lower limit 0 and upper limit 1. Its lower reading is 0 and upper reading is 1, so it witnesses failure of both `>= rational(1, 2)` and `<= rational(1, 2)`; it is not excluded for nonconvergence. The unweighted and constant-positive-reward forms have the same readings. | Test (TC-353) |
+| FR-407-AC-30 | A current random draw selects with probability `1/2` either of two absorbing residence cycles: true duration 1 and false duration 1, or true duration 3 and false duration 1. Both directional expected delay-weighted readings are `(1/2 + 3/4)/2 = 5/8`; pooling the expected true and total durations gives `2/3` and is rejected as the wrong reading. | Test (TC-353) |
+| FR-407-AC-31 | A run that reaches a time-lock has both directional long-run readings 0 even when `P` holds there. A run with a constant-true quiescent idle tail has both delay-weighted readings 1, and the constant-false variant has both 0, independently of its finite prefix or the positive idle-tail stamp choices. | Test (TC-353, TC-374) |
+| FR-407-AC-32 | For a deterministic two-phase reset cycle with true residence `d` chosen in `(1, 3]` and false residence 1, the infimum lower delay-weighted reading is `1/2`, approached by the causal choices `d_n = 1 + 1/(n + 2)`, and the supremum upper reading is `3/4`, attained by `d = 3`. Its unweighted and unit-reward-weighted readings are both `1/2`. Subdividing either residence into delay moves adds no position and changes none of these values. | Test (TC-353) |
 
 ## Dependencies
 

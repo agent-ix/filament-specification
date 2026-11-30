@@ -1185,7 +1185,7 @@
         {"description": "FR-418, FSL FR-245 post-differs: an edge, its position in the certificate's edges.", "properties": {"type": {"const": "certificate-rejected"}, "rule": {"enum": ["backward-edge", "post-differs", "extra-edge"]}, "at": {"type": "object", "required": ["edge"], "properties": {"edge": {"$ref": "#/$defs/Count"}}, "additionalProperties": false}}, "additionalProperties": false},
         {"description": "FSL FR-245 step-fails: an edge and the failing step verdict, both present.", "properties": {"type": {"const": "certificate-rejected"}, "rule": {"const": "step-fails"}, "at": {"type": "object", "required": ["edge", "verdict"], "properties": {"edge": {"$ref": "#/$defs/Count"}, "verdict": {"$ref": "#/$defs/StepVerdict"}}, "additionalProperties": false}}, "additionalProperties": false},
         {"description": "FR-418: a component, its index.", "properties": {"type": {"const": "certificate-rejected"}, "rule": {"const": "witness-fails"}, "at": {"type": "object", "required": ["component"], "properties": {"component": {"$ref": "#/$defs/Count"}}, "additionalProperties": false}}, "additionalProperties": false},
-        {"description": "FR-412, FR-418: a malformed certificate member, named as its certificate names it; FSL FR-163 also owns components for absent HP-2/HP-3 structure, including empty closure, before recomputation. The originating checked claim selects the owning member vocabulary; this branch does not authorize borrowing another checker's members.", "properties": {"type": {"const": "certificate-rejected"}, "rule": {"const": "malformed"}, "at": {"type": "object", "required": ["member"], "properties": {"member": {"enum": ["identity", "node_id", "model", "ordinal", "objective", "kind", "values", "ranking", "policy", "components", "scale", "bounds", "nodes", "edges", "reasons", "divergence", "non_zeno", "initials", "admitted", "refinement", "refinement_node", "concrete_package", "abstract_package", "positions", "taken", "locked", "start", "nested", "task_product", "abstract_states", "candidate_blocks", "automaton", "bias", "bound", "choice", "clock", "concrete", "conditional", "constraint", "denominator", "ef_nodes", "form", "gain", "history", "horizon", "lower", "mode", "node", "numerator", "part", "post", "rank", "reset", "set", "state", "state_graph", "strict", "target", "transition", "transitions", "type", "upper", "value", "zero_weight", "zone"]}}, "additionalProperties": false}}, "additionalProperties": false},
+        {"description": "FR-412, FR-725, FR-418: a malformed certificate member, named as its certificate names it; FSL FR-163 also owns components for absent HP-2/HP-3 structure, including empty closure, before recomputation. The originating checked claim selects the owning member vocabulary; this branch does not authorize borrowing another checker's members.", "properties": {"type": {"const": "certificate-rejected"}, "rule": {"const": "malformed"}, "at": {"type": "object", "required": ["member"], "properties": {"member": {"enum": ["identity", "node_id", "model", "ordinal", "objective", "kind", "values", "ranking", "policy", "components", "scale", "bounds", "nodes", "edges", "reasons", "divergence", "non_zeno", "initials", "admitted", "refinement", "refinement_node", "concrete_package", "abstract_package", "positions", "taken", "locked", "start", "nested", "task_product", "abstract_states", "candidate_blocks", "automaton", "bias", "bound", "choice", "clock", "concrete", "conditional", "constraint", "denominator", "ef_nodes", "form", "gain", "history", "horizon", "lower", "mode", "node", "numerator", "part", "post", "rank", "reset", "set", "state", "state_graph", "strict", "target", "transition", "transitions", "type", "upper", "value", "zero_weight", "zone", "profile", "optimization", "fairness", "predicate_states", "timed", "route", "unit", "semantics", "reading", "projection", "realization", "scope", "anchor", "anchors"]}}, "additionalProperties": false}}, "additionalProperties": false},
         {"description": "FR-418: the stated non_zeno differs from the one the checker recomputes, or is absent where required or present where not.", "properties": {"type": {"const": "certificate-rejected"}, "rule": {"const": "non-zeno-mismatch"}, "at": {"type": "object", "required": ["member"], "properties": {"member": {"const": "non_zeno"}}, "additionalProperties": false}}, "additionalProperties": false},
         {"description": "FR-652, FSL FR-751: a rejected hybrid proof certificate, at the RFC 6901 pointer into it; work-limit settles incomplete and a validated-witness rejection is never a result cause.", "properties": {"type": {"const": "certificate-rejected"}, "rule": {"enum": ["box-shape", "a", "b", "c", "d", "initial", "picard", "successor", "jump", "coverage", "claim"]}, "at": {"type": "string", "pattern": "^/certificate(/([^~/]|~[01])*)*$"}}, "additionalProperties": false}
       ]
@@ -1477,6 +1477,13 @@
     "CertificatePathSegment": {"description": "One canonical FR-201 path segment: an authored string or a recursively nested structural NodeId.", "oneOf": [{"type": "string"}, {"$ref": "#/$defs/CertificateNodeId"}]},
     "CertificateIdentity": {"description": "FR-412/FR-479: the structural identity binding a certificate to its obligation: the obligation node, optional owning domain-model identity and ordinal, compared componentwise. model is required and null for an obligation with no owner; its referenced subject model is not substituted. node_id uses certificate identity JSON, not checked-package-v2 wire PathSegment.", "type": "object", "required": ["node_id", "model", "ordinal"], "properties": {"node_id": {"$ref": "#/$defs/CertificateNodeId"}, "model": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/Nonempty"}]}, "ordinal": {"$ref": "#/$defs/Count"}}, "additionalProperties": false},
     "ProbabilityCertificate": {
+      "description": "FR-412, FR-725: existing certificate forms or the closed conditional reset-position delay-weighted long-run family. A new-family discriminator cannot fall back to the legacy reader.",
+      "oneOf": [
+        {"$ref": "#/$defs/LegacyProbabilityCertificate"},
+        {"$ref": "#/$defs/DelayLongRunCertificate"}
+      ]
+    },
+    "LegacyProbabilityCertificate": {
       "description": "FR-412 ProbabilityCertificate{identity, objective, kind, values, ranking, policy, components, conditional}.",
       "type": "object",
       "required": ["identity", "objective", "kind", "values"],
@@ -1490,7 +1497,93 @@
         "components": {"type": "array", "items": {"type": "object", "required": ["value", "gain", "bias"], "properties": {"zero_weight": {"$ref": "#/$defs/LongRunClassPair"}, "value": {"$ref": "#/$defs/Rational"}, "gain": {"$ref": "#/$defs/Rational"}, "bias": {"type": "array", "items": {"type": "object", "required": ["state", "value"], "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "value": {"$ref": "#/$defs/Rational"}}, "additionalProperties": false}}, "policy": {"description": "FR-412 \"Long-run certificate wire shape and witnesses\": present exactly under minimum or maximum, one row per state of the component, absent under workload.", "type": "array", "items": {"type": "object", "required": ["state", "choice"], "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "choice": {"$ref": "#/$defs/ProbabilityPolicyChoice"}}, "additionalProperties": false}}}, "additionalProperties": false}},
         "conditional": {"description": "FR-412: the certificate of a conditioned reading, present exactly for kind conditional; each part is an exact certificate the checker checks over the product or the reset process it rebuilds itself.", "oneOf": [{"type": "object", "required": ["mode", "numerator", "denominator"], "properties": {"mode": {"const": "ratio"}, "numerator": {"$ref": "#/$defs/ProbabilityCertificate"}, "denominator": {"$ref": "#/$defs/ProbabilityCertificate"}}, "additionalProperties": false}, {"type": "object", "required": ["mode", "post", "reset"], "properties": {"mode": {"const": "optimum"}, "post": {"$ref": "#/$defs/ProbabilityCertificate"}, "reset": {"$ref": "#/$defs/ProbabilityCertificate"}}, "additionalProperties": false}, {"type": "object", "required": ["mode"], "properties": {"mode": {"const": "vacuous"}}, "additionalProperties": false}]}
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [{"description": "FR-725-AC-3/5: existing timed-product families retain lower/upper/exact kinds and reject component/conditional payloads; untimed long-run and conditional certificates are unchanged.", "if": {"required": ["objective"], "properties": {"objective": {"required": ["profile", "timed"], "properties": {"profile": {"const": "filament.probability-objective/timed-product/v1"}}}}}, "then": {"properties": {"kind": {"enum": ["lower", "upper", "exact"]}, "components": false, "conditional": false}}}],
+      "not": {"required": ["objective"], "properties": {"objective": {"required": ["timed"], "properties": {"timed": {"anyOf": [{"required": ["form"], "properties": {"form": {"const": "delay-weighted-long-run"}}}, {"required": ["semantics"]}, {"required": ["reading"]}, {"required": ["projection"]}]}}}}}
+    },
+    "DelayLongRunRawKey": {
+      "description": "FR-725-AC-6/9: on-origin raw eight-member shared product-key array embedded in a PostState action, not base64 KeyText; instance and activation are null. The shared native key owner checks model/region/control/pending algebra and canonical octets; the native checker also binds the original on-origin claim, while on-each requires the general region route. This schema checks transport shape only.",
+      "type": "array", "minItems": 8, "maxItems": 8,
+      "prefixItems": [{"const": "filament.probability-product-key/v1"}, {}, {"type": "null"}, {"type": "null"}, {"type": "array"}, {"type": "array"}, {"type": "null"}, {}],
+      "items": false
+    },
+    "DelayLongRunPostState": {
+      "description": "FR-725-AC-6: the existing shared ProductAction PostState body; its target is a raw complete key array.",
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "prefixItems": [{"const": "post-state"}, {"$ref": "#/$defs/DelayLongRunRawKey"}], "items": false
+    },
+    "DelayLongRunAction": {
+      "description": "FR-725-AC-5: existing PostState or Identity ProductAction bodies. Schedule is the existing declaration/receiver/argument triple; native shared codecs establish its actual identity.",
+      "oneOf": [
+        {"$ref": "#/$defs/DelayLongRunPostState"},
+        {"type": "array", "minItems": 2, "maxItems": 2, "prefixItems": [{"const": "identity"}, {"type": "array", "minItems": 3, "maxItems": 3, "prefixItems": [{"type": "object"}, {"type": "object"}, {"type": "array"}], "items": false}], "items": false}
+      ]
+    },
+    "DelayLongRunValueRow": {
+      "type": "object", "required": ["state", "value"],
+      "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "value": {"$ref": "#/$defs/Rational"}}, "additionalProperties": false
+    },
+    "DelayLongRunPolicyRow": {
+      "type": "object", "required": ["state", "choice"],
+      "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "choice": {"$ref": "#/$defs/DelayLongRunAction"}}, "additionalProperties": false
+    },
+    "DelayLongRunAnchor": {
+      "description": "FR-725-AC-6: one selected open reset-root endpoint, scoped to top routing or an independently rebuilt least component key. Coverage, tuple order, distinct tuples and interval interior are independent reader/checker obligations.",
+      "type": "object", "required": ["scope", "state", "choice", "anchor"],
+      "properties": {
+        "scope": {"oneOf": [
+          {"type": "array", "minItems": 1, "maxItems": 1, "prefixItems": [{"const": "quotient"}], "items": false},
+          {"type": "array", "minItems": 2, "maxItems": 2, "prefixItems": [{"const": "component"}, {"$ref": "#/$defs/ProbabilityProductKey"}], "items": false}
+        ]},
+        "state": {"$ref": "#/$defs/ProbabilityProductKey"},
+        "choice": {"$ref": "#/$defs/DelayLongRunPostState"},
+        "anchor": {"$ref": "#/$defs/Rational"}
+      }, "additionalProperties": false
+    },
+    "DelayLongRunRealization": {
+      "description": "FR-725-AC-6: exact causal realization grammar; no supplied epsilon, counter, nested policy or per-component recipe.",
+      "oneOf": [
+        {"type": "object", "required": ["kind"], "properties": {"kind": {"const": "fixed/v1"}}, "additionalProperties": false},
+        {"type": "object", "required": ["kind", "anchors"], "properties": {"kind": {"const": "reset-epsilon/v1"}, "anchors": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/DelayLongRunAnchor"}}}, "additionalProperties": false}
+      ]
+    },
+    "DelayLongRunObjective": {
+      "description": "FR-725-AC-5: conditional objective metadata is required and closed; actual claim binding, unit identity and least LCD are independently compared before values.",
+      "type": "object", "required": ["profile", "optimization", "fairness", "predicate_states", "timed"],
+      "properties": {
+        "profile": {"const": "filament.probability-objective/timed-product/v1"},
+        "optimization": {"enum": ["minimum", "maximum"]},
+        "fairness": {"type": "array", "maxItems": 0},
+        "predicate_states": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/ProbabilityProductKey"}},
+        "timed": {
+          "type": "object", "required": ["route", "unit", "scale", "form", "semantics", "reading", "projection"],
+          "properties": {
+            "route": {"const": "region"}, "unit": {"type": "array", "minItems": 1},
+            "scale": {"$ref": "urn:filament:checked-package:v2#/$defs/PositiveIntegerString"},
+            "form": {"const": "delay-weighted-long-run"}, "semantics": {"const": "directional-limits/v1"},
+            "reading": {"enum": ["liminf", "limsup"]}, "projection": {"const": "reset-position/v1"}
+          }, "additionalProperties": false
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"optimization": {"const": "minimum"}}}, "then": {"properties": {"timed": {"properties": {"reading": {"const": "liminf"}}}}}},
+        {"if": {"properties": {"optimization": {"const": "maximum"}}}, "then": {"properties": {"timed": {"properties": {"reading": {"const": "limsup"}}}}}}
+      ], "additionalProperties": false
+    },
+    "DelayLongRunCertificate": {
+      "description": "FR-725-AC-5/6/7/9: closed staged on-origin reset-position ratio certificate. Schema admission is not proof of original on-origin claim binding, R premises, exact key coverage, gain=value, bias/quotient equations, ranks or causal realization; the independent native checker establishes them.",
+      "type": "object", "required": ["identity", "objective", "kind", "values", "ranking", "policy", "components", "realization"],
+      "properties": {
+        "identity": {"$ref": "#/$defs/CertificateIdentity"}, "objective": {"$ref": "#/$defs/DelayLongRunObjective"}, "kind": {"const": "long-run"},
+        "values": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/DelayLongRunValueRow"}},
+        "ranking": {"type": "array", "uniqueItems": true, "items": {"type": "object", "required": ["state", "rank"], "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "rank": {"$ref": "#/$defs/Count"}}, "additionalProperties": false}},
+        "policy": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/DelayLongRunPolicyRow"}},
+        "components": {"type": "array", "uniqueItems": true, "items": {
+          "type": "object", "required": ["value", "gain", "bias", "policy"],
+          "properties": {"value": {"$ref": "#/$defs/Rational"}, "gain": {"$ref": "#/$defs/Rational"}, "bias": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/DelayLongRunValueRow"}}, "policy": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/DelayLongRunPolicyRow"}}}, "additionalProperties": false
+        }},
+        "realization": {"$ref": "#/$defs/DelayLongRunRealization"}
+      }, "additionalProperties": false
     },
     "DbmBound": {"description": "FR-418: one DBM entry: a scaled integer bound with its strictness, or infinity.", "oneOf": [{"const": "infinity"}, {"type": "object", "required": ["bound", "strict"], "properties": {"bound": {"$ref": "#/$defs/IntegerString"}, "strict": {"type": "boolean"}}, "additionalProperties": false}]},
     "ZoneCertificate": {
