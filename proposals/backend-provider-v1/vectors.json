@@ -1042,7 +1042,9 @@
         "/request/items/0/temporal/seed": "FR-392",
         "/request/items/0/reductions": "FR-382",
         "/request/items/0/temporal/subject/proof_bounds/0/kind": "FR-331",
-        "/request/items/0/temporal/limits/max_task_product_work": "FR-415"
+        "/request/items/0/temporal/limits/max_task_product_work": "FR-415",
+        "/request/items/0/fingerprint": "FR-331",
+        "/request/items/0/spill_memory_ceiling_bytes": "FR-331"
       },
       "document": {
         "contract_version": "filament.backend-provider/v1",
@@ -1145,6 +1147,11 @@
                   "proviso": "breadth-first-revisit"
                 }
               },
+              "fingerprint": {
+                "bits": 128,
+                "seed": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+              },
+              "spill_memory_ceiling_bytes": 1048576,
               "temporal": {
                 "subject": {
                   "initial_states": [
@@ -10247,6 +10254,74 @@
           }
         ]
       }
+    },
+    {
+      "name": "fingerprint-clean-inconclusive",
+      "stage": "outcome",
+      "owners": {
+        "/results/0/cause": "FR-331",
+        "/accounting/0/fingerprint": "FR-331"
+      },
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [{"request_index": 0, "disposition": "supported"}],
+        "artifacts": [],
+        "results": [{"request_index": 0, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "inconclusive", "cause": {"type": "fingerprint-collision-bound", "bits": 128, "seed": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", "key_inputs": "14"}}],
+        "counterexamples": [],
+        "accounting": [{"request_index": 0, "settled_by": "result", "method": "exploration", "fingerprint": {"bits": 128, "seed": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", "key_inputs": "14"}}]
+      }
+    },
+    {
+      "name": "fingerprint-invariant-clean-inconclusive",
+      "stage": "outcome",
+      "owners": {
+        "/results/0/cause": "FR-331",
+        "/accounting/0/fingerprint": "FR-331"
+      },
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [{"request_index": 0, "disposition": "supported"}],
+        "artifacts": [],
+        "results": [{"request_index": 0, "backend": "fsl-model-check", "kind": "operation-contract", "result": "inconclusive", "cause": {"type": "fingerprint-collision-bound", "bits": 64, "seed": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789", "key_inputs": "8"}}],
+        "counterexamples": [],
+        "accounting": [{"request_index": 0, "settled_by": "result", "method": "exploration", "fingerprint": {"bits": 64, "seed": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789", "key_inputs": "8"}}]
+      }
+    },
+    {
+      "name": "spill-memory-ceiling-reached",
+      "stage": "outcome",
+      "owners": {
+        "/results/0/cause": "FR-331",
+        "/accounting/0/spill_memory_ceiling_bytes": "FR-331"
+      },
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [{"request_index": 0, "disposition": "supported"}],
+        "artifacts": [],
+        "results": [{"request_index": 0, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "incomplete", "cause": {"type": "limit-reached", "limit": "spill_memory_bytes", "value": 1048576, "setting": "model_check.spill_memory_ceiling_bytes"}}],
+        "counterexamples": [],
+        "accounting": [{"request_index": 0, "settled_by": "result", "spill_memory_ceiling_bytes": 1048576}]
+      }
+    },
+    {
+      "name": "spill-storage-failed",
+      "stage": "outcome",
+      "owners": {
+        "/results/0/cause": "FR-331",
+        "/accounting/0/spill_memory_ceiling_bytes": "FR-331"
+      },
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [{"request_index": 0, "disposition": "supported"}],
+        "artifacts": [],
+        "results": [{"request_index": 0, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "failed", "cause": {"type": "spill-storage-failed", "store": "frontier", "operation": "write", "category": "no-space", "segment": "3"}}],
+        "counterexamples": [],
+        "accounting": [{"request_index": 0, "settled_by": "result", "spill_memory_ceiling_bytes": 1048576}]
+      }
     }
   ],
   "adverse": [
@@ -15204,7 +15279,16 @@
           "value": true
         }
       ]
-    }
+    },
+    {"name":"fingerprint-request-missing-seed","base":"temporal-request","owner":"FR-331","patch":[{"op":"remove","path":"/request/items/0/fingerprint/seed"}]},
+    {"name":"fingerprint-request-unknown-width","base":"temporal-request","owner":"FR-331","patch":[{"op":"replace","path":"/request/items/0/fingerprint/bits","value":96}]},
+    {"name":"fingerprint-request-on-value-validity","base":"temporal-request","owner":"FR-331","patch":[{"op":"replace","path":"/request/items/0/kind","value":"value-validity"}]},
+    {"name":"spill-request-zero-ceiling","base":"temporal-request","owner":"FR-331","patch":[{"op":"replace","path":"/request/items/0/spill_memory_ceiling_bytes","value":0}]},
+    {"name":"fingerprint-cause-missing-key-inputs","base":"fingerprint-clean-inconclusive","owner":"FR-331","patch":[{"op":"remove","path":"/results/0/cause/key_inputs"}]},
+    {"name":"fingerprint-cause-extra-member","base":"fingerprint-clean-inconclusive","owner":"FR-331","patch":[{"op":"add","path":"/results/0/cause/platform_text","value":"EIO"}]},
+    {"name":"spill-storage-unknown-category","base":"spill-storage-failed","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/cause/category","value":"disk-full"}]},
+    {"name":"spill-storage-missing-store","base":"spill-storage-failed","owner":"FR-331","patch":[{"op":"remove","path":"/results/0/cause/store"}]},
+    {"name":"spill-limit-wrong-setting","base":"spill-memory-ceiling-reached","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/cause/setting","value":"model_check.max_states"}]}
   ],
   "reader_refusals": [
     {

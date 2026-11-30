@@ -183,6 +183,14 @@ admit settles `inconclusive` with `reduction-not-preserving` before expansion
 not every initial state's witness is `inconclusive`, never `proved` or
 `refuted`.
 
+When FR-331 fingerprint mode is selected for this exploration, a completed
+requested search with no counterexample settles `inconclusive` with
+`fingerprint-collision-bound{bits, seed, key_inputs}` even if the exact-key
+result would be `proved`. The cause has no proof basis, certification or
+certificate. A found witness or counterexample still follows the ordinary
+evidence and replay rules above. FR-392's sampled walks only add possible
+witnesses; they do not settle this item or bypass the same explored search.
+
 **Replay disagreement.** Evidence that fails its replay check settles the item
 `inconclusive` with `replay-parity`. No `proved` from a witness and no
 `refuted` reaches an item before replay reproduces its evidence.
