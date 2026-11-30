@@ -34,4 +34,12 @@ row; also change the result `collection_bounds` maximum from 2 to 3.
   with the same rows and result bound `[0, 3]`, it refuses
   `ill_typed`/`operator-ineligible` at `/body/result_type`.
 
-Test: filament-spec-language `fsl-package/src/emit/tests/timed_clauses.rs` `a_presence_quantifier_ranges_over_its_slot_domain`, traced `FSpec-TC-1862`.
+Tests: filament-contract-ir `tests/conformance_fspec/clock_payload_tuple.rs`
+`slot_domain_over_a_field_and_slot_place_admits_its_declared_maximum_only`
+(the `[0,2]` admission and `[0,3]` refusal); and
+`crates/filament-contract-model/src/checked_package/v2/operations.rs`
+`tests::fr772_option_slots_checks_place_owner_and_bounded_domain`. Compiler
+support: filament-spec-language `fsl-package/src/emit/tests/timed_clauses.rs`
+`a_presence_quantifier_is_emitted_over_its_slot_domain` and
+`a_malformed_slot_domain_is_refused_at_its_locus`. All traces identify
+`FSpec-TC-1862`.
