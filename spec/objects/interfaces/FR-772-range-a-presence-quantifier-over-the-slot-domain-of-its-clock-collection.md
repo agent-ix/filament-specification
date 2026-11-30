@@ -83,6 +83,10 @@ under these checks:
   selector domain, refuses `ill_typed`/`type-mismatch` at that argument.
 - A quantifier over a slot domain whose binder parameter's `semantic_type`
   is not `D` refuses `ill_typed`/`type-mismatch` at the binder.
+- When the place path ends in a `slot` step and its preceding resolved-path
+  row supplies the collection bound, a `collection_bounds` result type SHALL
+  use that row's declared maximum. A different maximum refuses
+  `ill_typed`/`operator-ineligible` at `/body/result_type`.
 - A `filament.op.option.slots` application anywhere other than operand 0 of
   `forall` or `exists` is refused by the catalog constraint
   `quantifier_domain_only` below: the reader refuses, at the consuming
@@ -129,8 +133,8 @@ The rule that refuses a non-collection first operand
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-772-AC-1 | FR-760-AC-1's package whose `forall` operand 0 is the `filament.op.option.slots` application over `q`'s element `clock_place` node and `self`, with no slot term, `result_type` the `collection_bounds` `[0, 2]` node over `Set<Integer>`, path `["expression","presence_read",A1,A2,"filament.op.option.slots","slots",R]` (`A1` the operand segment of the `clock_place` node, `A2` of `self`, `R` of the result type), and binder parameter typed `Integer`, is admitted by the strict reader. The same package with an `exists` quantifier and a second quantifier over `self.q` at `self` has one slot-domain node, by structural identity. | Test (TC-1862) |
-| FR-772-AC-2 | Negative: the slot-domain application with an extra slot term or with no owner refuses `ill_typed`/`operator-ineligible` at `/body/arguments`; with operand 0 a `scalar_type` node, at `/body/arguments/0`; with the binder typed `Boolean`, `ill_typed`/`type-mismatch` at the binder; used as operand 0 of `filament.op.collection.count`, `ill_typed`/`operator-ineligible` at the `count` application's `/body/arguments/0` (`quantifier_domain_only`); and a slot-domain path that embeds the `clock_place` `node_id` object refuses `malformed_wire` at that path segment. | Test (TC-1862) |
+| FR-772-AC-1 | FR-760-AC-1's package whose `forall` operand 0 is the `filament.op.option.slots` application over `q`'s element `clock_place` node and `self`, with no outer slot term, `result_type` the `collection_bounds` `[0, 2]` node over `Set<Integer>`, path `["expression","presence_read",A1,A2,"filament.op.option.slots","slots",R]` (`A1` the operand segment of the `clock_place` node, `A2` of `self`, `R` of the result type), and binder parameter typed `Integer`, is admitted by the strict reader. The place path is `field q` followed by its terminal `slot`: the resolved row for `field q` carries `collection_kind: sequence`, `minimum: "0"`, and `maximum: "2"`; the terminal slot row carries `collection_kind: none`, `minimum: ""`, and `maximum: ""`. The same package with an `exists` quantifier and a second quantifier over `self.q` at `self` has one slot-domain node, by structural identity. | Test (TC-1862) |
+| FR-772-AC-2 | Negative: the slot-domain application with an extra slot term or with no owner refuses `ill_typed`/`operator-ineligible` at `/body/arguments`; with operand 0 a `scalar_type` node, at `/body/arguments/0`; with the binder typed `Boolean`, `ill_typed`/`type-mismatch` at the binder; when the field row for `field q` plus terminal `slot` declares maximum `2` but the `collection_bounds` result type is `[0, 3]`, `ill_typed`/`operator-ineligible` at `/body/result_type`; used as operand 0 of `filament.op.collection.count`, `ill_typed`/`operator-ineligible` at the `count` application's `/body/arguments/0` (`quantifier_domain_only`); and a slot-domain path that embeds the `clock_place` `node_id` object refuses `malformed_wire` at that path segment. | Test (TC-1862) |
 
 ## Dependencies
 
