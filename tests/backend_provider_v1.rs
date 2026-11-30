@@ -3373,7 +3373,7 @@ fn certificate_identity_preserves_optional_owner_wire_forms() {
 )]
 #[test]
 fn expected_elapsed_counterexample_carries_idle_certificate_policy() {
-    let outcome = definition("Outcome");
+    let outcome = definition(stage_definition("outcome"));
     let counterexample = definition("ProbabilisticCounterexample");
     let mut document = positive("fr413-randomized-witness-scheduler")["document"].clone();
     let mut certificate =
