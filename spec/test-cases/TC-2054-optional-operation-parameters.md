@@ -23,8 +23,9 @@ its presence. Scope: FR-154-AC-52, FR-151-AC-20, FR-151-AC-21, FR-322-AC-476.
 
 ## Golden fixture
 
-Domain package `test/refunds` (semantic IR 2.0.0). Object types `Staff`
-(field `badge`, `ix://filament/native/Integer`, `required`, `[1, 1]`), `Order`
+Domain package `test/refunds` (semantic IR 2.0.0). Object types `Person`,
+`Staff` with direct supertype `Person` (field `badge`,
+`ix://filament/native/Integer`, `required`, `[1, 1]`), `Order`
 (field `total`, `ix://filament/native/Integer`, `required`, `[1, 1]`) and `Desk`
 (fields `order` typed `ix://test/refunds/Order` and `staff` typed
 `ix://test/refunds/Staff`, each `required`, `[1, 1]`). `Order` declares the
@@ -86,7 +87,15 @@ pre NoteSame using v on R::Order::note { secondApprover = secondApprover }
 5. Admit V5 with (base, redefining) `secondApprover` declared as (`Staff`
    `optional`, `Staff` `optional`), (`Staff` `optional`, `OptStaff` `required`),
    (`Staff` `required`, `Staff` `optional`) and (`Staff` `optional`, `Staff`
-   `required`). Tag `FR-151-AC-21`.
+   `required`). `secondApprover` is explicit position 1 in both `params`
+   arrays; any `variance-parameter.index` for it is receiver-relative and is 2.
+   For each admitted or refused V5 pair, both parameter type axes charge
+   `f(Staff) = 2`, for 4 work units total: position 0 uses `Staff`, and
+   `secondApprover` uses the payload `Staff` when its effective type is
+   `Option<Staff>`. With the eight other operation axes at one unit
+   each (arity, two parameter multiplicities, result type and multiplicity,
+   effect, precondition and postcondition), each operation's conformance total
+   is 12 work units. Tag `FR-151-AC-21`.
 
 ## Expected Results
 
@@ -115,6 +124,14 @@ pre NoteSame using v on R::Order::note { secondApprover = secondApprover }
   body, `dependencies`, `semantic_type`) and equal `checked_term_data`, only
   source regions differing; the hand-edited package refuses
   `ill_typed`/`operator-ineligible` at the call (FR-322-AC-31 argument count).
-- Step 5: the first two pairs are admitted (one type on each side); the third
-  and fourth each refuse `ill_typed`/`variance-parameter` on the parameter type
-  axis at position 1.
+- Step 5: `Staff` has two retained type derivation facts (qualify and inherit
+  from `Person`), so `f(Staff) = 2`. In each pair, both explicit parameter
+  positions (0 and 1) charge 2 work units on the parameter type axis;
+  `secondApprover` charges its payload `Staff` when its FR-322 step-4 type is
+  formed from optional declared `Staff` or required single-valued `OptStaff`
+  over `Staff`. The
+  parameter type axes therefore charge 4 work units; the other eight axes
+  charge one each, for 12 conformance work units per operation. The first two
+  pairs are admitted (one type on each side); the third and fourth each refuse
+  `ill_typed`/`variance-parameter` on `secondApprover` at explicit position 1,
+  with receiver-relative cause index 2.
