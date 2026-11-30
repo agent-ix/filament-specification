@@ -1052,6 +1052,13 @@ fn is_declaration_key_text(value: &Value) -> bool {
         && serde_json::to_string(&key).is_ok_and(|canonical| canonical == text)
 }
 
+/// FR-485 "Counterexample": `concrete.receiver` is null exactly when the execution has no receiver, that is when it applies no
+/// operation or applies one that has none (the case's harness-only `receiverless`).
+fn receiver_rule(execution: &Value, receiverless: bool) -> bool {
+    let has_receiver = !execution["operation"].is_null() && !receiverless;
+    execution["concrete"]["receiver"].is_null() != has_receiver
+}
+
 #[trace("TC-974", "FR-485-AC-10")]
 #[trace("TC-974", "FR-485-AC-15")]
 #[trace("TC-974", "FR-485-AC-16")]
@@ -1113,7 +1120,7 @@ fn contract_state_records_have_the_fr_485_shape() {
                 assert_eq!(object.is_null(), states[0].own.is_empty(), "{id} context_object iff a first part");
             }
             if ce["bound"] == true {
-                assert_eq!(execution["concrete"]["receiver"].is_null(), execution["operation"].is_null(), "{id} receiver iff the execution has a receiver");
+                assert!(receiver_rule(execution, case["context_model"]["receiverless"] == true), "{id} receiver iff the execution has a receiver");
             }
             if obligation == "simulation-initial" && !shape.populations.is_empty() {
                 assert!(object.is_null(), "{id} simulation-initial has no context object");
@@ -1167,6 +1174,12 @@ fn contract_replay_reads_the_population_members() {
         let initial = case(id_);
         assert_eq!(status(&initial, &composed(&initial)), Some(Replay::Reproduced), "{id_}");
     }
+    // FND-016: the receiver rule follows FR-485, not the operation alone.
+    let step = json!({"operation": node_id("oc.step"), "concrete": {"receiver": {"type": "integer", "value": "1"}}});
+    let none = json!({"operation": node_id("oc.step"), "concrete": {"receiver": null}});
+    let initial = json!({"operation": null, "concrete": {"receiver": null}});
+    assert!(receiver_rule(&step, false) && receiver_rule(&none, true) && receiver_rule(&initial, false));
+    assert!(!receiver_rule(&none, false) && !receiver_rule(&step, true));
     // FND-010: a model with no population has a root object: an operation's receiver and an initial-state obligation bind to
     // it with a null `context_object`; a non-null one names nothing.
     let root = case("OC-31");
