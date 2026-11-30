@@ -87,7 +87,20 @@ setting.
    certificate checkers, the scheduler, and the window, sample-step and time
    budgets. Its setting name is the engine's name, a dot and the member, for
    example `model_check.max_states`, `statistical.max_samples` or
-   `zone_check.max_symbolic_states`, and the tick monitor's `monitor.max_event_rate` and `monitor.max_activations` (FR-487). The FR-418 task-product certificate checker's work limit is `zone_check.max_check_work`, an unsigned 64-bit integer of at least 1 counting work units, whose published default is 100000000 work units, the default of the plan search's `plan_search.max_check_work` (FR-801). The simulator (FR-181 "Simulation bounds and their published defaults") has `simulation.max_steps`, default 16,777,216 (2^24), and `simulation.samples`, default 1, beside `explore.states` (default 10,000,000) and `identity.input_bytes` (default 16,777,216) for its state count and state-key bytes. The list of counters is open: each engine's limits
+   `zone_check.max_symbolic_states`, and the tick monitor's
+   `monitor.max_event_rate` and `monitor.max_activations` (FR-487).
+   The FR-418 task-product certificate checker and the exhaustive
+   refined-region proof pass use `zone_check.max_check_work`, an unsigned
+   64-bit integer of at least 1 counting work units, whose published default
+   is 100000 work units. A task item's omitted
+   `temporal.limits.max_check_work` selects that default; an explicit positive
+   value admitted by the entry point sets the effective bound as supplied,
+   including a value above 100000. A library limits value and the analysis
+   operation's `--limit zone_check.max_check_work=<n>` use the same allocation.
+   This bound is independent of the plan search's
+   `plan_search.max_check_work` (FR-801) and the task-product expansion bound
+   `zone_check.max_task_product_work` (FR-415).
+   The simulator (FR-181 "Simulation bounds and their published defaults") has `simulation.max_steps`, default 16,777,216 (2^24), and `simulation.samples`, default 1, beside `explore.states` (default 10,000,000) and `identity.input_bytes` (default 16,777,216) for its state count and state-key bytes. The list of counters is open: each engine's limits
    type defines its members, and each member has exactly one setting name. An
    engine item that stops at a limit settles `incomplete` and names the limit,
    its value and its setting, and the same name raises it at each entry point
@@ -139,6 +152,7 @@ setting.
 | FR-461-AC-12 | When the CLI is given `--limit statistical.workers=4` for an analysis operation, the statistical request carries `workers` 4 and no limit row or `limit-reached` outcome names `statistical.workers`; given `--limit statistical.workers=0` it refuses with `invalid_runtime_input`/`invalid-value`. | Test (TC-426) |
 | FR-461-AC-13 | For every setting listed in FR-323-AC-8, a replay request's `stage_limits` entry changes only the corresponding recompile-stage, package-emission, accounting or replay-checker bound and preserves the supplied value; every bound without an entry retains its published default. `replay.input_bytes` is supplied to the replay reader separately and is not a `stage_limits` entry. | Test (TC-426) |
 | FR-461-AC-14 | A replay request whose `stage_limits` contains an engine-only setting replay does not consume, such as `exact_prob.max_states`, or a setting unavailable to replay, such as `format.output_bytes`, refuses before replay work and names the exact entry; it does not silently ignore the entry or substitute a different bound. | Test (TC-426) |
+| FR-461-AC-15 | A task item omitting `temporal.limits.max_check_work` uses 100000 work units; explicitly setting 100000 gives the same effective bound and outcome. An explicit positive bound admitted by the library limits type, the task request or the analysis operation's `--limit zone_check.max_check_work=<n>` is used as supplied, including a value above 100000, and zero is refused before proof work. A stop at this bound names `max_check_work`, its effective value and `zone_check.max_check_work`; changing it does not change `zone_check.max_task_product_work` or `plan_search.max_check_work`. | Test (TC-426) |
 
 ## Dependencies
 
