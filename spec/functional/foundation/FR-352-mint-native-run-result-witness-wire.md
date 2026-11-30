@@ -52,8 +52,8 @@ relationships:
 
 When a native run result is produced or read, the producer and the strict
 reader SHALL use the closed `native-run-result/2` clause-run wire: the base
-members below plus the FR-243 settlement `basis` and the FR-351 separating
-witness record. When a local projection or realizability result is produced
+members below plus the FR-243 settlement `basis`, the FR-351 separating
+witness record and the run identity members `package_id` and `claim`. When a local projection or realizability result is produced
 or read, they SHALL use the same wire's protocol-analysis record
 ("Protocol-analysis result"). FR-014 supplies the exact-version and
 closed-wire reading rules; it does not define run-result members.
@@ -86,7 +86,8 @@ infers the identifier from payload content.
 A clause-run record has exactly these top-level members: `format`
 (`native-run-result/2`), `disposition`, `usage` and `basis`, plus
 `limits` and `witness` under their conditions
-below, `extraction` when the run's unit is an extracted Markdown clause
+below, `package_id` and `claim` under the conditions of "Run identity" below,
+`extraction` when the run's unit is an extracted Markdown clause
 body, and `ledger` under the condition of "Progress ledger" below. Absent
 optional members are omitted, never `null`.
 
@@ -209,6 +210,41 @@ A reader refuses a `basis` outside the FR-243 labels, a `witness`
 present with a basis that is not decisive or absent with one that is, and a
 `witness` missing a component its family assigns, carrying a member outside
 the table, or substituting a default for an absent component.
+
+### Run identity
+
+A clause-run record binds its outcome to the compiled package and to the
+claim the run drove, in two optional top-level members:
+
+- `package_id` is the package's identity, the closed object
+  `{"name", "lock"}`: the checked package's `name` and its complete `lock`,
+  each as checked-package/v2 writes it. It is not a digest. A producer SHALL
+  write it on every record of a run that compiled its unit and holds the
+  compiled package's identity, and on every record of a run over an admitted
+  checked package. It SHALL omit it when compile did not complete or when the
+  run holds no package identity.
+- `claim` is the [FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md)
+  `{node, occurrence}` pair of the state clause or temporal clause the run's
+  selection names. `node` is that clause's node identity in the spelling a
+  request item's `claim` takes, each operand node written in full and not as a
+  package index segment; `occurrence` is the closed object
+  `{"role": "claim", "ordinal": n}`. A producer SHALL write it exactly when it
+  writes `package_id` and the selection names a state or temporal clause that
+  the package declares and the run drives. It SHALL omit it for a selection of
+  a function or a frame, and for a name the package does not declare.
+
+Where one request produces one record per item, the record of a value-invariant
+item of a compiled request carries `package_id` and no `claim`, and the record
+of an item refused because the request holds no population it names carries
+neither member.
+
+The strict reader SHALL restore both members without loss. It SHALL refuse,
+naming `package_id` or `claim`: `null`; a missing or unknown member at any
+depth; a malformed node identity; an `occurrence.role` other than `claim`; a
+`claim` in a record with no `package_id`; and either member beside a
+`disposition` of stage `compile`. A record with neither member reads with both
+absent; a consumer that binds a result to a claim SHALL require both. Neither
+member authenticates the run that produced the record.
 
 ### Progress ledger
 
@@ -464,6 +500,9 @@ back SHALL restore an equal record.
 | FR-352-AC-24 | FR-352-AC-23's document with its locus replaced by `{"kind": "input", "member": "selection.json", "operand": "handoff", "pointer": null}` reads, and its refusal retains that locus, as does `{"kind": "input", "member": null, "operand": "handoff", "pointer": null}`; the same `input` locus with `member` removed, with `pointer` removed, with `operand` `null`, or with an added member `identity` is refused naming `disposition.refusal.locus`, and a locus with `kind` `file` is refused as outside the six kinds. | Test (TC-2081) |
 | FR-352-AC-25 | A clause `on each (q: Pulse) when (q.v > 10)` run over a closed finite trace with complete input in which `q.v > 10` holds at no position, and over a lasso in which it holds at no position of the prefix or the loop, each writes at stage `evaluate` the disposition `temporal` `{"kind": "inactive"}`, category `success`, no `truth`, `basis` `closed-scope` and no `outcome`, with `axes` `{"activation": "inactive", "execution": "completed", "truth": null, "settlement": "closed-scope"}`, and reads back equal. | Test (TC-1485) |
 | FR-352-AC-26 | FR-352-AC-25's `inactive` disposition with `truth` `true` added refuses with a located wire diagnostic naming `truth`; with `truth` `false` it refuses the same. | Test (TC-1485) |
+| FR-352-AC-27 | A clause-run record of a state clause selection and of a temporal clause selection over a compiled package each carry `package_id` equal to that package's `name` and `lock` and `claim` naming the selected clause's node with `occurrence.role` `claim`, and both read back equal; a record over an admitted checked package carries the same two values as the record of the same run from its source. | Test (TC-255) |
+| FR-352-AC-28 | A record of a function selection, of a name the package does not declare and of a value-invariant item carries `package_id` and no `claim`; a record of a unit refused at stage `compile` and of an item whose population the request does not hold carries neither member. | Test (TC-255) |
+| FR-352-AC-29 | Independently: `package_id` `null`; `package_id` without `lock` or with an added member; `claim` `null`, without `occurrence`, with an added member, with a malformed `node` or with `occurrence.role` other than `claim`; `claim` with no `package_id`; and either member beside a `compile` disposition each refuse with a located wire diagnostic naming `package_id` or `claim`. | Test (TC-255) |
 
 ## Dependencies
 
