@@ -129,6 +129,14 @@ clocks, the Alur-Dill condition on a region component, the divergence
 acceptance condition of a zone construction) is the test of this one property
 on that abstraction.
 
+Time divergence does not imply convergence of a long-run fraction. A
+probabilistic scheduler that satisfies the almost-sure premise above remains
+admitted when its residence fractions oscillate without a limit. The lower
+and upper limiting readings of
+[FR-407](../analysis/FR-407-state-probabilistic-claims.md) define those claims;
+they add no stationary-policy or fraction-convergence condition to this
+timed-run definition.
+
 #### How claims read a time-lock
 
 - **Every-behaviour claims** (temporal claims) quantify over time-divergent
