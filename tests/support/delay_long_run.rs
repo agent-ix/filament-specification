@@ -323,7 +323,7 @@ fn raw_post_state_key_transport_is_origin_only_and_distinct_from_key_text() {
     );
 }
 
-#[trace("FR-725-AC-5")]
+#[trace("FR-725-AC-3", "FR-725-AC-5")]
 #[test]
 fn legacy_timed_forms_keep_their_existing_closed_family_boundary() {
     let validator = definition("ProbabilityCertificate");
@@ -347,6 +347,16 @@ fn legacy_timed_forms_keep_their_existing_closed_family_boundary() {
             &changed,
             "old family cannot acquire realization",
         );
+        for (member, value) in [
+            ("components", json!([])),
+            ("conditional", json!({"mode":"vacuous"})),
+            ("kind", json!("long-run")),
+            ("kind", json!("conditional")),
+        ] {
+            changed = legacy.clone();
+            changed[member] = value;
+            refuses(&validator, &changed, member);
+        }
         for member in ["semantics", "reading", "projection"] {
             changed = legacy.clone();
             changed["objective"]["timed"][member] =
