@@ -90,9 +90,9 @@ any value.
 
 ### Delay-weighted long-run family
 
-For `long_run_fraction holds(P) weighted by delay` over every scheduler with
-no authored fairness set, the reset-position family has exactly these root
-members, all required: `identity`, `objective`, `kind`, `values`, `ranking`,
+For `long_run_fraction holds(P) weighted by delay` read `on origin`, over
+every scheduler with no authored fairness set, the reset-position family has
+exactly these root members, all required: `identity`, `objective`, `kind`, `values`, `ranking`,
 `policy`, `components`, `realization`. Kind is `long-run`. The objective has
 exactly `profile`, `optimization`, `fairness`, `predicate_states`, `timed`:
 profile `filament.probability-objective/timed-product/v1`, the empty checked
@@ -116,6 +116,16 @@ unit. This exception to FR-412's ordinary zero-gain transport applies only
 to this family. Every scalar uses the existing reduced exact rational object
 `{"numerator":"<integer>","denominator":"<positive integer>"}`, without
 leading zeroes, a plus sign or negative zero, never a slash scalar or float.
+
+This staged procedure does not implement `on each` activation or conditioning.
+Its product keys retain `instance = null` and `activation = null`, as the
+shared key owner requires for `on origin`. An `on each` claim, including one
+whose guard is always true, remains admitted to its full semantics but requires
+the general region route; while that route is unavailable it settles with the
+existing route-unavailable/region-mdp incomplete cause. It is never silently
+read as `on origin`, refused at source admission, or certified with this
+unconditional family. The checker binds this activation boundary from the
+original checked claim before rebuilding or checking numerical values.
 
 ### Reset-position projection
 
@@ -353,8 +363,9 @@ and the probabilistic claim), never a proof about them.
 | FR-725-AC-4 | On TC-374's `Send` with `reward cost` 1 on `send` and 3 on `reply`, the exact refutation of `mean of (fraction holds(c.phase = 1) over [0 ms, 5 ms] weighted by cost) <= 0.25` under its workload (FR-421-AC-15) carries a certificate whose `objective.timed` is `{route: digital, unit: ms, scale: 1, form: time-window-measure}`, whose keys carry the window clock `["window", 5, w]` with `w` at most 6, the fraction monitor and the sums `t` and `T`, and whose initial value is `3/4`; a checker run without the provider accepts it. The same certificate with one key's `w` raised by 1, and FR-421-AC-16's `steps` certificate with one key's phase `complete` replaced by `censored`, each name a key the rebuilt product does not reach and omit a reachable state, and each is rejected `certificate-rejected`, rule `malformed`, at `values` (FR-751-AC-3); with `form` changed to `deadline` the certificate is refused `invalid_runtime_input`/`invalid-value`, objective mismatch, before any value is read. | Test (TC-1767) |
 | FR-725-AC-5 | A conditional reset-position certificate has exactly the required root/objective/timed/component/realization member sets. Minimum/liminf and maximum/limsup are admitted. Missing/extra/unknown members, another scheduler/fairness basis, wrong metadata and nonobject rational values are refused. Existing timed forms reject components, realization and the three new timed metadata fields. | Test |
 | FR-725-AC-6 | Fixed/v1 has no anchors; reset-epsilon/v1 requires nonempty closed anchor rows for transient and component strict endpoints. State/source/scope use KeyText; PostState targets use raw KeyArray. Missing/extra/duplicate anchors, foreign/unselected/closed/intermediate choices, unknown members, epsilon/counter overrides, noninterior/nonreduced rational anchors and noncanonical order are refused. | Test |
-| FR-725-AC-7 | On FR-407-AC-32's two-phase cycle, maximum value and gain both transport exact 3/4 and fixed/v1, accepted independently; gain changed to 0 is rejected. Minimum carries an interior anchor and checks to the causal limiting 1/2. Existing untimed long-run zero-gain bytes are unchanged. | Test |
+| FR-725-AC-7 | On FR-407-AC-32's two-phase cycle, maximum value and gain both transport exact 3/4 and fixed/v1, accepted independently; gain changed to 0 is rejected. Minimum carries an interior anchor and checks to the causal limiting 1/2. Existing untimed long-run certificate bytes are unchanged. | Test |
 | FR-725-AC-8 | Missing R/B/D/L coverage, B merged with singleton-draw D, omitted positive draws/post alternatives/unvisited components or altered predicate coverage are rejected against independent enumeration. Zero-time/nonresetting authored no-ops fail the staged premise; positive-time full-reset no-ops remain operations. | Test |
+| FR-725-AC-9 | The otherwise-valid two-phase reset model with a delay-weighted claim read `on origin` may use this staged family. The same claim `on each` with an always-true guard, or a guard reached with probability below 1, remains admitted but reports the existing required-general-region route-unavailable incomplete outcome; neither is certified as on-origin. The staged raw-key shape rejects nonnull instance or activation, and native claim binding rejects an origin-shaped certificate offered for either on-each claim before numerical checks. | Test |
 
 ## Dependencies
 

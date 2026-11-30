@@ -1501,7 +1501,7 @@
       "not": {"required": ["objective"], "properties": {"objective": {"required": ["timed"], "properties": {"timed": {"anyOf": [{"required": ["form"], "properties": {"form": {"const": "delay-weighted-long-run"}}}, {"required": ["semantics"]}, {"required": ["reading"]}, {"required": ["projection"]}]}}}}}
     },
     "DelayLongRunRawKey": {
-      "description": "FR-725-AC-6: raw eight-member shared product-key array embedded in a PostState action, not base64 KeyText. The shared native key owner checks model/region/control/pending algebra and canonical octets; this schema checks transport shape only.",
+      "description": "FR-725-AC-6/9: on-origin raw eight-member shared product-key array embedded in a PostState action, not base64 KeyText; instance and activation are null. The shared native key owner checks model/region/control/pending algebra and canonical octets; the native checker also binds the original on-origin claim, while on-each requires the general region route. This schema checks transport shape only.",
       "type": "array", "minItems": 8, "maxItems": 8,
       "prefixItems": [{"const": "filament.probability-product-key/v1"}, {}, {"type": "null"}, {"type": "null"}, {"type": "array"}, {"type": "array"}, {"type": "null"}, {}],
       "items": false
@@ -1570,7 +1570,7 @@
       ], "additionalProperties": false
     },
     "DelayLongRunCertificate": {
-      "description": "FR-725-AC-5/6/7: closed staged reset-position ratio certificate. Schema admission is not proof of R premises, exact key coverage, gain=value, bias/quotient equations, ranks or causal realization; the independent native checker establishes them.",
+      "description": "FR-725-AC-5/6/7/9: closed staged on-origin reset-position ratio certificate. Schema admission is not proof of original on-origin claim binding, R premises, exact key coverage, gain=value, bias/quotient equations, ranks or causal realization; the independent native checker establishes them.",
       "type": "object", "required": ["identity", "objective", "kind", "values", "ranking", "policy", "components", "realization"],
       "properties": {
         "identity": {"$ref": "#/$defs/CertificateIdentity"}, "objective": {"$ref": "#/$defs/DelayLongRunObjective"}, "kind": {"const": "long-run"},
