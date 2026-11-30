@@ -60,7 +60,8 @@ below disagrees with it (FR-322-AC-180):
 {
   "T": {"role": "temporal_profile", "definition": {"authority": "agent-ix", "identity": "filament.temporal.infinite-trace/v1"}},
   "D": {"role": "temporal_profile", "definition": {"authority": "agent-ix", "identity": "filament.temporal.event-position.false-extension/v1"}},
-  "U": {"role": "protocol_profile", "definition": {"authority": "agent-ix", "identity": "filament.protocol.finite-global/v1"}}
+  "U": {"role": "protocol_profile", "definition": {"authority": "agent-ix", "identity": "filament.protocol.finite-global/v1"}},
+  "A": {"role": "assurance_profile", "definition": {"authority": "agent-ix", "identity": "filament.assurance.certified/v1"}}
 }
 ```
 
@@ -78,15 +79,15 @@ unchanged across the rows.
 | matching | `[T]` | `[T]` | Both requested items lower; source lock and package equal that input exactly. |
 | missing | `[T]` | `[]` | Exactly `invalid_input(b)`, `invalid_input(a)`; no semantic nodes; both exact request occurrence sets retained. |
 | differing identity | `[T]` | `[D]` | The same two `invalid_input` records; no substitute `T`, no node or backend artifact; output still retains `[D]` and its originating package. |
-| unrelated selection | `[T]` | `[U, T]` | Both items lower; output retains `[U, T]` in that order, including the unrelated row. |
+| unrelated selection | `[T]` | `[U, A, T]` | Both items lower; output retains `[U, A, T]` in that order, including the unrelated rows. |
 
-Repeat the unrelated case with lock order `[T, U]` in a separately admitted
+Repeat the unrelated case with lock order `[T, U, A]` in a separately admitted
 package: compatibility remains true and the output preserves that input's own
 order/id, rather than equating the two package identities. Repeat with requirements
-`[T, T]` and `[U, T]`/`[T, U]`: duplicate and order changes do not change
+`[T, T]` and `[U, T, A]`/`[A, T, U]`: duplicate and order changes do not change
 compatibility. With requirements `[T, D]`, lock `[T]` refuses and an independently
-admitted lock containing both rows matches. Repeat a mismatch with only an
-unrelated row `[U]` to prove it cannot satisfy `T`. With requirements `[]`, the
+admitted lock containing both rows matches. Repeat a mismatch with only
+unrelated rows `[U, A]` to prove they cannot satisfy `T`. With requirements `[]`, the
 `[D]` input lowers without inferred requirements or lock repair.
 For a same-identity/different-authority control, require the `T` row with only
 its authority changed to `other-authority`; the original `[T]` input refuses

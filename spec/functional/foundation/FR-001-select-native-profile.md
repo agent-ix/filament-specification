@@ -11,20 +11,22 @@ relationships:
     type: references
   - target: "ix://agent-ix/filament-specification/FR-250"
     type: references
+  - target: "ix://agent-ix/filament-specification/FR-322"
+    type: depends_on
 ---
 # FR-001: Select an explicit native language profile
 
 ## Description
 
-When a source unit declares its language and profile, the conforming frontend shall select the exact admitted definition.
+When a source unit declares its language and profile, the conforming frontend shall select the exact admitted definition and record each selected profile's role.
 
 ## Inputs
 
-UTF-8 source with language tag, edition and semantic profile declarations.
+UTF-8 source with language tag, edition and profile declarations.
 
 ## Outputs
 
-Selected definition identity or a located unsupported-profile diagnostic.
+Selected profile identities and roles, selected semantic-layer definitions, or a located unsupported-profile diagnostic.
 
 ## Behavior
 
@@ -43,6 +45,22 @@ It also accepts the composed `1-draft` profile hierarchy recorded by
 [AD-003](../../assurance/AD-003-native-filament-language-charter.md). When a
 frontend recognizes that hierarchy, the frontend shall select semantic profiles
 by exact identity without treating recognition as compiler or backend support.
+
+When a source unit selects the exact source-profile identity
+`filament.assurance.certified/v1`, the frontend shall recognize it with
+selection role `assurance_profile`.
+This policy profile selects no semantic layer, admits no additional source
+form, and does not change the definitions selected for the unit. The checked-
+package lock retains the exact role and definition identity in
+`profile_selections` ([FR-322](../objects/interfaces/FR-322-checked-package-artifact.md)).
+FR-520 applies the request default when that package is analyzed, including
+when a request uses a previously checked package.
+
+This runtime assurance profile is distinct from Quoin's review-policy
+`AssuranceProfile` (Quoin [FR-095](ix://agent-ix/quoin/FR-095)) and change
+assurance verification receipt (Quoin [FR-065](ix://agent-ix/quoin/FR-065)).
+It records neither review operations nor change-assurance evidence; it selects
+only the default proof-certification policy.
 
 The earlier `state-finite/1-draft` replacement proposal is superseded as an
 adoption candidate. Its bounded admission constraints are carried into the
@@ -95,6 +113,7 @@ definition and the FR-290 kind and extent its witness requests.
 | FR-001-AC-5 | For each of the six layers, a unit whose `profile` declaration names the layer and whose declarations use only that layer's forms is admitted, and its selected definitions are the layer and its `requires` closure and no layer that requires it; a state-layer unit selects the `edition` row and no other qualification row, and a complete-value, complete-model or complete-temporal unit selects the rows the package selections of the complete-value, complete-model and complete-temporal roots select. | Test (TC-005) |
 | FR-001-AC-6 | A unit selecting `filament.state.core/v1` that declares a named predicate refuses `unsupported_construct`/`declaration-form` at the declaration, and one that calls `filter` refuses `unsupported_construct`/`expression-form` at the call, each naming `filament.state.core/v1`; both units selecting `filament.state.queries/v1` are admitted. | Test (TC-005) |
 | FR-001-AC-8 | A unit whose `profile` declaration names `filament.temporal.complete/v1` and whose declarations use a `time` member, a `Clock` field and an atomic clock constraint is admitted, and its selected definitions are the layer, `filament.model.complete/v1`, `filament.state.graph/v1`, `filament.state.queries/v1`, `filament.value.complete/v1`, `filament.state.core/v1` and no layer that requires the layer, with the definitions the package selections of the complete-value, complete-model and complete-temporal roots select. The same unit with a `profile` declaration naming `filament.model.complete/v1` refuses the `time` member `unsupported_construct`/`declaration-form` at the declaration, naming `filament.model.complete/v1` and the required layer `filament.temporal.complete/v1`. | Test (TC-005) |
+| FR-001-AC-9 | A unit selecting `filament.assurance.certified/v1` is admitted with the same source forms as the unit with no profile; it selects no semantic layer, and its checked-package lock contains exactly one `assurance_profile` selection for `{authority: "agent-ix", identity: "filament.assurance.certified/v1"}`. | Test (TC-005) |
 | FR-001-AC-7 | A refinement governed by the infinite-trace profile admits a `mod` row and an `a div b` row in a unit whose own declarations select no layer; the unit's package selection then holds the `always` roles and exactly one integer-division law (`selection_trigger_unsatisfied` when no law is selected), and its `definition_selections` name the floor law when the unit's `integer_division_profile` selects floor and the Euclidean law when it selects Euclidean; a Boolean field row `ready = protocol Fill` naming a protocol declared in the unit refuses `unsupported_construct`/`expression-form` at the `protocol` token, naming `filament.protocol.complete/v1`, the layer that admits the form and that the rows' layer set lacks. | Test (TC-310) |
 
 ## Dependencies
@@ -105,6 +124,7 @@ definition and the FR-290 kind and extent its witness requests.
 - [AD-003](../../assurance/AD-003-native-filament-language-charter.md) fixes the language name, profile hierarchy and support-stage boundaries.
 - The [header-selectable layers table](../../../proposals/filament-v1/definitions/README.md#header-selectable-layers) lists the layers.
 - The [complete temporal definition](../../../proposals/filament-v1/definitions/temporal-complete.md) owns `filament.temporal.complete/v1`.
+- [FR-322](../objects/interfaces/FR-322-checked-package-artifact.md) preserves exact source-profile selections in the checked-package lock. [FR-520](../tooling/FR-520-carry-analyze-requests-and-results-as-documents.md) consumes that selection when applying the default to package-backed analysis requests.
 - [FR-375](../analysis/FR-375-declare-model-refinement.md) admits refinement
   declarations; their rows are admitted under the layers the governing
   infinite-trace profile requires (FR-090, FR-250), and those layers count for the package selection.

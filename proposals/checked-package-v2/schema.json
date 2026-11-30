@@ -149,6 +149,7 @@
             "language",
             "edition",
             "profile",
+            "assurance_profile",
             "binding_contract",
             "temporal_profile",
             "protocol_profile"

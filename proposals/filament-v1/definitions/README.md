@@ -44,6 +44,7 @@ Other definition families remain editable candidates under their owning tickets.
 | `filament.model.complete/v1` | [Complete model root](model-complete.md) |
 | `filament.model.complete.rules/v1` | [Complete-model normalization rules](model-complete-rules.json) |
 | `filament.temporal.complete/v1` | [Complete temporal root](temporal-complete.md) |
+| `filament.assurance.certified/v1` (`assurance_profile` role) | [Certified-proof assurance profile](assurance-certified.md) |
 
 ## Header-selectable layers
 
@@ -68,6 +69,13 @@ state layers selects the `edition` role only. The `Requires` column holds the
 profile-layering edges that
 [FR-453](../../../spec/functional/tooling/FR-453-preserve-parent-profile-refusals-under-layering.md)
 compares.
+
+The certified-proof assurance profile is not a semantic layer: selecting it
+does not change source-form admission or the selected semantic definitions. Its
+separate `assurance_profile` role is retained in the checked-package lock and
+supplies the default certification policy for package-backed analysis requests
+([FR-001](../../../spec/functional/foundation/FR-001-select-native-profile.md),
+[FR-520](../../../spec/functional/tooling/FR-520-carry-analyze-requests-and-results-as-documents.md)).
 
 The [package contract](../package-contract.md), [state contract](../state-contract.md),
 [protocol contract](../protocol-contract.md) and [observation contract](../observation-contract.md)
