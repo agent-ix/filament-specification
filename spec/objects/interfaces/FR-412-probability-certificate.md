@@ -242,7 +242,8 @@ accept a proof-side certificate as a refutation without FR-413's comparison.
   if some action satisfies the inequality but none of those satisfies the
   required rank progress, it SHALL reject `rank-broken` there. When a row is
   present, the checker SHALL require its existing `TransitionIdentity`
-  choice to identify exactly one current rebuilt
+  choice, or the canonical ProductAction body of an admitted timed idle
+  policy, to identify exactly one current rebuilt
   action and SHALL check that action against every applicable per-state
   condition. A nonexistent or ambiguous choice is rejected `malformed` at `policy`;
   a choice failing an inequality or ranking is rejected by the existing
