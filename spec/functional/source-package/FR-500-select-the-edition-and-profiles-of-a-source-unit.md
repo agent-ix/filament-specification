@@ -8,7 +8,9 @@ relationships:
   - target: ix://agent-ix/filament-specification/FR-339
     type: references
   - target: ix://agent-ix/filament-specification/FR-001
-    type: references
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-322
+    type: depends_on
   - target: ix://agent-ix/filament-specification/AD-003
     type: references
 ---
@@ -17,7 +19,7 @@ relationships:
 
 ## Description
 
-When a source unit is read, the frontend SHALL admit exactly the edition `1-draft`, zero or more `profile` declarations and a `function` or `predicate` with or without `using`, applying the fixed default stated below to a unit or declaration that selects no profile.
+When a source unit is read, the frontend SHALL admit exactly the edition `1-draft`, zero or more semantic or assurance `profile` declarations and a `function` or `predicate` with or without `using`, applying the fixed default stated below to a unit or declaration that selects no profile.
 
 ## Inputs
 
@@ -27,8 +29,9 @@ its declarations.
 
 ## Outputs
 
-The selected edition, the unit's ordered profile selections (possibly none) and
-each declaration's `using` alias (possibly none), or a located refusal.
+The selected edition, the unit's ordered profile selections (possibly none),
+the selected semantic layers and each declaration's `using` alias (possibly
+none), or a located refusal.
 
 ## Behavior
 
@@ -63,6 +66,14 @@ standard, never derived from an installed backend. A unit of value
 declarations only needs no selection, and requiring a `profile` line there
 would add a declaration that changes nothing.
 
+The unit may select `filament.assurance.certified/v1` in the same `profile`
+declarations. That exact identity selects the `assurance_profile` role, not a
+semantic layer; it adds no admitted source form and does not change the layer
+or definition selection. The producer records the exact `{role,
+definition}` selection in the checked-package lock's `profile_selections`
+(FR-322). This retained selection supplies the default for package-backed
+analysis requests as FR-520 states.
+
 ### Optional `using` on functions and predicates
 
 A `function` or `predicate` declaration may omit `using <alias>`. A declaration
@@ -83,6 +94,7 @@ the author name the value layer.
 | FR-500-AC-2 | `language "ix:native" edition "1-draft";` followed only by `function f(): Boolean pure { true }` parses with no diagnostic and checks with no profile selection, no selected layer and the edition as its only definition selection; `f()` evaluates to `true`. | Test (TC-1001) |
 | FR-500-AC-3 | In a unit with no `profile` declaration, a function with a parameter of the `Clock` type, a form of `filament.temporal.complete/v1`, refuses `unsupported_construct` at that form, naming an empty list of selected layers and `filament.temporal.complete/v1` as the required layer; the same function in a unit whose only profile is `filament.value.complete/v1` refuses with the same code and cause at the same form. | Test (TC-1001) |
 | FR-500-AC-4 | In a unit that declares `profile v = "filament.value.complete/v1";`, `function g(x: Integer): Integer pure { x + 1 }` and `predicate p(x: Integer): Boolean { x > 0 }` parse and check with no profile selection for either declaration; `function h using w(x: Integer): Integer pure { x }` with no `profile w` refuses at the alias `w` as an undeclared alias does today; `invariant I on M::T at current { true }` with no `using` refuses `invalid_syntax`/`unexpected-token` at `on`. | Test (TC-1001) |
+| FR-500-AC-5 | A unit that selects only `filament.assurance.certified/v1` admits the same value declaration as a unit with no profile, selects no semantic layer, and retains the `{role: "assurance_profile", definition: {authority: "agent-ix", identity: "filament.assurance.certified/v1"}}` row in its checked-package lock. | Test (TC-005) |
 
 ## Dependencies
 

@@ -17,12 +17,18 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-382
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-001
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-322
+    type: depends_on
   - target: ix://agent-ix/filament-specification/FR-521
     type: depends_on
   - target: ix://agent-ix/filament-spec-language/FR-620
     type: traces_to
   - target: ix://agent-ix/filament-spec-language/FR-621
     type: traces_to
+  - target: ix://agent-ix/filament-spec-language/FR-1052
+    type: depends_on
   - target: ix://agent-ix/filament-spec-language/FR-710
     type: references
   - target: ix://agent-ix/filament-spec-language/FR-286
@@ -66,7 +72,7 @@ members:
 | `items` | 0..* | The analysis items below. |
 | `limits` | 0..1 | `{accounting, observation, normalization}`, each optional: `accounting` is any subset of the ten `filament.value.accounting/v1` counters, each a JSON integer from 0 to 2^53 - 1, an omitted counter taking its published default (FR-461); `observation` and `normalization` are the observation and model-normalization limits FR-461 names, each with its published default. |
 | `deadline_ms` | 0..1 | The run's deadline in milliseconds, a JSON integer from 0 to 2^53 - 1 (9007199254740991), the largest integer every JSON reader holds exactly. Absent means no deadline. |
-| `require_certified` | 0..1 | Boolean, default `false`: when `true`, a proof whose `certification` would be `uncertified` or `trusted` settles `inconclusive`, `proof-not-certified{basis, certification}` (FR-331 "Certification", FSL FR-1052). Any other JSON value refuses the whole request `invalid-request`, exit `20`, naming `require_certified`. The member is part of the request identity. |
+| `require_certified` | 0..1 | Boolean. When absent, the default is `true` if the selected program or checked package lock contains the `assurance_profile` selection for `filament.assurance.certified/v1` (FR-001, FR-322), and `false` otherwise. An explicit `true` or `false` overrides that default. When true, a proof whose `certification` would be `uncertified` or `trusted` settles `inconclusive`, `proof-not-certified{basis, certification}` (FR-331 "Certification", FSL FR-1052). Any other JSON value refuses the whole request `invalid-request`, exit `20`, naming `require_certified`. The member is part of the request identity. |
 
 An analysis item has these members:
 
@@ -89,6 +95,13 @@ An analysis item has these members:
   protocol traces) provisioned under their own identities; `memory`
   selections, a default `subject`, `items`, shared `limits` and an optional
   `deadline_ms`, spelled as the tables in "Document members" state.
+- **Certification default.** Resolve the certification policy after the
+  program has been compiled or the checked-package lock has been read. If that
+  lock selects `filament.assurance.certified/v1` under role
+  `assurance_profile`, an absent `require_certified` selects
+  `RequireCertified`; an explicit boolean is used as written. Without that
+  profile, absence selects `AdmitAny`. Source-free/internal requests have no
+  source profile and keep their explicit policy input (FSL FR-1052).
 - **Items.** An item carries the request-item members of FR-331 (`kind`,
   `temporal` with `item_kind`, `probabilistic`, `hybrid`, `check`, `options`,
   `reductions`, `correspondence`, `premises`, `assessed_root`, `backend`) with
@@ -194,6 +207,7 @@ a character from U+E000 to U+FFFF.
 | FR-520-AC-7 | A `native-analyze/1` request whose `package` is `{"directory": "handoff"}`, naming a handoff directory holding `checked-package.json` and `identities.json`, is admitted; one whose `package` is `{"file": "package.json"}` refuses `invalid-request` naming `file`; the directory with `identities.json` removed refuses `invalid_package`, `missing-file`, naming `identities.json`; with `identities.json` replaced by `{}` it refuses `invalid_package`, `malformed-file`; with `equality.json` removed it is admitted, and with `equality.json` replaced by `not json` it refuses `invalid_package`, `refused-file`. | Test (TC-2009) |
 | FR-520-AC-8 | FR-520-AC-1's result validates against `urn:filament:outcome:1` and equals its own RFC 8785 re-encoding; the same result with `/items/0/request_index` removed fails validation at `/items/0`, with `/items/0/category` set to `"proven"` fails at `/items/0/category`, and with `aggregate` removed fails at the root pointer; FR-520-AC-1's request, and FR-520-AC-2's request whose item carries only `request_index`, each written with the members of every object reversed, give byte-equal results; the result of an FSL FR-990-AC-1 `global-conformance` item (with `obligations`, `closure` and `global`), of an FSL FR-990-AC-3 item with `recording`, and of an FSL FR-634-AC-1 `simulation` request each validate, the simulation item with `findings`, `coverage`, `traces` and `frontier`; the simulation item with `findings` removed fails at `/items/0`. | Test (TC-2096) |
 | FR-520-AC-9 | Over FR-652-AC-1's `Braking` item whose `inductive-enclosure` entry carries no certificate: without `require_certified`, and with it `false`, the record is `proved`, `uncertified`; with `true` it is `inconclusive`, `proof-not-certified` with `certification` `uncertified` and no `certification` member on the record; `"require_certified": "yes"` refuses `invalid-request`, exit `20`, naming `require_certified`. | Test (TC-2116) |
+| FR-520-AC-10 | Over FR-652-AC-1's `Braking` item, a request using a checked package whose lock contains `{role: "assurance_profile", definition: {authority: "agent-ix", identity: "filament.assurance.certified/v1"}}` or using a `program` that compiles to that lock, an absent `require_certified` settles the uncertified proof `inconclusive` with `proof-not-certified`; explicit `false` settles it `proved`, `uncertified`; explicit `true` settles it `inconclusive`. | Test (TC-2116) |
 
 ## Dependencies
 

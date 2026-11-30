@@ -19,6 +19,12 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-243
     type: references
+  - target: ix://agent-ix/filament-specification/FR-001
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-322
+    type: depends_on
+  - target: ix://agent-ix/filament-spec-language/FR-1052
+    type: depends_on
 ---
 
 # FR-820: Transfer item settlement request and transfer record
@@ -176,9 +182,12 @@ member:
 
 ## Certified proofs
 
-- The `native-run/1` request MAY carry `require_certified`, a JSON boolean,
-  absent meaning `false`: the premises and the transfer result then settle
-  under the certified-proof requirement (FSL FR-1052, FR-492).
+- The `native-run/1` request MAY carry `require_certified`, a JSON boolean.
+  When the selected program or checked-package lock contains the
+  `assurance_profile` selection for `filament.assurance.certified/v1`, absence
+  defaults to `true`; an explicit boolean overrides that default. Without
+  that profile, absence retains the `false` default. The resulting policy
+  applies to the premises and transfer result under FSL FR-1052 and FR-492.
 
 ## Acceptance Criteria
 
@@ -189,6 +198,7 @@ member:
 | FR-820-AC-3 | A third slot, the two slots swapped, a slot with no `result`, a refinement result over another concrete subject, an abstract-claim result over another abstract package, initial state or universe, and an `item.clause` naming a bounded-profile clause each refuse `invalid_runtime_input`/`invalid-value` at the member; no planner result is written. | Test (TC-2000) |
 | FR-820-AC-4 | With rule 2's unimplied constraint, the item settles `transfer-not-preserving{reason: fairness}` naming it; a liveness clause whose abstract-claim result lacks `stutter_closure` settles `transfer-not-preserving{reason: stutter-closure}`; with a fragment clause and abstract-claim results `unsupported`, `incomplete` and `refuted` seeded one per run, each settles `inconclusive`, `premise-unproved` naming slot 1 and that result; no transfer item settles `refuted`. | Test (TC-2000) |
 | FR-820-AC-5 | A `max_work` budget of zero settles the item `incomplete`, `limit-reached` naming `max_work`; every settled transfer result carries all four facts of the `transfer` record whichever rule decided it. | Test (TC-2000) |
+| FR-820-AC-6 | In `native-run/1`, a transfer step whose byte-read premises yield `proved`, `uncertified` settles `inconclusive`, `proof-not-certified` when its program or checked-package lock selects `filament.assurance.certified/v1` and `require_certified` is absent or `true`; explicit `false` settles `proved`, `uncertified`. With no such profile and an absent member, it also settles `proved`, `uncertified`. | Test (TC-2000) |
 
 ## Dependencies
 

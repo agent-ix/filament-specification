@@ -19,6 +19,12 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-290
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-001
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-322
+    type: depends_on
+  - target: ix://agent-ix/filament-spec-language/FR-1052
+    type: depends_on
 ---
 
 # FR-824: Request a verification plan run, select its plan and write the plan run outcome
@@ -246,8 +252,12 @@ with `execute` `false` settles no node and exits `0`.
 ## Certified proofs
 
 - The `native-run/1` request member `require_certified`, a JSON boolean,
-  absent meaning `false`, requires certified proofs of every step (FSL
-  FR-1052); it is a request member, not a member of `verification_plan`.
+  requires certified proofs of every step when `true` (FSL FR-1052); it is a
+  request member, not a member of `verification_plan`. When the selected
+  program or checked-package lock contains the `assurance_profile` selection
+  for `filament.assurance.certified/v1`, absence defaults to `true`; an
+  explicit boolean overrides that default. Without that profile, absence
+  retains the `false` default.
 
 ## Acceptance Criteria
 
@@ -262,6 +272,7 @@ with `execute` `false` settles no node and exits `0`.
 | FR-824-AC-7 | `{"plan": "Release"}` refuses `invalid_runtime_input`/`missing-member` at `/max_trace_length` naming the step `tested`, and carried in a `native-run/1` request at `/request/verification_plan/max_trace_length`; `max_trace_length` 0, `-1` and `8.5` each refuse `invalid-value` there and `"8"` `wrong-value-kind`; `max_value_bits` 8 on `Release`, whose roots all have finite bounds, refuses `unknown-member` at `/max_value_bits`, and `max_trace_length` 8 on a plan of `model_check` steps only refuses `unknown-member` at `/max_trace_length`; over a plan `Sized` whose one step `s` is a `model_based_test` of a state clause over a model with a field `n: Integer`, `{"plan": "Sized", "max_trace_length": 8}` refuses `missing-member` at `/max_value_bits` naming `s`, `max_value_bits` 0 and 65 refuse `invalid-value` there, and with `max_value_bits` 8 `s` runs with `max_trace_length` 8 and `max_value_bits` 8, and `inputs.max_value_bits` is 8 and `inputs.max_trace_length` is `"8"`; each refusal exits `20` before any step runs. A step of a plan whose FR-190 run discards every case is `inconclusive` with `result.cause` `{"type": "no-evaluated-case"}`, and a step that `depends` on it is `blocked` by it, exit `22`. | Test (TC-2046) |
 | FR-824-AC-8 | The checked package `test/no-initial` declares object type `ix://test/no-initial/Cell` with `value: Int[0,1]`, model `NoInitial` with only population `cells: Population<Cell>`, and state clause `NoInitial::CheckCells` whose predicate is `true` over that model. Its plan source is `verify Release using p { check tested claim NoInitial::CheckCells method model_based_test domain M::NoInitial bound 100; }`. Executing that plan with `{"plan":"Release","universe_snapshot":"universe.json","seed":7,"max_trace_length":8}` and no `initial` admits the `universe_snapshot` before `initial`; its `cells` row `complete: true`, with objects `c1` and `c2`, is the exact object universe `{c1,c2}`. Each generated initial state and the reachability domain is the product of those keys and `Cell.value` in `{0,1}`; no other key or population is present, and snapshot field values do not constrain the field-value domain or become initial states. Equal requests produce byte-equal model-based-test records and `inputs.initial` is `null`. | Test (TC-2039) |
 | FR-824-AC-9 | For a refusal fixture whose selected model family declares population `cells` of object type `ix://test/no-initial/Cell` followed by `unbounded_cells` of distinct object type `ix://test/no-initial/UnboundedCell`, both with `value: Int[0,1]`, a numeric `universe_snapshot` refuses `wrong-value-kind` at `/universe_snapshot`, a missing `universe.json` refuses `io-error` there, and a snapshot whose `cells` row is complete with objects `c1`,`c2` and whose `unbounded_cells` row has `complete: false` admits but leaves `unbounded_cells` unbounded. Both populations belong to that same selected model family; the distinct member types keep the state clause on `Cell` unambiguous. The selected plan result is `declined` with refusal `{member:"subject",code:"requires_bound",cause:"requires-bound",details:{domains:[{key:DomainKey::Population{member_type:{package:"test/no-initial",path:["model","object_type","ix://test/no-initial/UnboundedCell"],ordinal:0},ordinal:1},kind:Population(None)}]}}`, exit `20`, before any case runs. A malformed or model-inadmissible snapshot retains FR-106's exact code and cause at `/universe_snapshot`. Supplying `universe_snapshot` to a selected plan with no state-subject `model_based_test` step refuses `unknown-member` there. | Test (TC-2039) |
+| FR-824-AC-10 | In `native-run/1`, a one-step plan whose proof settles `proved`, `uncertified` settles `inconclusive`, `proof-not-certified` when its program or checked-package lock selects `filament.assurance.certified/v1` and `require_certified` is absent or `true`; explicit `false` settles `proved`, `uncertified`. With no such profile and an absent member, the step also settles `proved`, `uncertified`. | Test (TC-2039) |
 
 ## Dependencies
 
