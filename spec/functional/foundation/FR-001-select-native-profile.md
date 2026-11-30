@@ -53,8 +53,9 @@ This policy profile selects no semantic layer, admits no additional source
 form, and does not change the definitions selected for the unit. The checked-
 package lock retains the exact role and definition identity in
 `profile_selections` ([FR-322](../objects/interfaces/FR-322-checked-package-artifact.md)).
-FR-520 applies the request default when that package is analyzed, including
-when a request uses a previously checked package.
+FR-520, FR-820 and FR-824 apply the request default when an analysis or run
+uses that package, including when the request uses a previously checked
+package.
 
 This runtime assurance profile is distinct from Quoin's review-policy
 `AssuranceProfile` (Quoin [FR-095](ix://agent-ix/quoin/FR-095)) and change

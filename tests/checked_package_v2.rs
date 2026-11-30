@@ -15263,7 +15263,7 @@ fn tc935_agreement(vector_text: &str, markdown: &str) {
     let selections = vectors["selections"].as_object().expect("selections");
     assert_eq!(
         selections.keys().map(String::as_str).collect::<BTreeSet<_>>(),
-        BTreeSet::from(["T", "D", "U"])
+        BTreeSet::from(["A", "D", "T", "U"])
     );
     for (label, row) in selections {
         assert_eq!(

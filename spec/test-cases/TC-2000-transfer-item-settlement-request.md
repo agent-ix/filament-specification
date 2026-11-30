@@ -12,7 +12,7 @@ relationships:
 ## Description
 
 Admit, refuse and settle FR-820 transfer requests. Scope: FR-820-AC-1 to
-FR-820-AC-5.
+FR-820-AC-6.
 
 ## Test Procedure
 
@@ -32,6 +32,9 @@ FR-820-AC-5.
    fragment clause, one per run.
 5. Settle with `max_work` zero, and read the `transfer` record of every
    result above.
+6. Wrap step 1 in `native-run/1` using a program or checked package whose lock
+   selects `filament.assurance.certified/v1`; run with `require_certified`
+   absent, `false` and `true`. Repeat without the profile and absent member.
 
 ## Expected Results
 
@@ -49,3 +52,7 @@ FR-820-AC-5.
    `refuted`.
 5. `incomplete`, `limit-reached` naming `max_work`; every record carries all
    four facts.
+6. Under the profile, absence and explicit `true` settle the uncertified
+   transfer `inconclusive`, `proof-not-certified`; explicit `false` settles it
+   `proved`, `uncertified`. Without the profile, absence settles it
+   `proved`, `uncertified`.

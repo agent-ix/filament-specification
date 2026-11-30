@@ -13,7 +13,7 @@ relationships:
 
 Verify the verification plan request's members, its plan selection, its
 per-step inputs and the `filament.verification-plan-outcome/v1` document.
-Scope: FR-824-AC-1 to FR-824-AC-3 and FR-824-AC-8 to FR-824-AC-9.
+Scope: FR-824-AC-1 to FR-824-AC-3 and FR-824-AC-8 to FR-824-AC-10.
 
 ## Test Procedure
 
@@ -50,6 +50,10 @@ Scope: FR-824-AC-1 to FR-824-AC-3 and FR-824-AC-8 to FR-824-AC-9.
    `{"population":"ix://test/no-initial/unbounded_cells","complete":false,"objects":[]}`.
    Finally send the successful snapshot to a selected plan with no
    state-subject `model_based_test` step.
+5. Run a one-step `native-run/1` plan whose proof settles `proved`,
+   `uncertified`, using a program or checked package whose lock selects
+   `filament.assurance.certified/v1`; omit `require_certified`, then run with
+   `false` and `true`. Repeat with no assurance profile and no member.
 
 ## Expected Results
 
@@ -74,3 +78,7 @@ Scope: FR-824-AC-1 to FR-824-AC-3 and FR-824-AC-8 to FR-824-AC-9.
   with `requires_bound`/`requires-bound`, member `subject`, and the FR-120
   root list containing only `{key:DomainKey::Population{member_type:{package:"test/no-initial",path:["model","object_type","ix://test/no-initial/UnboundedCell"],ordinal:0},ordinal:1},kind:Population(None)}` before any case runs; a plan without a
   consuming step refuses `unknown-member` at `/universe_snapshot`.
+- Step 5: under the profile, absence and explicit `true` settle the
+  uncertified proof `inconclusive`, `proof-not-certified`; explicit `false`
+  settles `proved`, `uncertified`. Without the profile, absence settles it
+  `proved`, `uncertified`.

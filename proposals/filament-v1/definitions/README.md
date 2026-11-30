@@ -75,7 +75,9 @@ does not change source-form admission or the selected semantic definitions. Its
 separate `assurance_profile` role is retained in the checked-package lock and
 supplies the default certification policy for package-backed analysis requests
 ([FR-001](../../../spec/functional/foundation/FR-001-select-native-profile.md),
-[FR-520](../../../spec/functional/tooling/FR-520-carry-analyze-requests-and-results-as-documents.md)).
+[FR-520](../../../spec/functional/tooling/FR-520-carry-analyze-requests-and-results-as-documents.md),
+[FR-820](../../../spec/objects/interfaces/FR-820-transfer-item-settlement-request-and-transfer-record.md),
+[FR-824](../../../spec/functional/analysis/FR-824-request-a-verification-plan-run-and-write-the-plan-run-outcome.md)).
 
 The [package contract](../package-contract.md), [state contract](../state-contract.md),
 [protocol contract](../protocol-contract.md) and [observation contract](../observation-contract.md)

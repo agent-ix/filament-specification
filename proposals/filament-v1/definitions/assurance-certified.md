@@ -5,7 +5,7 @@ Profile identity: `filament.assurance.certified/v1`. Selection role:
 
 This profile selects no semantic layer and admits no additional source forms.
 Its only effect is to supply the default certification policy for a
-package-backed analysis request. The exact selection is retained in the
+package-backed analysis or run request. The exact selection is retained in the
 checked-package lock's `profile_selections` under role `assurance_profile`.
 
 When a request uses a checked package whose lock selects this profile, an
