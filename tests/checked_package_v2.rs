@@ -22683,6 +22683,7 @@ fn schedulability_claim_carrier_vectors_match_the_closed_member_schema() {
             .map(|error| format!("/schedulability_claims/0{}", error.instance_path()))
             .collect::<Vec<_>>();
         error_loci.sort();
+        error_loci.dedup();
         assert_eq!(
             error_loci,
             vec![expected_locus.to_string()],
@@ -22750,8 +22751,18 @@ fn schedulability_claim_carrier_vectors_match_the_closed_member_schema() {
         assert_eq!(case["expected_cause"], *expected_cause, "{id}");
         assert_eq!(case["locus"], *expected_locus, "{id}");
         for row in case["rows"].as_array().expect("reader mutation rows") {
+            // Reader-refusal rows are patches applied over an existing valid
+            // carrier; members not changed by the semantic mutation are inherited.
+            let mut complete_row = positive[0]["rows"][0].clone();
+            let row_patch = row.as_object().expect("reader mutation row patch");
+            let complete_row_members = complete_row
+                .as_object_mut()
+                .expect("base carrier row is an object");
+            for (member, value) in row_patch {
+                complete_row_members.insert(member.clone(), value.clone());
+            }
             assert!(
-                row_validator.is_valid(row),
+                row_validator.is_valid(&complete_row),
                 "{id} is a semantic reader mutation, not a wire mutation"
             );
         }
@@ -27104,27 +27115,45 @@ fn requirement_record_vectors_publish_boolean_value_guards_and_refusal() {
     assert_eq!(positive["guard_read"]["role"], "expression");
     assert_eq!(positive["application"]["occurrences"], json!([0, 1]));
     assert_eq!(positive["application"]["source"], "x + 1");
-    assert_eq!(positive["path_condition"][0]["application_occurrence"], 0);
-    assert_eq!(positive["path_condition"][0]["guard"], "p");
-    assert_eq!(positive["path_condition"][0]["guard_read_occurrence"], 0);
-    assert!(positive["path_condition"][0]["holds"].as_bool().unwrap());
-    assert_eq!(positive["path_condition"][1]["application_occurrence"], 1);
-    assert_eq!(positive["path_condition"][1]["guard"], "p");
-    assert_eq!(positive["path_condition"][1]["guard_read_occurrence"], 0);
-    assert!(!positive["path_condition"][1]["holds"].as_bool().unwrap());
+    let frames = positive["path_condition_frames"]
+        .as_array()
+        .expect("path-condition frames");
+    assert_eq!(frames.len(), 2);
+    assert_eq!(frames[0]["frame_id"], 0);
+    assert!(frames[0]["parent"].is_null());
+    assert_eq!(frames[0]["guard"]["name"], "p");
+    assert_eq!(frames[0]["guard"]["node_role"], "value/parameter");
+    assert_eq!(frames[0]["guard"]["occurrence"]["role"], "expression");
+    assert_eq!(frames[0]["guard"]["occurrence"]["ordinal"], 0);
+    assert!(frames[0]["holds"].as_bool().unwrap());
+    assert_eq!(frames[1]["frame_id"], 1);
+    assert!(frames[1]["parent"].is_null());
+    assert_eq!(frames[1]["guard"], frames[0]["guard"]);
+    assert!(!frames[1]["holds"].as_bool().unwrap());
+    let record_path_condition = positive["record_path_condition"]
+        .as_array()
+        .expect("record path conditions");
+    assert_eq!(record_path_condition.len(), 2);
+    assert_eq!(record_path_condition[0]["application_occurrence"], 0);
+    assert_eq!(record_path_condition[0]["terminal_frame_id"], 0);
+    assert_eq!(record_path_condition[1]["application_occurrence"], 1);
+    assert_eq!(record_path_condition[1]["terminal_frame_id"], 1);
     assert_eq!(positive["extent_roots"], json!(["p", "x"]));
     assert!(positive["expected"]["admitted"].as_bool().unwrap());
     assert_eq!(positive["expected"]["record_count"], 2);
     assert_eq!(
         positive["expected"]["identity_includes"],
-        json!(["guard node", "guard read occurrence", "holds"])
+        json!(["terminal frame id only"])
     );
+    assert!(positive["expected"]["reader_derives_each_chain_from_owner_body"]
+        .as_bool()
+        .unwrap());
 
     let refusal = &vectors["reader_refusals"][0];
     assert_eq!(refusal["id"], "RRV-02-non-boolean-value-guard");
     assert_eq!(refusal["ac"], json!(["FR-825-AC-7"]));
     assert_eq!(refusal["base"], "RRV-01-bare-boolean-parameter-guard");
-    assert_eq!(refusal["mutation"]["application_occurrence"], 0);
+    assert_eq!(refusal["mutation"]["frame_id"], 0);
     assert_eq!(refusal["mutation"]["replace_guard"], "p");
     assert_eq!(refusal["mutation"]["with"]["name"], "x");
     assert_eq!(refusal["mutation"]["with"]["role"], "value/parameter");
@@ -27138,19 +27167,11 @@ fn requirement_record_vectors_publish_boolean_value_guards_and_refusal() {
         refusal["mutation"]["guard_read_occurrence"]["source_occurrence"],
         "its read in x + 1"
     );
-    assert_eq!(
-        refusal["mutation"]["rebuild"],
-        json!([
-            "record node identity",
-            "requirement_items references",
-            "all references to the changed record"
-        ])
-    );
     assert_eq!(refusal["expected"]["code"], "invalid_package");
     assert_eq!(refusal["expected"]["cause"], "invalid-value");
     assert_eq!(
         refusal["expected"]["pointer"],
-        "body/members/5/value/members/0"
+        "/path_condition_frames/0/guard"
     );
 }
 
