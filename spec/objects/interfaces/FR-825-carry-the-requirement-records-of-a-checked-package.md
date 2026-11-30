@@ -411,8 +411,6 @@ given, at the JSON pointer named. It SHALL first validate `path_condition_frames
    `invalid-value` at `/path_condition_frames/{f}/guard`;
 - a row that repeats an earlier `(parent, guard, occurrence, holds)` tuple:
    `invalid_package`/`conflicting-definition` at the repeated row;
-- a frame row not used by any record's referenced chain:
-   `invalid_package`/`invalid-value` at `/path_condition_frames/{f}`.
 
 The reader SHALL then walk each owner body once, from its body root and in
 body-reference order, excluding its termination measure. A reference back
@@ -424,14 +422,18 @@ occurrences and required outcomes under which it is evaluated. In this walk,
 `if` then/else branches contribute their condition with `holds` true/false;
 the right operand of `and`, `implies` and `or` contributes the left operand
 with `holds` true/true/false respectively. Shared prefixes use the same
-canonical frame id. This traversal both validates each frame's parent and
-branch polarity and produces the expected terminal frame id for each
-occurrence. A record whose reference differs from that derived id refuses as
+canonical frame id and the expected terminal frame id for each occurrence.
+The reader SHALL compare each record's referenced chain with that derived
+chain before checking whether every frame row is used. A record whose chain
+differs, including a wrong guard, parent or branch outcome, refuses as
 `invalid_package`/`invalid-value` at its `body/members/5` binding. For an
-unguarded occurrence, only the empty aggregate is valid. A non-empty frame
-table when all record chains are empty, or a missing table when any derived
-chain is non-empty, refuses `invalid_package`/`invalid-value` at
-`/path_condition_frames`.
+unguarded occurrence, only the empty aggregate is valid. A missing
+`path_condition_frames` member when any derived chain is non-empty refuses
+`invalid_package`/`invalid-value` at `/path_condition_frames`. After all record
+chains have been compared, the first frame row used by no record's referenced
+chain refuses as `invalid_package`/`invalid-value` at
+`/path_condition_frames/{f}`. Thus, when every record chain is empty but the
+table is non-empty, the first row is refused at `/path_condition_frames/0`.
 
 Next, for each `claim`/`value_validity` node in ascending node-id order, at
 `/semantic_graph/nodes/{n}`, `n` the node's graph index:
