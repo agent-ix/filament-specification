@@ -165,10 +165,15 @@ region, scheduler control, release/jitter phase and queue state within the
 declared finite cap. It recomputes periodic/sporadic activation, jitter,
 service, completion and feedback successors, and accepts exact mode only if
 every reachable successor is represented and no attempted allocation
-exceeds the cap. This exploration runs under the checker work limit `max_check_work`,
-setting `zone_check.max_check_work` (FR-461); exhausting it settles
-`incomplete` with `limit-reached` naming `max_check_work` and that setting,
-never `proved`. The method
+exceeds the cap. The exhaustive refined-region proof pass and this checker
+exploration run under the effective work limit `max_check_work`, setting
+`zone_check.max_check_work` (FR-461): omission uses 100000 work units and an
+explicit positive admitted override is used as supplied. Exhausting it
+settles `incomplete` with `limit-reached` naming `max_check_work`, the
+effective bound and that setting, never `proved`. A reference certificate
+whose complete check needs more work requires an explicit sufficient raised
+bound; the checker still recomputes the same closure and successors before
+accepting it. The method
 `closed-finite-product/v1` does not certify a dual-WCET task set with mode
 switches: such a set settles `incomplete` with
 `bounded-search-incomplete{reason: certificate-unchecked}` (FR-331). It requires `live_job_cap` to equal the sum of per-task
@@ -388,7 +393,7 @@ budget. Its cost is linear in the certificate's edges times the DBM operations.
 | FR-418-AC-17 | The `filament.backend-provider/v1` schema's zone certificate admits the `state_graph` part `{"form": "always-possible", "ef_nodes": [0, 2]}` on FR-712-AC-2's `always possible` proof certificate, and refuses a `state_graph` with `form` `possible`, with an extra member, or without `ef_nodes`; a certificate carrying no `state_graph` is still admitted by the schema. | Test (TC-2052) |
 | FR-418-AC-18 | In a fixed-work task-product certificate whose target node has the same task product state key as a successor and a `Z` that is the union of two whole refined regions, a successor whose zone, closed under the refined-region relation, is one of those regions is covered and the certificate is accepted; the same target with `Z` reduced to the other region alone settles `inconclusive`, `certificate-rejected` with rule `successor-missing` at the source node. | Test (TC-371) |
 | FR-418-AC-19 | A fixed-work task-product certificate with one extra node that the checker's recomputation does not reach from `initials` settles `inconclusive`, `certificate-rejected` with rule `unreached-node` at that node's position; one with an extra edge the recomputation does not produce settles the same with rule `extra-edge` at that edge's position; without either it is accepted. | Test (TC-371) |
-| FR-418-AC-20 | Checking an accepted fixed-work task-product certificate with `zone_check.max_check_work` set below the work its exhaustive exploration needs settles `incomplete` with `limit-reached` naming `max_check_work` and the setting `zone_check.max_check_work`, never `proved`; with the setting at its published default, 100000000 work units (FR-461), the same certificate settles `proved`. | Test (TC-371) |
+| FR-418-AC-20 | Checking TC-371's `CalmFp` fixed-work task-product certificate with `zone_check.max_check_work` omitted or explicitly 100000 work units (FR-461) settles `proved`, `zone-certified`, with the independent checker accepting the certificate. Setting the bound below the work its exhaustive exploration needs settles `incomplete` with `limit-reached` naming `max_check_work`, the effective bound and the setting `zone_check.max_check_work`, never `proved`. The same certificate settles `proved` with an explicit sufficient raised bound after every existing closure, successor and certificate check completes. Reference certificates needing more than 100000 work units declare a sufficient explicit raised bound. | Test (TC-371) |
 | FR-418-AC-21 | A dual-WCET task set with a mode switch whose product closes under `closed-finite-product/v1` settles `incomplete` with cause `{"type": "bounded-search-incomplete", "reason": "certificate-unchecked"}`, never `proved`. | Test (TC-371) |
 | FR-418-AC-22 | A refinement part over a timed abstract model whose position lists two candidates of one abstract state with clock blocks `b1` and `b2` carries `abstract_states` with that state twice and `candidate_blocks` with `b1` and `b2` in the same order, sorted by (state key, block key); a `candidate_blocks` of another length, or one over an untimed abstract model, is rejected `malformed` at `{"member": "positions"}`. An undelayed failing edge is written `taken` `{type: "failing"}`, an edge inside the locked region `null`, and each is accepted only where recomputation produces that edge; a `failing` entry for an edge that recomputation takes, or a `null` for the failing edge into the locked entry node, settles `inconclusive`, `certificate-rejected`. | Test (TC-371) |
 

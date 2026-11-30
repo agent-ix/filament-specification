@@ -66,6 +66,11 @@ format reader and writer.
    configure takes its published default. Defaults are size and work values
    sized for realistic specifications, never depth values. An input that
    does not fit the defaults runs under limits the caller raises to fit it.
+   Omission alone selects a default: an explicit positive bound admitted by
+   the entry point is used as supplied, including a bound above the default.
+   A default is a resource budget, not a promise that every admitted input
+   completes within it. Raising a bound changes the available resources,
+   never the content checks or the evidence required for success.
 
 [FR-146](../expressions/FR-146-check-total-pure-functions.md)'s checking and
 call-nesting statements are this rule applied to the checker and the
