@@ -281,13 +281,11 @@ FR-203-AC-22 settles a claim form the exact engine cannot yet decide, never
 
 **Scope pending QSL-3683.** The provider decides these forms under `W` with
 every racing delay given, where the subject is a Markov chain
-(FR-421-AC-15 to FR-421-AC-17), and under every scheduler with no fairness set
-over a subject whose delays are either all given or all free, on the minimum or
-maximum (FR-421-AC-18). The Description requires an exact verdict for the same
-forms under `W` with a free delay, under every scheduler with a fairness set or
-over a subject mixing given and free delays, and where the admitted route is
-the region process, as well; until the provider decides them (QSL-3683), those
-items
+(FR-421-AC-15 to FR-421-AC-17), and under every scheduler where the admitted
+route is the digital process, on the minimum or maximum (FR-421-AC-18). The
+Description requires an exact verdict for the same forms under `W` with a free
+delay, and where the admitted route is the region process, as well; until the
+provider decides them (QSL-3683), those items
 settle `unsupported` with the diagnostic
 `unsupported_construct`/`not-yet-implemented` and no `cause` (FSL
 FR-203-AC-22), and never a verdict it has not decided. That stop is a known gap against this requirement, not a result it
