@@ -19,6 +19,9 @@ use serde_json::{Value, json};
 #[path = "support/operand_slots.rs"]
 mod operand_slots;
 
+#[path = "support/delay_long_run.rs"]
+mod delay_long_run;
+
 const SCHEMA: &str = include_str!("../proposals/backend-provider-v1/schema.json");
 const VECTORS: &str = include_str!("../proposals/backend-provider-v1/vectors.json");
 const LOOP_VECTORS: &str = include_str!("../proposals/backend-provider-v1/loop-proof-vectors.json");
@@ -1399,7 +1402,7 @@ fn tc_431_bounded_descriptors_carry_domains() {
 #[test]
 fn tc_431_canonical_key_bindings_are_complete() {
     let schema = parsed(SCHEMA);
-    let certificate = &schema["$defs"]["ProbabilityCertificate"]["properties"];
+    let certificate = &schema["$defs"]["LegacyProbabilityCertificate"]["properties"];
     for field in ["values", "ranking", "policy"] {
         assert_eq!(certificate[field]["items"]["properties"]["state"]["$ref"],
             "#/$defs/ProbabilityProductKey", "complete key for {field}");
