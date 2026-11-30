@@ -37,6 +37,14 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-197
     type: references
+  - target: ix://agent-ix/filament-specification/FR-181
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-154
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-153
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-376
+    type: references
 ---
 
 # FR-485: Check an operation-contract item: clauses, frames, step relations and simulation
@@ -140,13 +148,51 @@ A `violation` records one `contract-counterexample`, `{type, obligation, violate
 - `obligation` is `initial-state`, `preservation`, `definedness`, `postcondition`, `frame`, `relation`, `simulation-initial` or `simulation-step`;
 - `violated` is the `{node, occurrence}` locus of the clause, relation body or rule that is false or undefined;
 - `bound` is `true` when the item's oracle is a bound implementation and `false` when it is the contract relation;
-- `executions` holds one entry per execution, in binding order (one entry for every form but `step-relation`), each `{operation, pre_state, arguments, result, post_state}` and, when `bound` is `true`, also `concrete`: `operation` the anchor node or `null` for an initial-state violation; `pre_state` and `post_state` the [FR-181](../runtime/FR-181-simulate-finite-executions.md) typed value of the model state the item reads, a `record` named by the context's declaration identity whose fields are the context object's fields, with a `set` field for every population in the operation's context model, and for a bound item the *abstraction images* of the concrete states; `arguments` one `{parameter, value}` per operation parameter in declaration order, where `parameter` is the RFC 8785 text of its declaration key `{"package": <owner package identity>, "node": <parameter declaration identity>}` (FR-154), not an FR-322 `NodeId`; `result` the typed value or `null`; `post_state` `null` when the violated obligation reads none; `concrete` `{pre_state, arguments, result, post_state}` with the typed values of the *implementation state representations* ([FR-353](FR-353-declare-abstraction-relation.md)) the bound implementation was run on and produced.
+- `executions` holds one entry per execution, in binding order (one entry for every form but `step-relation`), each `{operation, pre_state, arguments, result, post_state}` and, when `bound` is `true`, also `concrete`: `operation` the anchor node or `null` for an initial-state violation; `pre_state` and `post_state` the *state record* below of the model state the item reads, and for a bound item of the *abstraction images* of the concrete states; `arguments` one `{parameter, value}` per operation parameter in declaration order, where `parameter` is the RFC 8785 text of its declaration key `{"package": <owner package identity>, "node": <parameter declaration identity>}` (FR-154), not an FR-322 `NodeId`; `result` the typed value or `null`; `post_state` `null` when the violated obligation reads none; `concrete` `{pre_state, arguments, result, post_state}` with `arguments` in the same form and the typed values of the *implementation state representations* ([FR-353](FR-353-declare-abstraction-relation.md)) the bound implementation was run on and produced.
 
 A bound item records both the images and the concrete values: the images are what the premises and the obligation read, and the concrete values are what a replay re-executes. A violation that lives only in a concrete location the abstraction does not expose, such as a `frame` write outside `modifies`, is visible in `concrete` alone.
+
+### State record
+
+A non-null `pre_state` or `post_state` is an [FR-181](../runtime/FR-181-simulate-finite-executions.md) `record` value, `{"type":"record","name":<name>,"fields":[{"name":<name>,"value":<value>}, ...]}`. It carries the whole state the item reads: the fields of one *context object* and, after them, every population of the *context model*.
+
+**The context** is one object type per execution:
+
+| Form and ordinal | The context |
+| --- | --- |
+| `invariant`, `clause` | the clause's context type `C` |
+| `frame` | the context of the operation anchor |
+| `step-relation` | for each execution, the context of that execution's operation |
+| `simulation`, ordinal `k + 1` | the type that declares the concrete operation step row `k` names |
+| `simulation`, ordinal 0 | the canonical member type ([FR-153](../type-model/FR-153-query-closed-model-environments.md)) of the first population, in population declaration order, of the concrete model |
+
+The **context model** is the model that declares the context: a selected domain package or the unit's source-declared model, and for a `simulation` item the concrete model. **Population declaration order** is, for a source-declared model, the order of its `population` members in the unit's source and, for a domain package, the order of the entries of the selected document's `populations` list. A **population name** is the one-segment name `p` of a source-declared population and the segment `P` of a domain-package population `M::P`.
+
+**The context object** of an execution is:
+
+1. for an execution that applies an operation to a receiver, the receiver. This holds for a `preservation` violation too, when the object at which the invariant fails is another one;
+2. for an `initial-state` violation, an object at which the invariant clause is false or undefined, the one at which the arm found the violation;
+3. for any other execution (an operation with no receiver, `simulation-initial`, or a violation that applies no operation), the one object of `pre_state` that conforms to the context, when exactly one does.
+
+Otherwise the execution has no context object.
+
+The record's members are:
+
+- `name`: the RFC 8785 text of the context's declaration key `{"package": <owner package identity>, "node": <context declaration identity>}` (FR-154), the spelling `parameter` uses. It is neither a qualified name nor a `NodeId`, and it names the context even when the context object's most-specific type is a subtype of it, and when there is no context object.
+- `fields`, first part: one entry per field of the context object, as FR-181 writes that object's record (declaration order, `null` for an absent `?` field). The part is empty when there is no context object, and in a `post_state` when the operation deleted the context object.
+- `fields`, second part: exactly one entry per population declared by the context model, in population declaration order, whose `name` is the population name and whose `value` is an FR-181 `map`. The map has one entry per object the population holds in that state: `key` the object's FR-181 `reference` and `value` that object's record, an FR-181 `record` named by the RFC 8785 text of the declaration key of the object's most-specific type, with one entry per field of the object. A population that holds no object in the state is written with `"entries":[]` and is never left out. The map's key set is the population's value ([FR-376](../analysis/FR-376-evaluate-population-valued-mapping-expressions.md)), and its entries are ordered as FR-181 orders map entries.
+
+A population name that equals a field name of the context object is written unchanged, and no item is refused or renamed for it: `fields` then holds two entries of that name. The two parts are told apart by position, never by name: for a context model of `n` populations the last `n` entries are the population members, in population declaration order, and every entry before them is a field of the context object.
+
+For a bound item every field and population value of the record is an abstraction image.
 
 ### Replay
 
 This requirement owns the replay of a `contract-counterexample`; [FR-197](FR-197-replay-backend-counterexamples.md) owns only the replay of `assignments`. The arm SHALL replay a candidate counterexample before it reports `refuted` (FR-483), and a reader replays a received one the same way, with no reachability prefix:
+
+Replay evaluates from the state records. The state it reads, for `pre_state` and for `post_state`, is the one the population members hold: each population holds exactly the objects of its map, each with the fields of its record, so every quantifier, `allInstances`, `lookup` and population-valued expression reads the map's keys and records. An invariant premise, and the obligation of `preservation`, is evaluated at every object of those populations that conforms to the invariant's context, so a `preservation` violation reproduces at an object other than the receiver.
+
+The record names the context object by its fields, not by a reference. A *candidate* for the context object is an object of `pre_state` that conforms to the context, whose record's fields equal the first part of `pre_state`'s `fields` and, when `post_state` is not `null`, either whose record in `post_state` has fields equal to the first part of `post_state`'s `fields`, or which `post_state` does not hold while that first part is empty. Replay binds `self`, where the execution has a receiver, to a candidate, and evaluates an `initial-state` obligation at a candidate. The violation reproduces when the premises hold and the obligation fails for one candidate. A counterexample whose execution has a receiver, or whose obligation is `initial-state`, and that has no candidate does not reproduce. For `initial-state` and `simulation-initial` it is also a premise that the recorded state is an initial state of the context model.
 
 - *Unbound* (`bound` `false`): evaluate the pre-state premises, the frame premise where the form uses it, the post premise and the violated obligation on the recorded values with the native evaluator. The replay reproduces the violation when the premises hold and the obligation is false or undefined with the recorded cause.
 - *Bound* (`bound` `true`): for each execution, re-execute the bound implementation from the recorded `concrete.pre_state` and `concrete.arguments`; the replay requires the recorded `concrete.result` and `concrete.post_state` to be one of the implementation's outcomes, so every outcome of a nondeterministic implementation is admitted and none is invented; map every concrete state through the FR-353 abstraction relation and require the result to equal the recorded images; then evaluate the premises and obligation on the images, except that the `frame` obligation compares the concrete locations outside the frame. A recorded outcome the implementation does not produce, or an image that differs, does not reproduce the violation.
@@ -172,11 +218,15 @@ An `operation-contract` item's roots are the receiver (`self`), result and param
 | FR-485-AC-7 | An operation, object or population an implementation-bound item reads with no abstraction binding settles `declined` `incomplete-input` with `missing_declaration`/`missing-name` naming the element, and a sibling item with its bindings is unaffected. | Test (TC-974) |
 | FR-485-AC-8 | A step relation whose every execution is bound is one `operation-contract` item distinct from its `temporal-satisfaction` item; a determinism relation over a nondeterministic implementation is `refuted` with a two-execution `relation` counterexample whose pre-states satisfy the invariants and carry no reachability prefix; a relation whose invariants no state satisfies is `inconclusive` `kani_vacuous_proof`. | Provider test (TC-974) |
 | FR-485-AC-9 | A `simulation` item with ordinal 0 is the initial-state rule and with ordinal `k + 1` is step row `k`; a violation of either is `refuted` with `obligation` `simulation-initial` or `simulation-step`, never `inconclusive`, and the refinement's safety half is computed from the item results by FR-468. | Test (TC-974) |
-| FR-485-AC-10 | A `contract-counterexample` carries, per execution, `pre_state`, `arguments`, `result` and `post_state`; each state record has a `set` field for every population in the operation's context model, and each `arguments[].parameter` is the parameter's RFC 8785 declaration-key text, in declaration order. A bound item has `bound` `true` with `concrete` beside the images; it replays with no reachability prefix by the rules of "Replay", re-executing the bound implementation on the recorded concrete inputs; and a counterexample that does not replay settles the item `inconclusive` `replay-parity`. | Provider test (TC-974) |
+| FR-485-AC-10 | A `contract-counterexample` carries, per execution, `pre_state`, `arguments`, `result` and `post_state`; each non-null state is a record in the form of "State record", and each `arguments[].parameter` is the parameter's RFC 8785 declaration-key text, in declaration order. A bound item has `bound` `true` with `concrete` beside the images; it replays with no reachability prefix by the rules of "Replay", re-executing the bound implementation on the recorded concrete inputs; and a counterexample that does not replay settles the item `inconclusive` `replay-parity`. | Provider test (TC-974) |
 | FR-485-AC-11 | The FR-353 abstraction relation is read as authored: a counterexample of a bound item carries abstraction images and the concrete values, a violation in a concrete location the images do not expose is carried by `concrete` and reproduced by re-execution, and no binding is inferred for an element the relation does not bind. | Provider test (TC-974) |
 | FR-485-AC-12 | An `operation-contract` item over an operation whose context population has no maximum is `unbounded` with one `population` domain, and `bounded` with a cardinality bound on that population. | Test (TC-974) |
 | FR-485-AC-13 | A reader with no implementation engine that receives a `contract-counterexample` with `bound` `true` settles the item `inconclusive` `replay-refused`, records no counterexample and never reports `refuted`; with the engine it replays by "Replay". | Test (TC-974) |
 | FR-485-AC-14 | A `simulation` item that nonetheless reaches the arm, with ordinal 0 or `k + 1`, over a refinement that declares a hidden field, a history field or an `any` row settles `unsupported` with reason `no-contract-level-reading`, runs no check and records no counterexample; the same item over a refinement with none of the three is checked by FR-485-AC-9. | Test (TC-974) |
+| FR-485-AC-15 | A state record is named by the RFC 8785 text of the context's declaration key and holds the context object's fields followed by one `map` member per population of the context model, named by the population name, in population declaration order, each map holding one entry per object of that population from its reference to its record, and an empty population written with `"entries":[]`. | Provider test (TC-974) |
+| FR-485-AC-16 | The context object is the receiver, or for `initial-state` the violating object even when it is not first in its population; a `preservation` violation at an object other than the receiver keeps the receiver as context object and carries the violating object in the population maps; an execution with no context object is named by the context, as the "State record" table gives it for each form and `simulation` ordinal, and holds the population members alone. | Provider test (TC-974) |
+| FR-485-AC-17 | A context object field whose name equals a population name is written as two entries of that name, the field before the population members, and a reader of `n` populations takes the last `n` entries as the population members. | Provider test (TC-974) |
+| FR-485-AC-18 | Replay evaluates the premises and the obligation on the state the population members hold, binding the context object to an object whose record equals the first part of the state record; a counterexample whose execution has a receiver, or whose obligation is `initial-state`, and whose first part equals no such object's record does not reproduce. | Provider test (TC-974) |
 
 ## Dependencies
 
@@ -187,4 +237,5 @@ An `operation-contract` item's roots are the receiver (`self`), result and param
 - [FR-397](../analysis/FR-397-check-step-relations-over-model-operations.md) owns the step relation and its code claim.
 - [FR-468](../analysis/FR-468-certify-per-step-refinement-obligations.md) and [FR-377](../analysis/FR-377-decide-model-refinement.md) own the simulation obligations and the half's verdict.
 - [FR-197](FR-197-replay-backend-counterexamples.md) owns the replay of `assignments` only.
+- [FR-181](../runtime/FR-181-simulate-finite-executions.md) owns the typed `record`, `map` and `reference` forms a state record is written in, and [FR-154](../type-model/FR-154-admit-domain-package-model.md) the declaration keys.
 - [FR-196](FR-196-generate-kani-contracts.md) and [FR-350](FR-350-emit-verus-contracts.md) own the Kani and Verus generation of the same clauses.

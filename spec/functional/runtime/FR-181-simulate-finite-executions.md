@@ -232,6 +232,11 @@ An alias encodes as its target type. A domain-object value is held in state
 as `Reference<T>`. A population is not a value: a state member that holds
 objects of a population is typed `Set<Reference<T>>` and encodes as a `set`
 of references, and a type that is a population has no typed canonical form.
+The state record of a `contract-counterexample`
+([FR-485](../ir-proof/FR-485-check-operation-contract-items.md) "State
+record") carries each population of its context model as a `map` from object
+reference to object record. That is the evidence shape FR-485 owns: it is not a
+typed canonical form of a population type and no member of a state key.
 
 A unit-bearing quantity has exactly one canonical encoding in every position
 (a state member, a record field, a set or bag element): the FR-205 normalized
