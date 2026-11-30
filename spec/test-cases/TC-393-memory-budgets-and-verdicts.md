@@ -42,6 +42,20 @@ bound-limited state count and method.
 | MB-11 | `SB` (TC-390) resolved to `sc`, `tso` and `ra` with one registered temporal candidate whose descriptor has no `memory_models`, and one whose descriptor has `memory_models` [`sc`, `tso`, `ra`] | the first candidate is a candidate for the `sc` item only; the second for all three (FR-439-AC-9) |
 | MB-12 | a thread `u` running `fence seq_cst; fence seq_cst` with no other thread; then `u` running `fence seq_cst; Y := 1; fence seq_cst` with `Y := 1` a release store, with no other thread | in the first, the first fence is absent from the SC event graph after the second fence; in the second, it is present after the second fence while `Y`'s message is live, because the message view covers the first fence and not the second (FR-437-AC-13) |
 | MB-13 | under `ra`, with a second branch that has not yet accessed `x`, a thread whose `choice` runs either a `relaxed` store `x := 1` then a `send` on `ch`, or the `send` then the store, with no `receive` | the two states after both steps have different state keys that differ only in the queue entry's `view`, whose `at` maps `x` to depth `"0"` and to depth `"1"` respectively (FR-437-AC-15) |
+| MB-14 | under `ra`, one branch has `F(x); Store(y)`, with `F` a declared RMW whose selected application preserves shared `x` but changes a branch-local register; another branch touches `x` and `y` to make them shared; vary F's ordering over `relaxed`, `release`, absent, `acquire`, `acq_rel` and `seq_cst` | for `relaxed`, `release` and absent, exactly the pair (F, Store); for `acquire`, `acq_rel` and `seq_cst`, no pair. F's actual shared pre/post values are equal, its execution chooses a read depth and no write slot, and no new message is added |
+| MB-15 | under `ra`, one branch has `Load(x, relaxed); F(z); Store(y)`, with unchanged shared RMW F as in MB-14, and the other branch makes all three locations shared; use the same six written orderings | for `relaxed`, `release` and absent, exactly (Load, Store) and (F, Store); for `acquire`, `acq_rel` and `seq_cst`, no pair |
+| MB-16 | under `ra`, use a declared RMW W whose actual shared post-state changes its location: (a) `W(x, relaxed); Store(y)`; (b) `Load(x, relaxed); W(y, relaxed)`; (c) `Load(x, relaxed); W(z, acquire); Store(y)`; another branch makes the locations shared | (a) and (b) have no pair; (c) has exactly (Load, Store). W remains one writing RMW; it is neither a load/store endpoint nor the warning predicate's acquire-load barrier |
+| MB-17 | under `ra`, `R(x, relaxed); Store(y)`, with one R transition identity admitting both an unchanged and a writing shared post-state; also `Load(x, relaxed); R(z, acquire); Store(y)` with both such R successors | the first has exactly (R, Store) from the unchanged alternative; the second has exactly (Load, Store) from the writing alternative. Neither transition-only deduplication nor the acquire alternative removes another alternative's pair |
+| MB-18 | MB-14's relaxed unchanged RMW followed by a store to the same shared location, then MB-14 and MB-15 resolved to `sc` and `tso` | no warning in any variant |
+| MB-19 | under `ra`, an enclosing branch has `Load(x, relaxed); parallel Inner { branch a Store(y); branch b Load(x, relaxed); } join all [a, b]; Store(y)`, with a separate outer branch making x and y shared | the enclosing load pairs only with the enclosing store after the join; the inner load and store produce no sibling pair, and the enclosing load produces no pair with the inner store |
+
+Run MB-14 through MB-19 through both source and strict checked-package
+subjects with the same observation and domain selections. Compare the
+terminal JSON warning endpoints with the specified transition identities;
+each positive warning remains outside the result, counterexample and
+obligation identity. Application or classification budget stops retain
+their existing stop outcome and never become a successful empty-warning
+pre-check.
 
 ## Expected Results
 
