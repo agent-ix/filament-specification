@@ -40,10 +40,14 @@ Scope: FR-824-AC-1 to FR-824-AC-3 and FR-824-AC-8 to FR-824-AC-9.
 
    Inspect each generated model-based-test case's initial state and repeat
    the same request. Also send a numeric `universe_snapshot` and a missing
-   path. Separately, use a refusal fixture whose model declares populations
-   `cells` then `unbounded_cells`, both of `Cell`; send a snapshot whose
-   `cells` remains complete as above, and the snapshot adds
-   `{"population":"ix://test/no-initial/unbounded_cells","complete":false,"objects":[]}`; the plan fixture's model also declares `unbounded_cells: Population<Cell>` after `cells`.
+   path. Separately, use a refusal fixture whose selected model family declares
+   `cells: Population<Cell>` followed by
+   `unbounded_cells: Population<UnboundedCell>`. `UnboundedCell` is the distinct
+   object type `ix://test/no-initial/UnboundedCell`, also with `value: Int[0,1]`.
+   Both populations belong to that same selected model family; the distinct
+   member types keep the state clause on `Cell` unambiguous. Send a snapshot
+   whose `cells` remains complete as above and which adds
+   `{"population":"ix://test/no-initial/unbounded_cells","complete":false,"objects":[]}`.
    Finally send the successful snapshot to a selected plan with no
    state-subject `model_based_test` step.
 
@@ -68,5 +72,5 @@ Scope: FR-824-AC-1 to FR-824-AC-3 and FR-824-AC-8 to FR-824-AC-9.
   refusal fixture's complete `cells` row and `complete: false`
   `unbounded_cells` row leave `unbounded_cells` without a finite universe and yield `declined`
   with `requires_bound`/`requires-bound`, member `subject`, and the FR-120
-  root list containing member type key `{package:"test/no-initial",path:["model","object_type","ix://test/no-initial/Cell"],ordinal:0}` before any case runs; a plan without a
+  root list containing only `{key:DomainKey::Population{member_type:{package:"test/no-initial",path:["model","object_type","ix://test/no-initial/UnboundedCell"],ordinal:0},ordinal:1},kind:Population(None)}` before any case runs; a plan without a
   consuming step refuses `unknown-member` at `/universe_snapshot`.
