@@ -10325,7 +10325,12 @@
         "object_fields": [
           "l",
           "h"
-        ]
+        ],
+        "types": {
+          "{\"node\":\"ix://acme/audit/Entry\",\"package\":\"acme/audit\"}": [
+            "seq"
+          ]
+        }
       }
     },
     {

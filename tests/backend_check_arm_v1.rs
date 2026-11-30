@@ -584,7 +584,7 @@ struct Shape {
     populations: Vec<String>,
     other: Vec<String>,
     relationships: Vec<String>,
-    object_fields: Vec<String>,
+    types: HashMap<String, Vec<String>>,
     covered: HashMap<String, Vec<String>>,
     max: HashMap<String, usize>,
 }
@@ -598,14 +598,21 @@ impl Shape {
         let model = &case["context_model"];
         let context = model["context"].as_str().expect("context").to_owned();
         let populations = strings(&model["populations"]);
-        let covered = populations.iter().map(|p| (p.clone(), vec![context.clone()])).collect();
+        let mut covered: HashMap<String, Vec<String>> = populations.iter().map(|p| (p.clone(), vec![context.clone()])).collect();
+        for (name, types) in model["population_types"].as_object().into_iter().flatten() {
+            covered.insert(name.clone(), strings(types));
+        }
+        let mut types = HashMap::from([(context.clone(), strings(&model["object_fields"]))]);
+        for (text, fields) in model["types"].as_object().into_iter().flatten() {
+            types.insert(text.clone(), strings(fields));
+        }
         let max = model["max"].as_object().into_iter().flatten().map(|(k, v)| (k.clone(), v.as_u64().unwrap() as usize)).collect();
         Shape {
             context,
             populations,
             other: strings(&model["other_populations"]),
             relationships: strings(&model["relationships"]),
-            object_fields: strings(&model["object_fields"]),
+            types,
             covered,
             max,
         }
@@ -635,9 +642,20 @@ impl State<'_> {
         member["entries"].as_array().expect("entries").iter().map(|e| (&e["key"], &e["value"])).collect()
     }
 
-    /// The object a reference names in any population of the context model.
+    /// The object a reference names in the given populations.
+    fn object_in(&self, names: &[String], key: &Value) -> Option<&Value> {
+        names.iter().flat_map(|p| self.objects(p)).find(|(k, _)| jcs(k) == jcs(key)).map(|(_, record)| record)
+    }
+
+    /// The object a reference names in a population of the context model.
     fn object(&self, shape: &Shape, key: &Value) -> Option<&Value> {
-        shape.populations.iter().flat_map(|p| self.objects(p)).find(|(k, _)| jcs(k) == jcs(key)).map(|(_, record)| record)
+        self.object_in(&shape.populations, key)
+    }
+
+    /// The object a link end names: in a population of any model the state carries.
+    fn end(&self, shape: &Shape, key: &Value) -> Option<&Value> {
+        let all: Vec<String> = shape.populations.iter().chain(&shape.other).cloned().collect();
+        self.object_in(&all, key)
     }
 }
 
@@ -695,11 +713,11 @@ fn read_state<'a>(record: &'a Value, shape: &Shape) -> Option<State<'a>> {
                 if shape.covered.get(*name).is_some_and(|types| !types.contains(&original)) {
                     return None;
                 }
-                if original == shape.context {
-                    let names: Vec<&str> = entry["value"]["fields"].as_array()?.iter().filter_map(|f| f["name"].as_str()).collect();
-                    if names != shape.object_fields {
-                        return None;
-                    }
+                // Every object record has its type's fields in declared order; a type the reader does not know is not covered.
+                let declared = shape.types.get(&original)?;
+                let names: Vec<&str> = entry["value"]["fields"].as_array()?.iter().filter_map(|f| f["name"].as_str()).collect();
+                if names != *declared {
+                    return None;
                 }
             }
         }
@@ -712,7 +730,7 @@ fn read_state<'a>(record: &'a Value, shape: &Shape) -> Option<State<'a>> {
         for link in extent["elements"].as_array()? {
             for end in ["source", "target"] {
                 let key = link["fields"].as_array()?.iter().find(|f| f["name"] == end).map(|f| &f["value"])?;
-                state.object(shape, key)?;
+                state.end(shape, key)?;
             }
         }
     }
@@ -724,10 +742,12 @@ fn read_state<'a>(record: &'a Value, shape: &Shape) -> Option<State<'a>> {
 /// a receiver, or whose obligation is `initial-state`, has a context object. A model with no population has one root
 /// object that is not held by reference: its fields are the first part and `self` is the root.
 fn binds(execution: &Value, obligation: &str, pre: &State, post: Option<&State>, shape: &Shape) -> bool {
-    if shape.populations.is_empty() {
-        return true;
-    }
     let key = &execution["context_object"];
+    if shape.populations.is_empty() {
+        // The root object is not held by reference: `self` is the root, whose fields are the first part in every state, and the
+        // receiver of an operation and an initial-state obligation bind to it with a null `context_object`.
+        return key.is_null();
+    }
     if key.is_null() {
         let needs = !execution["operation"].is_null() || obligation == "initial-state";
         return !needs && pre.own.is_empty() && post.is_none_or(|p| p.own.is_empty());
@@ -830,12 +850,15 @@ fn replay_contract(model: &Value, ce: &Value, shape: &Shape, reader_has_engine: 
         return if frame_hit { Replay::Reproduced } else { Replay::NotReproduced };
     }
     let (pre, post) = (&states[0].0, states[0].1.as_ref());
+    // FR-485 "Replay": an `initial-state` obligation is evaluated at the context object the record names, not at any object.
+    let named = ce["obligation"] == "initial-state";
+    let at = |key: &Value| !named || jcs(key) == jcs(&executions[0]["context_object"]);
     if let Some(population) = model["every_object"].as_str() {
         // The premises and obligation are read from the population members, object by object.
         let holds = |expr: &Value, object: &Value| eval(expr, &record_fields(object, ""), &cx) == Ok(1);
         let premises = model["premises"].as_array().unwrap();
         let admitted = pre.objects(population).iter().all(|(_, o)| premises.iter().all(|p| holds(p, o)));
-        let violated = post.unwrap_or(pre).objects(population).iter().any(|(_, o)| !holds(&model["obligation"], o));
+        let violated = post.unwrap_or(pre).objects(population).iter().any(|(k, o)| at(k) && !holds(&model["obligation"], o));
         return if admitted && violated { Replay::Reproduced } else { Replay::NotReproduced };
     }
     if let Some(link) = model["link_obligation"].as_object() {
@@ -845,9 +868,12 @@ fn replay_contract(model: &Value, ce: &Value, shape: &Shape, reader_has_engine: 
         let extent = state.members.iter().find(|(n, _)| *n == relationship).expect("extent").1;
         let violated = extent["elements"].as_array().unwrap().iter().any(|l| {
             let end = |name: &str| l["fields"].as_array().unwrap().iter().find(|f| f["name"] == name).map(|f| &f["value"]).unwrap();
+            if !at(end("source")) {
+                return false;
+            }
             let mut vars = HashMap::new();
             for (prefix, name) in [("source", "source"), ("target", "target")] {
-                let record = state.object(shape, end(name)).expect("endpoint");
+                let record = state.end(shape, end(name)).expect("endpoint");
                 vars.extend(record_fields(record, "").into_iter().map(|(k, v)| (format!("{prefix}.{k}"), v)));
             }
             eval(&link["obligation"], &vars, &cx) == Ok(0)
@@ -1087,7 +1113,7 @@ fn contract_state_records_have_the_fr_485_shape() {
                 assert_eq!(object.is_null(), states[0].own.is_empty(), "{id} context_object iff a first part");
             }
             if ce["bound"] == true {
-                assert_eq!(execution["concrete"]["receiver"].is_null(), object.is_null(), "{id} receiver iff context object");
+                assert_eq!(execution["concrete"]["receiver"].is_null(), execution["operation"].is_null(), "{id} receiver iff the execution has a receiver");
             }
             if obligation == "simulation-initial" && !shape.populations.is_empty() {
                 assert!(object.is_null(), "{id} simulation-initial has no context object");
@@ -1141,6 +1167,59 @@ fn contract_replay_reads_the_population_members() {
         let initial = case(id_);
         assert_eq!(status(&initial, &composed(&initial)), Some(Replay::Reproduced), "{id_}");
     }
+    // FND-010: a model with no population has a root object: an operation's receiver and an initial-state obligation bind to
+    // it with a null `context_object`; a non-null one names nothing.
+    let root = case("OC-31");
+    let shape = Shape::of(&root);
+    let document = composed(&root);
+    let execution = document["counterexamples"][0]["counterexample"]["executions"][0].clone();
+    let state = read_state(&execution["pre_state"], &shape).expect("root state record");
+    let mut receiver = execution.clone();
+    receiver["operation"] = node_id("oc.step");
+    assert!(binds(&receiver, "postcondition", &state, None, &shape));
+    assert!(binds(&receiver, "initial-state", &state, None, &shape));
+    receiver["context_object"] = json!({"type": "reference"});
+    assert!(!binds(&receiver, "postcondition", &state, None, &shape));
+    // FND-013: an initial-state obligation is evaluated at the object `context_object` names, so a candidate that names an
+    // object where the invariant holds does not reproduce.
+    for (id_, fields) in [("OC-25", 0usize), ("OC-30", 0usize)] {
+        let initial = case(id_);
+        let document = composed(&initial);
+        assert_eq!(status(&initial, &document), Some(Replay::Reproduced), "{id_}");
+        let mut named = document.clone();
+        let execution = &mut named["counterexamples"][0]["counterexample"]["executions"][0];
+        let first = execution["pre_state"]["fields"][2]["value"]["entries"][0].clone();
+        execution["context_object"] = first["key"].clone();
+        execution["pre_state"]["fields"].as_array_mut().unwrap().splice(fields..2, first["value"]["fields"].as_array().unwrap().clone());
+        assert_eq!(status(&initial, &named), Some(Replay::NotReproduced), "{id_} names a non-violating object");
+    }
+    // FND-012: an object of a subtype the population covers is read; a link end may be an object of another model's population.
+    let vaults = case("OC-25");
+    let subtype = "{\"node\":\"ix://acme/vault/Special\",\"package\":\"acme/vault\"}";
+    let mut widened = vaults.clone();
+    widened["context_model"]["population_types"] = json!({"vaults": [vaults["context_model"]["context"].clone(), subtype]});
+    widened["context_model"]["types"] = json!({subtype: ["l", "h", "note"]});
+    let mut document = composed(&widened);
+    assert_eq!(status(&widened, &document), Some(Replay::Reproduced));
+    let entries = document["counterexamples"][0]["counterexample"]["executions"][0]["pre_state"]["fields"][2]["value"]["entries"].as_array_mut().unwrap();
+    let mut special = entries[1].clone();
+    special["key"]["identity"] = json!("7633");
+    special["key"]["object_type"]["original"] = json!({"package": "acme/vault", "node": "ix://acme/vault/Special"});
+    special["value"]["name"] = json!(subtype);
+    special["value"]["fields"].as_array_mut().unwrap().push(json!({"name": "note", "value": {"type": "integer", "value": "0"}}));
+    entries.push(special);
+    assert_eq!(status(&widened, &document), Some(Replay::Reproduced), "a covered subtype object");
+    let links = case("OC-30");
+    let shape = Shape::of(&links);
+    let mut document = composed(&links);
+    let execution = &mut document["counterexamples"][0]["counterexample"]["executions"][0]["pre_state"];
+    let entry = execution["fields"][3]["value"]["entries"][0]["key"].clone();
+    execution["fields"][4]["value"]["elements"][0]["fields"][1]["value"] = entry;
+    assert!(read_state(&*execution, &shape).is_some(), "a link end in another model's population");
+    // FND-014: the declared field order is checked on every object record, not only the context type's.
+    let mut reordered = links.clone();
+    reordered["context_model"]["types"] = json!({"{\"node\":\"ix://acme/audit/Entry\",\"package\":\"acme/audit\"}": ["extra", "seq"]});
+    assert_eq!(status(&reordered, &composed(&reordered)), Some(Replay::NotReproduced));
     // R8: the recorded abstract arguments are what the step rule reads; none, or another value, does not reproduce.
     let step = case("OC-16");
     let document = composed(&step);
