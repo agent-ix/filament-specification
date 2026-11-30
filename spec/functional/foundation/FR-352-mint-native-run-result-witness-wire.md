@@ -161,6 +161,25 @@ enters no checked-package identity (FR-322).
 `evaluation_admissions`, and `evaluation_consumed` (an array of closed
 objects each holding string `kind` and unsigned `consumed`).
 
+A limit `outcome`, `{"kind": "incomplete", "limit": ...}`, names what stopped
+the run and, when a setting raises it, how to raise it
+([FR-461](FR-461-name-the-limit-value-and-setting.md)). It carries `value` and
+`setting` beside `limit` exactly when `limit` is one of these:
+
+| `limit` | `setting` |
+| --- | --- |
+| an accounting counter, such as `work_units` | `accounting.<counter>` |
+| `evaluation.live_occurrences` | `evaluation.live_occurrences` |
+| `max_candidates` | `expansion.max_candidates` |
+
+`value` is the configured bound as a decimal string with no leading zero (`"0"`
+for a bound of zero) and at most 2^64-1. Every other `limit` (an observation
+admission bound, `relationship-correlation` and `max_window_values`, whose
+temporal row carries its own `value` and `setting`) takes neither member. The
+strict reader SHALL refuse, naming the member, a limit of the table without
+both members, another limit with either, a `setting` other than the table's for
+its `limit`, and a `value` that is not such a string.
+
 `limits` is a closed object recording every evaluation limit the run was
 bounded by, keyed by the limit's setting name ([FR-461](FR-461-name-the-limit-value-and-setting.md)),
 each value the effective bound as a canonical decimal string, with every
@@ -312,7 +331,7 @@ this requirement adds none.
 | `pending-next-event` | `position` | `pending` | absent | `unsettled` | absent |
 | `indeterminate` | `position`, `reason` | `indeterminate` | absent | `unavailable` | absent |
 | `missing-fairness-premise` | `constraint` | `unsupported` | absent | `unavailable` | `refused`, `unsupported_projection`/`missing-fairness-premise` |
-| `incomplete` | none | `incomplete` | absent | `unavailable` | FR-100's `incomplete` with its limit |
+| `incomplete` | none | `incomplete` | absent | `unavailable` | FR-100's `incomplete` with its limit, `value` and `setting` (Members) |
 | `activation-incomplete` | `position`, `guard` | `incomplete` | absent | `unavailable` | absent |
 | `window-limit-reached` | `limit`, `value`, `setting` | `incomplete` | absent | `unavailable` | `incomplete` with limit `max_window_values` |
 | `progress-limit-reached` | `limit` (`node count`), `value`, `setting` (`progress.covered_positions`) | `incomplete` | absent | `unavailable` | absent |
@@ -503,6 +522,7 @@ back SHALL restore an equal record.
 | FR-352-AC-27 | A clause-run record of a state clause selection and of a temporal clause selection over a compiled package each carry `package_id` equal to that package's `name` and `lock` and `claim` naming the selected clause's node with `occurrence.role` `claim`, and both read back equal; a record over an admitted checked package carries the same two values as the record of the same run from its source. | Test (TC-255) |
 | FR-352-AC-28 | A record of a function selection, of a name the package does not declare and of a value-invariant item carries `package_id` and no `claim`; a record of a unit refused at stage `compile` and of an item whose population the request does not hold carries neither member. | Test (TC-255) |
 | FR-352-AC-29 | Independently: `package_id` `null`; `package_id` without `lock` or with an added member; `claim` `null`, without `occurrence`, with an added member, with a malformed `node` or with `occurrence.role` other than `claim`; `claim` with no `package_id`; and either member beside a `compile` disposition each refuse with a located wire diagnostic naming `package_id` or `claim`. | Test (TC-255) |
+| FR-352-AC-30 | A temporal clause run and a state clause run each stopped by an accounting `work_units` bound of 0 write `outcome` `{"kind": "incomplete", "limit": "work_units", "value": "0", "setting": "accounting.work_units"}`, and a `model`-trace run stopped by `max_candidates` 1 writes `{"kind": "incomplete", "limit": "max_candidates", "value": "1", "setting": "expansion.max_candidates"}`; each reads back equal. Independently, removing `value`, removing `setting`, setting `setting` to `accounting.integer_bits`, setting `value` to the JSON number 0 or to `"00"`, and adding both members to a `window-limit-reached` record's `outcome` each refuse with a located wire diagnostic naming the member. | Test (TC-255) |
 
 ## Dependencies
 
