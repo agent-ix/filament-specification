@@ -99,8 +99,11 @@ component of that key is taken from anywhere else.
   successful binding. An `origin` row carries the workflow execution identity
   as its origin identity, never an absent trigger placeholder (FR-230-AC-4).
 - **Obligation identity** — the structural triple (the claim or obligation
-  `node_id`, the identity of the model that owns it, ordinal), compared
-  componentwise; it is not hashed and carries no domain.
+  `node_id`, the optional identity of the domain model that owns it, ordinal),
+  compared componentwise; it is not hashed and carries no domain. An authored
+  claim can have no owning domain model; its referenced subject model is not
+  substituted as the owner. Certificate identity JSON retains the `model`
+  member as null for that absence, or the nonempty owner identity otherwise.
 
 ## Refusals
 

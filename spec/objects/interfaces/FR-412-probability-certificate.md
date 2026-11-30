@@ -69,6 +69,26 @@ components, conditional}`:
 A certificate names its states and carries no qualitative sets; the checker
 recomputes them.
 
+In the structural `identity`, `model` is the optional domain package that
+owns the obligation, not the model referenced as the claim's subject
+(FR-479). The member is required on the wire: it is null when no domain
+package owns an authored claim, and otherwise that owner's nonempty identity.
+Neither omission nor substitution of the subject's model identity denotes
+the same obligation.
+
+For an expected-elapsed timed idle-tail policy, the wire SHALL admit the canonical
+singleton ProductAction arrays `["enter-idle-delay"]`, `["idle-delay"]` and
+`["idle-observe"]`, directly or as alternatives in the existing
+`{"type":"randomized","choices":[{choice,probability},...]}` wrapper.
+These are FSL FR-196's existing action bodies, not operation aliases. Each
+alternative carries exactly `choice` and an exact rational `probability`;
+the wrapper carries exactly `type` and at least two `choices`. Extra array
+members, unknown idle tags and object-shaped aliases are malformed. The
+independent checker SHALL still rederive each action's enabledness and the
+timed policy's TS-5 observation/time progress on its original continuation,
+with exact positive choice probabilities summing to 1. This derived
+admissibility can require a randomized policy without authored fairness.
+
 Every state key in `values`, `ranking`, `policy`, each component's `bias`
 and a state-located rejection SHALL preserve FR-411's complete product key:
 the `over` binding, the `on each` instance and its activation phase, the
@@ -222,13 +242,15 @@ accept a proof-side certificate as a refutation without FR-413's comparison.
   if some action satisfies the inequality but none of those satisfies the
   required rank progress, it SHALL reject `rank-broken` there. When a row is
   present, the checker SHALL require its existing `TransitionIdentity`
-  choice to identify exactly one current rebuilt
+  choice, or the canonical ProductAction body of an admitted timed idle
+  policy, to identify exactly one current rebuilt
   action and SHALL check that action against every applicable per-state
   condition. A nonexistent or ambiguous choice is rejected `malformed` at `policy`;
   a choice failing an inequality or ranking is rejected by the existing
   `inequality-fails` or `rank-broken` rule, even if another action would
-  satisfy every condition. Reset and randomized choices remain confined to
-  the existing conditional `reset` rules. The rebuilt action set includes
+  satisfy every condition. Reset choices remain confined to the existing
+  conditional `reset` rules. Randomized choices remain confined to those
+  rules except for the derived TS-5 timed idle policy above. The rebuilt action set includes
   terminal stutter and distinct `PostState` choices; an absent hint
   requires no fabricated operation or new wire choice form.
 - **Exact**: both conditions, with equality.
@@ -639,6 +661,8 @@ the initial verdict unchanged. No other profile is refused for a cycle.
 | FR-412-AC-40 | When a multiple-root reset process requires a root component, a certificate row whose state key omits that component is rejected `malformed` at the incomplete certificate member (`values`, `policy` or `ranking`) before arithmetic, under the existing reset-row coverage rule. | Test |
 | FR-412-AC-41 | For a single-root model or a model with no reset process, the producer and reader use the original eight-member FR-196 product-key bytes exactly; the certificate has no root member or trailing placeholder, and its existing `state` row shape is unchanged. | Test |
 | FR-412-AC-42 | For a `long-run` `minimum` or `maximum` proof, `values` is constant on each component, lies on the optimizer's correct side of its component value `ρ_C` and every exiting action's expected successor value, and equals at least one of those options. Outside components, each state value equals the optimizer over all enabled actions' expected successor values. The checker rejects a wrong-side comparison, unequal component-state values, a missing attaining option, or a failed outside-component equality as `inequality-fails` at the failing state (or the component's first state when no option attains it). On the two-phase model of TC-2117, maximum values `0` at phase 0 and `1` at phase 1 are rejected because `go` has expected value 1, and minimum values `1` at both phases are rejected because the shared component value `v_C=1` exceeds `ρ_C=0`; the actual extrema are 1 for maximum and 0 for minimum, so the claims `<= 1/2` and `>= 1/2` are refuted. | Test (TC-2117) |
+| FR-412-AC-43 | The backend-provider schema admits each of `["enter-idle-delay"]`, `["idle-delay"]` and `["idle-observe"]` as a certificate policy choice, directly and within the existing exact-rational randomized wrapper. It rejects an empty or extended idle array, an unknown idle tag, an object-shaped idle alias, a one-alternative randomized wrapper, a malformed probability or an extra wrapper or alternative member. Existing transition, reset and fair-reset randomized forms retain their admission. Action enabledness and TS-5 continuation progress remain independent-checker obligations. | Test (TC-431) |
+| FR-412-AC-44 | `CertificateIdentity` admits all three required members `node_id`, `model` and `ordinal`, with `model` either null for an authored obligation without an owning domain package or its nonempty owner identity. It rejects an omitted member, empty or non-string/non-null model, malformed node or ordinal, and any extra identity member. A referenced subject model is not a replacement for a missing owner. | Test (TC-431) |
 
 ## Dependencies
 

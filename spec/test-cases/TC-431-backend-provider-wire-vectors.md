@@ -127,5 +127,13 @@ bytes against the checked package they carry. Runs as
 
 ## Expected Results
 
+The timed elapsed wire checks also cover these closed forms:
+
+| Vector | Inputs | Expected | Criteria |
+| --- | --- | --- | --- |
+| BP-81 | `expected_elapsed_claim_bound_wire_forms`: both comparisons of `expected-elapsed`, missing or extra members, strict or unknown comparisons and malformed thresholds; then the same bound in a `StatisticalVerdict` | Both exact claim-bound forms admit; malformed forms and the statistical verdict refuse | FR-413-AC-20 |
+| BP-82 | `timed_idle_policy_wire_forms` and `expected_elapsed_counterexample_carries_idle_certificate_policy`: direct canonical idle bodies and the `3/4` IdleDelay / `1/4` IdleObserve wrapper in certificate and witness fields; malformed bodies, wrappers, alternatives and probabilities | The positive wire shapes admit and the schema-owned malformed shapes refuse; runtime enabledness and continuation are not asserted by the schema | FR-412-AC-43, FR-413-AC-21 |
+| BP-83 | `certificate_identity_preserves_optional_owner_wire_forms`: present null and nonempty owner identity, omitted model, empty or wrong-kind model, malformed node/ordinal and extra members | Null and nonempty owner admit; malformed or incomplete identities refuse | FR-412-AC-44 |
+
 Every published vector is admitted or refused as stated, and the package
 member carries a checked package.
