@@ -73,9 +73,14 @@ whose source region is the declaration's label span.
   `model` node the workload is declared on), `name` (a `literal` text term)
   and `weights`, an aggregate with one member per operation of the model, each
   an aggregate of `declaring`, `operation` and `weight` (an exact weight,
-  greater than or equal to 0). Members are in ascending order of
-  (`declaring` node id, `operation` name), so the order in which weights are
-  written changes neither the body nor the identity.
+  greater than or equal to 0). When a workload on a selected model spans
+  operations declared by unrelated object-type roots, its `model` references
+  that selection's `model_root` node. Otherwise it references the object-type
+  node on which the workload is declared. For a `model_root` workload, every
+  weighted operation's `declaring` node belongs to that selected package.
+  Members are in ascending order of (`declaring` node id, `operation` name),
+  so the order in which weights are written changes neither the body nor the
+  identity.
 - **`reward`** — body bindings, in this order: `declaring`, `operation`,
   `name` (a `literal` text term), `value_type` (a `reference` to the integer
   or quantity type node of the reward) and `expression` (a `reference` to a
@@ -431,7 +436,13 @@ member:
 3. a `workload` whose weights omit, repeat or misname an operation of its
    model, or hold a negative weight, or whose members are out of order:
    `invalid-value`; two `workload` nodes of one name in the package:
-   `conflicting-definition` at the later node;
+   `conflicting-definition` at the later node. If `model` references a
+   `model_root`, each weighted operation's `declaring` node SHALL have the
+   same selected-package identity as that root, and the weights SHALL cover
+   every operation in that selected package exactly once. If the workload's
+   weighted operations span unrelated object-type roots, the `model_root`
+   reference is required; a reference to only one of those object types is
+   `invalid-value` at the `model` reference's `target`;
 4. a `reward` whose `value_type` is neither an integer nor a quantity type,
    whose `expression` is not a clause function of clause kind `reward` owned
    by that operation member (for a source-declared `declaring` node, carrying
@@ -614,6 +625,7 @@ claim's node identity.
 | FR-640-AC-6 | A package of a unit that declares `object O { d: Clock; operation step() modifies self.d; }`, `object Other { n: Integer; operation poke(k: Int[1, 3]) modifies self.n; }` and `time O dense unit ms;`, with `delay O::step ~ uniform;`, `delay Other::poke ~ discrete { 1 ms: 9, 3 ms: 1 };`, `random Other::poke(k) ~ { 1: 1, 3: 3 };` and `workload W on O { weight O::step = 1; }`, is emitted with operation references whose `declaring` is the source node of `O` or `Other` and a `workload` node whose `model` is the source node of `O`; the strict read and the identity-row join admit it and the typed read gives the delays, the support with probabilities `1/4` and `3/4`, and `W` with weight 1 on `O::step`, its weight rows joined to the `operations` entries of `O`'s identity row. Each refuses `invalid_package`/`invalid-value` at the member: at the identity-row join, an `operation` `nudge` that no `operations` entry of `Other`'s row carries a `parameter` `j` that no `parameters` entry of `Other::poke` carries, and a `W` whose weights omit `O::step` or name `O::nudge`; at the strict read, a `declaring` that is a source-declared `relation`/`population` node, and a delay on a source node of a unit whose source model has no `dense` time member. | Test (TC-2033) |
 | FR-640-AC-13 | The checked-package V2 schema admits reference terms in the closed `probabilistic_claim` body positions `from`, `until`, `predicate`, `left`, `right`, and the `guard` of `activation.kind: each`. The schema checks NodeRef shape and leaves target kind and Boolean type resolution to the later FSL semantic reader; it does not identify a target's expression form. | Test (TC-353-PF-29; FSpec schema qualification) |
 | FR-640-AC-14 | The probabilistic claim id changes when its referenced `clock_predicate` body changes. Equivalent normalized quantities (`1 s` and `1000 ms`) and reversed source part/constraint order produce the same predicate and claim ids; different comparisons or bounds produce different ids. The semantic reader rejects noncanonical wire order. This identity and ordering behavior belongs to the later FSL reader qualification route. | Test (TC-353-PF-30; FSL reader route) |
+| FR-640-AC-15 | For one selected model with unrelated object types `A` and `B`, each declaring an operation named `step`, a workload weighting `A::step` by 2 and `B::step` by 3 is emitted with `model` referencing that selection's `model_root` and two weight members keyed by their distinct `declaring` nodes. The strict reader and identity-row join admit it and the typed workload retains both operation-weight pairs. Rewriting `model` to reference only `A`'s object-type node refuses `invalid_package`/`invalid-value` at the reference `target`. | Test (TC-1563) |
 
 ## Dependencies
 
