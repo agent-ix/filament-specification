@@ -306,6 +306,8 @@
         "backend": {"description": "FR-290: the backend the caller names.", "$ref": "#/$defs/BackendId"},
         "candidates": {"$ref": "#/$defs/Candidates"},
         "options": {"description": "FR-331, FR-196: backend options for this item.", "$ref": "#/$defs/StringMap"},
+        "fingerprint": {"description": "FR-331: opt-in fingerprint identity for an FR-126 state-key search; the caller-sampled seed and width are part of request identity.", "$ref": "#/$defs/Fingerprint"},
+        "spill_memory_ceiling_bytes": {"description": "FR-331: caller-selected positive memory ceiling for the FR-126 state-search frontier and seen set; part of request identity.", "$ref": "#/$defs/PositiveCount"},
         "reductions": {"$ref": "#/$defs/Reductions"},
         "temporal": {"$ref": "#/$defs/Temporal"},
         "probabilistic": {"$ref": "#/$defs/Probabilistic"},
@@ -325,6 +327,7 @@
         {"description": "FR-490: correspondence belongs to an operation-contract item only, and names an operation exactly when its role is not initialization.", "if": {"required": ["correspondence"]}, "then": {"required": ["kind"], "properties": {"kind": {"const": "operation-contract"}, "correspondence": {"if": {"properties": {"role": {"const": "initialization"}}}, "then": {"not": {"required": ["operation"]}}, "else": {"required": ["operation"]}}}}},
         {"description": "FR-368 Extent and domains of a derived or refinement item: unbounded, with an infinite-trace domain. That the domain's node is the claim's node is a producer obligation.", "if": {"properties": {"temporal": {"properties": {"item_kind": {"enum": ["deadlock-freedom", "time-lock-freedom", "race-freedom", "loop-invariant", "loop-termination", "refinement"]}}, "required": ["item_kind"]}}, "required": ["temporal"]}, "then": {"properties": {"extent": {"properties": {"classification": {"const": "unbounded"}, "domains": {"contains": {"properties": {"kind": {"const": "infinite-trace"}}, "required": ["kind"]}}}}}}},
         {"description": "FR-193: requirements belong to a temporal-satisfaction item only.", "if": {"required": ["requirements"]}, "then": {"required": ["kind"], "properties": {"kind": {"const": "temporal-satisfaction"}}}},
+        {"description": "FR-331: fingerprint and spill options are available only to temporal-satisfaction searches and operation-contract state-model invariants routed to EN-1; ordinary operation-contract checks do not admit them.", "if": {"anyOf": [{"required": ["fingerprint"]}, {"required": ["spill_memory_ceiling_bytes"]}]}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["temporal-satisfaction", "operation-contract"]}}}},
         {"description": "FR-193: an item carrying hybrid solver budgets carries the hybrid-dynamics requirement.", "if": {"required": ["hybrid"]}, "then": {"required": ["requirements"], "properties": {"requirements": {"contains": {"const": "hybrid-dynamics"}}}}},
         {"description": "FR-483: the case budget belongs to a value-validity or operation-contract item only.", "if": {"required": ["check"]}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["value-validity", "operation-contract"]}}}}
       ],
@@ -438,6 +441,27 @@
         "max_monitor_states": {"$ref": "#/$defs/PositiveCount"},
         "max_candidates": {"$ref": "#/$defs/PositiveCount"},
         "max_script_bytes": {"$ref": "#/$defs/PositiveCount"}
+      },
+      "additionalProperties": false
+    },
+    "Fingerprint": {
+      "description": "FR-331: paired opt-in fingerprint fields for an FR-126 exact state-key search. The seed is 32 bytes, supplied uniformly by the caller and encoded as 64 lowercase hexadecimal characters; omission means exact state keys.",
+      "type": "object",
+      "required": ["bits", "seed"],
+      "properties": {
+        "bits": {"enum": [64, 128]},
+        "seed": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "additionalProperties": false
+    },
+    "FingerprintAccounting": {
+      "description": "FR-331: fingerprint-mode accounting echo; key_inputs counts every initial key and successor-candidate key input occurrence, repeats included.",
+      "type": "object",
+      "required": ["bits", "seed", "key_inputs"],
+      "properties": {
+        "bits": {"enum": [64, 128]},
+        "seed": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "key_inputs": {"$ref": "#/$defs/U64String"}
       },
       "additionalProperties": false
     },
@@ -1133,6 +1157,7 @@
       "type": "object",
       "required": ["type"],
       "oneOf": [
+        {"description": "FR-331: a completed requested FR-126 state-key search in fingerprint mode found no counterexample; this is explicit collision evidence and never proof evidence.", "properties": {"type": {"const": "fingerprint-collision-bound"}, "bits": {"enum": [64, 128]}, "seed": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "key_inputs": {"$ref": "#/$defs/U64String"}}, "required": ["type", "bits", "seed", "key_inputs"], "additionalProperties": false},
         {"$ref": "#/$defs/CertificateRejected"},
         {"$ref": "#/$defs/SolverInconclusive"},
         {"description": "FR-331 Certification: a proof the request's certified-proof requirement did not admit, with the basis and certification it would have carried.", "properties": {"type": {"const": "proof-not-certified"}, "basis": {"$ref": "#/$defs/ProofBasis"}, "certification": {"enum": ["uncertified", "trusted"]}}, "required": ["type", "basis", "certification"], "additionalProperties": false},
@@ -1188,12 +1213,13 @@
     },
     "DeclinedCause": {"description": "FR-331 (defined): the typed refusal category of a declined Kani run (FSL ADR-013 O-16, QC-9; AD-016 kinds 3 to 5).", "type": "object", "required": ["type"], "properties": {"type": {"enum": ["refused", "invalid-input", "incomplete-input"]}}, "additionalProperties": false},
     "FailedCause": {
-      "description": "FR-331 (defined), FR-462, FR-305: the tool-failure cause and the defect that caused it; frame-length and total-bytes carry limit, the configured byte maximum, and value, the byte count that crossed it; observed-memory-limit carries limit, the configured maximum process-memory footprint in bytes, and value, the observed process-memory footprint in bytes.",
+      "description": "FR-331 (defined), FR-462, FR-305: a provider failure cause, including platform-neutral spill storage failures.",
       "type": "object",
-      "required": ["type", "defect"],
+      "required": ["type"],
       "oneOf": [
         {"properties": {"type": {"const": "tool-failure"}, "defect": {"enum": ["crash", "nonzero-exit", "malformed-frame", "noncanonical-frame", "unknown-protocol", "unknown-frame-kind", "envelope-member", "unknown-request-id", "malformed-body", "unrouted-item", "unadvertised-kind", "missing-terminal-record"]}}, "required": ["type", "defect"], "additionalProperties": false},
-        {"properties": {"type": {"const": "tool-failure"}, "defect": {"enum": ["frame-length", "total-bytes", "observed-memory-limit"]}, "limit": {"$ref": "#/$defs/Count"}, "value": {"$ref": "#/$defs/Count"}}, "required": ["type", "defect", "limit", "value"], "additionalProperties": false}
+        {"properties": {"type": {"const": "tool-failure"}, "defect": {"enum": ["frame-length", "total-bytes", "observed-memory-limit"]}, "limit": {"$ref": "#/$defs/Count"}, "value": {"$ref": "#/$defs/Count"}}, "required": ["type", "defect", "limit", "value"], "additionalProperties": false},
+        {"description": "FR-331: stable, platform-neutral spill-store failure; segment is the zero-based spill segment when the failed operation names one. No path or platform error text is carried.", "properties": {"type": {"const": "spill-storage-failed"}, "store": {"enum": ["frontier", "seen-set"]}, "operation": {"enum": ["create", "read", "write", "flush", "verify", "close", "remove"]}, "category": {"enum": ["permission-denied", "no-space", "invalid-data", "other"]}, "segment": {"$ref": "#/$defs/U64String"}}, "required": ["type", "store", "operation", "category"], "additionalProperties": false}
       ]
     },
     "ResultValue": {"description": "FR-331: the closed result vocabulary.", "enum": ["proved", "refuted", "tested", "measured", "inconclusive", "unsupported", "declined", "incomplete", "failed"]},
@@ -1565,6 +1591,9 @@
         {"description": "FR-331: replay-disagreed belongs to a local-projection or realizability entry only.", "if": {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"const": "replay-disagreed"}}, "required": ["type"]}}}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["local-projection", "realizability"]}}}},
         {"description": "FR-331, FR-059: open-history and incomplete-closure-scope belong to a global-conformance entry only.", "if": {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"enum": ["open-history", "incomplete-closure-scope"]}}, "required": ["type"]}}}, "then": {"required": ["kind"], "properties": {"kind": {"const": "global-conformance"}}}},
         {"description": "FR-331, FR-175: these five causes belong to a realizability entry only.", "if": {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"enum": ["premise-not-stated", "unforced-refutation", "strategy-replay-failed", "cut-count", "undecided-evaluation"]}}, "required": ["type"]}}}, "then": {"required": ["kind"], "properties": {"kind": {"const": "realizability"}}}},
+        {"description": "FR-331: fingerprint-collision-bound is an inconclusive result only for an FR-126 temporal-satisfaction search or an operation-contract state-model invariant routed to EN-1; route and claim-family matching are reader obligations.", "if": {"required": ["cause", "result"], "properties": {"result": {"const": "inconclusive"}, "cause": {"properties": {"type": {"const": "fingerprint-collision-bound"}}, "required": ["type"]}}}, "then": {"required": ["kind", "cause"], "properties": {"kind": {"enum": ["temporal-satisfaction", "operation-contract"]}, "cause": {"required": ["bits", "seed", "key_inputs"]}}}},
+        {"description": "FR-331: spill-storage-failed is a failed result only for a temporal-satisfaction search or an operation-contract state-model invariant routed to EN-1; the matching spill request option is a reader obligation.", "if": {"required": ["cause", "result"], "properties": {"result": {"const": "failed"}, "cause": {"properties": {"type": {"const": "spill-storage-failed"}}, "required": ["type"]}}}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["temporal-satisfaction", "operation-contract"]}}}},
+        {"description": "FR-331: the spill resident-ceiling stop uses the closed name and setting; it belongs to a temporal-satisfaction search or an operation-contract state-model invariant routed to EN-1.", "if": {"required": ["cause", "result"], "properties": {"result": {"const": "incomplete"}, "cause": {"properties": {"type": {"const": "limit-reached"}, "limit": {"const": "spill_memory_bytes"}}, "required": ["type", "limit"]}}}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["temporal-satisfaction", "operation-contract"]}, "cause": {"properties": {"setting": {"const": "model_check.spill_memory_ceiling_bytes"}}}}}},
         {"if": {"properties": {"result": {"const": "incomplete"}}}, "then": {"required": ["cause"], "properties": {"cause": {"$ref": "#/$defs/IncompleteCause"}, "diagnostic": false, "counterexample": false, "evidence": false}}},
         {"if": {"properties": {"result": {"const": "unsupported"}}}, "then": {"oneOf": [{"required": ["cause"], "properties": {"diagnostic": false}}, {"required": ["diagnostic"], "properties": {"cause": false}}], "properties": {"cause": {"$ref": "#/$defs/UnsupportedCause"}, "counterexample": false, "evidence": false}}},
         {"if": {"properties": {"result": {"const": "declined"}}}, "then": {"required": ["cause", "diagnostic"], "properties": {"cause": {"$ref": "#/$defs/DeclinedCause"}, "counterexample": false, "evidence": false}}},
@@ -1613,6 +1642,8 @@
         "method": {"description": "FR-391, FR-399: the settlement method.", "enum": ["exploration", "reduced-exploration", "induction"]},
         "max_depth": {"description": "FR-363, FR-391: the search horizon the run used.", "$ref": "#/$defs/Count"},
         "seed": {"description": "FR-392, FR-391.", "$ref": "#/$defs/Decimal"},
+        "fingerprint": {"description": "FR-331: when the item used fingerprint mode, echoes the selected width, exact seed and number of canonical state-key input occurrences; present for clean outcomes and replayed violations.", "$ref": "#/$defs/FingerprintAccounting"},
+        "spill_memory_ceiling_bytes": {"description": "FR-331: the caller-selected resident-memory ceiling applied to the spill-backed frontier and seen set, echoed when supplied.", "$ref": "#/$defs/PositiveCount"},
         "witness_samples": {"description": "FR-392.", "$ref": "#/$defs/Count"},
         "limits": {"description": "FR-391, FR-392, FR-408, FR-439, FR-428: the effective value of each limit the run used, defaults included.", "$ref": "#/$defs/CountMap"},
         "reached": {"description": "FR-439, FR-428: the limits the run reached.", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/LimitName"}},
