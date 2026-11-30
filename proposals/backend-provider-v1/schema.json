@@ -965,6 +965,10 @@
       },
       "additionalProperties": false
     },
+    "ContractReference": {
+      "description": "FR-485 State record: an FR-181 reference.",
+      "allOf": [{"$ref": "#/$defs/TypedValue"}, {"properties": {"type": {"const": "reference"}}}]
+    },
     "ContractStateRecord": {
       "description": "FR-485 State record: the FR-181 record of one pre_state or post_state; the schema checks the record form only, not its name, its population members or their order.",
       "allOf": [{"$ref": "#/$defs/TypedValue"}, {"properties": {"type": {"const": "record"}}}]
@@ -983,9 +987,10 @@
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["operation", "pre_state", "arguments", "result", "post_state"],
+            "required": ["operation", "context_object", "pre_state", "arguments", "result", "post_state"],
             "properties": {
               "operation": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/NodeId"}]},
+              "context_object": {"description": "FR-485 State record: the FR-181 reference of the context object in the state record's population maps, or null when the execution has none.", "oneOf": [{"type": "null"}, {"$ref": "#/$defs/ContractReference"}]},
               "pre_state": {"$ref": "#/$defs/ContractStateRecord"},
               "arguments": {
                 "type": "array",
@@ -998,11 +1003,22 @@
               },
               "result": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/TypedValue"}]},
               "post_state": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/ContractStateRecord"}]},
+              "abstract_arguments": {
+                "description": "FR-485 Counterexample: a simulation-step execution records the arguments of the abstract operation the step row applies, in its declaration order; every other obligation omits it.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["parameter", "value"],
+                  "properties": {"parameter": {"$ref": "#/$defs/Nonempty"}, "value": {"$ref": "#/$defs/TypedValue"}},
+                  "additionalProperties": false
+                }
+              },
               "concrete": {
                 "description": "FR-485 Replay: the implementation state representations the bound implementation was run on and produced; pre_state, arguments, result and post_state above are their abstraction images.",
                 "type": "object",
-                "required": ["pre_state", "arguments", "result", "post_state"],
+                "required": ["receiver", "pre_state", "arguments", "result", "post_state"],
                 "properties": {
+                  "receiver": {"description": "FR-485 State record: the typed value of the implementation state representation of the receiver the bound implementation was run on, or null when the execution has no context object.", "oneOf": [{"type": "null"}, {"$ref": "#/$defs/TypedValue"}]},
                   "pre_state": {"$ref": "#/$defs/TypedValue"},
                   "arguments": {
                     "type": "array",
@@ -1027,6 +1043,7 @@
         {"description": "FR-485 Counterexample: an initial-state or simulation-initial violation is one execution with no operation.", "if": {"properties": {"obligation": {"enum": ["initial-state", "simulation-initial"]}}}, "then": {"properties": {"executions": {"minItems": 1, "maxItems": 1, "items": {"properties": {"operation": {"type": "null"}}}}}}},
         {"description": "FR-485 Counterexample: a relation violation names at least two executions, each of an operation.", "if": {"properties": {"obligation": {"const": "relation"}}}, "then": {"properties": {"executions": {"minItems": 2, "items": {"properties": {"operation": {"$ref": "#/$defs/NodeId"}}}}}}},
         {"description": "FR-485 Counterexample: every other obligation is one execution of an operation.", "if": {"properties": {"obligation": {"enum": ["preservation", "definedness", "postcondition", "frame", "simulation-step"]}}}, "then": {"properties": {"executions": {"minItems": 1, "maxItems": 1, "items": {"properties": {"operation": {"$ref": "#/$defs/NodeId"}}}}}}},
+        {"description": "FR-485 Counterexample: a simulation-step execution records abstract_arguments.", "if": {"properties": {"obligation": {"const": "simulation-step"}}}, "then": {"properties": {"executions": {"items": {"required": ["abstract_arguments"]}}}}, "else": {"properties": {"executions": {"items": {"not": {"required": ["abstract_arguments"]}}}}}},
         {"if": {"properties": {"bound": {"const": true}}}, "then": {"properties": {"executions": {"items": {"required": ["concrete"]}}}}},
         {"if": {"properties": {"bound": {"const": false}}}, "then": {"properties": {"executions": {"items": {"not": {"required": ["concrete"]}}}}}}
       ],

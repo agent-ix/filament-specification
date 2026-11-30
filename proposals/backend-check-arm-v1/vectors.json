@@ -3525,6 +3525,18 @@
               "executions": [
                 {
                   "operation": "$node:oc.step",
+                  "context_object": {
+                    "type": "reference",
+                    "universe": "$node:oc.Vault",
+                    "object_type": {
+                      "owner_effective_type": null,
+                      "original": {
+                        "package": "acme/vault",
+                        "node": "ix://acme/vault/Vault"
+                      }
+                    },
+                    "identity": "7631"
+                  },
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -3687,6 +3699,12 @@
         "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
         "populations": [
           "vaults"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "l",
+          "h"
         ]
       }
     },
@@ -3779,6 +3797,18 @@
               "executions": [
                 {
                   "operation": "$node:oc.step",
+                  "context_object": {
+                    "type": "reference",
+                    "universe": "$node:oc.Vault",
+                    "object_type": {
+                      "owner_effective_type": null,
+                      "original": {
+                        "package": "acme/vault",
+                        "node": "ix://acme/vault/Vault"
+                      }
+                    },
+                    "identity": "7631"
+                  },
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -3943,6 +3973,12 @@
         "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
         "populations": [
           "vaults"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "l",
+          "h"
         ]
       }
     },
@@ -4034,6 +4070,18 @@
               "executions": [
                 {
                   "operation": null,
+                  "context_object": {
+                    "type": "reference",
+                    "universe": "$node:oc.Vault",
+                    "object_type": {
+                      "owner_effective_type": null,
+                      "original": {
+                        "package": "acme/vault",
+                        "node": "ix://acme/vault/Vault"
+                      }
+                    },
+                    "identity": "7631"
+                  },
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -4123,6 +4171,12 @@
         "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
         "populations": [
           "vaults"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "l",
+          "h"
         ]
       }
     },
@@ -4486,6 +4540,18 @@
               "executions": [
                 {
                   "operation": "$node:oc.step",
+                  "context_object": {
+                    "type": "reference",
+                    "universe": "$node:oc.Vault",
+                    "object_type": {
+                      "owner_effective_type": null,
+                      "original": {
+                        "package": "acme/vault",
+                        "node": "ix://acme/vault/Vault"
+                      }
+                    },
+                    "identity": "7631"
+                  },
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -4645,6 +4711,12 @@
         "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
         "populations": [
           "vaults"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "l",
+          "h"
         ]
       }
     },
@@ -4739,6 +4811,18 @@
               "executions": [
                 {
                   "operation": "$node:oc.step",
+                  "context_object": {
+                    "type": "reference",
+                    "universe": "$node:oc.Vault",
+                    "object_type": {
+                      "owner_effective_type": null,
+                      "original": {
+                        "package": "acme/vault",
+                        "node": "ix://acme/vault/Vault"
+                      }
+                    },
+                    "identity": "7631"
+                  },
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -4923,6 +5007,10 @@
                           }
                         }
                       ]
+                    },
+                    "receiver": {
+                      "type": "integer",
+                      "value": "7631"
                     }
                   }
                 }
@@ -4963,6 +5051,12 @@
         "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
         "populations": [
           "vaults"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "l",
+          "h"
         ]
       }
     },
@@ -5229,6 +5323,18 @@
               "executions": [
                 {
                   "operation": "$node:oc.step",
+                  "context_object": {
+                    "type": "reference",
+                    "universe": "$node:oc.Vault",
+                    "object_type": {
+                      "owner_effective_type": null,
+                      "original": {
+                        "package": "acme/vault",
+                        "node": "ix://acme/vault/Vault"
+                      }
+                    },
+                    "identity": "7631"
+                  },
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -5427,6 +5533,10 @@
                           }
                         }
                       ]
+                    },
+                    "receiver": {
+                      "type": "integer",
+                      "value": "7631"
                     }
                   }
                 }
@@ -5463,6 +5573,12 @@
         "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
         "populations": [
           "vaults"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "l",
+          "h"
         ]
       }
     },
@@ -5842,6 +5958,18 @@
               "executions": [
                 {
                   "operation": "$node:oc.step",
+                  "context_object": {
+                    "type": "reference",
+                    "universe": "$node:oc.Vault",
+                    "object_type": {
+                      "owner_effective_type": null,
+                      "original": {
+                        "package": "acme/vault",
+                        "node": "ix://acme/vault/Vault"
+                      }
+                    },
+                    "identity": "7631"
+                  },
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -6026,11 +6154,27 @@
                           }
                         }
                       ]
+                    },
+                    "receiver": {
+                      "type": "integer",
+                      "value": "7631"
                     }
                   }
                 },
                 {
                   "operation": "$node:oc.step",
+                  "context_object": {
+                    "type": "reference",
+                    "universe": "$node:oc.Vault",
+                    "object_type": {
+                      "owner_effective_type": null,
+                      "original": {
+                        "package": "acme/vault",
+                        "node": "ix://acme/vault/Vault"
+                      }
+                    },
+                    "identity": "7631"
+                  },
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -6215,6 +6359,10 @@
                           }
                         }
                       ]
+                    },
+                    "receiver": {
+                      "type": "integer",
+                      "value": "7631"
                     }
                   }
                 }
@@ -6266,13 +6414,19 @@
         "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
         "populations": [
           "vaults"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "l",
+          "h"
         ]
       }
     },
     {
       "id": "OC-15",
       "tc": "TC-974",
-      "name": "simulation initial rule is ordinal 0",
+      "name": "simulation initial rule over one object of a population: the state holds the population members alone and no context object",
       "acs": [
         "FR-485-AC-9"
       ],
@@ -6357,17 +6511,11 @@
               "executions": [
                 {
                   "operation": null,
+                  "context_object": null,
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/counter/Counter\",\"package\":\"acme/counter\"}",
                     "fields": [
-                      {
-                        "name": "value",
-                        "value": {
-                          "type": "integer",
-                          "value": "1"
-                        }
-                      },
                       {
                         "name": "counters",
                         "value": {
@@ -6426,12 +6574,18 @@
           "=",
           "value",
           0
-        ]
+        ],
+        "every_object": "counters"
       },
       "context_model": {
         "context": "{\"node\":\"ix://acme/counter/Counter\",\"package\":\"acme/counter\"}",
         "populations": [
           "counters"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "value"
         ]
       }
     },
@@ -6441,7 +6595,8 @@
       "name": "simulation step row 1 is ordinal 2, refuted and never inconclusive",
       "acs": [
         "FR-485-AC-9",
-        "FR-485-AC-14"
+        "FR-485-AC-14",
+        "FR-485-AC-21"
       ],
       "registry": [
         {
@@ -6524,6 +6679,18 @@
               "executions": [
                 {
                   "operation": "$node:oc.step",
+                  "context_object": {
+                    "type": "reference",
+                    "universe": "$node:oc.Counter",
+                    "object_type": {
+                      "owner_effective_type": null,
+                      "original": {
+                        "package": "acme/counter",
+                        "node": "ix://acme/counter/Counter"
+                      }
+                    },
+                    "identity": "6331"
+                  },
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/counter/Counter\",\"package\":\"acme/counter\"}",
@@ -6621,7 +6788,16 @@
                         }
                       }
                     ]
-                  }
+                  },
+                  "abstract_arguments": [
+                    {
+                      "parameter": "{\"node\":\"ix://acme/counter/Counter/add/d\",\"package\":\"acme/counter\"}",
+                      "value": {
+                        "type": "integer",
+                        "value": "1"
+                      }
+                    }
+                  ]
                 }
               ]
             }
@@ -6642,14 +6818,22 @@
           [
             "+",
             "value",
-            1
+            "d"
           ]
-        ]
+        ],
+        "abstract_args": {
+          "d": "{\"node\":\"ix://acme/counter/Counter/add/d\",\"package\":\"acme/counter\"}"
+        }
       },
       "context_model": {
         "context": "{\"node\":\"ix://acme/counter/Counter\",\"package\":\"acme/counter\"}",
         "populations": [
           "counters"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "value"
         ]
       }
     },
@@ -6912,6 +7096,18 @@
         "executions": [
           {
             "operation": "$node:oc.step",
+            "context_object": {
+              "type": "reference",
+              "universe": "$node:oc.Vault",
+              "object_type": {
+                "owner_effective_type": null,
+                "original": {
+                  "package": "acme/vault",
+                  "node": "ix://acme/vault/Vault"
+                }
+              },
+              "identity": "7631"
+            },
             "pre_state": {
               "type": "record",
               "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -7053,6 +7249,12 @@
         "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
         "populations": [
           "vaults"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "l",
+          "h"
         ]
       }
     },
@@ -7175,6 +7377,18 @@
         "executions": [
           {
             "operation": "$node:oc.step",
+            "context_object": {
+              "type": "reference",
+              "universe": "$node:oc.Vault",
+              "object_type": {
+                "owner_effective_type": null,
+                "original": {
+                  "package": "acme/vault",
+                  "node": "ix://acme/vault/Vault"
+                }
+              },
+              "identity": "7631"
+            },
             "pre_state": {
               "type": "record",
               "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -7359,6 +7573,10 @@
                     }
                   }
                 ]
+              },
+              "receiver": {
+                "type": "integer",
+                "value": "7631"
               }
             }
           }
@@ -7368,6 +7586,12 @@
         "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
         "populations": [
           "vaults"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "l",
+          "h"
         ]
       }
     },
@@ -7489,6 +7713,18 @@
         "executions": [
           {
             "operation": "$node:oc.step",
+            "context_object": {
+              "type": "reference",
+              "universe": "$node:oc.Vault",
+              "object_type": {
+                "owner_effective_type": null,
+                "original": {
+                  "package": "acme/vault",
+                  "node": "ix://acme/vault/Vault"
+                }
+              },
+              "identity": "7631"
+            },
             "pre_state": {
               "type": "record",
               "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -7673,6 +7909,10 @@
                     }
                   }
                 ]
+              },
+              "receiver": {
+                "type": "integer",
+                "value": "7631"
               }
             }
           }
@@ -7685,6 +7925,12 @@
         "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
         "populations": [
           "vaults"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "l",
+          "h"
         ]
       }
     },
@@ -7779,6 +8025,18 @@
               "executions": [
                 {
                   "operation": "$node:oc.step",
+                  "context_object": {
+                    "type": "reference",
+                    "universe": "$node:oc.Vault",
+                    "object_type": {
+                      "owner_effective_type": null,
+                      "original": {
+                        "package": "acme/vault",
+                        "node": "ix://acme/vault/Vault"
+                      }
+                    },
+                    "identity": "7631"
+                  },
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -7963,6 +8221,10 @@
                           }
                         }
                       ]
+                    },
+                    "receiver": {
+                      "type": "integer",
+                      "value": "7631"
                     }
                   }
                 }
@@ -8006,6 +8268,12 @@
         "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
         "populations": [
           "vaults"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "l",
+          "h"
         ]
       }
     },
@@ -8275,6 +8543,18 @@
               "executions": [
                 {
                   "operation": null,
+                  "context_object": {
+                    "type": "reference",
+                    "universe": "$node:oc.Vault",
+                    "object_type": {
+                      "owner_effective_type": null,
+                      "original": {
+                        "package": "acme/vault",
+                        "node": "ix://acme/vault/Vault"
+                      }
+                    },
+                    "identity": "7632"
+                  },
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -8407,6 +8687,12 @@
         "populations": [
           "vaults",
           "audits"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "l",
+          "h"
         ]
       }
     },
@@ -8499,6 +8785,18 @@
               "executions": [
                 {
                   "operation": "$node:oc.step",
+                  "context_object": {
+                    "type": "reference",
+                    "universe": "$node:oc.Vault",
+                    "object_type": {
+                      "owner_effective_type": null,
+                      "original": {
+                        "package": "acme/vault",
+                        "node": "ix://acme/vault/Vault"
+                      }
+                    },
+                    "identity": "7631"
+                  },
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -8732,6 +9030,12 @@
         "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
         "populations": [
           "vaults"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "l",
+          "h"
         ]
       }
     },
@@ -8824,6 +9128,7 @@
               "executions": [
                 {
                   "operation": null,
+                  "context_object": null,
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/counter/Counter\",\"package\":\"acme/counter\"}",
@@ -8920,6 +9225,11 @@
         "context": "{\"node\":\"ix://acme/counter/Counter\",\"package\":\"acme/counter\"}",
         "populations": [
           "counters"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "value"
         ]
       }
     },
@@ -9024,6 +9334,18 @@
               "executions": [
                 {
                   "operation": "$node:oc.step",
+                  "context_object": {
+                    "type": "reference",
+                    "universe": "$node:oc.Vault",
+                    "object_type": {
+                      "owner_effective_type": null,
+                      "original": {
+                        "package": "acme/vault",
+                        "node": "ix://acme/vault/Vault"
+                      }
+                    },
+                    "identity": "7631"
+                  },
                   "pre_state": {
                     "type": "record",
                     "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -9183,6 +9505,12 @@
         "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
         "populations": [
           "vaults"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "vaults",
+          "h"
         ]
       }
     },
@@ -9295,6 +9623,18 @@
         "executions": [
           {
             "operation": "$node:oc.step",
+            "context_object": {
+              "type": "reference",
+              "universe": "$node:oc.Vault",
+              "object_type": {
+                "owner_effective_type": null,
+                "original": {
+                  "package": "acme/vault",
+                  "node": "ix://acme/vault/Vault"
+                }
+              },
+              "identity": "7631"
+            },
             "pre_state": {
               "type": "record",
               "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
@@ -9436,6 +9776,12 @@
         "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
         "populations": [
           "vaults"
+        ],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "l",
+          "h"
         ]
       }
     },
@@ -9656,6 +10002,465 @@
             "request_index": 0,
             "settled_by": "result"
           }
+        ]
+      }
+    },
+    {
+      "id": "OC-30",
+      "tc": "TC-974",
+      "name": "invariant navigating a relationship, violated by an initial state, with a population of a second model",
+      "acs": [
+        "FR-485-AC-15",
+        "FR-485-AC-16",
+        "FR-485-AC-17",
+        "FR-485-AC-18",
+        "FR-485-AC-20"
+      ],
+      "registry": [
+        {
+          "backend": "contract-checker",
+          "advertises": [
+            {
+              "kind": "operation-contract",
+              "mode": "bounded"
+            }
+          ],
+          "domains": [
+            "collection",
+            "population",
+            "integer",
+            "recursive"
+          ],
+          "bounds": {
+            "max_cases": 10000
+          }
+        }
+      ],
+      "item": {
+        "kind": "operation-contract",
+        "form": "invariant",
+        "claim": "oc.inv",
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "extent": {
+          "classification": "bounded",
+          "bound_kinds": [
+            "integer"
+          ]
+        },
+        "bound": false
+      },
+      "negotiation": {
+        "disposition": "supported"
+      },
+      "arm": {
+        "outcome": "violation",
+        "result": "refuted"
+      },
+      "cex_obligation": "initial-state",
+      "outcome": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [
+          {
+            "request_index": 0,
+            "disposition": "supported"
+          }
+        ],
+        "artifacts": [],
+        "results": [
+          {
+            "request_index": 0,
+            "backend": "contract-checker",
+            "kind": "operation-contract",
+            "result": "refuted",
+            "counterexample": 0
+          }
+        ],
+        "counterexamples": [
+          {
+            "request_index": 0,
+            "backend": "contract-checker",
+            "counterexample": {
+              "type": "contract-counterexample",
+              "obligation": "initial-state",
+              "violated": {
+                "node": "$node:oc.inv",
+                "occurrence": {
+                  "role": "claim",
+                  "ordinal": 0
+                }
+              },
+              "bound": false,
+              "executions": [
+                {
+                  "operation": null,
+                  "context_object": {
+                    "type": "reference",
+                    "universe": "$node:oc.Vault",
+                    "object_type": {
+                      "owner_effective_type": null,
+                      "original": {
+                        "package": "acme/vault",
+                        "node": "ix://acme/vault/Vault"
+                      }
+                    },
+                    "identity": "7632"
+                  },
+                  "pre_state": {
+                    "type": "record",
+                    "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
+                    "fields": [
+                      {
+                        "name": "l",
+                        "value": {
+                          "type": "integer",
+                          "value": "5"
+                        }
+                      },
+                      {
+                        "name": "h",
+                        "value": {
+                          "type": "integer",
+                          "value": "3"
+                        }
+                      },
+                      {
+                        "name": "vaults",
+                        "value": {
+                          "type": "map",
+                          "entries": [
+                            {
+                              "key": {
+                                "type": "reference",
+                                "universe": "$node:oc.Vault",
+                                "object_type": {
+                                  "owner_effective_type": null,
+                                  "original": {
+                                    "package": "acme/vault",
+                                    "node": "ix://acme/vault/Vault"
+                                  }
+                                },
+                                "identity": "7631"
+                              },
+                              "value": {
+                                "type": "record",
+                                "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
+                                "fields": [
+                                  {
+                                    "name": "l",
+                                    "value": {
+                                      "type": "integer",
+                                      "value": "1"
+                                    }
+                                  },
+                                  {
+                                    "name": "h",
+                                    "value": {
+                                      "type": "integer",
+                                      "value": "3"
+                                    }
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "key": {
+                                "type": "reference",
+                                "universe": "$node:oc.Vault",
+                                "object_type": {
+                                  "owner_effective_type": null,
+                                  "original": {
+                                    "package": "acme/vault",
+                                    "node": "ix://acme/vault/Vault"
+                                  }
+                                },
+                                "identity": "7632"
+                              },
+                              "value": {
+                                "type": "record",
+                                "name": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
+                                "fields": [
+                                  {
+                                    "name": "l",
+                                    "value": {
+                                      "type": "integer",
+                                      "value": "5"
+                                    }
+                                  },
+                                  {
+                                    "name": "h",
+                                    "value": {
+                                      "type": "integer",
+                                      "value": "3"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "Audit::entries",
+                        "value": {
+                          "type": "map",
+                          "entries": [
+                            {
+                              "key": {
+                                "type": "reference",
+                                "universe": "$node:oc.Entry",
+                                "object_type": {
+                                  "owner_effective_type": null,
+                                  "original": {
+                                    "package": "acme/audit",
+                                    "node": "ix://acme/audit/Entry"
+                                  }
+                                },
+                                "identity": "9001"
+                              },
+                              "value": {
+                                "type": "record",
+                                "name": "{\"node\":\"ix://acme/audit/Entry\",\"package\":\"acme/audit\"}",
+                                "fields": [
+                                  {
+                                    "name": "seq",
+                                    "value": {
+                                      "type": "integer",
+                                      "value": "1"
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "{\"node\":\"ix://acme/vault/Vault/backup\",\"package\":\"acme/vault\"}",
+                        "value": {
+                          "type": "set",
+                          "elements": [
+                            {
+                              "type": "record",
+                              "name": "{\"node\":\"ix://acme/vault/Vault/backup\",\"package\":\"acme/vault\"}",
+                              "fields": [
+                                {
+                                  "name": "source",
+                                  "value": {
+                                    "type": "reference",
+                                    "universe": "$node:oc.Vault",
+                                    "object_type": {
+                                      "owner_effective_type": null,
+                                      "original": {
+                                        "package": "acme/vault",
+                                        "node": "ix://acme/vault/Vault"
+                                      }
+                                    },
+                                    "identity": "7632"
+                                  }
+                                },
+                                {
+                                  "name": "target",
+                                  "value": {
+                                    "type": "reference",
+                                    "universe": "$node:oc.Vault",
+                                    "object_type": {
+                                      "owner_effective_type": null,
+                                      "original": {
+                                        "package": "acme/vault",
+                                        "node": "ix://acme/vault/Vault"
+                                      }
+                                    },
+                                    "identity": "7631"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  },
+                  "arguments": [],
+                  "result": null,
+                  "post_state": null
+                }
+              ]
+            }
+          }
+        ],
+        "accounting": [
+          {
+            "request_index": 0,
+            "settled_by": "result"
+          }
+        ]
+      },
+      "replay_model": {
+        "premises": [],
+        "link_obligation": {
+          "relationship": "{\"node\":\"ix://acme/vault/Vault/backup\",\"package\":\"acme/vault\"}",
+          "population": "vaults",
+          "obligation": [
+            "<=",
+            "source.l",
+            "target.h"
+          ]
+        }
+      },
+      "context_model": {
+        "context": "{\"node\":\"ix://acme/vault/Vault\",\"package\":\"acme/vault\"}",
+        "populations": [
+          "vaults"
+        ],
+        "other_populations": [
+          "Audit::entries"
+        ],
+        "relationships": [
+          "{\"node\":\"ix://acme/vault/Vault/backup\",\"package\":\"acme/vault\"}"
+        ],
+        "object_fields": [
+          "l",
+          "h"
+        ]
+      }
+    },
+    {
+      "id": "OC-31",
+      "tc": "TC-974",
+      "name": "simulation initial rule over a model with no population: the root object is the state and there is no context object",
+      "acs": [
+        "FR-485-AC-15",
+        "FR-485-AC-16"
+      ],
+      "registry": [
+        {
+          "backend": "contract-checker",
+          "advertises": [
+            {
+              "kind": "operation-contract",
+              "mode": "bounded"
+            }
+          ],
+          "domains": [
+            "collection",
+            "population",
+            "integer",
+            "recursive"
+          ],
+          "bounds": {
+            "max_cases": 10000
+          }
+        }
+      ],
+      "item": {
+        "kind": "operation-contract",
+        "form": "simulation",
+        "claim": "oc.refinement",
+        "occurrence": {
+          "role": "generated",
+          "ordinal": 0
+        },
+        "extent": {
+          "classification": "bounded",
+          "bound_kinds": [
+            "population"
+          ]
+        },
+        "bound": false
+      },
+      "negotiation": {
+        "disposition": "supported"
+      },
+      "arm": {
+        "outcome": "violation",
+        "result": "refuted"
+      },
+      "cex_obligation": "simulation-initial",
+      "outcome": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [
+          {
+            "request_index": 0,
+            "disposition": "supported"
+          }
+        ],
+        "artifacts": [],
+        "results": [
+          {
+            "request_index": 0,
+            "backend": "contract-checker",
+            "kind": "operation-contract",
+            "result": "refuted",
+            "counterexample": 0
+          }
+        ],
+        "counterexamples": [
+          {
+            "request_index": 0,
+            "backend": "contract-checker",
+            "counterexample": {
+              "type": "contract-counterexample",
+              "obligation": "simulation-initial",
+              "violated": {
+                "node": "$node:oc.refinement",
+                "occurrence": {
+                  "role": "generated",
+                  "ordinal": 0
+                }
+              },
+              "bound": false,
+              "executions": [
+                {
+                  "operation": null,
+                  "context_object": null,
+                  "pre_state": {
+                    "type": "record",
+                    "name": "{\"node\":\"ix://acme/counter/Counter\",\"package\":\"acme/counter\"}",
+                    "fields": [
+                      {
+                        "name": "value",
+                        "value": {
+                          "type": "integer",
+                          "value": "1"
+                        }
+                      }
+                    ]
+                  },
+                  "arguments": [],
+                  "result": null,
+                  "post_state": null
+                }
+              ]
+            }
+          }
+        ],
+        "accounting": [
+          {
+            "request_index": 0,
+            "settled_by": "result"
+          }
+        ]
+      },
+      "replay_model": {
+        "premises": [],
+        "obligation": [
+          "=",
+          "value",
+          0
+        ]
+      },
+      "context_model": {
+        "context": "{\"node\":\"ix://acme/counter/Counter\",\"package\":\"acme/counter\"}",
+        "populations": [],
+        "other_populations": [],
+        "relationships": [],
+        "object_fields": [
+          "value"
         ]
       }
     }

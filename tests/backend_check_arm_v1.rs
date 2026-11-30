@@ -561,33 +561,188 @@ fn record_fields(value: &Value, suffix: &str) -> HashMap<String, i128> {
         .unwrap_or_default()
 }
 
-/// FR-485 "State record": the context object's fields and the population members, split by position.
-fn state_parts(record: &Value, populations: usize) -> (&[Value], &[Value]) {
-    let fields = record["fields"].as_array().expect("record fields");
-    fields.split_at(fields.len() - populations)
-}
-
-/// The fields of the context object, as the model's variables; empty for a null state.
-fn context_fields(record: &Value, populations: usize) -> HashMap<String, i128> {
-    if record.is_null() {
-        return HashMap::new();
+/// RFC 8785 text of a value: object keys sorted by UTF-16 code units, no insignificant whitespace.
+fn jcs(value: &Value) -> String {
+    match value {
+        Value::Object(map) => {
+            let mut keys: Vec<&String> = map.keys().collect();
+            keys.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
+            let members: Vec<String> = keys.into_iter().map(|k| format!("{}:{}", serde_json::to_string(k).unwrap(), jcs(&map[k]))).collect();
+            format!("{{{}}}", members.join(","))
+        }
+        Value::Array(items) => format!("[{}]", items.iter().map(jcs).collect::<Vec<_>>().join(",")),
+        other => serde_json::to_string(other).unwrap(),
     }
-    record_fields(&json!({"fields": state_parts(record, populations).0}), "")
 }
 
-/// The records of the objects one population member holds.
-fn objects<'a>(record: &'a Value, populations: usize, name: &str) -> Vec<&'a Value> {
-    let member = state_parts(record, populations).1.iter().find(|m| m["name"] == name).expect("population member");
-    member["value"]["entries"].as_array().expect("entries").iter().map(|e| &e["value"]).collect()
+/// What a reader derives from the item for FR-485 "State record" (the case's harness-only `context_model`):
+/// the context's declaration-key text, the context model's populations, the populations of the other models the
+/// item reads (`M::P`), the relationships of those models, the declared field order of the context object type,
+/// the types each population covers and the authored maximum of a population.
+struct Shape {
+    context: String,
+    populations: Vec<String>,
+    other: Vec<String>,
+    relationships: Vec<String>,
+    object_fields: Vec<String>,
+    covered: HashMap<String, Vec<String>>,
+    max: HashMap<String, usize>,
 }
 
-/// FR-485 "Replay": a context object's fields are the record of an object the populations hold.
-fn has_candidate(record: &Value, populations: usize) -> bool {
-    let (own, members) = state_parts(record, populations);
-    own.is_empty()
-        || members.iter().any(|m| {
-            m["value"]["entries"].as_array().expect("entries").iter().any(|e| e["value"]["fields"].as_array().expect("object fields") == own)
-        })
+fn strings(value: &Value) -> Vec<String> {
+    value.as_array().map(|items| items.iter().map(|v| v.as_str().expect("string").to_owned()).collect()).unwrap_or_default()
+}
+
+impl Shape {
+    fn of(case: &Value) -> Shape {
+        let model = &case["context_model"];
+        let context = model["context"].as_str().expect("context").to_owned();
+        let populations = strings(&model["populations"]);
+        let covered = populations.iter().map(|p| (p.clone(), vec![context.clone()])).collect();
+        let max = model["max"].as_object().into_iter().flatten().map(|(k, v)| (k.clone(), v.as_u64().unwrap() as usize)).collect();
+        Shape {
+            context,
+            populations,
+            other: strings(&model["other_populations"]),
+            relationships: strings(&model["relationships"]),
+            object_fields: strings(&model["object_fields"]),
+            covered,
+            max,
+        }
+    }
+
+    /// The members after the object fields, in order: the context model's populations, the other models'
+    /// populations, then one extent per relationship. Its length is `T`.
+    fn members(&self) -> Vec<&String> {
+        self.populations.iter().chain(&self.other).chain(&self.relationships).collect()
+    }
+}
+
+/// A state record read strictly: `own` is the first part, `members` the last `T` entries by name.
+struct State<'a> {
+    own: &'a [Value],
+    members: Vec<(&'a str, &'a Value)>,
+}
+
+impl State<'_> {
+    fn own_fields(&self) -> HashMap<String, i128> {
+        record_fields(&json!({"fields": self.own}), "")
+    }
+
+    /// The entries of one population member: (reference key, object record).
+    fn objects(&self, name: &str) -> Vec<(&Value, &Value)> {
+        let member = self.members.iter().find(|(n, _)| *n == name).expect("population member").1;
+        member["entries"].as_array().expect("entries").iter().map(|e| (&e["key"], &e["value"])).collect()
+    }
+
+    /// The object a reference names in any population of the context model.
+    fn object(&self, shape: &Shape, key: &Value) -> Option<&Value> {
+        shape.populations.iter().flat_map(|p| self.objects(p)).find(|(k, _)| jcs(k) == jcs(key)).map(|(_, record)| record)
+    }
+}
+
+/// FR-485 "State record" and "Replay": the strict reader. `None` is a record the reader does not accept: fewer than
+/// `T` entries after the object fields, a member of the wrong name or form, a key that is not a reference or repeats
+/// or is out of JCS order, an object record whose name is not the declaration-key text of its reference's
+/// `object_type.original` or whose fields are not in declared order, an object of a type the population does not
+/// cover, or a population over its authored maximum.
+fn read_state<'a>(record: &'a Value, shape: &Shape) -> Option<State<'a>> {
+    if record["type"] != "record" || record["name"] != shape.context.as_str() {
+        return None;
+    }
+    let fields = record["fields"].as_array()?;
+    let members = shape.members();
+    let split = fields.len().checked_sub(members.len())?;
+    let (own, tail) = fields.split_at(split);
+    let mut read = Vec::new();
+    for (member, name) in tail.iter().zip(&members) {
+        if member["name"] != name.as_str() {
+            return None;
+        }
+        let value = &member["value"];
+        if shape.relationships.contains(name) {
+            if value["type"] != "set" {
+                return None;
+            }
+            for link in value["elements"].as_array()? {
+                if link["type"] != "record" || link["name"] != name.as_str() {
+                    return None;
+                }
+            }
+        } else {
+            if value["type"] != "map" {
+                return None;
+            }
+            let entries = value["entries"].as_array()?;
+            if entries.len() > *shape.max.get(*name).unwrap_or(&usize::MAX) {
+                return None;
+            }
+            let mut previous: Option<String> = None;
+            for entry in entries {
+                let key = &entry["key"];
+                if key["type"] != "reference" || entry["value"]["type"] != "record" {
+                    return None;
+                }
+                let text = jcs(key);
+                if previous.as_ref().is_some_and(|p| p.as_bytes() >= text.as_bytes()) {
+                    return None;
+                }
+                previous = Some(text);
+                let original = jcs(&key["object_type"]["original"]);
+                if entry["value"]["name"] != original.as_str() {
+                    return None;
+                }
+                if shape.covered.get(*name).is_some_and(|types| !types.contains(&original)) {
+                    return None;
+                }
+                if original == shape.context {
+                    let names: Vec<&str> = entry["value"]["fields"].as_array()?.iter().filter_map(|f| f["name"].as_str()).collect();
+                    if names != shape.object_fields {
+                        return None;
+                    }
+                }
+            }
+        }
+        read.push((member["name"].as_str()?, value));
+    }
+    let state = State { own, members: read };
+    // Every endpoint of a link is an object of the context model's populations.
+    for name in &shape.relationships {
+        let extent = state.members.iter().find(|(n, _)| *n == name.as_str())?.1;
+        for link in extent["elements"].as_array()? {
+            for end in ["source", "target"] {
+                let key = link["fields"].as_array()?.iter().find(|f| f["name"] == end).map(|f| &f["value"])?;
+                state.object(shape, key)?;
+            }
+        }
+    }
+    Some(state)
+}
+
+/// FR-485 "Replay": `self` binds to the map entry the execution's `context_object` names, whose record's fields equal
+/// the first part of `pre_state`, and of `post_state` when it holds that object; a counterexample whose execution has
+/// a receiver, or whose obligation is `initial-state`, has a context object. A model with no population has one root
+/// object that is not held by reference: its fields are the first part and `self` is the root.
+fn binds(execution: &Value, obligation: &str, pre: &State, post: Option<&State>, shape: &Shape) -> bool {
+    if shape.populations.is_empty() {
+        return true;
+    }
+    let key = &execution["context_object"];
+    if key.is_null() {
+        let needs = !execution["operation"].is_null() || obligation == "initial-state";
+        return !needs && pre.own.is_empty() && post.is_none_or(|p| p.own.is_empty());
+    }
+    let Some(record) = pre.object(shape, key) else { return false };
+    if record["fields"].as_array().map(Vec::as_slice) != Some(pre.own) {
+        return false;
+    }
+    match post {
+        None => true,
+        Some(post) => match post.object(shape, key) {
+            Some(record) => record["fields"].as_array().map(Vec::as_slice) == Some(post.own),
+            None => post.own.is_empty(),
+        },
+    }
 }
 
 fn argument_env(arguments: &Value, names: &Value) -> HashMap<String, i128> {
@@ -602,7 +757,7 @@ fn argument_env(arguments: &Value, names: &Value) -> HashMap<String, i128> {
 /// FR-485 "Replay", over the vector's small model: an unbound counterexample is evaluated on the recorded
 /// values; a bound one re-executes the implementation on the recorded concrete inputs, requires the recorded
 /// concrete outcome to be one the implementation produces, compares the abstraction images, then evaluates.
-fn replay_contract(model: &Value, ce: &Value, populations: usize, reader_has_engine: bool) -> Replay {
+fn replay_contract(model: &Value, ce: &Value, shape: &Shape, reader_has_engine: bool) -> Replay {
     let bound = ce["bound"] == true;
     if bound && !reader_has_engine {
         return Replay::Refused;
@@ -612,15 +767,22 @@ fn replay_contract(model: &Value, ce: &Value, populations: usize, reader_has_eng
     let cx = Ctx { spent: &spent, limit: u64::MAX, functions: &Value::Null, reached: RefCell::new(BTreeSet::new()), undefined: RefCell::new(BTreeSet::new()) };
     let names = &model["args"];
     let mut frame_hit = false;
+    let mut states: Vec<(State, Option<State>)> = Vec::new();
     let mut env: HashMap<String, i128> = HashMap::new();
     for (index, execution) in executions.iter().enumerate() {
-        for state in [&execution["pre_state"], &execution["post_state"]] {
-            if !state.is_null() && !has_candidate(state, populations) {
-                return Replay::NotReproduced;
-            }
+        let Some(pre) = read_state(&execution["pre_state"], shape) else { return Replay::NotReproduced };
+        let post = if execution["post_state"].is_null() {
+            None
+        } else {
+            let Some(post) = read_state(&execution["post_state"], shape) else { return Replay::NotReproduced };
+            Some(post)
+        };
+        let obligation = ce["obligation"].as_str().unwrap();
+        if !binds(execution, obligation, &pre, post.as_ref(), shape) {
+            return Replay::NotReproduced;
         }
-        let image_pre = context_fields(&execution["pre_state"], populations);
-        let image_post = context_fields(&execution["post_state"], populations);
+        let image_pre = pre.own_fields();
+        let image_post = post.as_ref().map(State::own_fields).unwrap_or_default();
         if bound {
             let concrete = &execution["concrete"];
             let (pre, post) = (record_fields(&concrete["pre_state"], ""), record_fields(&concrete["post_state"], ""));
@@ -654,19 +816,43 @@ fn replay_contract(model: &Value, ce: &Value, populations: usize, reader_has_eng
         let suffix = ["'", "''"][index.min(1)];
         env.extend(image_post.into_iter().map(|(k, v)| (format!("{k}{suffix}"), v)));
         env.extend(argument_env(&execution["arguments"], names));
+        if let Some(abstract_names) = model["abstract_args"].as_object().filter(|_| obligation == "simulation-step") {
+            // FR-485 "Counterexample": the abstract operation's arguments are recorded, never quantified over.
+            let Some(recorded) = execution["abstract_arguments"].as_array() else { return Replay::NotReproduced };
+            if abstract_names.values().any(|p| !recorded.iter().any(|a| a["parameter"] == *p)) {
+                return Replay::NotReproduced;
+            }
+            env.extend(argument_env(&execution["abstract_arguments"], &model["abstract_args"]));
+        }
+        states.push((pre, post));
     }
     if model["frame"] == true {
         return if frame_hit { Replay::Reproduced } else { Replay::NotReproduced };
     }
+    let (pre, post) = (&states[0].0, states[0].1.as_ref());
     if let Some(population) = model["every_object"].as_str() {
         // The premises and obligation are read from the population members, object by object.
-        let (pre, post) = (&executions[0]["pre_state"], &executions[0]["post_state"]);
         let holds = |expr: &Value, object: &Value| eval(expr, &record_fields(object, ""), &cx) == Ok(1);
         let premises = model["premises"].as_array().unwrap();
-        let admitted = objects(pre, populations, population).iter().all(|o| premises.iter().all(|p| holds(p, o)));
-        let violated_state = if post.is_null() { pre } else { post };
-        let violated = objects(violated_state, populations, population).iter().any(|o| !holds(&model["obligation"], o));
+        let admitted = pre.objects(population).iter().all(|(_, o)| premises.iter().all(|p| holds(p, o)));
+        let violated = post.unwrap_or(pre).objects(population).iter().any(|(_, o)| !holds(&model["obligation"], o));
         return if admitted && violated { Replay::Reproduced } else { Replay::NotReproduced };
+    }
+    if let Some(link) = model["link_obligation"].as_object() {
+        // The obligation navigates a relationship: it is read from the extent, link by link.
+        let relationship = link["relationship"].as_str().unwrap();
+        let state = post.unwrap_or(pre);
+        let extent = state.members.iter().find(|(n, _)| *n == relationship).expect("extent").1;
+        let violated = extent["elements"].as_array().unwrap().iter().any(|l| {
+            let end = |name: &str| l["fields"].as_array().unwrap().iter().find(|f| f["name"] == name).map(|f| &f["value"]).unwrap();
+            let mut vars = HashMap::new();
+            for (prefix, name) in [("source", "source"), ("target", "target")] {
+                let record = state.object(shape, end(name)).expect("endpoint");
+                vars.extend(record_fields(record, "").into_iter().map(|(k, v)| (format!("{prefix}.{k}"), v)));
+            }
+            eval(&link["obligation"], &vars, &cx) == Ok(0)
+        });
+        return if violated { Replay::Reproduced } else { Replay::NotReproduced };
     }
     for premise in model["premises"].as_array().unwrap() {
         if eval(premise, &env, &cx) != Ok(1) {
@@ -701,8 +887,8 @@ fn replay_status(case: &Value, document: &Value) -> Option<Replay> {
         (!ce.is_null()).then_some(ce)
     })?;
     let engine = case["reader"]["implementation_engine"] != false;
-    let populations = case["context_model"]["populations"].as_array().expect("context_model populations").len();
-    Some(replay_contract(model, &candidate, populations, engine))
+    let shape = Shape::of(case);
+    Some(replay_contract(model, &candidate, &shape, engine))
 }
 
 fn replayed(case: &Value, document: &Value) -> Option<bool> {
@@ -844,9 +1030,11 @@ fn is_declaration_key_text(value: &Value) -> bool {
 #[trace("TC-974", "FR-485-AC-15")]
 #[trace("TC-974", "FR-485-AC-16")]
 #[trace("TC-974", "FR-485-AC-17")]
+#[trace("TC-974", "FR-485-AC-20")]
+#[trace("TC-974", "FR-485-AC-21")]
 #[test]
 fn contract_state_records_have_the_fr_485_shape() {
-    let (mut empty_population, mut no_context_object, mut collision) = (false, false, false);
+    let (mut empty_population, mut no_context_object, mut collision, mut extent, mut other_model, mut root, mut step) = (false, false, false, false, false, false, false);
     for case in cases() {
         let id = id(&case);
         if case["item"]["kind"] != "operation-contract" {
@@ -856,62 +1044,150 @@ fn contract_state_records_have_the_fr_485_shape() {
         let recorded = document["counterexamples"].as_array().and_then(|c| c.first()).map(|e| e["counterexample"].clone());
         let Some(mut ce) = recorded.or_else(|| case.get("candidate_ce").cloned()) else { continue };
         expand_labels(&mut ce);
-        let context = &case["context_model"]["context"];
-        assert!(is_declaration_key_text(context), "{id} context is a declaration key");
-        let names = case["context_model"]["populations"].as_array().expect("populations");
+        let shape = Shape::of(&case);
+        assert!(is_declaration_key_text(&json!(shape.context)), "{id} context is a declaration key");
+        assert!(shape.relationships.iter().all(|r| is_declaration_key_text(&json!(r))), "{id} relationships are declaration keys");
+        assert!(shape.other.iter().all(|p| p.contains("::")), "{id} other models' populations are named M::P");
+        root |= shape.populations.is_empty();
+        let obligation = ce["obligation"].as_str().unwrap();
         for execution in ce["executions"].as_array().unwrap() {
             for argument in execution["arguments"].as_array().unwrap() {
                 assert!(is_declaration_key_text(&argument["parameter"]), "{id} parameter is a declaration key");
             }
+            // FR-485 AC-21: abstract_arguments belong to a simulation-step execution only.
+            assert_eq!(!execution["abstract_arguments"].is_null(), obligation == "simulation-step", "{id} abstract_arguments");
+            step |= obligation == "simulation-step";
+            for argument in execution["abstract_arguments"].as_array().into_iter().flatten() {
+                assert!(is_declaration_key_text(&argument["parameter"]), "{id} abstract parameter is a declaration key");
+            }
+            let mut states = Vec::new();
             for state in [&execution["pre_state"], &execution["post_state"]] {
                 if state.is_null() {
                     continue;
                 }
-                assert_eq!(state["type"], "record", "{id}");
-                assert_eq!(&state["name"], context, "{id} named by the context");
-                let (own, members) = state_parts(state, names.len());
-                assert!(own.iter().all(|f| f["value"]["type"] != "map"), "{id} object fields come first");
-                no_context_object |= own.is_empty();
-                for (member, name) in members.iter().zip(names) {
-                    assert_eq!(&member["name"], name, "{id} population members in declaration order");
-                    assert_eq!(member["value"]["type"], "map", "{id}");
-                    collision |= own.iter().any(|f| f["name"] == *name);
-                    let entries = member["value"]["entries"].as_array().expect("entries");
-                    empty_population |= entries.is_empty();
-                    let keys: Vec<String> = entries.iter().map(|e| e["key"].to_string()).collect();
-                    assert!(keys.windows(2).all(|w| w[0] < w[1]), "{id} entries ordered by key bytes");
-                    for entry in entries {
-                        assert_eq!(entry["key"]["type"], "reference", "{id}");
-                        assert_eq!(entry["value"]["type"], "record", "{id}");
-                        assert!(is_declaration_key_text(&entry["value"]["name"]), "{id} object record name");
-                    }
+                let read = read_state(state, &shape).unwrap_or_else(|| panic!("{id} state record is well formed"));
+                // The first part is told from the last T entries by position only: a field may share a population's name.
+                assert_eq!(read.own.len() + shape.members().len(), state["fields"].as_array().unwrap().len(), "{id}");
+                no_context_object |= read.own.is_empty() && !shape.populations.is_empty();
+                for name in &shape.populations {
+                    collision |= read.own.iter().any(|f| f["name"] == name.as_str());
+                    empty_population |= read.objects(name).is_empty();
                 }
+                extent |= !shape.relationships.is_empty();
+                other_model |= !shape.other.is_empty();
+                states.push(read);
+            }
+            // FR-485 "State record": the context object is a reference, null exactly when the first part is empty
+            // in a model with populations (and always in a model with none); concrete.receiver agrees.
+            let object = &execution["context_object"];
+            assert!(object.is_null() || object["type"] == "reference", "{id}");
+            if shape.populations.is_empty() {
+                assert!(object.is_null(), "{id} the root is not held by reference");
+            } else {
+                assert_eq!(object.is_null(), states[0].own.is_empty(), "{id} context_object iff a first part");
+            }
+            if ce["bound"] == true {
+                assert_eq!(execution["concrete"]["receiver"].is_null(), object.is_null(), "{id} receiver iff context object");
+            }
+            if obligation == "simulation-initial" && !shape.populations.is_empty() {
+                assert!(object.is_null(), "{id} simulation-initial has no context object");
             }
         }
     }
-    assert!(empty_population && no_context_object && collision, "the vectors exercise each shape");
+    assert!(empty_population && no_context_object && collision && extent && other_model && root && step, "the vectors exercise each shape");
 }
 
 #[trace("TC-974", "FR-485-AC-18")]
+#[trace("TC-974", "FR-485-AC-16")]
+#[trace("TC-974", "FR-485-AC-15")]
+#[trace("TC-974", "FR-485-AC-21")]
 #[test]
 fn contract_replay_reads_the_population_members() {
     let case = |id_: &str| cases().into_iter().find(|c| id(c) == id_).expect("case");
+    let status = |c: &Value, d: &Value| replay_status(c, d);
     // The violating object of OC-26 is not the receiver, whose own fields satisfy the invariant.
     let preservation = case("OC-26");
     let mut document = composed(&preservation);
-    assert_eq!(replay_status(&preservation, &document), Some(Replay::Reproduced));
+    assert_eq!(status(&preservation, &document), Some(Replay::Reproduced));
     let execution = &mut document["counterexamples"][0]["counterexample"]["executions"][0];
     execution["post_state"] = execution["pre_state"].clone();
-    assert_eq!(replay_status(&preservation, &document), Some(Replay::NotReproduced));
+    assert_eq!(status(&preservation, &document), Some(Replay::NotReproduced));
     // OC-29 differs from a reproducing record only in what the population map holds.
     let mismatched = case("OC-29");
-    assert_eq!(replay_status(&mismatched, &composed(&mismatched)), Some(Replay::NotReproduced));
+    assert_eq!(status(&mismatched, &composed(&mismatched)), Some(Replay::NotReproduced));
     let mut agreeing = mismatched.clone();
     for state in ["pre_state", "post_state"] {
         let fields = &mut agreeing["candidate_ce"]["executions"][0][state]["fields"];
         fields[2]["value"]["entries"][0]["value"]["fields"] = json!([fields[0].clone(), fields[1].clone()]);
     }
-    assert_eq!(replay_status(&agreeing, &composed(&agreeing)), Some(Replay::Reproduced));
+    assert_eq!(status(&agreeing, &composed(&agreeing)), Some(Replay::Reproduced));
+    // An execution with a receiver and no context object does not reproduce.
+    let mut missing = agreeing.clone();
+    missing["candidate_ce"]["executions"][0]["context_object"] = Value::Null;
+    assert_eq!(status(&missing, &composed(&missing)), Some(Replay::NotReproduced));
+    // R1: the relationship extent decides OC-30; a link that satisfies the invariant, or a dangling one, does not reproduce.
+    let navigation = case("OC-30");
+    let document = composed(&navigation);
+    assert_eq!(status(&navigation, &document), Some(Replay::Reproduced));
+    let swapped = |mutate: &dyn Fn(&mut Value)| {
+        let mut document = document.clone();
+        mutate(&mut document["counterexamples"][0]["counterexample"]["executions"][0]["pre_state"]["fields"][4]["value"]["elements"][0]["fields"]);
+        status(&navigation, &document)
+    };
+    assert_eq!(swapped(&|link| link[0]["value"] = link[1]["value"].clone()), Some(Replay::NotReproduced));
+    assert_eq!(swapped(&|link| link[1]["value"]["identity"] = json!("9999")), Some(Replay::NotReproduced));
+    // R6: a model with no population and a simulation initial rule with several objects both reproduce with no context object.
+    for id_ in ["OC-31", "OC-27", "OC-15"] {
+        let initial = case(id_);
+        assert_eq!(status(&initial, &composed(&initial)), Some(Replay::Reproduced), "{id_}");
+    }
+    // R8: the recorded abstract arguments are what the step rule reads; none, or another value, does not reproduce.
+    let step = case("OC-16");
+    let document = composed(&step);
+    assert_eq!(status(&step, &document), Some(Replay::Reproduced));
+    let mut unrecorded = document.clone();
+    unrecorded["counterexamples"][0]["counterexample"]["executions"][0].as_object_mut().unwrap().remove("abstract_arguments");
+    assert_eq!(status(&step, &unrecorded), Some(Replay::NotReproduced));
+    let mut other = document.clone();
+    other["counterexamples"][0]["counterexample"]["executions"][0]["abstract_arguments"][0]["value"]["value"] = json!("2");
+    assert_eq!(status(&step, &other), Some(Replay::NotReproduced));
+}
+
+#[trace("TC-974", "FR-485-AC-19")]
+#[test]
+fn contract_state_reader_refuses_a_malformed_record() {
+    let base = cases().into_iter().find(|c| id(c) == "OC-25").expect("OC-25");
+    let document = composed(&base);
+    assert_eq!(replay_status(&base, &document), Some(Replay::Reproduced));
+    let key = "/counterexamples/0/counterexample/executions/0/pre_state/fields";
+    let mutations: Vec<(&str, Box<dyn Fn(&mut Value)>)> = vec![
+        ("fewer entries than the case derives", Box::new(|f| drop(f.as_array_mut().unwrap().pop()))),
+        ("a member of the wrong name", Box::new(|f| f[2]["name"] = json!("audits"))),
+        ("a population that is not a map", Box::new(|f| f[2]["value"] = json!({"type": "set", "elements": []}))),
+        ("a key that is not a reference", Box::new(|f| f[2]["value"]["entries"][0]["key"] = json!({"type": "integer", "value": "1"}))),
+        ("a repeated key", Box::new(|f| f[2]["value"]["entries"][1]["key"] = f[2]["value"]["entries"][0]["key"].clone())),
+        ("keys out of JCS order", Box::new(|f| f[2]["value"]["entries"].as_array_mut().unwrap().reverse())),
+        ("an object record not named by its key's declaration key", Box::new(|f| f[2]["value"]["entries"][0]["value"]["name"] = json!("Vault"))),
+        ("object fields out of declared order", Box::new(|f| f[2]["value"]["entries"][0]["value"]["fields"].as_array_mut().unwrap().reverse())),
+        (
+            "an object of a type the population does not cover",
+            Box::new(|f| {
+                let other = json!({"package": "acme/vault", "node": "ix://acme/vault/Other"});
+                f[2]["value"]["entries"][0]["key"]["object_type"]["original"] = other.clone();
+                f[2]["value"]["entries"][0]["value"]["name"] = json!(jcs(&other));
+            }),
+        ),
+    ];
+    for (what, mutate) in mutations {
+        let mut mutated = document.clone();
+        mutate(mutated.pointer_mut(key).unwrap());
+        assert_eq!(replay_status(&base, &mutated), Some(Replay::NotReproduced), "{what}");
+    }
+    // A population over its authored maximum does not reproduce.
+    let mut bounded = base.clone();
+    bounded["context_model"]["max"] = json!({"vaults": 1});
+    assert_eq!(replay_status(&bounded, &document), Some(Replay::NotReproduced), "a population over its authored maximum");
+    assert_eq!(jcs(&json!({"b": 1, "a": {"d": [], "c": "x"}})), "{\"a\":{\"c\":\"x\",\"d\":[]},\"b\":1}");
 }
 
 #[test]
