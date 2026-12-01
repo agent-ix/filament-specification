@@ -4498,6 +4498,26 @@
       ],
       "schema": "valid",
       "outcome": "admitted"
+    },
+    {
+      "id": "TW-35",
+      "description": "a relation/membership node is not a checked-package V2 node form",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/semantic_graph/nodes/0/node_tag",
+          "value": "relation"
+        },
+        {
+          "op": "replace",
+          "path": "/semantic_graph/nodes/0/semantic_form",
+          "value": "membership"
+        }
+      ],
+      "schema": "invalid",
+      "outcome": "refused:malformed_wire",
+      "locus": "/semantic_graph/nodes/0",
+      "stage": "schema"
     }
   ]
 }

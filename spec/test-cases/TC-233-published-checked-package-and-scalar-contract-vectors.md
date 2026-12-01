@@ -105,6 +105,8 @@ relationships:
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-322-AC-83
     type: verifies
+  - target: ix://agent-ix/filament-specification/FR-322-AC-563
+    type: verifies
   - target: ix://agent-ix/filament-specification/FR-322-AC-108
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-478-AC-3
@@ -399,6 +401,9 @@ each admitted; `population-owned-by-an-object-type` and `population-owned-by-an-
 `population-as-an-operation-declaration`, `population-as-a-reaches-population-link` and
 `population-as-a-collection-operand`
 (`ill_typed`/`operator-ineligible`), all FR-322-AC-82 and FR-322-AC-83.
+`TW-35` changes the published package's tuple node to `relation`/`membership`
+and requires the closed V2 schema to refuse it as `malformed_wire` at the node
+in schema stage (FR-322-AC-563).
 `adverse.json` gains `clause_owner_cases`
 (`clause-precondition-operation-owner` admitted;
 `clause-precondition-owned-by-object-type`,
