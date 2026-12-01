@@ -6629,7 +6629,6 @@
               "enum": [
                 "relationship",
                 "population",
-                "membership",
                 "causal_relation",
                 "refinement"
               ]
