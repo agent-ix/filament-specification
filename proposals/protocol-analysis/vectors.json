@@ -1,0 +1,373 @@
+{
+  "format": "filament.protocol-analysis-vectors/v1",
+  "projection": [
+    {
+      "id": "projection-proved",
+      "protocol_source": "record Ack { ok: Boolean; }\nrecord Note { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Report from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Decision from Seller to Warehouse carries Note ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back2 from Warehouse to Seller carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Fwd from Warehouse to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nsequence Main { }\nfinish Done as (zz: Boolean) { true };\n}",
+      "question": "Does the Warehouse projection preserve the globally ordered Pick then Ack interaction?",
+      "expected": {
+        "format": "native-run-result/2",
+        "analysis": {
+          "kind": "local-projection",
+          "key": {
+            "kind": "projection",
+            "definition_key": "pkg/Flow",
+            "role": "Warehouse",
+            "profile": "bounded-static",
+            "channels": [],
+            "choices": [],
+            "bounds": {
+              "max_depth": "8"
+            }
+          },
+          "label": "proved",
+          "execution": "completed",
+          "truth": "satisfied",
+          "settlement": {
+            "result": "proved",
+            "basis": {
+              "type": "exhaustive"
+            },
+            "certification": "uncertified"
+          }
+        },
+        "basis": "closed-scope"
+      }
+    },
+    {
+      "id": "projection-refuted",
+      "protocol_source": "record Ack { ok: Boolean; }\nrecord Note { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Report from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Decision from Seller to Warehouse carries Note ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back2 from Warehouse to Seller carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Fwd from Warehouse to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nsequence Main { send Placed via Order as (placed: Ack) { true }; receive Got via Order of Placed as (got: Ack) { true }; choice Decide by Seller visible (got.ok) { case no when { not got.ok } sequence Cancel { }\ncase yes when { got.ok } sequence Ship { send PickIt via Pick as (p: PickMsg) { true }; receive PickedUp via Pick of PickIt as (q: PickMsg) { true }; } } }\nfinish Done as (zz: Boolean) { true };\n}",
+      "question": "Can the Warehouse distinguish the two Seller branches when their next actions differ?",
+      "expected": {
+        "format": "native-run-result/2",
+        "analysis": {
+          "kind": "local-projection",
+          "key": {
+            "kind": "projection",
+            "definition_key": "pkg/Flow",
+            "role": "Warehouse",
+            "profile": "bounded-static",
+            "channels": [],
+            "choices": [],
+            "bounds": {
+              "max_depth": "8"
+            }
+          },
+          "label": "refuted",
+          "execution": "completed",
+          "truth": "violated",
+          "settlement": {
+            "result": "refuted"
+          }
+        },
+        "basis": "decisive-counterexample",
+        "witness": {
+          "deciding_element": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"PickedUp\"]}",
+          "value_path": {
+            "kind": "runtime_value",
+            "root": {
+              "observation": {
+                "authority": "test",
+                "identity": "protocol-claim"
+              },
+              "subject": {
+                "tag": "object",
+                "universe": "test-universe-1",
+                "type": "test-effective-2",
+                "object_identity": "flow-1"
+              }
+            },
+            "steps": []
+          },
+          "trace_position": "2"
+        }
+      }
+    },
+    {
+      "id": "projection-inconclusive",
+      "protocol_source": "record Ack { ok: Boolean; }\nrecord Note { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Report from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Decision from Seller to Warehouse carries Note ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back2 from Warehouse to Seller carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Fwd from Warehouse to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nsequence Main { parallel Par { branch a sequence Ay { send AS via Pick as (asnd: PickMsg) { true }; receive AR via Pick of AS as (ar: PickMsg) { true }; } branch b sequence Bee { send BS via Pick as (bsnd: PickMsg) { true }; receive BR via Pick of BS as (br: PickMsg) { true }; } join all [a, b] outstanding continue; } }\nfinish Done as (zz: Boolean) { true };\n}",
+      "question": "Does projection of the parallel protocol onto Seller settle within max_depth 2?",
+      "expected": {
+        "format": "native-run-result/2",
+        "analysis": {
+          "kind": "local-projection",
+          "key": {
+            "kind": "projection",
+            "definition_key": "pkg/Flow",
+            "role": "Seller",
+            "profile": "bounded-static",
+            "channels": [],
+            "choices": [],
+            "bounds": {
+              "max_depth": "2"
+            }
+          },
+          "label": "inconclusive",
+          "execution": "completed",
+          "truth": "pending",
+          "settlement": {
+            "result": "inconclusive",
+            "cause": {
+              "type": "bound-reached",
+              "depth": 2
+            }
+          }
+        },
+        "basis": "unsettled"
+      }
+    },
+    {
+      "id": "projection-unsupported-join",
+      "protocol_source": "record Ack { ok: Boolean; }\nrecord Note { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Report from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Decision from Seller to Warehouse carries Note ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back2 from Warehouse to Seller carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Fwd from Warehouse to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nsequence Main { parallel Par { branch a sequence Ay { send AS via Pick as (asnd: PickMsg) { true }; } branch b sequence Bee { send BS via Pick as (bsnd: PickMsg) { true }; } join all [a, b] outstanding cancel; } }\nfinish Done as (zz: Boolean) { true };\n}",
+      "question": "Can the current bounded-static projection analyzer resolve a quorum join?",
+      "expected": {
+        "format": "native-run-result/2",
+        "analysis": {
+          "kind": "local-projection",
+          "key": {
+            "kind": "projection",
+            "definition_key": "pkg/Flow",
+            "role": "Warehouse",
+            "profile": "bounded-static",
+            "channels": [],
+            "choices": [],
+            "bounds": {
+              "max_depth": "8"
+            }
+          },
+          "label": "unsupported",
+          "execution": "unsupported",
+          "truth": "unavailable",
+          "settlement": {
+            "result": "unsupported",
+            "diagnostic": {
+              "code": "unsupported_projection",
+              "cause": "unsupported-join",
+              "detail": {
+                "node": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"Par\"]}",
+                "reason": "outstanding"
+              }
+            }
+          }
+        },
+        "basis": "unavailable"
+      }
+    },
+    {
+      "id": "projection-outside-bounded-static",
+      "protocol_source": "record Ack { ok: Boolean; }\nrecord Note { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Report from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Decision from Seller to Warehouse carries Note ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back2 from Warehouse to Seller carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Fwd from Warehouse to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nsequence Main { }\nfinish Done as (zz: Boolean) { true };\n}",
+      "question": "What typed refusal is returned for projection profile unbounded?",
+      "expected": {
+        "format": "native-run-result/2",
+        "analysis": {
+          "kind": "local-projection",
+          "key": {
+            "kind": "projection",
+            "definition_key": "pkg/Flow",
+            "role": "Warehouse",
+            "profile": "unbounded",
+            "channels": [],
+            "choices": [],
+            "bounds": {
+              "max_depth": "8"
+            }
+          },
+          "label": "unsupported",
+          "execution": "unsupported",
+          "truth": "unavailable",
+          "settlement": {
+            "result": "unsupported",
+            "diagnostic": {
+              "code": "unsupported_projection",
+              "cause": "unsupported-join",
+              "detail": {
+                "node": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"Join\"]}",
+                "reason": "quorum"
+              }
+            }
+          }
+        },
+        "basis": "unavailable"
+      },
+      "ticket_key": "G-111"
+    }
+  ],
+  "realizability": [
+    {
+      "id": "realizability-proved",
+      "protocol_source": "record Ack { ok: Boolean; }\nrecord Note { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Report from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Decision from Seller to Warehouse carries Note ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back2 from Warehouse to Seller carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Fwd from Warehouse to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nsequence Main { }\nfinish Done as (zz: Boolean) { true };\n}",
+      "question": "Is Flow realizable with the bounded-static strategy profile?",
+      "expected": {
+        "format": "native-run-result/2",
+        "analysis": {
+          "kind": "realizability",
+          "key": {
+            "kind": "realizability",
+            "definition_key": "pkg/Flow",
+            "strategy_profile": "bounded-static",
+            "channels": [],
+            "choices": [],
+            "role_knowledge": [],
+            "environment": [],
+            "bounds": {
+              "max_depth": "8",
+              "max_history": "3"
+            },
+            "analyzer": {
+              "identity": "fsl-analyze::protocol_analysis",
+              "version": "0.1.0"
+            }
+          },
+          "label": "proved",
+          "execution": "completed",
+          "truth": "satisfied",
+          "settlement": {
+            "result": "proved",
+            "basis": {
+              "type": "exhaustive"
+            },
+            "certification": "uncertified"
+          }
+        },
+        "basis": "closed-scope"
+      }
+    },
+    {
+      "id": "realizability-refuted",
+      "protocol_source": "record Ack { ok: Boolean; }\nrecord Note { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Report from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Decision from Seller to Warehouse carries Note ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back2 from Warehouse to Seller carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Fwd from Warehouse to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nsequence Main { send Placed via Order as (placed: Ack) { true }; receive Got via Order of Placed as (got: Ack) { true }; choice Decide by Seller visible (got.ok) { case no when { not got.ok } sequence Cancel { }\ncase yes when { got.ok } sequence Ship { send PickIt via Pick as (p: PickMsg) { true }; receive PickedUp via Pick of PickIt as (q: PickMsg) { true }; } } }\nfinish Done as (zz: Boolean) { true };\n}",
+      "question": "Does a strategy exist when an environment can choose Cancel after Pick?",
+      "expected": {
+        "format": "native-run-result/2",
+        "analysis": {
+          "kind": "realizability",
+          "key": {
+            "kind": "realizability",
+            "definition_key": "pkg/Flow",
+            "strategy_profile": "bounded-static",
+            "channels": [],
+            "choices": [],
+            "role_knowledge": [],
+            "environment": [],
+            "bounds": {
+              "max_depth": "8",
+              "max_history": "3"
+            },
+            "analyzer": {
+              "identity": "fsl-analyze::protocol_analysis",
+              "version": "0.1.0"
+            }
+          },
+          "label": "refuted",
+          "execution": "completed",
+          "truth": "violated",
+          "settlement": {
+            "result": "refuted"
+          }
+        },
+        "basis": "decisive-counterexample",
+        "witness": {
+          "deciding_element": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"PickedUp\"]}",
+          "value_path": {
+            "kind": "runtime_value",
+            "root": {
+              "observation": {
+                "authority": "test",
+                "identity": "protocol-claim"
+              },
+              "subject": {
+                "tag": "object",
+                "universe": "test-universe-1",
+                "type": "test-effective-2",
+                "object_identity": "flow-1"
+              }
+            },
+            "steps": []
+          },
+          "trace_position": "2"
+        }
+      }
+    },
+    {
+      "id": "realizability-inconclusive",
+      "protocol_source": "record Ack { ok: Boolean; }\nrecord Note { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Report from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Decision from Seller to Warehouse carries Note ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back2 from Warehouse to Seller carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Fwd from Warehouse to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nsequence Main { parallel Par { branch a sequence Ay { send AS via Pick as (asnd: PickMsg) { true }; receive AR via Pick of AS as (ar: PickMsg) { true }; } branch b sequence Bee { send BS via Pick as (bsnd: PickMsg) { true }; receive BR via Pick of BS as (br: PickMsg) { true }; } join all [a, b] outstanding continue; } }\nfinish Done as (zz: Boolean) { true };\n}",
+      "question": "Is Flow realizable within depth 8 and history 8?",
+      "expected": {
+        "format": "native-run-result/2",
+        "analysis": {
+          "kind": "realizability",
+          "key": {
+            "kind": "realizability",
+            "definition_key": "pkg/Flow",
+            "strategy_profile": "bounded-static",
+            "channels": [],
+            "choices": [],
+            "role_knowledge": [],
+            "environment": [],
+            "bounds": {
+              "max_depth": "8",
+              "max_history": "3"
+            },
+            "analyzer": {
+              "identity": "fsl-analyze::protocol_analysis",
+              "version": "0.1.0"
+            }
+          },
+          "label": "inconclusive",
+          "execution": "completed",
+          "truth": "pending",
+          "settlement": {
+            "result": "inconclusive",
+            "cause": {
+              "type": "bound-reached",
+              "depth": 8
+            }
+          }
+        },
+        "basis": "unsettled"
+      }
+    },
+    {
+      "id": "realizability-unsupported",
+      "protocol_source": "record Ack { ok: Boolean; }\nrecord Note { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Report from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Decision from Seller to Warehouse carries Note ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back2 from Warehouse to Seller carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Fwd from Warehouse to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nsequence Main { parallel Par { branch a sequence Ay { send AS via Pick as (asnd: PickMsg) { true }; } branch b sequence Bee { send BS via Pick as (bsnd: PickMsg) { true }; } join all [a, b] outstanding cancel; } }\nfinish Done as (zz: Boolean) { true };\n}",
+      "question": "Can the bounded-static analyzer resolve a quorum join in the environment?",
+      "expected": {
+        "format": "native-run-result/2",
+        "analysis": {
+          "kind": "realizability",
+          "key": {
+            "kind": "realizability",
+            "definition_key": "pkg/Flow",
+            "strategy_profile": "bounded-static",
+            "channels": [],
+            "choices": [],
+            "role_knowledge": [],
+            "environment": [],
+            "bounds": {
+              "max_depth": "8",
+              "max_history": "3"
+            },
+            "analyzer": {
+              "identity": "fsl-analyze::protocol_analysis",
+              "version": "0.1.0"
+            }
+          },
+          "label": "unsupported",
+          "execution": "unsupported",
+          "truth": "unavailable",
+          "settlement": {
+            "result": "unsupported",
+            "diagnostic": {
+              "code": "unsupported_realizability",
+              "cause": "unsupported-join",
+              "detail": {
+                "node": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"Par\"]}",
+                "reason": "outstanding"
+              }
+            }
+          }
+        },
+        "basis": "unavailable"
+      }
+    }
+  ]
+}
