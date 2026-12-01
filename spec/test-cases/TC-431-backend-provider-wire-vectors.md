@@ -37,6 +37,15 @@ relationships:
 
 ## Description
 
+The independent load-buffering grant and stream controls qualify
+FR-331-AC-78 through FR-331-AC-83 at the schema boundary: explicit zero and
+u64 grants; complete/incomplete empty/nonempty streams; native-owned limit,
+accounting, cancellation, refusal, undefined and context causes; malformed
+members and ownership; legacy warning preservation; and exact published
+schema/vector bytes. Request-wide accounting, native verdict invariants,
+applicability and strict-reader/report behavior need downstream execution
+checks and are not discharged by schema admission.
+
 Validates `proposals/backend-provider-v1/vectors.json` against
 `proposals/backend-provider-v1/schema.json`, with the checked-package schema
 registered for the members it references, and checks the request's package

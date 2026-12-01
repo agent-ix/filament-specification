@@ -22,6 +22,9 @@ mod operand_slots;
 #[path = "support/delay_long_run.rs"]
 mod delay_long_run;
 
+#[path = "support/diagnostic_stream.rs"]
+mod diagnostic_stream;
+
 const SCHEMA: &str = include_str!("../proposals/backend-provider-v1/schema.json");
 const VECTORS: &str = include_str!("../proposals/backend-provider-v1/vectors.json");
 const LOOP_VECTORS: &str = include_str!("../proposals/backend-provider-v1/loop-proof-vectors.json");
@@ -539,6 +542,7 @@ fn hp3_array_removal_is_refused_and_restoration_is_admitted() {
 #[trace("TC-431", "FR-415-AC-26")]
 #[trace("TC-431", "FR-331-AC-66")]
 #[trace("FR-413-AC-12")]
+#[trace("TC-431", "FR-331-AC-78", "FR-331-AC-79", "FR-331-AC-80", "FR-331-AC-82")]
 #[test]
 fn tc_431_positive_vectors_are_admitted_with_owned_members() {
     let validator = validator();
@@ -780,6 +784,7 @@ fn located_at_patch(error: &str, patched: &str) -> bool {
 #[trace("FR-413-AC-13")]
 #[trace("TC-431", "FR-331-AC-71")]
 #[trace("TC-431", "FR-393-AC-7")]
+#[trace("TC-431", "FR-331-AC-78", "FR-331-AC-79", "FR-331-AC-80", "FR-331-AC-82")]
 #[test]
 fn tc_431_adverse_vectors_are_refused() {
     let whole = validator();
