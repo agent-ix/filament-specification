@@ -80,7 +80,7 @@ resolved to either solver:
 | any other result: `incomplete`, `failed` (a failed tool run included), `unsupported` or `declined` | `proved`, `refuted` or `inconclusive` | cvc5's settlement, with no `cross_check` member; Z3's verdict causes no refusal |
 
 The two `inconclusive` rows apply to the `inconclusive` that cvc5 itself
-returns as its verdict on the query, a solver-reported unknown, a timeout or a
+returns as its verdict on the query, a solver-reported unknown or a
 memory-limit stop (`SolverInconclusive`) included. They do not apply to an
 `inconclusive` that the core settles on its own account: the one that a
 rejected certificate settles, and the `replay-parity` one that a `refuted`
