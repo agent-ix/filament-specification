@@ -83,11 +83,16 @@ nothing else.
   `type`, `population` and `context` target in the body.
 - **occurrences** — every occurrence has role `declaration`, at the
   `abstraction-decl` it was produced from.
-- **node_id** — the structural node id of FR-322: the node's package, its
-  declaration path and its ordinal, compared componentwise. No hash of the
-  body is computed; a rebinding is a different checked-package value, and
-  two checked packages are the same package only when their values are
-  equal (FR-322).
+- **node_id** — the structural node id of FR-322. This node has no
+  `declaration`, so its path is derived as
+  `[correspondence, abstraction_relation, ...operands]`. FR-322 assigns its
+  operand slots by first occurrence in the node's RFC 8785 serialization:
+  the `frames[].context` targets occur first, then `objects[].type`, then
+  `populations[].population`, with repeated targets reusing their first slot.
+  The exact path and operand-row encoding is FR-451-AC-9. Its package and
+  ordinal follow FR-322. No hash of the body is computed; a rebinding is a
+  different checked-package value, and two checked packages are the same
+  package only when their values are equal (FR-322).
 
 ## Canonical order
 
@@ -150,6 +155,7 @@ object, population or operation key refuses `invalid_model_binding`/
 | FR-451-AC-6 | Recompiling an unchanged unit gives the same node id; changing one field's `rust_field` changes the compiled package. | Test (TC-412) |
 | FR-451-AC-7 | An object entry holding two `fields` entries named `version`, bound to different Rust fields, refuses `invalid_model_binding`/`conflicting-binding` naming both entries and `version`. | Test (TC-412) |
 | FR-451-AC-8 | The `population` value of an abstraction entry is the `node_id` of the FR-322 population declaration node: the P7 `counters` case and P8 `archive` case each admit the exact `relation`/`population` node, owner, empty aggregate body, self `semantic_type` and empty dependencies in `model-owner-form-vectors.json`; the enclosing relation depends on that node id. The two targets remain distinct although they share package identity and node shape. A member-type or text-literal node used in place of either target refuses `invalid_model_binding`/`malformed-declaration` at the target. | Test (TC-412) |
+| FR-451-AC-9 | For a `correspondence`/`abstraction_relation` node, its node-held `node_id.path` is exactly `["correspondence", "abstraction_relation", {"operand": 0}, ..., {"operand": n-1}]`, where `n` is the number of distinct `type`, `population` and `context` targets. Resolve slots by first occurrence while reading the node in RFC 8785 serialization order: `frames[].context`, then `objects[].type`, then `populations[].population`; repeated targets reuse their first slot. This order takes precedence over structural node-id order. Changing only a Rust spelling or frame operation identifier leaves the path and operand row unchanged. Replacing a target while preserving the distinct-target occurrence pattern leaves the path unchanged and changes the corresponding operand-row entry; adding or removing a distinct target adds or removes its operand slot. | Test (TC-412) |
 
 ## Dependencies
 
