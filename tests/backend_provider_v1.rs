@@ -22,6 +22,12 @@ mod operand_slots;
 #[path = "support/delay_long_run.rs"]
 mod delay_long_run;
 
+#[path = "support/region_corner.rs"]
+mod region_corner;
+
+#[path = "support/diagnostic_stream.rs"]
+mod diagnostic_stream;
+
 const SCHEMA: &str = include_str!("../proposals/backend-provider-v1/schema.json");
 const VECTORS: &str = include_str!("../proposals/backend-provider-v1/vectors.json");
 const LOOP_VECTORS: &str = include_str!("../proposals/backend-provider-v1/loop-proof-vectors.json");
@@ -539,6 +545,7 @@ fn hp3_array_removal_is_refused_and_restoration_is_admitted() {
 #[trace("TC-431", "FR-415-AC-26")]
 #[trace("TC-431", "FR-331-AC-66")]
 #[trace("FR-413-AC-12")]
+#[trace("TC-431", "FR-331-AC-78", "FR-331-AC-79", "FR-331-AC-80", "FR-331-AC-82")]
 #[test]
 fn tc_431_positive_vectors_are_admitted_with_owned_members() {
     let validator = validator();
@@ -780,6 +787,7 @@ fn located_at_patch(error: &str, patched: &str) -> bool {
 #[trace("FR-413-AC-13")]
 #[trace("TC-431", "FR-331-AC-71")]
 #[trace("TC-431", "FR-393-AC-7")]
+#[trace("TC-431", "FR-331-AC-78", "FR-331-AC-79", "FR-331-AC-80", "FR-331-AC-82")]
 #[test]
 fn tc_431_adverse_vectors_are_refused() {
     let whole = validator();
@@ -2738,7 +2746,13 @@ fn tc_431_a_derived_item_takes_provider_defaults_and_inherits_no_limits() {
 /// `Count`) are named by their type and contribute none.
 #[implements("FR-331-AC-46")]
 fn certificate_member_names() -> std::collections::BTreeSet<String> {
-    const OWNED: [&str; 15] = [
+    certificate_member_names_for(&["ProbabilityCertificate", "ZoneCertificate"])
+}
+
+/// Compute only certificate-owned properties; shared values are a boundary.
+#[implements("FR-331-AC-46")]
+fn certificate_member_names_for(roots: &[&str]) -> BTreeSet<String> {
+    const OWNED: [&str; 26] = [
         "CertificateIdentity",
         "DbmBound",
         "ComponentReason",
@@ -2754,6 +2768,17 @@ fn certificate_member_names() -> std::collections::BTreeSet<String> {
         "DelayLongRunAction",
         "DelayLongRunPostState",
         "DelayLongRunRawKey",
+        "ProbabilityConditional",
+        "RegionCornerCertificate",
+        "RegionCornerObjective",
+        "RegionCornerRealization",
+        "RegionCornerPolicyRow",
+        "RegionCornerAction",
+        "RegionCornerPostState",
+        "RegionCornerRawKey",
+        "RegionCornerControl",
+        "RegionCornerGiven",
+        "RegionCornerDue",
     ];
     fn walk(node: &Value, defs: &Value, names: &mut std::collections::BTreeSet<String>, seen: &mut Vec<String>) {
         match node {
@@ -2781,7 +2806,7 @@ fn certificate_member_names() -> std::collections::BTreeSet<String> {
     let schema = parsed(SCHEMA);
     let defs = &schema["$defs"];
     let mut names = std::collections::BTreeSet::new();
-    for root in ["ProbabilityCertificate", "ZoneCertificate"] {
+    for &root in roots {
         walk(&defs[root], defs, &mut names, &mut vec![root.to_owned()]);
     }
     names

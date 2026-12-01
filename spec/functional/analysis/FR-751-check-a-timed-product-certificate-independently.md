@@ -108,6 +108,19 @@ it:
    payoff.
 7. **The qualitative sets.** Targets, decided states, `Prob0` and `Prob1`,
    as FR-412 requires.
+8. **The General initial envelope.** For
+   [FR-725](../../objects/interfaces/FR-725-timed-product-probability-certificate.md)'s
+   `region-corner-envelope/v1`, every static nested Fresh reset constant,
+   authenticated all-slot clock identity, source live-place/carry closure,
+   distinct COMMIT role, strict lawful cell before closure, original minimum
+   tie/current-draw/causal-post law and all-proposal completion. The checker
+   SHALL independently establish original activation/conditioning, physical
+   source locks/idle continuations, arbitrary-history universal elapsed
+   bounds, proper positive-progress finite controllers, fair/observation
+   coverage and sharp causal corner-limit families from the original
+   all-zero initial valuation. Neither supplied rows nor a source-shaped
+   key supplies these facts. Exact abstract values do not assert exact
+   concrete continuation values throughout a region.
 
 ### What the checker does not trust
 
@@ -140,7 +153,7 @@ accepted only through this check.
 
 ### Order of checks
 
-For FR-725's conditional delay-weighted long-run family, the checker SHALL
+For FR-725's reset delay-weighted long-run families, the checker SHALL
 check identity/member grammar; bind original claim/instances; compare
 profile/form/scheduler/fairness/semantics/optimization/reading/route/unit/LCD/
 projection; independently establish staged premises, full endpoint expansion
@@ -152,6 +165,20 @@ key order is the result. Positive recurrent components use ratio checks;
 only transient continuation must reach a commit/payoff almost surely.
 Resource stops remain incomplete. Other timed forms retain their stopping
 and closed-member conditions.
+
+For FR-725's General family, the checker SHALL check identity and closed
+grammar; bind the original claim, instances and conditional roles; compare
+the original objective, reading, fairness, route, unit, complete LCD and
+projection; independently establish the General reconstruction premises;
+compare whole-graph key/predicate/component coverage; check all-action
+gain/bias bounds, positive-progress gain-optimal cores, independently derived
+fair approximation controllers and their own positive rates, fair/observation
+coverage and proper routing/ranks; establish the universal and sharp
+initial-envelope bounds and any original conditioning proof; then compare
+the original threshold. The first failure in this order and canonical key
+order is the result. An unestablished route premise remains typed
+`route-unavailable`/`region-mdp` incomplete; a malformed supplied member or
+failed numerical obligation keeps its existing FR-412 rejection rule.
 
 The checker SHALL refuse an identity mismatch, then check the member set
 (FR-725), then compare the stated route, unit, scale and form, then rebuild
@@ -169,6 +196,7 @@ first state in canonical key order, is the result.
 | FR-751-AC-4 | The checker, run in a process that contains no part of the provider, accepts the certificates of FR-752-AC-1, FR-752-AC-3, FR-753-AC-1 and FR-753-AC-4 from their bytes and the package, and rejects each with one value altered. | Test (TC-1768) |
 | FR-751-AC-5 | For each row of the route admission table and each entry of the locked-run mapping, the provider and the checker each give the expected route or value written by hand in the test, not derived from the shared declaration. | Test (TC-1768) |
 | FR-751-AC-6 | Over TC-374's `Retx`, the checker accepts the `exact` certificate with empty `values` and `ranking` of the proof of `expected elapsed until holds(false) >= 3 ms` over every scheduler; with one value row added it is rejected `certificate-rejected`, rule `malformed`; and the certificate of `expected elapsed until holds(m.delivered) >= 1 ms` with its rows removed is rejected `malformed`. | Test (TC-1768) |
+| FR-751-AC-7 | A checker process with no provider linkage accepts FR-725-AC-17/18/19's honest General evidence only after independently reconstructing every General premise and original conditioning. The corresponding altered bound, invented rounded tie, omitted loser proposal/COMMIT, missing nested Fresh reset/clock identity and changed law row are rejected. Missing native premise implementation never becomes numerical acceptance from the provider schema or qualification fixtures. | Test |
 
 ## Dependencies
 

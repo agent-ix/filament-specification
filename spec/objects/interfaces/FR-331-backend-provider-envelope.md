@@ -285,6 +285,23 @@ SHALL NOT invent one to select a checker.
 | Certificate member | `{member}`, the name of a member of the FR-412 or FR-418 certificate, including FR-725's conditional timed family. Its closed set is `identity`, `node_id`, `model`, `ordinal`, `objective`, `kind`, `values`, `ranking`, `policy`, `components`, `scale`, `bounds`, `nodes`, `edges`, `reasons`, `divergence`, `non_zeno`, `initials`, `admitted`, `refinement`, `refinement_node`, `concrete_package`, `abstract_package`, `positions`, `taken`, `locked`, `start`, `nested`, `task_product`, `abstract_states`, `candidate_blocks`, `automaton`, `bias`, `bound`, `choice`, `clock`, `concrete`, `conditional`, `constraint`, `denominator`, `ef_nodes`, `form`, `gain`, `history`, `horizon`, `lower`, `mode`, `node`, `numerator`, `part`, `post`, `rank`, `reset`, `set`, `state`, `state_graph`, `strict`, `target`, `transition`, `transitions`, `type`, `upper`, `value`, `zero_weight`, `profile`, `optimization`, `fairness`, `predicate_states`, `timed`, `route`, `unit`, `semantics`, `reading`, `projection`, `realization`, `scope`, `anchor`, `anchors` and `zone`: exactly the distinct property names, at any depth, of those certificates and the certificate-owned definitions they reference (`CertificateIdentity`, `DbmBound`, `ComponentReason`, `RefinementPart`, `ProbabilityProductKey`, `LegacyProbabilityCertificate`, `DelayLongRunCertificate`, `DelayLongRunObjective`, `DelayLongRunRealization`, `DelayLongRunAnchor`, `DelayLongRunValueRow`, `DelayLongRunPolicyRow`, `DelayLongRunAction`, `DelayLongRunPostState` and `DelayLongRunRawKey`). The count is derived from that set. FR-412 specifies `conditional`, `mode`, `denominator`, `numerator`, `post` and `reset` in its conditional-certificate forms; FR-725 specifies the new timed objective and realization members; FR-418-AC-17 specifies `state_graph` with `form` and `ef_nodes`. Shared value types (`StateKey`, `TransitionIdentity`, `Rational`, `NodeId` and `Count`) are named by their type and contribute no member names. `task_product` names the fixed-work task-product evidence object; its closed schema validates its internal members. `refinement` names the refinement part, `refinement_node` its node id, and `node` the index member of an `edges` entry; `part` and `horizon` name the optional convex guard part and horizon fragment of that edge. The locus names one member and carries no path; its member order has no meaning. FSL FR-163 also owns `components` for an absent hyper component structure | FR-412, FR-725, FR-418 (including FR-418-AC-17), FSL FR-163 | `malformed`; `non-zeno-mismatch` at `non_zeno` only (FR-418) |
 | Hybrid certificate pointer | a string, the RFC 6901 pointer into the certificate, rooted at `/certificate` | FSL FR-751; FR-652 "Rule names" | `box-shape`, `a`, `b`, `c`, `d`, `initial`, `picard`, `successor`, `jump`, `coverage`, `claim` |
 
+For FR-725's `region-corner-envelope/v1`, the certificate-owned definitions
+additionally include `ProbabilityConditional`, `RegionCornerCertificate`,
+`RegionCornerObjective`, `RegionCornerRealization`, `RegionCornerPolicyRow`,
+`RegionCornerAction`, `RegionCornerPostState`, `RegionCornerRawKey`,
+`RegionCornerControl`, `RegionCornerGiven` and `RegionCornerDue`.
+`ProbabilityFairnessRecord` and the existing Schedule, structural NodeKey,
+Identifier, clock-place and action identity values are shared value types;
+their internal properties contribute no member names. In particular,
+`fairness_kind`, `granularity`, `declaration` and `name` are not newly owned
+certificate members merely because General reuses probability fairness.
+The General owned definitions use only already-enumerated property names;
+the certificate-owned member delta is empty. Qualification SHALL compute
+the complete property closure with these owners and compare it to the
+unchanged member enum. This preserves the shared-value exclusion of
+`ix://agent-ix/filament-contract-ir/FR-070` without requiring a new enum
+spelling or dependency revision.
+
 A model state's key is `{"key": <StateKey>}` in a State locus, as a product
 state's `model_state` and as an undefined evaluation's `state_key`, where
 `<StateKey>` is the unpadded base64url spelling of the state's canonical
@@ -1194,6 +1211,152 @@ probabilistic engine's is `exact_prob`.
   (a component index per node), `reasons` (per component) and `divergence`
   (per node, the time-divergent target node).
 
+## Independently bounded load-buffering diagnostics
+
+`request.diagnostics.load_buffering`, when present, is the caller's explicit
+grant for the `memory.load-buffering-shape` producer. It contains exactly
+`retained_bytes`, `scalar_limits` and `expansion_limits`. `scalar_limits`
+contains all ten `ScalarLimitsV1` counters from
+`filament.value.accounting/v1`: `integer_bits`, `decimal_digits`,
+`scale_expansion`, `text_input_bytes`, `text_scalars`, `normalized_scalars`,
+`unit_edges`, `value_occurrences`, `work_units` and `result_units`.
+`expansion_limits` contains exactly `max_candidates`. Every grant member is
+a canonical unsigned 64-bit decimal string (`U64String`); zero is a valid
+allowance. There is no omitted-member default or private diagnostic grant.
+The same typed grant is supplied to an in-process provider.
+
+One independent diagnostic budget and work scope owns the whole request,
+shared by all its diagnostic items, invocations, contexts and meters. It is
+never recreated per item or context. Work and retained-byte charges are
+cumulative, charged before admission and never refunded; denied charges do
+not increase usage. Other scalar counters keep the accounting definition's
+native cumulative or high-water semantics. `max_candidates` instead bounds
+one expansion under `expansion.max_candidates`; its candidate counter starts
+at zero for each expansion, while that expansion's work charges still use
+the shared diagnostic work scope. Retention uses `analysis.retained_bytes`
+and scalar limits use `accounting.<counter>` under this diagnostic owner,
+separate from every verdict owner (FR-461). These are existing settings, not
+new defaults or a second accounting vocabulary.
+
+When this grant is supplied, each supported protocol item on which the
+load-buffering pre-check applies and whose result settles SHALL carry
+`accounting[i].load_buffering_diagnostics`. This is the one stream for that
+item's required diagnostic frontier, with exactly `owner`, `status`,
+`warnings`, `usage` and, only when incomplete, `cause`. `owner` is exactly
+`memory.load-buffering-shape`. `warnings` is an array, possibly empty, of
+the existing closed `memory.load-buffering-shape{load, store}` Warning
+entries; both endpoint transition identities are preserved. `usage` holds
+`work_units` and `retained_bytes` as `U64String`: actual cumulative admitted
+usage of the request's diagnostic owner at this stream's settlement, rather
+than per-item deltas or a reset counter. Snapshots follow settlement order
+and are not summed. Usage cannot exceed its corresponding grant.
+
+`status: complete` means the item's entire required load-buffering frontier
+was exhausted; it carries no cause. Complete with an empty array establishes
+no shape in that completed scope. `status: incomplete` means that frontier
+was not exhausted and requires its actual structured cause, even when the
+warning array is empty. Already validated pairs survive an incomplete stop.
+A zero grant completes only when no charge against it is owed; it does not
+authorize skipping required work. An unavailable initial, historical or
+continuation context is incomplete, never an empty complete result, Boolean
+answer, unsupported verdict or internal fault.
+
+The diagnostic cause is exactly one of:
+
+- `limit-reached{limit, value, setting, attempted}` for a native candidate or
+  retained-byte denial: the exact native limit and existing dotted setting,
+  configured cap `value` as `U64String`, and denied attempted total as
+  canonical nonnegative `Decimal` (which may exceed u64).
+- `accounting{limit, value, setting, consumed, next_charge, charge_point}`
+  for native accounting denial: the scalar counter, configured cap and
+  consumed amount as `U64String`, exact denied amount as `Decimal`, and the
+  published accounting charge-point spelling. `setting` is exactly
+  `accounting.<limit>` for the ten scalar counters. A native evaluation
+  session's `live_occurrences` denial instead names
+  `evaluation.live_occurrences`, preserving that session's actual configured
+  cap (the setting already owned by FR-352). It is not an eleventh scalar
+  grant member or an `accounting.live_occurrences` default; the caller must
+  supply the existing evaluation-session policy through its owning API.
+  Native cancellation is represented by the next case,
+  never disguised as a work shortage.
+- `cancelled{source}` with `source` exactly `requested` or `deadline`,
+  preserving the observed native cancellation source under diagnostic stop
+  ownership, whether local or forwarded from the request.
+- `refused{diagnostic}` containing the actual catalogued FR-272
+  `DiagnosticCause`; this leaf does not itself express warning completion.
+- `native-stopped{outcome, diagnostic[, where]}` for a native admission
+  incomplete/fault or a catalog-only evaluation/expansion stop not represented
+  by the precise arms above. `outcome` is exactly `incomplete` for native
+  admission incompleteness, `fault` for an actual native fault, or `stopped`
+  for a native catalog-only stop. The existing `DiagnosticCause` preserves
+  the original code, cause and structured detail without changing its
+  class: for example `incomplete_population`/`incomplete-scope` or
+  `missing-required-artifact` with population and path, or
+  `runtime_invariant`/`established-invariant-broken` with any native data.
+  Where known, `where` retains the existing evaluation-point envelope.
+  This is diagnostic stop ownership only: neither native fault nor admission
+  incompleteness settles or changes the semantic verdict. It is not a
+  fallback that relabels a refusal, precise budget/cancellation/undefined
+  cause or unavailable producer context.
+  An admission-incomplete record retains its original named fields in
+  `diagnostic.detail` and its ordered native path as `diagnostic.detail.path`,
+  present even when empty. Each path step uses the FR-207 tagged subset:
+  exactly `{tag: field, name: <exact string>}`, `{tag: option_value}` or
+  `{tag: index, index: <U64String>}`. The provider's exact-u64 spelling for
+  the index preserves every native index under JSON canonicalization.
+  Field `"0"`, index zero and an option-value traversal remain distinct;
+  a pointer/display string is not this path. Native fault data retains its
+  stage, invariant and any named or kernel payload under the catalog-owned
+  diagnostic detail. Consumers reuse one declared typed conversion for
+  these native records; they do not reconstruct the data from display text.
+- `non-boolean{where?}` for the distinct, payload-free native `NotBoolean`
+  outcome when a diagnostic clause produces a value that is not Boolean.
+  The optional existing evaluation-point envelope retains a known locus.
+  It is never Boolean false, a fabricated catalog refusal or an internal
+  fault, and does not change the verdict.
+- `undefined-evaluation{where, cause[, detail]}`, reusing the existing
+  evaluation locus and undefined reason. A payload-free native reason omits
+  `detail`; a native catalog `UndefinedRecord` with fields preserves every
+  field in `detail`, a nonempty object of the exact catalog-owned string
+  payloads. The diagnostic producer must retain that record before a Boolean
+  adapter can discard it. Readers validate payload names against the catalog.
+  Ordinary verdict `UndefinedEvaluation` remains unchanged.
+- `context-unavailable{reason[, where]}` with `reason` exactly
+  `dependency-unvisited` or `required-producer-context-unavailable`:
+  the required dependency has not been visited, or its required producer
+  frame is unavailable. Where the native locus is known, `where` is the
+  existing evaluation-point envelope. These availability cases do not
+  exclude any admitted source/package construct; native false after
+  exhaustive evaluation completes empty. A native budget, cancellation,
+  refusal or undefined stop keeps its own cause above instead.
+
+All objects are closed. `limit-reached` here is a diagnostic-owned shape;
+the existing verdict `LimitReached{limit, value, setting[, required]}` is
+unchanged. The schema fixes structure and owned spellings; readers also
+check catalog membership, applicability, grant/usage and native cause parity.
+
+The caller SHALL supply the explicit shared grant before dispatch for a
+route requiring this diagnostic pre-check, including eligible RA protocol
+items. A missing grant on such a route is an invalid request, never permission
+to disable required warning work or mint a private default. Legacy requests
+without required diagnostic work remain structurally admitted without a
+grant. Without a grant the stream is absent and establishes no completion
+fact; legacy Warning entries remain admitted. With a grant, nonapplicable items
+and disposition-settled items have no stream. Applicable items may not omit
+it, including when no context is available. For a new stream, load-buffering
+entries are retained there rather than duplicated in `accounting.warnings`.
+That existing list continues to carry fairness and cross-check warnings.
+Load-buffering completion certifies neither producer, and absence or
+emptiness of that list is no load-buffering completion evidence.
+
+Diagnostic work and stops SHALL change no verdict, value, label, proof
+basis, counterexample, evidence, endpoint identity or verdict usage. The
+native verdict, obligation and request semantic identities exclude the
+diagnostic grant, cancellation, stream and usage. Genuine verdict-phase
+cancellation retains its existing authority; a stop observed only during
+diagnostic work cannot become a verdict stop or failure. Provider schema
+qualification alone does not qualify downstream strict reading or reporting.
+
 ## Identity and validation
 
 Request identity includes the capability vocabulary, manifest, package, the request's `memory` selections ([FR-434](../../functional/memory/FR-434-select-memory-models-for-parallel.md)), each item's claim, extent with its proof bounds, options and limits (a `value-validity` or `operation-contract` item's `check.limits`, FR-483), each item's kind, extent classification, `requirements`, named backend and candidates, each `operation-contract` item's `correspondence` (FR-490), each `composition` item's `premises` and `assumptions` (FR-491), each temporal item's subject, `abstract_subject`, item kind, `stutter_closure`, fairness set, `max_depth`, `limits` and `smt_encoding` (FR-368), the `witness_samples` and `seed` of a state-graph item, each item's `fingerprint` and `spill_memory_ceiling_bytes` when present, and each item's symmetry declarations, partial-order selection and state constraint; the state constraint is also recorded in the item's terminal record. A different temporal horizon or deterministic budget can produce a different result, so a result belongs to exactly one request identity; a wall-clock setting, a hybrid item's `hybrid.limits.max_solver_time` or a temporal item's `temporal.limits.max_solver_time` (FR-368 "SMT solver budgets"), is outside it. Result identity includes artifacts and results.
@@ -1402,6 +1565,12 @@ and never yields a decisive refutation from unchecked evidence.
 | FR-331-AC-75 | A temporal-satisfaction request and an EN-1-routed operation-contract state-model invariant admit `fingerprint` exactly `{bits: 64 or 128, seed: 64 lowercase hex}` and a positive `spill_memory_ceiling_bytes`; those fields affect request identity. An unknown kind, malformed or partial fingerprint, zero ceiling, or either option on a value-validity or unrelated item is refused before dispatch. An ordinary operation-contract item carrying either option is refused by route validation. | Test (TC-431) |
 | FR-331-AC-76 | A completed fingerprint search without a counterexample admits `inconclusive` cause `fingerprint-collision-bound{bits, seed, key_inputs}` and matching accounting echo, with no basis, certification or certificate; malformed or missing cause fields and use on another kind are refused. A replayed counterexample remains ordinary `refuted`. | Test (TC-431) |
 | FR-331-AC-77 | A spill-ceiling stop admits `incomplete` cause `limit-reached{limit: spill_memory_bytes, value, setting: model_check.spill_memory_ceiling_bytes}` only on a scoped state-search result. A frontier or seen-set I/O failure admits `failed` cause `spill-storage-failed{store, operation, category, segment?}` with the closed enums and no platform path/message; missing/extra fields, unknown enum values, malformed segment, or use on an unrelated result are refused. | Test (TC-431) |
+| FR-331-AC-78 | The request schema admits an explicit `diagnostics.load_buffering` grant with all ten scalar counters, retained bytes and per-expansion candidates as canonical u64 strings, including zero and u64::MAX; missing, extra, numeric, negative, leading-zero and overflowing members refuse. One request-wide diagnostic owner shares cumulative work/retention across all invocations without resetting per context; expansion candidates alone reset per expansion. | Test (TC-431) |
+| FR-331-AC-79 | The accounting schema admits complete and incomplete load-buffering streams with empty and nonempty warning arrays; every stream requires its exact producer owner, status and actual cumulative work/retained usage. Incomplete requires its cause; complete refuses a cause. Missing, unknown, extra or malformed members refuse, as do unrelated warning kinds inside this stream and a stream on disposition-settled accounting. | Test (TC-431) |
+| FR-331-AC-80 | Diagnostic candidate/retention denials preserve the actual limit, configured cap, setting and attempted total; accounting denials preserve scalar kind, configured cap, consumed amount, exact next charge and published charge point with the matching setting; cancellation preserves requested/deadline; refusals, undefined evaluations and unavailable contexts preserve their structured native causes. Native admission incomplete/fault and catalog-only stops preserve their actual outcome class and original diagnostic code, cause and structured data in native-stopped; a native NotBoolean remains distinct as non-boolean. The schema admits these owned forms and refuses malformed, missing and extra members, unknown native outcome classes, mismatched scalar settings, unknown charge points and use of a bare DiagnosticCause as completion. Ordinary verdict LimitReached remains unchanged, including exact_prob.max_product_working_bytes admission. | Test (TC-431) |
+| FR-331-AC-81 | A missing grant or a nonapplicable/disposition-settled item has no completion stream and establishes no no-warning fact. With a grant, every applicable result-settled item carries its stream, including an unavailable-context incomplete stream. Complete means the required frontier is exhausted; insufficient allowance retains validated pairs and reports incomplete, while zero allowance completes only if no charge is owed. Cumulative usage snapshots stay within the grant and are not summed as per-item deltas. | Test (TC-431) |
+| FR-331-AC-82 | Load-buffering stream entries retain the existing load/store transition identities and closed-member refusal; legacy Warning entries remain admitted and fairness/cross-check warnings may accompany a stream in the ordinary warning list. Load-buffering completion certifies no other warning producer. Diagnostic stops leave verdict, value, label, basis, counterexample, evidence, semantic identities and verdict usage unchanged, while genuine verdict-phase cancellation remains authoritative. | Test (TC-431) |
+| FR-331-AC-83 | Existing published-file accessors expose the exact authored provider schema/vector bytes with the new grant, usage and completion definitions. TC-431 qualifies schema admission/refusal only; downstream strict-reader/report and native producer checks remain separate obligations. | Test (TC-431) |
 
 | FR-331-AC-61 | A refuted local-projection or realizability result carries the complete `ProtocolAnalysisCounterexample` in its indexed canonical entry, with both realizability kinds and both projection decisions preserved, and never the FR-352 result record in place of the body. Writing and strict reading preserve every typed member including ordered plays, send records, actions, premises and separating witness. | Test |
 | FR-331-AC-62 | The schema admits the protocol-analysis positive vectors and refuses their structural adverse vectors: unknown body, action or decision kinds; unknown, missing or wrongly null members; malformed node ids and index spellings; numeric key bounds or channel quantities, leading-zero decimal strings or values above u64; wrong key kind; empty branch defeats; and malformed projection pair lengths or duplicate case/instance identifiers. | Test |

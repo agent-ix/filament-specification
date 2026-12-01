@@ -128,6 +128,15 @@ setting.
    of a stage, an engine or an execution budget, is dotted. The backend-provider
    `LimitReached` cause carries the counter as `limit` and the dotted name
    as `setting`, and its `SettingName` pattern admits no bare counter name.
+   FR-331's explicitly granted load-buffering diagnostics reuse
+   `analysis.retained_bytes`, `accounting.<counter>` and
+   `expansion.max_candidates` under an independent diagnostic owner. The
+   request supplies every diagnostic bound, including zero; no ordinary
+   verdict default silently supplies a diagnostic grant. Work and retained
+   bytes are cumulative for that request; candidates are per expansion.
+   A diagnostic denial reports its actual configured cap and denied charge
+   under that owner and never settles the verdict incomplete. This does not
+   alter ordinary execution or engine limit outcomes above.
 7. **Rendering.** A rendered limit diagnostic states the limit, the
    configured value, the count reached, the locus and the setting, for
    example: S3 node limit 100000 reached (100001) at `f`; raise it with

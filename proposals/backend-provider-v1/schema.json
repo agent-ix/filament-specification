@@ -290,6 +290,7 @@
         "dependencies": {"description": "FR-331 (defined): the v2 bytes of each package in the proved package's recursively derived dependency closure, including transitive-only packages, ordered by identity bytes.", "type": "array", "minItems": 1, "items": {"type": "object", "required": ["identity", "package"], "properties": {"identity": {"$ref": "#/$defs/Package"}, "package": {"$ref": "#/$defs/Base64Url"}}, "additionalProperties": false}},
         "provision": {"description": "FR-364, FR-368: the byte provision; entries ordered by identity bytes, each identity once.", "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ProvisionEntry"}},
         "deadline_ms": {"description": "FR-462, FR-305: the provider deadline in milliseconds.", "$ref": "#/$defs/PositiveCount"},
+        "diagnostics": {"description": "FR-331: explicit independent request-wide diagnostic grants; no implicit defaults.", "type": "object", "required": ["load_buffering"], "properties": {"load_buffering": {"$ref": "#/$defs/LoadBufferingDiagnosticGrant"}}, "additionalProperties": false},
         "memory": {"description": "FR-434: memory-model selections of outermost parallel controls.", "type": "array", "minItems": 1, "items": {"type": "object", "required": ["parallel", "model"], "properties": {"parallel": {"$ref": "#/$defs/Nonempty"}, "model": {"enum": ["sc", "tso", "ra"]}}, "additionalProperties": false}},
         "items": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/RequestItem"}}
       },
@@ -1477,10 +1478,11 @@
     "CertificatePathSegment": {"description": "One canonical FR-201 path segment: an authored string or a recursively nested structural NodeId.", "oneOf": [{"type": "string"}, {"$ref": "#/$defs/CertificateNodeId"}]},
     "CertificateIdentity": {"description": "FR-412/FR-479: the structural identity binding a certificate to its obligation: the obligation node, optional owning domain-model identity and ordinal, compared componentwise. model is required and null for an obligation with no owner; its referenced subject model is not substituted. node_id uses certificate identity JSON, not checked-package-v2 wire PathSegment.", "type": "object", "required": ["node_id", "model", "ordinal"], "properties": {"node_id": {"$ref": "#/$defs/CertificateNodeId"}, "model": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/Nonempty"}]}, "ordinal": {"$ref": "#/$defs/Count"}}, "additionalProperties": false},
     "ProbabilityCertificate": {
-      "description": "FR-412, FR-725: existing certificate forms or the closed conditional reset-position delay-weighted long-run family. A new-family discriminator cannot fall back to the legacy reader.",
+      "description": "FR-412, FR-725: three disjoint arms: existing forms, the two unchanged reset projections, or the General region-corner initial-envelope projection. A delay-weighted form cannot fall back to the legacy reader. Schema admission does not establish native numerical or causal premises.",
       "oneOf": [
         {"$ref": "#/$defs/LegacyProbabilityCertificate"},
-        {"$ref": "#/$defs/DelayLongRunCertificate"}
+        {"$ref": "#/$defs/DelayLongRunCertificate"},
+        {"$ref": "#/$defs/RegionCornerCertificate"}
       ]
     },
     "LegacyProbabilityCertificate": {
@@ -1495,7 +1497,7 @@
         "ranking": {"type": "array", "items": {"type": "object", "required": ["state", "rank"], "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "rank": {"$ref": "#/$defs/Count"}}, "additionalProperties": false}},
         "policy": {"type": "array", "items": {"type": "object", "required": ["state", "choice"], "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "choice": {"$ref": "#/$defs/ProbabilityPolicyChoice"}}, "additionalProperties": false}},
         "components": {"type": "array", "items": {"type": "object", "required": ["value", "gain", "bias"], "properties": {"zero_weight": {"$ref": "#/$defs/LongRunClassPair"}, "value": {"$ref": "#/$defs/Rational"}, "gain": {"$ref": "#/$defs/Rational"}, "bias": {"type": "array", "items": {"type": "object", "required": ["state", "value"], "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "value": {"$ref": "#/$defs/Rational"}}, "additionalProperties": false}}, "policy": {"description": "FR-412 \"Long-run certificate wire shape and witnesses\": present exactly under minimum or maximum, one row per state of the component, absent under workload.", "type": "array", "items": {"type": "object", "required": ["state", "choice"], "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "choice": {"$ref": "#/$defs/ProbabilityPolicyChoice"}}, "additionalProperties": false}}}, "additionalProperties": false}},
-        "conditional": {"description": "FR-412: the certificate of a conditioned reading, present exactly for kind conditional; each part is an exact certificate the checker checks over the product or the reset process it rebuilds itself.", "oneOf": [{"type": "object", "required": ["mode", "numerator", "denominator"], "properties": {"mode": {"const": "ratio"}, "numerator": {"$ref": "#/$defs/ProbabilityCertificate"}, "denominator": {"$ref": "#/$defs/ProbabilityCertificate"}}, "additionalProperties": false}, {"type": "object", "required": ["mode", "post", "reset"], "properties": {"mode": {"const": "optimum"}, "post": {"$ref": "#/$defs/ProbabilityCertificate"}, "reset": {"$ref": "#/$defs/ProbabilityCertificate"}}, "additionalProperties": false}, {"type": "object", "required": ["mode"], "properties": {"mode": {"const": "vacuous"}}, "additionalProperties": false}]}
+        "conditional": {"$ref": "#/$defs/ProbabilityConditional"}
       },
       "additionalProperties": false,
       "allOf": [{"description": "FR-725-AC-3/5: existing timed-product families retain lower/upper/exact kinds and reject component/conditional payloads; untimed long-run and conditional certificates are unchanged.", "if": {"required": ["objective"], "properties": {"objective": {"required": ["profile", "timed"], "properties": {"profile": {"const": "filament.probability-objective/timed-product/v1"}}}}}, "then": {"properties": {"kind": {"enum": ["lower", "upper", "exact"]}, "components": false, "conditional": false}}}],
@@ -1548,7 +1550,7 @@
       ]
     },
     "DelayLongRunObjective": {
-      "description": "FR-725-AC-5: conditional objective metadata is required and closed; actual claim binding, unit identity and least LCD are independently compared before values.",
+      "description": "FR-725-AC-5/11: conditional objective metadata is required and closed; the native checker independently establishes the declared projection, actual claim binding, unit identity and least LCD before values. A projection tag alone proves no source premise.",
       "type": "object", "required": ["profile", "optimization", "fairness", "predicate_states", "timed"],
       "properties": {
         "profile": {"const": "filament.probability-objective/timed-product/v1"},
@@ -1561,7 +1563,7 @@
             "route": {"const": "region"}, "unit": {"type": "array", "minItems": 1},
             "scale": {"$ref": "urn:filament:checked-package:v2#/$defs/PositiveIntegerString"},
             "form": {"const": "delay-weighted-long-run"}, "semantics": {"const": "directional-limits/v1"},
-            "reading": {"enum": ["liminf", "limsup"]}, "projection": {"const": "reset-position/v1"}
+            "reading": {"enum": ["liminf", "limsup"]}, "projection": {"enum": ["reset-position/v1", "observed-reset-position/v1"]}
           }, "additionalProperties": false
         }
       },
@@ -1571,7 +1573,7 @@
       ], "additionalProperties": false
     },
     "DelayLongRunCertificate": {
-      "description": "FR-725-AC-5/6/7/9: closed staged on-origin reset-position ratio certificate. Schema admission is not proof of original on-origin claim binding, R premises, exact key coverage, gain=value, bias/quotient equations, ranks or causal realization; the independent native checker establishes them.",
+      "description": "FR-725-AC-5/6/7/9/10/11: closed staged on-origin reset-position or observed-reset-position ratio certificate. Schema admission is not proof of the source-derived projection, original on-origin claim binding, R premises, exact key coverage, gain=value, bias/quotient equations, ranks or causal realization; the independent native checker establishes them.",
       "type": "object", "required": ["identity", "objective", "kind", "values", "ranking", "policy", "components", "realization"],
       "properties": {
         "identity": {"$ref": "#/$defs/CertificateIdentity"}, "objective": {"$ref": "#/$defs/DelayLongRunObjective"}, "kind": {"const": "long-run"},
@@ -1584,6 +1586,116 @@
         }},
         "realization": {"$ref": "#/$defs/DelayLongRunRealization"}
       }, "additionalProperties": false
+    },
+    "ProbabilityConditional": {
+      "description": "FR-412, FR-725-AC-15: existing closed conditioning roles. General long-run post and long-run numerator parts are exact on the independently rebuilt abstract graph in the ORIGINAL conditional context; only the whole original initial envelope is equated with concrete semantics. Role/claim binding, proper reset, correlated numerator and denominator, and vacuity are native obligations.",
+      "oneOf": [
+        {"type": "object", "required": ["mode", "numerator", "denominator"], "properties": {"mode": {"const": "ratio"}, "numerator": {"$ref": "#/$defs/ProbabilityCertificate"}, "denominator": {"$ref": "#/$defs/ProbabilityCertificate"}}, "additionalProperties": false},
+        {"type": "object", "required": ["mode", "post", "reset"], "properties": {"mode": {"const": "optimum"}, "post": {"$ref": "#/$defs/ProbabilityCertificate"}, "reset": {"$ref": "#/$defs/ProbabilityCertificate"}}, "additionalProperties": false},
+        {"type": "object", "required": ["mode"], "properties": {"mode": {"const": "vacuous"}}, "additionalProperties": false}
+      ]
+    },
+    "ProbabilityFairnessRecord": {
+      "description": "FR-725-AC-13/15: existing shared probability fairness Record value, NOT temporal Fairness. The native closed codec admits the original structural declaring-model NodeKey/Identifier and checks strict canonical order, uniqueness and source binding. Shared-value properties do not contribute to the FR-331/IR FR-070 certificate-member vocabulary.",
+      "type": "object", "required": ["fairness_kind", "granularity", "target"],
+      "properties": {
+        "fairness_kind": {"enum": ["weak", "strong"]}, "granularity": {"enum": ["whole", "each"]},
+        "target": {"type": "object", "required": ["kind", "declaration", "name"], "properties": {
+          "kind": {"const": "operation"}, "declaration": {"$ref": "#/$defs/CertificateNodeId"}, "name": {"$ref": "#/$defs/Identifier"}
+        }, "additionalProperties": false}
+      }, "additionalProperties": false
+    },
+    "RegionCornerSchedule": {
+      "description": "FR-725-AC-14: the existing shared raw Schedule triple. Native codecs establish the declaration, receiver and nonrandom arguments; it is not an Identity action wrapper.",
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "prefixItems": [{"type": "object"}, {"type": "object"}, {"type": "array"}], "items": false
+    },
+    "RegionCornerGiven": {
+      "type": "array", "uniqueItems": true, "items": {
+        "type": "array", "minItems": 2, "maxItems": 2,
+        "prefixItems": [{"$ref": "#/$defs/RegionCornerSchedule"}, {"type": "string", "pattern": "^(0|[1-9][0-9]*)$"}], "items": false
+      }
+    },
+    "RegionCornerDue": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/RegionCornerSchedule"}},
+    "RegionCornerControl": {
+      "description": "FR-725-AC-14/16: closed General shared-native monitor tuples. Embedded references are complete KeyText; source/target role, immutable original tie/law, canonical Schedule order and all-proposal causal completion are independently reconstructed, not supplied by these tuples.",
+      "oneOf": [
+        {"type": "array", "minItems": 3, "maxItems": 3, "prefixItems": [{"const": "delay-long-run"}, {"const": "region-ready"}, {"type": "boolean"}], "items": false},
+        {"type": "array", "minItems": 4, "maxItems": 4, "prefixItems": [{"const": "delay-long-run"}, {"enum": ["region-free", "region-wait"]}, {"type": "boolean"}, {"$ref": "#/$defs/ProbabilityProductKey"}], "items": false},
+        {"type": "array", "minItems": 5, "maxItems": 5, "prefixItems": [{"const": "delay-long-run"}, {"const": "region-given"}, {"type": "boolean"}, {"$ref": "#/$defs/ProbabilityProductKey"}, {"$ref": "#/$defs/RegionCornerGiven"}], "items": false},
+        {"type": "array", "minItems": 6, "maxItems": 6, "prefixItems": [{"const": "delay-long-run"}, {"const": "region-fire"}, {"type": "boolean"}, {"$ref": "#/$defs/ProbabilityProductKey"}, {"$ref": "#/$defs/RegionCornerGiven"}, {"$ref": "#/$defs/RegionCornerDue"}], "items": false},
+        {"type": "array", "minItems": 5, "maxItems": 5, "prefixItems": [{"const": "delay-long-run"}, {"const": "region-tied"}, {"type": "boolean"}, {"$ref": "#/$defs/ProbabilityProductKey"}, {"$ref": "#/$defs/RegionCornerDue"}], "items": false},
+        {"type": "array", "minItems": 5, "maxItems": 5, "prefixItems": [{"const": "delay-long-run"}, {"const": "region-operation"}, {"type": "boolean"}, {"$ref": "#/$defs/ProbabilityProductKey"}, {"$ref": "#/$defs/RegionCornerSchedule"}], "items": false}
+      ]
+    },
+    "RegionCornerRawKey": {
+      "description": "FR-725-AC-14/15: existing eight-slot complete ProductKey with original binding/instance/activation. This transport boundary checks the closed General monitor and container; the SAME native RegionKey owner admits complete boundary-region geometry, authenticated ALL clock_place identities, COMMIT role, actual pending draw, original instance and canonical octets. Schema validity cannot authenticate those source facts.",
+      "type": "array", "minItems": 8, "maxItems": 8,
+      "prefixItems": [{"const": "filament.probability-product-key/v1"}, {}, {}, {"enum": [null, "waiting", "active"]}, {"type": "array"}, {"$ref": "#/$defs/RegionCornerControl"}, {"type": "null"}, {}], "items": false
+    },
+    "RegionCornerPostState": {
+      "description": "FR-725-AC-14/16: existing PostState body, with a RAW complete General key. At a given-vector row it selects exactly one independently lawful committed assignment cell, not a weighted free-delay distribution.",
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "prefixItems": [{"const": "post-state"}, {"$ref": "#/$defs/RegionCornerRawKey"}], "items": false
+    },
+    "RegionCornerAction": {
+      "description": "FR-725-AC-16: reuse existing ProductAction Identity, PostState, unit-delay and idle bodies. Native stage binding forbids redraws, anonymous actions and invented observations; no new action owner.",
+      "oneOf": [
+        {"$ref": "#/$defs/RegionCornerPostState"},
+        {"type": "array", "minItems": 2, "maxItems": 2, "prefixItems": [{"const": "identity"}, {"$ref": "#/$defs/RegionCornerSchedule"}], "items": false},
+        {"type": "array", "minItems": 1, "maxItems": 1, "prefixItems": [{"enum": ["delay", "enter-idle-delay", "enter-idle-tail", "idle-delay", "idle-observe", "terminal-stutter"]}], "items": false}
+      ]
+    },
+    "RegionCornerPolicyRow": {
+      "type": "object", "required": ["state", "choice"],
+      "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "choice": {"$ref": "#/$defs/RegionCornerAction"}}, "additionalProperties": false
+    },
+    "RegionCornerRealization": {
+      "description": "FR-725-AC-13/16: closed initial-envelope limiting recipe. Universal bounds, proper positive-progress finite controllers, fairness/observation coverage and sharp causal eta/delta families from the all-zero original initial valuation are native proof obligations. No supplied epsilon, counter, mask or controller.",
+      "type": "object", "required": ["kind"], "properties": {"kind": {"const": "corner-limit/v1"}}, "additionalProperties": false
+    },
+    "RegionCornerObjective": {
+      "description": "FR-725-AC-13/15/16: original claim-bound General initial-envelope metadata. Full scale includes EVERY static nested Fresh reset constant. A workload's reading also binds the original comparison; all source facts are rebuilt before numerical checking.",
+      "type": "object", "required": ["profile", "optimization", "fairness", "predicate_states", "timed"],
+      "properties": {
+        "profile": {"const": "filament.probability-objective/timed-product/v1"},
+        "optimization": {"enum": ["minimum", "maximum", "workload", "workload-minimum", "workload-maximum"]},
+        "fairness": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/ProbabilityFairnessRecord"}},
+        "predicate_states": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/ProbabilityProductKey"}},
+        "timed": {
+          "type": "object", "required": ["route", "unit", "scale", "form", "semantics", "reading", "projection"],
+          "properties": {
+            "route": {"const": "region"}, "unit": {"type": "array", "minItems": 1},
+            "scale": {"$ref": "urn:filament:checked-package:v2#/$defs/PositiveIntegerString"},
+            "form": {"const": "delay-weighted-long-run"}, "semantics": {"const": "directional-limits/v1"},
+            "reading": {"enum": ["liminf", "limsup"]}, "projection": {"const": "region-corner-envelope/v1"}
+          }, "additionalProperties": false
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"optimization": {"enum": ["minimum", "workload-minimum"]}}}, "then": {"properties": {"timed": {"properties": {"reading": {"const": "liminf"}}}}}},
+        {"if": {"properties": {"optimization": {"enum": ["maximum", "workload-maximum"]}}}, "then": {"properties": {"timed": {"properties": {"reading": {"const": "limsup"}}}}}}
+      ], "additionalProperties": false
+    },
+    "RegionCornerCertificate": {
+      "description": "FR-725-AC-13/15/16: separate closed General initial-envelope arm. Numerical rows are abstract graph values, not exact concrete regional continuation values. Independent native reconstruction and sharpness are REQUIRED; this schema is only transport qualification.",
+      "type": "object", "required": ["identity", "objective", "kind", "values"],
+      "properties": {
+        "identity": {"$ref": "#/$defs/CertificateIdentity"}, "objective": {"$ref": "#/$defs/RegionCornerObjective"}, "kind": {"enum": ["long-run", "conditional"]},
+        "values": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/DelayLongRunValueRow"}},
+        "ranking": {"type": "array", "uniqueItems": true, "items": {"type": "object", "required": ["state", "rank"], "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "rank": {"$ref": "#/$defs/Count"}}, "additionalProperties": false}},
+        "policy": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/RegionCornerPolicyRow"}},
+        "components": {"type": "array", "uniqueItems": true, "items": {
+          "type": "object", "required": ["value", "gain", "bias", "policy"],
+          "properties": {"value": {"$ref": "#/$defs/Rational"}, "gain": {"$ref": "#/$defs/Rational"}, "bias": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/DelayLongRunValueRow"}}, "policy": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/RegionCornerPolicyRow"}}}, "additionalProperties": false
+        }},
+        "realization": {"$ref": "#/$defs/RegionCornerRealization"},
+        "conditional": {"$ref": "#/$defs/ProbabilityConditional"}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "long-run"}}}, "then": {"required": ["ranking", "policy", "components", "realization"], "properties": {"conditional": false}}, "else": {"required": ["conditional"], "properties": {"ranking": false, "policy": false, "components": false, "realization": false}}},
+        {"if": {"required": ["conditional"], "properties": {"conditional": {"properties": {"mode": {"const": "vacuous"}}}}}, "then": {"properties": {"values": {"maxItems": 0}}}}
+      ], "additionalProperties": false
     },
     "DbmBound": {"description": "FR-418: one DBM entry: a scaled integer bound with its strictness, or infinity.", "oneOf": [{"const": "infinity"}, {"type": "object", "required": ["bound", "strict"], "properties": {"bound": {"$ref": "#/$defs/IntegerString"}, "strict": {"type": "boolean"}}, "additionalProperties": false}]},
     "ZoneCertificate": {
@@ -1740,6 +1852,128 @@
       "additionalProperties": false
     },
 
+    "LoadBufferingDiagnosticGrant": {
+      "description": "FR-331: one request-wide diagnostic owner; work/retention never reset per context, candidates bound each expansion. All bounds explicit; zero is real.",
+      "type": "object",
+      "required": ["retained_bytes", "scalar_limits", "expansion_limits"],
+      "properties": {
+        "retained_bytes": {"$ref": "#/$defs/U64String"},
+        "scalar_limits": {"$ref": "#/$defs/DiagnosticScalarLimits"},
+        "expansion_limits": {"type": "object", "required": ["max_candidates"], "properties": {"max_candidates": {"$ref": "#/$defs/U64String"}}, "additionalProperties": false}
+      },
+      "additionalProperties": false
+    },
+    "DiagnosticScalarKind": {
+      "description": "filament.value.accounting/v1 ScalarLimitsV1 counter vocabulary.",
+      "enum": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units"]
+    },
+    "DiagnosticScalarLimits": {
+      "description": "FR-331: the existing ScalarLimitsV1 under an independent diagnostic owner, with exact u64 bounds.",
+      "type": "object",
+      "required": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units"],
+      "properties": {
+        "integer_bits": {"$ref": "#/$defs/U64String"},
+        "decimal_digits": {"$ref": "#/$defs/U64String"},
+        "scale_expansion": {"$ref": "#/$defs/U64String"},
+        "text_input_bytes": {"$ref": "#/$defs/U64String"},
+        "text_scalars": {"$ref": "#/$defs/U64String"},
+        "normalized_scalars": {"$ref": "#/$defs/U64String"},
+        "unit_edges": {"$ref": "#/$defs/U64String"},
+        "value_occurrences": {"$ref": "#/$defs/U64String"},
+        "work_units": {"$ref": "#/$defs/U64String"},
+        "result_units": {"$ref": "#/$defs/U64String"}
+      },
+      "additionalProperties": false
+    },
+    "DiagnosticUsage": {
+      "description": "FR-331: actual cumulative admitted request-owner usage at item settlement; snapshots are not summed. Denied charges add nothing.",
+      "type": "object", "required": ["work_units", "retained_bytes"],
+      "properties": {"work_units": {"$ref": "#/$defs/U64String"}, "retained_bytes": {"$ref": "#/$defs/U64String"}},
+      "additionalProperties": false
+    },
+    "DiagnosticLimitReached": {
+      "description": "FR-331: diagnostic candidate/retention denial, preserving configured cap and exact denied attempted total. Ordinary verdict LimitReached is unchanged.",
+      "type": "object", "required": ["type", "limit", "value", "setting", "attempted"],
+      "properties": {"type": {"const": "limit-reached"}, "limit": {"enum": ["max_candidates", "retained_bytes"]}, "value": {"$ref": "#/$defs/U64String"}, "setting": {"enum": ["expansion.max_candidates", "analysis.retained_bytes"]}, "attempted": {"$ref": "#/$defs/Decimal"}},
+      "oneOf": [
+        {"properties": {"limit": {"const": "max_candidates"}, "setting": {"const": "expansion.max_candidates"}}},
+        {"properties": {"limit": {"const": "retained_bytes"}, "setting": {"const": "analysis.retained_bytes"}}}
+      ],
+      "additionalProperties": false
+    },
+    "DiagnosticChargePoint": {
+      "description": "FR-331: the published filament.value.accounting/v1 charge-point vocabulary, qualified against its shared authored list.",
+      "enum": ["decimal.operands","decimal.scale-expansion","decimal.arithmetic","decimal.rounding","decimal.result-retain","text.input-bytes","text.decode-scalars","text.normalize-input","text.normalize-output","text.result-retain","ieee.round","enum.identity-read","enum.result-retain","unit.identity-read","unit.edge","unit.rational-arithmetic","unit.target-domain","unit.result-retain","integer-division.operands","integer-division.arithmetic","integer-division.domain","integer-division.result-retain","integer-modulus.operands","integer-modulus.arithmetic","integer-modulus.domain","integer-modulus.result-retain","ieee.operands","ieee.exact-intermediate","ieee.result-retain","equality.plan-form","equality.plan","equality.pair","equality.result-retain","function.call","collection.element","collection.visit","collection.member-walk","collection.member-test","collection.bound","collection.result-retain","composite.result-retain","integer-arithmetic.operands","integer-arithmetic.arithmetic","integer-arithmetic.result-retain","rational-arithmetic.operands","rational-arithmetic.arithmetic","rational-arithmetic.normalize","rational-arithmetic.result-retain","ordering.operands","ordering.arithmetic","ordering.result-retain","boolean.result-retain","model.deref","model.navigate","graph.expand","graph.edge","graph.result-retain","lookup.key","lookup.result-retain","population.visit","dispatch.select","declaration.check","temporal.visit","frame.write","frame.redefines-link","model.candidate"]
+    },
+    "DiagnosticAccountingStop": {
+      "description": "FR-331: native Incomplete charge data with the actual configured diagnostic scalar cap. Cancellation keeps its own source instead.",
+      "type": "object", "required": ["type", "limit", "value", "setting", "consumed", "next_charge", "charge_point"],
+      "properties": {
+        "type": {"const": "accounting"}, "limit": {"oneOf": [{"$ref": "#/$defs/DiagnosticScalarKind"}, {"const": "live_occurrences"}]}, "value": {"$ref": "#/$defs/U64String"}, "setting": {"$ref": "#/$defs/SettingName"}, "consumed": {"$ref": "#/$defs/U64String"}, "next_charge": {"$ref": "#/$defs/Decimal"}, "charge_point": {"$ref": "#/$defs/DiagnosticChargePoint"}
+      },
+      "oneOf": [
+        {"properties": {"limit": {"const": "integer_bits"}, "setting": {"const": "accounting.integer_bits"}}},
+        {"properties": {"limit": {"const": "decimal_digits"}, "setting": {"const": "accounting.decimal_digits"}}},
+        {"properties": {"limit": {"const": "scale_expansion"}, "setting": {"const": "accounting.scale_expansion"}}},
+        {"properties": {"limit": {"const": "text_input_bytes"}, "setting": {"const": "accounting.text_input_bytes"}}},
+        {"properties": {"limit": {"const": "text_scalars"}, "setting": {"const": "accounting.text_scalars"}}},
+        {"properties": {"limit": {"const": "normalized_scalars"}, "setting": {"const": "accounting.normalized_scalars"}}},
+        {"properties": {"limit": {"const": "unit_edges"}, "setting": {"const": "accounting.unit_edges"}}},
+        {"properties": {"limit": {"const": "value_occurrences"}, "setting": {"const": "accounting.value_occurrences"}}},
+        {"properties": {"limit": {"const": "work_units"}, "setting": {"const": "accounting.work_units"}}},
+        {"properties": {"limit": {"const": "result_units"}, "setting": {"const": "accounting.result_units"}}},
+        {"properties": {"limit": {"const": "live_occurrences"}, "setting": {"const": "evaluation.live_occurrences"}}}
+      ],
+      "additionalProperties": false
+    },
+    "DiagnosticUndefinedEvaluation": {
+      "description": "FR-331: native undefined reason/locus plus exact catalog-owned string fields when present; payload-free native reasons omit detail. Ordinary verdict UndefinedEvaluation is unchanged.",
+      "type": "object", "required": ["type", "where", "cause"],
+      "properties": {
+        "type": {"const": "undefined-evaluation"}, "where": {"$ref": "#/$defs/Where"}, "cause": {"$ref": "#/$defs/UndefinedReason"},
+        "detail": {"type": "object", "minProperties": 1, "propertyNames": {"minLength": 1}, "additionalProperties": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "DiagnosticAdmissionPathStep": {
+      "description": "FR-331: the FR-207 field/option_value/index subset for the native admission path, with exact provider U64String indices.",
+      "oneOf": [
+        {"type": "object", "required": ["tag", "name"], "properties": {"tag": {"const": "field"}, "name": {"type": "string"}}, "additionalProperties": false},
+        {"type": "object", "required": ["tag"], "properties": {"tag": {"const": "option_value"}}, "additionalProperties": false},
+        {"type": "object", "required": ["tag", "index"], "properties": {"tag": {"const": "index"}, "index": {"$ref": "#/$defs/U64String"}}, "additionalProperties": false}
+      ]
+    },
+    "DiagnosticNativeStopped": {
+      "description": "FR-331: exact native admission incomplete/fault or catalog-only stop class. Admission incomplete retains structured native fields and its ordered typed path, even if empty.",
+      "type": "object", "required": ["type", "outcome", "diagnostic"],
+      "properties": {"type": {"const": "native-stopped"}, "outcome": {"enum": ["incomplete", "fault", "stopped"]}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}, "where": {"$ref": "#/$defs/Where"}},
+      "allOf": [{"if": {"properties": {"outcome": {"const": "incomplete"}}}, "then": {"properties": {"diagnostic": {"required": ["detail"], "properties": {"detail": {"required": ["path"], "properties": {"path": {"type": "array", "items": {"$ref": "#/$defs/DiagnosticAdmissionPathStep"}}}}}}}}}],
+      "additionalProperties": false
+    },
+    "LoadBufferingDiagnosticCause": {
+      "description": "FR-331: diagnostic-owned stop; never a verdict stop or bare result/disposition DiagnosticCause.",
+      "oneOf": [
+        {"$ref": "#/$defs/DiagnosticLimitReached"},
+        {"$ref": "#/$defs/DiagnosticAccountingStop"},
+        {"type": "object", "required": ["type", "source"], "properties": {"type": {"const": "cancelled"}, "source": {"enum": ["requested", "deadline"]}}, "additionalProperties": false},
+        {"type": "object", "required": ["type", "diagnostic"], "properties": {"type": {"const": "refused"}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}}, "additionalProperties": false},
+        {"$ref": "#/$defs/DiagnosticNativeStopped"},
+        {"type": "object", "required": ["type"], "properties": {"type": {"const": "non-boolean"}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false},
+        {"$ref": "#/$defs/DiagnosticUndefinedEvaluation"},
+        {"type": "object", "required": ["type", "reason"], "properties": {"type": {"const": "context-unavailable"}, "reason": {"enum": ["dependency-unvisited", "required-producer-context-unavailable"]}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false}
+      ]
+    },
+    "LoadBufferingDiagnosticStream": {
+      "description": "FR-331: completion of one item's load-buffering frontier under the request-wide diagnostic owner, never fairness/cross-check completion. Empty incomplete retains its cause.",
+      "type": "object", "required": ["owner", "status", "warnings", "usage"],
+      "properties": {
+        "owner": {"const": "memory.load-buffering-shape"}, "status": {"enum": ["complete", "incomplete"]},
+        "warnings": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/Warning"}, {"properties": {"code": {"const": "memory.load-buffering-shape"}}}]}},
+        "usage": {"$ref": "#/$defs/DiagnosticUsage"}, "cause": {"$ref": "#/$defs/LoadBufferingDiagnosticCause"}
+      },
+      "allOf": [{"if": {"properties": {"status": {"const": "incomplete"}}}, "then": {"required": ["cause"]}, "else": {"properties": {"cause": false}}}],
+      "additionalProperties": false
+    },
     "Warning": {
       "description": "FR-369 fairness.strong-would-exclude; FR-349 cross-check-absent; FR-439 memory.load-buffering-shape (spelling defined in FR-331).",
       "type": "object",
@@ -1781,10 +2015,11 @@
         "reached": {"description": "FR-439, FR-428: the limits the run reached.", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/LimitName"}},
         "constraint": {"description": "FR-382, FR-385: the state constraint the run used.", "$ref": "#/$defs/NodeId"},
         "warnings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/Warning"}},
+        "load_buffering_diagnostics": {"$ref": "#/$defs/LoadBufferingDiagnosticStream"},
         "tool": {"$ref": "#/$defs/ToolRecord"}
       },
       "allOf": [
-        {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "tool": false}}}
+        {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "load_buffering_diagnostics": false, "tool": false}}}
       ],
       "additionalProperties": false
     }

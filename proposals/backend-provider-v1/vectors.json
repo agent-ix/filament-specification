@@ -2,6 +2,73 @@
   "package_fixture": "positive-all-families.json",
   "positive": [
     {
+      "name": "diagnostic-native-stop-outcome", "stage": "outcome",
+      "owners": {"/accounting/0/load_buffering_diagnostics": "FR-331", "/accounting/1/load_buffering_diagnostics": "FR-331", "/accounting/2/load_buffering_diagnostics": "FR-331", "/accounting/3/load_buffering_diagnostics": "FR-331", "/accounting/4/load_buffering_diagnostics": "FR-331"},
+      "document": {
+        "contract_version": "filament.backend-provider/v1", "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [{"request_index": 0, "disposition": "supported"}, {"request_index": 1, "disposition": "supported"}, {"request_index": 2, "disposition": "supported"}, {"request_index": 3, "disposition": "supported"}, {"request_index": 4, "disposition": "supported"}],
+        "artifacts": [], "counterexamples": [],
+        "results": [
+          {"request_index": 0, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "proved", "certification": "certified", "basis": {"type": "bounded-complete", "depth": 3}},
+          {"request_index": 1, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "proved", "certification": "certified", "basis": {"type": "bounded-complete", "depth": 3}},
+          {"request_index": 2, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "proved", "certification": "certified", "basis": {"type": "bounded-complete", "depth": 3}},
+          {"request_index": 3, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "proved", "certification": "certified", "basis": {"type": "bounded-complete", "depth": 3}},
+          {"request_index": 4, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "proved", "certification": "certified", "basis": {"type": "bounded-complete", "depth": 3}}
+        ],
+        "accounting": [
+          {"request_index": 0, "settled_by": "result", "load_buffering_diagnostics": {"owner": "memory.load-buffering-shape", "status": "incomplete", "warnings": [], "usage": {"work_units": "17", "retained_bytes": "128"}, "cause": {"type": "native-stopped", "outcome": "incomplete", "diagnostic": {"code": "incomplete_population", "cause": "incomplete-scope", "detail": {"population": "Senders", "path": [{"tag": "field", "name": "0"}, {"tag": "option_value"}, {"tag": "index", "index": "0"}]}}}}},
+          {"request_index": 1, "settled_by": "result", "load_buffering_diagnostics": {"owner": "memory.load-buffering-shape", "status": "incomplete", "warnings": [], "usage": {"work_units": "17", "retained_bytes": "128"}, "cause": {"type": "native-stopped", "outcome": "incomplete", "diagnostic": {"code": "incomplete_population", "cause": "missing-required-artifact", "detail": {"population": "Receivers", "path": []}}}}},
+          {"request_index": 2, "settled_by": "result", "load_buffering_diagnostics": {"owner": "memory.load-buffering-shape", "status": "incomplete", "warnings": [], "usage": {"work_units": "17", "retained_bytes": "128"}, "cause": {"type": "native-stopped", "outcome": "fault", "diagnostic": {"code": "runtime_invariant", "cause": "established-invariant-broken", "detail": {"stage": "observation-admission", "invariant": "validated-protocol-population-stays-admitted"}}}}},
+          {"request_index": 3, "settled_by": "result", "load_buffering_diagnostics": {"owner": "memory.load-buffering-shape", "status": "incomplete", "warnings": [], "usage": {"work_units": "17", "retained_bytes": "128"}, "cause": {"type": "native-stopped", "outcome": "stopped", "diagnostic": {"code": "runtime_invariant", "cause": "established-invariant-broken"}}}},
+          {"request_index": 4, "settled_by": "result", "load_buffering_diagnostics": {"owner": "memory.load-buffering-shape", "status": "incomplete", "warnings": [], "usage": {"work_units": "17", "retained_bytes": "128"}, "cause": {"type": "non-boolean"}}}
+        ]
+      }
+    },
+    {
+      "name": "diagnostic-undefined-payload-outcome", "stage": "outcome",
+      "owners": {"/accounting/0/load_buffering_diagnostics": "FR-331"},
+      "document": {
+        "contract_version": "filament.backend-provider/v1", "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [{"request_index": 0, "disposition": "supported"}], "artifacts": [], "counterexamples": [],
+        "results": [{"request_index": 0, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "proved", "certification": "certified", "basis": {"type": "bounded-complete", "depth": 3}}],
+        "accounting": [{"request_index": 0, "settled_by": "result", "load_buffering_diagnostics": {"owner": "memory.load-buffering-shape", "status": "incomplete", "warnings": [], "usage": {"work_units": "17", "retained_bytes": "128"}, "cause": {"type": "undefined-evaluation", "where": {"locus": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "read"]}, "occurrence": {"role": "expression", "ordinal": 0}}}, "cause": "absent-key", "detail": {"binding": "Senders", "key": "sender-7"}}}}]
+      }
+    },
+    {
+      "name": "diagnostic-grant-request", "stage": "request",
+      "owners": {"/request/diagnostics": "FR-331"},
+      "document": {
+        "contract_version": "filament.backend-provider/v1", "capability_vocabulary": "filament.capability-kind/v1",
+        "manifest": [{"backend": "fsl-model-check", "tool": {"name": "fsl-analyze", "version": "0.1.0"}, "advertises": [{"kind": "temporal-satisfaction", "mode": "unbounded"}], "fairness_kinds": []}],
+        "request": {
+          "deadline_ms": 600000,
+          "diagnostics": {"load_buffering": {"retained_bytes": "18446744073709551615", "scalar_limits": {"integer_bits": "0", "decimal_digits": "0", "scale_expansion": "0", "text_input_bytes": "0", "text_scalars": "0", "normalized_scalars": "0", "unit_edges": "0", "value_occurrences": "0", "work_units": "18446744073709551615", "result_units": "0"}, "expansion_limits": {"max_candidates": "0"}}},
+          "items": [{"request_index": 0, "kind": "temporal-satisfaction", "claim": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "Tank"]}, "occurrence": {"role": "claim", "ordinal": 0}}, "candidates": {"type": "set", "backends": ["fsl-model-check"]}}]
+        }
+      }
+    },
+    {
+      "name": "diagnostic-stream-outcome", "stage": "outcome",
+      "owners": {"/accounting/0/load_buffering_diagnostics": "FR-331", "/accounting/1/load_buffering_diagnostics": "FR-331", "/accounting/2/load_buffering_diagnostics": "FR-331", "/accounting/3/load_buffering_diagnostics": "FR-331"},
+      "document": {
+        "contract_version": "filament.backend-provider/v1", "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [{"request_index": 0, "disposition": "supported"}, {"request_index": 1, "disposition": "supported"}, {"request_index": 2, "disposition": "supported"}, {"request_index": 3, "disposition": "supported"}],
+        "artifacts": [], "counterexamples": [],
+        "results": [
+          {"request_index": 0, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "proved", "certification": "certified", "basis": {"type": "bounded-complete", "depth": 3}},
+          {"request_index": 1, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "proved", "certification": "certified", "basis": {"type": "bounded-complete", "depth": 3}},
+          {"request_index": 2, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "proved", "certification": "certified", "basis": {"type": "bounded-complete", "depth": 3}},
+          {"request_index": 3, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "proved", "certification": "certified", "basis": {"type": "bounded-complete", "depth": 3}}
+        ],
+        "accounting": [
+          {"request_index": 0, "settled_by": "result", "warnings": [{"code": "cross-check-absent", "tool": "cvc5"}], "load_buffering_diagnostics": {"owner": "memory.load-buffering-shape", "status": "complete", "warnings": [], "usage": {"work_units": "0", "retained_bytes": "0"}}},
+          {"request_index": 1, "settled_by": "result", "load_buffering_diagnostics": {"owner": "memory.load-buffering-shape", "status": "complete", "warnings": [{"code": "memory.load-buffering-shape", "load": {"type": "transition", "operation": "Reader::read", "receiver": null, "arguments": []}, "store": {"type": "transition", "operation": "Writer::write", "receiver": null, "arguments": []}}], "usage": {"work_units": "11", "retained_bytes": "128"}}},
+          {"request_index": 2, "settled_by": "result", "load_buffering_diagnostics": {"owner": "memory.load-buffering-shape", "status": "incomplete", "warnings": [], "usage": {"work_units": "11", "retained_bytes": "128"}, "cause": {"type": "context-unavailable", "reason": "dependency-unvisited"}}},
+          {"request_index": 3, "settled_by": "result", "load_buffering_diagnostics": {"owner": "memory.load-buffering-shape", "status": "incomplete", "warnings": [{"code": "memory.load-buffering-shape", "load": {"type": "transition", "operation": "Reader::read", "receiver": null, "arguments": []}, "store": {"type": "transition", "operation": "Writer::write", "receiver": null, "arguments": []}}], "usage": {"work_units": "11", "retained_bytes": "128"}, "cause": {"type": "limit-reached", "limit": "retained_bytes", "value": "128", "setting": "analysis.retained_bytes", "attempted": "256"}}}
+        ]
+      }
+    },
+    {
       "name": "probability-product-rejections",
       "stage": "outcome",
       "owners": {
@@ -10329,6 +10396,39 @@
     {"name":"invariant-spill-storage-failed","stage":"outcome","owners":{"/results/0/cause":"FR-331","/accounting/0/spill_memory_ceiling_bytes":"FR-331"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"fsl-model-check","kind":"operation-contract","result":"failed","cause":{"type":"spill-storage-failed","store":"frontier","operation":"write","category":"no-space","segment":"3"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","spill_memory_ceiling_bytes":1048576}]},"description":"FR-625 EN-1-routed reachable-state operation-contract invariant, failed on spill-store I/O."}
   ],
   "adverse": [
+    {"name": "diagnostic-native-stop-missing-admission-path", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "remove", "path": "/accounting/0/load_buffering_diagnostics/cause/diagnostic/detail/path"}]},
+    {"name": "diagnostic-native-stop-path-as-pointer", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/0/load_buffering_diagnostics/cause/diagnostic/detail/path", "value": "/0/0"}]},
+    {"name": "diagnostic-native-stop-unknown-path-tag", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/0/load_buffering_diagnostics/cause/diagnostic/detail/path/0/tag", "value": "member"}]},
+    {"name": "diagnostic-native-stop-option-with-name", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "add", "path": "/accounting/0/load_buffering_diagnostics/cause/diagnostic/detail/path/1/name", "value": "value"}]},
+    {"name": "diagnostic-native-stop-numeric-path-index", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/0/load_buffering_diagnostics/cause/diagnostic/detail/path/2/index", "value": 0}]},
+    {"name": "diagnostic-native-stop-missing-outcome", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "remove", "path": "/accounting/0/load_buffering_diagnostics/cause/outcome"}]},
+    {"name": "diagnostic-native-stop-refused-class", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/0/load_buffering_diagnostics/cause/outcome", "value": "refused"}]},
+    {"name": "diagnostic-native-stop-missing-diagnostic", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "remove", "path": "/accounting/0/load_buffering_diagnostics/cause/diagnostic"}]},
+    {"name": "diagnostic-native-stop-missing-code", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "remove", "path": "/accounting/0/load_buffering_diagnostics/cause/diagnostic/code"}]},
+    {"name": "diagnostic-native-stop-missing-catalog-cause", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "remove", "path": "/accounting/0/load_buffering_diagnostics/cause/diagnostic/cause"}]},
+    {"name": "diagnostic-native-stop-malformed-detail", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/0/load_buffering_diagnostics/cause/diagnostic/detail", "value": "Senders[2]"}]},
+    {"name": "diagnostic-native-stop-extra-member", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "add", "path": "/accounting/0/load_buffering_diagnostics/cause/message", "value": "private text"}]},
+    {"name": "diagnostic-non-boolean-with-false", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "add", "path": "/accounting/4/load_buffering_diagnostics/cause/value", "value": false}]},
+    {"name": "diagnostic-non-boolean-as-catalog-refusal", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/4/load_buffering_diagnostics/cause/type", "value": "refused"}]},
+    {"name": "diagnostic-undefined-empty-payload", "base": "diagnostic-undefined-payload-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/0/load_buffering_diagnostics/cause/detail", "value": {}}]},
+    {"name": "diagnostic-undefined-numeric-payload", "base": "diagnostic-undefined-payload-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/0/load_buffering_diagnostics/cause/detail/key", "value": 7}]},
+    {"name": "diagnostic-undefined-missing-reason", "base": "diagnostic-undefined-payload-outcome", "owner": "FR-331", "patch": [{"op": "remove", "path": "/accounting/0/load_buffering_diagnostics/cause/cause"}]},
+    {"name": "diagnostic-grant-missing-scalar", "base": "diagnostic-grant-request", "owner": "FR-331", "patch": [{"op": "remove", "path": "/request/diagnostics/load_buffering/scalar_limits/work_units"}]},
+    {"name": "diagnostic-grant-numeric-bound", "base": "diagnostic-grant-request", "owner": "FR-331", "patch": [{"op": "replace", "path": "/request/diagnostics/load_buffering/retained_bytes", "value": 0}]},
+    {"name": "diagnostic-grant-overflow", "base": "diagnostic-grant-request", "owner": "FR-331", "patch": [{"op": "replace", "path": "/request/diagnostics/load_buffering/retained_bytes", "value": "18446744073709551616"}]},
+    {"name": "diagnostic-grant-extra-owner", "base": "diagnostic-grant-request", "owner": "FR-331", "patch": [{"op": "add", "path": "/request/diagnostics/load_buffering/verdict", "value": true}]},
+    {"name": "diagnostic-stream-missing-status", "base": "diagnostic-stream-outcome", "owner": "FR-331", "patch": [{"op": "remove", "path": "/accounting/0/load_buffering_diagnostics/status"}]},
+    {"name": "diagnostic-stream-wrong-owner", "base": "diagnostic-stream-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/0/load_buffering_diagnostics/owner", "value": "cross-check"}]},
+    {"name": "diagnostic-stream-incomplete-without-cause", "base": "diagnostic-stream-outcome", "owner": "FR-331", "patch": [{"op": "remove", "path": "/accounting/2/load_buffering_diagnostics/cause"}]},
+    {"name": "diagnostic-stream-complete-with-cause", "base": "diagnostic-stream-outcome", "owner": "FR-331", "patch": [{"op": "add", "path": "/accounting/0/load_buffering_diagnostics/cause", "value": {"type": "cancelled", "source": "requested"}}]},
+    {"name": "diagnostic-stream-extra-member", "base": "diagnostic-stream-outcome", "owner": "FR-331", "patch": [{"op": "add", "path": "/accounting/0/load_buffering_diagnostics/truth", "value": true}]},
+    {"name": "diagnostic-stream-missing-usage", "base": "diagnostic-stream-outcome", "owner": "FR-331", "patch": [{"op": "remove", "path": "/accounting/0/load_buffering_diagnostics/usage"}]},
+    {"name": "diagnostic-stream-other-warning-producer", "base": "diagnostic-stream-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/1/load_buffering_diagnostics/warnings/0", "value": {"code": "cross-check-absent", "tool": "cvc5"}}]},
+    {"name": "diagnostic-stream-missing-store", "base": "diagnostic-stream-outcome", "owner": "FR-331", "patch": [{"op": "remove", "path": "/accounting/1/load_buffering_diagnostics/warnings/0/store"}]},
+    {"name": "diagnostic-stream-limit-missing-attempted", "base": "diagnostic-stream-outcome", "owner": "FR-331", "patch": [{"op": "remove", "path": "/accounting/3/load_buffering_diagnostics/cause/attempted"}]},
+    {"name": "diagnostic-stream-limit-wrong-setting", "base": "diagnostic-stream-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/3/load_buffering_diagnostics/cause/setting", "value": "accounting.retained_bytes"}]},
+    {"name": "diagnostic-stream-context-unknown-reason", "base": "diagnostic-stream-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/2/load_buffering_diagnostics/cause/reason", "value": "unsupported-context"}]},
+    {"name": "diagnostic-stream-bare-result-diagnostic", "base": "diagnostic-stream-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/2/load_buffering_diagnostics/cause", "value": {"code": "invalid_runtime_input", "cause": "invalid-value"}}]},
     {"name":"hybrid-rejection-pointer-outside-certificate","base":"hybrid-rejection-and-proof-not-certified-outcome","owner":"FR-331","patch":[{"op":"replace","path":"/results/1/cause/at","value":"/boxes/Moving"}]},
     {"name":"hybrid-rejection-work-limit-rule","base":"hybrid-rejection-and-proof-not-certified-outcome","owner":"FR-331","patch":[{"op":"replace","path":"/results/1/cause/rule","value":"work-limit"}]},
     {"name":"hybrid-rejection-witness-rule","base":"hybrid-rejection-and-proof-not-certified-outcome","owner":"FR-331","patch":[{"op":"replace","path":"/results/5/cause/rule","value":"witness-start"}]},

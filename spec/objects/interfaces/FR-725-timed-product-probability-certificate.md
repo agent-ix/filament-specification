@@ -47,7 +47,7 @@ rule has an exception: optimization is `minimum` under every scheduler and
 `workload` under a workload, regardless of residual choices; `values` and
 `ranking` are empty, and the checker rederives the infinity.
 
-Except for the conditional delay-weighted long-run family below, the
+Except for the delay-weighted long-run families below, the
 certificate states values only. It carries no clock route the checker
 trusts, no region successor relation, no race outcome, no end component, no
 time-lock and no activation set: the checker re-derives each of them from the
@@ -109,7 +109,8 @@ true. A true-predicate lock is in that set but still has payoff 0.
 
 `timed` has exactly `route`, `unit`, `scale`, `form`, `semantics`, `reading`,
 `projection`: route `region`, form `delay-weighted-long-run`, semantics
-`directional-limits/v1`, projection `reset-position/v1`, the checked unit's
+`directional-limits/v1`, projection `reset-position/v1` or
+`observed-reset-position/v1`, the checked unit's
 existing canonical JSON identity and its positive LCD scale as a canonical
 decimal string. Optimization/reading is `minimum`/`liminf` for a `>=` claim
 and `maximum`/`limsup` for `<=`. These tags identify the normative
@@ -134,6 +135,231 @@ existing route-unavailable/region-mdp incomplete cause. It is never silently
 read as `on origin`, refused at source admission, or certified with this
 unconditional family. The checker binds this activation boundary from the
 original checked claim before rebuilding or checking numerical values.
+
+### Region-corner initial-envelope projection
+
+For `projection = region-corner-envelope/v1`, the provider SHALL use the
+separate closed General arm of `ProbabilityCertificate`, jointly selected by
+`timed.form = delay-weighted-long-run` and that projection. Its `timed`
+members, profile, unit, scale and directional semantics are the existing
+delay-weighted members above. Its realization SHALL be exactly
+`{"kind":"corner-limit/v1"}`. Neither reset projection admits this recipe,
+and General admits neither `fixed/v1` nor `reset-epsilon/v1`.
+
+For an unconditioned reading the root members SHALL be exactly `identity`,
+`objective`, `kind`, `values`, `ranking`, `policy`, `components`, `realization`,
+with `kind = long-run`. Values, component gain/value/bias, ranks, canonical
+row order, exact rational objects and transient routing reuse their existing
+owners. Component gain is the ratio and its centered gain is zero. These
+are values on the independently rebuilt finite abstract graph. The accepted
+statement is the ORIGINAL INITIAL dense-time envelope; it SHALL NOT assert
+that a concrete continuation value is constant throughout a region, or that
+a corner's closed boundary is a lawful physical wait.
+
+Optimization SHALL be the original [FR-412](FR-412-probability-certificate.md)
+`minimum`, `maximum`, `workload`, `workload-minimum` or `workload-maximum`.
+Minimum variants require `liminf`, maximum variants require `limsup`; for a
+single-chain `workload`, the reading is `liminf` for the original `>=`
+comparison and `limsup` for `<=`. The checker SHALL compare the original
+claim, resolved workload and residual scheduler choices before reading values.
+Fairness SHALL be the original checked probability fairness set, strictly
+ordered by complete canonical record octets with no duplicates. Each record
+reuses the shared probability fairness value:
+`{fairness_kind,granularity,target:{kind:operation,declaration,name}}`, with
+weak/strong kind, whole/each granularity, the actual declaring model type's
+structural NodeKey and the existing Identifier. It is NOT the temporal
+envelope's `{kind,operation,granularity}` value. The schema names this shared
+value `ProbabilityFairnessRecord`; its properties are not certificate-owned
+members under [FR-331](FR-331-backend-provider-envelope.md).
+
+An `on each` or conditioned claim SHALL retain its original binding,
+instance, activation and [FR-407](../../functional/analysis/FR-407-state-probabilistic-claims.md)
+conditioning. A conditional root has exactly `identity`, `objective`, `kind`,
+`values`, `conditional`, with `kind = conditional`; its existing
+`ratio`, `optimum` or `vacuous` members and role-bound proofs remain
+[FR-412](FR-412-probability-certificate.md)'s. A General `long-run` part in
+the `post` role, or the `numerator` role when its form is long-run, has exact
+values on the rebuilt ABSTRACT graph in the original conditional context,
+rather than an ordinary `kind = exact` row set. Its keys retain the original
+first-activation history, instance and active phase. These rows SHALL NOT
+claim exact concrete continuation values throughout a first-activation
+region. Only the whole original initial envelope, starting with all clocks
+zero and preserving activation history, is identified with the concrete
+semantics by the universal bound and causal limiting family below. It SHALL
+NOT be reinterpreted as a newly authored on-origin claim. The other numerator,
+denominator and reset roles retain their existing role-specific exact proof
+obligations; independently optimized numerator and denominator do not prove
+a conditional optimum. Vacuous values are empty and vacuity is rebuilt from
+the original activation/fair-continuation relation. Outer conditional roots
+carry no component or realization recipe of their own.
+
+### General complete keys and control
+
+The General projection SHALL use FSL FR-196/FR-920's same complete
+eight-slot product-key and boundary-region key owner, with the original
+`binding`, `instance`, `activation`, discrete state, accumulator and pending
+identity/draw. The existing root-indexed reset-process exception of
+[FR-412](FR-412-probability-certificate.md) remains owned by that reset part.
+KeyText is the existing unpadded base64url of complete JCS key octets;
+PostState bodies embed the RAW complete key array. No discovery index,
+synthetic field name, clock mask, additional outer slot or arbitrary JSON
+monitor is an identity extension point.
+
+The boundary-region model body is exactly
+`["boundary-region",discrete,unit,scale,clocks,claimClock,tail,cornerCoordinates]`.
+The General corner uses integral LCD base-unit coordinates; no wire
+ticks-per-unit member is added. Each clock row retains the existing
+`[identity,integer,cap,fractionClass]` shape and its ordinary region meaning.
+
+Every General model-clock identity SHALL be the original authenticated
+`clock_place` document with exactly `type = clock_place`, `object`, `field`
+and `path`: the existing object reference, declaration field identity and
+resolved slot path of a bound Clock argument. Every possible slot is
+represented in the existing canonical clock-place order. Inactive slots have
+their independently derived canonical zero entry and do not advance. Source
+caps include every P, activation and fair-enabled clock atom and close
+backward through all possible carries. The full LCD SHALL enumerate all
+direct resets AND all nested static `Written::Fresh` reset constants,
+including those in collections or behind an unexecuted branch, together with
+the existing claim, guard, invariant and Given-support constants.
+
+The claim-clock slot SHALL have a distinct COMMIT alternative
+`["commit",B,integer,fractionClass]`, with canonical unsigned decimal strings,
+joint ordinary region fraction ranks and the last corner coordinate. Its
+cap is `B+1`: B is the least current Given delay in scaled ticks, or zero
+for an all-free plan. COMMIT measures elapsed since the CURRENT plan,
+starts at zero exactly once, is unaffected by authored resets/carries, and
+is removed after the completed operation/race. For a Given plan the lawful
+physical wait is at most B and equals B if the original minimum tie includes
+a Given identity; a free-only winner finishes strictly before every Given
+delay, including when its closure corner equals B. The all-free cap-one
+COMMIT has no deadline invariant. Neither the Deadline nor the Elapsed role
+may stand in for COMMIT.
+
+The shared native control owner SHALL admit exactly these monitor tuples
+for General; arities are closed. `b` is the held Boolean predicate,
+`K_ready`, `K_fire` and `K_physical_pre` are complete KeyText references,
+`S` is the existing raw canonical Schedule triple, `G` is the complete array
+of `[S,delay]` pairs sorted by Schedule with canonical nonnegative integral
+scaled delays, and `T`/`R` are sorted distinct Schedule arrays:
+
+```text
+["delay-long-run","region-ready",b]
+["delay-long-run","region-free",b,K_ready]
+["delay-long-run","region-given",b,K_ready,G]
+["delay-long-run","region-fire",b,K_ready,G,T]
+["delay-long-run","region-wait",b,K_fire]
+["delay-long-run","region-tied",b,K_fire,R]
+["delay-long-run","region-operation",b,K_physical_pre,S]
+```
+
+These are respectively ready, free-wait, given-vector, fire, committed-wait,
+tied and operation-pending stages. Fire carries the ORIGINAL full nonempty
+minimum tie T and the actual pre-fire region/corner. Wait references that
+complete target fire key, without a cyclic self-reference. Tied retains the
+immutable fire key and its nonempty remaining due identities, never a prior
+tied key; initial PM-2 shares derive from the original ready key and are
+unchanged by disabling another identity after a selected operation. Each
+actual operation changes data/clocks and reads the new P. Operation-pending
+uses the existing canonical pending-transition/current-draw identity, even
+for an empty draw vector; its causal post choice follows that public draw.
+The given-vector stage makes the ENTIRE Given vector public before ANY
+free proposal is selected. A free-wait stage retains its original ready key
+and cannot initiate a fresh Given race at its later virtual clocks.
+
+For an inactive on-each instance `b = false` is the canonical inactive
+sentinel and P is not evaluated. Only original actual positions evaluate
+activation; the first true activation switches permanently to active and
+samples P there. Accounting, region, unit-delay, given, draw and dispatch
+stages do not create an observation or activate a claim. Held P and the
+original activation phase persist across all such virtual stages.
+
+### General causal reconstruction and sharpness
+
+The checker SHALL independently rebuild the whole reachable General graph,
+its exact key coverage, actual positions, lawful cells, actions, complete
+current draws and post alternatives. Stage actions reuse Identity, PostState,
+`["delay"]` and the existing idle action alternatives; there is no anonymous
+action or nested macro-policy. A PostState selected after a Given vector
+names ONE committed assignment cell. It is not a probability distribution
+over free delays. The collection of selected rows SHALL be exactly a
+row-factored FreeDelays policy under the existing original causal action
+owner: every free identity has a legal proposal, and an all-proposal
+completion is chosen after current public Given information and before the
+physical wait or any future draw.
+
+Before closure, the checker SHALL establish that each WHOLE legal delay
+relation, including strict bounds, invariants and urgency, is nonempty.
+It SHALL derive the complete constant law of original current random draws,
+causal post alternatives and ordered tie feasibility on each actual typed
+region/cell. Endpoint rounding SHALL retain the original minimum T and its
+initial identity shares; it SHALL NOT manufacture a tie from equal rounded
+numbers. Every original racer and actual no-op observation remains present.
+
+Ordinary region paths SHALL preserve source live-place sets and lawful
+invariants before closure. A primitive virtual edge either takes the actual
+immediate region successor at abstract duration zero with a shared corner,
+or stays in one region at duration one, shifting every unsaturated live
+coordinate by one between corners of that region. Saturated coordinates
+normalize to `M = cap-1`; an empty or fully saturated plateau retains its
+genuine unit elapsed self-loop. Urgency forbids positive physical waiting
+even on a zero-duration abstract edge. Authenticated simultaneous old-age
+carries precede integer reset overrides; target liveness and ranks are
+recomputed, and backward caps prevent a saturated source from becoming an
+unsaturated carried target. The checker SHALL establish full-grid integral
+resets and a causal bounded geometric error from the ORIGINAL all-zero
+initial valuation, including COMMIT. This is not a claim about a fixed
+arbitrary later concrete valuation with persistent offsets.
+
+The checker SHALL derive physical source locks and idle continuations
+independently. A schedulable zero-elapsed policy cycle is not a source lock.
+All-zero end components retain their exits and no invented staying payoff.
+Each component's policy rows SHALL select a gain-optimal CORE, which need
+not itself be fair or have recurrent actual observations. From every state
+of that component, every reachable nonterminal bottom class of the core
+SHALL have positive elapsed, and its independently checked recurrent ratio
+SHALL equal the component ratio rho. Such a core supplies a candidate
+staying ratio only within a component independently established as
+accepting for the original observation and fairness obligations through
+the cover and approximation construction below. An observation-free core
+alone supplies neither acceptance nor a source staying payoff. A
+nonaccepting virtual end component contributes only its genuine exits;
+independently source-derived terminal idle and lock payoffs retain their
+existing meanings. All-action
+gain/bias bounds, proper transient routing and bounded potentials SHALL
+establish the universal directional elapsed bounds over arbitrary admitted
+histories, including zero-elapsed excursions. A feasible bias whose tight
+graph has only an improper zero policy does not establish sharpness.
+
+For each accepting fair/observation communicating component, the checker
+SHALL independently derive a finite cover using every internal action with
+positive probability, and verify the original fairness, recurrent actual
+observations and elapsed progress of that cover. The checker SHALL derive
+proper finite approximation controllers by mixing the core with that cover:
+`pi_delta = (1-delta)*pi_core + delta*pi_cover`, for rational `0 < delta < 1`.
+It SHALL establish that the resulting chain is irreducible within that
+component, satisfies the original fairness and observation obligations and
+has positive elapsed in every reachable nonterminal bottom class. It SHALL
+establish that its ratio rho_delta tends to rho as delta tends to zero;
+the core's positive denominators and common recurrent ratio are obligations
+of this limit, not a consequence of feasible bias alone. Proper top routing
+commits finite component memory before this recurrent construction. The
+same core/approximation distinction applies in the original conditional
+part roles.
+
+For `corner-limit/v1`, the checker SHALL establish causal lawful concrete
+families approaching these approximation controllers and hence the original
+initial envelope. For each chosen delta it SHALL first establish that
+finite approximation controller's OWN positive elapsed rate c_delta, then
+choose the geometric error budget eta relative to the desired total error
+and c_delta. No rate uniform in delta or over all concrete histories is
+presumed. A fair finite controller need not attain rho; an unfair core
+alone is not fair sharpness evidence. The supplied recipe carries no epsilon, counter,
+clock mask or controller. If any reconstruction or limiting premise is
+unestablished, the required General route remains unavailable with the
+existing `route-unavailable`/`region-mdp` incomplete result, never a guessed
+value or `unsupported` for an admitted form. Transport qualification alone
+does not establish these native premises or a numerical proof.
 
 ### Reset-position projection
 
@@ -201,6 +427,74 @@ The existing monitor slot has exactly these alternatives:
 
 These rows are the explicit `reset-position/v1` projection, not permission
 to omit raw-graph rows under any other family.
+
+### Observed-reset-position projection
+
+When `projection` is `observed-reset-position/v1`, the checker SHALL derive
+exactly the following canonical retained clock set from the original checked
+model, independently of the certificate:
+
+1. The seed fields are every clock-field declaration read by an authored
+   guard, invariant, objective, urgency or applicability condition,
+   probability law or feasibility law. A clock-parameter read contributes
+   every field in that parameter's declared target range; a parameter with
+   no listed target range contributes ALL clock fields of the model.
+   Include every authored branch, identity and argument, without removing
+   reads because a selected policy or current state does not execute them.
+2. Use every declared clock-carry or collection-write dependency from a
+   source clock field into a destination clock field, including every branch
+   and possible parameter target. Starting with the seed fields, add a
+   source field whenever its destination is retained, and repeat to a fixed
+   point. The retained fields are exactly this LEAST fixed point, using the
+   checked declarations' identities. No additional field may be retained,
+   even when it is unrelated and always reset.
+3. Retain every possible live object or collection slot of each retained
+   field, including a slot that becomes live later. The shared key owner's
+   existing canonical clock-place order orders those places.
+
+The checker SHALL use this same derivation for source reconstruction and
+projected-key coverage. A supplied mask, certificate rows, optional
+conservative superset or selected-policy reachability cannot choose its
+membership. The causal proof below must still establish that this declared
+dependency closure captures every influence of an omitted age; an
+unestablished influence requires the general route rather than a different
+retained set under this tag.
+
+The checker SHALL establish the reset-position premises with every original
+initial live age zero, but with the post-operation reset premise applied to
+the retained places: every retained next-live age is zero after EVERY actual
+operation and feasible complete post choice. The remaining premises,
+including the bounded uniformly positive total leaving delays, nonclock P,
+on-origin reading, every-scheduler optimization and empty authored fairness
+set, remain unchanged. A surviving observed age requires the general route;
+it is not a reset merely because a selected execution never reads it.
+
+The checker SHALL establish a causal projection and lifting of histories
+that forgets only the other clock ages. The projection preserves complete
+nonclock states, object and collection shape, actual operation identities
+and observation positions, every original current draw and its probability,
+and every feasible complete post alternative. No no-op or empty-frame
+operation, racer, observation or fairness event is erased. The discarded
+ages give no additional information beyond the preserved timed history,
+and cannot affect future retained ages, legal delays, applicability, P,
+draw probabilities or feasible post choices. Thus corresponding histories
+have the same residence numerator and denominator, with no future draw
+information available to a choice.
+
+Under this tag, the existing shared key encoder includes exactly the
+independently derived retained clocks and their corners. The existing
+R/B/D/L monitors, row KeyText, raw PostState target, component equations,
+progress proof and realization grammar remain unchanged. A nonzero
+discarded post age does not become a nonzero retained R age. The checker
+SHALL compare the complete projected reachable coverage before numerical
+acceptance. Failure to establish any premise requires the general region
+route, with the existing incomplete outcome while it is unavailable.
+
+This discriminator adds no certificate member, supplied clock mask, key
+slot or legacy fallback. The checker SHALL continue to apply the full-source
+scan to `reset-position/v1`; it never infers this observation reduction from
+that tag or from omitted clock rows. Schema admission of either tag proves
+only transport shape, not the source-derived projection premises.
 
 ### Components, continuation and progress
 
@@ -374,6 +668,52 @@ and the probabilistic claim), never a proof about them.
 | FR-725-AC-7 | On FR-407-AC-32's two-phase cycle, maximum value and gain both transport exact 3/4 and fixed/v1, accepted independently; gain changed to 0 is rejected. Minimum carries an interior anchor and checks to the causal limiting 1/2. Existing untimed long-run certificate bytes are unchanged. | Test |
 | FR-725-AC-8 | Missing R/B/D/L coverage, B merged with singleton-draw D, omitted positive draws/post alternatives/unvisited components or altered predicate coverage are rejected against independent enumeration. Zero-time/nonresetting authored no-ops fail the staged premise; positive-time full-reset no-ops remain operations. | Test |
 | FR-725-AC-9 | The otherwise-valid two-phase reset model with a delay-weighted claim read `on origin` may use this staged family. The same claim `on each` with an always-true guard, or a guard reached with probability below 1, remains admitted but reports the existing required-general-region route-unavailable incomplete outcome; neither is certified as on-origin. The staged raw-key shape rejects nonnull instance or activation, and native claim binding rejects an origin-shaped certificate offered for either on-each claim before numerical checks. | Test |
+| FR-725-AC-10 | On FR-407-AC-32's two-phase cycle with a second, initially zero clock that survives operations but affects no retained age or reading, an independently established observed-reset projection preserves the exact extrema `1/2` and `3/4`. Derivation includes all selectable clock-parameter targets and carry dependencies. A surviving observed clock or a discarded age that can affect a retained age, legal delay, applicability, probability or feasible post prevents this projection; changing only the tag or omitting rows never establishes it. Every actual operation and observation remains represented. | Test |
+| FR-725-AC-11 | The closed delay-long-run schema admits `reset-position/v1` and `observed-reset-position/v1` with otherwise-valid fixed and strict-endpoint certificates. It refuses an unknown or absent projection, a supplied clock mask or extra root/timed/component member, and either declared projection offered to the legacy family. Existing reset-position certificates retain their original transport shape and full-source premises. Schema acceptance does not establish AC-10's semantic premises. | Test |
+| FR-725-AC-12 | In AC-10's model, let observed clock `x` govern the cycle, unobserved carried `y` affect no reading or retained age, and an unrelated clock `z` reset at every operation without being read or carried into `x`. The canonical retained field set is exactly `{x}`: both `y` and `z` are absent from the projected keys. The native checker rejects a certificate that additionally retains `z`, although it is always reset. A listed clock parameter contributes every declared target; an unlisted target range contributes all model clock fields, and a carry into a retained field adds its source before all-slot expansion. This membership is independent of the supplied rows and selected policy. | Test |
+| FR-725-AC-13 | The third disjoint General arm admits only the joint `delay-weighted-long-run`/`region-corner-envelope/v1` discriminator and the closed `corner-limit/v1` realization. It admits the five original optimization spellings and their required directional readings, and shared probability fairness records. Unknown or absent projections, mixed reset recipes, epsilon/counter/mask/controller members, wrong reading/optimization pairs and temporal-shaped fairness records are refused. Both old reset families and ordinary timed forms retain their original bytes and closed recipes. | Test |
+| FR-725-AC-14 | General complete keys preserve binding, instance and waiting/active activation, all authenticated clock-place slots and the distinct COMMIT role. The seven closed monitor tuples round-trip through the shared native owner; an unknown stage, wrong arity, model-only key, synthetic clock alias, added key slot, borrowed Deadline/Elapsed role, altered ready/fire reference, omitted/extra Given or original tie identity, changed pending draw or reordered canonical set is rejected by the owner or independent reconstruction. Only PostState embeds a raw complete array; embedded monitor references are KeyText. | Test |
+| FR-725-AC-15 | A conditional General certificate retains FR-407/FR-412's original ratio/optimum/vacuous roles and original instance/activation history. Its long-run post or long-run numerator rows are exact abstract values, not exact concrete continuation values throughout a region. An on-origin substitute, separately optimized numerator/denominator, omitted waiting/root-specific reset rows or unproved vacuity is rejected. Workload residual choices select the published workload extremum; inactive held P is false without reading P and virtual accounting stages do not activate or observe. | Test |
+| FR-725-AC-16 | Native independent reconstruction admits honest original-source evidence only after strict lawful cells, all-proposal causal completion, complete current-draw/post/ordered-tie law, integral full-grid resets, valid live geometry, source locks/idle, universal elapsed bounds, proper positive progress, fairness/observation coverage and initial-envelope sharpness are established. An omitted premise leaves General unavailable; schema/qualification acceptance alone proves none of these numerical obligations. A zero-policy loop does not become a source lock or a staying payoff. | Test |
+| FR-725-AC-17 | A persistent-offset model with setup delta in `(0,1)` has original initial infimum 0 and supremum 1 while concrete continuation gain `1-delta` varies within one region. Honest independently rebuilt General evidence is accepted; asserting a single exact concrete regional continuation, dropping the setup/activation history or changing a bound row is rejected. | Test |
+| FR-725-AC-18 | With Given delay 1 and Free delay in `(0,1)`, equal initial identity weights, and the winning operation disabling the other, an original strict Free-only winner rounded to endpoint 1 retains probability 1, not the endpoint-tie value `1/2`. Honest native General evidence retains the original T, current law and COMMIT region; an invented rounded tie, absent loser proposal or removed COMMIT is rejected. | Test |
+| FR-725-AC-19 | In the fresh-grid cycle, true phase 0 lasts exactly 1 ms; Grow creates Timer.x at 4500 us and enters false phase 1; Finish at Timer.x = 5 ms after exactly `1/2` ms resets the phase-0 clock and drops Timer. Honest native General evidence has exact ratio `2/3` and LCD 2, with a surviving observed age excluding the reset projections. Omitting/altering the nested Fresh constant, its live clock/place row, or a current law row is rejected. All static nested Fresh constants, including unexecuted branches, enter the independently rebuilt scale. Actual-position clock-P no-op and all-slot identity controls also remain required. | Test |
+| FR-725-AC-20 | A single Call receiver has two A identities A0/A1 from nonrandom parameter `n in {0,1}` and one B identity, all Given delay 1, with workload operation weights A = B = 1. A0/A1 set separate flags; B records their conjunction, disables all identities and enters a quiescent idle success tail. Original initial per-identity shares are `1/4`, `1/4`, `1/2`; honest General evidence has long-run success expectation `(1/2)*(1/3) = 1/6`. Recomputing the remaining A operation weight after the first A, yielding `1/4`, is rejected against the original immutable fire law. | Test |
+| FR-725-AC-21 | At true state s, A waits 1 and returns to s, B waits 1 and goes to false state t, and C at t waits 1 and returns to s, with strong fairness for B. Honest General evidence for the maximum initial envelope 1 uses the possibly unfair gain-optimal core A at s / C at t and independently established fair approximation controllers. Choosing B at s with any fixed rational probability `0 < delta < 1` has exact ratio `1/(1+delta)`, below 1 and tending to 1; increasingly sparse B/C excursions witness the fair limit. The checker accepts the envelope only after proving fair approximation coverage, proper routing, each controller's positive rate and the causal geometric error bound chosen after that rate. Treating core A alone as fair evidence, claiming a fixed delta controller attains 1, omitting the B/C cover or using an unestablished rate is rejected. | Test |
+| FR-725-AC-22 | On the Timer-return model below, honest independently reconstructed General evidence establishes maximum initial envelope 1 using an observation-free positive-elapsed core inside an independently accepting covered component. Every finite approximation retains the original fairness, recurrent actual observations and positive elapsed. Acceptance requires proper routing, positive core denominators, common core ratio and converging approximation ratios; each approximation's own positive rate is established before its geometric error budget. The paired one-way clock-P model has both initial envelopes 0; admitting its virtual waiting core as an independent staying payoff is rejected. Source claims use the legal interior bound `rational(1,2)`. | Test |
+
+### FR-725-AC-22
+
+The Timer-return model has one Call initially at phase 0, x = 0 and an
+empty Timer sequence of capacity one. There are no Given delays, fairness
+or urgency. P is `phase = 0 and x <= 1 ms`. Free Grow requires phase 0 and
+x > 0, carries Call.x, sets phase 1 and creates exactly one Timer with
+x = 0 and n = 0. The sole time invariant is
+`forall(e in ts: e.x <= 1 ms)`. Finish requires phase 1 and
+`forall(e in ts: e.x >= 1 ms)`; it restores phase 0, resets Call.x to zero
+and drops the Timer, restoring the original discrete state.
+
+For every finite wait of N ms, N > 0, before Grow, the original true observation is
+held through N, Grow observes false, and Finish observes true after exactly
+one false millisecond. Repeating the cycle has ratio `N/(N+1)`, tending to
+1. Native reconstruction preserves every full source post and live clock
+row, including Call.x carried at N, the fresh Timer and its removal. The
+positive-elapsed waiting core may supply ratio 1 only through the accepting
+return component and the required cover and limiting construction. Treating
+the core alone as an observing execution, dropping the return detour or a
+source-law row, or claiming a finite fixed-N cycle attains 1 is rejected.
+Never taking Grow instead requires qualified idle observations at advanced
+clocks; its true prefix is finite and its long-run payoff is 0.
+
+The paired one-way model starts with late = false and x = 0, with
+P = `not late and x <= 2 ms`. Its only free operation Send requires
+`not late and x > 1 ms`, sets late = true permanently and resets x = 0. It has
+no invariant, Given delay, fairness, urgency or return to a true-P actual
+position. Sending makes P permanently false; never sending eventually reads
+P false at qualified idle observations. Both initial envelopes are 0.
+Replacing those advanced idle readings with held truth, or admitting the
+virtual true-held positive waiting loop without an accepting return
+component, is rejected.
 
 ## Dependencies
 

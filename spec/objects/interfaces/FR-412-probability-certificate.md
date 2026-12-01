@@ -125,12 +125,20 @@ vectors SHALL remain distinct; None is not a fabricated zero component.
 
 The conditional timed delay-weighted long-run family of
 [FR-725](FR-725-timed-product-probability-certificate.md) has its own exact
-member set, endpoint-product rows and document-level realization. Its
+member sets, reset endpoint or General region-corner rows and document-level realization. Its
 transported component gain equals its dimensionless ratio value; centered
 gain is derived as gain minus value, exactly 0. Its top routing/ranks apply
 only before commit, and its causal recipe proves open-endpoint sharpness.
 Those conditional rules replace the ordinary gain, stationary-witness and
-ranking rules below only for that joint timed family. Other forms retain
+ranking rules below only for that joint timed family. General's
+`region-corner-envelope/v1` rows are exact on its rebuilt abstract graph;
+only the original initial envelope is equated with dense-time semantics.
+In an original conditional context, a General `long-run` part may discharge
+the exact abstract `post` role or the long-run `numerator` role under
+FR-725's role-bound universal and sharpness proof, without claiming exact
+concrete continuation values throughout an activation region. Its
+denominator/reset proofs and original activation history remain governed by
+the conditional rules below. Other forms retain
 their exact member sets and gain conventions unchanged.
 
 `check_probability_certificate` recompiles the package, re-admits the subject
