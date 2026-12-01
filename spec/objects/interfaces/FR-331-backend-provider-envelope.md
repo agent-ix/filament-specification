@@ -1254,7 +1254,13 @@ The diagnostic cause is exactly one of:
   for native accounting denial: the scalar counter, configured cap and
   consumed amount as `U64String`, exact denied amount as `Decimal`, and the
   published accounting charge-point spelling. `setting` is exactly
-  `accounting.<limit>`. Native cancellation is represented by the next case,
+  `accounting.<limit>` for the ten scalar counters. A native evaluation
+  session's `live_occurrences` denial instead names
+  `evaluation.live_occurrences`, preserving that session's actual configured
+  cap (the setting already owned by FR-352). It is not an eleventh scalar
+  grant member or an `accounting.live_occurrences` default; the caller must
+  supply the existing evaluation-session policy through its owning API.
+  Native cancellation is represented by the next case,
   never disguised as a work shortage.
 - `cancelled{source}` with `source` exactly `requested` or `deadline`,
   preserving the observed native cancellation source under diagnostic stop
