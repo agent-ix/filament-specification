@@ -86,7 +86,7 @@
       {"id": "UL-R01-missing-visit", "base": "UL-P01", "change": "Remove formula visit 2", "cause": "invalid-value", "locus": "/checked_term_data/use_locations"},
       {"id": "UL-R02-carrier-absent", "base": "UL-P01", "change": "Remove use_locations, then repeat removing checked_term_data", "cause": "invalid-value", "locus": "/checked_term_data/use_locations"},
       {"id": "UL-R03-duplicate", "base": "UL-P01", "change": "Duplicate row 1 at index 2", "cause": "conflicting-definition", "locus": "/checked_term_data/use_locations/2"},
-      {"id": "UL-R04-order", "base": "UL-P01", "change": "Swap formula rows 1 and 2", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/2"},
+      {"id": "UL-R04-order", "base": "UL-P01", "change": "Swap formula rows 1 and 2; re-encode the first swapped row's location as {up:0,down:[1]} from the preceding empty path, preserving its captured path [1] so this row passes every check before the later row's descending visit key is inspected", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/2"},
       {"id": "UL-R05-foreign-root", "base": "UL-P01", "change": "Row 0 root.declaration names a dependency's claim node", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/0/root/declaration"},
       {"id": "UL-R06-unknown-root-occurrence", "base": "UL-P01", "change": "Row 0 root.occurrence names no claim occurrence", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/0/root/occurrence"},
       {"id": "UL-R07-wrong-slot", "base": "UL-P01", "change": "Row 0 slot holds(formula_ordinal=0) selects the and connective, not a holds", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/0/root/slot"},
