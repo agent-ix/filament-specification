@@ -56,6 +56,28 @@ fn published_protocol_analysis_vectors_cover_both_engines_and_validate() {
                 .unwrap_or_default()
                 .is_empty());
             assert!(!case["question"].as_str().unwrap_or_default().is_empty());
+            let analyzer_case = &case["traceability"]["analyzer_case"];
+            assert!(!analyzer_case["path"]
+                .as_str()
+                .unwrap_or_default()
+                .is_empty());
+            assert!(!analyzer_case["test"]
+                .as_str()
+                .unwrap_or_default()
+                .is_empty());
+            assert!(!analyzer_case["trace"]
+                .as_str()
+                .unwrap_or_default()
+                .is_empty());
+            assert!(analyzer_case["item_index"].is_u64());
+            assert_eq!(
+                analyzer_case["expected_outcome"],
+                case["expected"]["analysis"]["settlement"]["result"]
+            );
+            let wire_case = &case["traceability"]["wire_case"];
+            assert!(!wire_case["path"].as_str().unwrap_or_default().is_empty());
+            assert!(!wire_case["test"].as_str().unwrap_or_default().is_empty());
+            assert!(!wire_case["trace"].as_str().unwrap_or_default().is_empty());
             let expected = &case["expected"];
             assert!(
                 validate.is_valid(expected),
