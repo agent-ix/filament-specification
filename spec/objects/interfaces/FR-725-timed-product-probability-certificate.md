@@ -206,14 +206,34 @@ to omit raw-graph rows under any other family.
 ### Observed-reset-position projection
 
 When `projection` is `observed-reset-position/v1`, the checker SHALL derive
-the retained clock places from the original checked model, independently of
-the certificate. It SHALL retain every possible live slot of every clock
-field that an authored guard, invariant, objective, urgency or applicability
-condition, probability law or feasibility law can read, including every
-selectable target of a clock parameter. It SHALL close this set under clock
-carries and other dependencies that can make a discarded age affect a
-retained next age or any of those readings. Selection by the certificate's
-rows, a supplied mask or only the chosen policy is forbidden.
+exactly the following canonical retained clock set from the original checked
+model, independently of the certificate:
+
+1. The seed fields are every clock-field declaration read by an authored
+   guard, invariant, objective, urgency or applicability condition,
+   probability law or feasibility law. A clock-parameter read contributes
+   every field in that parameter's declared target range; a parameter with
+   no listed target range contributes ALL clock fields of the model.
+   Include every authored branch, identity and argument, without removing
+   reads because a selected policy or current state does not execute them.
+2. Use every declared clock-carry or collection-write dependency from a
+   source clock field into a destination clock field, including every branch
+   and possible parameter target. Starting with the seed fields, add a
+   source field whenever its destination is retained, and repeat to a fixed
+   point. The retained fields are exactly this LEAST fixed point, using the
+   checked declarations' identities. No additional field may be retained,
+   even when it is unrelated and always reset.
+3. Retain every possible live object or collection slot of each retained
+   field, including a slot that becomes live later. The shared key owner's
+   existing canonical clock-place order orders those places.
+
+The checker SHALL use this same derivation for source reconstruction and
+projected-key coverage. A supplied mask, certificate rows, optional
+conservative superset or selected-policy reachability cannot choose its
+membership. The causal proof below must still establish that this declared
+dependency closure captures every influence of an omitted age; an
+unestablished influence requires the general route rather than a different
+retained set under this tag.
 
 The checker SHALL establish the reset-position premises with every original
 initial live age zero, but with the post-operation reset premise applied to
@@ -425,6 +445,7 @@ and the probabilistic claim), never a proof about them.
 | FR-725-AC-9 | The otherwise-valid two-phase reset model with a delay-weighted claim read `on origin` may use this staged family. The same claim `on each` with an always-true guard, or a guard reached with probability below 1, remains admitted but reports the existing required-general-region route-unavailable incomplete outcome; neither is certified as on-origin. The staged raw-key shape rejects nonnull instance or activation, and native claim binding rejects an origin-shaped certificate offered for either on-each claim before numerical checks. | Test |
 | FR-725-AC-10 | On FR-407-AC-32's two-phase cycle with a second, initially zero clock that survives operations but affects no retained age or reading, an independently established observed-reset projection preserves the exact extrema `1/2` and `3/4`. Derivation includes all selectable clock-parameter targets and carry dependencies. A surviving observed clock or a discarded age that can affect a retained age, legal delay, applicability, probability or feasible post prevents this projection; changing only the tag or omitting rows never establishes it. Every actual operation and observation remains represented. | Test |
 | FR-725-AC-11 | The closed delay-long-run schema admits `reset-position/v1` and `observed-reset-position/v1` with otherwise-valid fixed and strict-endpoint certificates. It refuses an unknown or absent projection, a supplied clock mask or extra root/timed/component member, and either declared projection offered to the legacy family. Existing reset-position certificates retain their original transport shape and full-source premises. Schema acceptance does not establish AC-10's semantic premises. | Test |
+| FR-725-AC-12 | In AC-10's model, let observed clock `x` govern the cycle, unobserved carried `y` affect no reading or retained age, and an unrelated clock `z` reset at every operation without being read or carried into `x`. The canonical retained field set is exactly `{x}`: both `y` and `z` are absent from the projected keys. The native checker rejects a certificate that additionally retains `z`, although it is always reset. A listed clock parameter contributes every declared target; an unlisted target range contributes all model clock fields, and a carry into a retained field adds its source before all-slot expansion. This membership is independent of the supplied rows and selected policy. | Test |
 
 ## Dependencies
 
