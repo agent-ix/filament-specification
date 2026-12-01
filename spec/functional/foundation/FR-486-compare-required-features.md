@@ -5,6 +5,8 @@ type: FR
 relationships:
   - target: "ix://agent-ix/filament-specification/US-004"
     type: traces_to
+  - target: "ix://agent-ix/filament-specification/FR-014"
+    type: depends_on
   - target: "ix://agent-ix/filament-specification/FR-017"
     type: depends_on
 ---
@@ -16,8 +18,8 @@ When a shared semantic reference carries required features, the reader shall com
 
 ## Inputs
 
-A shared semantic reference whose `requiredFeatures` member is selected by the
-[wire amendment](../../../proposals/shared-reference-2-draft/README.md).
+A shared semantic reference whose `requiredFeatures` member is defined by
+[FR-014](FR-014-read-exact-wire.md).
 
 ## Outputs
 
@@ -38,9 +40,10 @@ independently of the order it was written in. No global array sort applies.
 ## Dependencies
 
 - [US-004](../../usecase/US-004-retain-evidence-meaning.md) and [FR-017](FR-017-select-verification-artifact-roles.md).
+- [FR-014](FR-014-read-exact-wire.md) defines the closed reference envelope and its semantic projection.
 - [NFR-002](../../non-functional/NFR-002-classify-resource-incompleteness.md) preserves incomplete outcomes.
 - [IT-003](../../integration/IT-003-verification-reference-amendment.md) separates producer structure from a fully qualified shared reader.
 
 ## Status
 
-Accepted.
+Validated; no human acceptance is claimed.

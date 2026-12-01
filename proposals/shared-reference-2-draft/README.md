@@ -1,10 +1,10 @@
 # Verification reference amendment
 
-This private amendment, merged by specification PR #8 at `8ab058b`, addresses
-B's conditional review of that PR and is accepted by FS05 as an internal
-interchange contract. Independent consumer-specific qualification and public
-promotion remain separate.
-The state-core 1-draft schema is a separate version.
+This proposal records an earlier internal interchange shape. The public reader
+contract is specified by [FR-014](../../spec/functional/foundation/FR-014-read-exact-wire.md).
+Fixtures in this proposal are historical authored examples; they do not define
+production reader output. Regenerated production examples must come from real
+tool output. The state-core 1-draft schema is a separate version.
 
 ## Selected versions and scope
 
