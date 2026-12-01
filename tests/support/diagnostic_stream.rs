@@ -17,7 +17,7 @@ fn tc_431_diagnostic_grant_preserves_native_bounds_and_scalar_vocabulary() {
     assert!(grant.is_valid(good), "explicit zero and u64::MAX bounds");
     let limits = &good["scalar_limits"];
     let published = parsed(include_str!(
-        "../proposals/filament-v1/definitions/value-accounting-limit-kind-vectors.json"
+        "../../proposals/filament-v1/definitions/value-accounting-limit-kind-vectors.json"
     ));
     let names: BTreeSet<&str> = limits
         .as_object()
@@ -133,7 +133,7 @@ fn tc_431_diagnostic_causes_preserve_native_settings_charges_and_cancellation() 
     let cause = definition("LoadBufferingDiagnosticCause");
     let schema = parsed(SCHEMA);
     let points = parsed(include_str!(
-        "../proposals/filament-v1/definitions/value-accounting-charge-point-vectors.json"
+        "../../proposals/filament-v1/definitions/value-accounting-charge-point-vectors.json"
     ));
     assert_eq!(
         schema["$defs"]["DiagnosticChargePoint"]["enum"], points["charge_points"],

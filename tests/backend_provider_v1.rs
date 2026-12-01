@@ -46,7 +46,6 @@ const DEPENDENCY_FIXTURE: &str =
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
 
-
 fn parsed(text: &str) -> Value {
     serde_json::from_str(text).expect("authored JSON is valid")
 }
