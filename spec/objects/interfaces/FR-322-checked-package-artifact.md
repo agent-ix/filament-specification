@@ -1877,6 +1877,40 @@ the explicit `visit` of that slot, `occurrence` is one of that node's existing
 occurrence. The two `occurrence` members have different owners: the root's
 integer selects a claim; the row's `{role, ordinal}` selects an expression.
 
+**Owning declaration.** Before extracting consuming slots, the reader SHALL
+resolve each named declaration's own node using the existing declaration-key
+and declaration-set rules of "Rows of one declaration". A `claim_names` row
+is a consuming-root candidate exactly when its role is `claim` and its
+`declaration` is that declaration's own node. Every such actual claim
+occurrence is retained: the declaration's least claim row used by a name
+lookup does not discard other consuming-root candidates on the own node.
+Structurally equal authored declarations may therefore share one node while
+retaining separate roots, regions and explicit expression associations.
+Eligibility is per exact row, not per node: one node can be an own node for
+one declaration and carry a contributing row for another declaration.
+
+A derived conjunction's contributing `claim_names` rows SHALL remain
+unchanged, including their genuine occurrences, names, qualified names and
+whole contributing declaration regions. Those rows do not make its full
+conjoined condition a consuming use of each contributing declaration. The
+reader SHALL NOT extract slots from a known non-own contributing row, require
+coverage for it, widen its region, copy another declaration's expression
+occurrences, or derive an own node from display text, row position or source
+containment. A supplied use-location row selecting such a contributing root
+refuses `invalid_package`/`invalid-value` at `root/declaration`; it is not an
+ignored extra row. An unknown named claim ordinal still refuses at
+`root/occurrence`, after the ordinary local kind checks. Earlier declaration
+resolution refusals retain their existing precedence and loci.
+
+Non-wrapper `temporal_clause_names` claim rows remain their own consuming
+owners, including hybrid temporal clauses. Hyper roots retain the owning
+hyper claim through its body wrapper. The own-node rule changes no carrier
+shape, structural identity, formula ordinal or source-region containment.
+Every row-bearing visit of every eligible authored root remains mandatory;
+missing authored rows are not accepted because contributing roots are
+excluded. Dedicated constructions and expected outcomes are in
+[`use-location-root-vectors.json`](../../../proposals/checked-package-v2/use-location-root-vectors.json).
+
 The closed `slot` variants, in canonical slot-kind order, are:
 
 | Kind | Other members | Owning declaration and selected term |
@@ -1957,8 +1991,9 @@ existing graph/body and declaration-region joins, in this order:
    old whole-path `location` is `malformed_wire` at its offending member.
 2. In array order, check each row completely before the next. A foreign,
    absent, wrong-kind or wrapper `root.declaration` refuses
-   `invalid_package`/`invalid-value` at that member; an unknown owning claim
-   ordinal at `root/occurrence`; a slot that its declaration does not have,
+   `invalid_package`/`invalid-value` at that member; an unknown named claim
+   ordinal at `root/occurrence`; a known non-own contributing row at
+   `root/declaration`; a slot that its eligible declaration does not have,
    a wrong formula operation or an out-of-range slot index at `root/slot`.
 3. A repeated `(root, visit)` refuses `invalid_package`/`conflicting-definition`
    at the later row; a descending key refuses `invalid_package`/`invalid-value`
@@ -2001,6 +2036,17 @@ occurrence. Its root lookup and every cursor step consume the same caller
 allowance; dropping the cursor abandons reconstruction without changing the
 package. There is no new fixed path-depth or row-count ceiling: the existing
 input/output and work limits bound these operations.
+
+The typed root factory SHALL use the same own-declaration eligibility as
+admission. Once carrier availability and prepaid setup succeed, requesting a
+known non-own contributing root returns the existing typed `missing_root`
+condition, not a cursor over its derived conjunction or an empty success.
+The existing unavailable-channel outcome remains unchanged when the sidecar
+or `use_locations` member is absent; a present empty array remains distinct.
+An eligible slot with no row-bearing visit can return an empty cursor when
+the channel is present. Original setup/work denial and paid-prefix behavior
+retain their existing precedence; this rule creates no new limit, allowance
+or public carrier type.
 
 ## Structural node identity
 
@@ -7369,6 +7415,10 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-561 | UL-P05 returns the explicitly selected source-map region even when the occurrence has several regions. UL-P06 keeps its changed captured source-relative path with unchanged wire visits, ids, occurrence and region; UL-R14/R15 reject excessive/nonleast deltas. Each root's previous path begins empty; record/tuple/option component visits never reset it. Existing body-location origins and paths remain unchanged. | Test |
 | FR-322-AC-562 | UL-W01..W03 exercise deep and shared DAG use walks, exact finite-work boundary denial, decimal/path/storage charges before allocation, lending only the current full path, and drop/restart without package mutation. Exhaustion reports attempted work and the first uncharged locus without a partial package/view; an active-path cycle refuses `invalid_semantic_graph` at its first repeated node in root/walk order. | Test |
 | FR-322-AC-563 | Checked-package V2 has no independent `relation`/`membership` node: the schema refuses that node form as `malformed_wire` at `/semantic_graph/nodes/0` in schema stage (TW-35); population member types are domain declarations, while current `Membership{P, k}` and `AnyMembership{P}` are runtime model-state locations. | Test (TC-233) |
+| FR-322-AC-564 | UL-O-P01 preserves the authored Q1/Q2 and derived conjunction's contributing claim-name rows and regions, while consuming roots cover only each declaration's own node. UL-O-P02 retains every actual claim occurrence of equal authored declarations sharing an own node. UL-O-P03 proves eligibility is per declaration/claim row when one node is an own node for one declaration and a contributing node for another; neither node-wide exclusion nor least-claim selection loses a root. All genuine row regions and visit/term ordinals are unchanged. | Test |
+| FR-322-AC-565 | UL-O-R01..R06 preserve strict admission: a known non-own root is invalid at root/declaration, an unknown named ordinal at root/occurrence, a bad selected region at region, and missing authored coverage at /checked_term_data/use_locations. A supplied contributing row is refused before final missing coverage even when both defects occur. Earlier own-declaration ambiguity retains its claim-name refusal. No positive is obtained by deleting derived name rows, widening declaration regions or manufacturing source associations. | Test |
+| FR-322-AC-566 | UL-O-F01 requests a known derived contributing root from an admitted package with a present channel and receives typed missing_root after paid setup, while exact authored roots lend their own rows. UL-O-P04/F02 distinguish an absent channel's existing unavailable outcome from a present empty channel's eligible empty cursor and a non-own root's missing_root. Work denial and paid prefixes remain governed by AC-562; no factory or admission path substitutes a name/rank guess or resets a caller allowance. | Test |
+
 
 ### FR-322-AC-467
 

@@ -1,0 +1,851 @@
+{
+  "format": "filament.checked-package.use-root-vectors/v1",
+  "fixture_contract": "Construct genuine checked-package nodes using the existing structural-key rules, not the symbolic schema-example NodeRefs in this file. Start with the existing two-postcondition derived conjunction of FR-322-AC-465 / FR-105: authored state clauses A and B have conditions a and b; derived state clause G has the ordered Boolean conjunction of a and b with the same operation anchor/kind. Retain every normal schema, graph, type, body and name obligation. The tables below specify exact claim/source facts and expected consuming roots; source references are native. Row examples are schema examples whose symbolic node labels must be replaced by the constructed node identities for strict reader qualification. All identity ordering follows actual structural keys, not these labels. No vector authorizes deleting contributing name rows or weakening authored coverage/region membership. Schema qualification of these examples does not implement or qualify the strict own-declaration resolver.",
+  "base": {
+    "claim_names": [
+      {
+        "declaration": {
+          "package": "own-root-fixture",
+          "path": [
+            "A"
+          ],
+          "ordinal": 0
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "name": "Q1",
+        "qualified_name": [
+          "Q1"
+        ],
+        "declaration_region": {
+          "source": {
+            "authority": "fixture",
+            "identity": "own-roots"
+          },
+          "start": 0,
+          "end": 80
+        }
+      },
+      {
+        "declaration": {
+          "package": "own-root-fixture",
+          "path": [
+            "B"
+          ],
+          "ordinal": 0
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "name": "Q2",
+        "qualified_name": [
+          "Q2"
+        ],
+        "declaration_region": {
+          "source": {
+            "authority": "fixture",
+            "identity": "own-roots"
+          },
+          "start": 100,
+          "end": 180
+        }
+      },
+      {
+        "declaration": {
+          "package": "own-root-fixture",
+          "path": [
+            "G"
+          ],
+          "ordinal": 0
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "name": "Q1",
+        "qualified_name": [
+          "Q1"
+        ],
+        "declaration_region": {
+          "source": {
+            "authority": "fixture",
+            "identity": "own-roots"
+          },
+          "start": 0,
+          "end": 80
+        }
+      },
+      {
+        "declaration": {
+          "package": "own-root-fixture",
+          "path": [
+            "G"
+          ],
+          "ordinal": 0
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 1
+        },
+        "name": "Q2",
+        "qualified_name": [
+          "Q2"
+        ],
+        "declaration_region": {
+          "source": {
+            "authority": "fixture",
+            "identity": "own-roots"
+          },
+          "start": 100,
+          "end": 180
+        }
+      }
+    ],
+    "use_locations": [
+      {
+        "root": {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "A"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        },
+        "visit": 0,
+        "application": {
+          "package": "own-root-fixture",
+          "path": [
+            "a"
+          ],
+          "ordinal": 0
+        },
+        "occurrence": {
+          "role": "expression",
+          "ordinal": 0
+        },
+        "term_ordinal": 0,
+        "region": {
+          "source": {
+            "authority": "fixture",
+            "identity": "own-roots"
+          },
+          "start": 10,
+          "end": 20
+        },
+        "location": {
+          "up": 0,
+          "down": []
+        }
+      },
+      {
+        "root": {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "B"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        },
+        "visit": 0,
+        "application": {
+          "package": "own-root-fixture",
+          "path": [
+            "b"
+          ],
+          "ordinal": 0
+        },
+        "occurrence": {
+          "role": "expression",
+          "ordinal": 0
+        },
+        "term_ordinal": 0,
+        "region": {
+          "source": {
+            "authority": "fixture",
+            "identity": "own-roots"
+          },
+          "start": 110,
+          "end": 120
+        },
+        "location": {
+          "up": 0,
+          "down": []
+        }
+      }
+    ],
+    "eligible_roots": [
+      {
+        "declaration": {
+          "package": "own-root-fixture",
+          "path": [
+            "A"
+          ],
+          "ordinal": 0
+        },
+        "occurrence": 0,
+        "slot": {
+          "kind": "state_condition"
+        }
+      },
+      {
+        "declaration": {
+          "package": "own-root-fixture",
+          "path": [
+            "B"
+          ],
+          "ordinal": 0
+        },
+        "occurrence": 0,
+        "slot": {
+          "kind": "state_condition"
+        }
+      }
+    ],
+    "non_own_roots": [
+      {
+        "declaration": {
+          "package": "own-root-fixture",
+          "path": [
+            "G"
+          ],
+          "ordinal": 0
+        },
+        "occurrence": 0,
+        "slot": {
+          "kind": "state_condition"
+        }
+      },
+      {
+        "declaration": {
+          "package": "own-root-fixture",
+          "path": [
+            "G"
+          ],
+          "ordinal": 0
+        },
+        "occurrence": 1,
+        "slot": {
+          "kind": "state_condition"
+        }
+      }
+    ],
+    "declaration_sets": {
+      "A": [
+        "Q1"
+      ],
+      "B": [
+        "Q2"
+      ],
+      "G": [
+        "Q1",
+        "Q2"
+      ]
+    }
+  },
+  "positive": [
+    {
+      "id": "UL-O-P01-derived-contributors",
+      "rule": "Use base unchanged. Preserve all four name rows and their two distinct declaration regions; supply the two authored condition rows only. G contributes both names but is not an additional consuming root.",
+      "expected": "admitted",
+      "eligible_roots": [
+        {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "A"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        },
+        {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "B"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        }
+      ],
+      "name_rows": 4
+    },
+    {
+      "id": "UL-O-P02-shared-authored-occurrences",
+      "rule": "A and B are equal authored conditions with one shared own node S. Give S genuine claim occurrences 0 and 1 for Q1 [0,80] and Q2 [100,180], and distinct captured expression occurrences 0 and 1 on shared application a with selected regions [10,20] and [110,120]. Add distinct authored Q3 on T with its own region [200,280]. G conjoins S and T and carries all three contributing names. Its declaration set is {Q1,Q2,Q3}; S is the own node for Q1 and Q2. Both S roots require rows; never choose only its least claim occurrence.",
+      "expected": "admitted",
+      "eligible_roots": [
+        {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "S"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        },
+        {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "S"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": 1,
+          "slot": {
+            "kind": "state_condition"
+          }
+        },
+        {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "T"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        }
+      ],
+      "shared_claim_names": [
+        {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "S"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "name": "Q1",
+          "qualified_name": [
+            "Q1"
+          ],
+          "declaration_region": {
+            "source": {
+              "authority": "fixture",
+              "identity": "own-roots"
+            },
+            "start": 0,
+            "end": 80
+          }
+        },
+        {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "S"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": {
+            "role": "claim",
+            "ordinal": 1
+          },
+          "name": "Q2",
+          "qualified_name": [
+            "Q2"
+          ],
+          "declaration_region": {
+            "source": {
+              "authority": "fixture",
+              "identity": "own-roots"
+            },
+            "start": 100,
+            "end": 180
+          }
+        }
+      ],
+      "shared_rows": [
+        {
+          "root": {
+            "declaration": {
+              "package": "own-root-fixture",
+              "path": [
+                "S"
+              ],
+              "ordinal": 0
+            },
+            "occurrence": 0,
+            "slot": {
+              "kind": "state_condition"
+            }
+          },
+          "visit": 0,
+          "application": {
+            "package": "own-root-fixture",
+            "path": [
+              "a"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": {
+            "role": "expression",
+            "ordinal": 0
+          },
+          "term_ordinal": 0,
+          "region": {
+            "source": {
+              "authority": "fixture",
+              "identity": "own-roots"
+            },
+            "start": 10,
+            "end": 20
+          },
+          "location": {
+            "up": 0,
+            "down": []
+          }
+        },
+        {
+          "root": {
+            "declaration": {
+              "package": "own-root-fixture",
+              "path": [
+                "S"
+              ],
+              "ordinal": 0
+            },
+            "occurrence": 1,
+            "slot": {
+              "kind": "state_condition"
+            }
+          },
+          "visit": 0,
+          "application": {
+            "package": "own-root-fixture",
+            "path": [
+              "a"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": {
+            "role": "expression",
+            "ordinal": 1
+          },
+          "term_ordinal": 0,
+          "region": {
+            "source": {
+              "authority": "fixture",
+              "identity": "own-roots"
+            },
+            "start": 110,
+            "end": 120
+          },
+          "location": {
+            "up": 0,
+            "down": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "UL-O-P03-per-occurrence-eligibility",
+      "rule": "In the declaration-table variant, A names Q1, B names Q2, and G carries contributing Q1/Q2 rows plus an authored Q3 row at claim occurrence 2 with region [200,280]. Q3 has no other node. G is therefore Q3 own node but not Q1/Q2 own node, by the unchanged nested declaration-set rule. Keep genuine G condition expression occurrences and source-map regions within Q3 region for that root, independently of a/b original selected regions under A/B. No occurrence or region is copied from Q1/Q2. This wire construction exercises existing name resolution and does not prescribe an FSL optimization or claim name from a display label.",
+      "expected": "admitted",
+      "eligible_roots": [
+        {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "A"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        },
+        {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "B"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        },
+        {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "G"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": 2,
+          "slot": {
+            "kind": "state_condition"
+          }
+        }
+      ],
+      "additional_name": {
+        "declaration": {
+          "package": "own-root-fixture",
+          "path": [
+            "G"
+          ],
+          "ordinal": 0
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 2
+        },
+        "name": "Q3",
+        "qualified_name": [
+          "Q3"
+        ],
+        "declaration_region": {
+          "source": {
+            "authority": "fixture",
+            "identity": "own-roots"
+          },
+          "start": 200,
+          "end": 280
+        }
+      },
+      "non_own_roots": [
+        {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "G"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        },
+        {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "G"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": 1,
+          "slot": {
+            "kind": "state_condition"
+          }
+        }
+      ]
+    },
+    {
+      "id": "UL-O-P04-empty-authored-slots",
+      "rule": "Use the base name/declaration-set pattern but each authored condition is an atomic Boolean literal, so the eligible A/B expression walks have zero row-bearing visits. G still has the derived conjunction application; it is excluded as a non-own root. Both an absent channel and a present empty array admit, retaining all name rows. Neither requires invented rows for atomic values.",
+      "expected": "admitted",
+      "eligible_roots": [
+        {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "A"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        },
+        {
+          "declaration": {
+            "package": "own-root-fixture",
+            "path": [
+              "B"
+            ],
+            "ordinal": 0
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        }
+      ],
+      "expected_row_count": 0
+    }
+  ],
+  "reader_refusals": [
+    {
+      "id": "UL-O-R01-extra-contributing-root",
+      "base": "UL-O-P01",
+      "change": "Prepend a shape-valid row with G occurrence 0/state_condition and a genuine reached application/expression/region. Root eligibility precedes source/visit checks; the supplied extra is not ignored.",
+      "root": {
+        "declaration": {
+          "package": "own-root-fixture",
+          "path": [
+            "G"
+          ],
+          "ordinal": 0
+        },
+        "occurrence": 0,
+        "slot": {
+          "kind": "state_condition"
+        }
+      },
+      "code": "invalid_package",
+      "cause": "invalid-value",
+      "locus": "/checked_term_data/use_locations/0/root/declaration"
+    },
+    {
+      "id": "UL-O-R02-missing-authored-row",
+      "base": "UL-O-P01",
+      "change": "Remove A authored condition row, preserving all contributing name rows and the other valid supplied rows.",
+      "code": "invalid_package",
+      "cause": "invalid-value",
+      "locus": "/checked_term_data/use_locations"
+    },
+    {
+      "id": "UL-O-R03-outside-authored-owner",
+      "base": "UL-O-P01",
+      "change": "The A row explicitly selects a genuine source-map region [110,120] outside Q1 [0,80]. Keep membership valid by adding that selected occurrence/region, so owning-declaration containment is the deciding defect.",
+      "code": "invalid_package",
+      "cause": "invalid-value",
+      "locus": "/checked_term_data/use_locations/0/region"
+    },
+    {
+      "id": "UL-O-R04-unknown-named-occurrence",
+      "base": "UL-O-P01",
+      "change": "The first row uses locally valid state node G but unknown claim occurrence 99, which has no exact claim-name row. It is not classified as a known contributing row.",
+      "root": {
+        "declaration": {
+          "package": "own-root-fixture",
+          "path": [
+            "G"
+          ],
+          "ordinal": 0
+        },
+        "occurrence": 99,
+        "slot": {
+          "kind": "state_condition"
+        }
+      },
+      "code": "invalid_package",
+      "cause": "invalid-value",
+      "locus": "/checked_term_data/use_locations/0/root/occurrence"
+    },
+    {
+      "id": "UL-O-R05-extra-before-missing",
+      "base": "UL-O-P01",
+      "change": "Remove A authored row, then prepend the extra contributing G/0 row of R01 with activation_guard, which is not a state-clause slot. Root eligibility refuses before slot validation and final missing-authored-coverage.",
+      "root": {
+        "declaration": {
+          "package": "own-root-fixture",
+          "path": [
+            "G"
+          ],
+          "ordinal": 0
+        },
+        "occurrence": 0,
+        "slot": {
+          "kind": "activation_guard"
+        }
+      },
+      "code": "invalid_package",
+      "cause": "invalid-value",
+      "locus": "/checked_term_data/use_locations/0/root/declaration"
+    },
+    {
+      "id": "UL-O-R06-existing-name-ambiguity",
+      "base": "UL-O-P01",
+      "change": "Add another node H whose declaration set for Q1 is {Q1,Q3} while G set remains {Q1,Q2}, and remove A so no strict smallest set exists. Preserve ordinary valid row shapes/regions and use the last Q1 claim-name row index as i. Existing declaration-name admission refuses before use-location root extraction.",
+      "code": "ambiguous_declaration",
+      "cause": "ambiguous-name",
+      "locus": "/claim_names/{i}/qualified_name"
+    }
+  ],
+  "factory_cases": [
+    {
+      "id": "UL-O-F01-derived-root",
+      "base": "UL-O-P01",
+      "channel": "present",
+      "requests": [
+        {
+          "root": {
+            "declaration": {
+              "package": "own-root-fixture",
+              "path": [
+                "A"
+              ],
+              "ordinal": 0
+            },
+            "occurrence": 0,
+            "slot": {
+              "kind": "state_condition"
+            }
+          },
+          "expected": "rows",
+          "visits": [
+            0
+          ]
+        },
+        {
+          "root": {
+            "declaration": {
+              "package": "own-root-fixture",
+              "path": [
+                "B"
+              ],
+              "ordinal": 0
+            },
+            "occurrence": 0,
+            "slot": {
+              "kind": "state_condition"
+            }
+          },
+          "expected": "rows",
+          "visits": [
+            0
+          ]
+        },
+        {
+          "root": {
+            "declaration": {
+              "package": "own-root-fixture",
+              "path": [
+                "G"
+              ],
+              "ordinal": 0
+            },
+            "occurrence": 0,
+            "slot": {
+              "kind": "state_condition"
+            }
+          },
+          "expected": "missing_root"
+        },
+        {
+          "root": {
+            "declaration": {
+              "package": "own-root-fixture",
+              "path": [
+                "G"
+              ],
+              "ordinal": 0
+            },
+            "occurrence": 1,
+            "slot": {
+              "kind": "state_condition"
+            }
+          },
+          "expected": "missing_root"
+        }
+      ],
+      "rule": "Use sufficient explicit finite caller work; setup and eligibility consume the same original allowance. Derived metadata remains in the admitted package; no fake empty cursor is returned."
+    },
+    {
+      "id": "UL-O-F02-availability-and-empty",
+      "base": "UL-O-P04",
+      "requests": [
+        {
+          "root": {
+            "declaration": {
+              "package": "own-root-fixture",
+              "path": [
+                "A"
+              ],
+              "ordinal": 0
+            },
+            "occurrence": 0,
+            "slot": {
+              "kind": "state_condition"
+            }
+          },
+          "channel": "absent",
+          "expected": "unavailable"
+        },
+        {
+          "root": {
+            "declaration": {
+              "package": "own-root-fixture",
+              "path": [
+                "G"
+              ],
+              "ordinal": 0
+            },
+            "occurrence": 0,
+            "slot": {
+              "kind": "state_condition"
+            }
+          },
+          "channel": "absent",
+          "expected": "unavailable"
+        },
+        {
+          "root": {
+            "declaration": {
+              "package": "own-root-fixture",
+              "path": [
+                "A"
+              ],
+              "ordinal": 0
+            },
+            "occurrence": 0,
+            "slot": {
+              "kind": "state_condition"
+            }
+          },
+          "channel": "present_empty",
+          "expected": "empty_cursor"
+        },
+        {
+          "root": {
+            "declaration": {
+              "package": "own-root-fixture",
+              "path": [
+                "G"
+              ],
+              "ordinal": 0
+            },
+            "occurrence": 0,
+            "slot": {
+              "kind": "state_condition"
+            }
+          },
+          "channel": "present_empty",
+          "expected": "missing_root"
+        }
+      ],
+      "rule": "Preserve existing unavailable-channel precedence. A present empty carrier allows an eligible zero-visit slot, but does not make a contributing root eligible. Existing work denial/paid-prefix behavior remains unchanged."
+    }
+  ]
+}
