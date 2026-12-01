@@ -315,10 +315,17 @@ The checker SHALL derive physical source locks and idle continuations
 independently. A schedulable zero-elapsed policy cycle is not a source lock.
 All-zero end components retain their exits and no invented staying payoff.
 Each component's policy rows SHALL select a gain-optimal CORE, which need
-not itself be fair. From every state of that component, every reachable
-nonterminal bottom class of the core SHALL have positive elapsed and
-recurrent actual observations, and its independently checked recurrent ratio
-SHALL equal the component ratio rho. All-action
+not itself be fair or have recurrent actual observations. From every state
+of that component, every reachable nonterminal bottom class of the core
+SHALL have positive elapsed, and its independently checked recurrent ratio
+SHALL equal the component ratio rho. Such a core supplies a candidate
+staying ratio only within a component independently established as
+accepting for the original observation and fairness obligations through
+the cover and approximation construction below. An observation-free core
+alone supplies neither acceptance nor a source staying payoff. A
+nonaccepting virtual end component contributes only its genuine exits;
+independently source-derived terminal idle and lock payoffs retain their
+existing meanings. All-action
 gain/bias bounds, proper transient routing and bounded potentials SHALL
 establish the universal directional elapsed bounds over arbitrary admitted
 histories, including zero-elapsed excursions. A feasible bias whose tight
@@ -673,6 +680,40 @@ and the probabilistic claim), never a proof about them.
 | FR-725-AC-19 | In the fresh-grid cycle, true phase 0 lasts exactly 1 ms; Grow creates Timer.x at 4500 us and enters false phase 1; Finish at Timer.x = 5 ms after exactly `1/2` ms resets the phase-0 clock and drops Timer. Honest native General evidence has exact ratio `2/3` and LCD 2, with a surviving observed age excluding the reset projections. Omitting/altering the nested Fresh constant, its live clock/place row, or a current law row is rejected. All static nested Fresh constants, including unexecuted branches, enter the independently rebuilt scale. Actual-position clock-P no-op and all-slot identity controls also remain required. | Test |
 | FR-725-AC-20 | A single Call receiver has two A identities A0/A1 from nonrandom parameter `n in {0,1}` and one B identity, all Given delay 1, with workload operation weights A = B = 1. A0/A1 set separate flags; B records their conjunction, disables all identities and enters a quiescent idle success tail. Original initial per-identity shares are `1/4`, `1/4`, `1/2`; honest General evidence has long-run success expectation `(1/2)*(1/3) = 1/6`. Recomputing the remaining A operation weight after the first A, yielding `1/4`, is rejected against the original immutable fire law. | Test |
 | FR-725-AC-21 | At true state s, A waits 1 and returns to s, B waits 1 and goes to false state t, and C at t waits 1 and returns to s, with strong fairness for B. Honest General evidence for the maximum initial envelope 1 uses the possibly unfair gain-optimal core A at s / C at t and independently established fair approximation controllers. Choosing B at s with any fixed rational probability `0 < delta < 1` has exact ratio `1/(1+delta)`, below 1 and tending to 1; increasingly sparse B/C excursions witness the fair limit. The checker accepts the envelope only after proving fair approximation coverage, proper routing, each controller's positive rate and the causal geometric error bound chosen after that rate. Treating core A alone as fair evidence, claiming a fixed delta controller attains 1, omitting the B/C cover or using an unestablished rate is rejected. | Test |
+| FR-725-AC-22 | On the Timer-return model below, honest independently reconstructed General evidence establishes maximum initial envelope 1 using an observation-free positive-elapsed core inside an independently accepting covered component. Every finite approximation retains the original fairness, recurrent actual observations and positive elapsed. Acceptance requires proper routing, positive core denominators, common core ratio and converging approximation ratios; each approximation's own positive rate is established before its geometric error budget. The paired one-way clock-P model has both initial envelopes 0; admitting its virtual waiting core as an independent staying payoff is rejected. Source claims use the legal interior bound `rational(1,2)`. | Test |
+
+### FR-725-AC-22
+
+The Timer-return model has one Call initially at phase 0, x = 0 and an
+empty Timer sequence of capacity one. There are no Given delays, fairness
+or urgency. P is `phase = 0 and x <= 1 ms`. Free Grow requires phase 0 and
+x > 0, carries Call.x, sets phase 1 and creates exactly one Timer with
+x = 0 and n = 0. The sole time invariant is
+`forall(e in ts: e.x <= 1 ms)`. Finish requires phase 1 and
+`forall(e in ts: e.x >= 1 ms)`; it restores phase 0, resets Call.x to zero
+and drops the Timer, restoring the original discrete state.
+
+For every finite wait of N ms, N > 0, before Grow, the original true observation is
+held through N, Grow observes false, and Finish observes true after exactly
+one false millisecond. Repeating the cycle has ratio `N/(N+1)`, tending to
+1. Native reconstruction preserves every full source post and live clock
+row, including Call.x carried at N, the fresh Timer and its removal. The
+positive-elapsed waiting core may supply ratio 1 only through the accepting
+return component and the required cover and limiting construction. Treating
+the core alone as an observing execution, dropping the return detour or a
+source-law row, or claiming a finite fixed-N cycle attains 1 is rejected.
+Never taking Grow instead requires qualified idle observations at advanced
+clocks; its true prefix is finite and its long-run payoff is 0.
+
+The paired one-way model starts with late = false and x = 0, with
+P = `not late and x <= 2 ms`. Its only free operation Send requires
+`not late and x > 1 ms`, sets late = true permanently and resets x = 0. It has
+no invariant, Given delay, fairness, urgency or return to a true-P actual
+position. Sending makes P permanently false; never sending eventually reads
+P false at qualified idle observations. Both initial envelopes are 0.
+Replacing those advanced idle readings with held truth, or admitting the
+virtual true-held positive waiting loop without an accepting return
+component, is rejected.
 
 ## Dependencies
 
