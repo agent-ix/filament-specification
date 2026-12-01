@@ -70,7 +70,10 @@ runs.
     with a temporal body ([FR-396](../../functional/analysis/FR-396-classify-hyperproperty-forms.md))
     each entry also carries `"loop_entry":"<decimal>"`, the position at which
     the path's last step closes its loop, so the path is a lasso; no other
-    form carries `loop_entry`;
+    form carries `loop_entry`. A phase 0 sampled witness is carried as the
+    `source` of its corresponding `paths` entry; `source` is `sampled` and
+    names its seed and trace index. The producer does not add a separate
+    top-level `sampled` member;
   - `{"type":"graph-evidence","arm":"trap","instance":<Instance>,"stem":<ModelPath>}`
     — `stem` ends at the trap node;
   - `{"type":"graph-evidence","arm":"path-pair","instance":<Instance>,"stem":<ModelPath>,"first":[<step>, ...],"second":[<step>, ...]}`
@@ -181,7 +184,7 @@ member:
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-393-AC-1 | Each of the four arms serializes and reads back byte-identically under RFC 8785 JCS with exactly the members above. | Test (TC-335, TC-349) |
-| FR-393-AC-2 | A `witness` arm carries one entry per initial state in index order, each with its source; a `sampled` source names its seed and trace index. | Test (TC-331, TC-335) |
+| FR-393-AC-2 | A `witness` arm carries one `paths` entry per initial state in index order, each with its source; a phase 0 sampled witness is carried on the corresponding path with source `sampled`, naming its seed and trace index. A separate top-level `sampled` member is not part of GraphEvidence and is refused by the closed schema. | Test (TC-331, TC-335) |
 | FR-393-AC-3 | An unknown arm, a missing or duplicate member, a witness arm with the wrong number or order of entries, an out-of-range initial index, a misplaced or out-of-range `loop_entry` and a mismatched instance each refuse as `invalid_runtime_input`/`invalid-value` before replay. | Test (TC-335) |
 | FR-393-AC-5 | An `undefined` arm carries its `undefined-evaluation` value (state key, locus and catalogued reason, plus the predicate for a claim predicate or the FR-181 transition identity for a guard) and reads back with it; an `undefined` arm without it, with an uncatalogued reason, with both `predicate` and `transition`, with a `transition` not enabled-tested at the stem's last state, or an `undefined` member on another arm refuses before replay. | Test (TC-335, TC-349) |
 | FR-393-AC-4 | Two envelopes whose evidence is equal but whose subject or claim differs have different obligation identities. | Test (TC-335) |

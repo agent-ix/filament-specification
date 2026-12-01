@@ -3585,7 +3585,8 @@
         "/results/1/counterexample": "FR-393",
         "/counterexamples/0/counterexample": "FR-393",
         "/counterexamples/1/counterexample": "FR-400",
-        "/results/3/evidence": "FR-391"
+        "/results/3/evidence": "FR-393",
+        "/results/3/evidence/paths/0/source": "FR-393"
       },
       "document": {
         "contract_version": "filament.backend-provider/v1",
@@ -3665,7 +3666,9 @@
                     "steps": []
                   },
                   "source": {
-                    "type": "explored"
+                    "type": "sampled",
+                    "seed": "42",
+                    "trace_index": "3"
                   }
                 }
               ]
@@ -12499,6 +12502,18 @@
           "op": "replace",
           "path": "/counterexamples/0/counterexample/arm",
           "value": "cycle"
+        }
+      ]
+    },
+    {
+      "name": "graph-evidence-extra-top-level-sampled",
+      "base": "state-graph-and-hyper-outcome",
+      "owner": "FR-393",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/results/3/evidence/sampled",
+          "value": []
         }
       ]
     },
