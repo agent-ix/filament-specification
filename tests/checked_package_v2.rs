@@ -20584,6 +20584,75 @@ const NODE_INDEX_VECTORS: &str =
     include_str!("../proposals/checked-package-v2/node-index-vectors.json");
 const CHECKED_TERM_DATA_VECTORS: &str =
     include_str!("../proposals/checked-package-v2/checked-term-data-vectors.json");
+
+/// Schema qualification only: semantic use/occurrence joins belong to the
+/// strict reader and producer tests described by TC-2090.
+#[trace("TC-2090", "FR-322-AC-557")]
+#[test]
+fn tc_2090_use_location_schema_rows() {
+    let vectors = parsed_fixture(CHECKED_TERM_DATA_VECTORS);
+    let cases = &vectors["use_locations"];
+    let row = &cases["row"];
+    let row_schema = def_validator("UseSemanticLocation");
+    let slot_schema = def_validator("UseLocationSlot");
+    let carrier_schema = def_validator("CheckedTermData");
+    assert!(row_schema.is_valid(row), "the published complete row");
+    let slots = cases["slot_schema_cases"].as_array().expect("slot cases");
+    assert_eq!(slots.len(), 18, "every published slot shape is exercised");
+    for case in slots {
+        let id = case["id"].as_str().expect("case id");
+        let expected = case["valid"].as_bool().expect("expected validity");
+        assert_eq!(slot_schema.is_valid(&case["value"]), expected, "{id}");
+        let mut candidate = row.clone();
+        candidate["root"]["slot"] = case["value"].clone();
+        assert_eq!(row_schema.is_valid(&candidate), expected, "{id}: full row");
+    }
+    let mutations = cases["row_mutations"].as_array().expect("row mutations");
+    assert_eq!(mutations.len(), 11, "every published row defect is exercised");
+    for case in mutations {
+        let id = case["id"].as_str().expect("case id");
+        let mut candidate = row.clone();
+        if let Some(pointer) = case["remove"].as_str() {
+            let (parent, member) = pointer.rsplit_once('/').expect("member pointer");
+            candidate
+                .pointer_mut(parent)
+                .expect("mutation parent")
+                .as_object_mut()
+                .expect("object parent")
+                .remove(member)
+                .expect("published member exists");
+        } else {
+            let pointer = case["set"].as_str().expect("set pointer");
+            let (parent, member) = pointer.rsplit_once('/').expect("member pointer");
+            candidate
+                .pointer_mut(parent)
+                .expect("mutation parent")
+                .as_object_mut()
+                .expect("object parent")
+                .insert(member.to_owned(), case["value"].clone());
+        }
+        assert_eq!(
+            row_schema.is_valid(&candidate),
+            case["valid"].as_bool().expect("expected validity"),
+            "{id}"
+        );
+    }
+    let carrier = json!({
+        "equality_decisions": [], "protocol_locations": [], "dispatch_tables": [],
+        "probabilistic_claims": [], "body_locations": [], "use_locations": [row]
+    });
+    assert!(
+        carrier_schema.is_valid(&carrier),
+        "the containing closed carrier"
+    );
+    let mut wrong = carrier;
+    wrong["use_locations"] = json!({});
+    assert!(
+        !carrier_schema.is_valid(&wrong),
+        "the new carrier member is an array"
+    );
+}
+
 const TEMPORAL_FAIRNESS_TARGET_VECTORS: &str = include_str!(
     "../proposals/checked-package-v2/temporal-fairness-target-vectors.json"
 );
