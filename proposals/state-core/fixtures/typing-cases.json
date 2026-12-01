@@ -406,11 +406,11 @@
       "inputValidation": "valid-under-hypotheses",
       "expected": {
         "syntax": "parsed",
-        "typing": "refused",
-        "diagnostic": "ill_typed",
+        "typing": "accepted-under-hypotheses",
+        "type": "Bool",
         "evaluation": {
-          "state": "not-started",
-          "logicalValue": "absent"
+          "state": "completed-under-hypotheses",
+          "value": true
         }
       }
     },
