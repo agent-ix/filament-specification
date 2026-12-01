@@ -109,7 +109,8 @@ true. A true-predicate lock is in that set but still has payoff 0.
 
 `timed` has exactly `route`, `unit`, `scale`, `form`, `semantics`, `reading`,
 `projection`: route `region`, form `delay-weighted-long-run`, semantics
-`directional-limits/v1`, projection `reset-position/v1`, the checked unit's
+`directional-limits/v1`, projection `reset-position/v1` or
+`observed-reset-position/v1`, the checked unit's
 existing canonical JSON identity and its positive LCD scale as a canonical
 decimal string. Optimization/reading is `minimum`/`liminf` for a `>=` claim
 and `maximum`/`limsup` for `<=`. These tags identify the normative
@@ -201,6 +202,54 @@ The existing monitor slot has exactly these alternatives:
 
 These rows are the explicit `reset-position/v1` projection, not permission
 to omit raw-graph rows under any other family.
+
+### Observed-reset-position projection
+
+When `projection` is `observed-reset-position/v1`, the checker SHALL derive
+the retained clock places from the original checked model, independently of
+the certificate. It SHALL retain every possible live slot of every clock
+field that an authored guard, invariant, objective, urgency or applicability
+condition, probability law or feasibility law can read, including every
+selectable target of a clock parameter. It SHALL close this set under clock
+carries and other dependencies that can make a discarded age affect a
+retained next age or any of those readings. Selection by the certificate's
+rows, a supplied mask or only the chosen policy is forbidden.
+
+The checker SHALL establish the reset-position premises with every original
+initial live age zero, but with the post-operation reset premise applied to
+the retained places: every retained next-live age is zero after EVERY actual
+operation and feasible complete post choice. The remaining premises,
+including the bounded uniformly positive total leaving delays, nonclock P,
+on-origin reading, every-scheduler optimization and empty authored fairness
+set, remain unchanged. A surviving observed age requires the general route;
+it is not a reset merely because a selected execution never reads it.
+
+The checker SHALL establish a causal projection and lifting of histories
+that forgets only the other clock ages. The projection preserves complete
+nonclock states, object and collection shape, actual operation identities
+and observation positions, every original current draw and its probability,
+and every feasible complete post alternative. No no-op or empty-frame
+operation, racer, observation or fairness event is erased. The discarded
+ages give no additional information beyond the preserved timed history,
+and cannot affect future retained ages, legal delays, applicability, P,
+draw probabilities or feasible post choices. Thus corresponding histories
+have the same residence numerator and denominator, with no future draw
+information available to a choice.
+
+Under this tag, the existing shared key encoder includes exactly the
+independently derived retained clocks and their corners. The existing
+R/B/D/L monitors, row KeyText, raw PostState target, component equations,
+progress proof and realization grammar remain unchanged. A nonzero
+discarded post age does not become a nonzero retained R age. The checker
+SHALL compare the complete projected reachable coverage before numerical
+acceptance. Failure to establish any premise requires the general region
+route, with the existing incomplete outcome while it is unavailable.
+
+This discriminator adds no certificate member, supplied clock mask, key
+slot or legacy fallback. The checker SHALL continue to apply the full-source
+scan to `reset-position/v1`; it never infers this observation reduction from
+that tag or from omitted clock rows. Schema admission of either tag proves
+only transport shape, not the source-derived projection premises.
 
 ### Components, continuation and progress
 
@@ -374,6 +423,8 @@ and the probabilistic claim), never a proof about them.
 | FR-725-AC-7 | On FR-407-AC-32's two-phase cycle, maximum value and gain both transport exact 3/4 and fixed/v1, accepted independently; gain changed to 0 is rejected. Minimum carries an interior anchor and checks to the causal limiting 1/2. Existing untimed long-run certificate bytes are unchanged. | Test |
 | FR-725-AC-8 | Missing R/B/D/L coverage, B merged with singleton-draw D, omitted positive draws/post alternatives/unvisited components or altered predicate coverage are rejected against independent enumeration. Zero-time/nonresetting authored no-ops fail the staged premise; positive-time full-reset no-ops remain operations. | Test |
 | FR-725-AC-9 | The otherwise-valid two-phase reset model with a delay-weighted claim read `on origin` may use this staged family. The same claim `on each` with an always-true guard, or a guard reached with probability below 1, remains admitted but reports the existing required-general-region route-unavailable incomplete outcome; neither is certified as on-origin. The staged raw-key shape rejects nonnull instance or activation, and native claim binding rejects an origin-shaped certificate offered for either on-each claim before numerical checks. | Test |
+| FR-725-AC-10 | On FR-407-AC-32's two-phase cycle with a second, initially zero clock that survives operations but affects no retained age or reading, an independently established observed-reset projection preserves the exact extrema `1/2` and `3/4`. Derivation includes all selectable clock-parameter targets and carry dependencies. A surviving observed clock or a discarded age that can affect a retained age, legal delay, applicability, probability or feasible post prevents this projection; changing only the tag or omitting rows never establishes it. Every actual operation and observation remains represented. | Test |
+| FR-725-AC-11 | The closed delay-long-run schema admits `reset-position/v1` and `observed-reset-position/v1` with otherwise-valid fixed and strict-endpoint certificates. It refuses an unknown or absent projection, a supplied clock mask or extra root/timed/component member, and either declared projection offered to the legacy family. Existing reset-position certificates retain their original transport shape and full-source premises. Schema acceptance does not establish AC-10's semantic premises. | Test |
 
 ## Dependencies
 
