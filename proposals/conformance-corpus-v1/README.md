@@ -48,6 +48,14 @@ The corpus has four top-level members:
   `consumer_rollups`. A primary entry's `applicability` declares the consumer
   types and semantic profiles required for that inventory capability.
 
+The SRC-016 missing-member refusal currently fails its expected input-locus
+check: the candidate reports `invalid_package` / `missing-member` with a null
+locus. Its expected locus is the `/typed_node_schema` member in the named
+extension-definition input. QSL-3934 tracks the compiler follow-up. Consumers
+must keep this vector marked known-failing/ignored with `QSL-3934` in the
+ignore reason until the reported input JSON-pointer locus is implemented; the
+acceptance remains open until then.
+
 Structural validation is not the entire admission rule. Before executing
 any vector, a reader also checks that object keys are unique, identifiers are
 in-domain and unique where they identify records, each vector names one

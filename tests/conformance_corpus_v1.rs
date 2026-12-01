@@ -283,15 +283,19 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
                         vector["id"]
                     );
                 }
+                assert!(
+                    vector["expected"]["details"]["locus"].is_object(),
+                    "{} refusal records its expected locus",
+                    vector["id"]
+                );
                 if vector["capability_id"] == "V1-SRC-016" {
                     assert_eq!(vector["expected"]["code"], "invalid_package");
                     assert_eq!(vector["expected"]["cause"], "missing-member");
-                } else {
-                    assert!(
-                        vector["expected"]["details"]["locus"].is_object(),
-                        "{} refusal records its source locus",
-                        vector["id"]
-                    );
+                    let locus = &vector["expected"]["details"]["locus"];
+                    assert_eq!(locus["kind"], "input");
+                    assert_eq!(locus["operand"], "inputs/src-016-refusal-compile.json");
+                    assert_eq!(locus["member"], "retention-definition-missing-member.json");
+                    assert_eq!(locus["pointer"], "/typed_node_schema");
                 }
             }
             if vector["class"] == "positive" && vector["expected"]["disposition"] == "refusal" {
