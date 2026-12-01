@@ -1149,7 +1149,6 @@
       "type": "object",
       "required": [
         "profile_selections",
-        "invocation",
         "package",
         "dependencies",
         "replay_target",
@@ -1243,7 +1242,47 @@
           }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "replay_target": {
+                "properties": {
+                  "members": {
+                    "properties": {
+                      "function": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "function"
+                    ]
+                  }
+                },
+                "required": [
+                  "members"
+                ]
+              }
+            },
+            "required": [
+              "replay_target"
+            ]
+          },
+          "then": {
+            "required": [
+              "invocation"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "invocation"
+              ]
+            }
+          }
+        }
+      ]
     },
     "WitnessValue": {
       "oneOf": [
