@@ -1,0 +1,1 @@
+{"grammar_schema":{"productions":[{"clauses":["subject","days"],"keyword":"retention"}]},"typed_node_schema":{"nodes":[{"clauses":[{"name":"subject","type":"Text"},{"name":"days","type":"Int[1, 3650]"}],"keyword":"retention","node_kind":"retention"}]}}

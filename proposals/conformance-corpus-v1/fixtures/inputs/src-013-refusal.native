@@ -1,0 +1,5 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.not-registered/v9";
+function discovered using v(): Integer pure {
+  1
+}

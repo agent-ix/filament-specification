@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile r = "ext.retention";
+retention Audit { subject: "audit", days: 30 }

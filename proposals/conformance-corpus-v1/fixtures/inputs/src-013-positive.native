@@ -1,0 +1,11 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile core = "filament.state.core/v1";
+profile graph = "filament.state.graph/v1";
+model M = "example/plan-counter";
+function discovered using v(): Integer pure {
+  1
+}
+invariant Discovered using graph on M::Counter at current {
+  true
+}

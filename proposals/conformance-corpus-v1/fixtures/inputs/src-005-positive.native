@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+// Exact authored bytes include this café label.
+profile v = "filament.value.complete/v1";
+function label using v(): Integer pure {
+  1
+}

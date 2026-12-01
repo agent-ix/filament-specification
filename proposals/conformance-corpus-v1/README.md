@@ -2,8 +2,9 @@
 
 This proposal defines the wire shape owned by QSpec FR-336. `schema.json` is
 the closed Draft 2020-12 structural schema identified by
-`filament.conformance-corpus/v1`; `fixtures/complete-v1.json` is a small
-schema-valid corpus fixture for the native-language formatter.
+`filament.conformance-corpus/v1`; `fixtures/complete-v1.json` contains the
+formatter example plus positive and refusal source vectors for the 13
+section-1 V1-SRC capabilities.
 
 The corpus has four top-level members:
 
@@ -47,6 +48,14 @@ The corpus has four top-level members:
   `consumer_rollups`. A primary entry's `applicability` declares the consumer
   types and semantic profiles required for that inventory capability.
 
+The SRC-016 missing-member refusal currently fails its expected input-locus
+check: the candidate reports `invalid_package` / `missing-member` with a null
+locus. Its expected locus is the `/typed_node_schema` member in the named
+extension-definition input. QSL-3934 tracks the compiler follow-up. Consumers
+must keep this vector marked known-failing/ignored with `QSL-3934` in the
+ignore reason until the reported input JSON-pointer locus is implemented; the
+acceptance remains open until then.
+
 Structural validation is not the entire admission rule. Before executing
 any vector, a reader also checks that object keys are unique, identifiers are
 in-domain and unique where they identify records, each vector names one
@@ -58,10 +67,10 @@ refusal. These checks do not rewrite `results` or `coverage`.
 
 The fixture `fixtures/replay-request.json` is a schema-valid example of the
 closed replay adapter shape. Its function obligation has `model: null`
-because no model owns that obligation. It is not an executable replay vector and makes
-no qualification claim. The main corpus fixture remains intentionally a small
-wire example rather than a complete qualification claim. FR-336-AC-1 still requires corpus owners to cover every
-inventory capability with positive and adverse or boundary vectors where
-applicable. The FSL runner selects a scope from the primary rows, then runs
-only vectors whose own applicability includes the selected FSL consumer, as
-specified by FSL FR-350/351.
+because no model owns that obligation. It is not an executable replay vector and
+makes no qualification claim. The main corpus fixture covers the formatter and
+the source section of the inventory; other sections remain outside its scope.
+FR-336-AC-1 still requires owners to cover every inventory capability with
+positive and adverse or boundary vectors where applicable. The FSL runner
+selects a scope from primary rows, then runs only vectors whose applicability
+includes the selected FSL consumer, as specified by FSL FR-350/351.

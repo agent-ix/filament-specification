@@ -1,0 +1,2 @@
+language "ocl" edition "2.4";
+context Order inv PositiveTotal: total >= 0

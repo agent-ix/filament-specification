@@ -1,0 +1,17 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile s = "filament.state.graph/v1";
+profile t = "filament.temporal.event-position.false-extension/v1";
+profile proto = "filament.protocol.finite-global/v1";
+profile a = "filament.model.complete/v1";
+type Upto5 = Int[0, 5];
+model M = "example/plan-counter";
+function ready using v(): Boolean pure { true }
+invariant Healthy using s on M::Counter at current { true }
+temporal Live using t over (view: M::Counter) clock "model-steps" on origin { always[0, 1] holds(true) }
+synthesis Reach using a grammar M::Counter domain Upto5 satisfies { true };
+protocol Ordered using proto over (view: M::Counter) on each (started: M::Counter) when (true) {
+  role OrdersService on M::Counter;
+  run sequence Main { }
+  finish Closed as (closing: M::Counter) { true };
+}

@@ -1,0 +1,5 @@
+language "ix:native" edition "9-draft";
+profile v = "filament.value.complete/v1";
+function selected using v(): Integer pure {
+  1
+}
