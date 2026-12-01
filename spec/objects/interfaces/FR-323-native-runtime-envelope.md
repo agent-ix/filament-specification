@@ -18,6 +18,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-550
     type: references
+  - target: ix://agent-ix/filament-specification/FR-207
+    type: references
 ---
 
 # FR-323: Native runtime request and result envelope
@@ -55,7 +57,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | limits | `filament.value.accounting/v1` limit objects |
 | stage_limits | present on a replay request |
 | results | one ordered typed disposition per selected item |
-| replay | present only on a replay request; carries one of `function`, `frame_operation` or `state_clause` (sub-members, see Field sources) |
+| replay | present only on a replay request; carries one of `function`, `frame_operation` or `state_clause` (sub-members, see Field sources); a function request also carries its actual invocation `DocumentRef` |
 
 
 - `contract_version` — exactly `filament.native-runtime/v1`.
@@ -207,12 +209,18 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 - `replay` — present only on a replay request, and absent otherwise. It
   carries: the originating counterexample identity and expected originating
   verdict; the `ReplaySource` (`Witness` or `Input`, FR-197); the *replay
-  target* (below); for a function request, `arguments` keyed by parameter node id; the
+  target* (below); for a function request, `invocation`, the actual invocation
+  document reference (the exact four identity labels `authority`, `identity`,
+  `revision_namespace` and `revision` from FR-012), and `arguments` keyed by
+  parameter node id; the
   semantic profile selections; for a function request, `occurrence_key`, the failing node's
   occurrence key (`node_id`, `role`, `ordinal`, FR-322 `source_map` key); the proof bounds
   and declared domains carried from the obligation identity; the trace
   position; and the `backend` member (FSL ADR-013 O-19). No replay member is
   inferred from the package or from the non-replay properties above (QC-8).
+  The invocation reference is the source identity used by FR-207 invocation
+  binding roots; it is not `request_id`, a selected snapshot reference, or an
+  identity reconstructed from the function target.
 
 The *replay target* of a replay request is exactly one of three members, and
 the others are absent (never `null`, an empty name or a placeholder):
@@ -758,6 +766,7 @@ out-of-domain values and non-canonical encodings refuse before consumption.
 | FR-323-AC-47 | A refuted hybrid claim `TooSlow`'s replay request carries `{"state_clause": "TooSlow"}` and no `function` or `frame_operation`, resolves to the hybrid claim in the recompiled package, and replays its `HybridCounterexample`: the reproducing trace's row is `{"arm": "hybrid", "settlement": "reproduced-with-evaluated-witness", "category": "success"}` with `replay` and `counterexample`; the same request with a trace that does not reproduce is `inconclusive` with `disagreement` `hybrid-trace` `not-reproduced` carrying the request's counterexample; one stopped by `work_units` is `incomplete` with `limit` `{"limit": "work_units", "value": "100", "setting": "accounting.work_units"}`; a `state_clause` naming no declared claim or state clause refuses `missing_declaration`/`missing-name`. | Test (TC-2049) |
 | FR-323-AC-48 | Over FR-652-AC-3's `Grow`, the replay request of its hybrid claim `Below` (`always [0, 40] holds(h.v < 30)`), refuted through FR-652-AC-3's accepted nine-step `validated-witness`, carries `{"state_clause": "Below"}`, the `HybridCounterexample` and that witness at `/replay/certificate`, and its row is `{"arm": "hybrid", "settlement": "reproduced-with-validated-witness", "category": "success"}` with `replay` and `counterexample`; the same request with the witness cut after its step at `[28, 32]` is `inconclusive` with `disagreement` `hybrid-trace` `not-exact` carrying the request's counterexample, and the same request with no `certificate` is `inconclusive` the same way; the witness on a request whose target is a `function` refuses `invalid_runtime_input`/`unknown-member` at `/replay/certificate`, and a `flowpipe` certificate on the `Below` request refuses `invalid_runtime_input`/`invalid-value` at `/replay/certificate/type`. | Test (TC-2049) |
 | FR-323-AC-49 | A request selecting `{"file": "handoff/checked-package.json", "equality": "handoff/equality.json"}` over FSL FR-754-AC-3's `Pick` package (whose `checked_term_data.equality_decisions` is non-empty) is admitted with the equality rows of that file and runs; `{"file": "handoff/checked-package.json"}` alone refuses `invalid_package`/`missing-file` at `/request/package/equality`, exit 20, with no member run; `{"directory": "handoff", "equality": "handoff/equality.json"}` and `{"file": "handoff/checked-package.json", "equality": 7}` each refuse `invalid-request` naming `package.equality` before any selected file is opened; a package with no equality decision (FSL FR-1039-AC-1's `half`) runs from `{file}` alone, its `call` `half` giving `-4`, exit 0; `Pick` from `{file, equality}` gives `candidate` 7, exit 0. | Test (TC-278) |
+| FR-323-AC-50 | A function replay request carries its actual invocation `DocumentRef` with exactly `authority`, `identity`, `revision_namespace` and `revision`, matching the source invocation document; parameter-binding value paths use this reference as the FR-207 invocation root. A request without it, with `null`, with an incomplete or extra-label reference, or with a reference substituted from `request_id`, `object_environment` or the function target is refused before evaluation. Frame-operation and state-clause replay requests carry no invocation reference unless their own contract supplies one. | Test |
 
 ## Dependencies
 

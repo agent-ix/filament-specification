@@ -16,6 +16,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-351
     type: references
+  - target: ix://agent-ix/filament-specification/FR-323
+    type: references
 ---
 # FR-207: Runtime value path
 
@@ -38,7 +40,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | Field | Derivation note |
 |---|---|
 | root_observation | selected observation identity; type not stated in source; see Field sources |
-| root_subject | exactly one of: declared object identity (DeclaredObjectIdentity), invocation binding, population, built collection; the text names no union type; see Field sources |
+| root_subject | exactly one of: declared object identity (DeclaredObjectIdentity), invocation binding (for function replay, rooted at the actual `ReplayRequest.invocation` DocumentRef in FR-323), population, built collection; see Field sources |
 | steps | JSON array of tagged step objects, ordered, possibly empty (Canonical serialization) |
 
 
@@ -66,6 +68,10 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   name one invocation and agree on binding kind and, for a parameter, on the
   exact parameter spelling, so the receiver binding `self` never equals a
   parameter binding. Invocation bindings are key-ordered by invocation identity (the identity FR-004 selects, compared by the UTF-8 bytes of its RFC 8785 (JCS) canonical JSON serialization), then binding kind ordered parameter before result before receiver, then parameter spelling by UTF-8 bytes.
+  For a function replay, that invocation identity is the actual invocation
+  `DocumentRef` carried by the product replay request under FR-323. A producer
+  SHALL NOT substitute `request_id`, a selected snapshot/object environment,
+  the function identity, or an identity reconstructed from those values.
   A *population* subject is the object universe of a declared population
   ([FR-204](FR-204-declared-object-identity.md)'s universe identity), for a
   value read from a population query. A *built collection* subject is the
@@ -217,6 +223,7 @@ artifact defines only the runtime kind.
 | FR-207-AC-10 | A path that follows a reference value carries a `reference` step naming the referenced object's FR-204 identity, compares unequal to a path with a field or member step at that position, and orders after a map-key step at that position. | Test (TC-429) |
 | FR-207-AC-11 | A path to an element of a collection computed by `filter` or `map` names the stored source collection the element was bound from and the element's index in it, never the position in the computed collection. | Test (TC-429) |
 | FR-207-AC-12 | A selection of the member `level` on the result of a relationship navigation that returns the object `t1` of type `Tank` is located at the declared object identity of `t1` under the observation the navigation read, with the single step `[member level]`, and the navigation itself records no path and no step. | Test (TC-429) |
+| FR-207-AC-13 | A parameter value path produced during a function replay is rooted at the exact invocation identity in the product replay request's FR-323 `invocation` `DocumentRef`; it compares unequal to an otherwise equal path rooted at another invocation document. The producer does not derive that identity from a request id, selected snapshot/object environment or function target, and a request lacking the actual reference yields no invocation-rooted path. | Test (TC-429) |
 
 ## Resolved path boundary
 
@@ -241,6 +248,8 @@ spelling; display renderings remain non-normative.
   declared object identity as the receiver of an invocation.
 - [FR-265](../observation/FR-265-selected-snapshot.md) types the selected
   observation component of the root.
+- [FR-323](../interfaces/FR-323-native-runtime-envelope.md) carries the actual
+  invocation document reference used by a function replay's invocation root.
 - [FR-042](../../functional/foundation/FR-042-select-pre-state-reads.md)
   establishes that presence facts never cross observation identity.
 - [FR-009](../../functional/foundation/FR-009-preserve-object-identity.md)
