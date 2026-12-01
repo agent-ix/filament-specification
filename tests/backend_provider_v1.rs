@@ -22,6 +22,9 @@ mod operand_slots;
 #[path = "support/delay_long_run.rs"]
 mod delay_long_run;
 
+#[path = "support/region_corner.rs"]
+mod region_corner;
+
 #[path = "support/diagnostic_stream.rs"]
 mod diagnostic_stream;
 
@@ -2743,7 +2746,13 @@ fn tc_431_a_derived_item_takes_provider_defaults_and_inherits_no_limits() {
 /// `Count`) are named by their type and contribute none.
 #[implements("FR-331-AC-46")]
 fn certificate_member_names() -> std::collections::BTreeSet<String> {
-    const OWNED: [&str; 15] = [
+    certificate_member_names_for(&["ProbabilityCertificate", "ZoneCertificate"])
+}
+
+/// Compute only certificate-owned properties; shared values are a boundary.
+#[implements("FR-331-AC-46")]
+fn certificate_member_names_for(roots: &[&str]) -> BTreeSet<String> {
+    const OWNED: [&str; 26] = [
         "CertificateIdentity",
         "DbmBound",
         "ComponentReason",
@@ -2759,6 +2768,17 @@ fn certificate_member_names() -> std::collections::BTreeSet<String> {
         "DelayLongRunAction",
         "DelayLongRunPostState",
         "DelayLongRunRawKey",
+        "ProbabilityConditional",
+        "RegionCornerCertificate",
+        "RegionCornerObjective",
+        "RegionCornerRealization",
+        "RegionCornerPolicyRow",
+        "RegionCornerAction",
+        "RegionCornerPostState",
+        "RegionCornerRawKey",
+        "RegionCornerControl",
+        "RegionCornerGiven",
+        "RegionCornerDue",
     ];
     fn walk(node: &Value, defs: &Value, names: &mut std::collections::BTreeSet<String>, seen: &mut Vec<String>) {
         match node {
@@ -2786,7 +2806,7 @@ fn certificate_member_names() -> std::collections::BTreeSet<String> {
     let schema = parsed(SCHEMA);
     let defs = &schema["$defs"];
     let mut names = std::collections::BTreeSet::new();
-    for root in ["ProbabilityCertificate", "ZoneCertificate"] {
+    for &root in roots {
         walk(&defs[root], defs, &mut names, &mut vec![root.to_owned()]);
     }
     names
