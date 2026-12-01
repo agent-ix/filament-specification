@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Agent-IX
 
-use super::*;
+use super::{SCHEMA, VECTORS, apply, composed, definition, parsed, positive};
+use ix_trace_rs::trace;
+use serde_json::{Value, json};
+use std::collections::BTreeSet;
 
 /// The explicit grant admits zero and the full native u64 range, while every
 /// counter stays required and the scalar vocabulary stays shared.
