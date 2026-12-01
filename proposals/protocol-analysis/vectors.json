@@ -130,7 +130,7 @@
           "key": {
             "kind": "projection",
             "definition_key": "ix://test/Flow",
-            "role": "Seller",
+            "role": "Warehouse",
             "profile": "bounded-static",
             "channels": [],
             "choices": [],
