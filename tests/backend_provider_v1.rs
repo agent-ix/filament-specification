@@ -22,6 +22,9 @@ mod operand_slots;
 #[path = "support/delay_long_run.rs"]
 mod delay_long_run;
 
+#[path = "support/diagnostic_stream.rs"]
+mod diagnostic_stream;
+
 const SCHEMA: &str = include_str!("../proposals/backend-provider-v1/schema.json");
 const VECTORS: &str = include_str!("../proposals/backend-provider-v1/vectors.json");
 const LOOP_VECTORS: &str = include_str!("../proposals/backend-provider-v1/loop-proof-vectors.json");
@@ -41,6 +44,7 @@ const DEPENDENCY_FIXTURE: &str =
     include_str!("../proposals/checked-package-v2/fixtures/positive-dependency-library.json");
 
 const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
 
 
 fn parsed(text: &str) -> Value {

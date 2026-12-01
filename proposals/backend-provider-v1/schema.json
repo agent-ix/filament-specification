@@ -290,6 +290,7 @@
         "dependencies": {"description": "FR-331 (defined): the v2 bytes of each package in the proved package's recursively derived dependency closure, including transitive-only packages, ordered by identity bytes.", "type": "array", "minItems": 1, "items": {"type": "object", "required": ["identity", "package"], "properties": {"identity": {"$ref": "#/$defs/Package"}, "package": {"$ref": "#/$defs/Base64Url"}}, "additionalProperties": false}},
         "provision": {"description": "FR-364, FR-368: the byte provision; entries ordered by identity bytes, each identity once.", "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ProvisionEntry"}},
         "deadline_ms": {"description": "FR-462, FR-305: the provider deadline in milliseconds.", "$ref": "#/$defs/PositiveCount"},
+        "diagnostics": {"description": "FR-331: explicit independent request-wide diagnostic grants; no implicit defaults.", "type": "object", "required": ["load_buffering"], "properties": {"load_buffering": {"$ref": "#/$defs/LoadBufferingDiagnosticGrant"}}, "additionalProperties": false},
         "memory": {"description": "FR-434: memory-model selections of outermost parallel controls.", "type": "array", "minItems": 1, "items": {"type": "object", "required": ["parallel", "model"], "properties": {"parallel": {"$ref": "#/$defs/Nonempty"}, "model": {"enum": ["sc", "tso", "ra"]}}, "additionalProperties": false}},
         "items": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/RequestItem"}}
       },
@@ -1740,6 +1741,102 @@
       "additionalProperties": false
     },
 
+    "LoadBufferingDiagnosticGrant": {
+      "description": "FR-331: one request-wide diagnostic owner; work/retention never reset per context, candidates bound each expansion. All bounds explicit; zero is real.",
+      "type": "object",
+      "required": ["retained_bytes", "scalar_limits", "expansion_limits"],
+      "properties": {
+        "retained_bytes": {"$ref": "#/$defs/U64String"},
+        "scalar_limits": {"$ref": "#/$defs/DiagnosticScalarLimits"},
+        "expansion_limits": {"type": "object", "required": ["max_candidates"], "properties": {"max_candidates": {"$ref": "#/$defs/U64String"}}, "additionalProperties": false}
+      },
+      "additionalProperties": false
+    },
+    "DiagnosticScalarKind": {
+      "description": "filament.value.accounting/v1 ScalarLimitsV1 counter vocabulary.",
+      "enum": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units"]
+    },
+    "DiagnosticScalarLimits": {
+      "description": "FR-331: the existing ScalarLimitsV1 under an independent diagnostic owner, with exact u64 bounds.",
+      "type": "object",
+      "required": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units"],
+      "properties": {
+        "integer_bits": {"$ref": "#/$defs/U64String"},
+        "decimal_digits": {"$ref": "#/$defs/U64String"},
+        "scale_expansion": {"$ref": "#/$defs/U64String"},
+        "text_input_bytes": {"$ref": "#/$defs/U64String"},
+        "text_scalars": {"$ref": "#/$defs/U64String"},
+        "normalized_scalars": {"$ref": "#/$defs/U64String"},
+        "unit_edges": {"$ref": "#/$defs/U64String"},
+        "value_occurrences": {"$ref": "#/$defs/U64String"},
+        "work_units": {"$ref": "#/$defs/U64String"},
+        "result_units": {"$ref": "#/$defs/U64String"}
+      },
+      "additionalProperties": false
+    },
+    "DiagnosticUsage": {
+      "description": "FR-331: actual cumulative admitted request-owner usage at item settlement; snapshots are not summed. Denied charges add nothing.",
+      "type": "object", "required": ["work_units", "retained_bytes"],
+      "properties": {"work_units": {"$ref": "#/$defs/U64String"}, "retained_bytes": {"$ref": "#/$defs/U64String"}},
+      "additionalProperties": false
+    },
+    "DiagnosticLimitReached": {
+      "description": "FR-331: diagnostic candidate/retention denial, preserving configured cap and exact denied attempted total. Ordinary verdict LimitReached is unchanged.",
+      "type": "object", "required": ["type", "limit", "value", "setting", "attempted"],
+      "properties": {"type": {"const": "limit-reached"}, "limit": {"enum": ["max_candidates", "retained_bytes"]}, "value": {"$ref": "#/$defs/U64String"}, "setting": {"enum": ["expansion.max_candidates", "analysis.retained_bytes"]}, "attempted": {"$ref": "#/$defs/Decimal"}},
+      "oneOf": [
+        {"properties": {"limit": {"const": "max_candidates"}, "setting": {"const": "expansion.max_candidates"}}},
+        {"properties": {"limit": {"const": "retained_bytes"}, "setting": {"const": "analysis.retained_bytes"}}}
+      ],
+      "additionalProperties": false
+    },
+    "DiagnosticChargePoint": {
+      "description": "FR-331: the published filament.value.accounting/v1 charge-point vocabulary, qualified against its shared authored list.",
+      "enum": ["decimal.operands","decimal.scale-expansion","decimal.arithmetic","decimal.rounding","decimal.result-retain","text.input-bytes","text.decode-scalars","text.normalize-input","text.normalize-output","text.result-retain","ieee.round","enum.identity-read","enum.result-retain","unit.identity-read","unit.edge","unit.rational-arithmetic","unit.target-domain","unit.result-retain","integer-division.operands","integer-division.arithmetic","integer-division.domain","integer-division.result-retain","integer-modulus.operands","integer-modulus.arithmetic","integer-modulus.domain","integer-modulus.result-retain","ieee.operands","ieee.exact-intermediate","ieee.result-retain","equality.plan-form","equality.plan","equality.pair","equality.result-retain","function.call","collection.element","collection.visit","collection.member-walk","collection.member-test","collection.bound","collection.result-retain","composite.result-retain","integer-arithmetic.operands","integer-arithmetic.arithmetic","integer-arithmetic.result-retain","rational-arithmetic.operands","rational-arithmetic.arithmetic","rational-arithmetic.normalize","rational-arithmetic.result-retain","ordering.operands","ordering.arithmetic","ordering.result-retain","boolean.result-retain","model.deref","model.navigate","graph.expand","graph.edge","graph.result-retain","lookup.key","lookup.result-retain","population.visit","dispatch.select","declaration.check","temporal.visit","frame.write","frame.redefines-link","model.candidate"]
+    },
+    "DiagnosticAccountingStop": {
+      "description": "FR-331: native Incomplete charge data with the actual configured diagnostic scalar cap. Cancellation keeps its own source instead.",
+      "type": "object", "required": ["type", "limit", "value", "setting", "consumed", "next_charge", "charge_point"],
+      "properties": {
+        "type": {"const": "accounting"}, "limit": {"oneOf": [{"$ref": "#/$defs/DiagnosticScalarKind"}, {"const": "live_occurrences"}]}, "value": {"$ref": "#/$defs/U64String"}, "setting": {"$ref": "#/$defs/SettingName"}, "consumed": {"$ref": "#/$defs/U64String"}, "next_charge": {"$ref": "#/$defs/Decimal"}, "charge_point": {"$ref": "#/$defs/DiagnosticChargePoint"}
+      },
+      "oneOf": [
+        {"properties": {"limit": {"const": "integer_bits"}, "setting": {"const": "accounting.integer_bits"}}},
+        {"properties": {"limit": {"const": "decimal_digits"}, "setting": {"const": "accounting.decimal_digits"}}},
+        {"properties": {"limit": {"const": "scale_expansion"}, "setting": {"const": "accounting.scale_expansion"}}},
+        {"properties": {"limit": {"const": "text_input_bytes"}, "setting": {"const": "accounting.text_input_bytes"}}},
+        {"properties": {"limit": {"const": "text_scalars"}, "setting": {"const": "accounting.text_scalars"}}},
+        {"properties": {"limit": {"const": "normalized_scalars"}, "setting": {"const": "accounting.normalized_scalars"}}},
+        {"properties": {"limit": {"const": "unit_edges"}, "setting": {"const": "accounting.unit_edges"}}},
+        {"properties": {"limit": {"const": "value_occurrences"}, "setting": {"const": "accounting.value_occurrences"}}},
+        {"properties": {"limit": {"const": "work_units"}, "setting": {"const": "accounting.work_units"}}},
+        {"properties": {"limit": {"const": "result_units"}, "setting": {"const": "accounting.result_units"}}},
+        {"properties": {"limit": {"const": "live_occurrences"}, "setting": {"const": "evaluation.live_occurrences"}}}
+      ],
+      "additionalProperties": false
+    },
+    "LoadBufferingDiagnosticCause": {
+      "description": "FR-331: diagnostic-owned stop; never a verdict stop or bare result/disposition DiagnosticCause.",
+      "oneOf": [
+        {"$ref": "#/$defs/DiagnosticLimitReached"},
+        {"$ref": "#/$defs/DiagnosticAccountingStop"},
+        {"type": "object", "required": ["type", "source"], "properties": {"type": {"const": "cancelled"}, "source": {"enum": ["requested", "deadline"]}}, "additionalProperties": false},
+        {"type": "object", "required": ["type", "diagnostic"], "properties": {"type": {"const": "refused"}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}}, "additionalProperties": false},
+        {"$ref": "#/$defs/UndefinedEvaluation"},
+        {"type": "object", "required": ["type", "reason"], "properties": {"type": {"const": "context-unavailable"}, "reason": {"enum": ["dependency-unvisited", "required-producer-context-unavailable"]}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false}
+      ]
+    },
+    "LoadBufferingDiagnosticStream": {
+      "description": "FR-331: completion of one item's load-buffering frontier under the request-wide diagnostic owner, never fairness/cross-check completion. Empty incomplete retains its cause.",
+      "type": "object", "required": ["owner", "status", "warnings", "usage"],
+      "properties": {
+        "owner": {"const": "memory.load-buffering-shape"}, "status": {"enum": ["complete", "incomplete"]},
+        "warnings": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/Warning"}, {"properties": {"code": {"const": "memory.load-buffering-shape"}}}]}},
+        "usage": {"$ref": "#/$defs/DiagnosticUsage"}, "cause": {"$ref": "#/$defs/LoadBufferingDiagnosticCause"}
+      },
+      "allOf": [{"if": {"properties": {"status": {"const": "incomplete"}}}, "then": {"required": ["cause"]}, "else": {"properties": {"cause": false}}}],
+      "additionalProperties": false
+    },
     "Warning": {
       "description": "FR-369 fairness.strong-would-exclude; FR-349 cross-check-absent; FR-439 memory.load-buffering-shape (spelling defined in FR-331).",
       "type": "object",
@@ -1781,10 +1878,11 @@
         "reached": {"description": "FR-439, FR-428: the limits the run reached.", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/LimitName"}},
         "constraint": {"description": "FR-382, FR-385: the state constraint the run used.", "$ref": "#/$defs/NodeId"},
         "warnings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/Warning"}},
+        "load_buffering_diagnostics": {"$ref": "#/$defs/LoadBufferingDiagnosticStream"},
         "tool": {"$ref": "#/$defs/ToolRecord"}
       },
       "allOf": [
-        {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "tool": false}}}
+        {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "load_buffering_diagnostics": false, "tool": false}}}
       ],
       "additionalProperties": false
     }
