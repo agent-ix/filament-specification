@@ -42,6 +42,10 @@ checker's product has exactly one choice at every state; otherwise it is
 The residual choices are the scheduler's free-delay and time-passing choices
 (a unit delay against the idle delay), so the bound is decided on the
 corresponding extremum of the choices the workload leaves to the scheduler.
+For an `expected-elapsed` form whose least expected time is `+infinity`, this
+rule has an exception: optimization is `minimum` under every scheduler and
+`workload` under a workload, regardless of residual choices; `values` and
+`ranking` are empty, and the checker rederives the infinity.
 
 Except for the conditional delay-weighted long-run family below, the
 certificate states values only. It carries no clock route the checker
