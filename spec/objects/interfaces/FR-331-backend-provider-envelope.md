@@ -1281,6 +1281,17 @@ The diagnostic cause is exactly one of:
   incompleteness settles or changes the semantic verdict. It is not a
   fallback that relabels a refusal, precise budget/cancellation/undefined
   cause or unavailable producer context.
+  An admission-incomplete record retains its original named fields in
+  `diagnostic.detail` and its ordered native path as `diagnostic.detail.path`,
+  present even when empty. Each path step uses the FR-207 tagged subset:
+  exactly `{tag: field, name: <exact string>}`, `{tag: option_value}` or
+  `{tag: index, index: <U64String>}`. The provider's exact-u64 spelling for
+  the index preserves every native index under JSON canonicalization.
+  Field `"0"`, index zero and an option-value traversal remain distinct;
+  a pointer/display string is not this path. Native fault data retains its
+  stage, invariant and any named or kernel payload under the catalog-owned
+  diagnostic detail. Consumers reuse one declared typed conversion for
+  these native records; they do not reconstruct the data from display text.
 - `non-boolean{where?}` for the distinct, payload-free native `NotBoolean`
   outcome when a diagnostic clause produces a value that is not Boolean.
   The optional existing evaluation-point envelope retains a known locus.
