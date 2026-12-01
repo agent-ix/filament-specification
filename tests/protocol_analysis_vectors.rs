@@ -69,10 +69,17 @@ fn published_protocol_analysis_vectors_cover_both_engines_and_validate() {
                     .as_str()
                     .unwrap(),
             );
-            if expected["analysis"]["key"]["profile"] != "bounded-static"
-                && analysis_kind == "local-projection"
-            {
+            if case["id"] == "projection-outside-bounded-static" {
                 assert_eq!(case["ticket_key"], "G-111");
+                assert_eq!(expected["analysis"]["key"]["profile"], "bounded-static");
+                assert!(case["protocol_source"]
+                    .as_str()
+                    .unwrap()
+                    .contains("on each"));
+                assert_eq!(
+                    expected["analysis"]["settlement"]["diagnostic"]["cause"],
+                    "activation-on-each"
+                );
             } else {
                 assert!(case.get("ticket_key").is_none());
             }

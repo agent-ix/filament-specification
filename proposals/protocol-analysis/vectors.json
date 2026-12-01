@@ -4,7 +4,7 @@
     {
       "id": "projection-proved",
       "protocol_source": "record Ack { ok: Boolean; }\nrecord Note { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Report from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Decision from Seller to Warehouse carries Note ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back2 from Warehouse to Seller carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Fwd from Warehouse to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nsequence Main { }\nfinish Done as (zz: Boolean) { true };\n}",
-      "question": "Does the Warehouse projection preserve the globally ordered Pick then Ack interaction?",
+      "question": "Does the empty Main sequence project successfully for the Warehouse role?",
       "expected": {
         "format": "native-run-result/2",
         "analysis": {
@@ -119,7 +119,7 @@
     {
       "id": "projection-unsupported-join",
       "protocol_source": "record Ack { ok: Boolean; }\nrecord Note { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Report from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Decision from Seller to Warehouse carries Note ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back2 from Warehouse to Seller carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Fwd from Warehouse to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nsequence Main { parallel Par { branch a sequence Ay { send AS via Pick as (asnd: PickMsg) { true }; } branch b sequence Bee { send BS via Pick as (bsnd: PickMsg) { true }; } join all [a, b] outstanding cancel; } }\nfinish Done as (zz: Boolean) { true };\n}",
-      "question": "Can the current bounded-static projection analyzer resolve a quorum join?",
+      "question": "Does bounded-static projection support an outstanding policy on join all?",
       "expected": {
         "format": "native-run-result/2",
         "analysis": {
@@ -155,8 +155,8 @@
     },
     {
       "id": "projection-outside-bounded-static",
-      "protocol_source": "record Ack { ok: Boolean; }\nrecord Note { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Report from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Decision from Seller to Warehouse carries Note ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back2 from Warehouse to Seller carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Fwd from Warehouse to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nsequence Main { }\nfinish Done as (zz: Boolean) { true };\n}",
-      "question": "What typed refusal is returned for projection profile unbounded?",
+      "protocol_source": "record Ack { ok: Boolean; }\nrecord Note { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nprotocol Flow using pp over (k: M::Cell) on each (t: M::Cell) {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Report from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Decision from Seller to Warehouse carries Note ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back from Warehouse to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Back2 from Warehouse to Seller carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Fwd from Warehouse to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nsequence Main { }\nfinish Done as (zz: Boolean) { true };\n}",
+      "question": "What typed unsupported result does bounded-static projection return for an on-each protocol?",
       "expected": {
         "format": "native-run-result/2",
         "analysis": {
@@ -165,7 +165,7 @@
             "kind": "projection",
             "definition_key": "pkg/Flow",
             "role": "Warehouse",
-            "profile": "unbounded",
+            "profile": "bounded-static",
             "channels": [],
             "choices": [],
             "bounds": {
@@ -179,10 +179,9 @@
             "result": "unsupported",
             "diagnostic": {
               "code": "unsupported_projection",
-              "cause": "unsupported-join",
+              "cause": "activation-on-each",
               "detail": {
-                "node": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"Join\"]}",
-                "reason": "quorum"
+                "node": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"Flow\"]}"
               }
             }
           }
