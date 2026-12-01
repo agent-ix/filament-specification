@@ -5,6 +5,369 @@
       "feature": "filament.value.complete/v1"
     }
   ],
+  "checked_term_data": {
+    "body_locations": [],
+    "dispatch_tables": [],
+    "equality_decisions": [],
+    "probabilistic_claims": [],
+    "protocol_locations": [],
+    "use_locations": [
+      {
+        "application": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "expression",
+            "binary",
+            {
+              "node": 6
+            },
+            {
+              "node": 8
+            },
+            "filament.op.boolean.or",
+            "binary",
+            {
+              "node": 0
+            }
+          ]
+        },
+        "location": {
+          "down": [],
+          "up": 0
+        },
+        "occurrence": {
+          "ordinal": 0,
+          "role": "expression"
+        },
+        "region": {
+          "end": 20,
+          "source": {
+            "authority": "agent-ix",
+            "identity": "example"
+          },
+          "start": 19
+        },
+        "root": {
+          "declaration": {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "state",
+              "state_clause",
+              {
+                "node": 5
+              },
+              {
+                "node": 6
+              },
+              {
+                "node": 11
+              },
+              {
+                "node": 9
+              },
+              "filament.op.state.clause",
+              "state_clause",
+              {
+                "node": 0
+              }
+            ]
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        },
+        "term_ordinal": 0,
+        "visit": 0
+      },
+      {
+        "application": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "expression",
+            "query",
+            {
+              "node": 7
+            },
+            "filament.op.record.project",
+            {
+              "node": 3
+            },
+            "on",
+            "bare",
+            "query",
+            {
+              "node": 0
+            }
+          ]
+        },
+        "location": {
+          "down": [
+            1
+          ],
+          "up": 0
+        },
+        "occurrence": {
+          "ordinal": 0,
+          "role": "expression"
+        },
+        "region": {
+          "end": 18,
+          "source": {
+            "authority": "agent-ix",
+            "identity": "example"
+          },
+          "start": 17
+        },
+        "root": {
+          "declaration": {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "state",
+              "state_clause",
+              {
+                "node": 5
+              },
+              {
+                "node": 6
+              },
+              {
+                "node": 11
+              },
+              {
+                "node": 9
+              },
+              "filament.op.state.clause",
+              "state_clause",
+              {
+                "node": 0
+              }
+            ]
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        },
+        "term_ordinal": 0,
+        "visit": 1
+      },
+      {
+        "application": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "expression",
+            "deref",
+            {
+              "node": 5
+            },
+            "filament.op.model.deref",
+            "deref",
+            {
+              "node": 3
+            }
+          ]
+        },
+        "location": {
+          "down": [
+            0
+          ],
+          "up": 0
+        },
+        "occurrence": {
+          "ordinal": 0,
+          "role": "expression"
+        },
+        "region": {
+          "end": 16,
+          "source": {
+            "authority": "agent-ix",
+            "identity": "example"
+          },
+          "start": 15
+        },
+        "root": {
+          "declaration": {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "state",
+              "state_clause",
+              {
+                "node": 5
+              },
+              {
+                "node": 6
+              },
+              {
+                "node": 11
+              },
+              {
+                "node": 9
+              },
+              "filament.op.state.clause",
+              "state_clause",
+              {
+                "node": 0
+              }
+            ]
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        },
+        "term_ordinal": 0,
+        "visit": 2
+      },
+      {
+        "application": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "expression",
+            "query",
+            {
+              "node": 7
+            },
+            "filament.op.record.project",
+            {
+              "node": 3
+            },
+            "on",
+            "bare",
+            "query",
+            {
+              "node": 0
+            }
+          ]
+        },
+        "location": {
+          "down": [],
+          "up": 0
+        },
+        "occurrence": {
+          "ordinal": 0,
+          "role": "expression"
+        },
+        "region": {
+          "end": 18,
+          "source": {
+            "authority": "agent-ix",
+            "identity": "example"
+          },
+          "start": 17
+        },
+        "root": {
+          "declaration": {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "state",
+              "state_clause",
+              {
+                "node": 5
+              },
+              {
+                "node": 6
+              },
+              {
+                "node": 11
+              },
+              {
+                "node": 8
+              },
+              "filament.op.state.clause",
+              "state_clause",
+              {
+                "node": 0
+              }
+            ]
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        },
+        "term_ordinal": 0,
+        "visit": 0
+      },
+      {
+        "application": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "expression",
+            "deref",
+            {
+              "node": 5
+            },
+            "filament.op.model.deref",
+            "deref",
+            {
+              "node": 3
+            }
+          ]
+        },
+        "location": {
+          "down": [
+            0
+          ],
+          "up": 0
+        },
+        "occurrence": {
+          "ordinal": 0,
+          "role": "expression"
+        },
+        "region": {
+          "end": 16,
+          "source": {
+            "authority": "agent-ix",
+            "identity": "example"
+          },
+          "start": 15
+        },
+        "root": {
+          "declaration": {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "state",
+              "state_clause",
+              {
+                "node": 5
+              },
+              {
+                "node": 6
+              },
+              {
+                "node": 11
+              },
+              {
+                "node": 8
+              },
+              "filament.op.state.clause",
+              "state_clause",
+              {
+                "node": 0
+              }
+            ]
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "state_condition"
+          }
+        },
+        "term_ordinal": 0,
+        "visit": 1
+      }
+    ]
+  },
   "claim_names": [
     {
       "declaration": {
@@ -38,7 +401,7 @@
           "authority": "agent-ix",
           "identity": "example"
         },
-        "start": 24
+        "start": 15
       },
       "name": "CanSet",
       "occurrence": {
@@ -81,7 +444,7 @@
           "authority": "agent-ix",
           "identity": "example"
         },
-        "start": 26
+        "start": 15
       },
       "name": "SetOn",
       "occurrence": {
