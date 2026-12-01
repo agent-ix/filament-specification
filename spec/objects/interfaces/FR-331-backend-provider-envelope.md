@@ -1267,8 +1267,13 @@ The diagnostic cause is exactly one of:
   ownership, whether local or forwarded from the request.
 - `refused{diagnostic}` containing the actual catalogued FR-272
   `DiagnosticCause`; this leaf does not itself express warning completion.
-- The existing `undefined-evaluation{where, cause}` envelope, preserving the
-  native evaluation locus and undefined reason.
+- `undefined-evaluation{where, cause[, detail]}`, reusing the existing
+  evaluation locus and undefined reason. A payload-free native reason omits
+  `detail`; a native catalog `UndefinedRecord` with fields preserves every
+  field in `detail`, a nonempty object of the exact catalog-owned string
+  payloads. The diagnostic producer must retain that record before a Boolean
+  adapter can discard it. Readers validate payload names against the catalog.
+  Ordinary verdict `UndefinedEvaluation` remains unchanged.
 - `context-unavailable{reason[, where]}` with `reason` exactly
   `dependency-unvisited` or `required-producer-context-unavailable`:
   the required dependency has not been visited, or its required producer
