@@ -400,6 +400,12 @@
       ]
     }
   ],
+  "invocation": {
+    "authority": "test",
+    "identity": "invocations/example-check",
+    "revision_namespace": "test",
+    "revision": "1"
+  },
   "replay_target": {
     "members": {
       "function": "check"

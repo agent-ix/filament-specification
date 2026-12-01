@@ -1085,6 +1085,30 @@
       },
       "additionalProperties": false
     },
+    "InvocationDocumentRef": {
+      "type": "object",
+      "required": [
+        "authority",
+        "identity",
+        "revision_namespace",
+        "revision"
+      ],
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/Nonempty"
+        },
+        "identity": {
+          "$ref": "#/$defs/Nonempty"
+        },
+        "revision_namespace": {
+          "$ref": "#/$defs/Nonempty"
+        },
+        "revision": {
+          "$ref": "#/$defs/Nonempty"
+        }
+      },
+      "additionalProperties": false
+    },
     "SuppliedLimits": {
       "type": "object",
       "required": [
@@ -1125,6 +1149,7 @@
       "type": "object",
       "required": [
         "profile_selections",
+        "invocation",
         "package",
         "dependencies",
         "replay_target",
@@ -1145,6 +1170,9 @@
           "items": {
             "$ref": "#/$defs/ProfileSelection"
           }
+        },
+        "invocation": {
+          "$ref": "#/$defs/InvocationDocumentRef"
         },
         "package": {
           "$ref": "urn:filament:checked-package:v2"

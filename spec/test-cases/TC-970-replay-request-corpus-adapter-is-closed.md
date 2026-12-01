@@ -21,7 +21,7 @@ Scope: FR-336-AC-7, FR-336-AC-8, FR-336-AC-12.
 
 Validate `proposals/conformance-corpus-v1/schema.json` as Draft 2020-12 and
 validate `fixtures/replay-request.json` against `$defs.ReplayRequest`. Confirm
-that the request has exactly the 14 `ReplayRequestWire` members, `package` among them, and that each
+that the request has exactly the 15 `ReplayRequestWire` members, `invocation` and `package` among them, and that each
 nested object and tagged variant is closed. Remove `package`, and replace it
 with an object that is not a checked package; each is refused. Confirm that every
 node id the request names (`replay_target`, `obligation_identity`,
@@ -36,6 +36,20 @@ as specified. Confirm the `source` accepts the FR-323 Witness and Input arms,
 the `replay_target.members` accepts exactly one FR-323 target member, and the
 expected result retains the FR-323 `results` envelope with one FR-072 replay
 result.
+
+Confirm the fixture's four-label `invocation` `DocumentRef` maps unchanged to
+`ReplayRequestWire.invocation` and FR-323 product `replay.invocation`, matching
+the replay source's invocation document. Independently remove `invocation`, set
+it to `null`, remove each required label, add an extra label, and substitute a
+different but well-shaped reference. The missing reference is refused at
+decode with `invalid_runtime_input`/`missing-member` at `/invocation`; null,
+incomplete, extra and substituted references are refused with
+`invalid_runtime_input`/`invalid-value` at `/invocation` for malformed shapes.
+After mapping a well-shaped reference, a value other than the replay source's
+invocation document is refused with `invalid_runtime_input`/`invalid-value` at
+the product pointer `/replay/invocation`, before evaluation.
+The adapter never derives the reference from `request_id`, `object_environment`
+or the function target.
 
 For `obligation_identity.model`, confirm that the function replay fixture
 carries `null`, matching the absence of an owning model. Validate that request
@@ -63,6 +77,9 @@ The published replay fixture validates, all documented source and target
 forms map to their named FR-323 members, structural values reject unknown
 fields and tags, and byte paths admit only listed sibling `bytes` files whose
 raw bytes supply the located provision.
+The invocation `DocumentRef` remains byte-for-byte equal across the corpus
+field, `ReplayRequestWire.invocation` and product `replay.invocation`; malformed
+or source-mismatched references never reach evaluation.
 The owning-model member preserves absence as `None` and a non-empty model
 identity as `Some` of the exact supplied string; missing or malformed members
 are refused rather than defaulted.
