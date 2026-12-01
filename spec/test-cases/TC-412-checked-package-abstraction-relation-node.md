@@ -22,9 +22,14 @@ as the relation entries' targets.
 ## Test Procedure
 
 Produce the checked package of TC-410's AD-01 and read its relation node.
-For that node, collect the unique `type`, `population` and `context` targets
-from `objects`, `populations` and `frames`, sort them by structural node id,
-and compare its node-held path and operand row with FR-451-AC-9.
+For that node, traverse its RFC 8785 serialization order and collect the
+first occurrence of each target from `frames[].context`, `objects[].type` and
+`populations[].population`; compare its node-held path and operand row with
+FR-451-AC-9. Include a valid relation whose frame context sorts after its
+object target by structural node id, so the vector distinguishes first
+occurrence order from node-id order. Also compare source variants that change
+only Rust spellings or a frame operation identifier, and a variant that
+replaces one target while preserving the distinct-target occurrence pattern.
 Build each adverse vector by editing that package. Read each package with the strict reader
 through the real local Rust boundary and compare its result, or its first
 refusal's code, cause and locus, with the vector.
@@ -48,7 +53,10 @@ refusal's code, cause and locus, with the vector.
 | AN-14 | Population entry targeting P7, the `acme/runs/counters` vector | Admitted; `population` is P7's node id; the target has the vector's `relation`/`population` tag/form, `ModelOwner`, empty aggregate body, self `semantic_type` and empty dependencies; the relation depends on P7 |
 | AN-15 | Population entry targeting P8, the `acme/runs/archive` vector | Admitted with the corresponding P8 node id; the target has the vector's same node shape, and the relation depends on P8; P7 and P8 remain distinct despite their shared package identity and node shape |
 | AN-16 | A population entry targeting a member-type node or scalar text node instead of a `relation`/`population` node | `invalid_model_binding`/`malformed-declaration` at the target |
-| AN-17 | The relation node in AD-01 | Its `node_id.path` is `["correspondence", "abstraction_relation", {"operand": 0}, ..., {"operand": n-1}]`, with the operand row resolving each slot to the unique `objects[].type`, `populations[].population` and `frames[].context` targets in structural node-id order; no operation identifier or Rust spelling is a path operand |
+| AN-17 | The relation node in AD-01 | Its `node_id.path` is `["correspondence", "abstraction_relation", {"operand": 0}, ..., {"operand": n-1}]`; the operand row resolves slots by first occurrence in RFC 8785 serialization order (`frames[].context`, `objects[].type`, `populations[].population`), reusing a slot for a repeated target |
+| AN-18 | A valid relation whose frame context's structural node id sorts after its object target | Admitted; operand slot 0 resolves to the frame context and the next slot resolves to the object target, following serialization order rather than node-id order |
+| AN-19 | AD-01 variants changing only Rust spellings, then only a frame operation identifier | Each changed body compiles to a different package value while preserving the relation node's `node_id.path` and operand row |
+| AN-20 | AD-01 with one target replaced by a different target, preserving the distinct-target occurrence pattern | Admitted; the path is unchanged and the corresponding operand-row entry names the replacement target |
 
 ## Expected Results
 
