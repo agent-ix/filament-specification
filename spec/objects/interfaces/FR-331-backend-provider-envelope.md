@@ -285,6 +285,23 @@ SHALL NOT invent one to select a checker.
 | Certificate member | `{member}`, the name of a member of the FR-412 or FR-418 certificate, including FR-725's conditional timed family. Its closed set is `identity`, `node_id`, `model`, `ordinal`, `objective`, `kind`, `values`, `ranking`, `policy`, `components`, `scale`, `bounds`, `nodes`, `edges`, `reasons`, `divergence`, `non_zeno`, `initials`, `admitted`, `refinement`, `refinement_node`, `concrete_package`, `abstract_package`, `positions`, `taken`, `locked`, `start`, `nested`, `task_product`, `abstract_states`, `candidate_blocks`, `automaton`, `bias`, `bound`, `choice`, `clock`, `concrete`, `conditional`, `constraint`, `denominator`, `ef_nodes`, `form`, `gain`, `history`, `horizon`, `lower`, `mode`, `node`, `numerator`, `part`, `post`, `rank`, `reset`, `set`, `state`, `state_graph`, `strict`, `target`, `transition`, `transitions`, `type`, `upper`, `value`, `zero_weight`, `profile`, `optimization`, `fairness`, `predicate_states`, `timed`, `route`, `unit`, `semantics`, `reading`, `projection`, `realization`, `scope`, `anchor`, `anchors` and `zone`: exactly the distinct property names, at any depth, of those certificates and the certificate-owned definitions they reference (`CertificateIdentity`, `DbmBound`, `ComponentReason`, `RefinementPart`, `ProbabilityProductKey`, `LegacyProbabilityCertificate`, `DelayLongRunCertificate`, `DelayLongRunObjective`, `DelayLongRunRealization`, `DelayLongRunAnchor`, `DelayLongRunValueRow`, `DelayLongRunPolicyRow`, `DelayLongRunAction`, `DelayLongRunPostState` and `DelayLongRunRawKey`). The count is derived from that set. FR-412 specifies `conditional`, `mode`, `denominator`, `numerator`, `post` and `reset` in its conditional-certificate forms; FR-725 specifies the new timed objective and realization members; FR-418-AC-17 specifies `state_graph` with `form` and `ef_nodes`. Shared value types (`StateKey`, `TransitionIdentity`, `Rational`, `NodeId` and `Count`) are named by their type and contribute no member names. `task_product` names the fixed-work task-product evidence object; its closed schema validates its internal members. `refinement` names the refinement part, `refinement_node` its node id, and `node` the index member of an `edges` entry; `part` and `horizon` name the optional convex guard part and horizon fragment of that edge. The locus names one member and carries no path; its member order has no meaning. FSL FR-163 also owns `components` for an absent hyper component structure | FR-412, FR-725, FR-418 (including FR-418-AC-17), FSL FR-163 | `malformed`; `non-zeno-mismatch` at `non_zeno` only (FR-418) |
 | Hybrid certificate pointer | a string, the RFC 6901 pointer into the certificate, rooted at `/certificate` | FSL FR-751; FR-652 "Rule names" | `box-shape`, `a`, `b`, `c`, `d`, `initial`, `picard`, `successor`, `jump`, `coverage`, `claim` |
 
+For FR-725's `region-corner-envelope/v1`, the certificate-owned definitions
+additionally include `ProbabilityConditional`, `RegionCornerCertificate`,
+`RegionCornerObjective`, `RegionCornerRealization`, `RegionCornerPolicyRow`,
+`RegionCornerAction`, `RegionCornerPostState`, `RegionCornerRawKey`,
+`RegionCornerControl`, `RegionCornerGiven` and `RegionCornerDue`.
+`ProbabilityFairnessRecord` and the existing Schedule, structural NodeKey,
+Identifier, clock-place and action identity values are shared value types;
+their internal properties contribute no member names. In particular,
+`fairness_kind`, `granularity`, `declaration` and `name` are not newly owned
+certificate members merely because General reuses probability fairness.
+The General owned definitions use only already-enumerated property names;
+the certificate-owned member delta is empty. Qualification SHALL compute
+the complete property closure with these owners and compare it to the
+unchanged member enum. This preserves the shared-value exclusion of
+`ix://agent-ix/filament-contract-ir/FR-070` without requiring a new enum
+spelling or dependency revision.
+
 A model state's key is `{"key": <StateKey>}` in a State locus, as a product
 state's `model_state` and as an undefined evaluation's `state_key`, where
 `<StateKey>` is the unpadded base64url spelling of the state's canonical
