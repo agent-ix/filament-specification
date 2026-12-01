@@ -2,11 +2,21 @@
   "package_fixture": "positive-all-families.json",
   "positive": [
     {
+      "name": "diagnostic-undefined-payload-outcome", "stage": "outcome",
+      "owners": {"/accounting/0/load_buffering_diagnostics": "FR-331"},
+      "document": {
+        "contract_version": "filament.backend-provider/v1", "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [{"request_index": 0, "disposition": "supported"}], "artifacts": [], "counterexamples": [],
+        "results": [{"request_index": 0, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "proved", "certification": "certified", "basis": {"type": "bounded-complete", "depth": 3}}],
+        "accounting": [{"request_index": 0, "settled_by": "result", "load_buffering_diagnostics": {"owner": "memory.load-buffering-shape", "status": "incomplete", "warnings": [], "usage": {"work_units": "17", "retained_bytes": "128"}, "cause": {"type": "undefined-evaluation", "where": {"locus": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "read"]}, "occurrence": {"role": "expression", "ordinal": 0}}}, "cause": "absent-key", "detail": {"binding": "Senders", "key": "sender-7"}}}}]
+      }
+    },
+    {
       "name": "diagnostic-grant-request", "stage": "request",
       "owners": {"/request/diagnostics": "FR-331"},
       "document": {
         "contract_version": "filament.backend-provider/v1", "capability_vocabulary": "filament.capability-kind/v1",
-        "manifest": [{"backend": "fsl-model-check", "tool": {"name": "fsl-analyze", "version": "0.1.0"}, "advertises": [{"kind": "temporal-satisfaction", "mode": "unbounded"}], "fairness_kinds": [], "reductions": []}],
+        "manifest": [{"backend": "fsl-model-check", "tool": {"name": "fsl-analyze", "version": "0.1.0"}, "advertises": [{"kind": "temporal-satisfaction", "mode": "unbounded"}], "fairness_kinds": []}],
         "request": {
           "deadline_ms": 600000,
           "diagnostics": {"load_buffering": {"retained_bytes": "18446744073709551615", "scalar_limits": {"integer_bits": "0", "decimal_digits": "0", "scale_expansion": "0", "text_input_bytes": "0", "text_scalars": "0", "normalized_scalars": "0", "unit_edges": "0", "value_occurrences": "0", "work_units": "18446744073709551615", "result_units": "0"}, "expansion_limits": {"max_candidates": "0"}}},
@@ -10363,6 +10373,9 @@
     {"name":"invariant-spill-storage-failed","stage":"outcome","owners":{"/results/0/cause":"FR-331","/accounting/0/spill_memory_ceiling_bytes":"FR-331"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"fsl-model-check","kind":"operation-contract","result":"failed","cause":{"type":"spill-storage-failed","store":"frontier","operation":"write","category":"no-space","segment":"3"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","spill_memory_ceiling_bytes":1048576}]},"description":"FR-625 EN-1-routed reachable-state operation-contract invariant, failed on spill-store I/O."}
   ],
   "adverse": [
+    {"name": "diagnostic-undefined-empty-payload", "base": "diagnostic-undefined-payload-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/0/load_buffering_diagnostics/cause/detail", "value": {}}]},
+    {"name": "diagnostic-undefined-numeric-payload", "base": "diagnostic-undefined-payload-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/0/load_buffering_diagnostics/cause/detail/key", "value": 7}]},
+    {"name": "diagnostic-undefined-missing-reason", "base": "diagnostic-undefined-payload-outcome", "owner": "FR-331", "patch": [{"op": "remove", "path": "/accounting/0/load_buffering_diagnostics/cause/cause"}]},
     {"name": "diagnostic-grant-missing-scalar", "base": "diagnostic-grant-request", "owner": "FR-331", "patch": [{"op": "remove", "path": "/request/diagnostics/load_buffering/scalar_limits/work_units"}]},
     {"name": "diagnostic-grant-numeric-bound", "base": "diagnostic-grant-request", "owner": "FR-331", "patch": [{"op": "replace", "path": "/request/diagnostics/load_buffering/retained_bytes", "value": 0}]},
     {"name": "diagnostic-grant-overflow", "base": "diagnostic-grant-request", "owner": "FR-331", "patch": [{"op": "replace", "path": "/request/diagnostics/load_buffering/retained_bytes", "value": "18446744073709551616"}]},

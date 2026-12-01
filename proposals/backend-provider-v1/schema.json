@@ -1815,6 +1815,15 @@
       ],
       "additionalProperties": false
     },
+    "DiagnosticUndefinedEvaluation": {
+      "description": "FR-331: native undefined reason/locus plus exact catalog-owned string fields when present; payload-free native reasons omit detail. Ordinary verdict UndefinedEvaluation is unchanged.",
+      "type": "object", "required": ["type", "where", "cause"],
+      "properties": {
+        "type": {"const": "undefined-evaluation"}, "where": {"$ref": "#/$defs/Where"}, "cause": {"$ref": "#/$defs/UndefinedReason"},
+        "detail": {"type": "object", "minProperties": 1, "propertyNames": {"minLength": 1}, "additionalProperties": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
     "LoadBufferingDiagnosticCause": {
       "description": "FR-331: diagnostic-owned stop; never a verdict stop or bare result/disposition DiagnosticCause.",
       "oneOf": [
@@ -1822,7 +1831,7 @@
         {"$ref": "#/$defs/DiagnosticAccountingStop"},
         {"type": "object", "required": ["type", "source"], "properties": {"type": {"const": "cancelled"}, "source": {"enum": ["requested", "deadline"]}}, "additionalProperties": false},
         {"type": "object", "required": ["type", "diagnostic"], "properties": {"type": {"const": "refused"}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}}, "additionalProperties": false},
-        {"$ref": "#/$defs/UndefinedEvaluation"},
+        {"$ref": "#/$defs/DiagnosticUndefinedEvaluation"},
         {"type": "object", "required": ["type", "reason"], "properties": {"type": {"const": "context-unavailable"}, "reason": {"enum": ["dependency-unvisited", "required-producer-context-unavailable"]}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false}
       ]
     },

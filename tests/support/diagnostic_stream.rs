@@ -232,6 +232,37 @@ fn tc_431_diagnostic_causes_preserve_native_settings_charges_and_cancellation() 
             "structured cause refuses unknown member"
         );
     }
+    let undefined = json!({
+        "type":"undefined-evaluation",
+        "where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Example","read"]},"occurrence":{"role":"expression","ordinal":0}}},
+        "cause":"absent-key", "detail":{"key":"sender","type":"Bindings"}
+    });
+    assert!(
+        cause.is_valid(&undefined),
+        "native catalog undefined fields survive"
+    );
+    for detail in [
+        json!({}),
+        json!({"key":1}),
+        json!({"": "sender"}),
+        Value::Null,
+    ] {
+        let mut bad = undefined.clone();
+        bad["detail"] = detail;
+        assert!(
+            !cause.is_valid(&bad),
+            "undefined detail is a nonempty catalog string map"
+        );
+    }
+    for field in ["where", "cause"] {
+        let mut bad = undefined.clone();
+        bad.as_object_mut().expect("undefined cause").remove(field);
+        assert!(!cause.is_valid(&bad), "undefined {field} required");
+    }
+    assert!(
+        !definition("UndefinedEvaluation").is_valid(&undefined),
+        "ordinary verdict undefined envelope remains closed"
+    );
     let ordinary = definition("LimitReached");
     let good = json!({"type":"limit-reached","limit":"max_states","value":0,"setting":"exact_prob.max_product_working_bytes"});
     assert!(
