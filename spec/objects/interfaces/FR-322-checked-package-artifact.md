@@ -60,6 +60,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-153
     type: references
+  - target: ix://agent-ix/filament-specification/FR-383
+    type: references
   - target: ix://agent-ix/filament-spec-language/FR-019
     type: references
   - target: ix://agent-ix/filament-spec-language/FR-383
@@ -4118,8 +4120,10 @@ The population's `members` in its selected domain-package document identify
 the types whose objects may belong to that population; they are not checked
 package graph nodes or a list of current object keys. The checked-package
 `relation`/`population` node names the population declaration. Current object
-membership is state data: FR-383's `Membership{P, k}` and
-`AnyMembership{P}` are model-state locations, not package graph nodes. A
+membership is state data: FSpec
+[FR-383](../../functional/analysis/FR-383-explore-under-state-space-reduction.md)'s
+`Membership{P, k}` and `AnyMembership{P}` are model-state locations, not
+package graph nodes. A
 membership query in a clause uses the population reference and operation
 applications described below. The V2 schema SHALL reject a node with
 `node_tag: "relation"` and `semantic_form: "membership"` as `malformed_wire`
