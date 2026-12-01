@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+function located using v(): Integer pure {
+  let localValue = 2 in
+    localValue + 3
+}

@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+model M = "example/plan-counter";
+function located using v(c: M::Counter): Integer pure {
+  c.z
+}

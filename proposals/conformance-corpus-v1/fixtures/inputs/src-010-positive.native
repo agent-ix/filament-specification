@@ -1,0 +1,7 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+model First = "example/plan-counter";
+model Second = "example/plan-rollout";
+function one using v(): Integer pure {
+  1
+}

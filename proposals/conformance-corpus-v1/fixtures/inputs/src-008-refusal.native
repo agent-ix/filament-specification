@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+model Config = "example/does-not-exist";
+function zero using v(): Integer pure {
+  0
+}

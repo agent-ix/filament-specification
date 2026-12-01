@@ -3,10 +3,11 @@
 
 //! FR-336's closed conformance-corpus v1 structural contract.
 
-use serde_json::{Value, json};
+use std::path::Path;
 
-use ix_trace_rs::trace;
 use filament_verification_contracts::jcs_canonicalize;
+use ix_trace_rs::trace;
+use serde_json::{Value, json};
 
 #[path = "support/operand_slots.rs"]
 mod operand_slots;
@@ -14,6 +15,21 @@ mod operand_slots;
 const SCHEMA: &str = include_str!("../proposals/conformance-corpus-v1/schema.json");
 const FIXTURE: &str = include_str!("../proposals/conformance-corpus-v1/fixtures/complete-v1.json");
 const CHECKED_PACKAGE_SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
+const V1_SOURCE_CAPABILITIES: [&str; 13] = [
+    "V1-SRC-001",
+    "V1-SRC-002",
+    "V1-SRC-003",
+    "V1-SRC-004",
+    "V1-SRC-005",
+    "V1-SRC-007",
+    "V1-SRC-008",
+    "V1-SRC-009",
+    "V1-SRC-010",
+    "V1-SRC-013",
+    "V1-SRC-014",
+    "V1-SRC-015",
+    "V1-SRC-016",
+];
 
 
 /// A published file in index view: the replay request's embedded package
@@ -47,6 +63,107 @@ fn compile(schema: &Value) -> jsonschema::Validator {
         .with_registry(&registry)
         .build(schema)
         .expect("schema compiles")
+}
+/// Each source capability has positive and refusal cases, and its source and
+/// model inputs name checked-in fixtures.
+/// source and model inputs name checked-in fixtures.
+#[test]
+fn source_capability_vectors_cover_each_v1_src_capability() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let primary = corpus["coverage"]["primary"]
+        .as_array()
+        .expect("primary coverage is an array");
+    let fixture_root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("proposals/conformance-corpus-v1/fixtures");
+
+    for capability in V1_SOURCE_CAPABILITIES {
+        assert_eq!(
+            primary
+                .iter()
+                .filter(|entry| entry["capability_id"] == capability)
+                .count(),
+            1,
+            "{capability} has exactly one primary coverage row"
+        );
+
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability)
+            .collect();
+        for class in ["positive", "refusal"] {
+            assert!(
+                cases.iter().any(|vector| vector["class"] == class),
+                "{capability} has a {class} vector"
+            );
+        }
+
+        for vector in cases {
+            assert_eq!(vector["subject"]["consumer_type"], "language");
+            assert_eq!(vector["subject"]["operation"], "compile");
+            let files = vector["input"]["files"]
+                .as_array()
+                .expect("source vector files are an array");
+            assert!(!files.is_empty(), "{} has source input", vector["id"]);
+            assert_eq!(
+                files.iter().filter(|file| file["kind"] == "source").count(),
+                1,
+                "{} has exactly one source file",
+                vector["id"]
+            );
+            for file in files {
+                let kind = file["kind"].as_str().expect("input kind is a string");
+                assert!(matches!(kind, "source" | "model"));
+                let relative = file["path"]
+                    .as_str()
+                    .expect("source input path is a string");
+                assert!(relative.starts_with("inputs/"));
+                match kind {
+                    "source" => assert!(relative.ends_with(".native")),
+                    "model" => assert!(relative.ends_with(".semantic-ir.json")),
+                    _ => unreachable!(),
+                }
+                let path = fixture_root.join(relative);
+                assert!(
+                    path.is_file(),
+                    "{} input exists at {}",
+                    vector["id"],
+                    path.display()
+                );
+            }
+
+            if vector["class"] == "refusal" {
+                assert_eq!(vector["expected"]["disposition"], "refusal");
+                for member in ["code", "cause"] {
+                    assert!(
+                        vector["expected"][member]
+                            .as_str()
+                            .is_some_and(|value| !value.is_empty()),
+                        "{} refusal has a nonempty {member}",
+                        vector["id"]
+                    );
+                }
+                assert!(
+                    vector["expected"]["details"]["locus"].is_object(),
+                    "{} refusal records its source locus",
+                    vector["id"]
+                );
+            }
+            if vector["class"] == "positive" && vector["expected"]["disposition"] == "refusal" {
+                let details = &vector["expected"]["details"];
+                assert!(
+                    details["gap_key"]
+                        .as_str()
+                        .is_some_and(|value| !value.is_empty())
+                        || details["register_row"]
+                            .as_str()
+                            .is_some_and(|value| !value.is_empty()),
+                    "{} documents the gap tracking its current typed refusal",
+                    vector["id"]
+                );
+            }
+        }
+    }
 }
 
 #[test]

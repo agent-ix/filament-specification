@@ -1,0 +1,5 @@
+language "ix:native" edition "1-draft";
+profile graph = "filament.state.graph/v9";
+function extensionBoundary using graph(): Integer pure {
+  1
+}
