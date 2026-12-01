@@ -67,6 +67,7 @@ members:
 | `integer_division` | 0..1 | The program's integer-division law name, `euclidean`, `floor` or `truncating`, as the native run request carries it (FR-301, FR-570): it selects the law for every program unit's `div` and `rem`, composes with a header law as FR-570 states, and never reaches a library, which takes only its own `integer_division`. An unknown name refuses `unknown_profile` `unsupported-selection` before any source is read; a member beside `package` refuses `invalid-request`. |
 | `documents` | 0..* | `{file}` or `{file, identity}` selections of supplied documents: initial-state snapshots (`filament.state.snapshot/v1`), supplied finite protocol traces (`trace`, below) and FR-737 protocol recordings (`recording`, below). Each is provisioned under the `{authority, identity}` it declares for itself; a stated `identity` must equal it, and binds a recording that declares none (FR-821). A second document under one identity refuses `invalid-request`. |
 | `memory` | 0..* | FR-331's `request.memory` weak-memory selections, one per weak `parallel` of the subject (FR-439). |
+| `diagnostics` | 0..1 | Exactly `{load_buffering: <grant>}`, reusing FR-331's `request.diagnostics.load_buffering` grant and closed-member rules. The grant contains `retained_bytes`, all ten `scalar_limits` counters and `expansion_limits.max_candidates`, each in FR-331's canonical `U64String` spelling, including zero. Required before dispatch on a route requiring the load-buffering pre-check; no omitted-member default. |
 | `boundary` | 0..1 | The run's observe boundary, `model-state` or `observe-only` ([FR-822](../protocol/FR-822-declare-observe-only-protocol-boundaries-and-typed-recommendations.md) "Run-wide observe mode"). Absent means `model-state`: FR-182's run-wide boundary alone. `observe-only` treats every role and the whole `run` control of each protocol the request steps as observe-only and refuses the run at each offending action before any step. Another value refuses `invalid_runtime_input`/`invalid-value` at `/request/boundary`. The member is part of the request identity. |
 | `subject` | 0..1 | The default model subject `{initial_states, universes, proof_bounds}` in FR-331's `temporal.subject` spelling; each reference names a provisioned document by `{authority, identity}`. It, and an item's `temporal.subject`, may carry `protocol`, a protocol binding `{protocol, over, roles, capacities}` in FR-433's `protocol-subject` spelling without `type`: the subject is then the protocol subject of that clause over the model subject (FR-425), its outermost `parallel` controls resolved by `memory` (FR-434). `protocol` names a protocol clause by qualified name; `over` is required and binds the clause's `over` parameter to exactly one object reference of its population universe (FR-425, FR-433); `roles` binds each static role on a model type to `{"type": "model-binding", "selection": <identity>}`; `capacities` is FR-785's capacity binding. The binding is closed, and the request writer carries it into the item's FR-331 `temporal.subject` as the member `protocol`. |
 | `items` | 0..* | The analysis items below. |
@@ -93,8 +94,28 @@ An analysis item has these members:
   selection, domain packages, libraries and refinement internals in the
   native run request's spelling; supplied `documents` (snapshots and finite
   protocol traces) provisioned under their own identities; `memory`
-  selections, a default `subject`, `items`, shared `limits` and an optional
-  `deadline_ms`, spelled as the tables in "Document members" state.
+  selections, `diagnostics`, a default `subject`, `items`, shared `limits` and
+  an optional `deadline_ms`, spelled as the tables in "Document members" state.
+- **Diagnostic grant and ownership.** The tool SHALL admit `diagnostics`
+  using FR-331's "Independently bounded load-buffering diagnostics" contract,
+  unchanged for both source and checked-package requests. If the grant is
+  malformed, then the tool SHALL refuse the whole request `invalid-request`,
+  exit `20`, naming `diagnostics` and the offending member. If a route requires
+  the pre-check and the grant is missing, then the tool SHALL refuse the whole
+  request `invalid-request`, exit `20`, before applicable dispatch; eligible RA
+  protocol items require this pre-check. The tool SHALL construct one
+  request-wide diagnostic owner from the explicit grant
+  before applicable dispatch and share it across all items, invocations,
+  contexts and meters, preserving FR-331's cumulative work/retention charges
+  and per-expansion candidate bound. The tool SHALL apply FR-331's stream presence,
+  completion, usage, structured cause and warning endpoint rules to each
+  result item's accounting. A legacy request without required diagnostic
+  work may omit the grant; missing streams establish no completion fact.
+  Nonapplicable and disposition-settled items have no stream. The tool SHALL
+  exclude diagnostic grants, cancellation, streams and usage from verdict,
+  obligation and request semantic identities. The tool SHALL preserve verdict
+  accounting, proof basis, counterexample and evidence across diagnostic work
+  and stops, as FR-331 requires.
 - **Certification default.** Resolve the certification policy after the
   program has been compiled or the checked-package lock has been read. If that
   lock selects `filament.assurance.certified/v1` under role
@@ -208,6 +229,9 @@ a character from U+E000 to U+FFFF.
 | FR-520-AC-8 | FR-520-AC-1's result validates against `urn:filament:outcome:1` and equals its own RFC 8785 re-encoding; the same result with `/items/0/request_index` removed fails validation at `/items/0`, with `/items/0/category` set to `"proven"` fails at `/items/0/category`, and with `aggregate` removed fails at the root pointer; FR-520-AC-1's request, and FR-520-AC-2's request whose item carries only `request_index`, each written with the members of every object reversed, give byte-equal results; the result of an FSL FR-990-AC-1 `global-conformance` item (with `obligations`, `closure` and `global`), of an FSL FR-990-AC-3 item with `recording`, and of an FSL FR-634-AC-1 `simulation` request each validate, the simulation item with `findings`, `coverage`, `traces` and `frontier`; the simulation item with `findings` removed fails at `/items/0`. | Test (TC-2096) |
 | FR-520-AC-9 | Over FR-652-AC-1's `Braking` item whose `inductive-enclosure` entry carries no certificate: without `require_certified`, and with it `false`, the record is `proved`, `uncertified`; with `true` it is `inconclusive`, `proof-not-certified` with `certification` `uncertified` and no `certification` member on the record; `"require_certified": "yes"` refuses `invalid-request`, exit `20`, naming `require_certified`. | Test (TC-2116) |
 | FR-520-AC-10 | Over FR-652-AC-1's `Braking` item, a request using a checked package whose lock contains `{role: "assurance_profile", definition: {authority: "agent-ix", identity: "filament.assurance.certified/v1"}}` or using a `program` that compiles to that lock, an absent `require_certified` settles the uncertified proof `inconclusive` with `proof-not-certified`; explicit `false` settles it `proved`, `uncertified`; explicit `true` settles it `inconclusive`. | Test (TC-2116) |
+| FR-520-AC-11 | Source and checked-package `native-analyze/1` requests admit the exact FR-331 `diagnostics.load_buffering` grant, including zero and u64::MAX canonical strings. Missing, extra, numeric, negative, leading-zero or overflowing grant members refuse the whole request `invalid-request`, exit `20`, naming `diagnostics` and the offending member. A required pre-check without the grant refuses before applicable dispatch; a legacy request without required diagnostic work remains admitted without it. | Test |
+| FR-520-AC-12 | Two applicable result-settled items share one diagnostic owner across their invocations and contexts: work and retained usage are cumulative without reset or refund, denied charges do not increase usage, and only expansion candidates reset per expansion. Each carries FR-331's completion stream and cumulative usage snapshot, including incomplete with its actual structured cause when a bound stops work or context is unavailable. Nonapplicable and disposition-settled items have no stream; absence establishes no completion fact. | Test |
+| FR-520-AC-13 | Varying the diagnostic grant or stopping only diagnostic work preserves the native verdict, obligation and request semantic identities, verdict usage, proof basis, counterexample, evidence and warning endpoint identities. An exhausted frontier completes; an unexhausted frontier retains validated pairs and reports incomplete even with no warnings. Zero allowance completes only when no charge is owed. Genuine verdict-phase cancellation retains its existing authority. | Test |
 
 ## Dependencies
 
