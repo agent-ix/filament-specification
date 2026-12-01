@@ -5,6 +5,154 @@
       "feature": "filament.value.complete/v1"
     }
   ],
+  "checked_term_data": {
+    "body_locations": [],
+    "dispatch_tables": [],
+    "equality_decisions": [],
+    "probabilistic_claims": [],
+    "protocol_locations": [],
+    "use_locations": [
+      {
+        "application": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "temporal",
+            "formula",
+            {
+              "node": 17
+            },
+            "filament.op.temporal.eventually",
+            "steps:0..3",
+            "temporal_formula",
+            {
+              "node": 0
+            }
+          ]
+        },
+        "location": {
+          "down": [],
+          "up": 0
+        },
+        "occurrence": {
+          "ordinal": 0,
+          "role": "expression"
+        },
+        "region": {
+          "end": 4,
+          "source": {
+            "authority": "agent-ix",
+            "identity": "example"
+          },
+          "start": 3
+        },
+        "root": {
+          "declaration": {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 12
+              },
+              {
+                "node": 9
+              },
+              "model-steps",
+              "kind",
+              "origin",
+              {
+                "node": 18
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.event-position.false-extension/v1",
+              "temporal",
+              {
+                "node": 0
+              }
+            ]
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "formula"
+          }
+        },
+        "term_ordinal": 0,
+        "visit": 0
+      },
+      {
+        "application": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "temporal",
+            "formula",
+            {
+              "node": 1
+            },
+            "filament.op.temporal.holds",
+            "temporal_formula",
+            {
+              "node": 0
+            }
+          ]
+        },
+        "location": {
+          "down": [
+            0
+          ],
+          "up": 0
+        },
+        "occurrence": {
+          "ordinal": 0,
+          "role": "expression"
+        },
+        "region": {
+          "end": 4,
+          "source": {
+            "authority": "agent-ix",
+            "identity": "example"
+          },
+          "start": 3
+        },
+        "root": {
+          "declaration": {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 12
+              },
+              {
+                "node": 9
+              },
+              "model-steps",
+              "kind",
+              "origin",
+              {
+                "node": 18
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.event-position.false-extension/v1",
+              "temporal",
+              {
+                "node": 0
+              }
+            ]
+          },
+          "occurrence": 0,
+          "slot": {
+            "kind": "formula"
+          }
+        },
+        "term_ordinal": 0,
+        "visit": 1
+      }
+    ]
+  },
   "claim_names": [
     {
       "declaration": {
