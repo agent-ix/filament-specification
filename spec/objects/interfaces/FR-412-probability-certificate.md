@@ -58,7 +58,7 @@ components, conditional}`:
 | Member | Content |
 | --- | --- |
 | `identity` | The item's obligation identity, the structural `{node_id, model, ordinal}` of FR-418-AC-9, that binds the proof to the exact subject and claim it proves. `node_id` is the canonical structural `NodeId` of FR-201, including recursively nested structural node keys in `path`; the backend-provider-v1 schema defines this as `CertificateNodeId`/`CertificatePathSegment`. This is certificate identity JSON, not a checked-package-v2 wire `NodeId`: checked-package-v2's `PathSegment` remains exactly string, `NodeIndex` or `OperandSlot`, and the checked-package reader reconstructs the canonical structural key from those graph references. |
-| `objective` | The target or decided states, the reward, the optimisation, and the claim's fairness set when it states one. The optimisation is `minimum` or `maximum` over every scheduler; `workload` under a workload that leaves no choice; or `workload-minimum` or `workload-maximum` under a workload over a timed subject with free delays, the minimum or maximum over those delays' choices. |
+| `objective` | The target or decided states, the reward, the optimisation, and the claim's fairness set when it states one. The optimisation is `minimum` or `maximum` over every scheduler. Under a workload, it is `workload` when the checker's product has exactly one choice at every state; otherwise it is `workload-minimum` for a `>=` bound and `workload-maximum` for a `<=` bound. The residual choices are the scheduler's free-delay and time-passing choices (a unit delay against the idle delay), so the bound is decided on the corresponding extremum of the choices the workload leaves to the scheduler. |
 | `kind` | `lower`, `upper`, `exact`, `long-run` or `conditional`. |
 | `values` | One exact rational per product state the certificate names (a dyadic value is an exact rational), keyed by product state key (FR-411). |
 | `ranking` | For `lower` and `exact`, and for `upper` under a fairness set with the optimisation `minimum`: one natural number per named state. A `lower` certificate under a fairness set with the optimisation `minimum` carries none ("Fair minimum"). For an expected reward, `exact` and `upper` carry it and `lower` carries none ("Expected reward"). For `long-run` under a fairness set with the optimisation `minimum` or `maximum` (never under `workload`), and for a long-run bound certificate (`lower` or `upper` carrying `components`), it is the progress ranking of "Long-run certificate wire shape and witnesses": rank 0 at the states of the `components` components, a positive rank at every other undecided state. |
@@ -160,7 +160,9 @@ acceptance report.
 With `F` the one-step operator of the objective (the workload's average; the
 minimum or maximum over actions; for `workload-minimum` or `workload-maximum`,
 the workload's average over drawn outcomes with the minimum or maximum over
-the free delays' choices; or the policy's action), and values fixed at
+the choices the workload leaves to the scheduler—free delays and time-passing
+choices (a unit delay against the idle delay); or the policy's action), and
+values fixed at
 decided, target and `Prob0` states:
 
 - **Upper**: `F(y) <= y` at every state, so the value, the least fixed point,

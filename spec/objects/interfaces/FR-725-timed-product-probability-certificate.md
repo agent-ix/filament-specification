@@ -35,9 +35,13 @@ reading the proof used, and whose state keys are complete timed product
 states. The certificate attests one fact: the exact value it gives at the
 initial state is the claim's value on the dense-time semantics of the subject,
 over the runs and schedulers FR-416 "Time divergence" admits. For an every-scheduler
-claim that value is the minimum or maximum over those schedulers;
-under a workload it is the workload's value, or its minimum or maximum over
-the delays no distribution gives.
+claim that value is the minimum or maximum over those schedulers. Under a
+workload, the `optimization` member follows FR-412: it is `workload` when the
+checker's product has exactly one choice at every state; otherwise it is
+`workload-minimum` for a `>=` bound and `workload-maximum` for a `<=` bound.
+The residual choices are the scheduler's free-delay and time-passing choices
+(a unit delay against the idle delay), so the bound is decided on the
+corresponding extremum of the choices the workload leaves to the scheduler.
 
 Except for the conditional delay-weighted long-run family below, the
 certificate states values only. It carries no clock route the checker
