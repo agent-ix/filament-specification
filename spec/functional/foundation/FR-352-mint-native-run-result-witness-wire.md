@@ -558,3 +558,5 @@ back SHALL restore an equal record.
 - Linear STD-144; FSL ADR-031 SW-10, SW-11, R-1 to R-4.
 - TC-255 exercises the native run-result wire.
 - Linear QSL-1898; FSL ADR-036 PA-24.
+- Linear STD-708 publishes the shared projection and realizability vectors in
+  `proposals/protocol-analysis/` against this protocol-analysis result form.
