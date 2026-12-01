@@ -15382,10 +15382,10 @@ fn tc_935_table_cells_keep_a_pipe_inside_a_cell() {
 fn tc_935_selection_vector_disagreement_is_detected() {
     let mutations: [(&str, &str); 5] = [
         ("filament.temporal.infinite-trace/v1", "filament.temporal.infinite-trace/v2"),
-        (r#""lock_profile_selections": ["U", "T"]"#, r#""lock_profile_selections": ["T", "U"]"#),
+        (r#""lock_profile_selections": ["U", "A", "T"]"#, r#""lock_profile_selections": ["T", "U", "A"]"#),
         ("\"unrelated selection\"", "\"unrelated\""),
         ("Repeat the unrelated case with lock order", "Repeat the unrelated case with lock order EDIT"),
-        ("Both items lower; output retains `[U, T]`", "Both items lower; output retains `[T]`"),
+        ("Both items lower; output retains `[U, A, T]`", "Both items lower; output retains `[T]`"),
     ];
     for (from, to) in mutations {
         assert!(CONTRACT_PACKAGE_SELECTION_VECTORS.contains(from), "{from}");
