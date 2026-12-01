@@ -314,21 +314,40 @@ arbitrary later concrete valuation with persistent offsets.
 The checker SHALL derive physical source locks and idle continuations
 independently. A schedulable zero-elapsed policy cycle is not a source lock.
 All-zero end components retain their exits and no invented staying payoff.
-Every selected recurrent finite controller SHALL have positive elapsed in
-EVERY reachable nonterminal bottom class and recurrent actual observations;
-its original fair-enabled obligations SHALL be covered. All-action
+Each component's policy rows SHALL select a gain-optimal CORE, which need
+not itself be fair. From every state of that component, every reachable
+nonterminal bottom class of the core SHALL have positive elapsed and
+recurrent actual observations, and its independently checked recurrent ratio
+SHALL equal the component ratio rho. All-action
 gain/bias bounds, proper transient routing and bounded potentials SHALL
 establish the universal directional elapsed bounds over arbitrary admitted
 histories, including zero-elapsed excursions. A feasible bias whose tight
 graph has only an improper zero policy does not establish sharpness.
 
-For `corner-limit/v1`, the checker SHALL establish causal eta/delta families
-of lawful concrete schedulers that approach the selected finite abstract
-controller's initial envelope, with proper routing, fair/observation coverage
-and positive elapsed in every reachable nonterminal bottom class. Choose
-the geometric error budget AFTER that controller's positive rate is known;
-no uniform rate over all concrete histories or exact finite-controller
-attainment is presumed. The supplied recipe carries no epsilon, counter,
+For each accepting fair/observation communicating component, the checker
+SHALL independently derive a finite cover using every internal action with
+positive probability, and verify the original fairness, recurrent actual
+observations and elapsed progress of that cover. The checker SHALL derive
+proper finite approximation controllers by mixing the core with that cover:
+`pi_delta = (1-delta)*pi_core + delta*pi_cover`, for rational `0 < delta < 1`.
+It SHALL establish that the resulting chain is irreducible within that
+component, satisfies the original fairness and observation obligations and
+has positive elapsed in every reachable nonterminal bottom class. It SHALL
+establish that its ratio rho_delta tends to rho as delta tends to zero;
+the core's positive denominators and common recurrent ratio are obligations
+of this limit, not a consequence of feasible bias alone. Proper top routing
+commits finite component memory before this recurrent construction. The
+same core/approximation distinction applies in the original conditional
+part roles.
+
+For `corner-limit/v1`, the checker SHALL establish causal lawful concrete
+families approaching these approximation controllers and hence the original
+initial envelope. For each chosen delta it SHALL first establish that
+finite approximation controller's OWN positive elapsed rate c_delta, then
+choose the geometric error budget eta relative to the desired total error
+and c_delta. No rate uniform in delta or over all concrete histories is
+presumed. A fair finite controller need not attain rho; an unfair core
+alone is not fair sharpness evidence. The supplied recipe carries no epsilon, counter,
 clock mask or controller. If any reconstruction or limiting premise is
 unestablished, the required General route remains unavailable with the
 existing `route-unavailable`/`region-mdp` incomplete result, never a guessed
@@ -653,6 +672,7 @@ and the probabilistic claim), never a proof about them.
 | FR-725-AC-18 | With Given delay 1 and Free delay in `(0,1)`, equal initial identity weights, and the winning operation disabling the other, an original strict Free-only winner rounded to endpoint 1 retains probability 1, not the endpoint-tie value `1/2`. Honest native General evidence retains the original T, current law and COMMIT region; an invented rounded tie, absent loser proposal or removed COMMIT is rejected. | Test |
 | FR-725-AC-19 | In the fresh-grid cycle, true phase 0 lasts exactly 1 ms; Grow creates Timer.x at 4500 us and enters false phase 1; Finish at Timer.x = 5 ms after exactly `1/2` ms resets the phase-0 clock and drops Timer. Honest native General evidence has exact ratio `2/3` and LCD 2, with a surviving observed age excluding the reset projections. Omitting/altering the nested Fresh constant, its live clock/place row, or a current law row is rejected. All static nested Fresh constants, including unexecuted branches, enter the independently rebuilt scale. Actual-position clock-P no-op and all-slot identity controls also remain required. | Test |
 | FR-725-AC-20 | A single Call receiver has two A identities A0/A1 from nonrandom parameter `n in {0,1}` and one B identity, all Given delay 1, with workload operation weights A = B = 1. A0/A1 set separate flags; B records their conjunction, disables all identities and enters a quiescent idle success tail. Original initial per-identity shares are `1/4`, `1/4`, `1/2`; honest General evidence has long-run success expectation `(1/2)*(1/3) = 1/6`. Recomputing the remaining A operation weight after the first A, yielding `1/4`, is rejected against the original immutable fire law. | Test |
+| FR-725-AC-21 | At true state s, A waits 1 and returns to s, B waits 1 and goes to false state t, and C at t waits 1 and returns to s, with strong fairness for B. Honest General evidence for the maximum initial envelope 1 uses the possibly unfair gain-optimal core A at s / C at t and independently established fair approximation controllers. Choosing B at s with any fixed rational probability `0 < delta < 1` has exact ratio `1/(1+delta)`, below 1 and tending to 1; increasingly sparse B/C excursions witness the fair limit. The checker accepts the envelope only after proving fair approximation coverage, proper routing, each controller's positive rate and the causal geometric error bound chosen after that rate. Treating core A alone as fair evidence, claiming a fixed delta controller attains 1, omitting the B/C cover or using an unestablished rate is rejected. | Test |
 
 ## Dependencies
 

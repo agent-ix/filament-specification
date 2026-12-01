@@ -171,7 +171,8 @@ grammar; bind the original claim, instances and conditional roles; compare
 the original objective, reading, fairness, route, unit, complete LCD and
 projection; independently establish the General reconstruction premises;
 compare whole-graph key/predicate/component coverage; check all-action
-gain/bias bounds, positive-progress selected controllers, fair/observation
+gain/bias bounds, positive-progress gain-optimal cores, independently derived
+fair approximation controllers and their own positive rates, fair/observation
 coverage and proper routing/ranks; establish the universal and sharp
 initial-envelope bounds and any original conditioning proof; then compare
 the original threshold. The first failure in this order and canonical key
