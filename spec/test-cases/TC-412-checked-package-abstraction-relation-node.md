@@ -22,6 +22,9 @@ as the relation entries' targets.
 ## Test Procedure
 
 Produce the checked package of TC-410's AD-01 and read its relation node.
+For that node, collect the unique `type`, `population` and `context` targets
+from `objects`, `populations` and `frames`, sort them by structural node id,
+and compare its node-held path and operand row with FR-451-AC-9.
 Build each adverse vector by editing that package. Read each package with the strict reader
 through the real local Rust boundary and compare its result, or its first
 refusal's code, cause and locus, with the vector.
@@ -45,6 +48,7 @@ refusal's code, cause and locus, with the vector.
 | AN-14 | Population entry targeting P7, the `acme/runs/counters` vector | Admitted; `population` is P7's node id; the target has the vector's `relation`/`population` tag/form, `ModelOwner`, empty aggregate body, self `semantic_type` and empty dependencies; the relation depends on P7 |
 | AN-15 | Population entry targeting P8, the `acme/runs/archive` vector | Admitted with the corresponding P8 node id; the target has the vector's same node shape, and the relation depends on P8; P7 and P8 remain distinct despite their shared package identity and node shape |
 | AN-16 | A population entry targeting a member-type node or scalar text node instead of a `relation`/`population` node | `invalid_model_binding`/`malformed-declaration` at the target |
+| AN-17 | The relation node in AD-01 | Its `node_id.path` is `["correspondence", "abstraction_relation", {"operand": 0}, ..., {"operand": n-1}]`, with the operand row resolving each slot to the unique `objects[].type`, `populations[].population` and `frames[].context` targets in structural node-id order; no operation identifier or Rust spelling is a path operand |
 
 ## Expected Results
 
