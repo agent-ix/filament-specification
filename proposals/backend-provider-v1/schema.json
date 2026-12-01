@@ -1824,6 +1824,21 @@
       },
       "additionalProperties": false
     },
+    "DiagnosticAdmissionPathStep": {
+      "description": "FR-331: the FR-207 field/option_value/index subset for the native admission path, with exact provider U64String indices.",
+      "oneOf": [
+        {"type": "object", "required": ["tag", "name"], "properties": {"tag": {"const": "field"}, "name": {"type": "string"}}, "additionalProperties": false},
+        {"type": "object", "required": ["tag"], "properties": {"tag": {"const": "option_value"}}, "additionalProperties": false},
+        {"type": "object", "required": ["tag", "index"], "properties": {"tag": {"const": "index"}, "index": {"$ref": "#/$defs/U64String"}}, "additionalProperties": false}
+      ]
+    },
+    "DiagnosticNativeStopped": {
+      "description": "FR-331: exact native admission incomplete/fault or catalog-only stop class. Admission incomplete retains structured native fields and its ordered typed path, even if empty.",
+      "type": "object", "required": ["type", "outcome", "diagnostic"],
+      "properties": {"type": {"const": "native-stopped"}, "outcome": {"enum": ["incomplete", "fault", "stopped"]}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}, "where": {"$ref": "#/$defs/Where"}},
+      "allOf": [{"if": {"properties": {"outcome": {"const": "incomplete"}}}, "then": {"properties": {"diagnostic": {"required": ["detail"], "properties": {"detail": {"required": ["path"], "properties": {"path": {"type": "array", "items": {"$ref": "#/$defs/DiagnosticAdmissionPathStep"}}}}}}}}}],
+      "additionalProperties": false
+    },
     "LoadBufferingDiagnosticCause": {
       "description": "FR-331: diagnostic-owned stop; never a verdict stop or bare result/disposition DiagnosticCause.",
       "oneOf": [
@@ -1831,7 +1846,7 @@
         {"$ref": "#/$defs/DiagnosticAccountingStop"},
         {"type": "object", "required": ["type", "source"], "properties": {"type": {"const": "cancelled"}, "source": {"enum": ["requested", "deadline"]}}, "additionalProperties": false},
         {"type": "object", "required": ["type", "diagnostic"], "properties": {"type": {"const": "refused"}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}}, "additionalProperties": false},
-        {"type": "object", "required": ["type", "outcome", "diagnostic"], "properties": {"type": {"const": "native-stopped"}, "outcome": {"enum": ["incomplete", "fault", "stopped"]}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false},
+        {"$ref": "#/$defs/DiagnosticNativeStopped"},
         {"type": "object", "required": ["type"], "properties": {"type": {"const": "non-boolean"}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false},
         {"$ref": "#/$defs/DiagnosticUndefinedEvaluation"},
         {"type": "object", "required": ["type", "reason"], "properties": {"type": {"const": "context-unavailable"}, "reason": {"enum": ["dependency-unvisited", "required-producer-context-unavailable"]}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false}

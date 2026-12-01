@@ -285,6 +285,31 @@ fn tc_431_diagnostic_native_stops_keep_class_and_structured_catalog_data() {
     let cause = definition("LoadBufferingDiagnosticCause");
     let verdict = definition("IncompleteCause");
     let document = composed(&positive("diagnostic-native-stop-outcome"));
+    let step = definition("DiagnosticAdmissionPathStep");
+    for good in [
+        json!({"tag":"field","name":"0"}),
+        json!({"tag":"option_value"}),
+        json!({"tag":"index","index":"0"}),
+        json!({"tag":"index","index":"18446744073709551615"}),
+    ] {
+        assert!(
+            step.is_valid(&good),
+            "original native path distinction admitted: {good}"
+        );
+    }
+    for bad in [
+        json!({"tag":"field","index":"0"}),
+        json!({"tag":"option_value","name":"value"}),
+        json!({"tag":"member","name":"0"}),
+        json!({"tag":"index","index":0}),
+        json!({"tag":"index","index":"00"}),
+        json!({"tag":"index","index":"18446744073709551616"}),
+    ] {
+        assert!(
+            !step.is_valid(&bad),
+            "malformed admission path step refused: {bad}"
+        );
+    }
     for record in document["accounting"].as_array().expect("accounting") {
         let good = &record["load_buffering_diagnostics"]["cause"];
         assert!(
@@ -302,6 +327,23 @@ fn tc_431_diagnostic_native_stops_keep_class_and_structured_catalog_data() {
             "native stop is closed and does not assert false"
         );
         if good["type"] == "native-stopped" {
+            if good["outcome"] == "incomplete" {
+                let mut missing_path = good.clone();
+                missing_path["diagnostic"]["detail"]
+                    .as_object_mut()
+                    .expect("native detail")
+                    .remove("path");
+                assert!(
+                    !cause.is_valid(&missing_path),
+                    "admission path cannot disappear"
+                );
+                let mut pointer = good.clone();
+                pointer["diagnostic"]["detail"]["path"] = json!("/0/0");
+                assert!(
+                    !cause.is_valid(&pointer),
+                    "lossy pointer is not the native typed path"
+                );
+            }
             for field in ["outcome", "diagnostic"] {
                 let mut missing = good.clone();
                 missing.as_object_mut().expect("native stop").remove(field);
