@@ -1477,7 +1477,7 @@
     "CertificatePathSegment": {"description": "One canonical FR-201 path segment: an authored string or a recursively nested structural NodeId.", "oneOf": [{"type": "string"}, {"$ref": "#/$defs/CertificateNodeId"}]},
     "CertificateIdentity": {"description": "FR-412/FR-479: the structural identity binding a certificate to its obligation: the obligation node, optional owning domain-model identity and ordinal, compared componentwise. model is required and null for an obligation with no owner; its referenced subject model is not substituted. node_id uses certificate identity JSON, not checked-package-v2 wire PathSegment.", "type": "object", "required": ["node_id", "model", "ordinal"], "properties": {"node_id": {"$ref": "#/$defs/CertificateNodeId"}, "model": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/Nonempty"}]}, "ordinal": {"$ref": "#/$defs/Count"}}, "additionalProperties": false},
     "ProbabilityCertificate": {
-      "description": "FR-412, FR-725: existing certificate forms or the closed conditional reset-position delay-weighted long-run family. A new-family discriminator cannot fall back to the legacy reader.",
+      "description": "FR-412, FR-725: existing certificate forms or the closed conditional delay-weighted long-run family with an explicit reset-position or observed-reset-position projection. A new-family discriminator cannot fall back to the legacy reader.",
       "oneOf": [
         {"$ref": "#/$defs/LegacyProbabilityCertificate"},
         {"$ref": "#/$defs/DelayLongRunCertificate"}
@@ -1548,7 +1548,7 @@
       ]
     },
     "DelayLongRunObjective": {
-      "description": "FR-725-AC-5: conditional objective metadata is required and closed; actual claim binding, unit identity and least LCD are independently compared before values.",
+      "description": "FR-725-AC-5/11: conditional objective metadata is required and closed; the native checker independently establishes the declared projection, actual claim binding, unit identity and least LCD before values. A projection tag alone proves no source premise.",
       "type": "object", "required": ["profile", "optimization", "fairness", "predicate_states", "timed"],
       "properties": {
         "profile": {"const": "filament.probability-objective/timed-product/v1"},
@@ -1561,7 +1561,7 @@
             "route": {"const": "region"}, "unit": {"type": "array", "minItems": 1},
             "scale": {"$ref": "urn:filament:checked-package:v2#/$defs/PositiveIntegerString"},
             "form": {"const": "delay-weighted-long-run"}, "semantics": {"const": "directional-limits/v1"},
-            "reading": {"enum": ["liminf", "limsup"]}, "projection": {"const": "reset-position/v1"}
+            "reading": {"enum": ["liminf", "limsup"]}, "projection": {"enum": ["reset-position/v1", "observed-reset-position/v1"]}
           }, "additionalProperties": false
         }
       },
@@ -1571,7 +1571,7 @@
       ], "additionalProperties": false
     },
     "DelayLongRunCertificate": {
-      "description": "FR-725-AC-5/6/7/9: closed staged on-origin reset-position ratio certificate. Schema admission is not proof of original on-origin claim binding, R premises, exact key coverage, gain=value, bias/quotient equations, ranks or causal realization; the independent native checker establishes them.",
+      "description": "FR-725-AC-5/6/7/9/10/11: closed staged on-origin reset-position or observed-reset-position ratio certificate. Schema admission is not proof of the source-derived projection, original on-origin claim binding, R premises, exact key coverage, gain=value, bias/quotient equations, ranks or causal realization; the independent native checker establishes them.",
       "type": "object", "required": ["identity", "objective", "kind", "values", "ranking", "policy", "components", "realization"],
       "properties": {
         "identity": {"$ref": "#/$defs/CertificateIdentity"}, "objective": {"$ref": "#/$defs/DelayLongRunObjective"}, "kind": {"const": "long-run"},

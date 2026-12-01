@@ -113,6 +113,105 @@ fn refuses(validator: &jsonschema::Validator, value: &Value, context: &str) {
     );
 }
 
+#[trace("FR-725-AC-11")]
+#[test]
+fn both_projection_values_preserve_fixed_and_strict_transport() {
+    let validator = definition("ProbabilityCertificate");
+    let legacy = definition("LegacyProbabilityCertificate");
+    for projection in ["reset-position/v1", "observed-reset-position/v1"] {
+        for (name, mut certificate) in [
+            ("fixed maximum", fixed_certificate()),
+            ("strict minimum", strict_certificate()),
+        ] {
+            certificate["objective"]["timed"]["projection"] = json!(projection);
+            let context = format!("{projection}: {name}");
+            accepts(&validator, &certificate, &context);
+            refuses(&legacy, &certificate, &context);
+
+            let bytes = jcs_canonicalize(&certificate).expect("certificate canonicalizes");
+            let read = parsed(std::str::from_utf8(&bytes).expect("JSON UTF-8"));
+            accepts(&validator, &read, &context);
+            assert_eq!(read, certificate, "{context}: canonical transport");
+        }
+    }
+}
+
+#[trace("FR-725-AC-11")]
+#[test]
+fn projection_metadata_rejects_unknown_values_masks_and_legacy_fallback() {
+    let validator = definition("ProbabilityCertificate");
+    let legacy = definition("LegacyProbabilityCertificate");
+    for projection in ["reset-position/v1", "observed-reset-position/v1"] {
+        for mut original in [fixed_certificate(), strict_certificate()] {
+            original["objective"]["timed"]["projection"] = json!(projection);
+            accepts(&validator, &original, projection);
+            for wrong in [json!("observed-reset-position/v2"), Value::Null, json!([])] {
+                let mut changed = original.clone();
+                changed["objective"]["timed"]["projection"] = wrong;
+                refuses(&validator, &changed, "unknown projection value or type");
+            }
+
+            let mut missing = original.clone();
+            missing["objective"]["timed"]
+                .as_object_mut()
+                .expect("timed metadata")
+                .remove("projection");
+            refuses(&validator, &missing, "projection is required");
+
+            for pointer in ["", "/objective/timed", "/components/0"] {
+                let mut changed = original.clone();
+                changed
+                    .pointer_mut(pointer)
+                    .expect("fixture object")
+                    .as_object_mut()
+                    .expect("fixture object")
+                    .insert("clock_mask".into(), json!(["x"]));
+                refuses(
+                    &validator,
+                    &changed,
+                    "no supplied clock mask or extra member",
+                );
+            }
+
+            let mut fallback = original;
+            fallback["kind"] = json!("exact");
+            fallback["objective"]["timed"]["form"] = json!("reach");
+            let timed = fallback["objective"]["timed"]
+                .as_object_mut()
+                .expect("timed metadata");
+            timed.remove("semantics");
+            timed.remove("reading");
+            for member in ["components", "realization", "policy", "ranking"] {
+                fallback
+                    .as_object_mut()
+                    .expect("certificate")
+                    .remove(member);
+            }
+            let mut legacy_control = fallback.clone();
+            legacy_control["objective"]["timed"]
+                .as_object_mut()
+                .expect("timed metadata")
+                .remove("projection");
+            accepts(
+                &legacy,
+                &legacy_control,
+                "legacy control without projection",
+            );
+            accepts(&validator, &legacy_control, "ordinary reach family control");
+            refuses(
+                &legacy,
+                &fallback,
+                "projection alone excludes legacy admission",
+            );
+            refuses(
+                &validator,
+                &fallback,
+                "projection cannot switch to the reach family",
+            );
+        }
+    }
+}
+
 #[trace("FR-725-AC-5", "FR-725-AC-6")]
 #[test]
 fn fixed_and_transient_component_strict_recipes_use_the_published_family() {
