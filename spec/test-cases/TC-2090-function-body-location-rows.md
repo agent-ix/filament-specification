@@ -21,7 +21,7 @@ FR-322-AC-490, FR-322-AC-494, FR-322-AC-510, FR-322-AC-513, FR-322-AC-544.
 
 The sibling `use_locations` cases verify the generic claim/slot/visit association
 without changing the function-body carrier. Their scope is FR-322-AC-557 through
-FR-322-AC-562. Schema qualification is separate from strict-reader and producer
+FR-322-AC-562 and FR-322-AC-564 through FR-322-AC-566. Schema qualification is separate from strict-reader and producer
 qualification: passing the former does not establish the latter.
 
 ## Test Procedure
@@ -60,6 +60,15 @@ qualification: passing the former does not establish the latter.
 13. Apply UL-R01..R18 individually to their stated base packages and run the strict
     reader. Run UL-W01..W03's deep, work-boundary, repeated-edge and cursor-drop
     constructions under caller-supplied finite work limits.
+
+14. Construct UL-O-P01..P04 in `use-location-root-vectors.json` using the existing
+    structural identity and own-declaration rules. Preserve all authored and
+    contributing claim-name rows. Admit positives, apply each UL-O-R mutation,
+    and request UL-O-F exact roots through the typed factory. Compare exact
+    eligible claim occurrences, row associations, codes and member loci; retain
+    the original finite work policy and paid-prefix controls. This is strict
+    reader/producer qualification, distinct from the schema/vector integrity
+    test in this repository.
 
 
 Test: `tests/checked_package_v2.rs` `tc_2090_function_body_location_rows`
@@ -108,3 +117,10 @@ Neither reads the emitted candidate's handle against the emitted declarations.
   locus without a partial view; a sufficient allowance returns the exact ordered
   rows. Deep paths are lent one at a time, every repeated edge is visited, and
   dropping/restarting a cursor preserves the package and complete read.
+
+- Step 14: own-declaration roots alone require consuming rows; every equal
+  authored occurrence remains distinct. Contributing rows remain valid name
+  metadata but are refused as extra consuming roots. Missing authored rows,
+  wrong occurrence/region and earlier name ambiguity retain their exact
+  refusals. With a present channel, a non-own factory root is missing_root;
+  absent-channel unavailable and eligible empty-root behavior remain distinct.
