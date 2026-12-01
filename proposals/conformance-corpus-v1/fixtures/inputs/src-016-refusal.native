@@ -1,3 +1,6 @@
 language "ix:native" edition "1-draft";
 profile v = "filament.value.complete/v1";
-extension missingSchema;
+profile r = "ext.retention";
+function malformedExtension using v(): Integer pure {
+  1
+}

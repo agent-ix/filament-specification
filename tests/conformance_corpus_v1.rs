@@ -15,21 +15,7 @@ mod operand_slots;
 const SCHEMA: &str = include_str!("../proposals/conformance-corpus-v1/schema.json");
 const FIXTURE: &str = include_str!("../proposals/conformance-corpus-v1/fixtures/complete-v1.json");
 const CHECKED_PACKAGE_SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
-const V1_SOURCE_CAPABILITIES: [&str; 13] = [
-    "V1-SRC-001",
-    "V1-SRC-002",
-    "V1-SRC-003",
-    "V1-SRC-004",
-    "V1-SRC-005",
-    "V1-SRC-007",
-    "V1-SRC-008",
-    "V1-SRC-009",
-    "V1-SRC-010",
-    "V1-SRC-013",
-    "V1-SRC-014",
-    "V1-SRC-015",
-    "V1-SRC-016",
-];
+const V1_CAPABILITY_INVENTORY: &str = include_str!("../docs/v1-capability-inventory.md");
 
 
 /// A published file in index view: the replay request's embedded package
@@ -64,10 +50,20 @@ fn compile(schema: &Value) -> jsonschema::Validator {
         .build(schema)
         .expect("schema compiles")
 }
-/// Each source capability has positive and refusal cases, and its source and
-/// model inputs name checked-in fixtures.
-/// source and model inputs name checked-in fixtures.
+
+fn v1_source_capabilities() -> Vec<String> {
+    V1_CAPABILITY_INVENTORY
+        .lines()
+        .filter_map(|line| {
+            let id = line.strip_prefix("| ")?.split('|').next()?.trim();
+            id.starts_with("V1-SRC-").then(|| id.to_owned())
+        })
+        .collect()
+}
+/// Each source capability has positive and refusal cases, and its source,
+/// model, and operation inputs name checked-in fixtures.
 #[test]
+#[trace("FR-336-AC-1")]
 fn source_capability_vectors_cover_each_v1_src_capability() {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors are an array");
@@ -76,8 +72,39 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
         .expect("primary coverage is an array");
     let fixture_root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("proposals/conformance-corpus-v1/fixtures");
+    let capabilities = v1_source_capabilities();
+    assert!(!capabilities.is_empty(), "inventory has source capabilities");
 
-    for capability in V1_SOURCE_CAPABILITIES {
+    let primary_source_capabilities: Vec<_> = primary
+        .iter()
+        .filter_map(|entry| entry["capability_id"].as_str())
+        .filter(|id| id.starts_with("V1-SRC-"))
+        .collect();
+    assert_eq!(
+        primary_source_capabilities,
+        capabilities.iter().map(String::as_str).collect::<Vec<_>>(),
+        "source primary coverage follows the canonical inventory in order"
+    );
+    let language_rollups: Vec<_> = corpus["coverage"]["consumer_rollups"]
+        .as_array()
+        .expect("consumer rollups are an array")
+        .iter()
+        .filter(|entry| entry["consumer_type"] == "language")
+        .collect();
+    assert_eq!(language_rollups.len(), 1, "one language coverage rollup exists");
+    let rollup_capabilities: Vec<_> = language_rollups[0]["capability_ids"]
+        .as_array()
+        .expect("language rollup capabilities are an array")
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    assert_eq!(
+        rollup_capabilities,
+        capabilities.iter().map(String::as_str).collect::<Vec<_>>(),
+        "language consumer rollup follows the canonical inventory in order"
+    );
+
+    for capability in capabilities {
         assert_eq!(
             primary
                 .iter()
@@ -92,9 +119,10 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
             .filter(|vector| vector["capability_id"] == capability)
             .collect();
         for class in ["positive", "refusal"] {
-            assert!(
-                cases.iter().any(|vector| vector["class"] == class),
-                "{capability} has a {class} vector"
+            assert_eq!(
+                cases.iter().filter(|vector| vector["class"] == class).count(),
+                1,
+                "{capability} has exactly one {class} vector"
             );
         }
 
@@ -113,7 +141,7 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
             );
             for file in files {
                 let kind = file["kind"].as_str().expect("input kind is a string");
-                assert!(matches!(kind, "source" | "model"));
+                assert!(matches!(kind, "source" | "model" | "input"));
                 let relative = file["path"]
                     .as_str()
                     .expect("source input path is a string");
@@ -121,6 +149,7 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
                 match kind {
                     "source" => assert!(relative.ends_with(".native")),
                     "model" => assert!(relative.ends_with(".semantic-ir.json")),
+                    "input" => assert!(relative.ends_with(".json")),
                     _ => unreachable!(),
                 }
                 let path = fixture_root.join(relative);
@@ -129,6 +158,117 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
                     "{} input exists at {}",
                     vector["id"],
                     path.display()
+                );
+            }
+
+            if vector["id"] == "V1-SRC-013-positive" {
+                let source_path = fixture_root.join("inputs/src-013-positive.native");
+                let source = std::fs::read_to_string(source_path).expect("SRC-013 source exists");
+                for fragment in [
+                    "edition \"1-draft\"",
+                    "filament.value.complete/v1",
+                    "filament.state.core/v1",
+                    "filament.state.graph/v1",
+                    "function discovered",
+                    "invariant Discovered",
+                ] {
+                    assert!(source.contains(fragment), "SRC-013 exercises {fragment}");
+                }
+                let applicability = primary
+                    .iter()
+                    .find(|entry| entry["capability_id"] == "V1-SRC-013")
+                    .expect("SRC-013 has a primary row")
+                    .get("applicability")
+                    .expect("SRC-013 primary row declares applicability");
+                assert_eq!(applicability["consumer_types"], json!(["language"]));
+                assert_eq!(
+                    applicability["semantic_profiles"],
+                    json!([
+                        "filament.value.complete/v1",
+                        "filament.state.core/v1",
+                        "filament.state.graph/v1"
+                    ]),
+                    "SRC-013 records its exact profile bundle"
+                );
+                let report = vector["expected"]["value"]["capability_report"]
+                    .as_array()
+                    .expect("SRC-013 records the discovered capability report");
+                assert_eq!(
+                    report.as_slice(),
+                    &[json!({
+                        "disposition": "available",
+                        "feature": "filament.value.complete/v1"
+                    })],
+                    "SRC-013 records the exact compiler capability report"
+                );
+                let value = &vector["expected"]["value"];
+                assert_eq!(value["lock"]["edition"]["definition"]["identity"], "ix:native");
+                let definition_selections = value["lock"]["definition_selections"]
+                    .as_array()
+                    .expect("SRC-013 records exact definition selections");
+                for profile in [
+                    "filament.value.complete/v1",
+                    "filament.state.core/v1",
+                    "filament.state.graph/v1",
+                ] {
+                    assert!(
+                        definition_selections
+                            .iter()
+                            .any(|selection| selection["identity"] == profile),
+                        "SRC-013 discovers profile {profile}"
+                    );
+                }
+                let nodes = value["semantic_graph"]["nodes"]
+                    .as_array()
+                    .expect("SRC-013 records declaration-family nodes");
+                for node_tag in ["function", "state", "claim", "model"] {
+                    assert!(
+                        nodes.iter().any(|node| node["node_tag"] == node_tag),
+                        "SRC-013 discovers the {node_tag} declaration family"
+                    );
+                }
+            }
+
+            if vector["id"] == "V1-SRC-014-positive" {
+                let source_path = fixture_root.join("inputs/src-014-positive.native");
+                let source = std::fs::read_to_string(source_path).expect("SRC-014 source exists");
+                assert!(
+                    source.contains("retention Audit {"),
+                    "SRC-014 exercises an explicit extension form"
+                );
+                assert!(
+                    files.iter().any(|file| file["kind"] == "input"),
+                    "SRC-014 names its selected extension definition inputs"
+                );
+                let nodes = vector["expected"]["value"]["semantic_graph"]["nodes"]
+                    .as_array()
+                    .expect("SRC-014 records its typed extension node");
+                assert!(
+                    nodes.iter().any(|node| {
+                        node["node_tag"] == "extension"
+                            && node["semantic_form"] == "extension_form"
+                            && node["body"]["definition"]["identity"] == "ext.retention"
+                    }),
+                    "SRC-014's explicit extension form resolves through its selected definition"
+                );
+            }
+
+            if vector["id"] == "V1-SRC-016-positive" {
+                assert_eq!(
+                    vector["expected"]["disposition"], "value",
+                    "SRC-016 positive exercises a valid extension definition"
+                );
+                assert!(
+                    files.iter().any(|file| file["kind"] == "input"),
+                    "SRC-016 positive names the extension definition inputs"
+                );
+                assert!(
+                    vector["expected"]["value"]["lock"]["definition_selections"]
+                        .as_array()
+                        .expect("SRC-016 records definition selections")
+                        .iter()
+                        .any(|selection| selection["identity"] == "ext.retention"),
+                    "SRC-016 selects the valid extension definition"
                 );
             }
 
@@ -143,11 +283,16 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
                         vector["id"]
                     );
                 }
-                assert!(
-                    vector["expected"]["details"]["locus"].is_object(),
-                    "{} refusal records its source locus",
-                    vector["id"]
-                );
+                if vector["capability_id"] == "V1-SRC-016" {
+                    assert_eq!(vector["expected"]["code"], "invalid_package");
+                    assert_eq!(vector["expected"]["cause"], "missing-member");
+                } else {
+                    assert!(
+                        vector["expected"]["details"]["locus"].is_object(),
+                        "{} refusal records its source locus",
+                        vector["id"]
+                    );
+                }
             }
             if vector["class"] == "positive" && vector["expected"]["disposition"] == "refusal" {
                 let details = &vector["expected"]["details"];
@@ -176,13 +321,15 @@ fn conformance_corpus_v1_fixture_is_admitted_and_invalid_shapes_are_refused() {
         "FR-336 contract id is fixed"
     );
     let validator = compile(&schema);
+    let authored_fixture: Value =
+        serde_json::from_str(FIXTURE).expect("authored fixture is valid JSON");
+    assert_eq!(
+        jcs_canonicalize(&authored_fixture).expect("authored fixture canonicalizes"),
+        FIXTURE.as_bytes(),
+        "authored fixture bytes use canonical JSON"
+    );
     let fixture = parsed(FIXTURE);
     assert!(validator.is_valid(&fixture), "fixture follows the schema");
-    assert_eq!(
-        jcs_canonicalize(&fixture).expect("fixture canonicalizes"),
-        FIXTURE.as_bytes(),
-        "fixture bytes use canonical JSON"
-    );
 
     let mut missing_member = fixture.clone();
     missing_member["vectors"][0]
@@ -440,7 +587,12 @@ fn replay_request_carries_the_proved_checked_package() {
     let fixture = parsed(REPLAY_REQUEST);
     assert!(
         request.is_valid(&fixture),
-        "AC-7: the published request validates"
+        "AC-7: the published request validates; schema errors: {}",
+        request
+            .iter_errors(&fixture)
+            .map(|error| error.to_string())
+            .collect::<Vec<_>>()
+            .join("; ")
     );
     assert_eq!(fixture.as_object().expect("request is an object").len(), 14);
 
