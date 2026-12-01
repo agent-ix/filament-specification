@@ -289,7 +289,7 @@
       "expected": {
         "syntax": "parsed",
         "typing": "refused",
-        "diagnostic": "ill_typed",
+        "diagnostic": "ambiguous_declaration",
         "evaluation": {
           "state": "not-started",
           "logicalValue": "absent"
