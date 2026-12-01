@@ -15154,6 +15154,12 @@
           "items": {
             "$ref": "#/$defs/BodySemanticLocation"
           }
+        },
+        "use_locations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UseSemanticLocation"
+          }
         }
       },
       "additionalProperties": false
@@ -15617,6 +15623,81 @@
           "minimum": 0,
           "maximum": 9007199254740991
         }
+      },
+      "additionalProperties": false
+    },
+    "UseLocationSlot": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": {
+              "enum": ["formula", "activation_guard", "state_condition", "hyper_body"]
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "index"],
+          "properties": {
+            "kind": {"enum": ["capture", "hyper_match"]},
+            "index": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "formula_ordinal"],
+          "properties": {
+            "kind": {
+              "enum": ["holds", "aggregate_predicate", "aggregate_value", "aggregate_filter", "aggregate_threshold"]
+            },
+            "formula_ordinal": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "UseLocationRoot": {
+      "type": "object",
+      "required": ["declaration", "occurrence", "slot"],
+      "properties": {
+        "declaration": {"$ref": "#/$defs/NodeRef"},
+        "occurrence": {"type": "integer", "minimum": 0},
+        "slot": {"$ref": "#/$defs/UseLocationSlot"}
+      },
+      "additionalProperties": false
+    },
+    "UseLocation": {
+      "type": "object",
+      "required": ["up", "down"],
+      "properties": {
+        "up": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "down": {"type": "array", "items": {"$ref": "#/$defs/KeyOrdinal"}}
+      },
+      "additionalProperties": false
+    },
+    "UseSemanticLocation": {
+      "type": "object",
+      "required": ["root", "visit", "application", "occurrence", "term_ordinal", "region", "location"],
+      "properties": {
+        "root": {"$ref": "#/$defs/UseLocationRoot"},
+        "visit": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "application": {"$ref": "#/$defs/NodeRef"},
+        "occurrence": {
+          "type": "object",
+          "required": ["role", "ordinal"],
+          "properties": {
+            "role": {"const": "expression"},
+            "ordinal": {"type": "integer", "minimum": 0}
+          },
+          "additionalProperties": false
+        },
+        "term_ordinal": {"type": "integer", "minimum": 0, "maximum": 9007199254740991},
+        "region": {"$ref": "#/$defs/SourceRegion"},
+        "location": {"$ref": "#/$defs/UseLocation"}
       },
       "additionalProperties": false
     },

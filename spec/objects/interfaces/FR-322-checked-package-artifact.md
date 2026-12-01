@@ -165,7 +165,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | semantic_graph | one `filament.checked-semantic-graph/v2` closed tagged-node union; tags scalar_type, composite_type, bounded_domain, value, expression, function, model, relation, state, temporal, protocol, claim, correspondence, extension, hybrid |
 | source_map | total semantic-occurrence to source-region mapping keyed (node_id, role, ordinal) |
 | refinement_step_rows | absent exactly when no relation/refinement node has a steps entry; else a nonempty array |
-| checked_term_data | optional closed carrier; absent means its five arrays are empty |
+| checked_term_data | optional closed carrier; absent means its arrays are empty, subject to required row coverage |
 | temporal_clause_names | absent exactly when the graph has no temporal/temporal_clause node; see Field sources |
 | claim_names | absent exactly when the graph has no state/state_clause, relation/refinement, correspondence/component_composition or claim node other than a claim/value_validity or claim/operation_contract record node; see Field sources |
 | protocol_correlation_occurrences | optional array (FR-831); absent means the authored correlation provenance is unavailable, never empty; present is complete, and `[]` only when every eligible control occurrence has an empty `related`; outside every identity preimage |
@@ -1332,10 +1332,12 @@ A frame body refusal, meaning-join or canonical-order
   verify that a producer supplied the true original row region.
 - `checked_term_data` — an optional, closed producer-captured carrier for facts
   that a later typed read must return without repeating the producer's check.
-  When present it has exactly five arrays, `equality_decisions`,
+  When present it has five required arrays, `equality_decisions`,
   `protocol_locations`, `dispatch_tables`, `probabilistic_claims` and
-  `body_locations`; any may be empty. When absent it means all five arrays are
-  empty. It adds no semantic graph node and does not change any node id, so it
+  `body_locations`, and the optional array `use_locations` specified in
+  "Consuming-use locations"; any may be empty. No other member is admitted.
+  When absent it means all arrays are empty; this does not waive any family's
+  required row coverage. It adds no semantic graph node and does not change any node id, so it
   never changes the package identity `name` or a structural `NodeRef`; it is
   part of the package bytes, so a package with rows and one without them are
   different bytes. `equality_decisions`, `protocol_locations`,
@@ -1857,6 +1859,146 @@ succeed. The reader has no depth limit: the body grammar and the operand
 segments of node ids ("Operand index segments") fix the JSON depth of every
 package
 ([FR-460](../../functional/foundation/FR-460-bound-every-stage-by-resource-limits.md)).
+
+### Consuming-use locations
+
+The producer SHALL capture `checked_term_data.use_locations` for the consuming
+uses below. Each row is exactly `{root, visit, application, occurrence,
+term_ordinal, region, location}`. `root` is exactly `{declaration, occurrence,
+slot}`: `declaration` is a local claim-bearing node, `occurrence` is its
+zero-based `claim` occurrence ordinal, and `slot` selects one of its admitted
+body slots below. The root occurrence has its exact `claim_names` or
+`temporal_clause_names` row and `declaration_region`. A body wrapper is never
+an owning declaration. Each row's `application` is the local node reached by
+the explicit `visit` of that slot, `occurrence` is one of that node's existing
+`expression` occurrences, and `region` is the selected `SourceRegion` of that
+occurrence. The two `occurrence` members have different owners: the root's
+integer selects a claim; the row's `{role, ordinal}` selects an expression.
+
+The closed `slot` variants, in canonical slot-kind order, are:
+
+| Kind | Other members | Owning declaration and selected term |
+| --- | --- | --- |
+| `formula` | none | A non-wrapper `temporal`/`temporal_clause`'s formula argument (FR-370), a behaviours-domain `claim`/`hyperproperty`'s body wrapper's formula argument (FR-402), or a `claim`/`probabilistic_claim`'s `form`/`event`/`formula` when that event's `kind` is `formula` (FR-640). |
+| `holds` | `formula_ordinal` | The Boolean argument of the `holds` at that formula visit. |
+| `activation_guard` | none | The temporal clause or probabilistic claim's activation `guard`, when present. A behaviours hyper claim joins its wrapper's activation. |
+| `capture` | `index` | The temporal clause's capture initializer at zero-based stored capture index; a behaviours hyper claim joins its wrapper's captures. |
+| `aggregate_predicate` | `formula_ordinal` | The aggregate atom's `predicate` binding, when present. |
+| `aggregate_value` | `formula_ordinal` | The aggregate atom's `value` binding, when present. |
+| `aggregate_filter` | `formula_ordinal` | The aggregate atom's `filter` binding, when present. |
+| `aggregate_threshold` | `formula_ordinal` | The aggregate atom's `threshold` binding. |
+| `state_condition` | none | A `state`/`state_clause`'s condition argument, FR-341. |
+| `hyper_match` | `index` | A `claim`/`hyperproperty`'s match conjunct at zero-based stored conjunct index, FR-402. |
+| `hyper_body` | none | A finite-domain `claim`/`hyperproperty`'s Boolean body, FR-402. |
+
+Every slot has `kind` and exactly the other members its row states. A temporal
+slot on a behaviours-domain hyper claim joins through that claim's own body
+wrapper; it never chooses a wrapper occurrence. `formula_ordinal` counts
+every formula visit before any deduplication, including conjunctions and the
+formula terms of each match/quantifier wrapper the admitted formula contains.
+It is neither the rank of a distinct node nor the rank of a `holds` atom.
+An absent guard, capture, aggregate component or match conjunct creates no
+slot. The `formula` slot has the *formula walk*: start at its formula root,
+visit every `temporal`/`formula` node in pre-order, descend through temporal
+operands in stored argument order, and stop at the Boolean operand of a
+`holds`, at an aggregate atom and at a constant formula. Thus a shared formula
+subtree is visited in full for every incoming use. The walk's zero-based visit
+is the `formula_ordinal` used by its expression slots.
+
+Every other slot has the *expression walk*: start at its selected term and
+follow the same local expression and record/tuple/option-value references,
+in the same order and with the same application-term set, as the function
+body walk above. The selected term itself is included when it references a
+walk node. Reference expressions, `let`, `if`, `case` and composite containers
+are walked through but have no row. Atomic values, parameters, functions,
+types and foreign references end a branch. A callee's function body retains
+its existing `body_locations`; calling it never copies its rows into a use
+slot. The walk is structural: both arms of a conditional are walked,
+independently of which an evaluator later takes.
+
+`visit` is the zero-based consecutive ordinal of a row-bearing visit in its
+slot's walk. The producer SHALL write exactly one row per such visit of every
+covered claim occurrence and no other row. Equal application ids, equal source
+text, equal regions and an occurrence reached through two parents do not
+collapse visits. For each root/application/selected-expression-occurrence
+group, `term_ordinal` is zero for its first visit and increases by one for
+each later visit. The producer captures the occurrence from that actual
+consuming use; neither producer nor reader selects it by sorting occurrences,
+by source-region rank or by taking a first or last occurrence. The reader
+joins the application to the node at `visit` and preserves the captured
+occurrence; it does not repeat source checking to determine which occurrence
+the producer should have captured.
+
+`location` is exactly `{up, down}`, using the same safe non-negative `up` and
+`KeyOrdinal` array as `BodyLocation`. It retains the checker's semantic child
+path relative to the selected slot's source root, independently of its wire
+visit coordinate. A formula row retains the formula's semantic operand path;
+an expression row retains its checked expression path, including the source
+position assigned to a lowering-introduced term. For the first row of each
+root the previous path is empty; every later row rebuilds from that root's
+previous visit's path. The least-`up`/remaining-`down` rule of body locations
+applies unchanged, across composite components too. The reader never compares
+this captured path with a path computed from the lowered wire tree. A semantic
+path selects no source occurrence or byte region; only the explicit
+occurrence and source-map join supply those facts. This sibling carrier
+changes neither `body_locations` nor its closed function-body origin.
+
+Rows are unique by `(root, visit)` and stored in ascending structural
+`root.declaration` order, then claim occurrence, then the slot-kind order of
+the table, then its `index` or `formula_ordinal` where present, then `visit`.
+Within a root, visit order is walk order even when captured occurrence
+ordinals descend. The reader SHALL perform the following checks, after the
+existing graph/body and declaration-region joins, in this order:
+
+1. The closed schema checks every shape; an extra/missing member, unknown
+   slot kind, negative ordinal, unsafe visit/term/slot ordinal or `up`, non-expression row role or
+   old whole-path `location` is `malformed_wire` at its offending member.
+2. In array order, check each row completely before the next. A foreign,
+   absent, wrong-kind or wrapper `root.declaration` refuses
+   `invalid_package`/`invalid-value` at that member; an unknown owning claim
+   ordinal at `root/occurrence`; a slot that its declaration does not have,
+   a wrong formula operation or an out-of-range slot index at `root/slot`.
+3. A repeated `(root, visit)` refuses `invalid_package`/`conflicting-definition`
+   at the later row; a descending key refuses `invalid_package`/`invalid-value`
+   at that later row. A foreign, absent or wrong-kind
+   application refuses the latter code/cause at `application`; an unknown
+   expression occurrence at `occurrence`; a region not exactly one of that
+   occurrence's local source-map regions at `region`. The selected region
+   SHALL have the owning declaration region's native source reference and
+   be contained within its byte bounds, else refuse at `region`. This checks
+   admitted carrier consistency, without reading source text.
+4. A visit beyond the slot walk refuses `invalid_package`/`invalid-value` at
+   `visit`; an application different from that visit's reached node at
+   `application`; a nonconsecutive per-group term ordinal at `term_ordinal`;
+   an excessive or nonleast `location.up` at `location/up`, using the
+   previous path of this root. A missing visit or a missing whole carrier,
+   after all supplied rows pass, refuses at `/checked_term_data/use_locations`.
+   These refusals return no admitted package and invent no coarser per-use
+   attribution. A slot with no row-bearing visits requires no rows.
+
+The same format version is retained. A present `use_locations` is an array;
+an absent array is empty for the coverage check, never a compatibility
+fallback. A reader predating the new member refuses it as an unknown member.
+No row changes a semantic node id, declaration identity, package identity or
+existing function-body visit's meaning.
+
+Admission and typed reads SHALL use iterative traversal, retain every repeated
+edge visit and detect an active-walk cycle rather than deduplicating or looping.
+An active-walk cycle refuses `invalid_semantic_graph` at the first repeated
+node in root/walk order. Each inspected row, root/slot binding, graph term,
+source-map entry/region, compared identity or text byte, pending walk entry and
+removed/appended path entry SHALL be charged to the caller's finite work limit
+before inspection/allocation. A decimal `KeyOrdinal` charges its bytes before
+copying. Exhaustion returns attempted work and the first uncharged locus,
+without an admitted package or partially constructed data view. A typed
+lending cursor selects an exact root, yields its rows in visit order with
+their rebuilt paths, and retains only the current full path plus bounded
+indices and walk storage. It SHALL NOT materialize all full paths, unfold
+the entire DAG to establish a limit, search source text, or fabricate an
+occurrence. Its root lookup and every cursor step consume the same caller
+allowance; dropping the cursor abandons reconstruction without changing the
+package. There is no new fixed path-depth or row-count ceiling: the existing
+input/output and work limits bound these operations.
 
 ## Structural node identity
 
@@ -7000,7 +7142,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-286 | Two `protocol_reference` carriers with one body target refuse `invalid_semantic_graph`, with no cause, at the later carrier's `/semantic_graph/nodes/{n}/node_id`, in node-id order, in the graph-shape step before the cycle check: `K23`, the `K16` node set plus a second carrier of `Flow` at path `["R"]`, ordinal `1`, is refused at that second carrier even though its `node_id` differs from the first's. A grouped carrier and an acyclic carrier to different targets are not refused. | Test (TC-946; K23) |
 | FR-322-AC-244 | TC-971 resolves OV-01 and OV-02's option element type and checked-payload selectors against the published integer-literal fixture. The closed body has exactly one `value` binding to a payload reference; changing the selected type or payload changes the node. OV-SR1..OV-SR4 (empty members, wrong binding name, inline literal instead of a reference, and multiple bindings) fail the closed body schema. The strict reader admits each positive package and refuses OV-R1's non-composite semantic type and OV-R2's non-option composite semantic type as `invalid_semantic_graph` at `semantic_type`; OV-R3's boolean payload and OV-R4's option-type node used as a payload as `ill_typed`/`type-mismatch` at `body/members/0/value`; and OV-R5's dependency list with an extra target as `invalid_semantic_graph` at `dependencies`. | Test (TC-971) |
 | FR-322-AC-287 | A source that declares the dimension equivalences `E0` = `B ~ C` then `E1` = `A ~ B` (so source order is the reverse of the order of their node ids) is emitted with two `scalar_type`/`dimension_equivalence` nodes, each with exactly one occurrence, role `anchor`: `E0`'s at ordinal `0` and `E1`'s at ordinal `1`, each with its own declaration's region. A third equivalence declared between them in the source moves the later one's ordinal to `2`. | Test (TC-233) |
-| FR-322-AC-288 | `checked_term_data` is absent when no facts are retained and otherwise has exactly `equality_decisions`, `protocol_locations`, `dispatch_tables`, `probabilistic_claims` and `body_locations` arrays; each may be empty. Each equality record identifies the exact equality application `NodeRef` and occurrence; its `term_path` is empty because every composite application is a separate graph node. When an equality occurs beneath an `and`, `or`, aggregate or binding form, that parent body references the equality application node by its `NodeRef`, and the equality row is keyed to that child node. Positive equality vectors include the four TC-1070 Fixture E expressions at rows 8, 12, 15 and 17 as four separate equality rows. Records preserve operator, ordered operand positions, source types, nullable conversion targets and selected schedule. The enum record carries the compared enum's exact declaration and member identities, case, ordinal and ordered flag. Quantity records carry normalized dimension terms and either a declared unit's exact root and conversion-edge path or a compound unit's canonical root terms and exponents. A dispatch record preserves the selected operation witness `{declaring, operation}`, receiver context and candidates in producer order. Every candidate carries that same exact selected-operation witness, its FR-150 structural `EffectiveId` selection key, operation-body handle and nullable effective-precondition body handle. A protocol location preserves its application/occurrence, per-term ordinal, named type-declaration or protocol-attempt origin and child-index path. A probabilistic-claim row preserves the local claim declaration `NodeRef` and its exact `claim` occurrence. These records do not alter semantic graph nodes or ids, and readers do not infer identity from path, name or source span. A top-level pair of one float type carries the `float` schedule with no conversion target, unit row or enum member (`EQ-11-float32`, `EQ-12-float64`), and a float leaf of a composite stays `plan`; a float pair under `plan`, and `float` over a composite, over two different float types or over a non-float pair, refuse `invalid_package`/`invalid-value` at `schedule` (`EQ-R8` to `EQ-R11`). | Test (TC-1926) |
+| FR-322-AC-288 | `checked_term_data` is absent when no facts are retained and otherwise has the required `equality_decisions`, `protocol_locations`, `dispatch_tables`, `probabilistic_claims` and `body_locations` arrays and may also carry `use_locations` under "Consuming-use locations"; each may be empty, subject to that family's required row coverage. Each equality record identifies the exact equality application `NodeRef` and occurrence; its `term_path` is empty because every composite application is a separate graph node. When an equality occurs beneath an `and`, `or`, aggregate or binding form, that parent body references the equality application node by its `NodeRef`, and the equality row is keyed to that child node. Positive equality vectors include the four TC-1070 Fixture E expressions at rows 8, 12, 15 and 17 as four separate equality rows. Records preserve operator, ordered operand positions, source types, nullable conversion targets and selected schedule. The enum record carries the compared enum's exact declaration and member identities, case, ordinal and ordered flag. Quantity records carry normalized dimension terms and either a declared unit's exact root and conversion-edge path or a compound unit's canonical root terms and exponents. A dispatch record preserves the selected operation witness `{declaring, operation}`, receiver context and candidates in producer order. Every candidate carries that same exact selected-operation witness, its FR-150 structural `EffectiveId` selection key, operation-body handle and nullable effective-precondition body handle. A protocol location preserves its application/occurrence, per-term ordinal, named type-declaration or protocol-attempt origin and child-index path. A probabilistic-claim row preserves the local claim declaration `NodeRef` and its exact `claim` occurrence. These records do not alter semantic graph nodes or ids, and readers do not infer identity from path, name or source span. A top-level pair of one float type carries the `float` schedule with no conversion target, unit row or enum member (`EQ-11-float32`, `EQ-12-float64`), and a float leaf of a composite stays `plan`; a float pair under `plan`, and `float` over a composite, over two different float types or over a non-float pair, refuse `invalid_package`/`invalid-value` at `schedule` (`EQ-R8` to `EQ-R11`). | Test (TC-1926) |
 | FR-322-AC-289 | The reader joins each equality row to exactly one local equality application `NodeRef` and source occurrence. The row has an empty `term_path`, which selects that application node as the equality root; a non-empty path refuses `invalid_package`/`invalid-value` at the first path segment. The reader does not follow a `reference` term to another graph node and does not infer an equality identity from a path or name. It checks the selected operator, both original argument positions and source types. A row targeting an absent or foreign node, non-application root, missing/wrong occurrence, non-empty path, different operator, or changed operand/type refuses `invalid_package`/`invalid-value` at the first mismatching sidecar member. Duplicate (`application`, `occurrence`, `term_path`) keys refuse `invalid_package`/`conflicting-definition` at the later row with both loci. An equality application without a captured row remains admitted and has no fabricated decision. | Test |
 | FR-322-AC-290 | A dispatch record joins to exactly one local call application and its exact occurrence, selected-operation witness and receiver context; the witness is `{declaring: <eligible model NodeRef>, operation: <original member name>}`, where `declaring` resolves to an admitted `model` node whose `semantic_form` is `object_type`, `process`, `state_machine` or `persistence_interface` (FR-322-AC-25), and `operation` exactly names an operation member exposed by that type under FR-322-AC-30 and FR-154. A relationship declaring node, absent or foreign declaring type, field or absent operation member, or invented operation-path `NodeRef` is refused at the operation witness with the applicable typed outcome; identity is never inferred from a name or path. Each candidate row repeats the exact `SelectedOperationWitness` as `selected_operation`; it must be wire-equal to its table's `operation`. This explicit per-candidate witness forms the producer-owned mapping `(selected_operation, selection_key) -> (operation_body, effective_precondition)`, tying each candidate-specific body and nullable precondition to both the selected operation and candidate. Every handle joins to the admitted package, and each candidate selection key is the exact FR-150 structural `EffectiveId` (`owner_effective_type`, `original`) supplied by the producer and matches the candidate's admitted effective declaration identity. It is not a `NodeRef` and is never inferred from a name or reverse-mapped from a graph node. Selection keys are unique. The reader preserves candidate array order. A foreign context/body/effective identity, mismatched effective identity or selected-operation witness, wrong call application or occurrence, duplicate dispatch key or duplicate selection key refuses with a named typed outcome at the first mismatching row; it neither selects a candidate nor evaluates a precondition. An absent table is unavailable, while a present empty table is the captured empty candidate set. | Test |
 | FR-322-AC-291 | Each protocol location row joins to one local expression/application node and one of its exact source occurrences; two terms sharing that application and occurrence have distinct `term_ordinal` values and preserve their different semantic locations. Each captured application/occurrence group has consecutive ordinals starting at zero. PL-01-root's lone ordinal-zero row admits; PL-R2's lone ordinal-one row witnesses the missing ordinal-zero mapping and refuses `invalid_package`/`invalid-value` at `/checked_term_data/protocol_locations`. A foreign or absent node, non-application, missing occurrence, duplicate per-term key, duplicate term ordinal or malformed origin refuses at the first mismatching row; no location is inferred from a source region, display name or selected dependency. | Test |
@@ -7203,6 +7345,12 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-554 | The checked-package V2 schema admits a Boolean `clock_predicate` expression with one required nonempty `parts` aggregate, each part beginning with one `predicate` binding whose value is a reference term and followed by one or more bare reference terms. | Test (TC-1767-CP-01; TC-353-PF-29) |
 | FR-322-AC-555 | The V2 schema refuses an empty `parts` aggregate, an empty part, a missing or duplicate `predicate` binding, a bare or nested predicate term, a part with no constraint reference, a nested constraint aggregate and extra fields; the schema qualification test does not resolve reference targets. | Test (TC-1767-CP-04; TC-353-PF-31) |
 | FR-322-AC-556 | The producer normalizes clock-constraint quantities and emits constraints and DNF parts in structural-key order; the later FSL reader refuses noncanonical wire order. Equivalent units and source order produce one body and identity, while different comparisons or bounds change expression and dependent claim identities. | Test (TC-1767-CP-02..CP-03; FSL reader route) |
+| FR-322-AC-557 | The closed `UseSemanticLocation`, `UseLocationRoot`, `UseLocationSlot` and `UseLocation` schema definitions admit the published `use_locations` row and all eleven slot shapes in UL-S01..S11. They refuse unknown slots, missing/wrong slot coordinates, extra fields, absent visit/region, a claim role for the row's expression occurrence and the old whole-path location; UL-S12..S29 state the exact structural cases. Canonical wide path ordinals remain strings; existing source occurrence ordinal range is unchanged. | Test |
+| FR-322-AC-558 | UL-P01's formula visits and shared nested expression slots preserve their explicitly captured descending occurrence order [1,0] and selected regions; UL-P02 preserves two reaches of one application/occurrence with visit and term ordinals [0,1]. No occurrence rank, distinct-node rank, source order, text equality or first/last occurrence supplies an association. | Test |
+| FR-322-AC-559 | UL-P03 and UL-P04 cover every admitted slot kind and root join, including aggregate threshold, probabilistic formula event/activation guard, behaviours hyper ownership through a shared body wrapper, both domains' match conjuncts and a finite hyper Boolean body. Formula coordinates count all wire-preorder visits before dedup; absent components create no slot, and callee functions keep their existing body rows. | Test |
+| FR-322-AC-560 | Every UL-R01..R18 construction refuses at its stated member/array locus with `invalid_package` and its stated cause; root, occurrence, selected region, visit and row-order checks precede the final missing-visit coverage check. Missing whole `use_locations` or `checked_term_data` never permits covered visits without facts. No refusal returns an admitted package. | Test |
+| FR-322-AC-561 | UL-P05 returns the explicitly selected source-map region even when the occurrence has several regions. UL-P06 keeps its changed captured source-relative path with unchanged wire visits, ids, occurrence and region; UL-R14/R15 reject excessive/nonleast deltas. Each root's previous path begins empty; record/tuple/option component visits never reset it. Existing body-location origins and paths remain unchanged. | Test |
+| FR-322-AC-562 | UL-W01..W03 exercise deep and shared DAG use walks, exact finite-work boundary denial, decimal/path/storage charges before allocation, lending only the current full path, and drop/restart without package mutation. Exhaustion reports attempted work and the first uncharged locus without a partial package/view; an active-path cycle refuses `invalid_semantic_graph` at its first repeated node in root/walk order. | Test |
 
 ### FR-322-AC-467
 

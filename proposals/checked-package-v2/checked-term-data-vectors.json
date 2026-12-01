@@ -1,4 +1,113 @@
 {
+  "use_locations": {
+    "row": {
+      "root": {"declaration": {"package": "fixture", "path": ["C"], "ordinal": 0}, "occurrence": 0, "slot": {"kind": "formula"}},
+      "visit": 0,
+      "application": {"package": "fixture", "path": ["temporal", "formula", "H"], "ordinal": 0},
+      "occurrence": {"role": "expression", "ordinal": 1},
+      "term_ordinal": 0,
+      "region": {"source": {"authority": "fixture", "identity": "source"}, "start": 40, "end": 60},
+      "location": {"up": 0, "down": [0]}
+    },
+    "slot_schema_cases": [
+      {"id": "UL-S01-formula", "valid": true, "value": {"kind": "formula"}},
+      {"id": "UL-S02-holds", "valid": true, "value": {"kind": "holds", "formula_ordinal": 2}},
+      {"id": "UL-S03-guard", "valid": true, "value": {"kind": "activation_guard"}},
+      {"id": "UL-S04-capture", "valid": true, "value": {"kind": "capture", "index": 0}},
+      {"id": "UL-S05-predicate", "valid": true, "value": {"kind": "aggregate_predicate", "formula_ordinal": 2}},
+      {"id": "UL-S06-value", "valid": true, "value": {"kind": "aggregate_value", "formula_ordinal": 2}},
+      {"id": "UL-S07-filter", "valid": true, "value": {"kind": "aggregate_filter", "formula_ordinal": 2}},
+      {"id": "UL-S08-threshold", "valid": true, "value": {"kind": "aggregate_threshold", "formula_ordinal": 2}},
+      {"id": "UL-S09-state", "valid": true, "value": {"kind": "state_condition"}},
+      {"id": "UL-S10-match", "valid": true, "value": {"kind": "hyper_match", "index": 1}},
+      {"id": "UL-S11-finite-body", "valid": true, "value": {"kind": "hyper_body"}},
+      {"id": "UL-S12-unknown", "valid": false, "value": {"kind": "first_occurrence"}},
+      {"id": "UL-S13-no-formula-ordinal", "valid": false, "value": {"kind": "holds"}},
+      {"id": "UL-S14-formula-extra-index", "valid": false, "value": {"kind": "formula", "index": 0}},
+      {"id": "UL-S15-capture-wrong-coordinate", "valid": false, "value": {"kind": "capture", "formula_ordinal": 0}},
+      {"id": "UL-S16-negative-index", "valid": false, "value": {"kind": "hyper_match", "index": -1}},
+      {"id": "UL-S17-unsafe-index", "valid": false, "value": {"kind": "holds", "formula_ordinal": 9007199254740992}},
+      {"id": "UL-S18-extra-field", "valid": false, "value": {"kind": "aggregate_threshold", "formula_ordinal": 0, "rank": 0}}
+    ],
+    "row_mutations": [
+      {"id": "UL-S19-missing-visit", "remove": "/visit", "valid": false},
+      {"id": "UL-S20-no-region", "remove": "/region", "valid": false},
+      {"id": "UL-S21-claim-expression-owner", "set": "/occurrence/role", "value": "claim", "valid": false},
+      {"id": "UL-S22-root-occurrence-object", "set": "/root/occurrence", "value": {"role": "claim", "ordinal": 0}, "valid": false},
+      {"id": "UL-S23-old-path", "set": "/location", "value": {"path": [0]}, "valid": false},
+      {"id": "UL-S24-missing-down", "remove": "/location/down", "valid": false},
+      {"id": "UL-S25-extra-field", "set": "/rank", "value": 0, "valid": false},
+      {"id": "UL-S26-negative-visit", "set": "/visit", "value": -1, "valid": false},
+      {"id": "UL-S27-wide-path-ordinal", "set": "/location/down", "value": ["9007199254740992"], "valid": true},
+      {"id": "UL-S28-unsafe-path-number", "set": "/location/down", "value": [9007199254740992], "valid": false},
+      {"id": "UL-S29-source-map-wide-occurrence", "set": "/occurrence/ordinal", "value": 9007199254740992, "valid": true}
+    ],
+    "fixture_contract": "Construct genuine checked-package graph nodes by the existing structural identity rules; symbols below name those nodes, not literal replacement NodeRefs. Populate all pre-existing required carrier rows normally. Source regions below have native reference fixture:source, the exact claim occurrence has declaration_region [0,200], and every specified expression occurrence carries its selected region in source_map. The fixture row above is a shape example, not a whole admissible package. No source parse or recompile is required for reader mutations.",
+    "positive": [
+      {
+        "id": "UL-P01-repeated-formula-explicit-order",
+        "rule": "Temporal clause C's formula is and(H,H), H is one shared holds(A) formula node. Its formula walk visits and, H, H with visit 0,1,2 and captured paths [],[0],[1]. Give H expression occurrences 0 (region [80,100]) and 1 ([40,60]); the visit-1 row explicitly selects occurrence 1, the visit-2 row occurrence 0, both term_ordinal 0. A is one shared expression application; holds(formula_ordinal=1) and holds(formula_ordinal=2) each have visit 0 and explicitly select A's corresponding recorded occurrence/region. Sorting occurrence ordinals must not reorder these associations.",
+        "formula_visits": ["and", "H", "H"],
+        "H_occurrence_ordinals": [1, 0],
+        "H_regions": [[40, 60], [80, 100]],
+        "H_locations": [{"up": 0, "down": [0]}, {"up": 1, "down": [1]}],
+        "expected": "admitted"
+      },
+      {
+        "id": "UL-P02-shared-expression-visit",
+        "rule": "A state_condition root reaches one record with stored fields z then a, each reaching the same expression application A with exactly one expression occurrence 2 and source region [20,30]. There are two application visits at captured source paths [0] and [1], with visit 0,1, term_ordinal 0,1 and deltas {up:0,down:[0]}, {up:1,down:[1]}. The record has no row. Repeat with a tuple's positions 0,1 and with an intervening option_value payload; neither changes the selected occurrence or drops a visit.",
+        "visits": [0, 1],
+        "occurrence_ordinals": [2, 2],
+        "term_ordinals": [0, 1],
+        "expected": "admitted"
+      },
+      {
+        "id": "UL-P03-slot-and-owner-separation",
+        "rule": "Construct one named temporal claim with guard, two captures and a formula holding both a holds atom and a fraction aggregate with predicate/filter/threshold expression roots. Construct a sum aggregate with value/filter/threshold roots. Capture roots use stored indices 0,1; each aggregate/holds slot uses the raw formula visit ordinal, including intervening connective visits. Give two claim occurrences of the same declaration different admitted occurrence/region associations. Each slot starts its relative path from empty; every row preserves its claim occurrence. Empty/missing optional components have no rows. Repeat the formula slots with a probabilistic claim's formula event and its activation guard.",
+        "expected": "admitted"
+      },
+      {
+        "id": "UL-P04-hyper-wrapper-owner",
+        "rule": "Two behaviours hyper claim declarations share one temporal body wrapper. Each has its own claim_names declaration region. Walk every conjunct of the wrapper's complete formula, including match/quantifier wrappers, in stored formula-operand preorder, retaining repeats; owns all formula/holds rows by the selected hyper claim and claim ordinal. Neither rows nor lookups are keyed by the wrapper's claim occurrence. Both finite and behaviours hyper claims also own each hyper_match(index); a finite hyper claim owns hyper_body. Callee functions are leaves and keep only their existing body_locations.",
+        "expected": "admitted"
+      },
+      {
+        "id": "UL-P05-selected-region-not-sole-region",
+        "rule": "Give a reached application's selected occurrence two source_map regions inside the declaration. Set the row.region to its second member, without changing occurrence or visit. Admit and return that exact region, not the first region. Give a different declaration occurrence another native source and its own rows; no cross-source ordering is inferred.",
+        "expected": "admitted"
+      },
+      {
+        "id": "UL-P06-captured-path-independent",
+        "rule": "Over UL-P01 change H's second captured semantic path from [1] to [0], using {up:0,down:[]} after [0]. Preserve visit, application, selected occurrence and region. Admit and return [0]; the reader must not reconstruct source paths from wire operand paths or byte offsets.",
+        "expected": "admitted"
+      }
+    ],
+    "reader_refusals": [
+      {"id": "UL-R01-missing-visit", "base": "UL-P01", "change": "Remove formula visit 2", "cause": "invalid-value", "locus": "/checked_term_data/use_locations"},
+      {"id": "UL-R02-carrier-absent", "base": "UL-P01", "change": "Remove use_locations, then repeat removing checked_term_data", "cause": "invalid-value", "locus": "/checked_term_data/use_locations"},
+      {"id": "UL-R03-duplicate", "base": "UL-P01", "change": "Duplicate row 1 at index 2", "cause": "conflicting-definition", "locus": "/checked_term_data/use_locations/2"},
+      {"id": "UL-R04-order", "base": "UL-P01", "change": "Swap formula rows 1 and 2; re-encode the first swapped row's location as {up:0,down:[1]} from the preceding empty path, preserving its captured path [1] so this row passes every check before the later row's descending visit key is inspected", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/2"},
+      {"id": "UL-R05-foreign-root", "base": "UL-P01", "change": "Row 0 root.declaration names a dependency's claim node", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/0/root/declaration"},
+      {"id": "UL-R06-unknown-root-occurrence", "base": "UL-P01", "change": "Row 0 root.occurrence names no claim occurrence", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/0/root/occurrence"},
+      {"id": "UL-R07-wrong-slot", "base": "UL-P01", "change": "Row 0 slot holds(formula_ordinal=0) selects the and connective, not a holds", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/0/root/slot"},
+      {"id": "UL-R08-foreign-application", "base": "UL-P01", "change": "Row 0 application names a dependency's formula node", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/0/application"},
+      {"id": "UL-R09-unknown-expression-occurrence", "base": "UL-P01", "change": "Row 1 occurrence has an ordinal absent from H", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/1/occurrence"},
+      {"id": "UL-R10-region-not-member", "base": "UL-P01", "change": "Row 1 region is within declaration bounds but not equal to any selected-occurrence source_map region", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/1/region"},
+      {"id": "UL-R11-region-outside-owner", "base": "UL-P01", "change": "Replace row 1 region and its matching source_map member with [201,210], then repeat with another native source reference", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/1/region"},
+      {"id": "UL-R12-excess-visit", "base": "UL-P01", "change": "Append a copy of formula row 2 as visit 3, term_ordinal 1, before any other slot rows", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/3/visit"},
+      {"id": "UL-R13-nonconsecutive-term", "base": "UL-P02", "change": "Row 1 term_ordinal is 2", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/1/term_ordinal"},
+      {"id": "UL-R14-up-too-far", "base": "UL-P01", "change": "Formula row 2 location.up is 2 after previous path [0]", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/2/location/up"},
+      {"id": "UL-R15-up-not-least", "base": "UL-P06", "change": "Formula row 2 location is {up:1,down:[0]}, rebuilding [0] noncanonically", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/2/location/up"},
+      {"id": "UL-R16-wrapper-as-owner", "base": "UL-P04", "change": "First row root.declaration names the shared wrapper instead of its hyper claim", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/0/root/declaration"},
+      {"id": "UL-R17-wrong-reached-node", "base": "UL-P01", "change": "Formula row 0 uses H with one of H's genuine occurrence/region pairs instead of the and node", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/0/application"},
+      {"id": "UL-R18-wrong-kind-root", "base": "UL-P01", "change": "First root.declaration names a local scalar_type node", "cause": "invalid-value", "locus": "/checked_term_data/use_locations/0/root/declaration"}
+    ],
+    "resource_cases": [
+      {"id": "UL-W01-deep", "rule": "A source expression slot with 100000 left-nested additions has 100000 rows, captured paths k zeros, delta {up:0,down:[]} for k=0 and {up:0,down:[0]} thereafter. With sufficient caller work, lend all rows retaining only current path; no whole-path table or quadratic copying. A nested-let variant has the existing BL-D2 deltas, counted within this root."},
+      {"id": "UL-W02-denial", "rule": "Record a successful finite work count W. A limit W-1 refuses at the first uncharged row/root/walk/source/path operation with attempted work and its locus, and returns no partial package/view. Limit W succeeds identically. Deny during setup and during cursor advancement separately; decimal KeyOrdinal bytes and pending-walk allocation are charged before copying/allocation."},
+      {"id": "UL-W03-repeat-and-cancel", "rule": "A layered shared DAG retains every use visit under finite work rather than a visited-set count. Drop the cursor after the first row, then read the same root with a fresh cursor and sufficient work: original package and full ordered rows are unchanged. Active-path cycles are refused before infinite unfolding."}
+    ]
+  },
   "positive": {
     "equality_decisions": [
       {

@@ -19,6 +19,11 @@ function's rows carry no check-time package in their `name`, and that a
 source-route effective precondition is its own clause function. Scope:
 FR-322-AC-490, FR-322-AC-494, FR-322-AC-510, FR-322-AC-513, FR-322-AC-544.
 
+The sibling `use_locations` cases verify the generic claim/slot/visit association
+without changing the function-body carrier. Their scope is FR-322-AC-557 through
+FR-322-AC-562. Schema qualification is separate from strict-reader and producer
+qualification: passing the former does not establish the latter.
+
 ## Test Procedure
 
 1. Validate the BL-01 vector of `checked-term-data-vectors.json`
@@ -42,6 +47,21 @@ FR-322-AC-490, FR-322-AC-494, FR-322-AC-510, FR-322-AC-513, FR-322-AC-544.
     precondition, and read the candidate's `effective_precondition` handle and
     the declarations of the operation's clause functions.
 
+11. Validate the `use_locations.row` shape and UL-S01..S29 in
+    `checked-term-data-vectors.json` against their indicated V2 `$defs` and the
+    containing `CheckedTermData` definition. Preserve the existing five required
+    arrays and existing function-body/clock-predicate schema cases.
+12. Build genuine checked packages by UL-P01..P06's fixture construction rules,
+    retaining all existing carrier obligations. Read each exact claim/slot root
+    through the typed lending reader. Compare repeated visits, explicit occurrence
+    and selected-region associations, term ordinals and reconstructed paths with
+    the published expectations. Run the producer over the matching source
+    constructs and compare its emitted associations with the checker's captures.
+13. Apply UL-R01..R18 individually to their stated base packages and run the strict
+    reader. Run UL-W01..W03's deep, work-boundary, repeated-edge and cursor-drop
+    constructions under caller-supplied finite work limits.
+
+
 Test: `tests/checked_package_v2.rs` `tc_2090_function_body_location_rows`
 (steps 1 to 5 and 7 to 9); FSL `tests/it/dispatch_emission.rs` (step 6). Step
 10 in FSL: `fsl-semantics/tests/it/source_objects.rs`
@@ -53,6 +73,7 @@ whose name differs from that clause function's;
 `a_source_operation_declares_its_effective_precondition_function` checks that
 an emitted package declares `["Order", "measure", "effective_precondition"]`.
 Neither reads the emitted candidate's handle against the emitted declarations.
+
 
 ## Expected Results
 
@@ -72,3 +93,18 @@ Neither reads the emitted candidate's handle against the emitted declarations.
 - Step 8: BL-04 and BL-05 are admitted with eighteen rows and the paired occurrence/term ordinals and paths of FR-322-AC-513. The record is walked in stored `z`, `a` order and the tuple in position 0, 1 order: component 0's last composition path `[0]` precedes component 1's first `sqrt` path `[1, 0]`, whose delta is `{up: 1, down: [1, 0]}`. Reversing either component order or resetting the previous path at the boundary fails these assertions. The composite values have no rows. BL-R11 refuses `invalid_package`/`invalid-value` at `/checked_term_data/body_locations/16/location/up`.
 - Step 9: BL-06 is admitted. Exactly one `expression`/`binary` node (index 1) applies `filament.op.integer.sub` to `0` and `1`; distinct record-value nodes 3 and 4 both reference it, and tuple node 6 and function `f` node 7 reach both parents. The application has occurrence `{ordinal: 2, role: "expression"}` and its matching source-map entry. Rows for that occurrence pair first with parent 3 (`term_ordinal` 0, path `[0, 0]`, `{up: 0, down: [0, 0]}`), then parent 4 (`term_ordinal` 1, path `[1, 0]`, `{up: 2, down: [1, 0]}`). Composite values have no rows.
 - Step 10: the handle names a `function` node declared `[<type>, <operation>, "effective_precondition"]`, and the authored clause function declared `[<type>, <operation>, "precondition", <label>]` is a different node.
+- Step 11: exactly UL-S01..S11 and UL-S27/UL-S29 are schema-valid among the
+  published cases; every other UL-S case fails. The row is admitted structurally
+  as a member of `CheckedTermData.use_locations`; its absence does not relax the
+  strict reader's row-coverage obligation.
+- Step 12: each positive is admitted with the exact explicit associations. In
+  particular, the first shared H use selects occurrence 1 and the second selects
+  occurrence 0; two reaches of one expression occurrence retain term ordinals
+  0,1. Hyper roots name their own claim, never a shared wrapper occurrence.
+  Source-relative paths remain independent from wire visits and byte regions;
+  the selected region need not be the occurrence's sole source-map region.
+- Step 13: each reader-refusal vector reports its stated code/cause/locus and no
+  package. Work exhaustion reports the attempted charge and first uncharged
+  locus without a partial view; a sufficient allowance returns the exact ordered
+  rows. Deep paths are lent one at a time, every repeated edge is visited, and
+  dropping/restarting a cursor preserves the package and complete read.
