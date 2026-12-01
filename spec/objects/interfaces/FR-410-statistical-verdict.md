@@ -167,8 +167,9 @@ which the claim evaluates undefined (FR-408). It carries:
   censored at the horizon (FR-407: the window ended before its end event, so
   its value exceeds every finite threshold) has no finite value, and is
   written `{"type": "censored", "horizon": h}`, `h` the horizon bound it
-  exceeded as a `Quantity` (`{"value": 10}` for `within 10` steps, with its
-  `unit` for a time horizon).
+  exceeded as a `Quantity`. Its `value` is the exact `Rational` object from
+  the provider schema: `{"value": {"numerator": "10", "denominator": "1"}}`
+  for `within 10` steps; a time horizon also carries its declared `unit`.
 
 A sampled witness is a behaviour of positive probability on the violating
 side of the bound: the event is false on it for `>= θ` and true for `<= θ`.
@@ -233,7 +234,7 @@ racer's delay as well as the winner's.
 | FR-410-AC-4 | A sampled witness replays as an FR-161 counterexample for the every-behaviour claim over the same subject. | Test (TC-359) |
 | FR-410-AC-5 | Replay of a witness with a value outside its support refuses `invalid_runtime_input`/`invalid-value`; a recomputed draw selecting another identity settles `inconclusive`, `replay-parity`; neither changes the item's decision. | Test (TC-359) |
 | FR-410-AC-6 | A witness step of `Server::send(x, r)` with `r` a random argument drawn as `3` writes `scheduled` as the transition identity of `send` whose `arguments` hold `x` only, and `random` `[3]`; a `scheduled` written as a bare typed value refuses at the schema. A witness that continues past a terminal state writes each stutter step with `transition` and `scheduled` `{"type": "stutter"}` and `random` `[]`, and is admitted; a stutter arm with an `operation` member refuses at the schema. | Test (TC-359) |
-| FR-410-AC-7 | A sampled witness whose `steps from holds(A) until holds(B) within 10` measure is censored writes `value` `{"type": "censored", "horizon": {"value": 10}}` and is admitted; a quantile claim's estimate whose nearest-rank sample is censored writes `quantile` in the same form; a `censored` value without `horizon` refuses at the schema. | Test (TC-355) |
+| FR-410-AC-7 | A sampled witness whose `steps from holds(A) until holds(B) within 10` measure is censored writes `value` `{"type": "censored", "horizon": {"value": {"numerator": "10", "denominator": "1"}}}` and is admitted; a quantile claim's estimate whose nearest-rank sample is censored writes `quantile` in the same form; a `censored` value without `horizon` refuses at the schema. | Test (TC-355) |
 | FR-410-AC-8 | A statistical run whose test counted no sample settles `incomplete` with cause `{"type": "no-estimate", "reason": "no-counted-sample"}`, and a regenerative run that completed no positive-weight cycle with `{"type": "no-estimate", "reason": "no-positive-weight-cycle"}`; neither writes a `measured` verdict, and a `no-estimate` cause with a `limit` member refuses at the schema; an `accepted` `StatisticalVerdict` without `estimate`, or with an `estimate` lacking `value`, refuses at the schema. | Test (TC-358) |
 | FR-410-AC-9 | A `StatisticalVerdict` whose `basis.samples` is the JSON integer `40` is admitted, and the same with `samples` the string `"40"` refuses at the schema. | Test (TC-358) |
 | FR-410-AC-10 | A `StatisticalVerdict` whose decision is `rejected` with cause `undefined-evaluation` (a drawn sample evaluated the claim undefined, FR-409) and which carries no `estimate`, in the verdict or in its test entry, is admitted; the same verdict with an `estimate` added refuses at the schema. | Test (TC-358) |
