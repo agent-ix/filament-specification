@@ -63,6 +63,15 @@ The explicit refusal/non-conclusive mutations include:
   the start, so each trace's first draw is the step-0 draw of its own trace
   index (FR-181-AC-18).
 
+## Operation name vectors
+
+- Write the transition identity of `ConfigVersion/attemptUpdate` in package
+  `example/config-version`, of the source operation `M::left` and of the name
+  `tick`. Read each back holding the package: the URI resolves to its
+  declaration; `M::left` and `tick` return as those names;
+  `ix://example/config-version/ConfigVersion/missing` is refused. Read all four
+  holding no package: every string reads as a name (FR-181-AC-36).
+
 ## Typed canonical form vectors
 
 - Encode each value FR-181-AC-19 lists and compare the JCS bytes exactly

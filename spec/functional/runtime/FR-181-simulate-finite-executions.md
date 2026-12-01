@@ -301,7 +301,22 @@ of the JCS UTF-8 bytes of the typed canonical form of their transition
 identity, `{"type":"transition","operation":"<qualified-name>","receiver":<encoded>|null,"arguments":[<encoded>, ...]}`
 (`receiver` the operation's receiver reference, `null` for an operation with
 no receiver; arguments in parameter declaration order). Two transitions of one
-operation with different receivers have different transition identities. A
+operation with different receivers have different transition identities.
+The `<qualified-name>` of an operation of a domain-package model admitted under
+[FR-154](../type-model/FR-154-admit-domain-package-model.md) (an operation
+with an IR node identity) is that operation's `node` URI: its identity
+`<owner identity>/<operation name>` as FR-154 defines it, whose owner identity is
+`ix://<package identity>/<artifact id>`. A package identity can contain `/`
+(`example/config-version`), so the URI is not split into parts and resolves only
+by lookup in the package; the operation `attemptUpdate` of `ConfigVersion` in
+package `example/config-version` is
+`ix://example/config-version/ConfigVersion/attemptUpdate`. Every other
+operation, including each operation of a source-language declaration, is written
+as its qualified name (`Spec::M::send`, `M::left`, `tick`). A reader that holds
+the checked package resolves a node URI back to its declaration, refuses an
+`ix://` string that names no operation of the checked subject, and returns any
+other string as a name; a reader that holds no package reads every string as a
+name. FSL FR-120-AC-40 and FR-120-AC-41 apply this rule in the implementation. A
 protocol subject's steps carry the `protocol-transition` identity of
 [FR-426](../protocol/FR-426-apply-protocol-steps.md) and are visited in the
 same order.
@@ -539,6 +554,7 @@ so every timed refutation has a counterexample with exact rational delays.
 | FR-181-AC-33 | A simulation over a subject whose declared invariant is false at a state that a reported trace reaches reports one finding naming that trace, the state's position on it, the invariant and the object, and the result keeps the outcome, traces and coverage of the same simulation with the invariant removed, with no counterexample or verdict; repeating the sampled request with the same seed gives equal findings, and a subject whose invariant holds at every reached state reports no finding. | Test (TC-2013) |
 | FR-181-AC-34 | TC-1954's `(0,S0)` and `(1,S0)` with equal invocation identity are two typed result/post-state pairs in the native planning relation before graph coalescing; planning replay and certificate checking rederive both. The simulator's existing graph may coalesce their equal transition/post-state edge without changing that planning relation, and no serialized trace result member is introduced. | Test (TC-1954) |
 | FR-181-AC-35 | A state holding `ref(self.x)` and `ref(self.y)` of one object encodes each as `{"type":"clock_reference","place_id":"<text>"}` with two distinct texts and two distinct state keys; a set holding both orders its elements by the UTF-8 bytes of `place_id`; decoding returns equal references, and no clock reference is encoded as the reference triple. | Test (TC-2084) |
+| FR-181-AC-36 | A transition identity of an operation of a domain-package model admitted under FR-154, in package `example/config-version` at `ConfigVersion/attemptUpdate`, writes `operation` as `ix://example/config-version/ConfigVersion/attemptUpdate`; a source operation `M::left` and an operation identified only by the name `tick` write `M::left` and `tick`. A reader holding the checked package resolves the URI to its declaration, refuses `ix://example/config-version/ConfigVersion/missing`, and reads `tick` and `M::left` as those names, even though it holds the package; a reader holding no package reads all four strings as names. | Test (TC-210) |
 
 ## Dependencies
 
