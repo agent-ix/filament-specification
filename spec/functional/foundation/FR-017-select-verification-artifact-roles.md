@@ -7,6 +7,10 @@ relationships:
     type: traces_to
   - target: "ix://agent-ix/filament-specification/FR-014"
     type: depends_on
+  - target: "ix://agent-ix/filament-specification/FR-493"
+    type: depends_on
+  - target: "ix://agent-ix/filament-specification/FR-494"
+    type: depends_on
 ---
 # FR-017: Select exact verification artifact roles
 
@@ -18,8 +22,10 @@ When a verification reference is matched to a requested role, the shared referen
 
 An explicitly selected `ix.shared-reference/2-draft` artifact or semantic envelope,
 its `ix.artifact-ref/3-draft` reference and the
-consumer's expected role. The amendment is defined in the
-[wire contract](../../../proposals/shared-reference-2-draft/README.md).
+consumer's expected role. The reference value objects are defined by
+[FR-493](../../objects/interfaces/FR-493-artifact-reference-value-object.md)
+and [FR-494](../../objects/interfaces/FR-494-semantic-reference-value-object.md);
+the reader behavior is defined by [FR-014](FR-014-read-exact-wire.md).
 
 ## Outputs
 
@@ -36,8 +42,11 @@ and review-disposition. Each names the artifact itself; none grants truth,
 independence, reviewer authentication or evidence sufficiency. No nearby generic
 kind substitutes for a requested role. The thirteen existing kinds retain their
 meanings. Authority, identity and wire remain mandatory. Unknown kinds/versions and implicit cross-version joins refuse.
-The 1-draft envelope and 1/2-draft artifact contracts retain their original bytes
-and closed vocabulary. This amendment adds no migration inference.
+The `ix.shared-reference/1-draft` envelope and
+`ix.artifact-ref/1-draft` and `/2-draft` records retain their original bytes
+and closed vocabulary. The selected `ix.shared-reference/2-draft` envelope
+uses the `/3-draft` ArtifactRef shape in FR-493. No version implies a fallback
+or migration mapping.
 
 ## Acceptance Criteria
 
@@ -51,7 +60,7 @@ and closed vocabulary. This amendment adds no migration inference.
 
 ## Dependencies
 
-- [US-004](../../usecase/US-004-retain-evidence-meaning.md) and [FR-014](FR-014-read-exact-wire.md).
+- [US-004](../../usecase/US-004-retain-evidence-meaning.md), [FR-014](FR-014-read-exact-wire.md), [FR-493](../../objects/interfaces/FR-493-artifact-reference-value-object.md) and [FR-494](../../objects/interfaces/FR-494-semantic-reference-value-object.md).
 - [NFR-003](../../non-functional/NFR-003-qualify-reference-bindings.md) constrains identity preservation.
 - [IT-003](../../integration/IT-003-verification-reference-amendment.md) requires independent consumer qualification.
 

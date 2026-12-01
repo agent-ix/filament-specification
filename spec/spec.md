@@ -1156,11 +1156,13 @@ The requirement artifacts are indexed below.
 | [FR-011](functional/foundation/FR-011-validate-populations.md) | FR | Draft |
 | [FR-012](functional/foundation/FR-012-bind-operation-observations.md) | FR | Draft |
 | [FR-013](functional/foundation/FR-013-validate-operation-frames.md) | FR | Draft |
-| [FR-014](functional/foundation/FR-014-read-exact-wire.md) | FR | Validated public ArtifactRef-to-SemanticRef contract; no human acceptance claimed |
+| [FR-014](functional/foundation/FR-014-read-exact-wire.md) | FR | Validated public reference reader contract |
 | [FR-015](functional/foundation/FR-015-preserve-canonical-domains.md) | FR | Accepted by FS05; historical algorithms unchanged |
 | [FR-017](functional/foundation/FR-017-select-verification-artifact-roles.md) | FR | Accepted FS05 internal amendment |
 | [FR-018](functional/foundation/FR-018-select-verification-jcs-domain.md) | FR | Withdrawn: JCS identity domain removed |
-| [FR-486](functional/foundation/FR-486-compare-required-features.md) | FR | Validated under FR-014; no human acceptance claimed |
+| [FR-486](functional/foundation/FR-486-compare-required-features.md) | FR | Validated under the shared reference value objects |
+| [FR-493](objects/interfaces/FR-493-artifact-reference-value-object.md) | FR | Validated ArtifactRef value object |
+| [FR-494](objects/interfaces/FR-494-semantic-reference-value-object.md) | FR | Validated SemanticRef value object |
 | [FR-019](functional/foundation/FR-019-admit-native-source-profile.md) | FR | Accepted FS01 admission constraint; implementation evidence remains partial |
 | [US-001](usecase/US-001-understand-native-meaning.md) | US | Draft |
 | [US-002](usecase/US-002-exchange-exact-subjects.md) | US | Draft |

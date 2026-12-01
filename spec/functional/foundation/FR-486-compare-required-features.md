@@ -5,7 +5,7 @@ type: FR
 relationships:
   - target: "ix://agent-ix/filament-specification/US-004"
     type: traces_to
-  - target: "ix://agent-ix/filament-specification/FR-014"
+  - target: "ix://agent-ix/filament-specification/FR-494"
     type: depends_on
   - target: "ix://agent-ix/filament-specification/FR-017"
     type: depends_on
@@ -19,7 +19,7 @@ When a shared semantic reference carries required features, the reader shall com
 ## Inputs
 
 A shared semantic reference whose `requiredFeatures` member is defined by
-[FR-014](FR-014-read-exact-wire.md).
+[FR-494](../../objects/interfaces/FR-494-semantic-reference-value-object.md).
 
 ## Outputs
 
@@ -35,15 +35,15 @@ independently of the order it was written in. No global array sort applies.
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-486-AC-1 | Reordered unique requiredFeatures compare equal; duplicate decoded features refuse before comparison and an unknown required feature refuses interpretation. | Test (TC-975) |
+| FR-486-AC-1 | Reordered unique `requiredFeatures` compare equal; duplicate decoded features refuse before comparison as `invalid-wire`, and an unknown required feature refuses interpretation as `unsupported-selection`. | Test (TC-975) |
 
 ## Dependencies
 
 - [US-004](../../usecase/US-004-retain-evidence-meaning.md) and [FR-017](FR-017-select-verification-artifact-roles.md).
-- [FR-014](FR-014-read-exact-wire.md) defines the closed reference envelope and its semantic projection.
+- [FR-494](../../objects/interfaces/FR-494-semantic-reference-value-object.md) defines the `requiredFeatures` value as a duplicate-free set.
 - [NFR-002](../../non-functional/NFR-002-classify-resource-incompleteness.md) preserves incomplete outcomes.
 - [IT-003](../../integration/IT-003-verification-reference-amendment.md) separates producer structure from a fully qualified shared reader.
 
 ## Status
 
-Validated; no human acceptance is claimed.
+Validated.
