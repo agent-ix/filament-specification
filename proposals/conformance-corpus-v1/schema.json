@@ -1085,6 +1085,30 @@
       },
       "additionalProperties": false
     },
+    "InvocationDocumentRef": {
+      "type": "object",
+      "required": [
+        "authority",
+        "identity",
+        "revision_namespace",
+        "revision"
+      ],
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/Nonempty"
+        },
+        "identity": {
+          "$ref": "#/$defs/Nonempty"
+        },
+        "revision_namespace": {
+          "$ref": "#/$defs/Nonempty"
+        },
+        "revision": {
+          "$ref": "#/$defs/Nonempty"
+        }
+      },
+      "additionalProperties": false
+    },
     "SuppliedLimits": {
       "type": "object",
       "required": [
@@ -1145,6 +1169,9 @@
           "items": {
             "$ref": "#/$defs/ProfileSelection"
           }
+        },
+        "invocation": {
+          "$ref": "#/$defs/InvocationDocumentRef"
         },
         "package": {
           "$ref": "urn:filament:checked-package:v2"
@@ -1215,7 +1242,47 @@
           }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "replay_target": {
+                "properties": {
+                  "members": {
+                    "properties": {
+                      "function": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "function"
+                    ]
+                  }
+                },
+                "required": [
+                  "members"
+                ]
+              }
+            },
+            "required": [
+              "replay_target"
+            ]
+          },
+          "then": {
+            "required": [
+              "invocation"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "invocation"
+              ]
+            }
+          }
+        }
+      ]
     },
     "WitnessValue": {
       "oneOf": [

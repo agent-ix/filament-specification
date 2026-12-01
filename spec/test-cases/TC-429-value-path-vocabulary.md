@@ -7,6 +7,8 @@ relationships:
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-351
     type: verifies
+  - target: ix://agent-ix/filament-specification/FR-323
+    type: verifies
 ---
 
 # TC-429: Value paths root and step through every witness location
@@ -26,6 +28,7 @@ their roots, steps, wire spelling, equality and order. Planned.
 | VP-04 | The element deciding `forall(x in self.items->filter(i: i > 0): p)` at the second retained element, stored at position 4 of `self.items` | Path to `self.items` with index 4, never index 1 | FR-207-AC-11 |
 | VP-05 | The element deciding a quantifier over `self.items->map(i: i * 2)` at position 3 | Path to `self.items` with index 3; the deciding element is the mapped value | FR-207-AC-11 |
 | VP-06 | `self.home.level`, where `home` is a relationship end whose navigation returns object `t1` of type `Tank` | The selection of `level` is rooted at the declared object identity of `t1` under the observation the navigation read, with the single step `member level`; the navigation records no path and no step, and no `reference` step precedes the member step | FR-207-AC-12 |
+| VP-07 | A function replay reads parameter `q` whose sequence contains unavailable occurrence `u` at index 2, and the replay source identifies invocation document `I` | With `I` in `replay.invocation`, the path root is invocation `I`, binding parameter `q`, and its final step is index 2. Two otherwise equal paths rooted at distinct invocation documents compare unequal. Before evaluation, a missing reference refuses `invalid_runtime_input`/`missing-member` at `/replay/invocation`; `null`, a missing or extra label, or a well-shaped reference other than `I` refuses `invalid_runtime_input`/`invalid-value` at `/replay/invocation`. `request_id`, `object_environment` and function identity are never substituted | FR-207-AC-13, FR-323-AC-50 |
 
 ## Expected Results
 
