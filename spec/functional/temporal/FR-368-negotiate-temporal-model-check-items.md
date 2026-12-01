@@ -202,15 +202,19 @@ reader's choice:
   row). A model subject ([FR-361](FR-361-read-model-behaviours-as-temporal-traces.md)
   "Model subject") is (checked package, initial states, universes, proof
   bounds) and names no model alias, so the anchor is read from the selection
-  and invents no alias. A subject that reads more than one
-  `model_root` node has more than one `model_root` node and no
-  anchor, and so does a subject that reads none
+  and invents no alias. For a subject that reads several `model_root` nodes,
+  the root is selected by the package identity of the `universe` node ids in
+  the member records of the populations named by the subject's universes in
+  its initial states, as FR-361 "Model selection of a subject" states;
+  references nested in fields do not contribute. Exactly one
+  selected identity makes its root the anchor, while no identity or several
+  identities leave no anchor. A subject that reads none also has no anchor
   ([FR-361](FR-361-read-model-behaviours-as-temporal-traces.md) "Model
   selection of a subject"): the producer SHALL settle each derived item over
-  it `unsupported` with the diagnostic
+  a subject with no anchor `unsupported` with the diagnostic
   `unsupported_projection`/`unsupported-requested-capability`, whose `detail`
-  names the item kind and that the subject reads several model selections or
-  none, and SHALL write no request item for it, as
+  names the item kind and that the subject has no unique model selection for
+  its initial-state objects, and SHALL write no request item for it, as
   [FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md)
   "In-process providers" settles an item whose package is not emitted. Such a subject has no
   anchor. The deadlock-freedom and time-lock-freedom items of
@@ -531,7 +535,7 @@ infinite-trace formula that no registered candidate decides.
 | FR-368-AC-19 | A `refinement` item carries `abstract_subject` (`identity`, `initial_states`) beside its concrete `subject`, and an item of any other kind carrying one is refused; a refinement item without one, one whose `abstract_subject` has an extra member such as `universes` or `proof_bounds`, and one whose `identity` is not a package identity are refused, and an `identity` that no entry of `request.dependencies` carries is refused by the reader (the schema cannot relate the two members); two refinement items that differ only in `abstract_subject` have different obligation identities. | Test (TC-431) |
 | FR-368-AC-20 | A derived item carries no `max_depth` (a derived item with one is refused) and takes the provider defaults for `limits` it has no caller setting for; it may carry `limits` only of `max_states`, `max_transitions`, `max_clocks`, `max_task_product_work`, `max_store_buffer`, `max_messages`, `max_live_instances`, `max_solver_steps` and `max_solver_time`, for a caller's FR-461 setting, and `max_automaton_states`, `max_walk_steps`, `max_witness_set` or `max_relation_tuples` in a derived item's `limits` is refused as an unknown member; no item inherits `limits`, `max_depth` or `smt_encoding` from another, so an authored item's `max_depth` and `limits` are absent from the request's derived items. | Test (TC-431) |
 | FR-368-AC-21 | `transfer` is not one of the seven `item_kind` spellings, and a transfer item is not a request item: it is evaluated by the planner and never reaches a provider. | Test (TC-431) |
-| FR-368-AC-22 | A derived item over a model subject whose package has one `model_root` is anchored at it; one over a subject that reads several `model_root` nodes, or none, is settled `unsupported`, `unsupported_projection`/`unsupported-requested-capability`, by the producer, which writes no request item for it. | Test (TC-431 BP-47 for several; TC-290 step 10 for none) |
+| FR-368-AC-22 | A derived item over a model subject whose package has one `model_root` is anchored at it. For a subject reading several roots, when every object reference in its initial states names the same selected package identity, the item is anchored at that package's root; when the states name no selected identity or name multiple identities, it settles `unsupported`, `unsupported_projection`/`unsupported-requested-capability`, with no request item. A subject reading no root also settles unsupported with no request item. | Test (TC-431 BP-47; TC-290 step 10) |
 | FR-368-AC-23 | A protocol subject whose model selection reads a timed model gains no `time-lock-freedom` item. | Test (TC-370) |
 | FR-368-AC-24 | A protocol subject over a protocol clause of a unit that selects no protocol profile (the clause is checked and has no node, FR-322) has no anchor: its `deadlock-freedom` item, and its `race-freedom` item exactly where FR-438 derives it, are each settled `unsupported`, `unsupported_projection`/`unsupported-requested-capability`, with a `detail` naming the item kind and that the unit selects no protocol profile, by the producer, which writes no request item for it. | Test (TC-431 BP-49) |
 | FR-368-AC-25 | A protocol subject over a protocol clause of a unit that selects no protocol profile gains no `time-lock-freedom` item, settled or written. | Test (TC-431 BP-50) |
