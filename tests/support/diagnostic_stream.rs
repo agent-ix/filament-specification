@@ -277,6 +277,78 @@ fn tc_431_diagnostic_causes_preserve_native_settings_charges_and_cancellation() 
     );
 }
 
+/// Native incompleteness/fault/catalog-only stops and a non-Boolean result
+/// retain distinct diagnostic forms rather than changing verdict cause sets.
+#[trace("TC-431", "FR-331-AC-80")]
+#[test]
+fn tc_431_diagnostic_native_stops_keep_class_and_structured_catalog_data() {
+    let cause = definition("LoadBufferingDiagnosticCause");
+    let verdict = definition("IncompleteCause");
+    let document = composed(&positive("diagnostic-native-stop-outcome"));
+    for record in document["accounting"].as_array().expect("accounting") {
+        let good = &record["load_buffering_diagnostics"]["cause"];
+        assert!(
+            cause.is_valid(good),
+            "native diagnostic cause admitted: {good}"
+        );
+        assert!(
+            !verdict.is_valid(good),
+            "diagnostic-only stop never enters verdict cause union"
+        );
+        let mut extra = good.clone();
+        extra["value"] = json!(false);
+        assert!(
+            !cause.is_valid(&extra),
+            "native stop is closed and does not assert false"
+        );
+        if good["type"] == "native-stopped" {
+            for field in ["outcome", "diagnostic"] {
+                let mut missing = good.clone();
+                missing.as_object_mut().expect("native stop").remove(field);
+                assert!(!cause.is_valid(&missing), "native stop requires {field}");
+            }
+            for class in ["refused", "complete", "unknown", "non-boolean"] {
+                let mut bad = good.clone();
+                bad["outcome"] = json!(class);
+                assert!(
+                    !cause.is_valid(&bad),
+                    "native outcome class {class} is not a catalog stop"
+                );
+            }
+            for field in ["code", "cause"] {
+                let mut missing = good.clone();
+                missing["diagnostic"]
+                    .as_object_mut()
+                    .expect("diagnostic")
+                    .remove(field);
+                assert!(
+                    !cause.is_valid(&missing),
+                    "original catalog {field} remains required"
+                );
+                let mut malformed = good.clone();
+                malformed["diagnostic"][field] = json!(0);
+                assert!(!cause.is_valid(&malformed), "catalog {field} is typed");
+            }
+            for detail in [json!("Senders[2]"), json!([]), json!({}), Value::Null] {
+                let mut bad = good.clone();
+                bad["diagnostic"]["detail"] = detail;
+                assert!(
+                    !cause.is_valid(&bad),
+                    "native data is structured, never display text"
+                );
+            }
+        }
+        let mut located = good.clone();
+        located["where"] = json!({"locus":{"node":{"ordinal":0,"package":"example","path":["Example","read"]},"occurrence":{"role":"expression","ordinal":0}}});
+        assert!(cause.is_valid(&located), "a known native locus is retained");
+        located["where"] = json!({"locus":"read"});
+        assert!(
+            !cause.is_valid(&located),
+            "native locus retains its existing typed envelope"
+        );
+    }
+}
+
 #[trace("TC-431", "FR-331-AC-83")]
 #[test]
 fn tc_431_diagnostic_contract_is_published_as_authored_bytes() {

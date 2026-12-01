@@ -1831,6 +1831,8 @@
         {"$ref": "#/$defs/DiagnosticAccountingStop"},
         {"type": "object", "required": ["type", "source"], "properties": {"type": {"const": "cancelled"}, "source": {"enum": ["requested", "deadline"]}}, "additionalProperties": false},
         {"type": "object", "required": ["type", "diagnostic"], "properties": {"type": {"const": "refused"}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}}, "additionalProperties": false},
+        {"type": "object", "required": ["type", "outcome", "diagnostic"], "properties": {"type": {"const": "native-stopped"}, "outcome": {"enum": ["incomplete", "fault", "stopped"]}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false},
+        {"type": "object", "required": ["type"], "properties": {"type": {"const": "non-boolean"}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false},
         {"$ref": "#/$defs/DiagnosticUndefinedEvaluation"},
         {"type": "object", "required": ["type", "reason"], "properties": {"type": {"const": "context-unavailable"}, "reason": {"enum": ["dependency-unvisited", "required-producer-context-unavailable"]}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false}
       ]
