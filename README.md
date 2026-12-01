@@ -64,11 +64,13 @@ The proposals are:
 | [`backend-provider-v1`](proposals/backend-provider-v1/README.md) | The schema and vectors for how a backend advertises what it can check. |
 | [`conformance-corpus-v1`](proposals/conformance-corpus-v1/README.md) | The closed schema and fixture for the qualification corpus. |
 
-## Example conformance case
+## Historical state-core proposal example
 
-A case is an input and the answer an implementation must give. The state-core
-proposal ships a rule and a set of snapshots to run it on. The rule is
-`proposals/state-core/fixtures/parent-order.native`:
+The state-core proposal uses the unadopted `state-finite/0-draft` profile. Its
+source and snapshot files preserve that identity and authored expectations.
+`ix:native`/`1-draft` is the selected language edition.
+
+The proposal's `ParentPrecedes` source is [the parent-order fixture](proposals/state-core/fixtures/parent-order.native):
 
 ```
 language "ix:native" edition "0-draft";
@@ -79,10 +81,10 @@ invariant ParentPrecedes on M::ConfigVersion at current {
 }
 ```
 
-`proposals/state-core/fixtures/state-cases.json` lists the snapshots and what
-each must produce. The cases from that file:
+`proposals/state-core/fixtures/state-cases.json` lists authored expectations for
+the proposed profile:
 
-| Case | Expected |
+| Case | Authored expectation |
 | --- | --- |
 | `healthy-parent-order` | completed, true |
 | `violating-parent-order` | completed, false |

@@ -1,6 +1,9 @@
 # Review fixtures and expected cases
 
-These files are **proposed fixtures, not executed language results**.
+These files describe proposal fixtures and authored expectations; they record
+no compiler results. Their source identity is `ix:native` edition `0-draft` with
+profile `state-finite/0-draft`. That identity belongs to an unadopted proposal.
+Current conformance uses the selected `ix:native`/`1-draft` edition.
 `model-expectations.json` illustrates field declarations and the proposed
 identity-reference mapping; it is explicitly not a domain
 package. `parent-order.native` is a parse/source fixture. Its `model M =
