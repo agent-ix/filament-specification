@@ -666,7 +666,7 @@
     {
       "id": "UL-O-R05-extra-before-missing",
       "base": "UL-O-P01",
-      "change": "Remove A authored row, then prepend the extra contributing G/0 row of R01 with an otherwise wrong slot. Root eligibility refuses before slot validation and final missing-authored-coverage.",
+      "change": "Remove A authored row, then prepend the extra contributing G/0 row of R01 with activation_guard, which is not a state-clause slot. Root eligibility refuses before slot validation and final missing-authored-coverage.",
       "root": {
         "declaration": {
           "package": "own-root-fixture",
@@ -677,7 +677,7 @@
         },
         "occurrence": 0,
         "slot": {
-          "kind": "state_condition"
+          "kind": "activation_guard"
         }
       },
       "code": "invalid_package",

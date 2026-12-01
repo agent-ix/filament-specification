@@ -21,8 +21,9 @@ FR-322-AC-490, FR-322-AC-494, FR-322-AC-510, FR-322-AC-513, FR-322-AC-544.
 
 The sibling `use_locations` cases verify the generic claim/slot/visit association
 without changing the function-body carrier. Their scope is FR-322-AC-557 through
-FR-322-AC-562 and FR-322-AC-564 through FR-322-AC-566. Schema qualification is separate from strict-reader and producer
-qualification: passing the former does not establish the latter.
+FR-322-AC-562 and FR-322-AC-564 through FR-322-AC-566. Schema qualification is
+separate from strict-reader and producer qualification: passing the former does
+not establish the latter.
 
 ## Test Procedure
 
@@ -82,6 +83,10 @@ whose name differs from that clause function's;
 `a_source_operation_declares_its_effective_precondition_function` checks that
 an emitted package declares `["Order", "measure", "effective_precondition"]`.
 Neither reads the emitted candidate's handle against the emitted declarations.
+
+`tests/use_location_roots.rs` checks the published step-14 examples' closed
+wire shapes and construction/oracle table integrity only. It does not replace
+the strict-reader construction and factory checks of step 14.
 
 
 ## Expected Results
