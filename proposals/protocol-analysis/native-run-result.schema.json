@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:filament:protocol-analysis:native-run-result/2",
+  "title": "Protocol-analysis native-run-result/2 vector",
+  "description": "FR-352 protocol-analysis result form, shared by the language and protocol engines.",
+  "oneOf": [
+    {
+      "title": "Proved",
+      "type": "object",
+      "required": ["format", "analysis", "basis"],
+      "properties": {
+        "format": {"const": "native-run-result/2"},
+        "analysis": {"allOf": [{"$ref": "#/$defs/Analysis"}, {"properties": {"label": {"const": "proved"}, "execution": {"const": "completed"}, "truth": {"const": "satisfied"}, "settlement": {"type": "object", "required": ["result", "basis", "certification"], "properties": {"result": {"const": "proved"}, "basis": {"type": "object", "required": ["type"], "properties": {"type": {"const": "exhaustive"}}, "additionalProperties": false}, "certification": {"enum": ["uncertified", "trusted"]}}, "additionalProperties": false}}}]},
+        "basis": {"const": "closed-scope"}
+      },
+      "not": {"required": ["witness"]},
+      "additionalProperties": false
+    },
+    {
+      "title": "Refuted with witness",
+      "type": "object",
+      "required": ["format", "analysis", "basis", "witness"],
+      "properties": {
+        "format": {"const": "native-run-result/2"},
+        "analysis": {"allOf": [{"$ref": "#/$defs/Analysis"}, {"properties": {"label": {"const": "refuted"}, "execution": {"const": "completed"}, "truth": {"const": "violated"}, "settlement": {"type": "object", "required": ["result"], "properties": {"result": {"const": "refuted"}}, "additionalProperties": false}}}]},
+        "basis": {"const": "decisive-counterexample"},
+        "witness": {"$ref": "urn:filament:backend-provider:v1#/$defs/ProtocolSeparatingWitness"}
+      },
+      "additionalProperties": false
+    },
+    {
+      "title": "Inconclusive",
+      "type": "object",
+      "required": ["format", "analysis", "basis"],
+      "properties": {
+        "format": {"const": "native-run-result/2"},
+        "analysis": {"allOf": [{"$ref": "#/$defs/Analysis"}, {"properties": {"label": {"const": "inconclusive"}, "execution": {"const": "completed"}, "truth": {"const": "pending"}, "settlement": {"type": "object", "required": ["result", "cause"], "properties": {"result": {"const": "inconclusive"}, "cause": {"$ref": "urn:filament:backend-provider:v1#/$defs/InconclusiveCause"}}, "additionalProperties": false}}}]},
+        "basis": {"const": "unsettled"}
+      },
+      "not": {"required": ["witness"]},
+      "additionalProperties": false
+    },
+    {
+      "title": "Unsupported",
+      "type": "object",
+      "required": ["format", "analysis", "basis"],
+      "properties": {
+        "format": {"const": "native-run-result/2"},
+        "analysis": {"allOf": [{"$ref": "#/$defs/Analysis"}, {"properties": {"label": {"const": "unsupported"}, "execution": {"const": "unsupported"}, "truth": {"const": "unavailable"}, "settlement": {"$ref": "#/$defs/UnsupportedSettlement"}}}]},
+        "basis": {"const": "unavailable"}
+      },
+      "not": {"required": ["witness"]},
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "Analysis": {
+      "type": "object",
+      "required": ["kind", "key", "label", "execution", "truth", "settlement"],
+      "properties": {
+        "kind": {"enum": ["local-projection", "realizability"]},
+        "key": {"$ref": "urn:filament:backend-provider:v1#/$defs/ProtocolAnalysisKey"},
+        "label": {"enum": ["proved", "refuted", "inconclusive", "unsupported"]},
+        "execution": {"enum": ["completed", "unsupported", "resource-incomplete"]},
+        "truth": {"enum": ["satisfied", "violated", "pending", "unavailable"]},
+        "settlement": {"type": "object"}
+      },
+      "additionalProperties": false
+    },
+    "UnsupportedSettlement": {
+      "type": "object",
+      "required": ["result"],
+      "properties": {
+        "result": {"const": "unsupported"},
+        "cause": {"$ref": "urn:filament:backend-provider:v1#/$defs/DiagnosticCause"},
+        "diagnostic": {"$ref": "urn:filament:backend-provider:v1#/$defs/DiagnosticCause"}
+      },
+      "oneOf": [{"required": ["cause"], "not": {"required": ["diagnostic"]}}, {"required": ["diagnostic"], "not": {"required": ["cause"]}}],
+      "additionalProperties": false
+    }
+  }
+}
