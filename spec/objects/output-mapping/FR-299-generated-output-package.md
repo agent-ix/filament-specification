@@ -56,9 +56,16 @@ Type and Multiplicity in Properties were derived from this text. The text names 
 - **Identity kind** — *aggregate root*. A package is identified by its key; there
   is no derived content hash.
 - **Key** — source package reference (identity and version), target profile,
-  generator identity and version, complete ordered records and limits. Package
-  equality is componentwise, with `target_bytes` compared as bytes; matching
-  target bytes alone is insufficient.
+  generator identity and version, complete ordered records, limits and exact
+  `target_bytes`. Key equality SHALL compare every component, with
+  `target_bytes` compared as bytes; matching target bytes alone is insufficient.
+  The key is this comparison tuple, not text inserted into the target artifact:
+  the assembler produces the target bytes before forming the tuple, so the
+  target bytes do not contain a representation of their own complete key.
+  The admitted `initial`, `protocols`, `universes` and ordered obligation
+  selection affect the key through the bytes and records they produce. A
+  change to any of those inputs that changes either SHALL change the key,
+  even when source/profile/generator selections and limits stay equal.
 - **Key order** — none between packages. Record order is the requested source
   order and is part of the key.
 - **Causal order** — the validated request and all records precede assembly;
@@ -106,6 +113,7 @@ forall(r in self.records: (r.disposition = ConsumerMappingLoss::unrepresented or
 | FR-299-AC-3 | Equal admitted requests produce byte-identical packages; path, timestamp, locale and observer output cannot change them. | Test (TC-155) |
 | FR-299-AC-4 | Refusal, cancellation, overflow or exhaustion exposes no partial package or plausible substitute bytes. | Test (TC-154) |
 | FR-299-AC-5 | Parser/tool observations reference the package after assembly and cannot mutate it or its semantic classifications. | Test (TC-155) |
+| FR-299-AC-6 | Two assembled exports with equal source package reference, target profile, generator and limits but different target bytes or different ordered records have unequal keys. This holds when the difference is caused only by `initial`, a protocol binding, a replicated-role universe, or the ordered obligation selection; equality of the compact FR-817 `package` members does not make these keys equal. | Test |
 
 ## Dependencies
 

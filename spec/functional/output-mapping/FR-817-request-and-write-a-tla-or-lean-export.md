@@ -268,14 +268,16 @@ The export request is the `export` member of a `native-run/1` request:
   `cause`, payload and locus, under that refusal's own category and exit,
   as the same request's compile would report it; the export never rewrites
   it into a mapper failure or into text that hides the cause.
-- `package` is present only when `assembled`. It holds FR-299's key apart
-  from the records: the source package reference (identity and version),
+- `package` is present only when `assembled`. It is a compact descriptor:
+  the source package reference (identity and version),
   the exact target profile, the generator identity and semantic version, and
   the admitted export limits, every one of the three named with its
-  effective value. FR-299's package key is this member together with the
-  outcome's `records` in order. It carries no digest, path or timestamp, so
+  effective value. FR-299's complete package key is this member together with
+  the outcome's `records` in order and the exact UTF-8 bytes of `target_text`.
+  The descriptor carries no digest, path or timestamp, so
   equal admitted requests give equal `package` members (FR-299-AC-3), and an
-  evidence request names an export by this member (FR-815).
+  evidence intake SHALL NOT treat equality of this member alone as equality
+  of assembled exports or as authority for a target result (FR-815).
 - `observer` is present when an observer ran: `{tool, version, outcome,
   messages}`, and, for a model checker, `reachable_states` (the tool's
   distinct-state count) and `verdict` (`holds` or `violated`); it never
@@ -350,6 +352,45 @@ item per settled obligation carrying its FR-331 terminal record. It takes no
 other operand, and `--evidence` with `--output` refuses `invalid-request`
 naming both, exit `20`, before any stage runs.
 
+### Binding evidence to the assembled export
+
+An `export_evidence` selection SHALL bind a target result to a complete
+FR-299 package re-derived from the run request's admitted program and models.
+The caller's `package` is the compact descriptor above, used as a staleness
+assertion. Caller-supplied target text, records or name maps SHALL NOT replace
+the re-derived values.
+
+The selection SHALL admit a nested `export` object containing the original
+export request. The ordinary export request reader SHALL read it, including
+the complete ordered `obligations`, `initial`, `protocols`, `universes` and
+effective `limits`. Referenced documents are resolved and admitted as for an
+ordinary export, so changing document contents at an unchanged path changes
+the re-derivation when those contents affect the export. A nested request
+with `output` or `observer` SHALL refuse `invalid_runtime_input`/`invalid-value`
+at that member: re-derivation writes no file and runs no observer. Its profile
+SHALL match the evidence tool's profile, and its obligation list SHALL contain
+the evidence obligation. Re-derivation uses the fidelity floor `any`; the
+selected obligation's record must still be `preserved` or `conditional` for
+FR-815 to permit evidence.
+
+When the nested `export` is absent, the selection SHALL re-derive exactly the
+default export of the one evidence obligation: the tool's profile
+(`filament.output.lean4/v1` for Lean and `filament.output.tla2/v1` for the
+TLA+ tools), default export limits, no supplied `initial`, `protocols` or
+`universes`, and fidelity floor `any`. It SHALL NOT recover omitted inputs
+from the compact descriptor or from caller target text. A caller retaining
+a non-default export supplies its original selections in the nested object,
+with `output` and `observer` removed.
+
+Before settling any target result, intake SHALL compare the supplied compact
+descriptor with the re-derived descriptor and validate the result against
+the re-derived target bytes and selected record, using its re-derived name
+map for native counterexample replay. A descriptor mismatch makes the
+evidence inapplicable. Descriptor equality alone settles nothing: a proof or
+tool result checked for another target text SHALL NOT be reused without
+checking it against this re-derived text under FR-815. A re-derivation that
+refuses or is incomplete yields that outcome and no settled evidence.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -360,7 +401,7 @@ naming both, exit `20`, before any stage runs.
 | FR-817-AC-4 | `limits` `{"export.output_bytes": 1}` stops the export `incomplete` naming `export.output_bytes`, exits `22` and writes no file; the request without that entry and with `--limit export.output_bytes=1` stops the same way; with `--limit export.output_bytes=16777216` it assembles; the entry and the option together refuse naming `limits` and `export.output_bytes`, exit `20`. | Test (TC-1976) |
 | FR-817-AC-5 | A request whose `target_family` is `tla` and whose profile is `filament.output.lean4/v1` refuses with no `target_text`, exit `20`. | Test (TC-1976) |
 | FR-817-AC-6 | The `package` member of the counter export holds exactly `source_package` (identity and version), `target_profile`, `generator` (identity and version) and `limits` with the three export settings at their defaults; two exports of the same request give equal `package` members, and an export under a different `export.nodes` gives a different one. | Test (TC-2020) |
-| FR-817-AC-7 | `export --evidence <request>` over an evidence request naming the counter export's `package` and `Bounded` writes an outcome document with operation `export` and one item for `Bounded`; `export --evidence <request> --output m.tla` refuses naming `--evidence` and `--output`, exit `20`, and writes no file. | Test (TC-2020) |
+| FR-817-AC-7 | `export --evidence <request>` over an evidence request naming the counter export's `package` and `Bounded`, with the original export request nested as `export` without `observer` or `output`, writes an outcome document with operation `export` and one item for `Bounded`; `export --evidence <request> --output m.tla` refuses naming `--evidence` and `--output`, exit `20`, and writes no file. | Test (TC-2020) |
 | FR-817-AC-8 | The counter request with `obligations` `[]` refuses `invalid_runtime_input`/`invalid-value` at `/request/export/obligations`, exit `20`. Without the member, it refuses `missing-member` at the same pointer. Neither writes `target_text`. | Test (TC-2032) |
 | FR-817-AC-9 | `obligations` `["SlowEnough"]` over the `Braking` unit gives one record whose obligation is `SlowEnough`. `["CanInc", "Bounded", "Nope"]` over the counter gives three records in that order: `CanInc` and `Nope` are `refused` with `not-an-obligation{name}`, `Bounded` is `preserved`, and the request exits `21` under the default floor. | Test (TC-2032) |
 | FR-817-AC-10 | `SlowEnough` over `Braking` under the default floor with `limits` `{"export.output_bytes": 1}` refuses `below-fidelity-floor`, exit `21`. The counter's `Bounded` under the same limit stops `incomplete` naming `export.output_bytes`, exit `22`. `SlowEnough` with `{"export.nodes": 1}` stops `incomplete` naming `export.nodes`, exit `22`. | Test (TC-2032) |
@@ -373,6 +414,8 @@ naming both, exit `20`, before any stage runs.
 | FR-817-AC-17 | An export whose program compiles to a checked package that admission refuses `invalid_package`, and one whose import is missing (`missing_import`), each write the outcome diagnostic with that code, its own cause, payload and locus, and exit with the exit the same request's compile gives, not `30`; no diagnostic text of either is a generic mapper message in place of the cause. | Test (TC-2047) |
 | FR-817-AC-18 | An export of a clause required by `Hand` (FR-813-AC-12) whose `protocols` member holds `{"protocol": "Hand", "over": O, "roles": {}}` assembles with `pr_Hand_over` fixed to `O`'s key; the same binding with an unknown member, or without `over`, refuses `invalid_runtime_input` at its pointer under `/request/export/protocols`, exit `20`, as FR-520 refuses it; a binding that supplies `a` (a role on a whole model) refuses `wrong-role-mapping` naming `a`; a protocol with a static role on a model type and no binding refuses `wrong-role-mapping` naming that role; a protocol with a replicated role and no `universes` entry for its population refuses `invalid_runtime_input`/`invalid-value` naming the role, as the analyze request refuses it. | Test (TC-2047) |
 | FR-817-AC-19 | An `assembled` export of FR-814-AC-11's model writes a `name_map` whose entries are in ascending `(name, binding)` order, an entry with no `binding` first among equal names; every `p_`, `a_`, `x_`, `o_`, `w_`, `fld_` and `e_` entry carries `binding`, the two `p_a` entries differing in `binding` and `node`, as do the two `fld_total` entries; no entry of a name of any other class carries `binding`; and no two entries share both `name` and `binding`. The two exports of one request give byte-equal `name_map` members. | Test (TC-1976) |
+| FR-817-AC-20 | Evidence with a nested original export re-derives byte-identical target text, ordered records and name map to that ordinary export, including its initial snapshot, protocol bindings, universes and ordered obligations; no output file is written and no observer runs. Changing one of those inputs while retaining an equal compact `package` causes the result checker to check the newly re-derived text, never reuse the previous target verdict from descriptor equality. | Test |
+| FR-817-AC-21 | Evidence without a nested `export` re-derives the tool-profile default export of its one named obligation with default limits and no supplied initial snapshot, protocols or universes, even when its compact `package` also equals a non-default export's descriptor. Evidence with a nested `output` or `observer` refuses `invalid_runtime_input`/`invalid-value` at that member, with no file or observer run. | Test |
 
 ## Dependencies
 
