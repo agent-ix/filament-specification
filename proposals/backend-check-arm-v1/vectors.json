@@ -10468,6 +10468,118 @@
           "value"
         ]
       }
+    },
+    {
+      "id": "OC-32",
+      "tc": "TC-974",
+      "name": "an item that reads two other models on an arm that cannot carry a second model: one cause naming every model",
+      "acs": [
+        "FR-485-AC-20"
+      ],
+      "registry": [
+        {
+          "backend": "contract-checker",
+          "advertises": [
+            {
+              "kind": "operation-contract",
+              "mode": "bounded"
+            }
+          ],
+          "domains": [
+            "collection",
+            "population",
+            "integer",
+            "recursive"
+          ],
+          "bounds": {
+            "max_cases": 10000
+          },
+          "implementation_engine": true
+        }
+      ],
+      "item": {
+        "kind": "operation-contract",
+        "form": "invariant",
+        "claim": "oc.inv.cross",
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "extent": {
+          "classification": "bounded",
+          "bound_kinds": [
+            "integer"
+          ]
+        },
+        "bound": false
+      },
+      "negotiation": {
+        "disposition": "supported"
+      },
+      "arm": {
+        "outcome": "unsupported",
+        "result": "unsupported"
+      },
+      "outcome": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [
+          {
+            "request_index": 0,
+            "disposition": "supported"
+          }
+        ],
+        "artifacts": [],
+        "results": [
+          {
+            "request_index": 0,
+            "backend": "contract-checker",
+            "kind": "operation-contract",
+            "result": "unsupported",
+            "diagnostic": {
+              "code": "unsupported_projection",
+              "cause": "unsupported-requested-capability",
+              "detail": {
+                "kind": "operation-contract",
+                "form": "invariant",
+                "reason": "cross-model-state",
+                "models": [
+                  "Vault",
+                  "Zeta",
+                  "Alpha"
+                ]
+              }
+            }
+          }
+        ],
+        "counterexamples": [],
+        "accounting": [
+          {
+            "request_index": 0,
+            "settled_by": "result"
+          }
+        ]
+      },
+      "cross_model": {
+        "note": "Harness only: the context model and the other models the item reads, listed out of declaration-key order; Zeta (package acme/audit) precedes Alpha (package acme/books) by declaration key, the reverse of name order.",
+        "context": "Vault",
+        "others": [
+          {
+            "name": "Alpha",
+            "key": {
+              "package": "acme/books",
+              "node": "ix://acme/books/Alpha"
+            }
+          },
+          {
+            "name": "Zeta",
+            "key": {
+              "package": "acme/audit",
+              "node": "ix://acme/audit/Zeta"
+            }
+          }
+        ]
+      }
     }
   ]
 }
