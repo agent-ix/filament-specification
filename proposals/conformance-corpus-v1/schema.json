@@ -1109,6 +1109,22 @@
       },
       "additionalProperties": false
     },
+    "ObservationIdentity": {
+      "type": "object",
+      "required": [
+        "authority",
+        "identity"
+      ],
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/Nonempty"
+        },
+        "identity": {
+          "$ref": "#/$defs/Nonempty"
+        }
+      },
+      "additionalProperties": false
+    },
     "SuppliedLimits": {
       "type": "object",
       "required": [
@@ -1172,6 +1188,9 @@
         },
         "invocation": {
           "$ref": "#/$defs/InvocationDocumentRef"
+        },
+        "observation": {
+          "$ref": "#/$defs/ObservationIdentity"
         },
         "package": {
           "$ref": "urn:filament:checked-package:v2"
@@ -1271,13 +1290,23 @@
           },
           "then": {
             "required": [
-              "invocation"
+              "invocation",
+              "observation"
             ]
           },
           "else": {
             "not": {
-              "required": [
-                "invocation"
+              "anyOf": [
+                {
+                  "required": [
+                    "invocation"
+                  ]
+                },
+                {
+                  "required": [
+                    "observation"
+                  ]
+                }
               ]
             }
           }

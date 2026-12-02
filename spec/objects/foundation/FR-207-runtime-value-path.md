@@ -29,7 +29,7 @@ When a producer locates a value inside a validated runtime subject, the producer
 
 | Field | Type | Multiplicity | Constraints |
 |---|---|---|---|
-| root_observation | String | 1..1 |  |
+| root_observation | JsonObject | 1..1 |  |
 | root_subject | String | 1..1 |  |
 | steps | JsonObject | 0..* |  |
 
@@ -39,7 +39,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 
 | Field | Derivation note |
 |---|---|
-| root_observation | selected observation identity; type not stated in source; see Field sources |
+| root_observation | exact authority-qualified identity of the selected observation: `{authority, identity}` |
 | root_subject | exactly one of: declared object identity (DeclaredObjectIdentity), invocation binding (for function replay, rooted at the actual `ReplayRequest.invocation` DocumentRef in FR-323), population, built collection; see Field sources |
 | steps | JSON array of tagged step objects, ordered, possibly empty (Canonical serialization) |
 
@@ -69,9 +69,14 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   exact parameter spelling, so the receiver binding `self` never equals a
   parameter binding. Invocation bindings are key-ordered by invocation identity (the identity FR-004 selects, compared by the UTF-8 bytes of its RFC 8785 (JCS) canonical JSON serialization), then binding kind ordered parameter before result before receiver, then parameter spelling by UTF-8 bytes.
   For a function replay, that invocation identity is the actual invocation
-  `DocumentRef` carried by the product replay request under FR-323. A producer
-  SHALL NOT substitute `request_id`, a selected snapshot/object environment,
-  the function identity, or an identity reconstructed from those values.
+  `DocumentRef` carried by the product replay request under FR-323. The
+  independent observation component of the path root is the caller-selected
+  `ObservationIdentity` carried separately by that request. It is the exact
+  two-member object `{authority, identity}` identifying the selected
+  observation. The producer SHALL
+  NOT substitute `request_id`, a selected snapshot/object environment, the
+  invocation reference, the function identity, or an identity reconstructed
+  from those values for either root component.
   A *population* subject is the object universe of a declared population
   ([FR-204](FR-204-declared-object-identity.md)'s universe identity), for a
   value read from a population query. A *built collection* subject is the
@@ -185,7 +190,12 @@ carries ([FR-351](../protocol/FR-351-separating-witness-record.md)).
 
 The wire form is a tagged object with `kind: runtime_value`, a typed `root`, and
 an ordered `steps` array. The `root` object has exactly the members
-`observation` (the selected observation identity) and `subject`. Root subject tags are `object`, `invocation`, `population` and `built`. A `population` subject is an object with exactly the members `tag` and `universe` (the FR-204 universe identity). A `built` subject is an object with exactly the members `tag` and `occurrence`, an object with exactly the members `node_id`, `role` and `ordinal`. An `invocation` subject is
+`observation` (the selected observation's exact `{authority, identity}` object)
+and `subject`. Root subject tags are `object`, `invocation`, `population` and
+`built`. A `population` subject is an object with exactly the members `tag`
+and `universe` (the FR-204 universe identity). A `built` subject is an object
+with exactly the members `tag` and `occurrence`, an object with exactly the
+members `node_id`, `role` and `ordinal`. An `invocation` subject is
 an object with exactly the members `tag` (`invocation`), `invocation` (the
 invocation identity), `binding` (exactly `parameter`, `result` or `receiver`)
 and, exactly when `binding` is `parameter`, `parameter` (the exact parameter
@@ -224,6 +234,7 @@ artifact defines only the runtime kind.
 | FR-207-AC-11 | A path to an element of a collection computed by `filter` or `map` names the stored source collection the element was bound from and the element's index in it, never the position in the computed collection. | Test (TC-429) |
 | FR-207-AC-12 | A selection of the member `level` on the result of a relationship navigation that returns the object `t1` of type `Tank` is located at the declared object identity of `t1` under the observation the navigation read, with the single step `[member level]`, and the navigation itself records no path and no step. | Test (TC-429) |
 | FR-207-AC-13 | A parameter value path produced during a function replay is rooted at the exact invocation identity in the product replay request's FR-323 `invocation` `DocumentRef`; it compares unequal to an otherwise equal path rooted at another invocation document. The producer does not derive that identity from a request id, selected snapshot/object environment or function target, and a request lacking the actual reference yields no invocation-rooted path. | Test (TC-429) |
+| FR-207-AC-14 | A function replay path uses the caller-selected observation identity carried separately in FR-323 `replay.observation` and the invocation identity carried in `replay.invocation`; changing either changes the path root. Missing or source-mismatched observation identity yields no path and refuses the request before evaluation. The producer never copies either identity from the other, from `request_id`, or from the function target. | Test |
 
 ## Resolved path boundary
 
