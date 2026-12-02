@@ -17,7 +17,6 @@ const FIXTURE: &str = include_str!("../proposals/conformance-corpus-v1/fixtures/
 const CHECKED_PACKAGE_SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
 const V1_CAPABILITY_INVENTORY: &str = include_str!("../docs/v1-capability-inventory.md");
 
-
 /// A published file in index view: the replay request's embedded package
 /// names operands by operand slots, and its document-held ids by index
 /// segments, so the oracles compare them in one form (FR-322).
@@ -70,10 +69,13 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
     let primary = corpus["coverage"]["primary"]
         .as_array()
         .expect("primary coverage is an array");
-    let fixture_root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("proposals/conformance-corpus-v1/fixtures");
+    let fixture_root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
     let capabilities = v1_source_capabilities();
-    assert!(!capabilities.is_empty(), "inventory has source capabilities");
+    assert!(
+        !capabilities.is_empty(),
+        "inventory has source capabilities"
+    );
 
     let primary_source_capabilities: Vec<_> = primary
         .iter()
@@ -91,7 +93,11 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
         .iter()
         .filter(|entry| entry["consumer_type"] == "language")
         .collect();
-    assert_eq!(language_rollups.len(), 1, "one language coverage rollup exists");
+    assert_eq!(
+        language_rollups.len(),
+        1,
+        "one language coverage rollup exists"
+    );
     let rollup_capabilities: Vec<_> = language_rollups[0]["capability_ids"]
         .as_array()
         .expect("language rollup capabilities are an array")
@@ -120,7 +126,10 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
             .collect();
         for class in ["positive", "refusal"] {
             assert_eq!(
-                cases.iter().filter(|vector| vector["class"] == class).count(),
+                cases
+                    .iter()
+                    .filter(|vector| vector["class"] == class)
+                    .count(),
                 1,
                 "{capability} has exactly one {class} vector"
             );
@@ -202,7 +211,10 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
                     "SRC-013 records the exact compiler capability report"
                 );
                 let value = &vector["expected"]["value"];
-                assert_eq!(value["lock"]["edition"]["definition"]["identity"], "ix:native");
+                assert_eq!(
+                    value["lock"]["edition"]["definition"]["identity"],
+                    "ix:native"
+                );
                 let definition_selections = value["lock"]["definition_selections"]
                     .as_array()
                     .expect("SRC-013 records exact definition selections");
@@ -297,19 +309,6 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
                     assert_eq!(locus["member"], "retention-definition-missing-member.json");
                     assert_eq!(locus["pointer"], "/typed_node_schema");
                 }
-            }
-            if vector["class"] == "positive" && vector["expected"]["disposition"] == "refusal" {
-                let details = &vector["expected"]["details"];
-                assert!(
-                    details["gap_key"]
-                        .as_str()
-                        .is_some_and(|value| !value.is_empty())
-                        || details["register_row"]
-                            .as_str()
-                            .is_some_and(|value| !value.is_empty()),
-                    "{} documents the gap tracking its current typed refusal",
-                    vector["id"]
-                );
             }
         }
     }

@@ -48,6 +48,15 @@ The corpus has four top-level members:
   `consumer_rollups`. A primary entry's `applicability` declares the consumer
   types and semantic profiles required for that inventory capability.
 
+## Source vector tracking
+
+The following metadata tracks the current source-vector gap. Expected refusal
+details contain only fields defined by the compiler outcome.
+
+| Vector | Gap reference |
+| --- | --- |
+| `V1-SRC-004-positive` | `G-205/QSL-1998` |
+
 The SRC-016 missing-member refusal now passes its expected input-locus check
 against FSL 0.3.0: `invalid_package` / `missing-member` returns the
 `/typed_node_schema` pointer in the named extension-definition input. The
