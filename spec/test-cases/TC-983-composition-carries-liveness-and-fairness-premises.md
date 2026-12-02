@@ -13,7 +13,7 @@ relationships:
 
 Compose two components and settle each premise, mismatch and cycle separately.
 
-Scope: FR-489-AC-1 to FR-489-AC-12.
+Scope: FR-489-AC-1 to FR-489-AC-14, including AC-13's fixed-point settlement precedence and AC-14's powerset iteration.
 
 ## Test Procedure
 
@@ -32,12 +32,17 @@ boundary:
    a supplied guarantee that does not name a discharge record.
 4. Declare `compose Sys rule assume-guarantee` over `Producer` and `Consumer`
    with `depends Producer::Sends on Consumer::Done` and
-   `depends Consumer::Done on Producer::Sends` (a mutual progress cycle), with
-   every guarantee proved and supplied, once through the planner route and once
-   as an FR-331 composition item with a provider registered; then the same
-   declaration under `rule interface`, `rule protocol-refinement` and
-   `rule refinement-transfer`, each with a provider registered that answers
-   `proved`.
+   `depends Consumer::Done on Producer::Sends` (a mutual progress cycle). Run
+   it without a profile selection and with the exact profile selected but not
+   bound to the declaration by `using`. Also run it under `rule interface`,
+   `rule protocol-refinement` and `rule refinement-transfer` with the exact
+   profile selected, bound by `using`, and a provider registered that answers
+   `proved`. Then run the same cycle through the planner route with the exact held
+   `filament.composition.guarantee-powerset/v1` profile and all component
+   guarantees proved, recording each synchronous round and the final equality
+   round. Mutate a recorded result's component package or guarantee clause;
+   also supply an unauthorized peer assumption and a peer not proved in the
+   preceding round.
 5. Supply a premise discharged by an accepted plugin result carrying certification `trusted`; then a premise supplied only as an assumption with no plugin result; select an
    unsupported rule; fail a component check; deny a work-unit bound.
 6. Supply a discharge record whose guarantee subject differs from its premise's
@@ -48,15 +53,42 @@ boundary:
    constraint no `supplies` constraint implies; then, with both peer
    interfaces declared and not weaker, leave the peer guarantee's result
    absent, `tested`, `inconclusive`, and over `Consumer`'s subject.
+8. In the selected profile cycle, make one provider return a valid `refuted`
+   result under the exact previous-round assumption set; separately submit
+   malformed/mismatched evidence and provider outcomes `unsupported`,
+   `incomplete` and cancellation. Also return `inconclusive`, `tested`,
+   `measured`, `declined` and absent results, and exercise a stable proper
+   subset. Exhaust `planner.max_work` and an applicable FR-331 item-specific
+   limit in separate runs.
 
 ## Expected Results
 
 1. `proved`, `decisive-witness`, with the premise discharge record.
 2. The flag refused `invalid_runtime_input`/`wrong-value-kind`; the four lists accepted.
 3. Each `inconclusive`/`premise-unproved` naming the premise, premise undischarged.
-4. Each `unsupported`, `unsupported-requested-capability` naming the kind `composition`, the form `fixed-point` and both guarantees, before any slot is read or any provider is called, never `proved`, under each rule.
+4. With no profile selected, with the profile selected but not bound to the
+   declaration, and under every rule other than `assume-guarantee` even when
+   the exact profile is selected and bound, the existing composition item
+   settles `unsupported`, `unsupported-requested-capability` naming kind
+   `composition`, form `fixed-point` and both guarantees, before any provider
+   call; no `fixed-point` request item is derived. With the exact held profile
+   bound to an `assume-guarantee` declaration, the
+   planner-local item records the empty initial set, each synchronous round's
+   exact FR-492 requests/results under only the preceding-round authorized
+   assumptions, the derived strictly growing sets and the final equality
+   round. Only `proved` results enter the next set. Changed package/clause
+   identity, an unauthorized assumption and a peer absent from the preceding
+   round are refused; a stable full set discharges the cycle.
 5. `proved` with certification `trusted` citing the plugin result; `inconclusive`/`premise-unproved` naming the premise and the assumption; `unsupported` naming the capability; `inconclusive`/`premise-unproved`; FR-360 `failed` with FR-241 `resource-incomplete` (FR-331 `incomplete`) naming the limit; the outcomes stay distinct.
 6. The first two refused `invalid_runtime_input`/`invalid-value` naming the member; the third leaves the premise undischarged (`inconclusive`/`premise-unproved`); the unrelated claim settles in each.
 7. The first two `refuted`, `decisive-counterexample`, `mismatch` naming
    `Producer`, the clause and `absent`, then `weaker`; each of the four others
    `inconclusive`/`premise-unproved`, never `refuted`.
+8. A valid `refuted` result settles the composition `refuted` with its checked
+   counterexample. Malformed/mismatched evidence is refused. Provider
+   `unsupported`, `incomplete` and cancellation preserve their typed outcome
+   and cause. `inconclusive`, `tested`, `measured`, `declined` and absent
+   results add no guarantee; a stable proper subset then settles
+   `unsupported`. Exhausting either bound settles typed `incomplete` without
+   discharging a partial set; none of these outcomes is overwritten by stable-
+   subset handling.

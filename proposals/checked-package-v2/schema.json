@@ -150,6 +150,7 @@
             "edition",
             "profile",
             "assurance_profile",
+            "composition_profile",
             "binding_contract",
             "temporal_profile",
             "protocol_profile"
@@ -2073,10 +2074,17 @@
     "ComponentCompositionBody": {
       "description": "FR-491: the correspondence/component_composition body; the four premise lists stay separate.",
       "type": "object",
-      "required": ["term", "rule", "components", "guarantees", "relies", "liveness_dependencies", "supplies", "environment"],
+      "required": ["term", "rule", "composition_profile", "components", "guarantees", "relies", "liveness_dependencies", "supplies", "environment"],
       "properties": {
         "term": {"const": "component_composition"},
         "rule": {"enum": ["assume-guarantee", "protocol-refinement", "refinement-transfer", "interface"]},
+        "composition_profile": {
+          "description": "FR-176/FR-491: the exact selected fixed-point profile, or null when this composition selects none.",
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/DefinitionRef"}
+          ]
+        },
         "components": {
           "type": "array",
           "minItems": 2,

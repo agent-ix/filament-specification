@@ -96,7 +96,14 @@ first defect's member by its RFC 6901 pointer.
   ascending array of the `slots` indices of the peer `component-guarantee`
   slots the declaration derives for that guarantee ([FR-491](../../functional/analysis/FR-491-spell-and-check-a-component-composition-declaration.md)
   "Assumption binding"). The guarantee's own item carries no assumptions, so
-  they are carried by the key and nowhere else on this route. It is wider than
+  they are carried by the key and nowhere else on this route. For an
+  `assume-guarantee` item whose dependency graph has a cycle and whose body and
+  lock bind `filament.composition.guarantee-powerset/v1`, this array may be a
+  subset of that source-derived peer set, but only the exact subset authorized
+  by the preceding iteration's proved guarantees; an ordinary component
+  guarantee item and every non-cyclic composition retain the full
+  source-derived key. The subset remains part of the request identity. It is
+  wider than
   the FR-201 obligation identity on purpose: two derived items that share an
   anchor node (the four `operation-contract` roles of one guarantee) or that
   differ only in fairness or `stutter_closure` have different slot keys. For
@@ -126,9 +133,14 @@ first defect's member by its RFC 6901 pointer.
   offered as its only discharger (a premise supplied only as an
   assumption).
 - `limits` — `max_work`, the planner's work units (one per slot read, per
-  pool entry compared and per fixed-point iteration checked), FR-461
+  pool entry compared, per fixed-point result checked and per iteration
+  record admitted), FR-461
   setting `planner.max_work`, defaulting to the planner's published
-  default.
+  default. This is the planner's accounting bound, not a provider budget.
+  Each component result retains the applicable limits of its exact FR-331
+  request item; FR-331's item-specific limits and their FR-461 settings remain
+  authoritative for provider work. FR-492 does not introduce a generic
+  provider `work` or request-level budget member.
 
 These two wire formats have no published JSON schema; this requirement's
 prose is their authority.
@@ -184,9 +196,11 @@ unbounded one, a previous or strong previous operator) settles
 `inconclusive`, cause `transfer-not-preserving{reason: fragment,
 operator}`, naming the first such operator in clause order: an allowed
 stutter changes its truth. A composition item whose declaration holds a
-dependency cycle settles `unsupported` before any slot is read, with FR-489
-"Cycles"'s diagnostic. Otherwise each slot settles one outcome, in slot
-order:
+dependency cycle but lacks a matching held profile, or uses a rule other than
+`assume-guarantee`, settles `unsupported` before any slot is read, with
+FR-489 "Cycles"'s diagnostic. A matching fixed-point cycle is settled by its
+ordered iteration record below. Otherwise each slot settles one outcome, in
+slot order:
 
 | Slot | Outcome |
 | --- | --- |
@@ -197,6 +211,23 @@ order:
 | unfilled | `absent` |
 | composition `rely` or `liveness-dependency` whose only discharger is a `{slot, environment}` entry | `assumption`: not discharged (FR-489-AC-11) |
 | composition `rely`, `liveness-dependency` and `fairness` otherwise | settled by FR-489 "Discharge" and "Cycles" from the pool and `discharges` |
+
+For a cyclic `assume-guarantee` composition under the selected fixed-point
+profile, the planner evaluates the recorded round results before applying the
+stable-set outcome. A valid `proved` guarantee joins only the next round. A
+valid `refuted` result under the exact preceding-round assumptions settles the
+composition `refuted`/`decisive-counterexample`, carrying that result's checked
+counterexample as the decisive component failure. An `incomplete` result
+settles `incomplete` with its original typed limit or cancellation cause. An
+`unsupported` result settles `unsupported` with its original provider cause.
+Malformed or mismatched provider requests/results are refused
+`invalid_runtime_input` at the offending iteration entry; they never become a
+stable partial set. `inconclusive`, `tested`, `measured`, `declined` and
+`absent` results add no guarantee; the synchronous iteration continues while
+the derived set grows, and a stable proper subset then settles `unsupported`
+with the unproved guarantees. These precedence rules apply before the stable
+proper-subset rule, so that rule cannot erase a definitive refutation,
+malformed input or provider refusal.
 
 ### Planner result
 
@@ -213,10 +244,13 @@ order:
 
 - `value` and `basis` — the FR-360 label and FR-243 basis of the item:
   `proved`/`decisive-witness`, `inconclusive`/`unsettled`,
-  `unsupported`/`unavailable` or `incomplete`/`unavailable`; never
-  `refuted`, except the one case of "Interface mismatch": a composition item
-  whose declared interface is absent from or weaker than what a premise needs
-  settles `refuted`/`decisive-counterexample` ([FR-243](../protocol/FR-243-settlement-basis.md): the declaration is fixed, so the mismatch holds under every continuation).
+  `unsupported`/`unavailable` or `incomplete`/`unavailable`; `refuted`/
+  `decisive-counterexample` is allowed for "Interface mismatch" and for a
+  cyclic fixed-point composition whose checked round result is `refuted` under
+  the exact assumptions established by the preceding round. In the latter
+  case the planner carries the checked component counterexample into the
+  composition result. It never derives `refuted` from an inconclusive,
+  absent, malformed or merely unsupported component result.
 - `cause` — on `inconclusive`, `premise-unproved{premise, result}`, where
   `premise` is the slot index and `result` its outcome (an FR-331 result
   value, `absent` for an unfilled slot, or `assumption` for a premise
@@ -225,8 +259,9 @@ order:
   deciding slot's incomplete cause, or `limit-reached` with `limit`
   `max_work`, its `value` and `setting` `planner.max_work` when the
   planner's own budget stops it.
-- `mismatch` — on `refuted` only, and then exactly: `{component, interface,
-  premise, reason}` ("Interface mismatch"); `refuted` carries no `cause`.
+- `mismatch` — on `refuted` only for "Interface mismatch", and then exactly:
+  `{component, interface, premise, reason}`; a fixed-point component
+  refutation has no `mismatch` member and carries no `cause`.
 - `certification` — on `proved` only: `trusted` when any deciding premise
   is `trusted`, else `uncertified` when any is, else `certified` (FR-354).
 - Under a certified-proof requirement (FSL FR-1052), a guarantee or
@@ -243,23 +278,55 @@ order:
   assumptions, the extent (`unbounded`, or each bounded premise's bound) and
   each premise's certification.
 - `discharge` (a composition item) — FR-489's premise discharge record.
+  For a cyclic `assume-guarantee` item under the powerset profile it also
+  carries `composition_profile`, the exact selected `DefinitionRef`, and
+  `iterations`, an array of `{round, assumptions, results}`. `round` is the
+  zero-based round number; `assumptions` is the strictly ascending array of
+  `component-guarantee` slot indices proved before that round, which represents
+  the lattice element by its qualified guarantee identities; `results` has one
+  entry per component-guarantee slot in derived order and each entry contains
+  the exact FR-492 premise result `{request, result}`. Its request key's
+  `assumptions` member is the exact preceding-round subset authorized for that
+  guarantee, so the key records the subset actually checked. The first entry
+  has round 0 and empty assumptions. The final entry is the equality round.
+  The checker derives each next set from the checked
+  results; no supplied set or summary is authoritative. Each guarantee's
+  request key carries precisely the intersection of that round's proved set
+  and its declared peer set. An iteration that omits, duplicates, reorders or
+  changes a result is refused `invalid_runtime_input`/`invalid-value` at the
+  first differing entry.
+  If a fixed-point round settles the composition `refuted`, the final round's
+  exact result entry is `refuted` and retains its FR-331 `counterexamples`
+  value; this is the decisive counterexample evidence for the composition
+  result. `mismatch` remains absent for this form of refutation. The planner
+  does not invent a new result family or summarize the counterexample.
 
 **Decision order.** For a composition item, "Interface mismatch" runs first.
-Otherwise, or when it finds none, the item's outcome is decided by the first slot, in
-slot order, whose outcome is not `proved` or `supplied`: an `unsupported` outcome settles the item
-`unsupported` with its cause; an `incomplete` outcome settles it
-`incomplete` with its cause; any other outcome (`refuted`, `inconclusive`,
-`tested`, `measured`, `declined`, `failed`, `absent` or `assumption`) settles it
-`inconclusive`, `premise-unproved` naming that slot. Only when every needed
-slot is `proved` or `supplied` is the item `proved`. A `tested` premise, a
-finite trace, is never `proved` (FR-488-AC-11).
+For a cyclic `assume-guarantee` item with the selected powerset profile, the
+planner next validates and evaluates the ordered fixed-point record: malformed
+or mismatched evidence is refused; a valid `refuted` component result under
+its exact prior-round assumptions settles `refuted` with the checked
+counterexample; `unsupported`, `incomplete` or cancellation preserves its
+typed outcome and cause; otherwise only `proved` results add guarantees and
+the derived monotone set determines settlement. A stable full set settles
+`proved`; a stable proper subset settles `unsupported`, even when its valid
+round results were inconclusive or absent. Neither stable-set outcome
+overrides a refusal, refutation, unsupported provider result, incomplete result
+or cancellation. For a non-cyclic composition, or a cycle that cannot use the
+profile, the item's outcome is decided by the first slot, in slot order, whose
+outcome is not `proved` or `supplied`: `unsupported` preserves its cause;
+`incomplete` preserves its cause; any other outcome (`refuted`,
+`inconclusive`, `tested`, `measured`, `declined`, `failed`, `absent` or
+`assumption`) settles `inconclusive`, `premise-unproved` naming that slot.
+Only when every needed slot is `proved` or `supplied` is the ordinary item
+`proved`. A `tested` premise, a finite trace, is never `proved` (FR-488-AC-11).
 
 ### Interface mismatch
 
 FR-348-AC-2 stands for a composition item: a **declared** interface that is
 weaker than or absent from what a premise needs refutes the composition,
-naming the component and the interface. This is the only way a planner result
-is `refuted`. It is decided from the declaration alone, never from a result
+naming the component and the interface. This is one way a planner result is
+`refuted`. It is decided from the declaration alone, never from a result
 the request supplies, in **one order**, reason-major: first every `absent`
 mismatch, over the item's `rely` and `liveness-dependency` slots in ascending
 slot order; and only when there is none, every `weaker` mismatch over the same
