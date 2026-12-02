@@ -87,6 +87,10 @@ product of the scheduler probability and the probabilities of its random
 arguments. Over a timed subject, a workload that gives every racing identity's
 delay makes the timed subject a discrete-time Markov chain as well
 ([FR-420](FR-420-sample-stochastic-timed-models.md), [FR-421](FR-421-check-probabilistic-timed-claims-exactly.md)).
+This chain statement resolves operation, identity and draw choices; an optional
+end at a physical time-lock remains a residual scheduler choice as
+[FR-421](../temporal/FR-421-check-probabilistic-timed-claims-exactly.md)
+"Optional ending under a workload" states.
 
 ### Behaviours and their measure
 

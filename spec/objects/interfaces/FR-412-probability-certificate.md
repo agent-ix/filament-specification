@@ -371,6 +371,16 @@ accept a proof-side certificate as a refutation without FR-413's comparison.
   The checker rebuilds the activating states, the states from which
   activation is reachable and the reset process itself, by its own graph
   code; no part of the certificate supplies them.
+  An independently proved optional physical-lock end while Waiting, as
+  [FR-421](../../functional/temporal/FR-421-check-probabilistic-timed-claims-exactly.md)
+  "Optional ending under a workload" states, makes Reset an additional
+  eligible choice even when first activation remains reachable. The checker
+  SHALL retain every original outgoing action and check the same properness
+  and root-specific coverage as for other optional Reset choices. Under a
+  workload this competing end is residual nondeterminism, including when all
+  racing delays are given: the conditional role is `optimum` with
+  `workload-minimum` or `workload-maximum`, not `ratio`. A selected policy
+  does not establish physical lockhood or absence of a residual choice.
   - `ratio`, only under the objective `workload` (a workload that leaves no
     choice): `numerator` and `denominator` are `exact` certificates over the
     same Markov chain, for `Pr(E and act)` (or `Ex(X · [act])`) and for
