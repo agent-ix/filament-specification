@@ -14,7 +14,7 @@ fn parsed(source: &'static str) -> Value {
     serde_json::from_str(source).expect("published JSON is valid")
 }
 
-fn validator() -> jsonschema::Validator {
+fn validator(schema: Value) -> jsonschema::Validator {
     let registry = jsonschema::Registry::new()
         .add("urn:filament:checked-package:v2", parsed(CHECKED_SCHEMA))
         .expect("checked-package schema registers")
@@ -22,7 +22,6 @@ fn validator() -> jsonschema::Validator {
         .expect("backend-provider schema registers")
         .prepare()
         .expect("schema registry prepares");
-    let schema = parsed(RESULT_SCHEMA);
     jsonschema::meta::validate(&schema).expect("protocol result schema is valid Draft 2020-12");
     jsonschema::options()
         .with_registry(&registry)
@@ -34,11 +33,67 @@ fn vectors() -> Value {
     parsed(VECTORS)
 }
 
+#[trace("FR-351-AC-8", "FR-352-AC-14")]
+#[test]
+fn published_protocol_vectors_bind_witnesses_to_authored_assessed_roots() {
+    let root_validator = validator(json!({
+        "$ref": "urn:filament:backend-provider:v1#/$defs/ProtocolSeparatingWitness/properties/value_path/properties/root"
+    }));
+    let universe_validator = validator(json!({
+        "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+    }));
+    let type_validator = validator(json!({
+        "type": "array",
+        "minItems": 1,
+        "items": {"$ref": "urn:filament:backend-provider:v1#/$defs/OriginalDeclarationKey"}
+    }));
+    let vectors = vectors();
+    for group in ["projection", "realizability"] {
+        for case in vectors[group]
+            .as_array()
+            .expect("engine vector set is an array")
+        {
+            let root = &case["assessed_root"];
+            assert!(
+                root_validator.is_valid(root),
+                "{}: invalid assessed_root",
+                case["id"]
+            );
+            let universe: Value = serde_json::from_str(
+                root["subject"]["universe"]
+                    .as_str()
+                    .expect("universe is text"),
+            )
+            .expect("universe is structural node-id text");
+            assert!(
+                universe_validator.is_valid(&universe),
+                "{}: invalid universe node id",
+                case["id"]
+            );
+            let object_type: Value =
+                serde_json::from_str(root["subject"]["type"].as_str().expect("type is text"))
+                    .expect("type is structural owner-chain text");
+            assert!(
+                type_validator.is_valid(&object_type),
+                "{}: invalid type owner chain",
+                case["id"]
+            );
+            if case["expected"]["analysis"]["settlement"]["result"] == "refuted" {
+                assert_eq!(
+                    case["expected"]["witness"]["value_path"]["root"], *root,
+                    "{}: witness root differs from the authored request input",
+                    case["id"]
+                );
+            }
+        }
+    }
+}
+
 #[trace("TC-255", "FR-352-AC-14")]
 #[test]
 fn published_protocol_analysis_vectors_cover_both_engines_and_validate() {
     let vectors = vectors();
-    let validate = validator();
+    let validate = validator(parsed(RESULT_SCHEMA));
     assert_eq!(vectors["format"], "filament.protocol-analysis-vectors/v1");
 
     for (group, analysis_kind, key_kind) in [
@@ -115,7 +170,7 @@ fn published_protocol_analysis_vectors_cover_both_engines_and_validate() {
 #[trace("TC-255", "FR-352-AC-15")]
 #[test]
 fn protocol_result_schema_rejects_missing_refutation_witness_and_unknown_kind() {
-    let validate = validator();
+    let validate = validator(parsed(RESULT_SCHEMA));
     let vectors = vectors();
     let refuted = vectors["projection"]
         .as_array()
