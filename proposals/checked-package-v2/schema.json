@@ -6511,6 +6511,7 @@
                 "literal",
                 "enum_value",
                 "collection_value",
+                "map_value",
                 "record_value",
                 "tuple_value",
                 "union_value",
