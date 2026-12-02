@@ -219,3 +219,49 @@ fn model_transition_catalog_rows_preserve_the_same_three_native_variants() {
         }
     }
 }
+
+#[trace("FR-272-AC-35", "FR-331-AC-84")]
+#[test]
+fn model_transition_resource_refusals_keep_the_existing_pairs_and_original_optional_site() {
+    let schema = definition("DiagnosticCause");
+    for original in [
+        json!({"code":"resource_exhausted","cause":"allocation-failed","detail":{"requested":"4096"}}),
+        json!({"code":"stage_limit_exceeded","cause":"input-bytes-exceeded","detail":{"kind":"input-bytes-exceeded","bound":"4","actual":"5","setting":"identity.input_bytes"}}),
+    ] {
+        assert!(
+            schema.is_valid(&original),
+            "the site-free native identity refusal stays valid"
+        );
+        for site in [
+            json!({"type":"operation"}),
+            json!({"type":"receiver"}),
+            json!({"type":"argument","index":"17"}),
+        ] {
+            let mut located = original.clone();
+            located["detail"]["site"] = site;
+            assert!(
+                schema.is_valid(&located),
+                "an original constructor site remains typed"
+            );
+            located["detail"].as_object_mut().unwrap().remove("site");
+            assert_eq!(
+                located, original,
+                "site context changes no original cause/request/bound"
+            );
+        }
+        for site in [
+            json!("receiver"),
+            json!({"type":"other"}),
+            json!({"type":"argument"}),
+            json!({"type":"argument","index":17}),
+            json!({"type":"receiver","index":"17"}),
+        ] {
+            let mut bad = original.clone();
+            bad["detail"]["site"] = site;
+            assert!(
+                !schema.is_valid(&bad),
+                "present original site obeys the shared grammar: {bad}"
+            );
+        }
+    }
+}

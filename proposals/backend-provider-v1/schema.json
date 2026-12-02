@@ -227,7 +227,8 @@
       "description": "FR-272: a typed diagnostic cause: its code family, its closed variant and, keyed by FR-272 payload names, the payload the variant requires.",
       "allOf": [
         {"if": {"properties": {"code": {"const": "invalid_model_transition"}}, "required": ["code"]}, "then": {"$ref": "#/$defs/ModelTransitionDiagnostic"}},
-        {"if": {"properties": {"cause": {"enum": ["noncanonical-text", "null-receiver", "noncanonical-identity"]}}, "required": ["cause"]}, "then": {"properties": {"code": {"const": "invalid_model_transition"}}}}
+        {"if": {"properties": {"cause": {"enum": ["noncanonical-text", "null-receiver", "noncanonical-identity"]}}, "required": ["cause"]}, "then": {"properties": {"code": {"const": "invalid_model_transition"}}}},
+        {"if": {"oneOf": [{"properties": {"code": {"const": "stage_limit_exceeded"}, "cause": {"const": "input-bytes-exceeded"}}, "required": ["code", "cause"]}, {"properties": {"code": {"const": "resource_exhausted"}, "cause": {"const": "allocation-failed"}}, "required": ["code", "cause"]}]}, "then": {"properties": {"detail": {"properties": {"site": {"$ref": "#/$defs/ModelTransitionSite"}}}}}}
       ],
       "type": "object",
       "required": ["code", "cause"],
