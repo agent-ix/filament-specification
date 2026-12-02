@@ -98,10 +98,13 @@ first defect's member by its RFC 6901 pointer.
   "Assumption binding"). The guarantee's own item carries no assumptions, so
   they are carried by the key and nowhere else on this route. For an
   `assume-guarantee` item whose dependency graph has a cycle and whose body and
-  lock bind `filament.composition.guarantee-powerset/v1`, this array may be a
-  subset of that source-derived peer set, but only the exact subset authorized
-  by the preceding iteration's proved guarantees; an ordinary component
-  guarantee item and every non-cyclic composition retain the full
+  lock bind `filament.composition.guarantee-powerset/v1`, this array may omit
+  only source-derived peers not yet proved: it contains the exact peer indices
+  already proved outside the current SCC, plus exactly the current-SCC peer
+  indices proved before this local round. The local round's `assumptions`
+  record contains only the latter set; predecessor SCC and proved acyclic peer
+  indices stay in the provider key. An ordinary component
+  guarantee item and every acyclic component guarantee retain the full
   source-derived key. The subset remains part of the request identity. It is
   wider than
   the FR-201 obligation identity on purpose: two derived items that share an
@@ -133,8 +136,8 @@ first defect's member by its RFC 6901 pointer.
   offered as its only discharger (a premise supplied only as an
   assumption).
 - `limits` — `max_work`, the planner's work units (one per slot read, per
-  pool entry compared, per fixed-point result checked and per iteration
-  record admitted), FR-461
+  pool entry compared, per fixed-point result checked, and per SCC group or
+  local round record admitted), FR-461
   setting `planner.max_work`, defaulting to the planner's published
   default. This is the planner's accounting bound, not a provider budget.
   Each component result retains the applicable limits of its exact FR-331
@@ -229,6 +232,49 @@ with the unproved guarantees. These precedence rules apply before the stable
 proper-subset rule, so that rule cannot erase a definitive refutation,
 malformed input or provider refusal.
 
+#### Multiple cyclic components
+
+The planner applies the selected profile to every cyclic strongly connected
+component (SCC) in the guarantee dependency graph, not only to one cycle. It
+condenses the full graph into SCCs and processes cyclic SCCs dependency-first
+according to that condensation graph. When multiple unprocessed cyclic SCCs
+are ready, their order is the ascending lexicographic order of their vectors
+of `component-guarantee` slot indices (each vector itself is in derived slot
+order). This makes the order independent of provider-result pool order and
+stable for the same declaration.
+
+Each cyclic SCC has one distinct entry in the planner result's `iterations`
+array. Its zero-based `scc` is the group marker in that dependency-first order;
+`component_guarantees` is the strictly ascending vector of all and only that
+SCC's `component-guarantee` slot indices. No slot index occurs in two groups.
+Acyclic guarantees are not placed in an SCC group: their requests use the
+complete source-derived FR-492 assumption key.
+
+Every SCC group has its own `rounds` array with local zero-based round numbers
+starting at 0. The round's `assumptions` is the strictly ascending vector of
+that SCC's component-guarantee slot indices proved before this round; it is
+empty in round 0. Its `results` contains exactly one complete FR-492 premise
+result `{request, result}` for each index in `component_guarantees`, in that
+vector's order. The group lattice contains only the current SCC's guarantees.
+Each round is complete: even its terminal round carries one result per SCC
+member in that order. The planner validates the whole result list before it
+applies the existing refusal and settlement precedence. For each result
+request, its exact FR-331 key retains the declared peer-slot indices already
+proved outside the current SCC, including completed predecessor SCCs and
+proved acyclic peers, as well as the current SCC's authorized peers proved
+before this local round. The group's `assumptions` therefore records only its
+local lattice element; it never removes external proved-peer indices from an
+exact component request key. Acyclic guarantees continue to use their complete
+source-derived key, including any proved predecessor guarantees.
+
+A successfully discharged composition records one group for every cyclic
+SCC. Groups and their local rounds are contiguous in the order above. If a
+valid terminal result or stable proper subset settles one SCC before later SCCs
+are processed, the record ends with that SCC's terminal round and contains no
+later group. A malformed or mismatched result is refused and writes no planner
+result. A successful SCC ends only with its stable equality round; a stable
+proper subset ends with the equality round that establishes it.
+
 ### Planner result
 
 ```json
@@ -280,26 +326,31 @@ malformed input or provider refusal.
 - `discharge` (a composition item) — FR-489's premise discharge record.
   For a cyclic `assume-guarantee` item under the powerset profile it also
   carries `composition_profile`, the exact selected `DefinitionRef`, and
-  `iterations`, an array of `{round, assumptions, results}`. `round` is the
-  zero-based round number; `assumptions` is the strictly ascending array of
-  `component-guarantee` slot indices proved before that round, which represents
-  the lattice element by its qualified guarantee identities; `results` has one
-  entry per component-guarantee slot in derived order and each entry contains
-  the exact FR-492 premise result `{request, result}`. Its request key's
-  `assumptions` member is the exact preceding-round subset authorized for that
-  guarantee, so the key records the subset actually checked. The first entry
-  has round 0 and empty assumptions. The final entry is the equality round.
-  The checker derives each next set from the checked
-  results; no supplied set or summary is authoritative. Each guarantee's
-  request key carries precisely the intersection of that round's proved set
-  and its declared peer set. An iteration that omits, duplicates, reorders or
-  changes a result is refused `invalid_runtime_input`/`invalid-value` at the
-  first differing entry.
-  If a fixed-point round settles the composition `refuted`, the final round's
-  exact result entry is `refuted` and retains its FR-331 `counterexamples`
-  value; this is the decisive counterexample evidence for the composition
-  result. `mismatch` remains absent for this form of refutation. The planner
-  does not invent a new result family or summarize the counterexample.
+  `iterations`, an array of SCC groups `{scc, component_guarantees, rounds}` as
+  defined in "Multiple cyclic components". `scc` is the zero-based group
+  marker in deterministic dependency-first order. `component_guarantees`
+  identifies the SCC by its exact, strictly ascending component-guarantee
+  slot indices. Each `rounds` entry is `{round, assumptions, results}`;
+  `round` is local to the SCC group, beginning at 0. `assumptions` is the
+  strictly ascending vector of only this SCC's component-guarantee slots
+  proved before that round, and is empty in round 0. `results` has exactly one
+  entry per slot in `component_guarantees` order; each entry contains the
+  exact FR-492 premise result `{request, result}`. The result request's key
+  retains the exact source-derived peer indices already proved outside the
+  current SCC (including predecessor SCCs) and the authorized current-SCC
+  peer subset from this round. The checker
+  derives each next set from the checked results; no supplied set or summary
+  is authoritative. An iteration group or round that omits, duplicates,
+  reorders or changes a member is refused `invalid_runtime_input`/
+  `invalid-value` at the first differing entry. Acyclic guarantees stay outside
+  these groups and use their complete source-derived keys. A successful result
+  has one group per cyclic SCC, ending each group at equality; a terminal
+  result stops the group sequence at that SCC as specified above.
+  If a fixed-point round settles the composition `refuted`, the exact result
+  entry is `refuted` and retains its FR-331 `counterexamples` value; this is
+  the decisive counterexample evidence for the composition result. `mismatch`
+  remains absent for this form of refutation. The planner does not invent a
+  new result family or summarize the counterexample.
 
 **Decision order.** For a composition item, "Interface mismatch" runs first.
 For a cyclic `assume-guarantee` item with the selected powerset profile, the
@@ -384,6 +435,7 @@ carries them (FR-331 "Result entries").
 | FR-492-AC-10 | A provider result entry carrying `premise-unproved`, `transfer-not-preserving` or `provider-answer-unconfirmed` is refused by FR-331's reader (`unknown-cause`), so no premise result carries a planner-only or core-guard cause from a provider. | Test (TC-986) |
 | FR-492-AC-13 | A composition with an `absent` mismatch at slot 4 and a `weaker` mismatch at slot 3 settles `refuted`, `decisive-counterexample`, `mismatch` naming the slot 4 peer component, its clause node, the slot and `reason` `absent`; with only the `weaker` slot it names that slot with `reason` `weaker`; with two `absent` slots, the lower slot. The `slots` member lists every slot outcome in slot order. | Test (TC-986) |
 | FR-492-AC-14 | A composition whose peer interface is declared and not weaker, with the peer guarantee's result absent, `tested`, `inconclusive` or over another subject, or supplied by a stronger but different clause, settles `inconclusive`, `premise-unproved` and never `refuted`; no other planner item kind is ever `refuted`. | Test (TC-986) |
+| FR-492-AC-15 | A selected-profile composition with two cyclic SCCs, the second depending on the first, and one downstream acyclic guarantee writes one distinct iteration group per SCC in dependency-first order, with each group's local round sequence and slot vector exact. A round records only its SCC-local prior proved set, while every component request key retains the exact already-proved predecessor-SCC peer indices; the acyclic guarantee stays outside the groups and uses its complete source-derived key. For independent SCCs, the lexicographic slot-vector tie-break gives deterministic group markers and order regardless of guarantee-pool order. | Test (TC-986) |
 
 ## Dependencies
 
