@@ -84,6 +84,10 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-spec-language/FR-391
     type: references
+  - target: ix://agent-ix/filament-specification/FR-339
+    type: references
+  - target: ix://agent-ix/filament-spec-language/FR-350
+    type: references
   - target: ix://agent-ix/filament-specification/FR-451
     type: references
   - target: ix://agent-ix/filament-specification/FR-307
@@ -126,6 +130,41 @@ an untyped map, display string or implementation-local structure. Its normative
 closed schema and independent vectors are the I04 public boundary; native
 parser/CST and implementation-private package values are not part of that
 boundary.
+
+## Native source production scope
+
+A node form or operation identity being admitted does not by itself require a
+native complete-V1 source producer to emit it. An FSpec source requirement
+SHALL state which complete-V1 source construct, or specified derived form,
+produces a form before that form is required native-source coverage. The
+complete-V1 grammar in FR-339 defines syntax; a token or literal production
+alone does not define a checked-package mapping. A source requirement that adds
+such a mapping also adds its form to required source coverage.
+
+A native-source qualification corpus such as FSL FR-350 SHALL use the required
+forms as its source-coverage set. A form classified as intentionally no
+producer SHALL be outside that set: it needs no native source example, is not
+an outstanding unproduced form, and SHALL NOT block full qualification. This
+classification does not remove the form from the checked-package schema or
+waive any reader's specified admission and refusal behavior. A corpus may
+still use package-level reader vectors for it.
+
+The following forms have no required native complete-V1 source producer:
+
+| Form | Source-coverage classification | Basis |
+|---|---|---|
+| `filament.op.claim.clause` | Intentionally no producer | No FSpec source requirement maps a complete-V1 source construct or derived form to this operation identity. |
+| `value`/`collection_value` | Intentionally no producer | FR-339's grammar for collection literals does not specify a mapping to this checked-package node form. |
+| `correspondence`/`binding_role` | Intentionally no producer | No FSpec source requirement maps a complete-V1 source construct or derived form to this node form. |
+| `correspondence`/`profile_correspondence` | Intentionally no producer | No FSpec source requirement maps a complete-V1 source construct or derived form to this node form. |
+| `correspondence`/`source_locus` | Intentionally no producer | No FSpec source requirement maps a complete-V1 source construct or derived form to this node form. |
+
+The `state`/`snapshot` form is outside native source production by the separate
+state boundary: FSL FR-105 requires S4 to emit no snapshot, and ADR-012 §15.4
+keeps snapshots as run observations outside package identity. It is not an
+unproduced form and SHALL NOT be made a source-coverage or full-qualification
+blocker. This classification does not change checked-package reader
+requirements.
 
 ## Properties
 
@@ -7418,6 +7457,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-564 | UL-O-P01 preserves the authored Q1/Q2 and derived conjunction's contributing claim-name rows and regions, while consuming roots cover only each declaration's own node. UL-O-P02 retains every actual claim occurrence of equal authored declarations sharing an own node. UL-O-P03 proves eligibility is per declaration/claim row when one node is an own node for one declaration and a contributing node for another; neither node-wide exclusion nor least-claim selection loses a root. All genuine row regions and visit/term ordinals are unchanged. | Test |
 | FR-322-AC-565 | UL-O-R01..R06 preserve strict admission: a known non-own root is invalid at root/declaration, an unknown named ordinal at root/occurrence, a bad selected region at region, and missing authored coverage at /checked_term_data/use_locations. A supplied contributing row is refused before final missing coverage even when both defects occur. Earlier own-declaration ambiguity retains its claim-name refusal. No positive is obtained by deleting derived name rows, widening declaration regions or manufacturing source associations. | Test |
 | FR-322-AC-566 | UL-O-F01 requests a known derived contributing root from an admitted package with a present channel and receives typed missing_root after paid setup, while exact authored roots lend their own rows. UL-O-P04/F02 distinguish an absent channel's existing unavailable outcome from a present empty channel's eligible empty cursor and a non-own root's missing_root. Work denial and paid prefixes remain governed by AC-562; no factory or admission path substitutes a name/rank guess or resets a caller allowance. | Test |
+| FR-322-AC-567 | Native-source coverage contains only operation identities and node forms mapped from complete-V1 source by an FSpec source requirement. It excludes the intentionally no-producer forms listed in "Native source production scope" and `state`/`snapshot`; those exclusions do not alter package-reader conformance and do not block full qualification. Adding a source mapping makes its form coverage-required. | Inspection (FR-339; FR-350) |
 
 
 ### FR-322-AC-467
