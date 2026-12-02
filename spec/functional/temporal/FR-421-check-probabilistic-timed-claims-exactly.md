@@ -83,7 +83,8 @@ state (each racing identity's delay drawn from its distribution conditioned on
 its window, the smallest winning, ties ordered by `W`'s weights) is one
 probabilistic edge with an exact rational probability. When every racing
 identity's delay is so given, the subject under `W` is a Markov chain over
-timed states. The delay of an operation with no `delay` declaration stays
+timed states, except for the optional ending choice below. The delay of an
+operation with no `delay` declaration stays
 the scheduler's choice, and the provider decides the claim over every
 resolution of those delays, the bound read on their minimum or maximum. A
 `uniform`, `uniform[a, b]` or `exponential` distribution makes the subject a
@@ -92,6 +93,35 @@ has no exact reading and settles `unsupported`, `delay-distribution{operation}`,
 and such claims are checked with statistical evidence (FR-420). A
 timed state with no racing identity and a bounded delay is a time-lock, decided
 below.
+
+### Optional ending under a workload
+
+At an actual model position independently established to be a physical
+time-lock by [FR-416](FR-416-evaluate-timed-temporal-claims.md) "Time-locks",
+the residual scheduler SHALL choose whether to take a legal end there or
+continue, including under a workload whose every racing delay is given.
+The workload assigns no probability or weight to this end. When continuation
+is chosen, the original workload race, draw and identity probabilities apply
+unchanged. An optional end retains every original outgoing action; it neither
+forces an end nor makes a reachable activation unreachable. A local lock
+with no continuation adds no choice.
+
+The choice uses only the original history available at that position.
+An accounting, delay-subdivision, dispatch or pending-draw stage creates no
+new stopping opportunity, and no future draw may inform an earlier end.
+Initial and actual-post activation observations precede any end at that
+position: an already activated run is never discarded as nonactivating.
+
+For a conditioned reading, an optional end while Waiting competes with a
+continuation that can first activate, even when all racing delays are given.
+The provider SHALL read this as residual workload nondeterminism under
+[FR-407](../analysis/FR-407-state-probabilistic-claims.md) "Conditioned values",
+using the existing `workload-minimum` or `workload-maximum` `optimum` role of
+[FR-412](../../objects/interfaces/FR-412-probability-certificate.md), never a
+`ratio` over a silently chosen stopping policy. The optional end permits Reset
+in the waiting construction; properness, original-root coverage and the
+exclusion of never-activating schedulers still apply. With no residual choice,
+the resolved workload retains its chain and `ratio` reading.
 
 ### Closed and strict conditions
 
@@ -354,6 +384,7 @@ with the scaled constants and is bounded only by the request's `max_states`.
 | FR-421-AC-16 | On FR-421-AC-15's `Send` (`reply` at 12 ms), under the same workload, `probability >= 0.5 [steps from holds(c.phase = 0) until holds(c.phase = 2) within 12 ms <= 2]` reads the window of every position stamped at most 12 ms, the window being closed at 12 ms and the idle tail beginning there: the positions stamped 0, 2 ms and 12 ms. `a` is the first and `b` the third, the steps into the second and third count 2, and `2 <= 2` holds on the one run, so the probability is 1 and the item settles `proved`, `exact-value{1}`. `probability >= 0.5 [accumulate cost from holds(c.phase = 0) until holds(c.phase = 2) within 12 ms <= 4]` sums `1 + 3 = 4 <= 4` and settles `proved`, `exact-value{1}`. Each verdict carries an FR-725 `time-window-measure` certificate that a checker run without the provider accepts. The scope is FR-421-AC-15's; the remainder is tracked in QSL-3683. | Test (TC-374) |
 | FR-421-AC-17 | On the same `Send`, `probability >= 0.5 [steps from holds(c.phase = 1) until holds(c.phase = 2) within 11 ms <= 5]` and `probability >= 0.5 [accumulate cost from holds(c.phase = 1) until holds(c.phase = 2) within 11 ms <= 5]` read the window from the activating position, position 0: the positions stamped 0 and 2 ms. `a` is the second position and `B` holds at no position of the window, the third being stamped 12 ms, past 11 ms, so each measure is censored and exceeds 5; the probability is 0 and each item settles `refuted`, `exact-value{0}`, by a one-path set of probability 1 that replays. A window started where `A` holds, at 2 ms, would reach 13 ms and take in the third position, giving 1 step, cost 3 and probability 1; this criterion fails that reading. The scope is FR-421-AC-15's; the remainder is tracked in QSL-3683. | Test (TC-374) |
 | FR-421-AC-18 | On FR-421-AC-15's `Send` (`reply` at 12 ms) with the same rewards, under every scheduler: each race state has one drawn outcome with one winner and the state stamped 12 ms is quiescent, so each item's minimum and maximum are the workload's value. `mean of (fraction holds(c.phase = 1) over [0 ms, 5 ms] weighted by cost) <= 0.25` settles `refuted`, `exact-value{3/4}`, its maximum, with an FR-413 subsystem certificate on the chain the witness scheduler induces; `probability >= 0.5 [steps from holds(c.phase = 0) until holds(c.phase = 2) within 12 ms <= 2]` and `probability >= 0.5 [accumulate cost from holds(c.phase = 0) until holds(c.phase = 2) within 12 ms <= 4]` settle `proved`, `exact-value{1}`, their minimum, each with an FR-725 `time-window-measure` certificate whose `optimization` is `minimum`; a checker run without the provider accepts each certificate, and no item settles `unsupported`. | Test (TC-374) |
+| FR-421-AC-19 | On TC-374 DG-19's single-root `Stop` model under its all-given workload, the conditioned long-run minimum is `1/2` and maximum is 1: a `>= rational(3, 4)` bound refutes at `1/2`, and a `<= rational(3, 4)` bound refutes at 1, with `workload-minimum` and `workload-maximum` `optimum` evidence respectively. An independent checker retains the activation action and accepts optional Reset only from the independently proved Waiting physical lock, with properness and original-root coverage. The initial-Waiting control is numeric 0, never vacuous; the initially active lock control is also 0. The variant with no Waiting physical lock has no stopping choice, reads `ratio` on the resolved chain and has value `1/2`. | Test |
 
 ## Dependencies
 
