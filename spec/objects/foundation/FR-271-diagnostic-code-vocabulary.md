@@ -69,7 +69,7 @@ catalog).
 | `invalid_identifier` | A typed identity failed validation. |
 | `output_serialization` | A validated result could not be encoded under the selected output wire contract. |
 | output_failure | Wire spelling `output-failure`, exact as written. An admitted request whose result was produced and whose named output could not be written: an export's target file (a missing parent directory, a denied permission, a full device; FR-817) or a replay results row that fails to encode (FSL FR-862). Category internal-failure, exit `30`. It differs from `output_serialization`, which refuses a result the selected output wire contract cannot encode, and from an existing file at the output path, which is an admission refusal. |
-| `invalid_quire_context` | A lifecycle request supplied an incompatible package, stage or semantic context. |
+| `invalid_render_context` | A render request selected an output form unsupported by its typed view; cause `unsupported-render-form`, payload `view` and `form`, category refusal, exit `20`. |
 | `invalid_source_identity` | A required source label (authority or identity) is empty or only whitespace, or the source path is empty. Its causes are `blank-label` and `empty-path`. |
 | `invalid_source_map` | A source map was non-monotone, out of bounds or split a UTF-8 scalar. |
 | `cardinality_out_of_bound` | A constructed, converted or supplied collection whose occurrence or member count lies outside its type's inclusive cardinality bound (FR-144). |
@@ -192,9 +192,16 @@ those kebab-case codes do not alias native members.
 
 ## Resolved retained code spellings
 
+The former underscored `invalid_quire_context` is removed from this closed
+catalog, with no alias or acceptance period. A current-catalog reader SHALL
+refuse its interpretation while retaining the original diagnostic and
+provenance, as for any unresolved code. This does not rename the native
+hyphenated `invalid-quire-context` for a genuine Quire SemanticContext failure,
+nor the Quire tool stages `quire-context` and `quire`.
+
 The values table fixes the seven previously meaning-only spellings as
 `io_error`, `malformed_command`, `invalid_identifier`, `output_serialization`,
-`invalid_quire_context`, `invalid_source_identity` and `invalid_source_map`.
+`invalid_render_context`, `invalid_source_identity` and `invalid_source_map`.
 It additionally fixes `unimplemented_capability` and `parity_failure` for the
 complete-V1 lifecycle, `cardinality_out_of_bound` for FR-144 collection
 construction and FR-145 conversion, `ambiguous_dispatch` for FR-151 link-time

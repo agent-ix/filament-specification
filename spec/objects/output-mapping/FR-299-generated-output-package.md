@@ -76,7 +76,7 @@ Type and Multiplicity in Properties were derived from this text. The text names 
 ## Invariants
 
 The clauses the package enforces over its own properties. Each clause owns one
-`quire` fence under its own `### <clauseId>` heading.
+`filament` fence under its own `### <clauseId>` heading.
 
 The remaining package rules relate the package to things that are not its own
 properties, so they stay prose: every requested obligation appears and no
@@ -92,7 +92,7 @@ package).
 
 Every obligation in the package appears exactly once.
 
-```quire
+```filament
 forall(r in self.records: size(filter(s in self.records: s.source_obligation = r.source_obligation)) = 1)
 ```
 
@@ -100,7 +100,7 @@ forall(r in self.records: size(filter(s in self.records: s.source_obligation = r
 
 Unrepresented and refused records claim no output region.
 
-```quire
+```filament
 forall(r in self.records: (r.disposition = ConsumerMappingLoss::unrepresented or r.disposition = ConsumerMappingLoss::refused) implies size(r.output_regions) = 0)
 ```
 

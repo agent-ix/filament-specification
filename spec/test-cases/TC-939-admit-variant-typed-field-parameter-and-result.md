@@ -31,7 +31,7 @@ and `Standard`).
 3. Empty `Tier.variants`, keeping the field of step 1 naming `Tier`.
 4. Give `Order` a field `ref` typed, in turn, `OrderPlaced`, `OrderLifecycle`,
    `Fulfilment`, `OrderStore` and `OrderManagement`.
-5. Add to `Money` a `quire` clause that names the variant type and a case
+5. Add to `Money` a `filament` clause that names the variant type and a case
    literal: `self.tier = OrderManagement::Tier::Gold`.
 
 ## Expected Results

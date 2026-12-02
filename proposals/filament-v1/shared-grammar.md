@@ -1601,7 +1601,7 @@ predicate rules; T selects timestamped-event finite-window meaning. The binding
 declares a seconds-based exact clock role `refund-clock` and keeps each order,
 payment effect and refund relationship explicit.
 
-```quire
+```filament
 predicate RefundMatches using S
     (sample: M::RefundSample, payment: M::PaymentId, amount: M::Amount): Boolean {
   present(sample.refund) and
