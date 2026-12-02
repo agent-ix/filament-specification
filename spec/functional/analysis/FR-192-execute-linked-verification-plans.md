@@ -63,11 +63,18 @@ verify Release using p {
   be unique within the plan; a repeated name refuses
   `conflicting_declaration`/`duplicate-declaration` at the second step,
   naming both.
-- `claim C` SHALL resolve, by the unit's ordinary name resolution, to one
-  clause declaration (state, temporal, hyper, hybrid, probabilistic, relation,
-  state-graph or refinement claim). The node binds that clause's identity,
-  never its text. A name that resolves to nothing, or to a declaration that is
-  not a clause, refuses `missing_declaration`/`missing-name` at its span.
+- `claim C` SHALL resolve, by the unit's ordinary qualified-name resolution,
+  to one clause declaration (state, temporal, hyper, hybrid, probabilistic,
+  relation, state-graph or refinement claim). In a `model_based_test` step it
+  MAY instead resolve to an operation anchor, which selects that operation's
+  FR-322 `state` node with `semantic_form` `frame`. An imported clause is
+  named through the unit's import alias, for example `claim l::Nonneg`; an
+  operation frame is named by the operation's qualified path, for example
+  `claim Impl::Counter::attemptUpdate`. The plan node binds the selected
+  clause or frame identity, never its text. An operation anchor used with
+  another method, a name that resolves to nothing, or a declaration that is
+  neither a clause nor an eligible frame refuses
+  `missing_declaration`/`missing-name` at its span.
 - `method M` SHALL name one method of the closed method vocabulary below.
   Another name refuses `missing_declaration`/`missing-name` at its span. A
   method whose FR-290 kind does not apply to the claim's declaration family
@@ -142,6 +149,8 @@ bound to a changed clause.
 | FR-192-AC-10 | Steps `a depends [b]` and `b depends [a]` refuse `invalid_package`/`definition-cycle` retaining the edges `a -> b -> a`; `bound 0` refuses `invalid_model_binding`/`malformed-declaration`; `method schedulability` on a temporal claim refuses `invalid_capability`/`inapplicable-kind`. | Test (TC-1601) |
 | FR-192-AC-11 | The same unit compiled with and without its `verify` declaration has the same checked package identity; a plan document executed against a package with another identity refuses naming both identities. | Test (TC-1601) |
 | FR-192-AC-12 | The `Release` plan with its `tested` step written `check tested claim Orders::NoDoubleRefund method model_based_test domain M::Order;`, with no `bound`, settles `tested` `unsupported` with `unsupported_projection`/`unbounded-extent`, runs no case and writes no negotiation or provider entry for it; the step is never negotiated, and `safe` and `timely` run as before. | Test (TC-1601) |
+| FR-192-AC-13 | In package `app`, which imports library `lib` as `l` and declares `type Counts = Int[0, 3];`, `check libraryCheck claim l::Nonneg method model_based_test domain Counts bound 20;` binds the dependency's `Nonneg` clause identity while the plan and test run remain over checked package `app`. | Test |
+| FR-192-AC-14 | A `model_based_test` step `check frameCheck claim Impl::Counter::attemptUpdate method model_based_test domain M::Counter bound 20;` binds that operation's FR-322 frame-node identity; with no implementation binding it settles `unsupported` with FR-190-AC-37's frame diagnostic. | Test |
 
 ## Dependencies
 
