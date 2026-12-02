@@ -5,6 +5,10 @@ type: TC
 relationships:
   - target: ix://agent-ix/filament-specification/FR-491
     type: verifies
+  - target: ix://agent-ix/filament-specification/FR-001
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-322
+    type: verifies
 ---
 
 # TC-985: Component composition declaration
@@ -14,7 +18,7 @@ relationships:
 Check, emit and read back a `composition-decl` over TC-983's `Producer` and
 `Consumer` packages, and show its slots, cycles and refusals.
 
-Scope: FR-491-AC-1 to FR-491-AC-6 and FR-491-AC-9.
+Scope: FR-491-AC-1 to FR-491-AC-6 and FR-491-AC-9 to FR-491-AC-10.
 
 ## Test Procedure
 
@@ -43,6 +47,14 @@ case through the real local Rust boundary:
 7. Emit case 1 as an FR-331 `composition` request item and as an FR-492
    settlement request, then the same with `Consumer::Done` checked under one
    more peer guarantee.
+8. Select `filament.composition.guarantee-powerset/v1` in the header under
+   alias `CP`, and write `compose Sys rule assume-guarantee using CP` with a
+   mutual `depends` cycle. Repeat with `CP` selecting a definition under a
+   different role; with a body `composition_profile` reference different from
+   the lock selection; with two equal lock rows for the selected role; and
+   with the profile held in the lock but no `using CP` on the declaration, and
+   with no profile selected. Preserve source and lock validity checks while
+   mutating the body/lock join.
 
 ## Expected Results
 
@@ -65,3 +77,13 @@ case through the real local Rust boundary:
    `Producer::Counted` premises indices; the FR-492 `Consumer::Done` slot key
    carries the same indices as its `assumptions`. The two variants have
    different request identities and different slot keys.
+8. The selected alias writes the exact profile `DefinitionRef` in the
+   composition body and joins exactly one lock selection of role
+   `composition_profile`. The wrong-role alias refuses
+   `unknown_profile`/`wrong-selection-role`; a non-null body ref without
+   exactly one equal lock row refuses `invalid_package`/
+   `operation-law-unselected` at the body member. If the profile is held in
+   the lock but the declaration omits `using CP`, or no profile is selected,
+   the otherwise well-formed cycle settles `unsupported` on the existing
+   composition item before provider calls; it derives no `fixed-point`
+   request item.

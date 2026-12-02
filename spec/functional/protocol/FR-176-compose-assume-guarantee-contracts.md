@@ -25,14 +25,15 @@ and selected proof profile.
 ## Outputs
 
 Compatible composition with discharged obligations, incompatibility witness,
-circularity refusal or inconclusive result.
+typed unsupported, refused or inconclusive result.
 
 ## Behavior
 
 Composition aligns exact role/message/channel/value identities. Every guarantee
-records the assumptions used. A dependency cycle is accepted only with an
-explicit sound fixed-point rule supported by the selected profile; otherwise it
-refuses as circular reasoning.
+records the assumptions used. A dependency cycle is discharged only with the
+explicit sound fixed-point rule selected and held by the matching composition
+profile; otherwise the existing composition item settles `unsupported` without
+treating the cycle as self-justifying.
 
 ## Discharge fixed point
 
@@ -100,11 +101,11 @@ An absent, unheld or mismatched profile cannot authorize a cycle.
 | --- | --- | --- |
 | FR-176-AC-1 | Compatible components produce a composed graph and complete assumption-to-guarantee discharge record. | Test (TC-207) |
 | FR-176-AC-2 | Type/protocol premise mismatch produces the smallest incompatible interface witness. | Test (TC-207) |
-| FR-176-AC-3 | An unsupported circular proof dependency refuses without treating the cycle as self-justifying. | Test (TC-207) |
+| FR-176-AC-3 | A circular proof dependency without the matching selected and held profile, or under a rule other than `assume-guarantee`, settles the existing composition item `unsupported` without treating the cycle as self-justifying. | Test (TC-207) |
 | FR-176-AC-4 | A supported cyclic composition records every fixed-point iteration and its monotone convergence premise. | Test (TC-207) |
 | FR-176-AC-5 | Changing a component identity, interface type or environment assumption invalidates every dependent discharge. | Test (TC-207) |
-| FR-176-AC-6 | For the versioned guarantee-powerset profile, a cyclic SCC starts at the empty set, each synchronous round records one exact FR-492 request/result for each guarantee under only the previous round's declared peer subset, and only `proved` results enter the next set; a provider cannot add an unlisted or same-round assumption. The checker admits the complete fixed point only when the profile `DefinitionRef` matches the body and lock, and the record shows strict monotone growth to all guarantees followed by the equality round. | Test |
-| FR-176-AC-7 | A result under assumptions `S` remains valid under every authorized superset `T`; the profile checker rejects a supplied round result whose exact key names an undeclared peer or an assumption unavailable in the preceding round. A valid `refuted` result settles the composition `refuted` with its checked counterexample; malformed evidence is refused, and provider `unsupported`, `incomplete` or cancellation preserves its typed outcome before stable-set handling. Only valid non-refuting results can end a stable proper subset as `unsupported`; exhausting `planner.max_work` or an applicable FR-331 item limit settles typed `incomplete` without a partial proof. | Test |
+| FR-176-AC-6 | For the versioned guarantee-powerset profile, a cyclic SCC starts at the empty set, each synchronous round records one exact FR-492 request/result for each guarantee under only the previous round's declared peer subset, and only `proved` results enter the next set; a provider cannot add an unlisted or same-round assumption. The checker admits the complete fixed point only when the profile `DefinitionRef` matches the body and lock, and the record shows strict monotone growth to all guarantees followed by the equality round. | Test (TC-207) |
+| FR-176-AC-7 | A result under assumptions `S` remains valid under every authorized superset `T`; the profile checker rejects a supplied round result whose exact key names an undeclared peer or an assumption unavailable in the preceding round. A valid `refuted` result settles the composition `refuted` with its checked counterexample; malformed evidence is refused, and provider `unsupported`, `incomplete` or cancellation preserves its typed outcome before stable-set handling. Only valid non-refuting results can end a stable proper subset as `unsupported`; exhausting `planner.max_work` or an applicable FR-331 item limit settles typed `incomplete` without a partial proof. | Test (TC-207) |
 
 ## Dependencies
 
