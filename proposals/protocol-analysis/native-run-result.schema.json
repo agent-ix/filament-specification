@@ -59,7 +59,7 @@
       "required": ["kind", "key", "label", "execution", "truth", "settlement"],
       "properties": {
         "kind": {"enum": ["local-projection", "realizability"]},
-        "key": {"$ref": "urn:filament:backend-provider:v1#/$defs/ProtocolAnalysisKey"},
+        "key": {"$ref": "#/$defs/NativeProtocolAnalysisKey"},
         "label": {"enum": ["proved", "refuted", "inconclusive", "unsupported"]},
         "execution": {"enum": ["completed", "unsupported", "resource-incomplete"]},
         "truth": {"enum": ["satisfied", "violated", "pending", "unavailable"]},
@@ -77,6 +77,396 @@
       },
       "oneOf": [{"required": ["cause"], "not": {"required": ["diagnostic"]}}, {"required": ["diagnostic"], "not": {"required": ["cause"]}}],
       "additionalProperties": false
+    },
+    "NativeProtocolAnalysisKey": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "definition_key",
+            "role",
+            "profile",
+            "channels",
+            "choices",
+            "bounds"
+          ],
+          "properties": {
+            "kind": {
+              "const": "projection"
+            },
+            "definition_key": {
+              "$ref": "urn:filament:backend-provider:v1#/$defs/Nonempty"
+            },
+            "role": {
+              "$ref": "urn:filament:backend-provider:v1#/$defs/Nonempty"
+            },
+            "profile": {
+              "$ref": "urn:filament:backend-provider:v1#/$defs/Nonempty"
+            },
+            "channels": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/NativeProtocolAnalysisChannel"
+              }
+            },
+            "choices": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:filament:backend-provider:v1#/$defs/ProtocolAnalysisChoice"
+              }
+            },
+            "bounds": {
+              "type": "object",
+              "required": [
+                "max_depth"
+              ],
+              "properties": {
+                "max_depth": {
+                  "$ref": "#/$defs/NativeU64"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "definition_key",
+            "strategy_profile",
+            "channels",
+            "choices",
+            "role_knowledge",
+            "environment",
+            "bounds",
+            "analyzer"
+          ],
+          "properties": {
+            "kind": {
+              "const": "realizability"
+            },
+            "definition_key": {
+              "$ref": "urn:filament:backend-provider:v1#/$defs/Nonempty"
+            },
+            "strategy_profile": {
+              "$ref": "urn:filament:backend-provider:v1#/$defs/Nonempty"
+            },
+            "channels": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/NativeProtocolAnalysisChannel"
+              }
+            },
+            "choices": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:filament:backend-provider:v1#/$defs/ProtocolAnalysisChoice"
+              }
+            },
+            "role_knowledge": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                }
+              ]
+            },
+            "environment": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "uniqueItems": true
+                }
+              ]
+            },
+            "bounds": {
+              "type": "object",
+              "required": [
+                "max_depth",
+                "max_history"
+              ],
+              "properties": {
+                "max_depth": {
+                  "$ref": "#/$defs/NativeU64"
+                },
+                "max_history": {
+                  "$ref": "#/$defs/NativeU64"
+                }
+              },
+              "additionalProperties": false
+            },
+            "analyzer": {
+              "type": "object",
+              "required": [
+                "identity",
+                "version"
+              ],
+              "properties": {
+                "identity": {
+                  "$ref": "urn:filament:backend-provider:v1#/$defs/Nonempty"
+                },
+                "version": {
+                  "$ref": "urn:filament:backend-provider:v1#/$defs/Nonempty"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "description": "FR-352 outer protocol-analysis record key in FSL FR-572 plain JSON encoding. Bounds and channel quantities are JSON integers. FR-331's distinct counterexample-body ProtocolAnalysisKey uses decimal strings."
+    },
+    "NativeProtocolAnalysisChannel": {
+      "type": "object",
+      "required": [
+        "channel",
+        "sender",
+        "receiver",
+        "message_type",
+        "ordering",
+        "delivery",
+        "capacity",
+        "overflow"
+      ],
+      "properties": {
+        "channel": {
+          "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+        },
+        "sender": {
+          "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+        },
+        "receiver": {
+          "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+        },
+        "message_type": {
+          "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+        },
+        "ordering": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "unordered"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "binder",
+                "key"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "fifo"
+                },
+                "binder": {
+                  "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+                },
+                "key": {
+                  "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "delivery": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "unknown"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "at-most-once"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "at-least-once"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "exactly-once-premise"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "lower",
+                "upper"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "between"
+                },
+                "lower": {
+                  "$ref": "#/$defs/NativeU64"
+                },
+                "upper": {
+                  "$ref": "#/$defs/NativeU64"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "capacity": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "value"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "literal"
+                },
+                "value": {
+                  "$ref": "#/$defs/NativeU64"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "name",
+                "value"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "symbolic"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "$ref": "#/$defs/NativeU64"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "overflow": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "reject"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "block"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "required": [
+                "kind",
+                "selector"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "loss"
+                },
+                "selector": {
+                  "enum": [
+                    "head",
+                    "tail",
+                    "new"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "NativeU64": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18446744073709551615
     }
   }
 }

@@ -187,3 +187,155 @@ fn protocol_result_schema_rejects_missing_refutation_witness_and_unknown_kind() 
     unknown_kind["analysis"]["settlement"]["result"] = json!("unknown");
     assert!(!validate.is_valid(&unknown_kind));
 }
+
+#[trace("FR-352-AC-14", "FR-352-AC-15")]
+#[test]
+fn native_result_key_numbers_are_distinct_from_counterexample_key_strings() {
+    let native_validator = validator(parsed(RESULT_SCHEMA));
+    let body_key_validator = validator(json!({
+        "$ref": "urn:filament:backend-provider:v1#/$defs/ProtocolAnalysisKey"
+    }));
+    let vectors = vectors();
+    let native = &vectors["projection"][0]["expected"];
+    assert!(native_validator.is_valid(native));
+    assert!(!body_key_validator.is_valid(&native["analysis"]["key"]));
+
+    let mut textual_bound = native.clone();
+    textual_bound["analysis"]["key"]["bounds"]["max_depth"] = json!("64");
+    assert!(!native_validator.is_valid(&textual_bound));
+    let mut textual_capacity = native.clone();
+    textual_capacity["analysis"]["key"]["channels"][0]["capacity"]["value"] = json!("4");
+    assert!(!native_validator.is_valid(&textual_capacity));
+    let mut missing_sender = native.clone();
+    missing_sender["analysis"]["key"]["channels"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("sender");
+    assert!(!native_validator.is_valid(&missing_sender));
+
+    let mut body_key = native["analysis"]["key"].clone();
+    body_key["bounds"]["max_depth"] = json!("64");
+    for channel in body_key["channels"].as_array_mut().unwrap() {
+        channel["capacity"]["value"] = json!("4");
+    }
+    assert!(body_key_validator.is_valid(&body_key));
+    let mut misplaced_body_key = native.clone();
+    misplaced_body_key["analysis"]["key"] = body_key;
+    assert!(!native_validator.is_valid(&misplaced_body_key));
+}
+
+#[trace("FR-174-AC-6", "FR-175-AC-6", "FR-352-AC-14")]
+#[test]
+fn published_keys_retain_producer_context_and_canonical_source_premises() {
+    let vectors = vectors();
+    let node_validator = validator(json!({
+        "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+    }));
+    for group in ["projection", "realizability"] {
+        for case in vectors[group].as_array().unwrap() {
+            let key = &case["expected"]["analysis"]["key"];
+            if group == "realizability" {
+                assert_eq!(key["analyzer"], vectors["producer"]);
+            } else {
+                let role_text = key["role"].as_str().unwrap();
+                let role: Value = serde_json::from_str(role_text).unwrap();
+                assert!(node_validator.is_valid(&role));
+                assert_eq!(serde_json::to_string(&role).unwrap(), role_text);
+                assert_eq!(role["path"], json!(["Flow", "role", "Warehouse"]));
+            }
+            let channels = key["channels"].as_array().unwrap();
+            let names: Vec<_> = channels
+                .iter()
+                .map(|channel| channel["channel"]["path"][2].as_str().unwrap())
+                .collect();
+            assert_eq!(names, ["Cancelled", "Order", "Pick", "Tell", "Words"]);
+            assert_eq!(
+                key["choices"].as_array().unwrap().len(),
+                usize::from(case["expected"]["analysis"]["label"] != "unsupported")
+            );
+            for identity in [
+                case["expected"]["witness"].get("deciding_element"),
+                case["expected"]["analysis"]["settlement"]["diagnostic"]["detail"].get("node"),
+            ]
+            .into_iter()
+            .flatten()
+            {
+                let text = identity.as_str().unwrap();
+                let node: Value = serde_json::from_str(text).unwrap();
+                assert!(node_validator.is_valid(&node));
+                assert_eq!(serde_json::to_string(&node).unwrap(), text);
+            }
+        }
+    }
+}
+
+#[trace("FR-174-AC-6", "FR-175-AC-6", "FR-352-AC-14")]
+#[test]
+fn published_input_context_resolves_the_model_subject_and_initial_state() {
+    let vectors = vectors();
+    let context = &vectors["context"];
+    let published = |member: &str| {
+        filament_specification::published_file(context[member].as_str().unwrap())
+            .expect("the context fixture is published")
+    };
+    let model: Value = serde_json::from_slice(published("model")).unwrap();
+    let snapshot: Value = serde_json::from_slice(published("initial_snapshot")).unwrap();
+    let prelude = std::str::from_utf8(published("prelude")).unwrap();
+    let model_identity = model["package"]["identity"].as_str().unwrap();
+    assert_eq!(context["package_namespace"], "pkg");
+    assert!(prelude.contains(&format!("model M = \"{model_identity}\";")));
+    assert!(prelude.contains("profile pp = \"filament.protocol.finite-global/v1\";"));
+    assert_eq!(snapshot["model"]["identity"], model_identity);
+    assert_eq!(snapshot["format"], "filament.state.snapshot/v1");
+    assert_eq!(
+        snapshot["identity"],
+        json!({"authority": "test", "identity": "s0"})
+    );
+    let subject = &context["protocol_subject"];
+    assert_eq!(subject["protocol"], "Flow");
+    assert_eq!(
+        subject["over"],
+        json!({"population": "ix://test/fill/cells", "key": "c"})
+    );
+    for universe in subject["universes"].as_array().unwrap() {
+        let population = snapshot["populations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|population| population["population"] == universe["population"])
+            .unwrap();
+        assert_eq!(population["complete"], true);
+        let keys: Vec<_> = population["objects"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|object| object["key"].clone())
+            .collect();
+        assert_eq!(json!(keys), universe["keys"]);
+    }
+    let cell = &snapshot["populations"][0]["objects"][0];
+    assert_eq!(cell["key"], subject["over"]["key"]);
+    assert!(model["types"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|object_type| object_type["identity"] == cell["type"]));
+    assert_eq!(
+        cell["fields"],
+        json!({"v": {"integer": "0"}, "w": {"integer": "0"}})
+    );
+    let roles: Vec<_> = subject["roles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|binding| {
+            assert_eq!(binding["model"], model_identity);
+            binding["role"].as_str().unwrap()
+        })
+        .collect();
+    assert_eq!(roles, ["Buyer", "Seller", "Warehouse"]);
+    for selection in ["capacity_bindings", "memory_selections", "proof_bounds"] {
+        assert_eq!(subject[selection], json!([]));
+    }
+    assert_eq!(subject["max_candidates"], 1_000_000);
+}
