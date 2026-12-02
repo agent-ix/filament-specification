@@ -6215,7 +6215,25 @@ the five clause bindings are ordered reference aggregates. A `time_source`
 body is exactly `kind`, `unit` for `dense`, and exactly `kind`, `unit`,
 `model`, `operation`, `period` for `tick`; the operation reference is to a
 `state`/`operation_anchor`, and that anchor's `context` is the tick model. The
-source model equals the root model. A `clock_place` body is exactly `model`,
+source model equals the root model.
+
+For a selected model with an explicit timed owner (FR-415), the root's
+`model` names that owner's exact object-type model node; it does not replace
+the authenticated selected model that owns the state world. A `clock_place`
+SHALL keep that root `model` binding, while the first `resolved_path` row
+SHALL name the object type that actually declares its first member. The
+reader SHALL join that declaring type through the root's authenticated
+selected-model resolution, then check the remaining member/type chain by
+the existing row rules. This permits clocks declared by another object
+type of the same selected model without discarding them. It does not
+admit a declaring type solely because its URI has a matching package
+spelling: imported or composed declarations SHALL pass the existing
+authenticated model resolution, and a declaration of a foreign or
+unselected model SHALL refuse `invalid_package`/`malformed-clock-place` at
+its row. Original valid joins, including joins through admitted imported
+record/tuple/union types, remain valid.
+
+A `clock_place` body is exactly `model`,
 `path`, `resolved_path`: it has no `guards` field, the guards that constrain a
 place being the `clock_guard` nodes of the root and the predicate expressions of
 their parts, which a place cannot list without a cycle in a graph whose nodes
@@ -6459,7 +6477,16 @@ writes `=`, admitted in a guard because a guard may test equality, and excluded 
 node, nonnegative and in lowest terms. `operation` is a `reference` to a
 `state`/`operation_anchor` node of the root's model with no execution point
 (FR-342-AC-11), the one node that stands for the operation in every clause
-that names it. `point_anchor`, present exactly when the guard or reset comes
+that names it. For an explicitly selected timed owner, the operation
+anchor's `context` SHALL resolve within the same authenticated selected
+model as the root; it need not equal the owner's object-type node. Thus a
+root selecting `Pair` can retain a `Node::fire` guard or reset in that
+world. An operation urgency's `model` and `operation_name` SHALL resolve
+by that same world membership rule. A foreign or unselected operation
+context SHALL still refuse `invalid_package`/`timed-node-reference` at
+the reference. The tick source is different: its operation anchor's
+context SHALL still equal its explicit root model (FR-415).
+`point_anchor`, present exactly when the guard or reset comes
 from a source clause bound to an execution point, is a `reference` to the
 point-qualified `state`/`operation_anchor` node of the same context and
 operation, `pre{operation}` for a guard and `post{operation}` for a reset
@@ -7199,7 +7226,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-121 | The reader runs body steps in the order state-graph, temporal, abstraction, implementation-guarantee, composition, refinement, terminal, step-relation, hyperproperty, hybrid, timed-model, protocol, schedulability, after state checks and before operation checks. In a schema-valid package with independent abstraction, refinement and terminal defects and no earlier defect, the abstraction step reports first; repairing only that defect reports refinement, and then repairing only the refinement defect reports terminal. When a schema-valid package has a defect in its timed-model graph and protocol graph but no earlier defect, the timed-model step reports first, when that timed defect is repaired the protocol step reports, and when a hybrid defect is added the hybrid step reports before the timed-model step. | Test (TC-233) |
 | FR-322-AC-122 | A checked package containing each of the eight `timed_model` structural forms is admitted with each node's self `semantic_type`; removing, adding, reordering or changing the type/count of any required child is refused by the published wire schema. | Test (TC-367; `proposals/checked-package-v2/fixtures/positive-timed-model-nodes.json`, `timed-model-node-vectors.json`) |
 | FR-322-AC-123 | The timed root's `time_dimension` reference and source unit's `dimension_node_id` name the same nominal node, and that node is the selected base dimension `Time`. A dimension-name lookup, dimension equivalence, derived dimension or declaration-order inference never substitutes a different node. A mismatched root/unit reference or a unit of another dimension refuses `ill_typed`/`invalid-time-quantity`; changing the explicit binding changes the timed root's body. | Test (TC-367; TM-06, TM-07) |
-| FR-322-AC-124 | Every clock-place path step has exactly one matching `resolved_path` row; rows identify owner, member identity and declared type, and collection rows carry kind and bounds. The final row is the `Clock` terminal. The reader resolves rows against the selected model declaration without reopening source; an absent row, mismatched path, undeclared member, coherently forged member chain, wrong terminal type, or wrong collection bound refuses `invalid_package`/`malformed-clock-place` at the affected path step `/semantic_graph/nodes/{i}/body/members/1/value/members/{j}` or resolved-path row `/semantic_graph/nodes/{i}/body/members/2/value/members/{j}`. The positive `Order.clockMap["key"]` vector records the selected `Order` field as `Map<Text, Clock>`, its map-value slot, and terminal Clock. | Test (TC-367; TM-07, TM-15..TM-19, TM-22) |
+| FR-322-AC-124 | Every clock-place path step has exactly one matching `resolved_path` row; rows identify owner, member identity and declared type, and collection rows carry kind and bounds. The final row is the `Clock` terminal. The reader resolves rows against the authenticated selected model without reopening source; for an explicit timed owner, the first declaring type may differ from that root owner while resolving within the same selected model, as FR-415-AC-32 requires. An absent row, mismatched path, undeclared member, coherently forged member chain, foreign/unselected declaring type, wrong terminal type, or wrong collection bound refuses `invalid_package`/`malformed-clock-place` at the affected path step `/semantic_graph/nodes/{i}/body/members/1/value/members/{j}` or resolved-path row `/semantic_graph/nodes/{i}/body/members/2/value/members/{j}`. The positive `Order.clockMap["key"]` vector records the selected `Order` field as `Map<Text, Clock>`, its map-value slot, and terminal Clock. | Test (TC-367; TM-07, TM-15..TM-19, TM-22; CK-43) |
 | FR-322-AC-125 | A tick source's `operation` reference targets a `state`/`operation_anchor`; its anchor context equals both the tick source's `model` and the timed root's `model`, and its operation resolves as a declared operation of that model. A function node or an anchor of another model refuses `invalid_package`/`timed-node-reference` in the timed-model step. An unresolved name on a model-owned operation anchor is refused earlier by FR-342 as `missing_declaration`/`missing-name` at the operation member. A valid anchor advances time by the exact positive period per occurrence. | Test (TC-367; TM-08, TM-11, TM-20, TM-21) |
 | FR-322-AC-131 | `ExecutionPoint` has exactly `initialization{name: AnchorName}`, `handler{name: AnchorName}`, `pre{operation: AnchorName}` and `post{operation: AnchorName}` variants; each rejects unknown tags, missing/extra members and empty names. The state-clause application and operation-anchor body carry it at the locations FR-341/FR-342 specify, so a point is part of that node's body; omitting it is distinct from every point. | Test (TC-233) |
 | FR-322-AC-126 | I2 refuses a tick source that owns any clock place as `invalid_package`/`clock-without-dense-time` at the offending place node's `model` binding pointer `/semantic_graph/nodes/{place}/body/members/0/value/target`. A tick source with no places remains admissible; TM-23 starts from the positive tick fixture, adds the positive dense fixture's valid clock-place node to its root, and reports the appended place node's model pointer. | Test (TC-367; TM-23) |
