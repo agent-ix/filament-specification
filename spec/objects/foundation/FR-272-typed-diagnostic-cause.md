@@ -10,6 +10,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-274
     type: references
+  - target: ix://agent-ix/filament-spec-language/FR-101
+    type: references
 ---
 # FR-272: Typed diagnostic cause
 
@@ -198,6 +200,14 @@ unknown causes, cross-code pairings, missing or extra payloads and guessed
 sites SHALL be refused. The existing input-byte limit and native allocation
 outcomes SHALL NOT be reclassified as one of these semantic refusals.
 
+When those existing input-byte or allocation outcomes originate in an
+`InvalidModelTransition`, their existing detail SHALL additionally retain the
+original typed `site` above. That optional context changes neither their
+catalog pair nor their existing limit/requested fields. A corresponding
+`IdentityRefusal` has no site, so its producer SHALL omit it. A present site
+SHALL satisfy the same closed native site grammar; an absent original site
+SHALL NOT be reconstructed from input text or error class.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -236,7 +246,7 @@ outcomes SHALL NOT be reclassified as one of these semantic refusals.
 | FR-272-AC-32 | The native-diagnostics row and this requirement's row of `invalid_capability` each list `value-validity-not-unbounded`, name its payload (the backend identity and the modes the manifest advertises for `value-validity`) and scope it to a host that admits an external `value-validity` provider solely for unbounded operands (FSL FR-968). At such a host, an external provider whose manifest advertises `value-validity` only in the `bounded` mode is refused with `invalid_capability`/`value-validity-not-unbounded` carrying its backend identity and `["bounded"]`, and does not register; the general registry admits the same bounded-only manifest (NG-02, NG-05, NG-06) and never raises this cause. | Test (TC-271) |
 | FR-272-AC-34 | The native-diagnostics row and this requirement's row of `invalid_capability` each list `invalid-memory-models`; each states that this registration cause names only a defective `memory_models` member and retains the backend identity and the defect `empty`, `duplicate-label` or `non-temporal`, with the offending model label for `duplicate-label`. Neither row assigns these memory-model defects to `invalid-dynamics`. | Test |
 
-| FR-272-AC-35 | FR-271, this cause table and native-diagnostics agree on the refusal family `invalid_model_transition` and exactly its three causes. `noncanonical-text` admits each original operation, receiver and argument site, preserving index `"0"` and `"18446744073709551615"`; `null-receiver` admits only the receiver site; `noncanonical-identity` has no site/detail. Missing, unknown, cross-code or extra causes/site/payload members, a non-argument index, absent argument index, numeric/negative/padded/overflow index and any fabricated identity site are refused. Existing input-byte/allocation and other diagnostic pairs remain unchanged. | Test |
+| FR-272-AC-35 | FR-271, this cause table and native-diagnostics agree on the refusal family `invalid_model_transition` and exactly its three causes. `noncanonical-text` admits each original operation, receiver and argument site, preserving index `"0"` and `"18446744073709551615"`; `null-receiver` admits only the receiver site; `noncanonical-identity` has no site/detail. Missing, unknown, cross-code or extra causes/site/payload members, a non-argument index, absent argument index, numeric/negative/padded/overflow index and any fabricated identity site are refused. Existing input-byte/allocation pairs retain an original constructor site when supplied and omit it for an identity refusal; their existing fields and all other diagnostic pairs remain unchanged. | Test |
 
 ## Canonical cause payload contract
 
