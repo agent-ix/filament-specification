@@ -139,12 +139,12 @@ carries a `conditional` certificate ([FR-412](../../objects/interfaces/FR-412-pr
    this is one exact linear solve. A solve whose values all stay within
    `max_rational_bits` decides the claim, a value equal to the threshold
    included.
-4. **Interval iteration.** When that solve computes a value past
-   `max_rational_bits`, the provider keeps none of its values and iterates
-   the Bellman operator from 0 and from 1 at once over dyadic intervals with
-   outward rounding, starting at `precision_bits`; every lower iterate and
-   every upper iterate is a valid certificate. Iteration stops when the
-   interval at every initial product state lies on one side of the
+4. **Interval iteration.** With no fairness set, when that solve computes a
+   value past `max_rational_bits`, the provider keeps none of its values and
+   iterates the Bellman operator from 0 and from 1 at once over dyadic
+   intervals with outward rounding, starting at `precision_bits`; every lower
+   iterate and every upper iterate is a valid certificate. Iteration stops
+   when the interval at every initial product state lies on one side of the
    threshold; while the interval after `max_iterations` sweeps still
    contains it, the precision doubles up to `max_precision_bits`.
 
@@ -178,6 +178,12 @@ With a fairness set `F` (FR-406):
   where `A` holds and `B` does not, and counts reaching a state where neither
   holds as missing `B`; `always holds(P)` reads `1 − Pr(eventually holds(not P))`
   with infimum and supremum exchanged.
+- **Rational budget.** A fair reachability result is exact when every value
+  fits `max_rational_bits`. When an exact fair value exceeds it, the provider
+  rounds the exact values outward to dyadic bounds at `max_precision_bits`
+  and settles `value-bounds` with a `lower` and an `upper` certificate;
+  step 4's rule that a solve past the budget keeps none of its values applies
+  only with no fairness set.
 - **Expected rewards.** The minimum is unchanged by fairness. The maximum
   exceeds every finite threshold at a state where the fair infimum of reaching
   `B` is below 1, and at a state that reaches, among states where that
@@ -342,7 +348,7 @@ and are not read.
 | FR-411-AC-2 | On the `P95` vector (TC-360) the item settles `proved`, `exact-value{24233/25000}` at 5 ms and `refuted` at 2 ms with value `4491/5000`. | Test (TC-360) |
 | FR-411-AC-3 | On the `Deliver` vector (TC-361) the minimum is `24/25`, the maximum `99/100` and the workload value `391/400`; the claim at 0.97 over every scheduler settles `refuted` and at 0.95 settles `proved`, `exact-value{24/25}`. | Test (TC-361) |
 | FR-411-AC-4 | A value equal to its threshold settles `proved` for a non-strict bound through exact policy iteration or exact backward induction. | Test (TC-361, TC-374) |
-| FR-411-AC-5 | Unbounded reachability and expected reward to a target settle by the qualitative step, end-component collapse and interval iteration; a target reached with probability below 1 makes the expected reward exceed every finite threshold. | Test (TC-361) |
+| FR-411-AC-5 | Unbounded reachability and expected reward to a target settle by the qualitative step, end-component collapse and exact policy iteration, or interval iteration when that solve passes `max_rational_bits`; a target reached with probability below 1 makes the expected reward exceed every finite threshold. | Test (TC-361) |
 | FR-411-AC-6 | On the `LongRun` vector (TC-362) the long-run value is `1800/1801`, settled `proved`; a variant whose only reachable component has every weight 0 takes the unweighted value `1800/1801` and settles `proved`, with a certificate the checker accepts, never `zero-weight-component`. | Test (TC-362) |
 | FR-411-AC-7 | An interval that straddles the threshold at `max_precision_bits` settles `incomplete`, `precision-budget{lower, upper}`; another limit settles `incomplete`, `limit-reached` naming the member, its value and how to raise it. | Test (TC-365) |
 | FR-411-AC-8 | A lower certificate or path set found before a limit stops exploration settles a proof of `>= θ` or a refutation of `<= θ`. | Test (TC-365) |
