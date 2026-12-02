@@ -1,0 +1,5 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile t0 = "filament.temporal.infinite-trace/v1";
+profile pp = "filament.protocol.finite-global/v1";
+model M = "test/fill";
