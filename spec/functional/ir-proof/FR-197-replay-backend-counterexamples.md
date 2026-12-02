@@ -100,9 +100,20 @@ A counterexample's replay source is exactly one `ReplaySource` arm:
 `Witness(Witness)`, whose replay input is `Witness::decode` of the transcript
 admitted by `Witness::parse`, or `Input(values)`, canonical assignments keyed by
 parameter `WireNodeId` for a counterexample that did not come from a backend
-transcript (AD-016 Replay source). The replay boundary is the CG replay adapter
-together with the FSL layer-6 `replay` facade, within the verification
-boundary. A replay agrees when the native verdict equals the envelope's expected
+transcript (AD-016 Replay source). For a function replay, the selected arm also
+carries `invocation`, a four-label `DocumentRef` (`authority`, `identity`,
+`revision_namespace`, `revision`) that identifies the function invocation this
+source represents. It is source metadata, not another witness-backed field: it
+does not supply, replace or alter the transcript or assignments, and it does
+not make an `Input` replay backend evidence. The replay request repeats that
+reference at its top-level `invocation`; the two values SHALL be equal before
+evaluation (FR-323). For frame-operation and state-clause replay, neither the
+source arm nor the request carries `invocation`. A minimized function-source
+revision carries the identity of the invocation represented by that candidate;
+the replay boundary derives no identity from the changed assignments or
+transcript. The replay boundary is the CG replay adapter together with the FSL
+layer-6 `replay` facade, within the verification boundary. A replay agrees when
+the native verdict equals the envelope's expected
 disposition, mapped to a verdict by the outcome-to-verdict map of the FSL #231
 replay envelope. A witness-backed field is any stored value, under any name,
 that states whether a backend witness exists; `ReplaySource` is the only
@@ -173,6 +184,7 @@ enforces this.
 | FR-197-AC-20 | An `Input` packet with a value keyed to no parameter, or with a parameter that has no value, is refused with a typed cause before execution. | Test (TC-272) |
 | FR-197-AC-21 | The counterexample packet and the obligation identity carry the failing node's occurrence key, `(node_id, role, ordinal)`, and arrow 7 resolves the replayed span by that key rather than by node id alone. | Test (TC-272) |
 | FR-197-AC-22 | The FSL #231 replay request carries the S1–S4 stage limits recorded for the package's proving run, and the replay recompile runs under exactly those limits. | Test (TC-272) |
+| FR-197-AC-23 | For a function replay, each `Witness` or `Input` source carries the four-label invocation identity represented by that source, independently of its transcript or assignments; the request's product invocation identity equals it before evaluation. The reference does not supply or replace arguments or change whether the replay is witness-backed. Frame-operation and state-clause sources carry no invocation identity. | Test (TC-970) |
 
 ## Dependencies
 

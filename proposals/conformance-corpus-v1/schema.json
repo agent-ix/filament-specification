@@ -811,6 +811,9 @@
             "transcript": {
               "type": "string",
               "minLength": 1
+            },
+            "invocation": {
+              "$ref": "#/$defs/InvocationDocumentRef"
             }
           },
           "additionalProperties": false
@@ -830,6 +833,9 @@
               "items": {
                 "$ref": "#/$defs/CanonicalAssignment"
               }
+            },
+            "invocation": {
+              "$ref": "#/$defs/InvocationDocumentRef"
             }
           },
           "additionalProperties": false
@@ -1272,12 +1278,35 @@
           "then": {
             "required": [
               "invocation"
-            ]
+            ],
+            "properties": {
+              "source": {
+                "required": [
+                  "invocation"
+                ]
+              }
+            }
           },
           "else": {
             "not": {
-              "required": [
-                "invocation"
+              "anyOf": [
+                {
+                  "required": [
+                    "invocation"
+                  ]
+                },
+                {
+                  "properties": {
+                    "source": {
+                      "required": [
+                        "invocation"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source"
+                  ]
+                }
               ]
             }
           }
