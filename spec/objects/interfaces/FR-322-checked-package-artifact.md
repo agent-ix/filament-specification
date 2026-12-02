@@ -189,6 +189,7 @@ requirements.
 | temporal_clause_names | JsonObject | 0..1 |  |
 | claim_names | JsonObject | 0..1 |  |
 | protocol_correlation_occurrences | JsonObject | 0..1 |  |
+| type_invariant_forms | JsonObject | 0..1 |  |
 | schedulability_claims | JsonObject | 0..1 |  |
 | operation_effects | JsonObject | 0..1 |  |
 | operation_bodies | JsonObject | 0..1 |  |
@@ -216,6 +217,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | temporal_clause_names | absent exactly when the graph has no temporal/temporal_clause node; see Field sources |
 | claim_names | absent exactly when the graph has no state/state_clause, relation/refinement, correspondence/component_composition or claim node other than a claim/value_validity or claim/operation_contract record node; see Field sources |
 | protocol_correlation_occurrences | optional array (FR-831); absent means the authored correlation provenance is unavailable, never empty; present is complete, and `[]` only when every eligible control occurrence has an empty `related`; outside every identity preimage |
+| type_invariant_forms | optional array ([FR-832](FR-832-carry-checked-type-invariant-facts.md)); absent means checked type-invariant facts are unavailable, not empty; present is complete for the selected model documents and lends the original clause, receiver, Boolean body and effective-type applicability |
 | schedulability_claims | optional; when present a non-empty array of closed rows with {declaration, occurrence, task_set, release_bindings, mode_switch_bindings}; the two binding arrays are present and may be empty |
 | operation_effects | optional; absent means effects are unavailable, not empty |
 | operation_bodies | optional; absent means bodies are unavailable, not empty; present is one row per operation member and may be an empty array |
@@ -6080,7 +6082,8 @@ the `operation_bodies` carrier; then FR-640's `probabilistic` reader
 checks; then FR-825's requirement-record step (`path_condition_frames`,
 `claim`/`value_validity` and `claim`/`operation_contract` nodes, then
 `requirement_items`); then the
-`checked_term_data` records; then the `protocol_correlation_occurrences`
+`checked_term_data` records; then the `type_invariant_forms` rows and coverage
+([FR-832](FR-832-carry-checked-type-invariant-facts.md)); then the `protocol_correlation_occurrences`
 rows, the last carrier step ([FR-831](FR-831-carry-the-authored-correlation-clauses-of-protocol-controls.md)). The owner
 join therefore outranks every carrier check: a clause function whose owner names
 no declared operation member refuses `missing_declaration`/`missing-selection` at

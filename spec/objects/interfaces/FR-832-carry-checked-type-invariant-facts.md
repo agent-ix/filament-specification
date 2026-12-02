@@ -9,6 +9,8 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-207
     type: references
+  - target: ix://agent-ix/filament-contract-ir/FR-358
+    type: references
   - target: ix://agent-ix/filament-specification/US-002
     type: satisfies
 ---
@@ -51,6 +53,9 @@ Rows are ordered by selected-document identity, then clause identity, both
 bytewise ascending. One clause has one row. A body's ordinary lexical bindings
 and source correspondence retain FR-322's existing term and source-map rules.
 This table introduces no term, operation, node form or package version.
+The table is outside every structural node identity preimage; the referenced
+bodies keep their ordinary identities. A package carrying the table differs
+in bytes from one without it.
 
 When the member is absent, the reader SHALL expose these facts as unavailable.
 When the member is present and empty, the reader SHALL accept it only if none
@@ -84,8 +89,9 @@ object-read permission, execution point or invocation context.
 
 Strict wire validation checks the closed carrier shape first. FR-322's
 ordinary selected-document, graph, type, owner, source-map and operation
-checks precede this table. Its semantic joins run after the other optional
-carrier steps, in row order, and then check complete coverage. The reader
+checks precede this table. Its semantic joins run after `checked_term_data`
+and before FR-831's final correlation carrier, in row order, and then check
+complete coverage. The reader
 SHALL report the first failing check in this order:
 
 1. `owner` names a model declaration of kind record value type, event type,
@@ -121,9 +127,12 @@ for the package's other executable bodies.
 
 When joining or projecting the table, the reader SHALL use the caller's
 existing cumulative reader and native-join allowances and cancellation.
-Each visited row, selected model declaration, inheritance edge, compared
-identity byte, retained reference and body-projection step is charged by
-its existing FR-322 operation before that work or retention. The table
+The native allowance is the strict read's one
+[FR-358](ix://agent-ix/filament-contract-ir/FR-358) `NativeJoinBudget`, not a
+new limit field or a counter defined by FR-322. Each visited row, selected
+model declaration, inheritance edge, compared identity byte, retained
+reference and body-projection step is charged through that budget before
+the work or retention. The table
 grants no new allowance, normalization pass or unmetered coverage scan.
 An unpaid operation returns the existing typed incomplete result at that
 operation with its admitted prefix and no partial admitted table.
