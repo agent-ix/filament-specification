@@ -3,6 +3,18 @@
   "projection": [
     {
       "id": "projection-proved",
+      "assessed_root": {
+        "observation": {
+          "authority": "test",
+          "identity": "protocol-claim"
+        },
+        "subject": {
+          "tag": "object",
+          "universe": "{\"ordinal\":0,\"package\":\"fixture\",\"path\":[\"[117]\"]}",
+          "type": "[{\"node\":\"[101]\",\"package\":\"fixture\"}]",
+          "object_identity": "flow-1"
+        }
+      },
       "protocol_source": "record Ack { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nrecord Txt { s: String; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Tell from Seller to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Words from Buyer to Seller carries Txt ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nrun sequence Main {\nsend Placed via Order as (placed: Ack) { true };\nreceive Got via Order of Placed as (got: Ack) { true };\nchoice Decide by Seller visible (got.ok) {\ncase no when { not got.ok } sequence Cancel { send Cn via Cancelled as (c: CancelMsg) { true };\nreceive Cn2 via Cancelled of Cn as (d: CancelMsg) { true }; }\ncase yes when { got.ok } sequence Ship { send PickIt via Pick as (p: PickMsg) { true };\nreceive PickedUp via Pick of PickIt as (q: PickMsg) { true }; }\n} }\nfinish Done as (zz: Boolean) { true };\n}\n",
       "question": "Does the Warehouse projection of the repaired exactly-once TC-1413 protocol prove?",
       "expected": {
@@ -54,6 +66,18 @@
     },
     {
       "id": "projection-refuted",
+      "assessed_root": {
+        "observation": {
+          "authority": "test",
+          "identity": "protocol-claim"
+        },
+        "subject": {
+          "tag": "object",
+          "universe": "{\"ordinal\":0,\"package\":\"fixture\",\"path\":[\"[117]\"]}",
+          "type": "[{\"node\":\"[101]\",\"package\":\"fixture\"}]",
+          "object_identity": "flow-1"
+        }
+      },
       "protocol_source": "record Ack { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nrecord Txt { s: String; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Tell from Seller to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Words from Buyer to Seller carries Txt ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nrun sequence Main {\nsend Placed via Order as (placed: Ack) { true };\nreceive Got via Order of Placed as (got: Ack) { true };\nchoice Decide by Seller visible (got.ok) {\ncase no when { not got.ok } sequence Cancel {  }\ncase yes when { got.ok } sequence Ship { send PickIt via Pick as (p: PickMsg) { true };\nreceive PickedUp via Pick of PickIt as (q: PickMsg) { true }; }\n} }\nfinish Done as (zz: Boolean) { true };\n}\n",
       "question": "Does the hidden-choice TC-1413 protocol refute Warehouse realizability under projection?",
       "expected": {
@@ -90,8 +114,8 @@
               },
               "subject": {
                 "tag": "object",
-                "universe": "test-universe-1",
-                "type": "test-effective-2",
+                "universe": "{\"ordinal\":0,\"package\":\"fixture\",\"path\":[\"[117]\"]}",
+                "type": "[{\"node\":\"[101]\",\"package\":\"fixture\"}]",
                 "object_identity": "flow-1"
               }
             },
@@ -121,6 +145,18 @@
     },
     {
       "id": "projection-inconclusive",
+      "assessed_root": {
+        "observation": {
+          "authority": "test",
+          "identity": "protocol-claim"
+        },
+        "subject": {
+          "tag": "object",
+          "universe": "{\"ordinal\":0,\"package\":\"fixture\",\"path\":[\"[117]\"]}",
+          "type": "[{\"node\":\"[101]\",\"package\":\"fixture\"}]",
+          "object_identity": "flow-1"
+        }
+      },
       "protocol_source": "record Ack { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nrecord Txt { s: String; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Tell from Seller to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Words from Buyer to Seller carries Txt ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nrun sequence Main {\nsend Placed via Order as (placed: Ack) { true };\nreceive Got via Order of Placed as (got: Ack) { true };\nchoice Decide by Seller visible (got.ok) {\ncase no when { not got.ok } sequence Cancel { send Cn via Cancelled as (c: CancelMsg) { true };\nreceive Cn2 via Cancelled of Cn as (d: CancelMsg) { true }; }\ncase yes when { got.ok } sequence Ship { send PickIt via Pick as (p: PickMsg) { true };\nreceive PickedUp via Pick of PickIt as (q: PickMsg) { true }; }\n} }\nfinish Done as (zz: Boolean) { true };\n}\n",
       "question": "Does projection of the repaired TC-1413 protocol settle with max_depth 1?",
       "expected": {
@@ -172,6 +208,18 @@
     },
     {
       "id": "projection-outside-bounded-static",
+      "assessed_root": {
+        "observation": {
+          "authority": "test",
+          "identity": "protocol-claim"
+        },
+        "subject": {
+          "tag": "object",
+          "universe": "{\"ordinal\":0,\"package\":\"fixture\",\"path\":[\"[117]\"]}",
+          "type": "[{\"node\":\"[101]\",\"package\":\"fixture\"}]",
+          "object_identity": "flow-1"
+        }
+      },
       "protocol_source": "record Ack { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nrecord Txt { s: String; }\nprotocol Flow using pp over (k: M::Cell) on each (t: M::Cell) {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Tell from Seller to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Words from Buyer to Seller carries Txt ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nrun sequence Main { send PickIt via Pick as (p: PickMsg) { true };\nreceive PickedUp via Pick of PickIt as (q: PickMsg) { true }; }\nfinish Done as (zz: Boolean) { true };\n}\n",
       "question": "What typed unsupported result does bounded-static projection return for TC-1413 on-each activation?",
       "expected": {
@@ -229,6 +277,18 @@
   "realizability": [
     {
       "id": "realizability-proved",
+      "assessed_root": {
+        "observation": {
+          "authority": "test",
+          "identity": "protocol-claim"
+        },
+        "subject": {
+          "tag": "object",
+          "universe": "{\"ordinal\":0,\"package\":\"fixture\",\"path\":[\"[117]\"]}",
+          "type": "[{\"node\":\"[101]\",\"package\":\"fixture\"}]",
+          "object_identity": "flow-1"
+        }
+      },
       "protocol_source": "record Ack { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nrecord Txt { s: String; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Tell from Seller to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Words from Buyer to Seller carries Txt ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nrun sequence Main {\nsend Placed via Order as (placed: Ack) { true };\nreceive Got via Order of Placed as (got: Ack) { true };\nchoice Decide by Seller visible (got.ok) {\ncase no when { not got.ok } sequence Cancel { send Cn via Cancelled as (c: CancelMsg) { true };\nreceive Cn2 via Cancelled of Cn as (d: CancelMsg) { true }; }\ncase yes when { got.ok } sequence Ship { send PickIt via Pick as (p: PickMsg) { true };\nreceive PickedUp via Pick of PickIt as (q: PickMsg) { true }; }\n} }\nfinish Done as (zz: Boolean) { true };\n}\n",
       "question": "Is the repaired exactly-once TC-1413 protocol realizable?",
       "expected": {
@@ -286,6 +346,18 @@
     },
     {
       "id": "realizability-refuted",
+      "assessed_root": {
+        "observation": {
+          "authority": "test",
+          "identity": "protocol-claim"
+        },
+        "subject": {
+          "tag": "object",
+          "universe": "{\"ordinal\":0,\"package\":\"fixture\",\"path\":[\"[117]\"]}",
+          "type": "[{\"node\":\"[101]\",\"package\":\"fixture\"}]",
+          "object_identity": "flow-1"
+        }
+      },
       "protocol_source": "record Ack { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nrecord Txt { s: String; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Tell from Seller to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Words from Buyer to Seller carries Txt ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nrun sequence Main {\nsend Placed via Order as (placed: Ack) { true };\nreceive Got via Order of Placed as (got: Ack) { true };\nchoice Decide by Seller visible (got.ok) {\ncase no when { not got.ok } sequence Cancel {  }\ncase yes when { got.ok } sequence Ship { send PickIt via Pick as (p: PickMsg) { true };\nreceive PickedUp via Pick of PickIt as (q: PickMsg) { true }; }\n} }\nfinish Done as (zz: Boolean) { true };\n}\n",
       "question": "Is the hidden-choice exactly-once TC-1413 protocol refuted for Warehouse?",
       "expected": {
@@ -328,8 +400,8 @@
               },
               "subject": {
                 "tag": "object",
-                "universe": "test-universe-1",
-                "type": "test-effective-2",
+                "universe": "{\"ordinal\":0,\"package\":\"fixture\",\"path\":[\"[117]\"]}",
+                "type": "[{\"node\":\"[101]\",\"package\":\"fixture\"}]",
                 "object_identity": "flow-1"
               }
             },
@@ -359,6 +431,18 @@
     },
     {
       "id": "realizability-inconclusive",
+      "assessed_root": {
+        "observation": {
+          "authority": "test",
+          "identity": "protocol-claim"
+        },
+        "subject": {
+          "tag": "object",
+          "universe": "{\"ordinal\":0,\"package\":\"fixture\",\"path\":[\"[117]\"]}",
+          "type": "[{\"node\":\"[101]\",\"package\":\"fixture\"}]",
+          "object_identity": "flow-1"
+        }
+      },
       "protocol_source": "record Ack { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nrecord Txt { s: String; }\nprotocol Flow using pp over (k: M::Cell) on origin {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Tell from Seller to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Words from Buyer to Seller carries Txt ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nrun sequence Main {\nsend Placed via Order as (placed: Ack) { true };\nreceive Got via Order of Placed as (got: Ack) { true };\nchoice Decide by Seller visible (got.ok) {\ncase no when { not got.ok } sequence Cancel { send Cn via Cancelled as (c: CancelMsg) { true };\nreceive Cn2 via Cancelled of Cn as (d: CancelMsg) { true }; }\ncase yes when { got.ok } sequence Ship { send PickIt via Pick as (p: PickMsg) { true };\nreceive PickedUp via Pick of PickIt as (q: PickMsg) { true }; }\n} }\nfinish Done as (zz: Boolean) { true };\n}\n",
       "question": "Does realizability settle when TC-1413 omits the role_knowledge premise?",
       "expected": {
@@ -415,6 +499,18 @@
     },
     {
       "id": "realizability-unsupported",
+      "assessed_root": {
+        "observation": {
+          "authority": "test",
+          "identity": "protocol-claim"
+        },
+        "subject": {
+          "tag": "object",
+          "universe": "{\"ordinal\":0,\"package\":\"fixture\",\"path\":[\"[117]\"]}",
+          "type": "[{\"node\":\"[101]\",\"package\":\"fixture\"}]",
+          "object_identity": "flow-1"
+        }
+      },
       "protocol_source": "record Ack { ok: Boolean; }\nrecord PickMsg { ok: Boolean; }\nrecord CancelMsg { ok: Boolean; }\nrecord Txt { s: String; }\nprotocol Flow using pp over (k: M::Cell) on each (t: M::Cell) {\nrole Buyer on M::Cell;\nrole Seller on M::Cell;\nrole Warehouse on M::Cell;\nchannel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Tell from Seller to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nchannel Words from Buyer to Seller carries Txt ordering unordered delivery exactly-once-premise capacity 4 overflow reject;\nrun sequence Main { send PickIt via Pick as (p: PickMsg) { true };\nreceive PickedUp via Pick of PickIt as (q: PickMsg) { true }; }\nfinish Done as (zz: Boolean) { true };\n}\n",
       "question": "What typed unsupported result does bounded-static realizability return for TC-1413 on-each activation?",
       "expected": {
