@@ -67,14 +67,30 @@ disposition.
 Model-based testing is a method the language runs over a checked package. It
 SHALL be requested by a `verify` plan step whose method is `model_based_test`
 ([FR-192](FR-192-execute-linked-verification-plans.md) "Source form"), or by a
-direct request carrying the same members. The request names one clause by its
-identity, the generator profile, a seed, `max_cases`, for a clause over a
-state model `max_trace_length`, and, when a generation root or an operation
-result has no finite bound ("Value domains"), `max_value_bits`. A plan
+direct request carrying the same members. The request selects one eligible
+clause or operation frame by its identity, the generator profile, a seed,
+`max_cases`, for a clause over a state model `max_trace_length`, and, when a
+generation root or an operation result has no finite bound ("Value domains"),
+`max_value_bits`. A plan
 step's `bound` is its `max_cases`, so a plan step whose method is
 `model_based_test` and that has no `bound` settles `unsupported` with
 `unsupported_projection`/`unbounded-extent` and runs no case (FR-192): the
 method is never negotiated, and no engine supplies an unbounded extent.
+
+### Clause selection
+
+In a direct request, `model_based_test.clause` SHALL be either a non-empty
+string naming one eligible clause declared by the checked package, or the
+exact FR-322 `NodeId` object of an eligible clause or operation frame in the
+checked package or one of its selected dependencies. A string is resolved
+only in the checked package. The `NodeId` form names a dependency declaration
+by its owning `package`, and names an operation frame by the identity of its
+FR-322 `state` node with `semantic_form` `frame`; it does not name the
+operation's body text. The top-level checked package remains the package over
+which cases are generated, even when `clause.package` names a dependency. A
+node outside the checked package's selected dependency closure, an unknown
+node identity, or a node that is not an eligible clause or frame SHALL refuse
+the request as `invalid_runtime_input`/`invalid-value`, naming `clause`.
 
 - For a value clause or a pure Boolean predicate, a *case* SHALL be one typed
   assignment of the clause's parameters drawn from their checked domains.
@@ -811,7 +827,8 @@ failing clause is rejected and never retained.
 - A clause whose subject domain is empty SHALL refuse
   `invalid_model_binding`/`malformed-declaration` naming the empty domain,
   before any case runs.
-- A request naming no clause, an unknown clause identity, a `max_cases` or
+- A request naming no eligible clause or operation frame, an unknown subject
+  identity, a `max_cases` or
   `max_trace_length` of 0, a `max_cases` above 2^53 − 1 (the FR-331
   `Count` range the record writes it in), or a seed that is not a 64-bit unsigned integer
   SHALL refuse the whole request before any case runs, naming the member.
@@ -853,7 +870,7 @@ failing clause is rejected and never retained.
 | FR-190-AC-26 | A strict reader refuses the `Nonneg` record with `"operations": null`, `"coverage": null`, `"cause": null` or `"limits": {"max_cases": 10, "max_trace_length": "8"}`, each naming the member that the table makes absent for a value clause or a `tested` record. | Test (TC-1600) |
 | FR-190-AC-27 | FR-190-AC-15's postcondition run, a clause over a state model, has `limits` `{"max_cases": 100, "max_trace_length": "8"}`, `provenance.value_bound_cuts` `{"count": 0, "first": null}`, an `operations` array and a `coverage` object. | Test (TC-1600) |
 | FR-190-AC-28 | The `Nonneg` run with seed 18446744073709551615 has `provenance.seed` `"18446744073709551615"`; the `Nonneg` record with `provenance.seed` the number 7, and FR-190-AC-15's record with `limits.max_trace_length` the number 8, are each refused naming that member. | Test (TC-1600) |
-| FR-190-AC-29 | A value clause declared in a dependency library `lib` and run over a checked package `app` that imports it has `package` `"app"` and `clause.package` `"lib"`. | Test (TC-1600) |
+| FR-190-AC-29 | A direct request over checked package `app` that selects the exact FR-322 `NodeId` of value clause `Nonneg` declared in its selected dependency `lib` settles with `package` `"app"` and `clause.package` `"lib"`. | Test |
 | FR-190-AC-30 | With body `q <= 2`, the `Nonneg` clause settles `refuted` with no `cause`, `retained` `{"minimality": "1-minimal", "replay": "reproduced", "disposition": "predicate-false"}` and `counterexample` `{"type": "assignments", "values": [{"parameter": P, "value": {"type": "integer", "value": "3"}}]}`, `P` being `q`'s `NodeId`; no counterexample carries `minimality`, `replay` or `disposition`. | Test (TC-1600) |
 | FR-190-AC-31 | The value clause `Recip` with one parameter `q: Int[0, 3]` and body `6 / q >= 1`, seed 7 and `max_cases` 10, settles `refuted` with `cause` `{"type": "undefined-evaluation", "where": {"locus": L}, "cause": "division-by-zero"}`, `L` the locus of `6 / q`, `retained.disposition` `undefined-evaluation`, and `counterexample` the assignments of `q` = 0: case 1 (`q` = 0, the `lower-endpoint` partition) is the first failing case, and 0 is the least member, so it is 1-minimal. | Test (TC-1600) |
 | FR-190-AC-32 | FR-190-AC-6's run retains an FR-364 `TemporalCounterexample` with `trace` `model`, `kind` `formula`, `initial_state` 0, a `prefix` of four model steps whose transition identities name `inc`, `loop` `[]`, `fairness` `[]`, `interval` `null`, `over_binding` as "Result" gives it and `trace_position` 4, and `retained.disposition` `invariant-violated`. | Test (TC-1600) |
@@ -861,7 +878,7 @@ failing clause is rejected and never retained.
 | FR-190-AC-34 | FR-190-AC-11's model (`inc`, `reset`, `jam`; never terminal), the infinite-trace liveness clause `eventually holds(value = 6)`, seed 7, `max_cases` 30 and `max_trace_length` 8 settles `tested` with no `counterexample`: every trace ends at a non-terminal state, where the verdict is unknown, never false, so every evaluated case passes. | Test (TC-1600) |
 | FR-190-AC-35 | Every written `cause` is a `type`-keyed object: FR-190-AC-16's `jam` run has `cause` exactly `{"type": "no-evaluated-case"}`, its accepting-admission run `{"type": "tool-failure", "defect": "oracle-disagreement"}`, and FR-190-AC-22's first run `{"type": "limit-reached", "limit": "work_units", "setting": "accounting.work_units", "value": 1000000}`. | Test (TC-1600) |
 | FR-190-AC-36 | A strict reader refuses a record whose `cause` is the bare string `"no-evaluated-case"`, and one whose `cause` is keyed by `kind` instead of `type`, naming `cause`. | Test (TC-1600) |
-| FR-190-AC-37 | The `frame` clause of an operation with no implementation binding settles `unsupported` with no `cause` and with `diagnostic` byte-equal to the one FR-485 "Frame" states for a frame item with no implementation binding. | Test (TC-1600) |
+| FR-190-AC-37 | A direct request whose `clause` is the exact FR-322 `NodeId` of an operation's `state`/`frame` node, where the operation has no implementation binding, settles `unsupported` with no `cause` and with `diagnostic` byte-equal to the one FR-485 "Frame" states for a frame item with no implementation binding. | Test |
 | FR-190-AC-38 | In FR-190-AC-15's run, the `by` 6 partition entry is `{"root": {"node": M, "path": [1, 0, 0]}, "kind": "upper-endpoint", "value": {"type": "integer", "value": "6"}, "status": "uncovered", "reason": "precondition-false", "bounds": []}`, `M` being the model's `NodeId`, and the `value` -1 entry is `{"root": {"node": M, "path": [0, 0]}, "kind": "lower-refusal", "value": {"type": "integer", "value": "-1"}, "status": "refused", "first_case": 0}`. | Test (TC-1600) |
 | FR-190-AC-39 | In FR-190-AC-15's run, `checks.skipped` is an object with exactly the members `precondition-false` and `invariant-false`, each a count. | Test (TC-1600) |
 | FR-190-AC-40 | In FR-190-AC-14's run, `provenance.size_bounded` is `[{"root": {"node": C, "path": [0]}, "measures": ["value"], "values": "511"}]`, `C` being the clause's `NodeId`. | Test (TC-1600) |
@@ -872,6 +889,7 @@ failing clause is rejected and never retained.
 | FR-190-AC-45 | FR-190-AC-15's run with an exploration limit too small for the coverage exploration to finish writes the `by` 6 partition entry `uncovered` with `reason` `undetermined`, `bounds` `[]` and `stopped_by` a `limit-reached` cause naming that limit, its value and its setting; the limit may be `max_states` under `explore.states` or `max_transitions` under `explore.transitions`; the partition's own `value` member stays `{"type": "integer", "value": "6"}`. | Test (TC-1600) |
 | FR-190-AC-47 | A caller-cancelled model-based-test command returns a cancellation error and writes no result record; it does not settle as a record with `result` `incomplete` or a `stopped_by` cancellation cause. | Test (TC-1600) |
 | FR-190-AC-46 | FR-190-AC-17's model with `max_value_bits` 10 and `max_cases` 1 reports `big` `uncovered`, `reason` `not-generated`, with `enabled_at` `{"initial_state": 0, "prefix": [A, A, A]}`, `A` the FR-181 transition identity of `add` with argument `{"type": "integer", "value": "100"}`: three `add` of 100 is the only invocation prefix of length 3 that reaches `value >= 300`. | Test (TC-2004) |
+| FR-190-AC-48 | A direct request with a string `clause` resolves only a clause declared by the checked package; an exact FR-322 `NodeId` object selects a dependency clause or operation frame in the selected dependency closure. An object with an unknown identity, outside-closure package, or identity that is not an eligible clause or operation frame refuses `invalid_runtime_input`/`invalid-value` naming `clause`; an absent `clause` refuses `invalid_runtime_input`/`missing-member` naming `clause`. | Test |
 
 ## Dependencies
 
