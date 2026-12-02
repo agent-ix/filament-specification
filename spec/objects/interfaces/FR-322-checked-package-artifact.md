@@ -6,6 +6,12 @@ object: value_object
 relationships:
   - target: ix://agent-ix/filament-specification/FR-491
     type: references
+  - target: ix://agent-ix/filament-specification/FR-001
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-176
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-492
+    type: references
   - target: ix://agent-ix/filament-specification/FR-610
     type: references
   - target: ix://agent-ix/filament-specification/interface_004
@@ -199,7 +205,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 |---|---|
 | contract_version | exactly `filament.checked-package/v2` |
 | name | non-empty package identity; equal only when UTF-8 bytes are equal |
-| lock | source-document, edition, ordered semantic and assurance profile, dependency and required-feature identities; entries are `{authority, identity}` |
+| lock | source-document, edition, ordered semantic, assurance and composition profile selections, dependency and required-feature identities; entries are `{authority, identity}` |
 | lock_dependency_selections | lock member `/lock/dependency_selections`; one `{identity}` per directly imported library, strictly ascending UTF-8 byte order; multiplicity when none not stated in source; see Field sources |
 | lock_refinement_internals | lock member only; present only when some refinement list is non-empty, absent otherwise (absent is the empty list, never null or []) |
 | lock_dependency_clock_selections | lock member only; present only when a library unit of the closure takes a clock configuration from the compile request, absent otherwise (never null or []) |
@@ -242,13 +248,14 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   node alone, whose closed owner is `{kind: "model_root", identity}`. No lock row,
   digest or version exists for a model, and the host supplies
   the document under the identity at read and replay.
-- `lock` — exact source-document, edition, ordered semantic and assurance profile, dependency and
+- `lock` — exact source-document, edition, ordered semantic, assurance and composition profile, dependency and
   required-feature identities. A source-document entry is `{authority, identity}`
   and carries nothing else: no byte digest of the source exists anywhere in the
   package. A definition selection is a `DefinitionRef` `{authority, identity}`.
   Its `profile_selections` may include the `assurance_profile` role and exact
-  `filament.assurance.certified/v1` identity; this row is retained with its
-  source selections and is not a semantic layer.
+  `filament.assurance.certified/v1` identity, or `composition_profile` and
+  exact `filament.composition.guarantee-powerset/v1` identity; each row is
+  retained with its source selections and neither is a semantic layer.
 - `dependency_selections` — the libraries the unit imports directly
   ([FR-307](../../functional/tooling/FR-307-package-reusable-semantic-libraries.md)):
   one `DependencySelection` per directly imported library identity, each
@@ -5647,6 +5654,22 @@ or source text. The member coordinates in
 give the source order of the composition's members separately from this
 declaration order.
 
+**Composition fixed-point profile.** A `correspondence`/
+`component_composition` body's required `composition_profile` is `null` when
+the source composition has no `using` profile, or the exact
+`{authority, identity}` `DefinitionRef` selected by that source alias. The
+reader SHALL require a non-null value to equal exactly one
+`lock.profile_selections` row with role `composition_profile`; the only
+definition in this slice is `{authority: "agent-ix", identity:
+"filament.composition.guarantee-powerset/v1"}`. A wrong role, unselected,
+ambiguous or differing identity refuses `invalid_package`/
+`operation-law-unselected` at the body's `/composition_profile`. A body with
+`null` cannot authorize a cyclic fixed-point composition, even if the lock
+contains an unused composition profile. The selected DefinitionRef is part of
+the composition item's request identity, so a result for another profile
+cannot be reused. The V2 schema requires this member and admits only `null` or
+a closed `DefinitionRef`.
+
 **Rows of one declaration.** Names are unique per source declaration, not
 per row. One declaration can introduce several occurrences: a step relation
 has a `declaration` and a `claim` occurrence of its node; a hyper clause has a
@@ -7574,6 +7597,7 @@ Verification: Test (TC-1767-CP-02..CP-03; FSL reader route).
   the state-clause population name that lowers to it.
 
 | FR-322-AC-659 | A `value`/`map_value` node names an admitted map type and carries an ordered aggregate of two-term entry aggregates (key, value); each literal or reference has the corresponding declared type, its dependency list is exactly the unique node-id-ascending referenced-target set, and its structural path carries the map type and referenced targets in entry order. Empty map values are admitted. The reader refuses an entry with a non-aggregate body, other than two terms, a key/value term whose literal `type` or target `semantic_type` differs from the map type, a wrong dependency set, or a path disagreement at the map-value node; body walks visit referenced keys then values in entry order and omit the map container as a term. | Test (TC-2091) |
+| FR-322-AC-660 | The V2 schema requires each `component_composition` body to carry `composition_profile`, either null or a closed DefinitionRef. A source composition selecting `filament.composition.guarantee-powerset/v1` carries that exact ref in the body and one matching lock `profile_selections` row with role `composition_profile`; the reader admits it. A missing member or malformed ref is `malformed_wire`; a non-null body ref without exactly one equal lock row of that role refuses `invalid_package`/`operation-law-unselected` at the body member. Existing node-index vectors carry explicit null when no profile is selected. | Test (TC-233) |
 
 ## Status
 

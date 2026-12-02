@@ -45,6 +45,7 @@ Other definition families remain editable candidates under their owning tickets.
 | `filament.model.complete.rules/v1` | [Complete-model normalization rules](model-complete-rules.json) |
 | `filament.temporal.complete/v1` | [Complete temporal root](temporal-complete.md) |
 | `filament.assurance.certified/v1` (`assurance_profile` role) | [Certified-proof assurance profile](assurance-certified.md) |
+| `filament.composition.guarantee-powerset/v1` (`composition_profile` role) | [Guarantee powerset fixed-point profile](composition-guarantee-powerset.md) |
 
 ## Header-selectable layers
 

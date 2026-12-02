@@ -55,8 +55,8 @@ per inadmissible member.
 
 ### Declaration form
 
-`compose S rule R { components members }` declares composition `S` under
-rule `R`:
+`compose S rule R [using P] { components members }` declares composition `S`
+under rule `R`; optional `P` names a selected header profile alias:
 
 | Member | Meaning |
 | --- | --- |
@@ -67,6 +67,7 @@ rule `R`:
 | `depends C::G on D::H;` | a `liveness_dependencies` premise: liveness guarantee `G` of `C` depends on the progress of liveness guarantee `H` of peer `D` |
 | `supplies fair K Q D::T::o;` | a fairness constraint (FR-362) the composition supplies to its components |
 | `environment E by "s" ...;` | an `environment` premise, spelled as in [FR-490](../ir-proof/FR-490-spell-and-check-an-implementation-guarantee-declaration.md) |
+| `using P` | the exact source-selected composition profile governing a cyclic `assume-guarantee` graph; the profile defined in this slice is `filament.composition.guarantee-powerset/v1` |
 
 The **composed claim** is the conjunction of the declared component
 guarantees, each over its own component subject. The four FR-489 premise
@@ -102,6 +103,12 @@ The compiler SHALL refuse, in source order, naming the member:
    another (FR-489).
 5. A `supplies` or scheduling `environment` operation that is no operation
    of a component subject: `missing_declaration`/`missing-name`.
+6. `using P` naming no header-selected profile alias:
+   `missing_declaration`/`missing-name` at `P`; an alias whose selected
+   definition is not the composition profile refuses
+   `unknown_profile`/`wrong-selection-role` at `P`. The selected exact
+   definition is carried in `composition_profile` and joined to the lock by
+   FR-322.
 
 ### Dependency graph and cycles
 
@@ -109,12 +116,14 @@ The **dependency graph** has a node per declared guarantee and an edge
 `C::G → D::H` per `rely` and `depends` member. A strongly connected
 component of more than one node, or a node with an edge to itself, is a
 **cycle**. A cycle is not a static refusal and does not make the declaration
-ill formed: the declaration checks, and under every rule its
-composition item settles `unsupported`, form `fixed-point`, as FR-489 "Cycles"
-states, for that item alone, so the unit's other items are unaffected. No
-guarantee of the cycle is available as an assumption. FR-176's lattice, initial
-element and convergence rule are declared by no requirement yet, so this
-requirement derives no `fixed-point` slot.
+ill formed. Only a cycle under `assume-guarantee` with `using P`, where `P` is
+the selected alias for the exact `filament.composition.guarantee-powerset/v1`
+definition, is eligible for FR-176's fixed-point procedure. A cycle under
+another rule, with no `using P`, or with a different definition settles
+`unsupported` for that composition item alone. The body records
+`composition_profile` as that exact definition reference, or `null` when no
+profile is selected; the lock records the exact definition under the
+`composition_profile` role (FR-001, FR-322).
 
 ### Derived item and slots
 
@@ -122,7 +131,7 @@ A checked declaration `S` derives:
 
 | Rule | Item | Settled by |
 | --- | --- | --- |
-| `assume-guarantee` | one planner-local composition item (FR-368 "Item kinds"), whose obligation identity binds `S`'s node id, the package identity and every component subject identity | the planner, from [FR-492](../../objects/interfaces/FR-492-planner-settlement-request.md)'s settlement request; when the declaration is selected by name as an item of an analyze request, the same item is also written as one FR-331 `composition` request item whose `premises` and `assumptions` ("Assumption binding") answer to the registered assume-guarantee route, no new verb or request family |
+| `assume-guarantee` | one planner-local composition item (FR-368 "Item kinds"), whose obligation identity binds `S`'s node id, the package identity, every component subject identity and the exact `composition_profile` DefinitionRef or null | the planner, from [FR-492](../../objects/interfaces/FR-492-planner-settlement-request.md)'s settlement request; when the declaration is selected by name as an item of an analyze request, the same item is also written as one FR-331 `composition` request item whose `premises` and `assumptions` ("Assumption binding") answer to the registered assume-guarantee route, no new verb or request family |
 | `protocol-refinement`, `refinement-transfer`, `interface` | one FR-331 `composition` request item over the component subjects, negotiated as [FR-348](FR-348-admit-compositional-verification.md) states; FR-489's four lists are its `premises` member, spelled as FR-492's `slots` | the routed composition-capable provider; with none registered, `unsupported` (FR-348-AC-4) |
 
 The premise slots are, in this order: one `component-guarantee` slot per
@@ -147,29 +156,36 @@ slot per `depends`, one `fairness` slot per derived fairness premise and one
 
 ### Assumption binding
 
-The assumption set of a component guarantee `G` is derived from the declaration:
+The authorized peer set of a component guarantee `G` is derived from the declaration:
 the peer guarantees `H` that `G`'s `rely C::G on D::H` and
 `depends C::G on D::H` members name, as `premises`/`slots` indices of the
 `component-guarantee` entries over `D`'s subject at `H`'s clause, strictly
 ascending; an `H` that is not a declared `guarantee` has no entry to name and
 contributes no index (FR-492 "Interface mismatch" settles it). Under
 `protocol-refinement`, `refinement-transfer` and `interface`, which derive no
-assumption sets, every set is empty. Two routes carry the same derived set, and
-the set is part of the identity on each; a caller supplies no other:
+assumption sets, every set is empty. This is the exact assumption set for
+acyclic composition and unprofiled items. In a fixed-point round only, the
+provider request may name a subset of this set, and that subset must equal
+exactly the peer guarantees proved in the preceding round. The subset is part
+of request identity. Two routes carry the same derived key, and a caller
+supplies no other assumptions:
 
 - **FR-331 route.** The FR-331 `composition` request item (selected by name as an
   item of an analyze request, no new verb or request family) carries them as its
   ordered `assumptions` member beside `premises` (FR-331 "Items"): one strictly
   ascending array of `premises` indices per `component-guarantee` entry, in
-  `premises` order. It is request identity, and FR-331 refuses a request whose
-  array is not the derived one.
+  `premises` order. For ordinary settlement it is the complete derived peer
+  set; in a fixed-point round it is exactly the preceding-round proved peers
+  among that set. It is request identity, and FR-331 refuses a request whose
+  array does not match the applicable rule.
 - **FR-492 route.** A planner-local item has no FR-331 `composition` item, and
   `G`'s own item carries no assumptions. The `component-guarantee` slot key
   therefore carries the set itself: FR-492 "Request" adds to that slot's key the
   member `assumptions`, the strictly ascending array of the `slots` indices of
   the peer `component-guarantee` slots (the same indices as `premises`, since
-  `slots` and `premises` follow the one derived order). A result for `G` checked
-  under other assumptions, or under none, is therefore another key.
+  `slots` and `premises` follow the one derived order). In a fixed-point round
+  it is the exact intersection of that declared set with the previous round's
+  proved set. A result for `G` checked under another subset is another key.
 
 No assumption is a proof: it names the peer guarantee whose own settlement the
 composition still needs (FR-489 "Discharge").
@@ -179,9 +195,13 @@ composition still needs (FR-489 "Discharge").
 `S` is emitted as one `filament.checked-semantic-graph/v2` node with
 `node_tag: "correspondence"` and `semantic_form: "component_composition"`:
 
-- **body** — `{term: "component_composition", rule, components, guarantees,
-  relies, liveness_dependencies, supplies, environment}`, all required:
+- **body** — `{term: "component_composition", rule, composition_profile,
+  components, guarantees, relies, liveness_dependencies, supplies,
+  environment}`, all required:
   - `rule` — one of the four rule spellings;
+  - `composition_profile` — `null` when no source profile is selected, or the
+    exact `DefinitionRef` selected by `using P`; the latter must join one
+    `profile_selections` row of role `composition_profile` in the lock.
   - `components` — `{name: Identifier, package: PackageIdentity, subject:
     NodeRef}` per `component`;
   - `guarantees` — `{component: Identifier, clause: NodeRef}` per
@@ -281,12 +301,13 @@ separate lists and the same slots with the same identities.
 | FR-491-AC-1 | A `Producer`/`Consumer` declaration with three guarantees, one `rely`, one `depends` and one `supplies` member checks and derives the composition item and, in order, three component-guarantee slots (each keyed with its FR-176 assumption set), one rely slot, one liveness-dependency slot and one fairness slot per resolved constraint, the four lists kept separate. | Test (TC-985) |
 | FR-491-AC-2 | One `component` member, an unknown rule spelling and a member of another form refuse `invalid_syntax`; an unknown import alias, subject or clause refuses `missing_declaration`/`missing-name`; two components of one name refuse `invalid_model_binding`/`conflicting-binding`. | Test (TC-985) |
 | FR-491-AC-3 | A `rely` on a liveness guarantee, a `depends` on a safety guarantee, a `rely` whose guarantee is undeclared, and a `rely` of a component on itself each refuse `invalid_model_binding`/`malformed-declaration` naming the member. | Test (TC-985) |
-| FR-491-AC-4 | A mutual `depends` pair checks, under each of the four rules; its composition item settles `unsupported` (`unsupported-requested-capability`, form `fixed-point`, naming both guarantees), and the unit's other items are derived unchanged. | Test (TC-985) |
+| FR-491-AC-4 | A mutual `depends` pair without `using` a selected composition profile checks under each rule and settles `unsupported` (`unsupported-requested-capability`, form `fixed-point`, naming both guarantees); the unit's other items are derived unchanged. | Test (TC-985) |
 | FR-491-AC-5 | Under `interface`, the declaration derives one FR-331 `composition` request item whose `premises` member holds the four lists as FR-492 slots, and no planner-local item. | Test (TC-985) |
 | FR-491-AC-6 | The emitted `correspondence`/`component_composition` node reads back to the same declaration, lists and slot identities; each slot's source correspondence resolves to its member; a node whose `relies` are out of order refuses `invalid_semantic_graph`. | Test (TC-985) |
 | FR-491-AC-7 | A `compose Sys` whose two guarantees are authored in the reverse of their canonical body order carries a declaration occurrence at ordinal 0 and one generated occurrence per member, keyed by the canonical concatenation above, and passes the V2 schema. Each reads back with its own literal authored region, and its component-guarantee slots retain authored guarantee order and those exact regions. A fairness premise derived first by the first authored guarantee reuses that guarantee's coordinate. Reordering the node's source-map entries changes neither member attribution nor slot order. | Test |
 | FR-491-AC-8 | Independently mutate AC-7's otherwise valid package, retaining V2-schema and generic source-map validity: remove a member's occurrence and matching entry together; change both to an ordinal equal to the member count; change a member region to another locked source, outside the declaration interval, equal to the declaration interval, overlapping an earlier member's region, or two nonoverlapping regions; and replace the member's role in both its occurrence and entry with `expression`. The missing pair refuses `invalid_package`/`invalid-value` at `/source_map`; each other mutation refuses the same code and cause at that entry's `/source_map/{i}`. Separately, a region whose `start >= end` fails the preceding generic source-map check as `invalid_source_map` at `/source_map/{i}/regions/{j}`, before any composition member-coordinate check. No member inherits the declaration's region, and no source text is recompiled. | Test |
-| FR-491-AC-9 | Two `assume-guarantee` composition request items equal except that one component guarantee is checked under one more peer guarantee have different request identities, and the `component-guarantee` slot keys of the FR-492 route differ in `assumptions` the same way; an `assumptions` array that is not the one the declaration's `rely` and `depends` members derive is refused `invalid_runtime_input`/`invalid-value` (FR-331-AC-64). | Test (TC-985) |
+| FR-491-AC-9 | Two ordinary `assume-guarantee` composition request items equal except that one component guarantee is checked under one more peer guarantee have different request identities, and the FR-492 slot keys differ in `assumptions` the same way; an unauthorized `assumptions` array is refused `invalid_runtime_input`/`invalid-value` (FR-331-AC-64). In a selected fixed-point round, the only accepted subset is exactly the source-authorized peers proved in the previous round. | Test (TC-985) |
+| FR-491-AC-10 | A `compose` using a selected alias for `filament.composition.guarantee-powerset/v1` emits that exact DefinitionRef in `composition_profile`; an alias with another role refuses `unknown_profile`/`wrong-selection-role`, the body reference must join one lock selection of role `composition_profile`, and a cycle without the matching selection settles `unsupported` before provider calls. | Test (TC-985) |
 
 ## Dependencies
 

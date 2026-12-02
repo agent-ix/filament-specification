@@ -1090,7 +1090,8 @@ checked component packages. FR-491 owns its static meaning, refusals,
 dependency graph and derived slots.
 
 ```ebnf
-composition-decl    = 'compose', ident, 'rule', composition-rule, '{',
+composition-decl    = 'compose', ident, 'rule', composition-rule,
+                      [ 'using', ident ], '{',
                       component-decl, component-decl, { component-decl },
                       { composition-member }, '}' ;
 composition-rule    = 'assume-guarantee' | 'protocol-refinement'

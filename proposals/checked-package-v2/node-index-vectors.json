@@ -1,6 +1,6 @@
 {
   "version": "filament.checked-node-index-vectors/v1",
-  "note": "TC-233 NI-01..NI-12, NI-15..NI-24, NI-30..NI-36 and NI-38..NI-40 (FR-322 \"Operand index segments\"). Each case is an RFC 6902 patch over the base package, whose operand rows are [[], [], [0], [0]]. NI-30..NI-36 and NI-38..NI-40 are read with fixtures/positive-dependency-library.json supplied as the direct dependency test/predicates (19 nodes); a case with supplied also supplies it under each identity listed there. A schema of invalid fails the V2 schema and is malformed_wire at the patched member (locus); a schema of valid passes it and the reader's operand checks refuse malformed_wire, with no cause, at locus, before every semantic_graph check, unless expected names another outcome: passes_operand_checks (NI-24), passes_operand_and_duplicate_checks (NI-22), passes_operand_checks_with_dependency_position (NI-30), or a later refusal at locus (NI-23). NI-13 (the deep chain), NI-14 (the copied id), NI-25..NI-29 (request-style documents and the composition clause check) and NI-37 (a library clause node added) are built by the test, not published.",
+  "note": "TC-233 NI-01..NI-12, NI-15..NI-24, NI-30..NI-36 and NI-38..NI-40 (FR-322 \"Operand index segments\"). Each case is an RFC 6902 patch over the base package, whose operand rows are [[], [], [0], [0]]. NI-30..NI-36 and NI-38..NI-40 are read with fixtures/positive-dependency-library.json supplied as the direct dependency test/predicates (19 nodes); a case with supplied also supplies it under each identity listed there. A schema of invalid fails the V2 schema and is malformed_wire at the patched member (locus); a schema of valid passes it and the reader's operand checks refuse malformed_wire, with no cause, at locus, before every semantic_graph check, unless expected names another outcome: passes_operand_checks (NI-24), passes_operand_and_duplicate_checks (NI-22), passes_operand_checks_with_dependency_position (NI-30), or a later refusal at locus (NI-23). NI-13 (the deep chain), NI-14 (the copied id), NI-25..NI-29 (request-style documents and the composition clause check) and NI-37 (a library clause node added) are built by the test, not published. All published `component_composition` bodies in the patches carry the required `composition_profile` member as `null` when no source profile is selected (FR-322-AC-660).",
   "base": "fixtures/positive-dependency-call.json",
   "cases": [
     {
@@ -774,7 +774,8 @@
               "relies": [],
               "rule": "assume-guarantee",
               "supplies": [],
-              "term": "component_composition"
+              "term": "component_composition",
+              "composition_profile": null
             },
             "owner": {
               "authority": "agent-ix",
@@ -899,7 +900,8 @@
               "relies": [],
               "rule": "assume-guarantee",
               "supplies": [],
-              "term": "component_composition"
+              "term": "component_composition",
+              "composition_profile": null
             },
             "owner": {
               "authority": "agent-ix",
@@ -1024,7 +1026,8 @@
               "relies": [],
               "rule": "assume-guarantee",
               "supplies": [],
-              "term": "component_composition"
+              "term": "component_composition",
+              "composition_profile": null
             },
             "owner": {
               "authority": "agent-ix",
@@ -1149,7 +1152,8 @@
               "relies": [],
               "rule": "assume-guarantee",
               "supplies": [],
-              "term": "component_composition"
+              "term": "component_composition",
+              "composition_profile": null
             },
             "owner": {
               "authority": "agent-ix",
@@ -1281,7 +1285,8 @@
               "relies": [],
               "rule": "assume-guarantee",
               "supplies": [],
-              "term": "component_composition"
+              "term": "component_composition",
+              "composition_profile": null
             },
             "owner": {
               "authority": "agent-ix",
@@ -1407,7 +1412,8 @@
               "relies": [],
               "rule": "assume-guarantee",
               "supplies": [],
-              "term": "component_composition"
+              "term": "component_composition",
+              "composition_profile": null
             },
             "owner": {
               "authority": "agent-ix",
@@ -1534,7 +1540,8 @@
               "relies": [],
               "rule": "assume-guarantee",
               "supplies": [],
-              "term": "component_composition"
+              "term": "component_composition",
+              "composition_profile": null
             },
             "owner": {
               "authority": "agent-ix",
@@ -1685,7 +1692,8 @@
               "relies": [],
               "rule": "assume-guarantee",
               "supplies": [],
-              "term": "component_composition"
+              "term": "component_composition",
+              "composition_profile": null
             },
             "owner": {
               "authority": "agent-ix",
@@ -1817,7 +1825,8 @@
               "relies": [],
               "rule": "assume-guarantee",
               "supplies": [],
-              "term": "component_composition"
+              "term": "component_composition",
+              "composition_profile": null
             },
             "owner": {
               "authority": "agent-ix",

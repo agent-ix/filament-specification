@@ -63,6 +63,15 @@ assurance verification receipt (Quoin [FR-065](ix://agent-ix/quoin/FR-065)).
 It records neither review operations nor change-assurance evidence; it selects
 only the default proof-certification policy.
 
+When a source unit selects the exact identity
+`filament.composition.guarantee-powerset/v1`, the frontend shall recognize it
+with selection role `composition_profile`. This is a versioned composition
+capability, not a semantic layer: it adds no source forms and is recorded in
+the checked-package lock. A composition may bind it by its `using` alias as
+FR-491 states; only that exact selected definition authorizes the fixed-point
+rule, and its checked-package body repeats the exact definition reference for
+the reader to join with the lock (FR-322).
+
 The earlier `state-finite/1-draft` replacement proposal is superseded as an
 adoption candidate. Its bounded admission constraints are carried into the
 composed state definitions and [FR-019](FR-019-admit-native-source-profile.md),
@@ -115,6 +124,7 @@ definition and the FR-290 kind and extent its witness requests.
 | FR-001-AC-6 | A unit selecting `filament.state.core/v1` that declares a named predicate refuses `unsupported_construct`/`declaration-form` at the declaration, and one that calls `filter` refuses `unsupported_construct`/`expression-form` at the call, each naming `filament.state.core/v1`; both units selecting `filament.state.queries/v1` are admitted. | Test (TC-005) |
 | FR-001-AC-8 | A unit whose `profile` declaration names `filament.temporal.complete/v1` and whose declarations use a `time` member, a `Clock` field and an atomic clock constraint is admitted, and its selected definitions are the layer, `filament.model.complete/v1`, `filament.state.graph/v1`, `filament.state.queries/v1`, `filament.value.complete/v1`, `filament.state.core/v1` and no layer that requires the layer, with the definitions the package selections of the complete-value, complete-model and complete-temporal roots select. The same unit with a `profile` declaration naming `filament.model.complete/v1` refuses the `time` member `unsupported_construct`/`declaration-form` at the declaration, naming `filament.model.complete/v1` and the required layer `filament.temporal.complete/v1`. | Test (TC-005) |
 | FR-001-AC-9 | A unit selecting `filament.assurance.certified/v1` is admitted with the same source forms as the unit with no profile; it selects no semantic layer, and its checked-package lock contains exactly one `assurance_profile` selection for `{authority: "agent-ix", identity: "filament.assurance.certified/v1"}`. | Test (TC-005) |
+| FR-001-AC-10 | A unit selecting `filament.composition.guarantee-powerset/v1` selects exactly one `composition_profile` lock entry for that definition, adds no source forms or semantic layer, and a composition `using` its alias binds the same identity in its checked-package body. | Test |
 | FR-001-AC-7 | A refinement governed by the infinite-trace profile admits a `mod` row and an `a div b` row in a unit whose own declarations select no layer; the unit's package selection then holds the `always` roles and exactly one integer-division law (`selection_trigger_unsatisfied` when no law is selected), and its `definition_selections` name the floor law when the unit's `integer_division_profile` selects floor and the Euclidean law when it selects Euclidean; a Boolean field row `ready = protocol Fill` naming a protocol declared in the unit refuses `unsupported_construct`/`expression-form` at the `protocol` token, naming `filament.protocol.complete/v1`, the layer that admits the form and that the rows' layer set lacks. | Test (TC-310) |
 
 ## Dependencies
