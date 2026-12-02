@@ -612,7 +612,7 @@ different states.
 
 A time-window-measure form (FR-421 "Time-window measures") is a `steps` or
 `accumulate` measure within a time horizon `h`, or a `fraction` over `[0, h]`
-`weighted by R`, read `on origin`. Its window clock takes the deadline clock's
+`weighted by R` or `weighted by delay`, read `on origin`. Its window clock takes the deadline clock's
 slot as `["window", H, w]`: `H` is the scaled horizon `scale · h` and `w` the
 scaled time since the activating position. `w` is 0 at position 0, is advanced
 by every delay move while the measure is undecided, capped at `H + 1`, is reset
@@ -622,8 +622,9 @@ accumulator components are FSL FR-196's alternatives, with the monitor's
 positions: the monitor is `["measure", null, phase]` for `steps` and
 `accumulate`, `phase` exactly one of `inactive`, `active`, `complete`,
 `censored` and `unactivated`, and `["fraction", null, phase]` for the weighted
-fraction, `phase` `collecting` until the reward of the step leaving the
-window's last position has been read and `complete` after it. The
+fraction. For a reward weight, `phase` is `collecting` until the reward of
+the step leaving the window's last position has been read and `complete`
+after it; the duration-weighted completion rule is below. The
 accumulator is `["steps", activated, amount]` for `steps`,
 `["reward", activated, reward, unit, amount]` for `accumulate` and
 `["weighted-fraction", weight, unit, true_sum, total_sum]` for the weighted
@@ -636,6 +637,38 @@ for the `time-window-measure` form beside its `elapsed-quantile` key slot
 (QSL-3672). The key names no time-lock: the checker values a time-locked
 state from its own window clock and monitor, as FR-416 "How claims read a
 time-lock" and FR-407 "Fraction" read it (FR-751).
+
+For a finite elapsed-window fraction `weighted by delay`, the accumulator
+SHALL be `["weighted-fraction", "delay", unit, true_sum, total_sum]`.
+The literal `"delay"` distinguishes elapsed duration from a declared reward;
+it is not a reward Identifier. `unit` SHALL be the authenticated timed
+objective's time UnitId in the existing unit-key encoding. Both sums SHALL
+be reduced exact nonnegative rationals in that unit, not scaled tick counts.
+The declared-reward array alternative and its existing bytes are unchanged.
+This alternative belongs only to a finite elapsed-window fraction; it
+creates no untimed measure, expected-reward or long-run certificate family.
+
+While the fraction is collecting, a legal delay contributes its duration
+clipped to the part before the window's endpoint to `total_sum` and, when
+the predicate holds at the last actual position, to `true_sum`. A delay
+creates no position and does not change that predicate reading. A discrete
+operation changes the held reading to its actual post-position's reading
+and contributes no duration itself. At the endpoint the fraction is complete;
+an operation or position exactly there has zero remaining duration. Splitting
+a delay into private construction moves SHALL preserve the accumulated
+duration and SHALL NOT add predicate observations. A legal quiescent suffix
+contributes the remaining window duration using its held reading. A time-lock
+before completion retains FR-407's time-lock value, rather than filling a
+frozen run's missing duration. A window of zero duration retains two zero
+sums and FR-407's undefined zero-weight reading, never a fabricated denominator.
+
+The checker SHALL derive the weighting from the original checked claim and
+derive the time unit, elapsed clock, last actual reading, clipped durations,
+phase and sums independently. It SHALL reject a Delay accumulator offered
+for a reward-weighted claim or the reverse, an unknown weighting literal,
+an unauthenticated time unit, or values whose keys differ from that rebuild.
+These rules do not change FR-421's admission table or admit a free-delay
+claim through the Given digital row.
 
 ## Carriage
 
@@ -681,6 +714,9 @@ and the probabilistic claim), never a proof about them.
 | FR-725-AC-20 | A single Call receiver has two A identities A0/A1 from nonrandom parameter `n in {0,1}` and one B identity, all Given delay 1, with workload operation weights A = B = 1. A0/A1 set separate flags; B records their conjunction, disables all identities and enters a quiescent idle success tail. Original initial per-identity shares are `1/4`, `1/4`, `1/2`; honest General evidence has long-run success expectation `(1/2)*(1/3) = 1/6`. Recomputing the remaining A operation weight after the first A, yielding `1/4`, is rejected against the original immutable fire law. | Test |
 | FR-725-AC-21 | At true state s, A waits 1 and returns to s, B waits 1 and goes to false state t, and C at t waits 1 and returns to s, with strong fairness for B. Honest General evidence for the maximum initial envelope 1 uses the possibly unfair gain-optimal core A at s / C at t and independently established fair approximation controllers. Choosing B at s with any fixed rational probability `0 < delta < 1` has exact ratio `1/(1+delta)`, below 1 and tending to 1; increasingly sparse B/C excursions witness the fair limit. The checker accepts the envelope only after proving fair approximation coverage, proper routing, each controller's positive rate and the causal geometric error bound chosen after that rate. Treating core A alone as fair evidence, claiming a fixed delta controller attains 1, omitting the B/C cover or using an unestablished rate is rejected. | Test |
 | FR-725-AC-22 | On the Timer-return model below, honest independently reconstructed General evidence establishes maximum initial envelope 1 using an observation-free positive-elapsed core inside an independently accepting covered component. Every finite approximation retains the original fairness, recurrent actual observations and positive elapsed. Acceptance requires proper routing, positive core denominators, common core ratio and converging approximation ratios; each approximation's own positive rate is established before its geometric error budget. The paired one-way clock-P model has both initial envelopes 0; admitting its virtual waiting core as an independent staying payoff is rejected. Source claims use the legal interior bound `rational(1,2)`. | Test |
+| FR-725-AC-23 | On FR-421-AC-15's Given `Send` under its workload, `mean of (fraction holds(c.phase = 1) over [0 ms, 5 ms] weighted by delay) <= 0.5` is refuted with initial value `3/5`, and its `<= 0.6` form is proved with initial value `3/5`; an independent checker accepts their `time-window-measure` certificates. The terminal accumulator is `["weighted-fraction","delay",unit,["3","1"],["5","1"]]`, with the original ms UnitId: phase 0 lasts 2 ms and phase 1 contributes only the 3 ms before the endpoint, not the full 10 ms to reply. Delay subdivisions add no observation, and a post-position exactly at the endpoint adds no duration. Existing reward-weighted certificates of AC-4 retain their bytes and value `3/4`. | Test |
+| FR-725-AC-24 | In the same two-step model with Given send delay `1/2 ms`, reply delay `3/2 ms` and window `[0 ms, 5/2 ms]`, the delay-weighted phase-1 fraction is `3/5`. The scale-2 digital product's terminal sums are physical durations `3/2` and `5/2` ms, encoded `["3","2"]` and `["5","2"]`, not tick counts 3 and 5. The final half millisecond in the quiescent phase-2 suffix contributes only to the denominator. A zero-duration window retains sums 0/0 and the existing undefined zero-weight reading; a time-lock before the endpoint retains FR-407-AC-27's value rather than being completed as a quiescent suffix. | Test |
+| FR-725-AC-25 | For AC-23's honest certificate, replacing the Delay literal with a declared reward identity, changing either duration sum or the time unit, or replacing its complete phase with collecting fails independent reconstruction. The same Delay keys offered for AC-4's reward-weighted objective are rejected before numerical acceptance. An unknown literal `"elapsed"`, numeric weight, null time unit, added accumulator member, or noncanonical rational is refused as a malformed key; no case produces a numeric proof. | Test |
 
 ### FR-725-AC-22
 
