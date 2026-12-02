@@ -1273,7 +1273,7 @@ aggregate-term = ( 'count' | 'sum' | 'min' | 'max'
 window         = '[', horizon, ',', horizon, ']' ;
 temporal-primary =/ aggregate-atom ;
 
-time-decl      = 'time', ident, ( 'dense'
+time-decl      = 'time', ident, [ '::', member-name ], ( 'dense'
                                 | 'tick', qualified-name, 'period', quantity-literal ),
                  'unit', qualified-name, ';' ;
 time-invariant = 'time', 'invariant', ident, 'when', block,

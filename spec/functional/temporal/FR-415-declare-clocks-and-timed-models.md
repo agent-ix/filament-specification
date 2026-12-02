@@ -60,6 +60,35 @@ A state model declares at most one `time` member:
 - `time M tick O period p unit u` — digital time counted by occurrences of
   operation `O` of the model, each occurrence advancing time by `p`.
 
+For a selected model alias, the explicit forms are `time M::T dense unit u`
+and `time M::T tick O period p unit u`. The frontend SHALL resolve `M` as
+the authored model selection and `T` as an object-type member of that
+authenticated model, through the same member-name resolution as `M::T` in
+a type position. It SHALL bind the timed root's `model` reference to the
+unique checked semantic model node for that exact object-type declaration.
+No node is selected by declaration or graph order, a matching spelling in
+another package, or a fallback identity. An absent alias or member SHALL
+refuse `missing_declaration`/`missing-name` at that segment; a member that
+does not denote an object type in that authenticated model SHALL refuse
+`ill_typed`/`type-mismatch` at `T`; multiple candidate model nodes for that
+declaration SHALL refuse `ambiguous_declaration`/`ambiguous-name` at `T`.
+These checks apply to dense and tick sources alike.
+
+The bare selected-alias form `time M ...` SHALL retain the unique-model-node
+rule: no candidate refuses `missing_declaration`/`missing-name` and several
+candidates refuse `ambiguous_declaration`/`ambiguous-name` at `M`. An
+explicit `M::T` selects the timed root and its state-object context; the
+model alias `M` SHALL remain the state-world scope. The selector SHALL NOT
+split that world by object type or discard any of its state, populations,
+operations or clocks, just as the source-object time spelling selects a
+root without filtering the source model. Clock-place admission and
+validation still apply to every clock of that world. Two time members for
+one selected model, even if they name different owner types or different
+aliases of the same selection, SHALL refuse
+`invalid_timed_model`/`duplicate-time-source`. The one-segment source-object
+form is unchanged; a qualified form's first segment SHALL be a selected
+model alias and SHALL NOT fall back to a source object type.
+
 For a checked tick source, `O` is represented by a `state`/`operation_anchor`
 node. Its `context` is the tick source's explicit `model` reference and equals
 the timed root's `model` reference. The anchor's operation name resolves to an
@@ -545,6 +574,10 @@ work limit was reached.
 | FR-415-AC-26 | A task-automaton search charges one unit immediately before each expanded product node, including its source and task successor enumeration; the default is `1,048,576` under `zone_check.max_task_product_work`, a request setting of `limits.max_task_product_work` changes that effective bound, and a zero value is refused. Reaching the bound settles incomplete with `limit-reached` naming `max_task_product_work`, the bound and `zone_check.max_task_product_work`, with `task_search` whose frontier marks `work-limit`; an unresolved continuous demand, budget-change or queue choice before the bound settles incomplete with `bounded-search-incomplete{reason: unresolved-dynamics}` and a replayable `task_search` frontier marked `unresolved-choice` with an open set that names demand, budget-change or queue, with no `limit` member. | Test (TC-431) |
 | FR-415-AC-27 | With `m` typed by a domain package map type whose `keys` is `Text`, whose `values` is `Timer` (`Timer { x: Clock; n: Int }`) and whose `bound` is `{lower: 0, upper: 2}` (`Map<Text, Timer>[0, 2]`), the place of `x` under the entry of key `"a"` is the instance `Call.m.["a"].x` of the one template `clock_place` whose slot step's selector is the `Text` type node, live exactly while `m` holds `"a"`; inserting the entry `"0"` (ascending before `"a"`) or removing another entry leaves `Call.m.["a"].x` naming the same clock with its value; `ref(self.m[k].x)` refuses `ill_typed`/`type-mismatch` at the `ref`; a snapshot `Reference<Clock>` naming that `clock_place` with slot `0` refuses `invalid_runtime_input`/`invalid-value`; the map type with `keys` `Timer`, `record Cfg { a: Boolean }` or an option value type over `Text` refuses `ill_typed`/`operator-ineligible` at its key type; and the clock dimension contributed by `m` is `2` per object. | Test (TC-367) |
 | FR-415-AC-28 | With tuple `Slot(Clock, Integer)` and `union Phase { Armed(Clock), Idle }` as fields `s` and `p`: `self.s.0 >= 2 ms` is a guard on the place `s.0`, which exists in every state; `present(self.p.Armed) and value(self.p.Armed) >= 1 ms` is a guard on the place `p.Armed`, false while `p` is `Idle`, and `value(self.p.Armed) >= 1 ms` alone refuses `undefined_expression`/`unproved-presence`; `self.p = Phase::Armed(0 ms)` resets `p.Armed` and makes it present, `self.p = Phase::Idle` drops it, and neither place holds a presence bit; `s1 = s2` over `Slot` and `p1 = p2` over `Phase` refuse `invalid_timed_model`/`clock-read-outside-constraint`. | Test (TC-1361) |
+| FR-415-AC-29 | For a selected model `M` containing object types `Pair` and `Node`, `time M::Pair dense unit ms` binds the timed root to `Pair`'s exact checked model-node identity and retains both types' objects, populations, operations and clocks in one state world. Reversing their declaration or graph order changes no binding. The bare `time M dense unit ms` refuses `ambiguous_declaration`/`ambiguous-name` at `M`. | Test (TC-367) |
+| FR-415-AC-30 | `time Missing::Pair dense unit ms` and `time M::Missing dense unit ms` refuse `missing_declaration`/`missing-name` at the absent segment. `time M::Count dense unit ms`, where `Count` is a scalar or record value type, and an object-type binding outside M's authenticated selected model refuse `ill_typed`/`type-mismatch` at the owner segment. Two candidate model nodes for the selected object-type declaration refuse `ambiguous_declaration`/`ambiguous-name` there. | Test (TC-367) |
+| FR-415-AC-31 | In a clock-free model `M` with `Pair` and `Node`, `time M::Pair tick M::Pair::step period 1 ms unit ms` is admitted with the tick operation anchor's context and timed root's model both `Pair`'s node. A tick anchor whose context is `Node` refuses `missing_declaration`/`missing-name` at the operation name. Adding a second time member for `M::Node` refuses `invalid_timed_model`/`duplicate-time-source`; adding a clock under the tick source retains `clock-without-dense-time`. One-segment source-object time forms are unchanged, and `SourceObject::T` with no model alias `SourceObject` refuses `missing_declaration`/`missing-name` at `SourceObject`. | Test (TC-367) |
+| FR-415-AC-32 | A checked timed root selecting Pair admits its world's Node clock-place rows, Node operation guard/reset/urgency anchors, and an item over Node. Clock paths join through their actual declaring types under the authenticated selected-model resolution; base and point-qualified operation anchors keep equal exact context and operation identities. The item's model subject and over-type remain those of the selected world, not a Pair-only world. Substituting a foreign/unselected declaring type, operation context or over-type refuses at its existing malformed-clock-place, timed-node-reference or item-subject/type check, respectively; equal spelling alone never establishes membership. | Test (TC-367) |
 
 ## Dependencies
 
