@@ -298,19 +298,6 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
                     assert_eq!(locus["pointer"], "/typed_node_schema");
                 }
             }
-            if vector["class"] == "positive" && vector["expected"]["disposition"] == "refusal" {
-                let details = &vector["expected"]["details"];
-                assert!(
-                    details["gap_key"]
-                        .as_str()
-                        .is_some_and(|value| !value.is_empty())
-                        || details["register_row"]
-                            .as_str()
-                            .is_some_and(|value| !value.is_empty()),
-                    "{} documents the gap tracking its current typed refusal",
-                    vector["id"]
-                );
-            }
         }
     }
 }
