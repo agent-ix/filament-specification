@@ -78,14 +78,17 @@ local Rust boundary:
     `B1` depends on `A1` and `B2`, and `B2` depends on `A2` and `B1`; and
     acyclic `Tail` at slot 4 depends on `B1`. Supply only exact FR-331
     request/result values through the existing `guarantees` pool, and make all
-    five guarantees prove through the dependency-first evaluation. Include
+    five guarantees prove through the dependency-first evaluation. The
+    schedule has three groups: Alpha's cyclic SCC, Beta's cyclic SCC, and
+    `Tail` as an acyclic singleton. Include
     Alpha's empty, growth and equality rounds, and Beta's empty, growth and
     equality rounds. In round 0 prove `A1` and `B1` only; in round 1 prove
     `A2` and `B2`; round 2 proves both members in each group again. For Beta's
     requests, include the already-proved Alpha peer indices in each exact
     request key while its group's `assumptions`
-    contains only Beta's local prior-round set. Put `Tail`'s request in the
-    ordinary source-derived key; do not place it in a fixed-point group.
+    contains only Beta's local prior-round set. `Tail`'s singleton group has
+    kind `acyclic`, one round numbered 0 with empty local assumptions, and its
+    exact source-derived request key `[2]`.
 20. Build two independent two-guarantee cyclic SCCs at slot vectors `[0, 1]`
     and `[2, 3]`. Supply their results with the guarantee pool in reversed
     order, then in canonical order, with both SCCs settling fully.
@@ -130,17 +133,22 @@ local Rust boundary:
     (`inconclusive`, `tested`, `absent`, and `absent` for the pool entry over
     another subject), never `refuted`; the last case `inconclusive`,
     `premise-unproved`.
-19. `discharge.iterations` contains exactly two groups, in order:
-    `{scc: 0, component_guarantees: [0, 1]}` and
-    `{scc: 1, component_guarantees: [2, 3]}`. Both groups use local rounds
+19. `discharge.iterations` contains exactly three groups, in order:
+    `{scc: 0, kind: cyclic, component_guarantees: [0, 1]}`,
+    `{scc: 1, kind: cyclic, component_guarantees: [2, 3]}`, and
+    `{scc: 2, kind: acyclic, component_guarantees: [4]}`. Every result record
+    repeats its group's `scc` marker and names its slot: Alpha's member records
+    use `scc: 0` with slots 0 and 1, Beta's use `scc: 1` with slots 2 and 3.
+    The first two groups use local rounds
     `[0, 1, 2]`, with local assumption sets `[]`, `[0]`, `[0, 1]` for Alpha
     and `[]`, `[2]`, `[2, 3]` for Beta. Every round has exactly two result
     entries in its group's slot order. Beta's round-0 request keys carry Alpha
     peer indices `[0]` and `[1]`; round 1 carries `[0]` for `B1` and `[1, 2]`
     for `B2`; round 2 carries `[0, 3]` for `B1` and `[1, 2]` for `B2`, while
-    the Beta group assumptions remain local. The
-    `Tail` result uses its exact source-derived peer key `[2]` and occurs in no
-    iteration group. All guarantees prove and the composition is `proved`.
+    the Beta group assumptions remain local. `Tail`'s singleton group has
+    round `[0]`, empty local assumptions, and one result record `{scc: 2,
+    slot: 4}` whose exact source-derived peer key is `[2]`. All guarantees
+    prove and the composition is `proved`.
 20. Both pool orders produce the same groups and local rounds:
     `scc: 0` for `[0, 1]`, then `scc: 1` for `[2, 3]`; each local round
     sequence starts at zero. The output is dependency-first with the
