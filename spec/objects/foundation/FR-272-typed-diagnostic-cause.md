@@ -10,6 +10,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-274
     type: references
+  - target: ix://agent-ix/filament-spec-language/FR-101
+    type: references
 ---
 # FR-272: Typed diagnostic cause
 
@@ -88,6 +90,7 @@ distinguishing causes" table. It is proposed, not adopted.
 | `duplicate_selection` | `duplicate-identity` | The repeated domain-package `identity` and both the already-selected and newly-requested domain-package document. |
 | `conflicting_declaration` | `duplicate-declaration` | `subject`: the repeated resolved declaration identity, whatever its declaration kind (the operation identity or `DeclarationKey` that two operation bodies resolve to after local aliases are resolved or the name two tasks share) and `related`: both declarations, each with its label span or, for a domain package declaration, its selection row and IR node identity, in source-unit order and then lock order. No partial package or dispatch table is produced. |
 | `stage_limit_exceeded` | `input-bytes-exceeded`, `token-count-exceeded`, `node-count-exceeded`, `edge-count-exceeded`, `occurrence-count-exceeded`, `diagnostic-count-exceeded`, `work-budget-exceeded`, `rational-bits-exceeded` | `kind`: the exceeded limit's kind, as one exact cause-tag spelling of this row (for example `input-bytes-exceeded` or `node-count-exceeded`), `bound`: its configured bound, `actual`: the actual counter, `setting`: the limit's FR-461 setting name (for example `s3.nodes`), and the source location where it was reached, when known. No cause names a depth (FR-460). S1's token ceiling carries `token-count-exceeded`. The S3 exact-value ceiling (the bit length of a written rational, decimal or quantity magnitude, and of a distribution total) carries `rational-bits-exceeded`, with `setting` `s3.rational_bits`. The I2 reader's edge, occurrence and source-map, and diagnostic-entry limits carry `edge-count-exceeded`, `occurrence-count-exceeded` and `diagnostic-count-exceeded`, respectively. The FR-330 ContractPackage reader reports a limit stop as `stage_limit_exceeded` at stage `package_read`, with the cause its incomplete `limit_kind` selects one-to-one: `bytes` carries `input-bytes-exceeded`, `nodes` `node-count-exceeded`, `edges` `edge-count-exceeded`, `occurrences` `occurrence-count-exceeded` and `work` `work-budget-exceeded`; its `limit` is the cause's `bound`, its `consumed` the `actual`, its `path` the location (FR-274), and `setting` is `CheckedPackageReadLimits.<limit_kind>`, the member name of the reader's limits argument and not an FR-461 dotted setting (FR-330). It reports no `diagnostic-count-exceeded`: a ContractPackage has no diagnostics collection. |
+| `invalid_model_transition` | `noncanonical-text`, `null-receiver`, `noncanonical-identity` | For `noncanonical-text`, retain `site`, the original transition site: exactly `{type: "operation"}`, `{type: "receiver"}` or `{type: "argument", index: U64String}`. `index` is the original zero-based native argument index, as an exact canonical unsigned decimal string. For `null-receiver`, retain exactly `site: {type: "receiver"}`. For `noncanonical-identity`, omit `site`: the original identity-encoding refusal has none. These are the original native `NotCanonicalJson`, `NullReceiver` and transition-identity `IdentityRefusal::NonCanonical`, respectively. No message, input path, operation name or fabricated site substitutes for that classification. Input-byte and allocator refusals retain their existing distinct mappings. |
 | `noncanonical_wire` | `inexact-integer`, `inexact-number` | `document_pointer`: the RFC 6901 pointer of the first such number in document order, each member name escaped (`~` as `~0`, `/` as `~1`) and each array element named by its decimal index. `inexact-integer` is a number whose text denotes a whole value of magnitude above 2^53 (9007199254740992), however it is spelled; `inexact-number` is any other number whose text's exact decimal value differs from the exact value of the shortest round-trip text of its nearest IEEE 754 double. The checked-package V2 reader's refusal of non-canonical bytes (FR-322) is about the byte stream and carries neither cause nor `document_pointer`. |
 | `unknown_contract_version` | None; the code is the whole classification, as for noncanonical_wire | `locus`: the node_id of the node at which the reader reached it, and `document_pointer`, each when the reader has one. Also `contract_version`: the received version string, exact and unnormalized. |
 | `malformed_wire` | None; the code is the whole classification, as for noncanonical_wire | `locus`: the node_id of the node at which the reader reached it, and `document_pointer`, each when the reader has one. |
@@ -174,6 +177,37 @@ predicate" (`runtime_invariant`).
   "Missing versus explicit null may not be collapsed into a generic absent
   value" for `invalid_model_binding`.
 
+## Model-transition caller refusals
+
+A producer SHALL classify the original native model-transition refusals as
+`invalid_model_transition` with the exact three variants and payloads above.
+This is the caller-refusal policy for unencodable exploration keys and
+transition identities (FSL FR-101), not evidence of a broken invariant. The
+producer SHALL retain the original constructor's operation-before-receiver-
+before-argument precedence and the actual first argument index; it SHALL NOT
+reparse input, infer a site from a name or replace the original cause.
+`noncanonical-text` includes malformed JSON and otherwise valid JSON unequal
+to its RFC 8785 re-encoding. `null-receiver` names an explicitly supplied JSON
+`null`, not an absent receiver. The native constructor checks receiver
+canonicality before it can report `NullReceiver`; that variant can occur only
+at the receiver, with no argument index. `noncanonical-identity` preserves the distinct
+native identity-encoding refusal and has no constructor site.
+
+The diagnostic's `detail` is exactly `{site}` for the first two variants and
+absent for `noncanonical-identity`. Site objects are closed: only the argument
+arm has an `index`, which is required. The causes are reserved to this code;
+unknown causes, cross-code pairings, missing or extra payloads and guessed
+sites SHALL be refused. The existing input-byte limit and native allocation
+outcomes SHALL NOT be reclassified as one of these semantic refusals.
+
+When those existing input-byte or allocation outcomes originate in an
+`InvalidModelTransition`, their existing detail SHALL additionally retain the
+original typed `site` above. That optional context changes neither their
+catalog pair nor their existing limit/requested fields. A corresponding
+`IdentityRefusal` has no site, so its producer SHALL omit it. A present site
+SHALL satisfy the same closed native site grammar; an absent original site
+SHALL NOT be reconstructed from input text or error class.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -211,11 +245,13 @@ predicate" (`runtime_invariant`).
 | FR-272-AC-31 | A hybrid provider's `unsupported_construct`/`expression-form` for the flow `v' = -a / (1 + v)` of `Moving` carries `detail` `form`, `declaration`, `mode`, `variable` `v`, `backend` and `locus` and no profile, and is admitted; the same cause from the checker for a form a profile prohibits still carries the profile. | Test (TC-2049) |
 | FR-272-AC-32 | The native-diagnostics row and this requirement's row of `invalid_capability` each list `value-validity-not-unbounded`, name its payload (the backend identity and the modes the manifest advertises for `value-validity`) and scope it to a host that admits an external `value-validity` provider solely for unbounded operands (FSL FR-968). At such a host, an external provider whose manifest advertises `value-validity` only in the `bounded` mode is refused with `invalid_capability`/`value-validity-not-unbounded` carrying its backend identity and `["bounded"]`, and does not register; the general registry admits the same bounded-only manifest (NG-02, NG-05, NG-06) and never raises this cause. | Test (TC-271) |
 | FR-272-AC-34 | The native-diagnostics row and this requirement's row of `invalid_capability` each list `invalid-memory-models`; each states that this registration cause names only a defective `memory_models` member and retains the backend identity and the defect `empty`, `duplicate-label` or `non-temporal`, with the offending model label for `duplicate-label`. Neither row assigns these memory-model defects to `invalid-dynamics`. | Test |
+| FR-272-AC-35 | Model-transition diagnostics preserve the refusal family `invalid_model_transition` and exactly its three causes. `noncanonical-text` admits each original operation, receiver and argument site, preserving index `"0"` and `"18446744073709551615"`; `null-receiver` admits only the receiver site; `noncanonical-identity` has no site/detail. Missing, unknown, cross-code or extra causes/site/payload members, a non-argument index, absent argument index, numeric/negative/padded/overflow index and any fabricated identity site are refused. Existing input-byte/allocation pairs retain an original constructor site when supplied and omit it for an identity refusal; their existing fields and all other diagnostic pairs remain unchanged. | Test |
 
 ## Canonical cause payload contract
 
 Cause payload fields use these exact ordered names when applicable:
 `subject`, `stage`, `definition`, `capability`, `label`, `expected`, `actual`,
+`site`,
 `flags`, `path`, `document_pointer`, `related`, `kind`, `bound`, `limit`, `setting`, `consumed`,
 `upstream`, `requested`, `required`, `accounting_contract`, `next_charge`, `charge_point`, `limit_kind`, `contract_version`, `locus`, `request_index`, `family`, `backend`, `resource`, `option`, `not_digitisable`, `form`, `reason`, `models`. In an `unsupported_projection`/`unsupported-requested-capability` cause, `kind` is the item's FR-290 kind label, `form` the obligation form the arm does not discharge, and `reason` the arm's closed reason word for it (for example FR-485 "Frame"'s `no-contract-level-reading`); `models` is, where the arm names the models of a refusal, the array of those models' names, the context model first (FR-485 "State record" `cross-model-state`). `not_digitisable` is `{rule, span: {start, end}}`: `rule` one of `clock-atom`, `second-bounded-operator`, `two-sided-interval`, `nested-bounded-operator`, `fairness-over-clock-constraint`, `always-possible` and `unique-path`, and `span` the byte range in the unit source of the declined part. `option` is a backend option name an FR-331 request item carries (FR-779). `setting`
 names the FR-461 setting that raises a limit. `kind` names a limit's kind as one exact ASCII string, the cause-tag spelling FSL emits for it (for example `input-bytes-exceeded`, `node-count-exceeded`) or, for `identity-byte-bound-reached`, the encoder limit kind as the `runtime_invariant` row spells it, never prose; `bound` its configured value, or for `identity-byte-bound-reached` the byte bound derived from the population's members; `required` the amount a failed encoding needed; `limit` is the effective limit of an `insufficient-next-charge` charge record. `label` names which

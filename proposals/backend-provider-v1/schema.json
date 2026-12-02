@@ -203,8 +203,33 @@
       ]
     },
 
+    "ModelTransitionSite": {
+      "description": "The original native constructor site; only Argument has a zero-based exact native index.",
+      "oneOf": [
+        {"type": "object", "required": ["type"], "properties": {"type": {"const": "operation"}}, "additionalProperties": false},
+        {"type": "object", "required": ["type"], "properties": {"type": {"const": "receiver"}}, "additionalProperties": false},
+        {"type": "object", "required": ["type", "index"], "properties": {"type": {"const": "argument"}, "index": {"$ref": "#/$defs/U64String"}}, "additionalProperties": false}
+      ]
+    },
+    "ModelTransitionDiagnostic": {
+      "description": "FR-272: the closed original semantic model-transition refusals; byte limits and allocator failures keep their existing families.",
+      "type": "object",
+      "required": ["code", "cause"],
+      "properties": {"code": {"const": "invalid_model_transition"}, "cause": {"type": "string"}, "detail": {}},
+      "oneOf": [
+        {"properties": {"cause": {"const": "noncanonical-text"}, "detail": {"type": "object", "required": ["site"], "properties": {"site": {"$ref": "#/$defs/ModelTransitionSite"}}, "additionalProperties": false}}, "required": ["detail"]},
+        {"properties": {"cause": {"const": "null-receiver"}, "detail": {"type": "object", "required": ["site"], "properties": {"site": {"type": "object", "required": ["type"], "properties": {"type": {"const": "receiver"}}, "additionalProperties": false}}, "additionalProperties": false}}, "required": ["detail"]},
+        {"properties": {"cause": {"const": "noncanonical-identity"}}, "not": {"required": ["detail"]}}
+      ],
+      "additionalProperties": false
+    },
     "DiagnosticCause": {
       "description": "FR-272: a typed diagnostic cause: its code family, its closed variant and, keyed by FR-272 payload names, the payload the variant requires.",
+      "allOf": [
+        {"if": {"properties": {"code": {"const": "invalid_model_transition"}}, "required": ["code"]}, "then": {"$ref": "#/$defs/ModelTransitionDiagnostic"}},
+        {"if": {"properties": {"cause": {"enum": ["noncanonical-text", "null-receiver", "noncanonical-identity"]}}, "required": ["cause"]}, "then": {"properties": {"code": {"const": "invalid_model_transition"}}}},
+        {"if": {"oneOf": [{"properties": {"code": {"const": "stage_limit_exceeded"}, "cause": {"const": "input-bytes-exceeded"}}, "required": ["code", "cause"]}, {"properties": {"code": {"const": "resource_exhausted"}, "cause": {"const": "allocation-failed"}}, "required": ["code", "cause"]}]}, "then": {"properties": {"detail": {"properties": {"site": {"$ref": "#/$defs/ModelTransitionSite"}}}}}}
+      ],
       "type": "object",
       "required": ["code", "cause"],
       "properties": {
@@ -1950,7 +1975,7 @@
     "DiagnosticNativeStopped": {
       "description": "FR-331: exact native admission incomplete/fault or catalog-only stop class. Admission incomplete retains structured native fields and its ordered typed path, even if empty.",
       "type": "object", "required": ["type", "outcome", "diagnostic"],
-      "properties": {"type": {"const": "native-stopped"}, "outcome": {"enum": ["incomplete", "fault", "stopped"]}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}, "where": {"$ref": "#/$defs/Where"}},
+      "properties": {"type": {"const": "native-stopped"}, "outcome": {"enum": ["incomplete", "fault", "stopped"]}, "diagnostic": {"allOf": [{"$ref": "#/$defs/DiagnosticCause"}, {"not": {"properties": {"code": {"const": "invalid_model_transition"}}, "required": ["code"]}}]}, "where": {"$ref": "#/$defs/Where"}},
       "allOf": [{"if": {"properties": {"outcome": {"const": "incomplete"}}}, "then": {"properties": {"diagnostic": {"required": ["detail"], "properties": {"detail": {"required": ["path"], "properties": {"path": {"type": "array", "items": {"$ref": "#/$defs/DiagnosticAdmissionPathStep"}}}}}}}}}],
       "additionalProperties": false
     },
