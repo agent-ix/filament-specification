@@ -33,6 +33,31 @@ applies unchanged.
 The model is declared in the spec's own artifacts (AD-006). One artifact
 declares one domain object, such as `Order`, and its module object type, such
 as `entity`, fixes the artifact's shape. quire-rs extracts the declarations.
+
+### Checked clause language
+
+The exact lowercase ClauseLanguage wire value and Markdown fence language for
+the language checked by Filament are both `filament`. Extraction copies that
+language without translation. This is a coordinated prerelease hard break:
+the old bare `quire` language is not an alias or an unchecked language. Semantic
+extraction refuses it at its fence with `semantic.clause-language-invalid`;
+semantic IR schema admission refuses it as an invalid ClauseLanguage. Model
+intake presented with such an invalid clause refuses
+`invalid_model_binding`/`malformed-declaration` at the clause's language member.
+It never silently discards it. Filament source intake of an artifact containing
+only old-language fences is unavailable/refused, never a successful empty
+selection; mixed old/new artifacts retain the old fence's refusal.
+
+The bare spellings `fsl`, `Filament`, `QUIRE`, an empty language and any unknown
+bare language are likewise invalid in semantic clause positions, with the same
+boundary-specific refusal. OCL, SysML, FRETish and valid namespaced languages
+retain their existing unchecked semantics and original spans. References below
+to other languages mean admitted ClauseLanguage values only.
+
+The Quire tool, CLI and crates retain their names. A generic Quire code-block
+query may carry or filter arbitrary info strings, including `quire`; this does
+not admit those strings as semantic ClauseLanguage values. Neither language
+selection nor this break changes authored identities, clause ids or spans.
 The FCD extraction-frontend lifts the extracted declarations of one spec
 package into one semantic IR document, the **domain package**. It is
 serialized with RFC 8785 JCS.
@@ -155,7 +180,7 @@ and `origin`.
 | Field | `TypeDefinition.fields[]` entry | its type |
 | Relationship | `TypeDefinition.relationships[]` entry | its type |
 | Operation | `Operation` | its receiver type |
-| Clause: an invariant, a guard or an operation's contract clause (FR-208) | `Clause` with `language: quire` in `TypeDefinition.clauses[]`; an `Operation`'s `pre` and `post` entries name clauses of the type that declares it | its type |
+| Clause: an invariant, a guard or an operation's contract clause (FR-208) | `Clause` with `language: filament` in `TypeDefinition.clauses[]`; an `Operation`'s `pre` and `post` entries name clauses of the type that declares it | its type |
 | Population | Population node whose construct meaning is `filament.meaning.model.population/v1` | none |
 | Part, Port, Interface, Connection, Allocation | the `TypeDefinition` whose construct meaning is that kind's `filament.meaning.systems.*` id | none; the `owner` and end references place it in the effective view as below |
 
@@ -181,7 +206,7 @@ Every refusal names the IR node identity and its FCD `origin`.
 | Operation parameters | Each parameter has a `name`, a string matching `^[A-Za-z][A-Za-z0-9_]*$` and equal to the last segment of its identity `<operation identity>/<param>`; an absent, non-string, empty or otherwise mismatching `name` is refused at the selection row before the operation's frame is read, except on a parameter that shares its identity with another of the operation, which is refused once as a repeated identity before any name is checked; equal names under one operation are equal identities. `deletes_parameters` and every by-name parameter reference resolve against this `name`. | `invalid_model_binding`/`malformed-declaration`; `invalid_model_binding`/`conflicting-binding` |
 | Frames | `Operation.frame` is a closed object whose members are the following, and no other. `modifies`, `creates` and `deletes` are required arrays of node identity strings, each present and empty when empty; they carry the type-wide and every-object entries, `modifies f` being the every-object scope of FR-013. Three members are optional, and an absent one is empty or false: `modifies_receiver`, an array of field node identity strings, the receiver-scoped `modifies self.f` entries; `deletes_receiver`, a boolean, `true` for `deletes self`; `deletes_parameters`, an array of parameter-name strings, the `deletes p` entries for reference parameters. An absent required member, a member this row does not name, a member of the wrong JSON type and an array element that is not a string are `invalid_model_binding`/`malformed-declaration` at the member. The member shapes are checked first, then the entries in the order `modifies`, `modifies_receiver`, `creates`, `deletes`, `deletes_parameters`, each in document order, and the first failure is reported. Each `modifies` entry names a field or relationship. Each `modifies_receiver` entry names a field, own or inherited, of the operation's declaring object type: an entry naming no node of the package is `missing_declaration`/`missing-name`; an entry naming a relationship, an object type or a field of a type the declaring object type does not conform to is `invalid_model_binding`/`malformed-declaration`. Each `creates` or `deletes` entry names an object type or a process (FR-208); an entry naming a node of any other meaning is refused. Each `deletes_parameters` name is a parameter of the operation whose type is `Reference<T>`; any other name is `missing_declaration`/`missing-name`. `deletes_receiver: true` is admitted for every operation of an object type. The receiver of an operation of a process or a state machine is a run or the machine context, not an object of an object type, so on such an operation a non-empty `modifies_receiver` and `deletes_receiver: true` are `invalid_model_binding`/`malformed-declaration` at that member, checked once the member shapes hold and before any entry, `modifies_receiver` first; an empty `modifies_receiver`, `deletes_receiver: false` and `deletes_parameters` read as for an object type. Once every entry resolves, a `modifies` entry and a `modifies_receiver` entry for one field are `invalid_model_binding`/`conflicting-binding` naming both entries and the operation, located at the later of the two in document order, and intake never merges them; a field written twice with one scope, and a scoped `deletes` written twice, are one entry. The members lift to the checked-package frame body as FR-340 states. | `missing_declaration`/`missing-name`; `invalid_model_binding`/`malformed-declaration`; `invalid_model_binding`/`conflicting-binding` |
 | Populations | Each member type names an object type or a process (FR-208); a member type naming a node of any other business model meaning (FR-208), such as a namespace, is refused. `extent` is exactly `closed` or `open`. | `missing_declaration`/`missing-name`; `invalid_model_binding`/`malformed-declaration` |
-| Business model meanings | Each record value type, event type, state machine, process, persistence interface and namespace node meets its FR-208 rules: required members present, identity fields absent or present as its meaning states, `occurrenceField` resolving to `Timestamp`, transition, step, `persists` and `members` references naming nodes of the stated meaning, guard clauses in `quire`, unique state, transition and step identities, and no unsupported form. A process has an object universe of runs; no node of the other five meanings has one. Invariants, `Pre:` and `Post:` contracts and generalization have the meanings FR-208 states. | `missing_declaration`/`missing-name`; `invalid_model_binding`/`malformed-declaration`; `invalid_model_binding`/`conflicting-binding`; `unsupported_construct`/`declaration-form`; `wrong_snapshot`/`forbidden-pre-read`; `invalid_model_binding`/`derivation-conflict` in phase 3 |
+| Business model meanings | Each record value type, event type, state machine, process, persistence interface and namespace node meets its FR-208 rules: required members present, identity fields absent or present as its meaning states, `occurrenceField` resolving to `Timestamp`, transition, step, `persists` and `members` references naming nodes of the stated meaning, guard clauses in `filament`, unique state, transition and step identities, and no unsupported form. A process has an object universe of runs; no node of the other five meanings has one. Invariants, `Pre:` and `Post:` contracts and generalization have the meanings FR-208 states. | `missing_declaration`/`missing-name`; `invalid_model_binding`/`malformed-declaration`; `invalid_model_binding`/`conflicting-binding`; `unsupported_construct`/`declaration-form`; `wrong_snapshot`/`forbidden-pre-read`; `invalid_model_binding`/`derivation-conflict` in phase 3 |
 | Systems kinds | Each part, port, interface, connection and allocation node meets the systems-model kind rules below. | as below |
 
 Multiplicity is `{lower, upper, ordered, unique}`. `lower` is an integer in
@@ -215,7 +240,7 @@ object universe.
 Every phase-1 original declaration and its FCD origin remains available from
 the immutable ModelSelection declaration inventory. That inventory and the
 effective declarations are different sets: a scalar, a population, a namespace, a clause
-in a language other than `quire` have no
+in an admitted language other than `filament` have no
 phase-2 qualify rule and remain originals, without an invented qualify fact or
 effective declaration. An operation's `Pre:` and `Post:` contract clause is not a
 declaration: it is not retained and is never qualified. Effective entries and their fact input
@@ -366,7 +391,7 @@ effective-member order.
 | Phase | Rule | Derivation |
 | --- | --- | --- |
 | 1 | `filament.model.normalize.intake/v1` | Admit the domain package and build one original declaration per IR node, then apply `filament.model.features/v1`. No derivation fact. |
-| 2 | `filament.model.normalize.qualify/v1` | One fact per original declaration and owner, with inputs `[declaration]`: an object type, a record value type, an event type, a state machine, a process, a persistence interface, a variant type or an interface (owner `null`); a variant type's case, owned by its variant type and keyed by the case node's own declaration key, never the `variant` export key; a field, relationship or operation, owned by its type, interface or persistence interface; an invariant clause in language `quire`, owned by its type; a part, owned by its owning type; a port, owned by the owning type of its part; and a connection or allocation, owned by the end-owner type of each end, source end first. |
+| 2 | `filament.model.normalize.qualify/v1` | One fact per original declaration and owner, with inputs `[declaration]`: an object type, a record value type, an event type, a state machine, a process, a persistence interface, a variant type or an interface (owner `null`); a variant type's case, owned by its variant type and keyed by the case node's own declaration key, never the `variant` export key; a field, relationship or operation, owned by its type, interface or persistence interface; an invariant clause in language `filament`, owned by its type; a part, owned by its owning type; a port, owned by the owning type of its part; and a connection or allocation, owned by the end-owner type of each end, source end first. |
 | 3 | `filament.model.normalize.inherit/v2` | For each type `T` and each direct supertype `P` of `T`: one fact on `T` with inputs `[P]`, linked to the identity of `P`; then, for each member `m` of `P`'s effective members, one fact on the effective member `(T, m)` with inputs `[P, m]`, linked to the identity of `(P, m)`. |
 | 4 | `filament.model.normalize.subset/v2` | For each field `s` whose `subsets[]` names `t`, where the owner of `s` is `T` or a supertype of `T`: one fact on `(T, s)` with inputs `[s, t]`, no link. |
 | 4 | `filament.model.normalize.redefine/v2` | For each member `r` whose `redefines` names `t`, where the owner of `r` is `T` or a supertype of `T`: one fact on `(T, r)` with inputs `[r, t]` and one on `(T, t)` with inputs `[r, t]`, no link. The redefined member stays in the view and is hidden from name resolution, lookup and dispatch candidacy. When several non-conflicting members redefine one member reaching `T`, only the redefining member of the most derived owner is exposed; every other redefining member keeps its facts and is hidden in `T` the same way. |
@@ -374,12 +399,12 @@ effective-member order.
 
 A record value type, an event type, a state machine and a process are
 qualified like an object type: one owner-less fact, then the phase 3 inherit
-facts for each direct supertype, with their fields, operations and `quire`
+facts for each direct supertype, with their fields, operations and `filament`
 clauses as members owned by the type. A process also has an object
 universe of runs; no other kind named here does. A persistence interface
 declares no supertype (a non-empty `supertypes` is refused), so it has a
 qualify fact and its operations are its members, with no inherit fact. A
-`quire` clause owned by a type is a member of that type, qualified
+`filament` clause owned by a type is a member of that type, qualified
 and inherited like a field, whether it is an invariant, a guard or a contract
 clause (FR-208). A variant type has no inherit fact and no object
 universe. A variant type's `supertypes` list is admitted only when it is

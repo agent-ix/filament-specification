@@ -269,7 +269,7 @@ rows to list exactly FR-272-AC-17's cause and payload keys. Parse the
 `runtime_invariant` rows of both and require FR-272-AC-18's cause and
 population-identity payload keys. Parse the `invalid_result` rows of both and
 the first cells of FR-331's "Result entries" table, and require FR-272-AC-23's
-causes in all three and its payload keys in both rows. Parse the `invalid_quire_context` rows of both and require FR-272-AC-24's one cause and its `view` and `form` payload keys, parse the `unimplemented_capability` rows of both and require FR-272-AC-25's three causes and its `backend`, `construct`, `construct_name`, `location` and `capability` payload keys, parse the `environment_refused` rows of all three documents and require FR-272-AC-28's one cause `environment-refused`, its `backend` and `resource` payload keys and the single-member `executable-memory` resource set, and require neither `unimplemented_capability` nor `resource_exhausted` to list it, parse the `invalid_capability` rows of both and require FR-272-AC-27's `inapplicable-kind` and `invalid-state-graph-forms` causes, the `request_index`, `capability` and `family` payload keys of `inapplicable-kind` and the backend identity of `invalid-state-graph-forms`, and `request_index` and `family` in FR-272's canonical payload-name list, and require the `resource_exhausted` rows and
+causes in all three and its payload keys in both rows. Parse the `invalid_render_context` rows of both and require FR-272-AC-24's one cause and its `view` and `form` payload keys, parse the `unimplemented_capability` rows of both and require FR-272-AC-25's three causes and its `backend`, `construct`, `construct_name`, `location` and `capability` payload keys, parse the `environment_refused` rows of all three documents and require FR-272-AC-28's one cause `environment-refused`, its `backend` and `resource` payload keys and the single-member `executable-memory` resource set, and require neither `unimplemented_capability` nor `resource_exhausted` to list it, parse the `invalid_capability` rows of both and require FR-272-AC-27's `inapplicable-kind` and `invalid-state-graph-forms` causes, the `request_index`, `capability` and `family` payload keys of `inapplicable-kind` and the backend identity of `invalid-state-graph-forms`, and `request_index` and `family` in FR-272's canonical payload-name list, and require the `resource_exhausted` rows and
 `value-accounting.md` to state FR-272-AC-19's `stage` rule. Parse
 the rows of FR-272-AC-11's twelve codes in both documents and require each to
 list exactly that criterion's causes and payload keys, and require FR-272's
@@ -740,6 +740,15 @@ Each vector gives two identities as the JSON values below and states whether the
 | --- | --- | --- | --- |
 | EA-01 | a unit that declares `E0` = `B ~ C` then `E1` = `A ~ B`, emitted | Each node has one `source_map` entry of role `anchor`: ordinal `0` for `E0`'s node and `1` for `E1`'s, though `E1`'s node sorts first by node id; each region is the node's own declaration | FR-322-AC-287 |
 | EA-02 | EA-01 with `C ~ D` declared between `E0` and `E1` | `E0`'s anchor is at ordinal `0`, `C ~ D`'s at `1` and `E1`'s at `2` | FR-322-AC-287 |
+
+For FR-272-AC-24, also require the current catalog and both requirement tables
+to contain no row keyed `invalid_quire_context`. A strict reader refuses that
+old code's interpretation with the original diagnostic and provenance retained,
+without translation or an empty success. An unsupported render form emits
+`invalid_render_context`/`unsupported-render-form`, category refusal, exit `20`,
+with its exact `view` and `form`; supported forms retain their existing result.
+The genuine native Quire context refusal keeps `invalid-quire-context` and the
+`quire-context` stage, and unavailable Quire extraction keeps stage `quire`.
 
 ## Expected Results
 

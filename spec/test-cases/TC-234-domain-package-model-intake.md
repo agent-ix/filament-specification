@@ -3,6 +3,10 @@ id: TC-234
 title: "Domain package model intake"
 type: TC
 relationships:
+  - target: ix://agent-ix/filament-specification/FR-154-AC-54
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-154-AC-55
+    type: verifies
   - target: ix://agent-ix/filament-specification/FR-154
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-208
@@ -77,6 +81,25 @@ Fixtures:
 | I35 | K1 plus the record value type `Timer` (clock field `x`, data field `n`) and the `package_map_types` base of `proposals/checked-package-v2/map-type-vectors.json`: map type `M` with `keys` `ix://filament/native/Text`, `values` `Timer` and `bound` `{lower: 0, upper: 2}`; then the positive cases `PM-01` to `PM-07` of that file (`bound` `{lower: 0}`, and `keys` `Integer`, an `Int[0, 9]` value type, a payload-free variant type, the unit `ms` of I14 and an alias of `Text`) | each admitted under S1, `M` reading as `Map<Text, Timer>[0, 2]` (a clock collection), `Map<Text, Timer>` with no maximum for `{lower: 0}`, and otherwise the map of the key type named (FR-154-AC-48) |
 | I36 | I35's package with each refused case `PM-08` to `PM-34` of the same file applied alone: `keys` `Clock`, an alias of `Clock`, `Timer`, a record `Cfg { a: Boolean }`, an option value type over `Text`, a sequence type, a map type, a tuple value type, a union variant type, a `reference` type, an object type, an absent `keys`, a `keys` naming no node, an absent `bound`, a string `bound`, a negative `lower`, a non-integer `upper`, a `bound` with an extra member, `bound` `{lower: 3, upper: 2}`, a `bound` with no `lower`, `bound` `{lower: 1}` with no maximum, an `items` member on `M`, an absent `values`, a `keys` naming a namespace, a `Decimal[...]` value type key, the native `Rational` key, and a `bound` on the sequence type | each is exactly the case's `expected` refusal at the `M` node and its member path (`ill_typed`/`operator-ineligible` at `TypeDefinition.keys` for every ineligible key; `invalid_model_binding`/`malformed-declaration`, `missing_declaration`/`missing-name` or `invalid_model_binding`/`unpreserved-model-meaning` at `TypeDefinition.keys`, `TypeDefinition.values`, `TypeDefinition.bound` or the extra member otherwise; the sequence-type `bound` at that sequence type), and no declaration is built for the refused type (FR-154-AC-49) |
 | I37 | K1 plus clock fields `A/x` and `A/y`, the type definition `ClockRef` of `kind` `reference` with `target` `ix://filament/native/Clock`, and field `A/r` typed `ix://acme/orders/ClockRef` (each admitted under S1: `r` as written, with presence `optional`, with multiplicity `{0, 3, true, false}`, and with `ClockRef`'s `target` an alias of `Clock` or a value type bound to it); then, each alone, `A/r` typed `ix://filament/native/ClockReference`, a map type whose `keys` is `ClockRef`, and `A/r` typed `ix://filament/native/Clock` | one declaration for `ClockRef`; `r` a data member of type `Reference<Clock>` with no clock member shape, `Option<Reference<Clock>>` and `Sequence<Reference<Clock>>[0, 3]`, the same through the alias and the bound value type; then `invalid_model_binding`/`malformed-declaration` at `Field.typeRef`, `ill_typed`/`operator-ineligible` at `TypeDefinition.keys`, and a clock member (FR-154-AC-53) |
+
+For FR-154-AC-54, give B1 an invariant, an operation contract and a transition
+guard in language `filament`, and check their existing semantics and original
+identities/spans. Mutate each language independently to `quire`, `fsl`,
+`Filament`, `QUIRE`, the empty string and an unknown bare name. Require strict
+schema refusal and, when presented directly to intake, exactly
+`invalid_model_binding`/`malformed-declaration` at that clause's language
+member, with its IR node identity and `origin`. Replace each with OCL, SysML,
+FRETish and an admitted namespaced language in turn: each remains unchecked,
+with original identity and span, and yields no checked invariant or guard fact.
+
+For FR-154-AC-55, extract the same authored body under a `filament` fence and
+require the copied language, body bytes, clause id and span. Repeat with only
+an old `quire` fence and with both languages in one artifact: each old fence
+produces `semantic.clause-language-invalid` at that fence, and neither artifact
+becomes a successful empty selection. Repeat the invalid bare languages of
+AC-54 at this semantic boundary. Independently query those blocks through
+Quire's generic code-block API and require their arbitrary info strings to
+remain queryable, without semantic admission.
 
 The standalone positive input
 `proposals/checked-package-v2/domain-package-acme-colors.json` declares only
