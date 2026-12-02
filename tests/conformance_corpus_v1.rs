@@ -598,7 +598,15 @@ fn replay_request_carries_the_proved_checked_package() {
             .collect::<Vec<_>>()
             .join("; ")
     );
-    assert_eq!(fixture.as_object().expect("request is an object").len(), 14);
+    assert_eq!(
+        fixture.as_object().expect("request is an object").len(),
+        15,
+        "14 common members plus the function-only invocation reference"
+    );
+    assert_eq!(
+        fixture["source"]["invocation"], fixture["invocation"],
+        "the function source and product invocation references are equal"
+    );
 
     let mut without_package = fixture.clone();
     without_package
@@ -740,7 +748,73 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
     let request = definition_validator(&schema, "ReplayRequest");
     let fixture = parsed(REPLAY_REQUEST);
     assert!(request.is_valid(&fixture));
+    assert_eq!(fixture["source"]["invocation"], fixture["invocation"]);
     let parameter = fixture["obligation_identity"]["node_id"].clone();
+
+    let mut missing_source_invocation = fixture.clone();
+    missing_source_invocation["source"]
+        .as_object_mut()
+        .expect("source is an object")
+        .remove("invocation");
+    assert!(
+        !request.is_valid(&missing_source_invocation),
+        "function source invocation is required"
+    );
+
+    for (case, invocation) in [
+        ("null", json!(null)),
+        (
+            "missing label",
+            json!({"authority": "test", "identity": "invocations/example-check", "revision_namespace": "test"}),
+        ),
+        (
+            "extra label",
+            json!({"authority": "test", "identity": "invocations/example-check", "revision_namespace": "test", "revision": "1", "extra": "x"}),
+        ),
+    ] {
+        let mut malformed = fixture.clone();
+        malformed["source"]["invocation"] = invocation;
+        assert!(
+            !request.is_valid(&malformed),
+            "function source invocation refuses {case}"
+        );
+    }
+
+    for target in [
+        json!({"frame_operation": {"object": "Object", "operation": "step"}}),
+        json!({"state_clause": "Clause"}),
+    ] {
+        let mut non_function = fixture.clone();
+        non_function["replay_target"]["members"] = target;
+        non_function
+            .as_object_mut()
+            .expect("request is an object")
+            .remove("invocation");
+        non_function["source"]
+            .as_object_mut()
+            .expect("source is an object")
+            .remove("invocation");
+        assert!(
+            request.is_valid(&non_function),
+            "non-function target omits both invocation references"
+        );
+
+        for (add_top_level_reference, add_source_reference) in
+            [(true, false), (false, true), (true, true)]
+        {
+            let mut forbidden = non_function.clone();
+            if add_top_level_reference {
+                forbidden["invocation"] = fixture["invocation"].clone();
+            }
+            if add_source_reference {
+                forbidden["source"]["invocation"] = fixture["source"]["invocation"].clone();
+            }
+            assert!(
+                !request.is_valid(&forbidden),
+                "non-function target refuses either invocation reference alone or both"
+            );
+        }
+    }
 
     let mut unknown_member = fixture.clone();
     unknown_member["invented"] = json!(true);
