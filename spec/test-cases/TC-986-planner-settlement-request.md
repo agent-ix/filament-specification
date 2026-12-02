@@ -13,7 +13,7 @@ relationships:
 
 Admit, refuse and settle FR-492 requests for TC-984 case 1's guarantee item.
 
-Scope: FR-492-AC-1 to FR-492-AC-15 and FR-331-AC-64 to FR-331-AC-65.
+Scope: FR-492-AC-1 to FR-492-AC-16 and FR-331-AC-64 to FR-331-AC-65.
 
 ## Test Procedure
 
@@ -92,6 +92,21 @@ local Rust boundary:
 20. Build two independent two-guarantee cyclic SCCs at slot vectors `[0, 1]`
     and `[2, 3]`. Supply their results with the guarantee pool in reversed
     order, then in canonical order, with both SCCs settling fully.
+21. Build one cyclic SCC with three members in a dependency cycle at slots
+    `[0, 1, 2]`. In its terminal round, provide valid results at slots 0 and 2
+    that are `refuted` with distinct counterexamples, and a valid `unsupported`
+    result at slot 1. Then run the same SCC with slot 0 `proved`, slot 1
+    `incomplete` with cause `cancelled`, and slot 2 `unsupported`; every result
+    has the exact request key for that round. The planner must validate all
+    members before settling.
+22. Build a profiled composition whose first group is acyclic singleton slot
+    0 and whose later group is cyclic slots `[1, 2]`; both later guarantees
+    depend on slot 0 and on each other as needed to form their SCC. In
+    separate runs, make
+    the singleton result `tested`, `refuted`, `inconclusive`, `absent`,
+    `unsupported` and `incomplete` (including cause `cancelled`). Supply valid
+    results for the later group as well, so the record must show whether that
+    group was evaluated or stopped by the singleton.
 
 ## Expected Results
 
@@ -153,3 +168,13 @@ local Rust boundary:
     `scc: 0` for `[0, 1]`, then `scc: 1` for `[2, 3]`; each local round
     sequence starts at zero. The output is dependency-first with the
     lexicographic slot-vector tie-break and does not depend on pool order.
+21. In the mixed terminal round, all three results validate; the composition
+    is `refuted` using slot 0's counterexample, the lowest-index valid
+    refutation, despite slot 1's `unsupported` result and slot 2's refutation.
+    In the second run, slot 1's `incomplete` outcome with cause `cancelled`
+    decides before slot 2's `unsupported`; no later SCC group is recorded.
+22. For singleton `tested`, `refuted`, `inconclusive` and `absent`, the
+    composition is `inconclusive`/`premise-unproved` naming slot 0; no later
+    SCC group is recorded. For singleton `unsupported` and `incomplete`,
+    including cancellation cause, the composition preserves that typed outcome
+    and cause; no later SCC group is recorded.

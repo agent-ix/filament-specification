@@ -276,15 +276,24 @@ authorized peers proved before this local round. The group's `assumptions`
 therefore records only its local lattice element; it never removes external
 proved-peer indices from an exact component request key.
 
-A successfully discharged profiled composition records one entry for every
-SCC, including acyclic singleton SCCs. Entries and their local rounds are
-contiguous in the order above. If a valid terminal result or stable proper
-subset settles one SCC before later SCCs are processed, the record ends with
-that SCC's terminal round and contains no later entry. A malformed or
-mismatched result is refused and writes no planner result. A successful cyclic
-SCC ends only with its stable equality round; a stable proper subset ends with
-the equality round that establishes it. An acyclic singleton ends after its
-sole round.
+A profiled composition records one entry for every SCC, including acyclic
+singleton SCCs, in dependency order. Entries and their local rounds are
+contiguous. A malformed or mismatched result is refused and writes no planner
+result. For a cyclic round, the planner validates every member result before
+settlement: any valid `refuted` result wins over other outcomes, and the lowest
+slot index among valid refutations supplies the counterexample. If there is no
+refutation, the first `unsupported` or `incomplete` result by slot index
+supplies its typed outcome and cause, including an `incomplete` result with a
+cancellation cause; planner cancellation while evaluating the group preserves
+its typed incomplete outcome and cancellation cause. Each of these terminal
+outcomes stops the sequence before later groups. Otherwise, only
+`proved` results add guarantees. A successful cyclic SCC ends with its stable
+equality round; a stable proper subset ends with the equality round that
+establishes it. An acyclic singleton ends after its sole round: `proved`
+proceeds to the next group; `unsupported`, `incomplete` or cancellation
+preserves its typed outcome and cause; any other non-proved result, including
+`refuted`, `tested`, `inconclusive` or `absent`, settles
+`inconclusive`/`premise-unproved` naming that slot and stops later groups.
 
 ### Planner result
 
@@ -369,18 +378,21 @@ sole round.
 
 **Decision order.** For a composition item, "Interface mismatch" runs first.
 For a cyclic `assume-guarantee` item with the selected powerset profile, the
-planner next validates and evaluates the ordered SCC record: malformed or
-mismatched evidence is refused; a valid `refuted` component result under its
-exact assumptions from the preceding groups or round settles `refuted` with
-the checked counterexample; `unsupported`, `incomplete` or cancellation
-preserves its typed outcome and cause; otherwise only `proved` results add
-guarantees and each cyclic SCC's derived monotone set determines its
-settlement. A stable full set settles `proved`; a stable proper subset settles
+planner next validates and evaluates the ordered SCC record using the
+precedence above. A valid refutation under its exact assumptions from the
+preceding groups or round settles `refuted` with the checked counterexample.
+In a cyclic round, refutation wins over other valid outcomes, with the lowest
+refuted slot supplying the counterexample; without a refutation, the first
+`unsupported` or `incomplete` member by slot index supplies the typed outcome
+and cause. A stable full set settles `proved`; a stable proper subset settles
 `unsupported`, even when its valid round results were inconclusive or absent.
 Neither stable-set outcome overrides a refusal, refutation, unsupported
-provider result, incomplete result or cancellation. For a non-cyclic
-composition, or a cycle that cannot use the profile, the item's outcome is
-decided by the first slot, in slot order, whose
+provider result, incomplete result or cancellation. An acyclic singleton
+proceeds only when its result is `proved`; typed unsupported/incomplete or
+cancellation is preserved, while any other non-proved result settles
+`inconclusive`/`premise-unproved` at that slot. Each terminal outcome stops
+later SCC groups. For a non-cyclic composition, or a cycle that cannot use the
+profile, the item's outcome is decided by the first slot, in slot order, whose
 outcome is not `proved` or `supplied`: `unsupported` preserves its cause;
 `incomplete` preserves its cause; any other outcome (`refuted`,
 `inconclusive`, `tested`, `measured`, `declined`, `failed`, `absent` or
@@ -452,6 +464,7 @@ carries them (FR-331 "Result entries").
 | FR-492-AC-13 | A composition with an `absent` mismatch at slot 4 and a `weaker` mismatch at slot 3 settles `refuted`, `decisive-counterexample`, `mismatch` naming the slot 4 peer component, its clause node, the slot and `reason` `absent`; with only the `weaker` slot it names that slot with `reason` `weaker`; with two `absent` slots, the lower slot. The `slots` member lists every slot outcome in slot order. | Test (TC-986) |
 | FR-492-AC-14 | A composition whose peer interface is declared and not weaker, with the peer guarantee's result absent, `tested`, `inconclusive` or over another subject, or supplied by a stronger but different clause, settles `inconclusive`, `premise-unproved` and never `refuted`; no other planner item kind is ever `refuted`. | Test (TC-986) |
 | FR-492-AC-15 | A selected-profile composition with two cyclic SCCs, the second depending on the first, and one downstream acyclic guarantee writes one group per SCC in dependency-first order; the acyclic guarantee is a singleton group. Each group marker, kind, slot vector and local round sequence is exact. A cyclic round records only its SCC-local prior proved set, while every component request key retains the exact already-proved predecessor-SCC peer indices; the acyclic singleton uses its complete source-derived key in its sole round. For independent SCCs, the lexicographic slot-vector tie-break gives deterministic group markers and order regardless of guarantee-pool order. | Test (TC-986) |
+| FR-492-AC-16 | In a profiled composition, all member evidence in a cyclic round is validated before settlement; any valid refutation wins over other valid outcomes and the lowest refuted slot supplies the counterexample. Without a refutation, the first `unsupported` or `incomplete` member by slot index supplies its typed outcome and cause, including a cancellation cause; planner cancellation preserves its typed incomplete outcome and cause. A non-proved acyclic singleton preserves `unsupported`, `incomplete` or planner cancellation, and otherwise settles `inconclusive`/`premise-unproved` at its slot; each terminal outcome stops later SCC groups. | Test (TC-986) |
 
 ## Dependencies
 
