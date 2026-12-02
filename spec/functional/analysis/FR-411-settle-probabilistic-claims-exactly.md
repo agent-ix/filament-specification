@@ -132,24 +132,29 @@ carries a `conditional` certificate ([FR-412](../../objects/interfaces/FR-412-pr
 2. **End components.** Over every scheduler, for a maximum, each maximal end
    component holding no target state collapses to one state keeping its
    leaving actions; the reachability operator then has a unique fixed point.
-3. **Interval iteration.** The Bellman operator is iterated from 0 and from 1
-   at once over dyadic intervals with outward rounding; every lower iterate
-   and every upper iterate is a valid certificate. Iteration stops when the
-   interval at every initial product state lies on one side of the threshold.
-4. **Exact policy iteration.** When the interval still contains the threshold
-   after `max_iterations` sweeps or at `max_precision_bits`, the provider runs
-   policy iteration in exact rationals: it evaluates a memoryless
-   deterministic scheduler by an exact sparse linear solve (fraction-free
-   elimination), improves it action by action, and stops at a scheduler no
-   action improves. A value equal to the threshold is decided. Under a
-   workload this is one exact linear solve.
+3. **Exact policy iteration.** The provider first runs policy iteration in
+   exact rationals: it evaluates a memoryless deterministic scheduler by an
+   exact sparse linear solve (fraction-free elimination), improves it action
+   by action, and stops at a scheduler no action improves. Under a workload
+   this is one exact linear solve. A solve whose values all stay within
+   `max_rational_bits` decides the claim, a value equal to the threshold
+   included.
+4. **Interval iteration.** When that solve computes a value past
+   `max_rational_bits`, the provider keeps none of its values and iterates
+   the Bellman operator from 0 and from 1 at once over dyadic intervals with
+   outward rounding, starting at `precision_bits`; every lower iterate and
+   every upper iterate is a valid certificate. Iteration stops when the
+   interval at every initial product state lies on one side of the
+   threshold; while the interval after `max_iterations` sweeps still
+   contains it, the precision doubles up to `max_precision_bits`.
 
 For an expected reward to a target, the qualitative step finds the states
 that reach `B` with probability 1 under every scheduler (for a maximum) or
 under some scheduler (for a minimum); elsewhere the value exceeds every
-finite threshold. Interval iteration starts its upper vector from a sound
-bound, zero-reward end components collapse as in step 2, and exact policy
-iteration is the fallback.
+finite threshold. Zero-reward end components collapse as in step 2, exact
+policy iteration runs first as in step 3, and, when it passes
+`max_rational_bits`, interval iteration as in step 4 starts its upper vector
+from a sound bound.
 
 ### Fairness sets
 
