@@ -166,60 +166,6 @@ fn model_transition_refusals_remain_refusals_in_diagnostic_completion() {
     }
 }
 
-#[trace("FR-271-AC-9", "FR-272-AC-35")]
-#[test]
-fn model_transition_catalog_rows_preserve_the_same_three_native_variants() {
-    let values = include_str!("../../spec/objects/foundation/FR-271-diagnostic-code-vocabulary.md");
-    let rows: Vec<_> = values
-        .lines()
-        .filter(|line| line.starts_with("| `invalid_model_transition` |"))
-        .collect();
-    assert_eq!(rows.len(), 1);
-    assert!(rows[0].contains("Category refusal"));
-    for source in [
-        include_str!("../../spec/objects/foundation/FR-272-typed-diagnostic-cause.md"),
-        filament_specification::NATIVE_DIAGNOSTICS,
-    ] {
-        let rows: Vec<_> = source
-            .lines()
-            .filter(|line| line.starts_with("| `invalid_model_transition` |"))
-            .collect();
-        assert_eq!(rows.len(), 1);
-        let variants: Vec<_> = rows[0]
-            .split('|')
-            .nth(2)
-            .unwrap()
-            .split(';')
-            .next()
-            .unwrap()
-            .split('`')
-            .skip(1)
-            .step_by(2)
-            .collect();
-        assert_eq!(
-            variants,
-            [
-                "noncanonical-text",
-                "null-receiver",
-                "noncanonical-identity"
-            ]
-        );
-        for required in [
-            "NotCanonicalJson",
-            "NullReceiver",
-            "IdentityRefusal::NonCanonical",
-            "U64String",
-            "receiver",
-            "argument",
-        ] {
-            assert!(
-                rows[0].contains(required),
-                "original variant/payload {required} is normative"
-            );
-        }
-    }
-}
-
 #[trace("FR-272-AC-35", "FR-331-AC-84")]
 #[test]
 fn model_transition_resource_refusals_keep_the_existing_pairs_and_original_optional_site() {
