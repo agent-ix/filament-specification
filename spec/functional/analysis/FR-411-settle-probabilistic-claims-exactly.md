@@ -182,12 +182,16 @@ With a fairness set `F` (FR-406):
   fits `max_rational_bits`. When an exact fair value exceeds it, the provider
   rounds the exact values outward to dyadic bounds at `max_precision_bits`;
   step 4's rule that a solve past the budget keeps none of its values applies
-  only with no fairness set. When those bounds at the initial state lie on
-  the claim's side of the threshold, an end point equal to it included, the
-  provider settles `value-bounds` with a `lower` and an `upper` certificate;
-  otherwise, a failing bound or an interval that contains the threshold, it
-  settles `incomplete`, `limit-reached` naming `max_rational_bits`, with no
-  certificate.
+  only with no fairness set. The exact fair values decide the verdict. When
+  they meet the bound and those bounds at the initial state lie on the
+  claim's side of the threshold, an end point equal to it included, the
+  provider settles `value-bounds` with a `lower` and an `upper` certificate.
+  When they meet the bound but those bounds contain the threshold, it settles
+  `incomplete`, `precision-budget{lower, upper}` with those bounds;
+  `max_precision_bits` is already their precision, so no further precision
+  runs. A bound they fail settles `refuted` with FR-413 fair witness evidence
+  that replays under the request's limits; a witness whose rationals exceed
+  those limits settles `incomplete`, `limit-reached` naming the limit.
 - **Expected rewards.** The minimum is unchanged by fairness. The maximum
   exceeds every finite threshold at a state where the fair infimum of reaching
   `B` is below 1, and at a state that reaches, among states where that
