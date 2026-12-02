@@ -1130,6 +1130,37 @@ fn contract_state_records_have_the_fr_485_shape() {
     assert!(empty_population && no_context_object && collision && extent && other_model && root && step, "the vectors exercise each shape");
 }
 
+/// FR-485 "State record": an arm that cannot carry a second model's populations settles the item `unsupported`
+/// with one `cross-model-state` cause, whose `models` the harness derives from the case's harness-only
+/// `cross_model` member: the context model, then every other model in ascending declaration key.
+#[trace("TC-974", "FR-485-AC-20")]
+#[test]
+fn cross_model_refusal_is_one_cause_naming_every_model() {
+    let mut several = false;
+    for case in cases() {
+        let id = id(&case);
+        let document = composed(&case);
+        for result in document["results"].as_array().into_iter().flatten() {
+            if result["diagnostic"]["detail"]["reason"] != "cross-model-state" {
+                continue;
+            }
+            assert_eq!(result["result"], "unsupported", "{id} cross-model refusal is unsupported");
+            assert!(result.get("cause").is_none(), "{id} the diagnostic is the result's one cause");
+            assert!(document["counterexamples"].as_array().unwrap().is_empty(), "{id} records no counterexample");
+            let model = &case["cross_model"];
+            let mut others: Vec<&Value> = model["others"].as_array().expect("cross_model.others").iter().collect();
+            others.sort_by_key(|o| (o["key"]["package"].as_str().unwrap().as_bytes(), o["key"]["node"].as_str().unwrap().as_bytes()));
+            let expected: Vec<&Value> = std::iter::once(&model["context"]).chain(others.iter().map(|o| &o["name"])).collect();
+            let models: Vec<&Value> = result["diagnostic"]["detail"]["models"].as_array().expect("models").iter().collect();
+            assert_eq!(models, expected, "{id} models: the context model, then the others by declaration key");
+            let refusals = document["results"].as_array().unwrap().iter().filter(|r| r["request_index"] == result["request_index"]).count();
+            assert_eq!(refusals, 1, "{id} one refusal per item, not one per other model");
+            several |= others.len() > 1;
+        }
+    }
+    assert!(several, "a vector refuses an item that reads two other models");
+}
+
 #[trace("TC-974", "FR-485-AC-18")]
 #[trace("TC-974", "FR-485-AC-16")]
 #[trace("TC-974", "FR-485-AC-15")]
