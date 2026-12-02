@@ -594,8 +594,8 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   chooses the path of an anonymous member as it does for a group of several
   declared members.
   The body walk has a separate termination rule: a directed cycle whose
-  members are all entered `expression`, `record_value`, `tuple_value` or
-  `option_value` nodes refuses `invalid_semantic_graph`, with no cause, in the
+  members are all entered `expression`, `record_value`, `tuple_value`, `option_value` or
+  `map_value` nodes refuses `invalid_semantic_graph`, with no cause, in the
   graph-shape step, at `/semantic_graph/nodes/{i}` for the cycle member with
   the least `node_id`. This refusal applies even when every cycle member has
   the same `recursion_group`; it does not alter admission of cycles that also
@@ -791,7 +791,20 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   `invalid_semantic_graph` at `/semantic_graph/nodes/{n}/dependencies`. The
   schema admits this body only for `value`/`option_value`.
   `option-value-vectors.json` selects type and payload nodes from
-  `positive-integer-literal-references.json`.
+  `positive-integer-literal-references.json`. A map literal is a `value` node
+  with `semantic_form: "map_value"`. Its `semantic_type` is an admitted
+  `composite_type`/`map` node. Its body is an ordered aggregate with one entry
+  aggregate per source entry; each entry aggregate has exactly two terms, key
+  then value. Each term is a
+  `literal` or a `reference` to a checked value, and its literal `type` or
+  referenced value `semantic_type` is the corresponding key or value type from
+  the map type. Empty map literals have an empty body
+  aggregate. The node path identifies the map type and then each referenced key and value
+  target in entry order (inline literals add no path operand); `dependencies` is exactly the unique node-id-ascending
+  set of referenced key and value targets, excluding `semantic_type`. The schema
+  admits this body only for `value`/`map_value`. A map value is a composite
+  container, not an operation application; body walks traverse each key then
+  value reference in entry order and do not assign the container a term row.
   An `expression` whose body root is
   an application has the `semantic_form` fixed by its operator class; the
   node's `dependencies` are exactly the unique node-id-ascending `reference`
@@ -1620,8 +1633,8 @@ A frame body refusal, meaning-join or canonical-order
   has no body walk and no rows, and its `decreases` binding is never walked.
   The walk starts at the local node the `body` binding references and visits
   nodes in pre-order. The producer and reader SHALL descend through a
-  `value`/`record_value`, `value`/`tuple_value` or `value`/`option_value` node,
-  including when the function's body binding references that value directly.
+  `value`/`record_value`, `value`/`tuple_value`, `value`/`option_value` or
+  `value`/`map_value` node, including when the function's body binding references that value directly.
   For an option value, the walk follows its sole `value` binding as its payload
   component; the option-value node is a composite container, not a term. At
   each visited
@@ -1629,7 +1642,7 @@ A frame body refusal, meaning-join or canonical-order
   occur in a pre-order traversal of that node's `body` term (members, then
   arguments, left to right), each `reference` leaf whose target is a local
   `expression` node of any form or a local `value`/`record_value`,
-  `value`/`tuple_value` or `value`/`option_value` node, and visits that node
+  `value`/`tuple_value` or `value`/`option_value` or `value`/`map_value` node, and visits that node
   next. For a record value, component references are followed in the node's
   stored field order; for a tuple value, in ascending position order; for an
   option value, its sole payload reference is followed. Each component
@@ -7559,6 +7572,8 @@ Verification: Test (TC-1767-CP-02..CP-03; FSL reader route).
 - [FR-153](../../functional/type-model/FR-153-query-closed-model-environments.md)
   owns the population binding a population reference names, and FSL FR-391
   the state-clause population name that lowers to it.
+
+| FR-322-AC-659 | A `value`/`map_value` node names an admitted map type and carries an ordered aggregate of two-term entry aggregates (key, value); each literal or reference has the corresponding declared type, its dependency list is exactly the unique node-id-ascending referenced-target set, and its structural path carries the map type and referenced targets in entry order. Empty map values are admitted. The reader refuses an entry with a non-aggregate body, other than two terms, a key/value term whose literal `type` or target `semantic_type` differs from the map type, a wrong dependency set, or a path disagreement at the map-value node; body walks visit referenced keys then values in entry order and omit the map container as a term. | Test (TC-2091) |
 
 ## Status
 
