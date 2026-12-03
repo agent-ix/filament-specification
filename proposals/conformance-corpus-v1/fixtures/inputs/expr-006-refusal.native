@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile d = "filament.value.integer-division.truncating/v1";
+function f using v(n: Int[0,9]): Integer pure { 7 div n }

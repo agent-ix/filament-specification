@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+model M = "conformance/multiplicity";
+function f using v(p: Population<M::Holder>[2]): Boolean pure { size(allInstances<M::Holder>(p)) = 2 }

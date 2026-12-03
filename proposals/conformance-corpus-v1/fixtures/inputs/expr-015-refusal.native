@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+type Total = Integer;
+function f using v(): Integer pure { let s: Set<Integer>[0,3] = set[1,2,3] in fold<Total>(acc, x in s: acc - x, identity: 0) }

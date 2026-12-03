@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+function f using v(): Boolean pure {
+  let a: OrderedSet<Integer>[0,3] = orderedSet[1, 1, 2] in
+  let b: OrderedSet<Integer>[0,3] = orderedSet[2, 1] in size(a) = 2 and a != b
+}

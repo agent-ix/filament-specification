@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+model M = "conformance/inheritance";
+function f using v(p: Population<M::Base>[1]): Boolean pure {
+  forall(r in allInstances<M::Base>(p): deref(r).x = 3)
+}

@@ -1,0 +1,5 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+record Inner { x: Integer; }
+record Outer { inner: Inner; }
+function f using v(): Boolean pure { Outer { inner: Inner { x: 7 } } = Outer { inner: Inner { x: 7 } } }

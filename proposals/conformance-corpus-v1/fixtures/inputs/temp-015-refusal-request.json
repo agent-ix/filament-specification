@@ -1,0 +1,1 @@
+{"format":"native-compile/1","request":{"models":[],"program":{"source":{"authority":"agent-ix","document":"temp-015-refusal","file":"temp-015-refusal.native","formal_revision":1,"identity":"inputs/temp-015-refusal.native"}},"clocks":{"sample":{"kind":"fixed_sample","epoch":{"kind":"integer","decimal":"0"},"period":{"kind":"integer","decimal":"1"},"unit":"s"}}}}

@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+model M = "conformance/navigation";
+function f using v(p: Population<M::Node>[2]): Boolean pure {
+  exists(r in allInstances<M::Node>(p): let n = r.next in deref(r).rank = 1 and present(n) and deref(value(n)).rank = 2)
+}

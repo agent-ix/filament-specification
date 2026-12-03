@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+model M = "conformance/dispatch";
+body BaseAllowed using v on M::Base::allowed() { false }
+body ChildAllowed using v on M::Child::allowed() { true }
+invariant Dispatch using v on M::Base at current { self.allowed() }

@@ -1,0 +1,7 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+type S = Rational[0,3;1,3];
+type R = Rational[0,18;1,9];
+function addR using v(a: S, b: S): R pure { a + b }
+function one using v(): R pure { rational(1,1) }
+function f using v(): Boolean pure { addR(rational(1,3), rational(2,3)) = one() }

@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+type N = Int[0,4];
+function f using v(): Boolean pure { let s: Bag<Integer>[0,4] = bag[1,1,2] in size(s) = 3 and contains(s,2) and count<N>(x in s: x = 1) = 2 }

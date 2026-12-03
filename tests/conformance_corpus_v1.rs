@@ -50,12 +50,12 @@ fn compile(schema: &Value) -> jsonschema::Validator {
         .expect("schema compiles")
 }
 
-fn v1_source_capabilities() -> Vec<String> {
+fn v1_capabilities(prefix: &str) -> Vec<String> {
     V1_CAPABILITY_INVENTORY
         .lines()
         .filter_map(|line| {
             let id = line.strip_prefix("| ")?.split('|').next()?.trim();
-            id.starts_with("V1-SRC-").then(|| id.to_owned())
+            id.starts_with(prefix).then(|| id.to_owned())
         })
         .collect()
 }
@@ -256,7 +256,7 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
         .expect("primary coverage is an array");
     let fixture_root =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
-    let capabilities = v1_source_capabilities();
+    let capabilities = v1_capabilities("V1-SRC-");
     assert!(
         !capabilities.is_empty(),
         "inventory has source capabilities"
@@ -494,6 +494,167 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
                     assert_eq!(locus["operand"], "inputs/src-016-refusal-compile.json");
                     assert_eq!(locus["member"], "retention-definition-missing-member.json");
                     assert_eq!(locus["pointer"], "/typed_node_schema");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+#[trace("FR-336-AC-1")]
+fn type_capability_vectors_cover_each_v1_type_capability() {
+    assert_capability_vectors_cover_inventory("V1-TYPE-", 34, &[]);
+}
+
+#[test]
+#[trace("FR-336-AC-1")]
+fn expression_vectors_cover_grounded_inventory_and_record_missing_routes() {
+    let gaps = ["V1-EXPR-028", "V1-EXPR-029"];
+    assert_capability_vectors_cover_inventory("V1-EXPR-", 29, &gaps);
+    let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for gap in gaps {
+        assert!(
+            tracking.contains(gap),
+            "{gap} records its missing public route"
+        );
+    }
+}
+
+#[test]
+#[trace("FR-336-AC-1")]
+fn temporal_vectors_cover_grounded_inventory_and_record_observation_gaps() {
+    let gaps = [
+        "V1-TEMP-017",
+        "V1-TEMP-019",
+        "V1-TEMP-023",
+        "V1-TEMP-025",
+        "V1-TEMP-026",
+    ];
+    assert_capability_vectors_cover_inventory("V1-TEMP-", 26, &gaps);
+    let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for gap in gaps {
+        assert!(
+            tracking.contains(gap),
+            "{gap} records its oracle or carrier gap"
+        );
+    }
+}
+
+fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize, gaps: &[&str]) {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let primary = corpus["coverage"]["primary"]
+        .as_array()
+        .expect("primary coverage is an array");
+    let inventory = v1_capabilities(prefix);
+    assert_eq!(inventory.len(), count, "{prefix} inventory count");
+    assert!(gaps.iter().all(|gap| inventory.iter().any(|id| id == gap)));
+    let capabilities: Vec<_> = inventory
+        .into_iter()
+        .filter(|id| !gaps.contains(&id.as_str()))
+        .collect();
+    let primary_ids: Vec<_> = primary
+        .iter()
+        .filter_map(|row| row["capability_id"].as_str())
+        .filter(|id| id.starts_with(prefix))
+        .collect();
+    assert_eq!(
+        primary_ids,
+        capabilities.iter().map(String::as_str).collect::<Vec<_>>(),
+        "{prefix} primary coverage follows the grounded inventory in order"
+    );
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    let call_validator = definition_validator(&parsed(SCHEMA), "CallInput");
+    let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for capability in capabilities {
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability)
+            .collect();
+        for class in ["positive", "refusal"] {
+            assert!(
+                cases.iter().any(|vector| vector["class"] == class),
+                "{capability} has a {class} vector"
+            );
+        }
+        for vector in cases {
+            let id = vector["id"].as_str().expect("vector id");
+            let consumer = vector["subject"]["consumer_type"]
+                .as_str()
+                .expect("consumer type");
+            assert!(matches!(consumer, "language" | "runtime"), "{id}");
+            let operation = vector["subject"]["operation"].as_str().expect("operation");
+            assert!(
+                matches!(
+                    (consumer, operation),
+                    ("language", "compile") | ("runtime", "run")
+                ),
+                "{id} uses an existing public corpus adapter"
+            );
+            assert!(
+                corpus["coverage"]["consumer_rollups"]
+                    .as_array()
+                    .expect("consumer rollups")
+                    .iter()
+                    .any(|row| row["consumer_type"] == consumer
+                        && row["capability_ids"]
+                            .as_array()
+                            .expect("capability ids")
+                            .iter()
+                            .any(|value| value == &capability)),
+                "{id} is included in its consumer rollup"
+            );
+            let files = vector["input"]["files"].as_array().expect("input files");
+            assert_eq!(
+                files.iter().filter(|file| file["kind"] == "source").count(),
+                1,
+                "{id} has one source program"
+            );
+            for file in files {
+                let relative = file["path"].as_str().expect("input path");
+                assert!(relative.starts_with("inputs/"), "{id}: {relative}");
+                let path = root.join(relative);
+                assert!(path.is_file(), "{id}: {} exists", path.display());
+                if file["kind"] == "call" {
+                    let bytes = std::fs::read_to_string(&path).expect("call file reads");
+                    assert!(call_validator.is_valid(&parsed(&bytes)), "{id}: {relative}");
+                }
+                if relative.ends_with(".json") {
+                    let bytes = std::fs::read_to_string(&path).expect("JSON file reads");
+                    serde_json::from_str::<Value>(&bytes).expect("input JSON is valid");
+                }
+            }
+            let expected = &vector["expected"];
+            if vector["class"] == "refusal" {
+                assert_eq!(expected["disposition"], "refusal", "{id}");
+            }
+            if expected["disposition"] == "refusal" {
+                for member in ["code", "cause"] {
+                    assert!(
+                        expected[member]
+                            .as_str()
+                            .is_some_and(|value| !value.is_empty()),
+                        "{id} has a nonempty {member}"
+                    );
+                }
+                let details = expected["details"]
+                    .get("details")
+                    .unwrap_or(&expected["details"]);
+                assert!(
+                    details["locus"].is_object()
+                        || details["location"].is_object()
+                        || (details["span"].is_object() && details["path"].is_string()),
+                    "{id} identifies the refused source or runtime expression"
+                );
+                if vector["class"] == "positive" {
+                    assert!(
+                        tracking.lines().any(|line| line.contains(id)
+                            && ["G-", "QSL-", "STD-"]
+                                .iter()
+                                .any(|prefix| line.contains(prefix))),
+                        "{id} records a tracked unsupported capability"
+                    );
                 }
             }
         }

@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile d = "filament.value.integer-division.truncating/v1";
+function f using v(): Boolean pure { (-7 div 3 = -2) and (-7 rem 3 = -1) and (-7 mod 3 = 2) }

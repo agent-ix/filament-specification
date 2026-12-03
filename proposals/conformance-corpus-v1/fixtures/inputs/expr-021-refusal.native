@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+model M = "conformance/contracts";
+post Captured using v on M::Counter::add { let s = self in pre(s.amount) = 1 }

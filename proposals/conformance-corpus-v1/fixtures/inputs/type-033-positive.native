@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+union List { Empty, Cons(Integer, Option<List>) }
+function f using v(): Boolean pure { List::Cons(1, Some(List::Empty)) = List::Cons(1, Some(List::Empty)) }
