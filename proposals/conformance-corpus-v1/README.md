@@ -171,3 +171,116 @@ no compiler command-prefix operand. Direct candidate receipts therefore do not
 establish `xtask` qualification against this candidate. Qualification of these
 protocol rows, including the negative expected-code mutation through that
 runner, remains outstanding.
+
+## Runtime vector inputs
+
+The twenty runtime, analysis and workflow capabilities, V1-RUN-001 through
+V1-RUN-020, still need complete corpus pairs. A pair fixes source, model,
+observation and request bytes, the complete expected result, and a diagnostic
+refusal with its code, cause and locus. Semantic `false`, `refuted` and
+`no-candidate` results retain their value disposition.
+
+The runtime, analysis, monitoring, replay, verification-plan and synthesis
+request contracts exist. The missing material is the capability-specific
+fixture and oracle bytes described below. V1-RUN-021 is a later inventory
+addition outside this twenty-capability scope.
+
+- **V1-RUN-001 — state execution.** FR-323 and FR-550 define the runtime
+  envelope and typed values. Supply a state-clause request and complete
+  expected result, plus a state-admission refusal input and its locus.
+  The compiler's `examples/model-identity` supplies a runnable positive
+  example; changing its field value produces semantic false.
+- **V1-RUN-002 — temporal replay.** FR-364 and FR-323 define the trace
+  binding. Supply one complete request joining the temporal source, model,
+  snapshots and finite or lasso trace, plus its result and refusal pair.
+  The compiler's counter-monitor source and counter snapshots are separate
+  components without that authored request and oracle.
+- **V1-RUN-003 — protocol replay.** FR-059, FR-433 and FR-323 require
+  exact protocol obligations and recording identities. Supply the complete
+  source, model, snapshots, finite recording and replay request, with the
+  successful result and a receive-before-send refusal at its trace position.
+- **V1-RUN-004 — incremental monitoring.** FR-114 requires temporal and
+  protocol monitoring. Supply the source, monitor request, record stream,
+  progress and closure inputs, per-record results and unchanged-state refusal.
+  Package-level monitor-plan fixtures do not execute that stream.
+- **V1-RUN-005 — execution axes.** FR-521 and FR-061 require independent
+  execution, truth, activation and settlement. Supply runtime requests and
+  complete results that vary settlement independently, plus the invalid
+  combination's input, refusal code and locus.
+- **V1-RUN-006 — participation and provenance.** FR-115, FR-061, FR-285,
+  FR-286 and FR-295 define participation, assumptions, completeness and
+  provenance. Supply complete runtime bindings and independent-axis results,
+  with an invalid binding's request bytes and diagnostic locus.
+- **V1-RUN-007 — finite populations.** FR-112 and FR-113 require explicit
+  snapshot and event-time membership. Supply event-window declarations,
+  observations, membership and closure, the runtime request and full result,
+  plus an unknown, duplicate or unbounded population refusal pair.
+- **V1-RUN-008 — workflow aggregates.** FR-180 and TC-209 assign the
+  cross-workflow aggregate family. Supply order, reservation and refund
+  populations, grouping keys, duplicate rules, closure and runtime requests,
+  with aggregate results and a diagnostic refusal. A scalar sum does not
+  exercise these populations.
+- **V1-RUN-009 — workflow relationships.** FR-111 requires explicit
+  relationships between order, shipment, payment-attempt and refund instances.
+  Supply their declarations, observations and runtime requests, with complete
+  results and a wrong-order or ambiguous-relation refusal and locus.
+- **V1-RUN-010 — state reference workflow.** FR-180 and TC-209 require
+  ConfigVersion cases at 0 and 1000 and refusals at -1 and 1001. Supply the
+  materialized current-edition source, domain model, snapshots, requests and
+  complete results. The compiler example supplies generators; the historical
+  state-core proposal retains an unadopted edition and an unresolved model.
+- **V1-RUN-011 — timed-refund workflow.** FR-180 requires exact order,
+  payment and refund identities and inclusive deadlines. Supply the current
+  source, model, event times, clock, progress, closure and runtime request,
+  with complete results and a diagnostic refusal pair.
+- **V1-RUN-012 — compensated choreography.** FR-180 requires branching,
+  fan-out, join, retry and compensation outcomes. Supply the complete source,
+  model, recording and runtime request, with independent attempt/effect and
+  recovery results and a diagnostic refusal. Protocol compile vectors do not
+  execute this workflow.
+- **V1-RUN-013 — finite simulation.** FR-181 requires bounded
+  nondeterministic exploration without effects. Supply source, model, initial
+  state and simulation request bytes, full traces, coverage and frontier
+  results, and a refusal such as `max_steps: 0` with its exact pointer.
+- **V1-RUN-014 — generated tests and shrinking.** FR-190 requires
+  reproducible generated traces and shrink lineage. Supply the bounded
+  counter model, initial state, verification plan and complete request, with
+  the four-increment counterexample's shrink result and a diagnostic refusal.
+- **V1-RUN-015 — relational analysis.** FR-191 and FR-395 define
+  comparisons over model behaviours. The compiler's
+  `tests/corpus/refinement/hyper-*.analyze.json` examples bind source,
+  counter-step model and initial state. Supply complete authored outcomes
+  and an analysis-specific diagnostic refusal pair; the published verdict
+  snippets alone do not fix the full result.
+- **V1-RUN-016 — finite trace-set hyperproperties.** FR-191 requires
+  explicit trace identities, closure, quantifier order and alignment.
+  Supply the complete finite population, alignment, source, request and
+  expected results, including incomplete closure/alignment cases, and a
+  separately grounded diagnostic refusal pair. The compiler's finite-hyper
+  source lacks that request; `over behaviours` examples use a different
+  trace domain.
+- **V1-RUN-017 — verification plans.** FR-192 and FR-824 define linked
+  plan execution. Supply source, imports, model, plan and request bytes,
+  with complete evidence-obligation results and a refusal such as missing
+  `max_trace_length`, including the member pointer.
+- **V1-RUN-018 — hybrid dynamics.** FR-193 and FR-652 require a declared
+  numeric/time model and certified analysis. The compiler's hybrid-braking
+  example supplies source and requests for proved and refuted claims.
+  Supply complete authored results and a diagnostic refusal pair, such as
+  an all-rate-one hybrid's `invalid_timed_model` / `rate-one-hybrid`, with
+  source bytes and locus.
+- **V1-RUN-019 — bounded synthesis.** FR-194 and FR-823 distinguish
+  validated candidates, exhaustive absence and incomplete search. Supply the
+  bounded Digit source, synthesis request and complete candidate/coverage
+  results, with an invalid-limit refusal and its pointer. The published
+  synthesis source alone does not fix these bytes.
+- **V1-RUN-020 — authorized external workflow.** FR-182, AD-008 and
+  IT-071 require authority, typed decisions, idempotency, receipts and effect
+  observations. Supply those contracts and complete request/result/refusal
+  fixtures. Model-only recommendations exercise purity; external effects
+  require the authorized adapter's own qualification boundary.
+
+Each pair must be authored from its owning requirements before candidate
+execution confirms it. Candidate output is an execution receipt, not an
+independently specified oracle. A refusal before the selected capability
+runs does not establish that capability's negative case.
