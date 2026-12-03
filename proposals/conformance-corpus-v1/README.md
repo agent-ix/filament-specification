@@ -195,7 +195,7 @@ qualification of every criterion in that capability family.
 | RUN004 | FR-114-AC-1, AC-2, AC-5; incremental prefix settlement and covered-watermark refusal. | Dedicated native packet; shared batch mapping and producer qualification remain pending. |
 | RUN005 | FR-521-AC-2; proved maps to active/completed/true/closed-scope, an unsupported item maps to unavailable/null/null/unavailable, while the generated successful deadlock item remains unchanged. | Refuted/incomplete mappings, function-without-axes and the separate FR-061 scope-axis API cases remain. |
 | RUN006 | FR-115-AC-1 through AC-7 and FR-061-AC-3, AC-7, AC-15, AC-16; guide constructors preserve actual authority and typed read evidence. | NativeJoin authority consumer integration remains; a plain protocol recording is not its replacement. |
-| RUN007 | FR-112-AC-1 through AC-7 and FR-113-AC-5, AC-6; guide constructors fix half-open event windows and explicit membership. | Observation authority/window consumer integration remains. |
+| RUN007 | Dedicated protocol-membership packet: two admitted members and duplicate-member refusal. | Full observation authority and half-open window coverage remain separate. |
 | RUN008 | FR-180-AC-5, FR-049-AC-2, AC-8; o1 has reservations2+2 and distinct refunds2+2; d1,d2 reference r1 and d3 references r2. The function completes Boolean true: effect total4, not receipt total6 or amount-deduplicated2. Incomplete refunds refuse `incomplete_population` / `incomplete-scope` at the source population query. | Authored native execute pair. The frozen candidate's earlier reference-conversion refusal does not qualify this oracle. Official selection must include the already merged conversion fix. |
 | RUN009 | FR-111-AC-1, AC-2, AC-4 through AC-8; declared Order-hasRefund-Refund links o1 to r1 and o2 to r2, despite their shared provider. Native refunds(o1) completes canonical Option(Some(r1)). Marking only that extent incomplete refuses `incomplete_population` / `incomplete-scope` at order.refunds even though its known edge remains. | Authored native execute pair. Required-slot correlation outcomes and optional complete-empty navigation remain distinct; no full criterion-family qualification is claimed. |
 | RUN010 | FR-180-AC-1, AC-4, AC-5; ParentOrder is true for 0<1 and 999<1000. Values -1 and 1001 refuse at their exact snapshot object/member pointers. The structural expression identity is preserved across bounds. | No feature staging is asserted. |
@@ -280,6 +280,18 @@ of `ledger`, whose existing producer/schema reconciliation remains pending.
 These seven dedicated files add no common vector, consumer/global declaration
 or qualification result. Native checkpoint byte equality remains a separate
 typed-session assertion; the batch packet asserts the retained report/ledger.
+
+RUN007's dedicated [membership packet](fixtures/inputs/run-007-expected.json)
+uses the existing native recording-mode analyze request. Each of two explicitly
+supplied members completes both branches; sixteen obligations are satisfied
+and the closed recording proves. Repeating one supplied member refuses the
+admitted item before assessment, with its exact population diagnostic.
+The packet preserves the recording identity, complete request echo and actual
+tool accounting. Publication follows checked structural subjects, member
+selectors and observation occurrences; it retains the public `control` kind.
+The six files cover this protocol-membership witness only. Full RUN007
+observation authority and half-open event windows remain unmaterialized.
+The common corpus, global declarations and qualification results are unchanged.
 
 This batch leaves the global consumer/criterion rollups and prior results to
 the integration owner. It records no new qualification result, generic feature
