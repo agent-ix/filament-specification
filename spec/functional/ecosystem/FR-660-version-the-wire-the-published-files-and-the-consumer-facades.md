@@ -9,6 +9,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-661
     type: references
+  - target: ix://agent-ix/filament-specification/FR-311
+    type: references
 ---
 
 # FR-660: Version the checked-package wire, the standard's published files and the consumer facades, and pin them through Cargo
@@ -67,6 +69,10 @@ version, and its readers that refuse wire documents of any other document type.
    by path, such as `spec/test-cases/TC-210-finite-simulation-reproducibility.md`).
    The published set also includes exactly
    `docs/v1-capability-inventory.md`, the authoritative complete-V1 inventory.
+   Its generated `V1_CAPABILITIES` view contains exactly capability `id` and
+   Required/Integrity `class`; it supplies no consumer or profile applicability.
+   [FR-311](FR-311-qualify-complete-v1-corpus.md) owns the distinction between
+   resolved execution scope and full-inventory metadata gaps.
    The library SHALL expose each published file's exact bytes by its
    repository-relative path through `published_file(path)`, which returns
    `None` for any path outside those two trees and that inventory path, with the same exact-bytes rule
@@ -145,7 +151,7 @@ refuses before it is linked.
 | FR-660-AC-4 | A reader built against a standard release refuses the release's positive fixture with `contract_version` replaced by `filament.checked-package/v3`, and by `filament.checked-package/v1`, as `unknown_contract_version`, with no cause, at `/contract_version`, and returns no package; a producer built against the same release writes exactly the release's document type. | Test (TC-1643) |
 | FR-660-AC-5 | A consumer's resolved standard dependency, as `cargo metadata --offline` reports it, comes from a git source with a `tag` or from a registry, and its package `version` is a semantic version `X.Y.Z` that equals the tag without its `v`, so Cargo's compatibility rules carry the release's bump promise; a resolved `branch` source fails, naming the dependency. | Test (TC-1644) |
 | FR-660-AC-6 | `published_file("spec/test-cases/TC-210-finite-simulation-reproducibility.md")` returns that file's exact bytes, and `published_files("spec/test-cases/")` lists the files of that directory in path order. | Test (TC-1640) |
-| FR-660-AC-7 | A package consumer obtains the exact inventory Markdown bytes at `docs/v1-capability-inventory.md` through both published accessors and obtains every unique inventory ID and its Required/Integrity class through the generated typed `V1_CAPABILITIES` table. Editing, adding or removing an authored inventory row changes that table on rebuild, without a second maintained inventory or a fixed population count; another `docs/` path remains unpublished. | Test |
+| FR-660-AC-7 | A package consumer obtains the exact inventory Markdown bytes at `docs/v1-capability-inventory.md` through both published accessors and obtains every unique inventory ID and its Required/Integrity class through the generated typed `V1_CAPABILITIES` table, whose entries contain exactly `id` and `class` without consumer/profile applicability. Editing, adding or removing an authored inventory row changes that table on rebuild, without a second maintained inventory or a fixed population count; another `docs/` path remains unpublished. | Test |
 
 ## Dependencies
 
