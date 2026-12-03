@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+type S = Rational[0,3;1,3];
+function f using v(): S pure { let a: S = rational(1,3) in let b: S = rational(0,1) in a / b }

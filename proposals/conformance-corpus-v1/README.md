@@ -2,10 +2,15 @@
 
 This proposal defines the wire shape owned by QSpec FR-336. `schema.json` is
 the closed Draft 2020-12 structural schema identified by
-`filament.conformance-corpus/v1`; `fixtures/complete-v1.json` contains the
-formatter example, positive and refusal source vectors for the 13 section-1
-V1-SRC capabilities, and the currently grounded pairs for V1-BACK-005,
-V1-BACK-025, V1-TOOL-002, V1-TOOL-004 and V1-TOOL-010.
+`filament.conformance-corpus/v1`.
+`fixtures/complete-v1.json` contains the formatter example and positive and
+refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
+section-2 V1-TYPE capabilities. Section 3 has pairs for 27 grounded V1-EXPR
+capabilities and records two missing public routes below. Section 4 has 21
+monitor/source pairs with five gaps listed below.
+Grounded backend/tool pairs cover V1-BACK-005,
+V1-BACK-025, V1-TOOL-002, V1-TOOL-004 and V1-TOOL-010. The Protocol section
+lists the seven grounded protocol pairs.
 
 The corpus has four top-level members:
 
@@ -64,10 +69,72 @@ against FSL 0.3.0: `invalid_package` / `missing-member` returns the
 complete-v1 run in `results` records the passing vector. The overall corpus
 remains not qualified because 10 other capabilities still fail.
 
+## Type and model vectors
+
+Type cases list their source, model, snapshot and call inputs. Sibling CLI
+requests resolve source paths relative to the request file. Functions compare
+typed values; clauses compare complete outcomes. Corpus model labels use
+`filament` authority and domain identity; CLI models retain explicit labels.
+
+Inheritance reads an original field backed by its redefinition. Systems inputs admit all five declaration kinds and bind Port
+roles; retained derivations and Connection/Allocation binder checks remain
+outside these cases.
+
+Compile refusals use `native-run-result/2`. Native locations contain
+`details.path`, `details.source` and `details.span`; imported locations use
+`details.sourceIdentity` and line/column spans. CLI outcomes use diagnostic
+`locus`. `expected.details.details` selects the command-error details member;
+`expected.details.locus` selects a top-level locus.
+
 The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-005 and
 V1-BACK-025 have primary rows and vectors here. BACK-005 records the current
 named `prove` refusal before source reading; BACK-025 records the TLA+ export
 pair. The other 23 Section 7 capabilities are not claimed as covered.
+
+## Expressions, queries and contracts
+
+State cases distinguish pre one, post three and immutable argument two. Capture retains the pre object. Frame inputs record writes and
+creation/deletion inventories; a refusal grants one field under conflicting
+receiver and every-object scopes.
+
+Pure predicates read the selected state values. Their authored call ends
+witness derivation with `closed-scope`; changed values supply false boundaries.
+Clauses compare complete `native-run/1` outcomes. Source refusals cover forbidden
+historical reads. Runtime wrong-anchor refusals remain a consumer gap because
+full outcomes nest code/cause in diagnostics. Stage cases cover `source`,
+`check` and `S6a`.
+
+`V1-EXPR-027` evaluates concrete supplied collections without proving the
+unbounded domain. Two pairs have no primary coverage:
+
+- `V1-EXPR-028`: no grounded native carrier for general induction's base,
+  step and order.
+- `V1-EXPR-029`: no production composition provider for the required success
+  and interface-mismatch pair.
+
+## Temporal vectors
+
+Temporal cases compare complete outcomes for operators, clocks, captures,
+progress, closure, late data and partial valuations.
+Source refusals cover profile, clock-role, capture and atom admission.
+False traces are violations; unresolved prefixes stay pending.
+Infinite-profile trace success is tested, never proved.
+
+Lineage and runtime binding-refusal projection remain gaps. Completeness uses record traces;
+uncertainty controls cover bounded points, half-open counter covers and interval
+overrides.
+
+Five pairs have no primary coverage:
+
+- `V1-TEMP-017`: the CLI omits the repair ledger and predecessor identity.
+- `V1-TEMP-019`: the corpus consumer does not admit the public TL-lowering
+  result family.
+- `V1-TEMP-023`: a normative model-proof envelope and package-consumer pair
+  remain unserved; public analysis exists.
+- `V1-TEMP-025`: controlled inputs and independent oracles for every analysis
+  result label remain unserved.
+- `V1-TEMP-026`: no public configuration for the conditional empty liveness
+  registry is grounded.
 
 ## Section-8 evidence-backed vectors
 
@@ -103,8 +170,10 @@ refusal. These checks do not rewrite `results` or `coverage`.
 The fixture `fixtures/replay-request.json` is a schema-valid example of the
 closed replay adapter shape. Its function obligation has `model: null`
 because no model owns that obligation. It is not an executable replay vector and
-makes no qualification claim. The main corpus fixture covers the formatter and
-the source section of the inventory; other sections remain outside its scope.
+makes no qualification claim. The main corpus fixture covers the source and
+type sections, 27 grounded Expression and 21 grounded Temporal capabilities,
+plus the listed backend, tool and protocol pairs. Remaining inventory rows
+stay outside primary coverage until grounded vectors are added.
 FR-336-AC-1 still requires owners to cover every inventory capability with
 positive and adverse or boundary vectors where applicable. The FSL runner
 selects a scope from primary rows, then runs only vectors whose applicability

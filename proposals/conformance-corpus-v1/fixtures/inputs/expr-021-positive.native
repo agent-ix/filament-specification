@@ -1,0 +1,5 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+model M = "conformance/contracts";
+predicate CaptureMatches using v(now: Integer, old: Integer, step: Integer): Boolean { now = old + step }
+post Captured using v on M::Counter::add { let s = pre(self) in CaptureMatches(self.amount, s.amount, delta) }

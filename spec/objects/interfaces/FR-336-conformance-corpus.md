@@ -15,6 +15,12 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-323
     type: references
+  - target: ix://agent-ix/filament-specification/FR-660
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-522
+    type: references
+  - target: ix://agent-ix/filament-spec-language/FR-567
+    type: references
 ---
 
 # FR-336: Independent complete-V1 conformance corpus
@@ -263,6 +269,145 @@ canonical JSON encoding. Input paths are relative to the corpus root. A
 syntactically valid input path whose file cannot be read is a per-vector
 execution failure, not a corpus preflight refusal.
 
+## Required inventory and unsupported-vector policy
+
+The authoritative capability IDs and Required/Integrity classes are authored in
+[the V1 inventory](../../../docs/v1-capability-inventory.md) and published by
+[FR-660](../../functional/ecosystem/FR-660-version-the-wire-the-published-files-and-the-consumer-facades.md).
+Required denotes product scope. Integrity denotes the inventory's required
+rejection or authority-preservation behavior. Neither class is inferred from
+a vector's name, class, diagnostic or recorded result.
+
+When checking Required coverage, a consumer SHALL enumerate the complete
+inventory and retain missing-primary/applicability metadata as the explicit
+full-inventory gaps of
+[FR-311](../../functional/ecosystem/FR-311-qualify-complete-v1-corpus.md).
+Bindings
+cannot supply absent inventory entries, primary rows, vectors or execution.
+The existing applicability and gap rules of
+[FR-311](../../functional/ecosystem/FR-311-qualify-complete-v1-corpus.md) still
+apply; publication of the inventory does not claim the corpus covers it.
+
+The standard SHALL publish a separate closed
+`filament.conformance-policy/v1` contract at
+`proposals/conformance-policy-v1/schema.json` and its authored policy at
+`proposals/conformance-policy-v1/policy.json`. Its top-level members are exactly
+`contract_version` and ordered `bindings`. The corpus's Capability and
+RefusalDisposition remain closed and unchanged; diagnostic details do not carry
+policy metadata. The pinned policy is the whole authority for exemptions; the
+gate never queries live issue-tracker state. An empty policy grants none and
+makes no claim that existing unsupported vectors have been classified.
+
+Each binding has exactly `corpus`, `vector_id`, `capability_id`, `subject` and
+`policy`. `corpus` is the exact published corpus path; `vector_id` names exactly
+one vector within it; `capability_id` and `subject` equal that vector's members.
+`subject` reuses the corpus schema's Subject definition. A binding's identity
+is `(corpus, vector_id)`; repeating a ticket on distinct vectors does not merge
+their identities or grant another vector permission.
+
+The policy is one of these two closed tagged objects:
+
+| Kind | Exact members | Meaning |
+| --- | --- | --- |
+| `required-exception` | `kind`, `ticket` | Known unavailable Required product behavior. |
+| `intentional-negative` | `kind`, `ticket`, `criterion` | Deliberate unsupported/integrity test, grounded in the named standard criterion. |
+
+Both arms require `ticket` matching `^[A-Z][A-Z0-9]*-[1-9][0-9]*$`.
+`criterion` names an existing acceptance criterion in the pinned standard,
+matching `^FR-[0-9]+-AC-[1-9][0-9]*$`. A criterion alone cannot exempt a vector.
+Authors review the actual input against the named criterion before assigning
+intentional-negative intent; a matching diagnostic alone is insufficient.
+
+The consumer SHALL classify unsupported/unserved behavior using the operation's
+existing typed outcome and diagnostic catalog. For native operations this is
+the unsupported outcome category of
+[FR-323](FR-323-native-runtime-envelope.md) and its
+[diagnostics catalog](../../../proposals/filament-v1/definitions/native-diagnostics.md).
+Code prefixes, an arbitrary semantic refusal, the vector's `class`, and the
+capability's Integrity class alone do not establish unsupported behavior.
+Ordinary expected invalid-input refusals retain the existing oracle comparison
+and require no exception. The policy neither invents new diagnostic codes nor
+duplicates the native outcome wire or the consumer's qualification report type.
+
+### Operation-owner preflight classification
+
+For a Driver-owned command outcome, the official Driver host SHALL expose the
+sole operation owner's expected-outcome classifier through the host-supplied
+preflight callback to the standard's public binding preflight stage. This
+includes [FR-522](../../functional/tooling/FR-522-name-every-cli-verb-refusal.md)'s
+unsupported/unserved command outcome. The hosting boundary is the official
+qualification assembly of
+[FR-567](ix://agent-ix/filament-spec-language/FR-567); the consumer receives the
+callback through that host rather than depending on Driver or Codegen.
+
+When expected-outcome classification is unavailable, unknown or ordinary
+non-unsupported behavior, the consumer SHALL reject the binding before any
+bound vector executes. Only the operation owner's affirmative classification
+can construct the standard's private preflighted binding wrapper. Raw published
+metadata and structural-reference checks do not grant that stage. The callback
+reuses its owner's existing typed catalog; a consumer SHALL NOT reproduce a
+Driver whitelist, diagnostic code/prefix map, routing rule or subprocess
+classifier. The execution-time full-oracle and actual-classification checks
+remain required after preflight.
+
+### Native item completeness and exemption granularity
+
+When inspecting a native outcome for Required coverage, the consumer SHALL use
+the operation owner's existing complete outcome reader and validate the root
+and every item's category against the shared category vocabulary. For the
+native reader this includes resolving every item through the owner's
+`Category::ALL` vocabulary even when the envelope schema admits a category as
+a string. Unknown or missing classification fails closed. A known unsupported
+root, the first item, a null result, or a result-label spelling cannot bypass
+validation of the remaining items.
+
+When any known native item is unsupported/unserved on a Required capability,
+the consumer SHALL report a Required gap naming that vector and item, regardless
+of the root's category, item order or result value. The report retains all
+items and any known unserved gaps when another category is unknown; unknown
+classification additionally prevents qualification or preflight admission.
+Neither policy arm erases a known item gap; an intentional-negative
+interpretation remains adverse-test evidence only.
+
+A `ValueDisposition` policy binding remains a whole-vector binding whose native
+root category is `unsupported`. A mixed native outcome combines known
+unsupported/unserved behavior with a known non-unsupported root or item. The
+consumer SHALL grant no policy exemption to a mixed outcome, including an
+exactly matching ticket-bearing intentional negative. A non-unsupported root
+with an unsupported nested item is therefore a Required gap, not a new binding
+unit. An unsupported root with no items, or with only known unsupported items,
+may use the existing whole-vector policy after complete validation. No new
+item-level binding, envelope normalization or oracle projection is implied.
+
+Before execution, a policy reader SHALL reject unknown versions or members,
+malformed arms or keys, duplicate binding identities, an unpublished corpus,
+an absent vector or inventory ID, cross-wired capability or subject, an absent
+criterion, and a required-exception on an Integrity capability. A binding on
+an ordinary semantic refusal or a positive completed outcome is invalid; it
+cannot create an unsupported classification. A malformed policy is a preflight
+failure, not a permitted exception.
+
+When execution differs from the complete authored expected outcome, the
+consumer SHALL retain the existing mismatch before applying any exemption.
+This includes expected-refusal/actual-success, wrong code, cause, locus or
+details, and a stale binding whose previously unsupported outcome now succeeds.
+The sidecar does not copy or weaken the independently authored oracle.
+
+When execution matches the expected unsupported outcome exactly, the consumer
+SHALL apply this policy:
+
+| Condition | Policy meaning | Coverage consequence |
+| --- | --- | --- |
+| Required, no binding | Unbound unsupported Required behavior | Prevents the containing Required scope from qualifying. |
+| Required, required-exception | Known gap with exact ticket | Retains a gap under FR-311; never establishes complete qualification. |
+| Either class, intentional-negative | Ticket-bound deliberate negative | May pass only that adverse test; establishes no positive coverage. |
+| Integrity, no binding | No intentional-negative exemption | Existing scoped outcome remains; no exemption is inferred. |
+
+Removing a binding revokes its permission. After implementing formerly
+unavailable behavior, authors update the oracle and remove or replace its
+binding together. Ticket closure alone never changes gate behavior; keeping an
+old expected unsupported result after a fix causes a mismatch deterministically.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -279,6 +424,11 @@ execution failure, not a corpus preflight refusal.
 | FR-336-AC-10 | The published schema keeps `object_environment.identity` the closed two-member `{authority, identity}` and refuses any other member. | Test (TC-969) |
 | FR-336-AC-11 | A replay-provision path uses the explicit non-empty `{authority, identity}` source key paired with its `bytes_path`. The present pair is admitted; omission of either member or an empty value for either member is refused by the schema at the row, with no default or inference from the package, path or another source. | Test (TC-969; RP-01..RP-05) |
 | FR-336-AC-12 | The required `obligation_identity.model` member admits `null` and maps it to no owning model (`None`), or admits a non-empty string and maps it unchanged to the present owning model (`Some`). A missing member, an empty string, another JSON type or an unknown obligation-identity member is refused; no model identity is inferred or fabricated. | Test |
+| FR-336-AC-13 | The published conformance-policy schema admits both closed ticket-bearing arms and an empty policy; it refuses unknown versions or members, malformed ticket/criterion IDs and missing binding members. The package publishes its schema and authored policy without opening Capability or RefusalDisposition. | Test |
+| FR-336-AC-14 | A policy reader admits an exact vector-bound intentional negative and a Required exception, and rejects duplicate, missing-vector, unpublished-corpus, absent-inventory, cross-wired capability/subject, unknown-criterion, ordinary-refusal, positive-result and Integrity-exception bindings before execution. Distinct corpus paths give otherwise equal vector IDs distinct identities. | Test |
+| FR-336-AC-15 | An exact unsupported match with an intentional-negative binding grants only an adverse-test exemption; a Required exception retains its ticket and gap; an unbound Required unsupported result grants no exemption. Ordinary exact invalid-input refusals need no exception. Missing primary rows or execution remain gaps; expected refusal becoming success and every other oracle mismatch remain mismatches with either arm. No live tracker access occurs. | Test |
+| FR-336-AC-16 | The official host's sole Driver operation-owner callback admits the genuine FR-522 unsupported/unserved expected command outcome through public binding preflight; an ordinary invalid-input refusal rejects, and absent or unknown owner classification fails closed before any bound vector executes. The path uses the supplied owner callback without a consumer whitelist/code map, FSL-to-Driver/Codegen dependency or subprocess fallback. | Test |
+| FR-336-AC-17 | A complete native envelope with a non-first known unserved item reports that Required item gap under either a success or refusal root, with the same result after item permutation or a null-root-result substitution. An unknown item category beside a known unsupported root or item fails closed while retaining known gaps. A mixed envelope receives no exemption even with an exact ticket binding; only an entirely classified whole-vector unsupported outcome remains eligible for the existing policy. | Test |
 
 ## Dependencies
 

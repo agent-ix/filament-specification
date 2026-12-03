@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+type I = Int[-9223372036854775808, 9223372036854775807];
+function lo using v(): I pure { -9223372036854775808 }
+function hi using v(): I pure { 9223372036854775807 }
+function f using v(): Boolean pure { lo() < hi() }

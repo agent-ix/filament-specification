@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile t = "filament.temporal.event-position.false-extension/v1";
+record Reading { level: Int[0,9]; }
+function Acceptable using v(n: Int[0,9]): Boolean pure { n <= 1 }
+temporal Watch using t over (r: Reading) clock "events" on origin { always[0,1] holds(Acceptable(r.level)) }

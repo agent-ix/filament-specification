@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+union U { A, B }
+function f using v(): Boolean pure { case U::B { U::A: false; U::B: true; } }

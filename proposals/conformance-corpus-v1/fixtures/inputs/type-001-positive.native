@@ -1,0 +1,9 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile m = "filament.model.complete/v1";
+model M = "conformance/types";
+record Point { x: Integer; }
+type Alias = Point;
+function f using m(p: Population<M::Item>[2]): Boolean pure {
+  let q: Alias = Point { x: 7 } in forall(r in allInstances<M::Item>(p): deref(r).amount = q.x)
+}

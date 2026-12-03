@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+record P { a: Integer; b: Integer?; }
+function f using v(): Boolean pure {
+  P { a: 1 } != P { a: 1, b: null } and P { a: 1, b: null } != P { a: 1, b: 0 }
+}

@@ -1,0 +1,7 @@
+language "ix:native" edition "1-draft";
+domain "conformance/multiplicity";
+object Holder identity (id) {
+  id: Integer;
+  items: Integer? [1,2];
+}
+population holders: Holder;

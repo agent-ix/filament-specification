@@ -9,6 +9,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-833
     type: references
+  - target: ix://agent-ix/filament-specification/FR-834
+    type: references
   - target: ix://agent-ix/filament-specification/FR-560
     type: references
   - target: ix://agent-ix/filament-specification/FR-561
@@ -27,9 +29,10 @@ relationships:
 
 ## Description
 
-When a user invokes the FSL CLI, the command SHALL map parse, check, lower,
-execute, replay, monitor, export, inspect, format and version requests to the exact Rust
-lifecycle contracts.
+When a user invokes the FSL CLI, the command SHALL map `parse`, `format`,
+`check`, `compile`, `run`, `export`, `analyze`, `monitor`, `prove`, `replay`,
+`generate` and `inspect` requests, and the separate `version` request, to the
+exact Rust lifecycle contracts.
 
 ## Inputs
 
@@ -50,6 +53,14 @@ without its outcome: an accepted verb the build does not route is refused
 `unsupported` with cause `operation-not-routed` naming the verb (FR-522), and
 `analyze` reads `native-analyze/1` requests and writes its result as FR-520
 states.
+
+`generate <request-file>` reads `native-generate/1` and writes one
+operation-`generate` outcome document to standard output as
+[FR-834](FR-834-carry-generate-requests-and-results-as-documents.md) states.
+When its optional `--output <directory>` is present, the language
+implementation writes the artifact set there under FR-834's stable per-item
+and per-artifact paths; stdout remains the outcome document with the exact
+FR-331 artifact bytes and source maps.
 
 ## Command and exit contract
 
@@ -107,6 +118,9 @@ in the default build:
 - `analyze`, `prove`, `monitor`, `replay` and `generate` take
   `--provider-config <file>`, the process providers to start
   ([FR-561](FR-561-configure-process-providers-through-a-provider-configuration-document.md)).
+- Provider-routing invocations take `--provider-limit <name>=<value>`, the
+  one run-wide provider limit set of FR-777. This includes `generate`; the
+  option is not a member of the request or provider-configuration document.
 - `analyze`, `prove`, `run` and `monitor` take `--require-certified`, which sets the
   request's `require_certified` member `true` (FR-520; FR-833 for `prove`; FR-824 and FR-820 for
   `native-run/1`). Without the flag the request is read as written, so the
@@ -146,9 +160,12 @@ in the default build:
   existing path, and `export --evidence <request>` takes in a target tool's
   result over an assembled export as FR-815 states, both as
   [FR-817](../output-mapping/FR-817-request-and-write-a-tla-or-lean-export.md)
-  states. `--output` and `--evidence` are accepted on `export` only (`--output`
-  also on `compile`); `--evidence` with `--output` refuses `invalid-request`
-  naming both, exit `20`.
+  states. `--output` is accepted on `compile`, `export` and `generate` only:
+  `compile` names its handoff directory, `export` names its target file, and
+  `generate` names the artifact-set directory from FR-834. The language
+  implementation owns every target write and never overwrites a path that
+  already exists. `--evidence` is accepted on `export` only; `--evidence`
+  with `--output` refuses `invalid-request` naming both, exit `20`.
 - `parse` reports, for a parse that completes, the source's two labels as
   the caller gave them, its path, its exact byte count and, for each S1
   limit, the bound and the count reached; it reports no other identity of
@@ -171,6 +188,7 @@ exit `20`.
 | FR-301-AC-6 | `check --integer-division floor` over a unit with `div` and no law header exits `0`; without the option it exits `20` with `missing_declaration`/`missing-selection`; `--integer-division ceiling` exits `20` with `unknown_profile`/`unsupported-selection` naming the option and the value before reading the source; a `run` request whose `integer_division` member is `floor` evaluates `-7 div 3` to `-3`; and `--integer-division` on `compile`, `run`, `analyze`, `prove` or `monitor` refuses as an unknown option, exit `20`. | Driver test (TC-1651): the CLI binary parses the option and renders the outcome, so the code ticket adds the test in the driver repository. |
 | FR-301-AC-7 | `export <request> --output m.tla` over the counter request exits `0`, writes the target file and writes an outcome document with operation `export`; `export <request> --evidence e.json --output m.tla` and `export --evidence e.json --output m.tla` each refuse `invalid-request` naming the options, exit `20`, with no file written; `--evidence` on `compile` and `--output` on `run` each refuse as an unknown option, exit `20`. | Driver test (TC-2021): the CLI binary parses the options and routes the verb, so the code ticket adds the test in the driver repository. |
 | FR-301-AC-8 | `analyze --require-certified` over FR-520-AC-9's request without the member writes the same outcome document as the request with `"require_certified": true` and no flag; `--require-certified` on `check` refuses as an unknown option, exit `20`. | Driver test (TC-2116): the CLI binary parses the option, so the code ticket adds the test in the driver repository. |
+| FR-301-AC-9 | `generate request.json` writes its `native-generate/1` result to stdout with the FR-331 artifact bytes; `generate request.json --output out` writes those same bytes under FR-834's indexed artifact paths and still writes the same outcome document to stdout; an existing output path refuses before generation and remains unchanged. | Driver test |
 
 ## Dependencies
 

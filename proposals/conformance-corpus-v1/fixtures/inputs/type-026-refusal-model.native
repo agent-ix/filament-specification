@@ -1,0 +1,5 @@
+language "ix:native" edition "1-draft";
+domain "conformance/inheritance";
+object Base extends Child { x: Integer; }
+object Child extends Base {}
+population members: Base;

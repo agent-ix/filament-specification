@@ -1,0 +1,26 @@
+{
+  "format": "native-compile/1",
+  "request": {
+    "models": [
+      {
+        "format": "native-model-unit/1",
+        "source": {
+          "authority": "agent-ix",
+          "document": "types-model",
+          "file": "type-024-model.native",
+          "formal_revision": 1,
+          "identity": "conformance/reachability-model"
+        }
+      }
+    ],
+    "program": {
+      "source": {
+        "authority": "agent-ix",
+        "document": "type-024-refusal",
+        "file": "type-024-refusal.native",
+        "formal_revision": 1,
+        "identity": "inputs/type-024-refusal.native"
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+language "ix:native" edition "1-draft";
+domain "conformance/inheritance";
+object Base { items: Integer [0,3]; }
+object Child extends Base { few: Boolean [0,2] subsets items; }
+population members: Base;

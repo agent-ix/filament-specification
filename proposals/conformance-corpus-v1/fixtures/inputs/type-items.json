@@ -1,0 +1,63 @@
+{
+  "format": "filament.state.snapshot/v1",
+  "identity": {
+    "authority": "agent-ix",
+    "identity": "conformance/types/current"
+  },
+  "observation": "current",
+  "anchor": {
+    "kind": "handler",
+    "name": "validate"
+  },
+  "populations": [
+    {
+      "population": "ix://conformance/types/items",
+      "complete": true,
+      "objects": [
+        {
+          "key": "a",
+          "type": "ix://conformance/types/Item",
+          "fields": {
+            "id": {
+              "integer": "1"
+            },
+            "next": {
+              "present": {
+                "reference": {
+                  "population": "ix://conformance/types/items",
+                  "key": "b"
+                }
+              }
+            },
+            "amount": {
+              "integer": "7"
+            }
+          }
+        },
+        {
+          "key": "b",
+          "type": "ix://conformance/types/Item",
+          "fields": {
+            "id": {
+              "integer": "2"
+            },
+            "next": {
+              "present": {
+                "reference": {
+                  "population": "ix://conformance/types/items",
+                  "key": "a"
+                }
+              }
+            },
+            "amount": {
+              "integer": "7"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "model": {
+    "identity": "conformance/types"
+  }
+}

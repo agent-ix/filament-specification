@@ -1,0 +1,10 @@
+language "ix:native" edition "1-draft";
+domain "conformance/dispatch";
+object Base identity (id) {
+  id: Integer;
+  operation allowed(): Boolean;
+}
+object Child extends Base {
+  operation allowed(): Boolean redefines Base::allowed;
+}
+population members: Base;

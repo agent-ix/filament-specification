@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+type R = Rational[-1, 1; 1, 2];
+function a using v(): R pure { rational(2, 4) }
+function b using v(): R pure { rational(-2, -4) }
+function f using v(): Boolean pure { a() = b() }

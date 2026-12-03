@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+function f using v(): Boolean pure {
+  let a: Sequence<Integer>[0,3] = sequence[1, 1, 2] in
+  let b: Set<Integer>[0,3] = convert<Set<Integer>[0,3]>(a) in size(b) = 2
+}

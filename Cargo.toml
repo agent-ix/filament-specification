@@ -7,11 +7,18 @@ license = "AGPL-3.0-or-later"
 publish = false
 description = "Authored definition documents by reference, plus qualification tests"
 
-# The library has no dependencies, so a git-dependency consumer builds only the
-# authored bytes it exposes; everything below is dev-only qualification.
+# The library has no runtime dependencies. ix-trace-rs is a compile-time marker
+# proc macro; JSON decoding is confined to build-time publication and tests.
 [lib]
 name = "filament_specification"
 path = "src/lib.rs"
+
+[dependencies]
+ix-trace-rs = { git = "https://github.com/agent-ix/ix-trace-rs", tag = "v0.1.2" }
+
+[build-dependencies]
+serde_json = "=1.0.151"
+ix-trace-rs = { git = "https://github.com/agent-ix/ix-trace-rs", tag = "v0.1.2" }
 
 [dev-dependencies]
 filament-verification-contracts = { git = "https://github.com/agent-ix/filament-verification-contracts", rev = "cd0c8ef67e5d4263ce12773831cedd771246e5e5" }

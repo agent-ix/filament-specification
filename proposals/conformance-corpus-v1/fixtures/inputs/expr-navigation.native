@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+domain "conformance/navigation";
+object Node { id: Integer; rank: Int[0,9]; relationship next: Node [0,1]; }
+population nodes: Node;

@@ -1,0 +1,5 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+record A { n: Integer; }
+record B { n: Integer; }
+function f using v(): Boolean pure { A { n: 1 } = B { n: 1 } }
