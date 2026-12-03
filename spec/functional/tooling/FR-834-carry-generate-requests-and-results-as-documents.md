@@ -27,6 +27,8 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-driver/FR-001
     type: references
+  - target: ix://agent-ix/filament-driver/FR-005
+    type: depends_on
 ---
 # FR-834: Carry a generate request and its per-item artifacts as documents
 
@@ -69,8 +71,8 @@ format is named by its exact received value.
 The tool SHALL admit exactly the request members in
 [FR-520](FR-520-carry-analyze-requests-and-results-as-documents.md)'s
 "Document members" request table, with that table's multiplicities, types,
-defaults, path resolution, identity rules and refusals, subject to these
-generate-specific restrictions:
+defaults, path resolution, identity rules and refusals, plus the generate-only
+`kani` member defined below, subject to these generate-specific restrictions:
 
 - Exactly one of `program` and `package` is required. Both or neither
   refuses the whole request `invalid-request`, exit `20`, naming both
@@ -103,6 +105,39 @@ The generation-specific `target` member is:
 | Member | Multiplicity | Meaning |
 | --- | --- | --- |
 | `target` | 1..1 | One of `proof-harness`, `aot-crate` or `runtime-monitor`. There is no default. |
+
+The request-level `kani` member supplies the one Kani generation context shared
+by every `proof-harness` item in this request:
+
+| Member | Multiplicity | Meaning |
+| --- | --- | --- |
+| `kani` | 0..1 | `{memory_bytes, wall_clock_ms, subject_path, unwind}`. Required when any item requests `proof-harness`; forbidden when no item requests that target. |
+
+The `kani` object's members are:
+
+| Member | Multiplicity | Meaning |
+| --- | --- | --- |
+| `memory_bytes` | 1..1 | A positive JSON safe integer in `1..=9007199254740991`; the explicit CG `ProofCeilings.memory_bytes`. |
+| `wall_clock_ms` | 1..1 | A JSON safe integer in `0..=9007199254740991`; the explicit wall-clock ceiling in milliseconds, converted to `ProofCeilings.wall_clock`. Zero is preserved as an immediate execution ceiling. |
+| `subject_path` | 1..1 | A nonempty Rust path naming the customer subject. The driver parses it during executor preparation, before candidate selection or any item generator call. |
+| `unwind` | 1..1 | A JSON integer in `1..=1024`, the CG Kani loop-unwind bound. |
+
+The `kani` object admits exactly those four members. It is request-wide, so all
+`proof-harness` items use the same ceilings, subject path and unwind bound; a
+caller requiring different contexts makes separate requests. These values are
+passed unchanged as the driver's Kani generation context. They are not
+`generate.output_bytes`, `generate.work_units` or provider transport limits.
+An absent `kani` object when a `proof-harness` item is present, a `kani` object
+when none is present, or a missing, duplicate, unknown or malformed member
+refuses the whole request `invalid-request`, exit `20`, before any generator is
+invoked. FSL validates the object's shape, integer types and numeric ranges
+before source or package admission. After successful source or package
+admission, the driver's executor preparation parses `subject_path` as a Rust
+path before candidate selection and before any item generator call; an invalid
+path refuses the whole request `invalid-request`, exit `20`. A zero
+`memory_bytes`, negative, fractional, string, boolean, null or
+greater-than-9007199254740991 ceiling, or an `unwind` outside `1..=1024` is
+malformed.
 
 Items retain their request order and the same declaration may appear more than
 once when its target or selected backend differs. A missing or empty item
@@ -163,6 +198,13 @@ outcome documents under FR-300.
   and ADR-029 EB-6 specify. `proof-harness`, `aot-crate` and
   `runtime-monitor` are distinct generation targets; requesting one never
   silently substitutes another.
+- **Kani context.** When any item requests `proof-harness`, the caller SHALL
+  provide the request-level `kani` object above. The driver SHALL pass its
+  explicit proof ceilings, subject path and unwind bound unchanged to the Kani
+  generation context for every proof-harness item. The driver SHALL NOT invent
+  defaults or derive a ceiling from generation-stage limits. If the context is
+  absent or invalid, the whole request refuses `invalid-request` before any
+  item generator runs; no item or artifact is settled.
 - **Capability and target selection.** FR-290 alone determines the candidate
   set, candidate order, named-backend validation and ambiguity, using its
   existing kind and other applicable capability rules. `target` does not
@@ -289,6 +331,8 @@ artifact files; all result artifacts are present in the stdout outcome.
 | FR-834-AC-16 | A `required` item contributes aggregate completeness only when its requested target generated at least one artifact; its unsupported, refused or incomplete settlement is a gap. An optional item does not affect aggregate completeness. Changing `required` never changes FR-301's CLI exit code for otherwise identical item categories. | Test |
 | FR-834-AC-17 | For the same admitted request, the library and CLI produce byte-equal RFC 8785 outcome documents; every artifact byte string in the document equals the bytes at its `--output` path. | Test |
 | FR-834-AC-18 | `native-generate/1` admits direct `limits` members `generate.output_bytes` and `generate.work_units` as positive JSON safe integers, uses each published default when absent, and uses a supplied value unchanged; zero, negative, fractional, string, boolean, null and greater-than-9007199254740991 values, unknown names and a nested `generate` object refuse `invalid-request` naming the setting and pointer before source/package admission. Supplying the same setting in request `limits` and `--limit` refuses `invalid-request` naming `limits` and the setting; a different `--limit` setting remains applicable. | Test |
+| FR-834-AC-19 | A request with one `proof-harness` item and a valid `kani` object passes its explicit memory-byte ceiling, wall-clock ceiling, subject path and unwind bound unchanged to the Kani generation context; every proof-harness item in one request receives the same context. | Test (TC-2119) |
+| FR-834-AC-20 | A `proof-harness` request with absent or malformed `kani` context, or a request with no proof-harness item and a supplied `kani` object, refuses the whole request `invalid-request`, exit `20`, before any generator call and produces no item settlements or artifacts. | Test (TC-2119) |
 
 ## Dependencies
 
@@ -310,3 +354,5 @@ artifact files; all result artifacts are present in the stdout outcome.
 - FSL [FR-286](ix://agent-ix/filament-spec-language/FR-286) and the
   published `filament-outcome/1` schema must add the generate branch before
   implementation; this FR defines that branch's generate-specific semantics.
+- Driver [FR-005](ix://agent-ix/filament-driver/FR-005) owns the caller-supplied
+  Kani `ProofCeilings` and requires the driver to pass them unchanged.
