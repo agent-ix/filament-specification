@@ -200,15 +200,36 @@ outcome documents under FR-300.
   the linked providers and never ambient discovery. `--provider-limit`
   supplies FR-777's single run-wide provider limit set; provider limits are
   not members of this request or its provider-configuration document.
-  Request `limits` retain FR-520's meanings. Generation accepts
+  Request `limits` retain FR-520's shared members. Generation also accepts
   `generate.output_bytes`, default `16,777,216`, and
-  `generate.work_units`, default `16,777,216`; each is caller-settable in
-  `limits` and through FR-301's `--limit <name>=<value>`. The output-byte
-  limit counts the exact generated artifact payload bytes across all items,
-  once per FR-331 artifact. A denied charge stops the affected open item as
-  `incomplete` with FR-461's `limit-reached{limit, value, setting}` and no
-  partial artifact. The provider deadline is separate from the request
-  deadline and generator stage limits.
+  `generate.work_units`, default `16,777,216`; each is caller-settable as a
+  direct dotted member of `limits` and through FR-301's
+  `--limit <name>=<value>`. The request shape is, for example:
+
+  ```json
+  {"format":"native-generate/1","request":{"program":{"source":{"file":"counter.native","authority":"agent-ix","identity":"example/counter","document":"Counter","formal_revision":1}},"items":[{"claim":"Counter::step","kind":"operation-contract","target":"aot-crate"}],"limits":{"generate.output_bytes":8388608,"generate.work_units":2000000}}}
+  ```
+
+  The direct `generate.output_bytes` and `generate.work_units` members are
+  not nested under a `generate` member. Each is a JSON integer in the
+  inclusive range `1..=9007199254740991` (the positive integers exactly
+  representable by every JSON reader). Zero, negative, fractional, string,
+  boolean, null and larger values are malformed. The setting names and values
+  are closed: an unknown name, a nested `generate` member, or a malformed
+  value refuses the whole request `invalid-request`, exit `20`, naming the
+  setting and its request pointer before source or package admission and
+  before generation. An omitted setting uses its published default. A setting
+  supplied both in request `limits` and through `--limit` refuses
+  `invalid-request`, exit `20`, naming `limits` and that setting before
+  source or package admission; neither value takes precedence and no
+  generation work starts. This follows FR-817's shared CLI setting rule. A
+  different `--limit` setting remains independently applicable under FR-301
+  and FR-461. The output-byte limit counts the exact generated artifact
+  payload bytes across all items, once per FR-331 artifact. A denied charge
+  stops the affected open item as `incomplete` with FR-461's
+  `limit-reached{limit, value, setting}` and no partial artifact. The
+  provider deadline is separate from the request deadline and generator
+  stage limits.
 - **Artifact directory.** `--output <directory>` resolves the path against
   the request document's directory and asks the language implementation to materialize
   the complete generated artifact set there; the CLI itself writes no
@@ -267,6 +288,7 @@ artifact files; all result artifacts are present in the stdout outcome.
 | FR-834-AC-15 | For an item whose FR-290 candidate set has two backends but only one can emit the requested target, omitting `backend` still settles `ambiguous-backend`; naming either backend selects only that backend, after which the selected generator emits that target or settles the item `unsupported` without trying the other candidate. | Test |
 | FR-834-AC-16 | A `required` item contributes aggregate completeness only when its requested target generated at least one artifact; its unsupported, refused or incomplete settlement is a gap. An optional item does not affect aggregate completeness. Changing `required` never changes FR-301's CLI exit code for otherwise identical item categories. | Test |
 | FR-834-AC-17 | For the same admitted request, the library and CLI produce byte-equal RFC 8785 outcome documents; every artifact byte string in the document equals the bytes at its `--output` path. | Test |
+| FR-834-AC-18 | `native-generate/1` admits direct `limits` members `generate.output_bytes` and `generate.work_units` as positive JSON safe integers, uses each published default when absent, and uses a supplied value unchanged; zero, negative, fractional, string, boolean, null and greater-than-9007199254740991 values, unknown names and a nested `generate` object refuse `invalid-request` naming the setting and pointer before source/package admission. Supplying the same setting in request `limits` and `--limit` refuses `invalid-request` naming `limits` and the setting; a different `--limit` setting remains applicable. | Test |
 
 ## Dependencies
 
