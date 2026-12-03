@@ -199,7 +199,7 @@ qualification of every criterion in that capability family.
 | RUN008 | FR-180-AC-5, FR-049-AC-2, AC-8; o1 has reservations2+2 and distinct refunds2+2; d1,d2 reference r1 and d3 references r2. The function completes Boolean true: effect total4, not receipt total6 or amount-deduplicated2. Incomplete refunds refuse `incomplete_population` / `incomplete-scope` at the source population query. | Authored native execute pair. The frozen candidate's earlier reference-conversion refusal does not qualify this oracle. Official selection must include the already merged conversion fix. |
 | RUN009 | FR-111-AC-1, AC-2, AC-4 through AC-8; declared Order-hasRefund-Refund links o1 to r1 and o2 to r2, despite their shared provider. Native refunds(o1) completes canonical Option(Some(r1)). Marking only that extent incomplete refuses `incomplete_population` / `incomplete-scope` at order.refunds even though its known edge remains. | Authored native execute pair. Required-slot correlation outcomes and optional complete-empty navigation remain distinct; no full criterion-family qualification is claimed. |
 | RUN010 | FR-180-AC-1, AC-4, AC-5; ParentOrder is true for 0<1 and 999<1000. Values -1 and 1001 refuse at their exact snapshot object/member pointers. The structural expression identity is preserved across bounds. | No feature staging is asserted. |
-| RUN011 | FR-180-AC-2, AC-5; the accepted complete timed-refund relational snapshot and inclusive deadline are in the guide. | Composed snapshot/trace consumer integration remains. |
+| RUN011 | Dedicated timed-refund snapshots preserve declared relationships, captures and inclusive deadline. | Shared batch mapping and official producer qualification remain pending. |
 | RUN012 | FR-180-AC-3, AC-5; the full Pay branching/compensated world has80 states,237 proper edges and1 carried automaton state. The native deadlock proof is exhaustive/certified with a structural Pay certificate identity; its request holds Cell at graph index19. Changing only the receiver key to absent declines `invalid_runtime_input` / `invalid-value`, with unavailable axes and no exploration. | Authored native analyze pair; official whole-envelope qualification remains separate. Recovery-false and retry-boundary paths remain the distinct semantic recipe cases. |
 | RUN013 | FR-181-AC-21 and the finite simulation contract; the independent four-state 0→1→2→3 oracle has three inc transitions, no choice, no frontier and current effective receiver identities. The zero-step sample refuses at the outer native reader with `invalid-request`, null cause/locus and no items. | The frozen candidate writes old NodeId `receiver.object_type`; this is the existing QSL-4008/#4654 conversion boundary. The normative oracle remains intact pending an official candidate containing that fix. |
 | RUN014 | FR-190-AC-1 through AC-9; guide fixes the four-increment model counterexample and shrink lineage. | The public native-run/1 model_based_test member executes and writes its dedicated model-based document. The shared AC26 guard accepts call XOR clause only and rejects this selector before execution; an explicit consumer/result mapping is needed. Native-generate/artifact work is a separate lifecycle. No scalar shrinker or unrelated frontend refusal is substituted. |
@@ -292,6 +292,17 @@ selectors and observation occurrences; it retains the public `control` kind.
 The six files cover this protocol-membership witness only. Full RUN007
 observation authority and half-open event windows remain unmaterialized.
 The common corpus, global declarations and qualification results are unchanged.
+
+RUN011's dedicated [packet](fixtures/inputs/run-011-expected.json) preserves the
+complete model, ten-object snapshots and declared payment/refund relationships.
+The refund linked to o1 compensates its captured payment. Its amount10 and
+done1 at the inclusive deadline120 settle the positive before the later
+progress record. Changing only that refund amount to9 settles a violation
+when complete progress reaches120. The complete expectations retain native
+events, settlements, observed counterexample and snapshot progress ledger.
+The source uses reference navigation for `o.refunds.compensates`; dereferencing
+the refund is reserved for its fields. The guide has that same syntax repair.
+These nine dedicated files add no common vector or global declaration.
 
 This batch leaves the global consumer/criterion rollups and prior results to
 the integration owner. It records no new qualification result, generic feature

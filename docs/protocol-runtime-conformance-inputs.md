@@ -810,7 +810,7 @@ Observation paths use
       capture amount0: Int[0,1000] = deref(paid).amount;
       eventually[0,120] holds(deref(o.refunds).done = 1 and
         deref(o.refunds).amount = amount0 and
-        deref(o.refunds).compensates = paid)
+        o.refunds.compensates = paid)
     }
   ```
 
