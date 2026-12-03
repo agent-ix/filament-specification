@@ -1,5 +1,5 @@
 {
-  "format": "native-run/1",
+  "format": "native-compile/1",
   "request": {
     "models": [
       {
@@ -20,25 +20,6 @@
         "file": "type-028-refusal.native",
         "formal_revision": 1,
         "identity": "inputs/type-028-refusal.native"
-      }
-    },
-    "clause": {
-      "selection": {
-        "clause": {
-          "name": "Dispatch",
-          "observation": "current",
-          "self": {
-            "population": "ix://conformance/dispatch/members",
-            "key": "child"
-          },
-          "anchor": {
-            "kind": "handler",
-            "name": "validate"
-          }
-        }
-      },
-      "observations": {
-        "current": "type-dispatch.json"
       }
     }
   }

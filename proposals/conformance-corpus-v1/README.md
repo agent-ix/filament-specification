@@ -4,7 +4,7 @@ This proposal defines the wire shape owned by QSpec FR-336. `schema.json` is
 the closed Draft 2020-12 structural schema identified by
 `filament.conformance-corpus/v1`; `fixtures/complete-v1.json` contains the
 formatter example plus positive and refusal source vectors for the 13
-section-1 V1-SRC capabilities.
+section-1 V1-SRC capabilities and the 34 section-2 V1-TYPE capabilities.
 
 The corpus has four top-level members:
 
@@ -63,6 +63,37 @@ against FSL 0.3.0: `invalid_package` / `missing-member` returns the
 complete-v1 run in `results` records the passing vector. The overall corpus
 remains not qualified because 10 other capabilities still fail.
 
+## Type and model vectors
+
+The type vectors use independently authored typed results and refusals.
+Cases select `runtime` / `run` or `language` / `compile` for their public
+operation. The source programs, model units, snapshots and calls
+are listed in each vector's inputs. The sibling `type-*-request.json` files
+also provide public CLI requests for checking the same source cases. Clause
+cases compare the complete public outcome envelope, including its item axes.
+Legacy function-run file loci use the listed source path. Public CLI requests
+resolve source paths relative to their request file.
+Corpus model files use the anonymous model-unit source label: authority
+`filament`, with identity equal to the authored `domain`. The public CLI
+requests retain their explicitly supplied model-source labels. Declaration
+keys remain selected by domain identity and declaration identity.
+
+The multiplicity case admits two objects: one omits an optional field whose
+lower multiplicity is one, and the other supplies one member. Population
+counting requires both objects to survive admission. The reference case uses
+two objects with equal `amount` fields and distinct identities. Lookup
+uses the supplied closed population, and reachability uses an explicit
+two-object cycle.
+
+The inheritance case reads an original owner's field through a supertype
+reference while the object stores its differently named redefining field.
+This observes the original-to-effective correspondence; it does not compare
+the complete retained derivation. The systems case admits Interface, Part,
+Port, Connection and Allocation declarations, binds protocol roles to Ports,
+and consumes a model object's field through a closed population. Its negative
+substitutes an Object for a Port's required Interface. These pairs do not
+observe Connection-condition admission or explicit Allocation-binder checks.
+
 Structural validation is not the entire admission rule. Before executing
 any vector, a reader also checks that object keys are unique, identifiers are
 in-domain and unique where they identify records, each vector names one
@@ -76,7 +107,7 @@ The fixture `fixtures/replay-request.json` is a schema-valid example of the
 closed replay adapter shape. Its function obligation has `model: null`
 because no model owns that obligation. It is not an executable replay vector and
 makes no qualification claim. The main corpus fixture covers the formatter and
-the source section of the inventory; other sections remain outside its scope.
+the source and type sections of the inventory; other sections remain outside its scope.
 FR-336-AC-1 still requires owners to cover every inventory capability with
 positive and adverse or boundary vectors where applicable. The FSL runner
 selects a scope from primary rows, then runs only vectors whose applicability

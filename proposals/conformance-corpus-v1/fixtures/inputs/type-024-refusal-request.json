@@ -1,5 +1,5 @@
 {
-  "format": "native-run/1",
+  "format": "native-compile/1",
   "request": {
     "models": [
       {
@@ -20,25 +20,6 @@
         "file": "type-024-refusal.native",
         "formal_revision": 1,
         "identity": "inputs/type-024-refusal.native"
-      }
-    },
-    "clause": {
-      "selection": {
-        "clause": {
-          "name": "Cycle",
-          "observation": "current",
-          "self": {
-            "population": "ix://conformance/reachability/items",
-            "key": "a"
-          },
-          "anchor": {
-            "kind": "handler",
-            "name": "validate"
-          }
-        }
-      },
-      "observations": {
-        "current": "type-cycle.json"
       }
     }
   }
