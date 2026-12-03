@@ -174,8 +174,8 @@ runner, remains outstanding.
 
 ## Runtime vector inputs
 
-The corpus now authors seven runtime pairs: RUN001, RUN003, RUN005, RUN008,
-RUN010, RUN013 and RUN015, with two extra RUN010 boundary rows. All sixteen rows
+The corpus now authors eight runtime pairs: RUN001, RUN003, RUN005, RUN008,
+RUN010, RUN012, RUN013 and RUN015, with two extra RUN010 boundary rows. All eighteen rows
 select the existing `run` or `analyze` operation and compare its complete
 `filament-outcome/1` envelope under `expected.value`. The root `result` is
 present, including `null` when the operation has no value. Clause refusals and item dispositions carry their own causes;
@@ -200,7 +200,7 @@ qualification of every criterion in that capability family.
 | RUN009 | FR-111-AC-1, AC-2, AC-4 through AC-8; complete relationship constructor remains linked. | Materialization and complete typed navigation oracle remain; the same old-candidate reference conversion boundary applies. |
 | RUN010 | FR-180-AC-1, AC-4, AC-5; ParentOrder is true for 0<1 and 999<1000. Values -1 and 1001 refuse at their exact snapshot object/member pointers. The structural expression identity is preserved across bounds. | No feature staging is asserted. |
 | RUN011 | FR-180-AC-2, AC-5; the accepted complete timed-refund relational snapshot and inclusive deadline are in the guide. | Composed snapshot/trace consumer integration remains. |
-| RUN012 | FR-180-AC-3, AC-5; materialized `run-012-*` binds the full Pay branching/compensated world, model, initial cell, worker and deadlock request. Its accepted source constructor independently expects proved and reaches timeout/recovered states. | Input only: candidate receipts confirm proved and missing-receiver decline, but do not independently author every graph-total field of the complete result. No primary or vector is claimed yet. |
+| RUN012 | FR-180-AC-3, AC-5; the full Pay branching/compensated world has80 states,237 proper edges and1 carried automaton state. The native deadlock proof is exhaustive/certified with a structural Pay certificate identity; its request holds Cell at graph index19. Changing only the receiver key to absent declines `invalid_runtime_input` / `invalid-value`, with unavailable axes and no exploration. | Authored native analyze pair. Its primary/Runtime union release is pending; official whole-envelope qualification remains separate. Recovery-false and retry-boundary paths remain the distinct semantic recipe cases. |
 | RUN013 | FR-181-AC-21 and the finite simulation contract; the independent four-state 0→1→2→3 oracle has three inc transitions, no choice, no frontier and current effective receiver identities. The zero-step sample refuses at the outer native reader with `invalid-request`, null cause/locus and no items. | The frozen candidate writes old NodeId `receiver.object_type`; this is the existing QSL-4008/#4654 conversion boundary. The normative oracle remains intact pending an official candidate containing that fix. |
 | RUN014 | FR-190-AC-1 through AC-9; guide fixes the four-increment model counterexample and shrink lineage. | Product model_based_test exists, but FR-350-AC-26 excludes it from the qualification native-run subset. Consumer support and the model-trace request are needed; the scalar shrinker is not substituted. |
 | RUN015 | FR-191-AC-6, FR-395; the only counter-step behaviour is 0→1→2→3→0, so universal lockstep equality is proved. HP4 exists-before-forall is the intentionally outside fragment of FR-396-AC-2 and returns `unsupported_projection` / `unsupported-requested-capability`; its generated deadlock item still proves. | This is intentional fragment admission, not a staged feature or a future flip. Finite supplied traces belong to RUN016. |
@@ -232,6 +232,20 @@ limits in these cases, and an HP-4 negotiation disposition has identity-only
 accounting. Clause-run, simulation and itemless refusal contracts remain
 distinct. These expected fields await official producer qualification; the
 original missing-field receipts remain observed deviations.
+
+RUN012's whole-world count follows the finite phase/history partition of its
+original input, including both failure records and each legal interleaving.
+Its request and certificate use different FR-322 representations. The request's
+held Cell index19 follows the original dependency-first, structural-key emitter:
+before Cell are three scalar nodes, one Level domain, two Due formula nodes,
+four literal nodes, six Boolean parameters, two empty controls and the finish
+obligation. Integer equality literals and interval/name/level metadata are
+inline terms; they add no nodes. Cell sorts before the other reachable model
+declarations. The certificate keeps Cell's complete structural model identity.
+The successful run consumes the four exploration limits above. The missing
+receiver refuses before the protocol system enters search, so its accounting
+has only the request/result identity and linked tool. No hidden certificate
+state payload, guessed resource usage or producer-output oracle is added.
 
 This batch leaves the global consumer/criterion rollups and prior results to
 the integration owner. It records no new qualification result, generic feature
