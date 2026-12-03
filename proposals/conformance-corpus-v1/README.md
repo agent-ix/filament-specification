@@ -174,11 +174,11 @@ runner, remains outstanding.
 
 ## Runtime vector inputs
 
-The corpus now authors six runtime pairs: RUN001, RUN003, RUN005, RUN010,
-RUN013 and RUN015, with two extra RUN010 boundary rows. All fourteen rows
+The corpus now authors seven runtime pairs: RUN001, RUN003, RUN005, RUN008,
+RUN010, RUN013 and RUN015, with two extra RUN010 boundary rows. All sixteen rows
 select the existing `run` or `analyze` operation and compare its complete
-`filament-outcome/1` envelope under `expected.value`. A root `result: null`
-is preserved. Clause refusals and item dispositions carry their own causes;
+`filament-outcome/1` envelope under `expected.value`. The root `result` is
+present, including `null` when the operation has no value. Clause refusals and item dispositions carry their own causes;
 a native request-reader diagnostic may have null cause and locus.
 
 The input constructors and owning requirements for all twenty pairs remain in
@@ -196,7 +196,7 @@ qualification of every criterion in that capability family.
 | RUN005 | FR-521-AC-2; proved maps to active/completed/true/closed-scope, an unsupported item maps to unavailable/null/null/unavailable, while the generated successful deadlock item remains unchanged. | Refuted/incomplete mappings, function-without-axes and the separate FR-061 scope-axis API cases remain. |
 | RUN006 | FR-115-AC-1 through AC-7 and FR-061-AC-3, AC-7, AC-15, AC-16; guide constructors preserve actual authority and typed read evidence. | NativeJoin authority consumer integration remains; a plain protocol recording is not its replacement. |
 | RUN007 | FR-112-AC-1 through AC-7 and FR-113-AC-5, AC-6; guide constructors fix half-open event windows and explicit membership. | Observation authority/window consumer integration remains. |
-| RUN008 | FR-180-AC-5, FR-049-AC-2, AC-8; materialized `run-008-*` inputs bind o1, reservations2+2, two distinct refunds2+2, and receipts d1,d2 for r1 plus d3 for r2. Correct sum is 4; duplicate receipts do not make 6. Incomplete refunds are the diagnostic input. | Input only: the frozen candidate rejects the current effective reference before aggregate evaluation. Official candidate selection must include the already merged QSL-4008/#4654 conversion fix. No aggregate refusal oracle is inferred from that pre-read failure. |
+| RUN008 | FR-180-AC-5, FR-049-AC-2, AC-8; o1 has reservations2+2 and distinct refunds2+2; d1,d2 reference r1 and d3 references r2. The function completes Boolean true: effect total4, not receipt total6 or amount-deduplicated2. Incomplete refunds refuse `incomplete_population` / `incomplete-scope` at the source population query. | Authored native execute pair; shared coverage release is pending. The frozen candidate's earlier reference-conversion refusal does not qualify this oracle. Official selection must include the already merged conversion fix. |
 | RUN009 | FR-111-AC-1, AC-2, AC-4 through AC-8; complete relationship constructor remains linked. | Materialization and complete typed navigation oracle remain; the same old-candidate reference conversion boundary applies. |
 | RUN010 | FR-180-AC-1, AC-4, AC-5; ParentOrder is true for 0<1 and 999<1000. Values -1 and 1001 refuse at their exact snapshot object/member pointers. The structural expression identity is preserved across bounds. | No feature staging is asserted. |
 | RUN011 | FR-180-AC-2, AC-5; the accepted complete timed-refund relational snapshot and inclusive deadline are in the guide. | Composed snapshot/trace consumer integration remains. |
@@ -210,7 +210,9 @@ qualification of every criterion in that capability family.
 | RUN019 | FR-194-AC-1 through AC-10 and FR-823; guide independently fixes candidate 7 for square 49 and no-candidate for 50. | Product synthesis exists, but FR-350-AC-26 excludes that member from the native-run qualification subset. |
 | RUN020 | FR-182-AC-1 through AC-5, FR-329-AC-1 through AC-3; accepted fixture-only I11 adapter policy is complete in the guide. | No implemented external-effect consumer for that fixture boundary. No external effect was attempted or qualified. |
 
-The full state and simulation expectations are constructed from their source
+Function-call rows use the native `execute` result: a completed value or a
+located diagnostic, with no analysis items or manufactured accounting. The
+other state and simulation expectations are constructed from their source
 expression trees and small model mathematics. Relational equality is fixed by
 the deterministic cycle; the unsupported HP4 prefix is fixed by the admitted
 fragment table. Candidate output is an execution receipt checked against those

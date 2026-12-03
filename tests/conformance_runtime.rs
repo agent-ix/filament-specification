@@ -301,3 +301,102 @@ fn relational_cycle_oracle_keeps_item_axes_independent_of_aggregate_gaps() {
         );
     }
 }
+
+#[test]
+#[trace(
+    "FR-180-AC-5",
+    "FR-049-AC-2",
+    "FR-049-AC-8",
+    "FR-046-AC-6",
+    "FR-336-AC-4"
+)]
+fn recovery_aggregate_counts_refund_identities_and_requires_complete_population() {
+    let corpus = corpus();
+    let snapshot = input("run-008-positive-snapshot.json");
+    let populations = snapshot["populations"].as_array().expect("populations");
+    let objects = |name: &str| {
+        &populations
+            .iter()
+            .find(|population| {
+                population["population"] == format!("ix://test/workflow-aggregates/{name}")
+            })
+            .expect("selected population")["objects"]
+    };
+    let receipts = objects("delivery_receipts").as_array().expect("receipts");
+    let received: std::collections::BTreeSet<_> = receipts
+        .iter()
+        .map(|receipt| {
+            receipt["fields"]["effect"]["reference"]["key"]
+                .as_str()
+                .expect("effect")
+        })
+        .collect();
+    assert_eq!(receipts.len(), 3);
+    assert_eq!(
+        received.len(),
+        2,
+        "duplicate receipts retain one refund identity"
+    );
+    let amounts = |name: &str, require_receipt: bool| {
+        objects(name)
+            .as_array()
+            .expect("objects")
+            .iter()
+            .filter(|object| object["fields"]["order"]["reference"]["key"] == "o1")
+            .filter(|object| {
+                !require_receipt || received.contains(object["key"].as_str().expect("key"))
+            })
+            .map(|object| {
+                object["fields"]["amount"]["integer"]
+                    .as_str()
+                    .expect("amount")
+                    .parse::<u64>()
+                    .expect("integer amount")
+            })
+            .collect::<Vec<_>>()
+    };
+    let reservations = amounts("reservations", false);
+    let refunds = amounts("refunds", true);
+    assert_eq!(reservations, [2, 2]);
+    assert_eq!(
+        refunds,
+        [2, 2],
+        "equal amounts on distinct effects both contribute"
+    );
+    assert_eq!(
+        reservations.iter().sum::<u64>(),
+        refunds.iter().sum::<u64>()
+    );
+    let positive = &vector(&corpus, "V1-RUN-008-positive")["expected"]["value"];
+    assert_eq!(positive["operation"], "execute");
+    assert_eq!(positive["items"], json!([]));
+    assert_eq!(
+        positive["result"],
+        json!({"kind":"completed","value":{"boolean":true}})
+    );
+
+    let refusal_snapshot = input("run-008-refusal-snapshot.json");
+    let refund_population = refusal_snapshot["populations"]
+        .as_array()
+        .expect("populations")
+        .iter()
+        .find(|population| population["population"] == "ix://test/workflow-aggregates/refunds")
+        .expect("refund population");
+    assert_eq!(refund_population["complete"], false);
+    let refusal = &vector(&corpus, "V1-RUN-008-refusal")["expected"]["value"];
+    assert_eq!(refusal["category"], "incomplete");
+    assert!(refusal["result"].is_null());
+    let diagnostic = &refusal["diagnostics"][0];
+    assert_eq!(diagnostic["code"], "incomplete_population");
+    assert_eq!(diagnostic["cause"], "incomplete-scope");
+    assert_eq!(diagnostic["locus"]["file"], "run-008-refusal.native");
+    let source =
+        std::fs::read_to_string(root().join("inputs/run-008-refusal.native")).expect("source");
+    let query = "allInstances<Workflow::Refund>(refunds)";
+    let start = source.find(query).expect("refund query");
+    assert_eq!(diagnostic["locus"]["span"]["start"]["byte"], start);
+    assert_eq!(
+        diagnostic["locus"]["span"]["end"]["byte"],
+        start + query.len()
+    );
+}
