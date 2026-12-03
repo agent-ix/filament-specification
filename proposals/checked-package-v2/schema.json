@@ -7344,6 +7344,27 @@
           "items": {
             "$ref": "#/$defs/SourceRegion"
           }
+        },
+        "temporal_intervals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/TemporalIntervalSource"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "TemporalIntervalSource": {
+      "type": "object",
+      "required": ["operator_region", "region", "source_ordinal"],
+      "properties": {
+        "operator_region": {"$ref": "#/$defs/SourceRegion"},
+        "region": {"$ref": "#/$defs/SourceRegion"},
+        "source_ordinal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
         }
       },
       "additionalProperties": false
@@ -15903,7 +15924,7 @@
           "required": ["kind", "formula_ordinal"],
           "properties": {
             "kind": {
-              "enum": ["holds", "aggregate_predicate", "aggregate_value", "aggregate_filter", "aggregate_threshold"]
+              "enum": ["holds", "aggregate_predicate", "aggregate_value", "aggregate_filter", "aggregate_threshold", "temporal_interval"]
             },
             "formula_ordinal": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
           },
