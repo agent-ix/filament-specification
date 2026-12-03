@@ -1,0 +1,1 @@
+{"format":"native-monitor/1","request":{"clauses":[{"name":"Reaches"},{"name":"Never"}],"models":[],"program":{"source":{"authority":"agent-ix","document":"IncrementalMonitor","file":"run-004-positive.native","formal_revision":1,"identity":"monitor-incremental"}},"records":"run-004-positive-records.jsonl","trace":{"kind":"finite"}}}

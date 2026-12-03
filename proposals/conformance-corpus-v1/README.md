@@ -192,7 +192,7 @@ qualification of every criterion in that capability family.
 | RUN001 | FR-180-AC-5; complete model-identity state clause is true from inherited=3 and effective field=7. Missing required self declines with `wrong_snapshot` / `wrong-observation`, without truth. | Additional semantic-false cases are outside this pair. |
 | RUN002 | FR-364, FR-323, FR-114-AC-1; exact batch temporal replay constructor remains linked in the guide. | Product MonitorRequest and native-monitor/1 exist; the shared qualifier dispatches Runtime replay/run/analyze, with no batch/stream monitor adapter. Its native-run subset permits function/state clauses only. No alternate wire or excluded frontend failure is substituted. |
 | RUN003 | FR-059-AC-1, AC-2, AC-5; the complete Flow recording satisfies every obligation with closed-scope proved. Undeclared Courier refuses `invalid_runtime_input` / `missing-name`. PROT026 input fixtures are reused; Runtime expectations retain observed obligation basis, public causal-order vocabulary and the admitted recording identity on decline. | A causal-order refutation is a separate semantic case, not this diagnostic. |
-| RUN004 | FR-114-AC-1, AC-2, AC-5; incremental monitor constructors define prefix settlement and watermark contradiction. | Streaming monitor consumer integration remains. |
+| RUN004 | FR-114-AC-1, AC-2, AC-5; incremental prefix settlement and covered-watermark refusal. | Dedicated native packet; shared batch mapping and producer qualification remain pending. |
 | RUN005 | FR-521-AC-2; proved maps to active/completed/true/closed-scope, an unsupported item maps to unavailable/null/null/unavailable, while the generated successful deadlock item remains unchanged. | Refuted/incomplete mappings, function-without-axes and the separate FR-061 scope-axis API cases remain. |
 | RUN006 | FR-115-AC-1 through AC-7 and FR-061-AC-3, AC-7, AC-15, AC-16; guide constructors preserve actual authority and typed read evidence. | NativeJoin authority consumer integration remains; a plain protocol recording is not its replacement. |
 | RUN007 | FR-112-AC-1 through AC-7 and FR-113-AC-5, AC-6; guide constructors fix half-open event windows and explicit membership. | Observation authority/window consumer integration remains. |
@@ -266,6 +266,20 @@ all-rate-one Timer admission case, refused at its own declaration name before
 items run. Its raw a/u source region is bytes386..391. The normative request
 echo retains `hybrid.limits` and `requirements` even though the original native
 writer drops them. Those original-source deviations await producer qualification.
+
+RUN004's dedicated [packet](fixtures/inputs/run-004-expected.json) uses the
+existing native `observation.sample` records. Reaches and Never stay pending
+over levels0,1, settle true/false at2, and retain those reports over1,0.
+The real negative is a sample stamped2 after complete watermark2: it refuses
+before becoming a witness, preserving the pending report and complete
+two-position progress ledger. The later timestamp order7,6 under watermark5
+is admitted and is not mislabeled as the refusal. The packet derives the
+ledger's structural clause binding and content fingerprints from its actual
+input and original owners. It preserves the normative finite-summary absence
+of `ledger`, whose existing producer/schema reconciliation remains pending.
+These seven dedicated files add no common vector, consumer/global declaration
+or qualification result. Native checkpoint byte equality remains a separate
+typed-session assertion; the batch packet asserts the retained report/ledger.
 
 This batch leaves the global consumer/criterion rollups and prior results to
 the integration owner. It records no new qualification result, generic feature
