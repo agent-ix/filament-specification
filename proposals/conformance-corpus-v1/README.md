@@ -171,8 +171,9 @@ The fixture `fixtures/replay-request.json` is a schema-valid example of the
 closed replay adapter shape. Its function obligation has `model: null`
 because no model owns that obligation. It is not an executable replay vector and
 makes no qualification claim. The main corpus fixture covers the source and
-type sections, plus the listed backend, tool and protocol pairs. Other rows
-remain outside primary coverage until grounded vectors are added.
+type sections, 27 grounded Expression and 21 grounded Temporal capabilities,
+plus the listed backend, tool and protocol pairs. Remaining inventory rows
+stay outside primary coverage until grounded vectors are added.
 FR-336-AC-1 still requires owners to cover every inventory capability with
 positive and adverse or boundary vectors where applicable. The FSL runner
 selects a scope from primary rows, then runs only vectors whose applicability
