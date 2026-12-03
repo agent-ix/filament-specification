@@ -207,7 +207,7 @@ qualification of every criterion in that capability family.
 | RUN016 | FR-191-AC-2 through AC-5; complete finite-population constructor and independent tuple/position oracle remain linked. | FR898 supplies a real native-analyze route with a closed filament.trace-population/1 reader, a documents identity wrapper and the required event-position clock. Independent whole-envelope authoring is being grounded against that owner; no replacement population format is invented. |
 | RUN017 | FR-192, FR-824-AC-1, AC-3, AC-6, AC-7; guide fixes Release and its exact missing/wrong-member diagnostic. | The public native-run/1 verification_plan selector executes and writes its dedicated plan outcome. Shared AC26 rejects that selector; it needs its own public result/closure mapping rather than a function-call error. |
 | RUN018 | FR-193-AC-7, AC-23 and FR-652; the actual linked reference provider's first lower-corner candidate has v=0,a=1 at time0, refuting TooSlow by exact replay. | Authored full native refutation and all-rate-one Timer admission refusal. The older S4/use_locations receipt remains an observed frontend deviation; it does not qualify hybrid analysis. Official producer qualification remains pending. |
-| RUN019 | FR-194-AC-1 through AC-10 and FR-823; guide independently fixes candidate 7 for square 49 and no-candidate for 50. | The public native-run/1 synthesis selector executes and writes its dedicated synthesis outcome. Shared AC26 rejects that selector; an explicit consumer/result mapping is needed. A missing declaration is its actual feature diagnostic, not a wrong-function substitute. |
+| RUN019 | Dedicated value-synthesis packet: candidate7, independent validation and missing-declaration refusal. | QSL4169 owns the shared specialized-result mapping. |
 | RUN020 | FR-182-AC-1 through AC-5, FR-329-AC-1 through AC-3; accepted fixture-only I11 adapter policy is complete in the guide. | No implemented external-effect consumer for that fixture boundary. No external effect was attempted or qualified. |
 
 Function-call rows use the native `execute` result: a completed value or a
@@ -303,6 +303,15 @@ events, settlements, observed counterexample and snapshot progress ledger.
 The source uses reference navigation for `o.refunds.compensates`; dereferencing
 the refund is reserved for its fields. The guide has that same syntax repair.
 These nine dedicated files add no common vector or global declaration.
+
+RUN019's dedicated [packet](fixtures/inputs/run-019-expected.json) uses the
+public native synthesis selector. Digit0..9 reaches candidate7 for square49
+after eight evaluations; the separate package checker validates it. The
+complete thirteen-member synthesis document retains exact limits, typed value,
+lineage and nullable fields. Selecting `Nope` instead preserves the public
+Execute refusal envelope, exact diagnostic hint and synthesis request path.
+These four files add no shared result partition, common vector or global
+declaration. Objective, plan and exhausted-search cases remain separate.
 
 This batch leaves the global consumer/criterion rollups and prior results to
 the integration owner. It records no new qualification result, generic feature
