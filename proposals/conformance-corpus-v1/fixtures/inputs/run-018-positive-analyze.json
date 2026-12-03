@@ -1,0 +1,1 @@
+{"format":"native-analyze/1","request":{"items":[{"claim":"TooSlow","hybrid":{"limits":{"max_solver_steps":1000000,"max_solver_time":60}},"options":{"precision_bits":"64","refine_depth":"32","step":"1/16"}}],"models":[],"program":{"source":{"authority":"agent-ix","document":"HybridBraking","file":"run-018-braking.native","formal_revision":1,"identity":"example:hybrid-braking"}}}}

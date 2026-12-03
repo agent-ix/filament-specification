@@ -174,8 +174,8 @@ runner, remains outstanding.
 
 ## Runtime vector inputs
 
-The corpus now authors nine runtime pairs: RUN001, RUN003, RUN005, RUN008,
-RUN009, RUN010, RUN012, RUN013 and RUN015, with two extra RUN010 boundary rows. All twenty rows
+The corpus now authors ten runtime pairs: RUN001, RUN003, RUN005, RUN008,
+RUN009, RUN010, RUN012, RUN013, RUN015 and RUN018, with two extra RUN010 boundary rows. All twenty-two rows
 select the existing `run` or `analyze` operation and compare its complete
 `filament-outcome/1` envelope under `expected.value`. The root `result` is
 present, including `null` when the operation has no value. Clause refusals and item dispositions carry their own causes;
@@ -206,7 +206,7 @@ qualification of every criterion in that capability family.
 | RUN015 | FR-191-AC-6, FR-395; the only counter-step behaviour is 0→1→2→3→0, so universal lockstep equality is proved. HP4 exists-before-forall is the intentionally outside fragment of FR-396-AC-2 and returns `unsupported_projection` / `unsupported-requested-capability`; its generated deadlock item still proves. | This is intentional fragment admission, not a staged feature or a future flip. Finite supplied traces belong to RUN016. |
 | RUN016 | FR-191-AC-2 through AC-5; complete finite-population constructor and independent tuple/position oracle remain linked. | FR898 supplies a real native-analyze route with a closed filament.trace-population/1 reader, a documents identity wrapper and the required event-position clock. Independent whole-envelope authoring is being grounded against that owner; no replacement population format is invented. |
 | RUN017 | FR-192, FR-824-AC-1, AC-3, AC-6, AC-7; guide fixes Release and its exact missing/wrong-member diagnostic. | The public native-run/1 verification_plan selector executes and writes its dedicated plan outcome. Shared AC26 rejects that selector; it needs its own public result/closure mapping rather than a function-call error. |
-| RUN018 | FR-193-AC-7, AC-23 and FR-652; complete braking source/requests and independent 20−2×8=4 counterexample are linked. | The frozen candidate's earlier S4/use_locations failure precedes hybrid analysis and cannot qualify a hybrid diagnostic. Current candidate/complete oracle remain needed. |
+| RUN018 | FR-193-AC-7, AC-23 and FR-652; the actual linked reference provider's first lower-corner candidate has v=0,a=1 at time0, refuting TooSlow by exact replay. | Authored full native refutation and all-rate-one Timer admission refusal. The older S4/use_locations receipt remains an observed frontend deviation; it does not qualify hybrid analysis. Official producer qualification and the confined global declaration remain pending. |
 | RUN019 | FR-194-AC-1 through AC-10 and FR-823; guide independently fixes candidate 7 for square 49 and no-candidate for 50. | The public native-run/1 synthesis selector executes and writes its dedicated synthesis outcome. Shared AC26 rejects that selector; an explicit consumer/result mapping is needed. A missing declaration is its actual feature diagnostic, not a wrong-function substitute. |
 | RUN020 | FR-182-AC-1 through AC-5, FR-329-AC-1 through AC-3; accepted fixture-only I11 adapter policy is complete in the guide. | No implemented external-effect consumer for that fixture boundary. No external effect was attempted or qualified. |
 
@@ -253,6 +253,19 @@ Both RUN012 requests explicitly select the caller's four-label invocation
 requires before a replay-capable item runs. Neither expected branch produces a
 replay, so that caller context adds no replay or item-echo member. Historical
 receipts without the newer caller field remain observed evidence.
+
+RUN018 retains the original braking source and explicitly selects the reference
+provider's published solver budgets and options. Its source-derived first
+candidate is the Moving lower corner v=0,a=1 at time0, where TooSlow is false;
+the provider and core both exact-replay it, with no certificate or invented
+resource usage. The original dependency-first emitter has 34 own nodes; the
+request's held operands are Boolean0, Text3, TooSlow formula30 and over h31.
+The actual provider installs and checks the item-owned solver time and Picard
+attempt caps, so both belong in accounting. The negative source is the
+all-rate-one Timer admission case, refused at its own declaration name before
+items run. Its raw a/u source region is bytes386..391. The normative request
+echo retains `hybrid.limits` and `requirements` even though the original native
+writer drops them. Those original-source deviations await producer qualification.
 
 This batch leaves the global consumer/criterion rollups and prior results to
 the integration owner. It records no new qualification result, generic feature
