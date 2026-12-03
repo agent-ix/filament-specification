@@ -4,12 +4,22 @@
 //! Generates the typed vector table from the authored test-case tables.
 //!
 //! The authored rows in `spec/test-cases/TC-*.md` are the only source. This
-//! build step reads them with `std` alone and emits `static` data into
+//! build step reads them and emits `static` data into
 //! `OUT_DIR`, so consumers iterate the rows through `filament_specification` and
 //! never read or copy Markdown themselves.
 
 use std::fmt::Write as _;
 use std::path::Path;
+
+use ix_trace_rs::implements;
+
+// The build publisher and library share the same policy types. The build
+// does not call consumers' runtime policy application method.
+#[allow(dead_code)]
+#[path = "src/conformance_policy.rs"]
+mod conformance_policy;
+#[path = "build_support/conformance_publication.rs"]
+mod conformance_publication;
 
 /// `(variant, file stem prefix, test case id)` of each exported test case.
 const CASES: [(&str, &str, &str); 5] = [
@@ -20,6 +30,7 @@ const CASES: [(&str, &str, &str); 5] = [
     ("Tc193", "TC-193-", "TC-193"),
 ];
 
+#[implements("FR-660-AC-7", "FR-336-AC-13", "FR-336-AC-14")]
 fn main() {
     let root = std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR");
     let dir = Path::new(&root).join("spec/test-cases");
@@ -67,8 +78,76 @@ fn main() {
     let dest = Path::new(&std::env::var("OUT_DIR").expect("OUT_DIR")).join("vectors.rs");
     std::fs::write(dest, out).expect("write vectors.rs");
     generate_published_files(Path::new(&root));
+    generate_conformance_policy(Path::new(&root));
 }
 
+#[implements("FR-660-AC-7", "FR-336-AC-13", "FR-336-AC-14")]
+fn generate_conformance_policy(root: &Path) {
+    let inventory_path = "docs/v1-capability-inventory.md";
+    let policy_path = "proposals/conformance-policy-v1/policy.json";
+    println!("cargo:rerun-if-changed={inventory_path}");
+    println!("cargo:rerun-if-changed={policy_path}");
+    println!("cargo:rerun-if-changed=spec");
+    let text = std::fs::read_to_string(root.join(inventory_path)).expect("read authored inventory");
+    let inventory = conformance_publication::inventory(&text).expect("valid authored inventory");
+    let policy: serde_json::Value = serde_json::from_slice(
+        &std::fs::read(root.join(policy_path)).expect("read authored policy"),
+    )
+    .expect("policy JSON");
+    let bindings = conformance_publication::policy(&policy).expect("closed authored policy");
+    conformance_publication::structural_references(
+        &bindings,
+        &inventory,
+        |path| {
+            let safe = Path::new(path)
+                .components()
+                .all(|component| matches!(component, std::path::Component::Normal(_)));
+            if !safe || !(path.starts_with("proposals/") || path.starts_with("spec/test-cases/")) {
+                return None;
+            }
+            serde_json::from_slice(&std::fs::read(root.join(path)).ok()?).ok()
+        },
+        |criterion| {
+            let Some((id, _)) = criterion.split_once("-AC-") else {
+                return false;
+            };
+            #[implements("FR-336-AC-14")]
+            fn contains(directory: &Path, id: &str, criterion: &str) -> bool {
+                let Ok(entries) = std::fs::read_dir(directory) else {
+                    return false;
+                };
+                for entry in entries.flatten() {
+                    let path = entry.path();
+                    if path.is_dir() && contains(&path, id, criterion) {
+                        return true;
+                    }
+                    if path
+                        .file_name()
+                        .and_then(|name| name.to_str())
+                        .is_some_and(|name| {
+                            name.starts_with(&format!("{id}-")) && name.ends_with(".md")
+                        })
+                        && std::fs::read_to_string(&path).is_ok_and(|text| {
+                            text.lines()
+                                .any(|line| line.starts_with(&format!("| {criterion} |")))
+                        })
+                    {
+                        return true;
+                    }
+                }
+                false
+            }
+            contains(&root.join("spec"), id, criterion)
+        },
+    )
+    .expect("policy metadata references published standard; consumer preflight still required");
+    let generated = conformance_publication::generated(&inventory, &bindings);
+    let destination =
+        Path::new(&std::env::var("OUT_DIR").expect("OUT_DIR")).join("conformance_policy.rs");
+    std::fs::write(destination, generated).expect("write typed inventory and policy");
+}
+
+#[implements("FR-660-AC-1", "FR-660-AC-6", "FR-660-AC-7")]
 fn generate_published_files(root: &Path) {
     fn visit(directory: &Path, root: &Path, paths: &mut Vec<String>) {
         println!("cargo:rerun-if-changed={}", directory.display());
@@ -92,6 +171,9 @@ fn generate_published_files(root: &Path) {
     let mut paths = Vec::new();
     visit(&root.join("proposals"), root, &mut paths);
     visit(&root.join("spec/test-cases"), root, &mut paths);
+    let inventory = "docs/v1-capability-inventory.md";
+    println!("cargo:rerun-if-changed={inventory}");
+    paths.push(inventory.to_owned());
     paths.sort();
 
     let mut out = String::from("pub(crate) static PUBLISHED_FILES: &[(&str, &[u8])] = &[\n");

@@ -113,7 +113,20 @@ use filament_specification::{
 Each constant holds exactly the bytes of the file under
 `proposals/filament-v1/definitions/`. Use `published_file(path)` or
 `published_files(prefix)` for other files under `proposals/` and the authored
-test cases under `spec/test-cases/`.
+test cases under `spec/test-cases/`, and the authoritative inventory at
+`docs/v1-capability-inventory.md`.
+
+`V1_CAPABILITIES` exposes each inventory ID and its typed Required/Integrity
+class, generated from that Markdown. `V1_CONFORMANCE_POLICY_BINDINGS` exposes
+the typed ticket bindings generated from the published
+`proposals/conformance-policy-v1/policy.json`. Its initial empty list grants
+no exception. Published bindings are metadata, not execution-ready exemptions.
+Before execution, consumers call `preflight` with their operation owner's
+typed expected-outcome classifier. An ordinary refusal or unknown classification
+fails closed. Only the returned `PreflightedPolicyBinding` offers
+`for_matched_unsupported`, which also checks full oracle agreement and the
+actual typed unsupported classification. A Required exception remains a known gap;
+an intentional negative establishes no positive coverage.
 
 ## The Filament ecosystem
 
@@ -125,7 +138,9 @@ the compiler and the backends that implement and consume it.
   <img alt="The Filament repositories. The main chain runs from the standard, filament-specification, to the compiler, filament-spec-language, then filament-contract-ir, filament-contract-codegen and filament-contract-runtime. filament-spec-language also feeds filament-protocol, and filament-contract-ir feeds filament-analyze. filament-observation feeds filament-protocol and filament-mltl. Above the chain, filament-driver runs it, filament-integration tests it and filament-verification plans verification. Below it, shared libraries used throughout: filament-eval, filament-exact, filament-semantic-value, filament-walk, quire-canonical and filament-verification-contracts." src="docs/images/ecosystem-light.svg">
 </picture>
 
-The library has no dependencies. The tests use the
+The library has no runtime dependencies. The trace marker is a compile-time
+procedural macro; JSON decoding for the generated policy runs at build time.
+The tests use the
 [filament-verification-contracts](https://github.com/agent-ix/filament-verification-contracts)
 crate crate (canonical JSON identity and the operation catalog) and ix-trace-rs, which
 ties each test to the criterion it verifies. The compiler that implements the standard is
