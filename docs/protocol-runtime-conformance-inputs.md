@@ -38,6 +38,36 @@ expectations. No current implementation refusal or flip key is asserted here
 without a matching capability-specific receipt; historical audit gap numbers
 alone do not establish one.
 
+## Materialized native requests
+
+The corpus includes native `analyze` requests for PROT-002, PROT-026 and
+the source selection of PROT-031. Their `runtime` rows retain the complete
+`filament-outcome/1` operation result in `expected.value`. The recording
+requests include the exact model, initial snapshot, recording identity and
+activated population where required. Recommendation requests retain the
+example's source identity, model and initial snapshot.
+
+Recording admission refusals retain their item diagnostic, code, cause and
+detail inside that result. The undeclared role identifies observation position
+0; the excluded fan-out member identifies its exact role, member and node in
+the diagnostic detail. These consumers supply no source-region locus for those
+refusals. The source-level observe-only refusal identifies the entire attempt
+declaration. The original ticket's source-locus condition remains unfulfilled
+for the recording admission refusals.
+
+The open recording has class `incomplete` and an inconclusive value. Disabled
+advice has class `just-outside` and a refuted deadlock value with an empty
+prefix. Both preserve their semantic outcomes independently of the diagnostic
+refusal rows. The source recommendation checks advice followed by a model
+attempt; the separate package selection remains a construction recipe.
+
+The existing qualification consumer handles compile, run, replay and format.
+Executing these native requests and matching their complete results does not
+establish a corpus qualification pass: that consumer still needs native
+`analyze` dispatch and whole-envelope comparison. The remaining constructions
+below remain inputs for subsequent materialization, with their original scope
+and independent expectations.
+
 ## Protocol pairs
 
 ### V1-PROT-002 — runtime role identity
