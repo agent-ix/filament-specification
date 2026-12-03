@@ -1192,7 +1192,8 @@ probabilistic engine's is `exact_prob`.
   mode, `fingerprint` `{bits, seed, key_inputs}` where `key_inputs` counts
   every initial-state and successor-candidate state-key input occurrence,
   repeats included; the effective
-  `limits` it ran under, the limits it `reached`, its state `constraint`,
+  item-owned `limits` it ran under and the in-scope limits it `reached`
+  ("Accounting limit scope" below), its state `constraint`,
   `warnings` (FR-369 `fairness.strong-would-exclude`,
   `memory.load-buffering-shape{load, store}` under FR-439 (each member a
   transition identity), and `cross-check-absent{tool}` for FR-349's absent cross-check) and the FR-196
@@ -1210,6 +1211,46 @@ probabilistic engine's is `exact_prob`.
   `{bound, strict}` or `"infinity"`, and its Büchi extension is `components`
   (a component index per node), `reasons` (per component) and `divergence`
   (per node, the time-divergent target node).
+
+### Accounting limit scope
+
+For a result-settled item, `accounting.limits` SHALL report the effective
+limits assigned by the owning contract to the item's selected
+producing-backend configuration and actually consumed by its verdict run,
+including published defaults and checker budgets explicitly assigned to that
+item kind. In particular, a task-automaton item's `temporal.limits.max_check_work`
+belongs in this map, including its default, under FR-418 and FR-461.
+
+The map SHALL NOT merge independently configured auxiliary limits or their
+defaults, host compilation or provision budgets, or computed working ceilings.
+Derived ceilings retain their existing attribution to the governing public
+setting and value under their owning contract. `reached` SHALL name only
+limits in this accounting scope. An auxiliary stop SHALL NOT overwrite a
+same-named item-owned limit or mark that limit reached merely because its
+counter spelling matches. Auxiliary work retains its existing counter,
+configured value, setting ownership and outcome routing; this scope rule
+introduces no new stop or fallback. FR-461's entry-point admission rule still
+applies: registration of a setting alone does not expose its override through
+the outer item's API.
+
+For example, consider an EN-5 exact probabilistic item that uses
+`exact_prob.max_automaton_states` 17 and invokes an EN-6 time-lock-freedom
+auxiliary pass whose independently defaulted `zone_check.max_automaton_states`
+is 1048576. The following is the `limits` fragment for that counter, with
+other item-owned limits omitted from the illustration:
+
+```json
+{"max_automaton_states":17}
+```
+
+Both bounds are JSON-number `Count`s, but only 17 belongs to this map. The
+auxiliary default does not replace it or independently require disclosure on
+successful completion. In this route, auxiliary symbolic-state and
+symbolic-transition limit stops are promoted to the existing exact product
+stops; other auxiliary limit stops retain the route's reachable-or-unknown
+time-lock fact. They do not all become a native limit-reached result. This
+example adds no field, qualified counter name, or all-stage disclosure
+contract; broader disclosure requires a separately versioned specification.
 
 ## Independently bounded load-buffering diagnostics
 
@@ -1593,6 +1634,7 @@ and never yields a decisive refutation from unchecked evidence.
 | FR-331-AC-71 | The result schema admits a `proved` `witnessed` `temporal-satisfaction` entry whose `evidence` is a non-empty array of `witness`-arm `GraphEvidence` values, and the same entry with `evidence` one `witness`-arm value; it refuses that `evidence` as an empty array, as a single `trap` arm, holding a `trap` arm, holding an element with an extra member, and `evidence` on a `proved` `inductive` entry. | Test (TC-431) |
 | FR-331-AC-72 | The schema admits an `inconclusive` entry whose cause is `certificate-rejected` with each of the eleven hybrid proof-certificate rules at a pointer rooted at `/certificate`, and refuses a pointer outside `/certificate`, `work-limit` and `witness-start` as its rule. | Test (TC-431) |
 | FR-331-AC-73 | The schema admits `proof-not-certified` carrying a proof basis and `certification` `uncertified` or `trusted`, and refuses it without `basis`, with `certification` `certified` and with another member. | Test (TC-431) |
+| FR-331-AC-85 | For an EN-5 item using `exact_prob.max_automaton_states` 17 and invoking an independently defaulted EN-6 auxiliary pass with `zone_check.max_automaton_states` 1048576, `accounting.limits.max_automaton_states` is the JSON number 17; auxiliary completion or an auxiliary stop does not replace it with 1048576 or alone add `max_automaton_states` to `reached`. The map retains other consumed item-owned limits and their defaults, including a task-automaton item's explicitly assigned `max_check_work`, but excludes independent auxiliary limits, host compilation/provision budgets and computed ceilings. Existing governing-setting attribution and stage-specific stop routing remain unchanged. | Analysis |
 
 ## Dependencies
 
