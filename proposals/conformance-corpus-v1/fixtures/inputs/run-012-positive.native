@@ -1,0 +1,43 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile t0 = "filament.temporal.event-position.false-extension/v1";
+profile pp = "filament.protocol.finite-global/v1";
+model M = "test/fill";
+pre IncPre using v on M::Cell::inc { self.v < 3 }
+post IncPost using v on M::Cell::inc { self.v - pre(self.v) = 1 }
+pre TwoPre using v on M::Cell::setTwo { self.v = 0 }
+post TwoPost using v on M::Cell::setTwo { self.v = 2 }
+post BumpPost using v on M::Cell::bump { self.v - pre(self.v) >= 1 }
+pre FlagPre using v on M::Cell::flag { self.v < 3 }
+post FlagPost using v on M::Cell::flag { self.v - pre(self.v) = 1 }
+post SetPost using v on M::Cell::set { self.v = 1 }
+pre TouchPre using v on M::Cell::touch { true }
+pre DecPre using v on M::Cell::dec { self.v >= 1 }
+post DecPost using v on M::Cell::dec { pre(self.v) - self.v = 1 }
+temporal Due using t0 over (c: M::Cell) clock "model-steps" on origin { always[0,120] true }
+protocol Pay using pp over (k: M::Cell) on origin {
+role w on M::Cell;
+compensate Refund for Both::pay::Main::Paid as (fwd: M::Cell)
+by w on M::Cell::dec using t0 clock "c" {
+activate first (f: Boolean) when { f } { }
+within [0, 120];
+attempts 1 of M::Attempt;
+retry (e: M::Attempt, l: M::Attempt) { false };
+commit never;
+recover (r: M::Attempt) { true };
+}
+requires temporal Due;
+run parallel Both {
+branch pay sequence Main {
+attempt C by w on M::Cell::inc contracts [IncPre, IncPost] as (c: Boolean) { true };
+effect Paid of Both::pay::Main::C as (pd: M::Cell) { true };
+event Fail by w as (failed: Boolean) { true };
+await Wait after Fail using t0 clock "model-steps" within [0, 120]
+match event Seen by w as (seen: Boolean) { true };
+then sequence Continued { } timeout sequence TimedOut { }
+}
+branch shipment sequence Shipment { event Shipped by w as (shipped: Boolean) { true }; }
+}
+join all [pay, shipment];
+finish Done as (d: Boolean) { d };
+}
