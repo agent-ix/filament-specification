@@ -13,7 +13,7 @@ relationships:
 
 ## Description
 
-Verify the tie keys, native invocation/outcome order and byte-identical outcomes across worker counts and limits. Scope: FR-804-AC-1 to FR-804-AC-6 and FR-181-AC-34.
+Verify the tie keys, native invocation/outcome order and byte-identical outcomes across worker counts and limits. Scope: FR-804-AC-1 to FR-804-AC-8 and FR-181-AC-34.
 
 ## Test Procedure
 
@@ -46,6 +46,16 @@ Verify the tie keys, native invocation/outcome order and byte-identical outcomes
    | `Float32` | `80000000`, `00000000`, `7fc00001`, `7fc00002` |
    | `Float64` | `8000000000000000`, `0000000000000000`, `7ff8000000000001`, `7ff8000000000002` |
 
+8. First give `choose` an unbounded `Integer` result and a checked
+   postcondition requiring `result = 2`. Then use the finite checked
+   disjunction `result = 0 or result = 1 or result = 2`, with the complete
+   frame/postcondition relation admitting exactly `(0, S0)`, `(0, S2)` and
+   `(1, S0)`. Supply the same pair more than once and vary generation order.
+   Run search, replay and certificate checking. In a separate goal/policy
+   variant, filter out the first two ordered pairs and verify that the
+   surviving step keeps ordinal 2. In another meter-limited variant, stop
+   result enumeration before the complete relation is available.
+
 ## Expected Results
 
 - Step 1: `inc, double, double`.
@@ -64,3 +74,10 @@ Verify the tie keys, native invocation/outcome order and byte-identical outcomes
   objective remains integer `length`; `explored.nan_objectives` is 0,
   because a NaN operation result is not a NaN objective. Equal requests
   give the same selected step identity independent of generation order.
+- Step 8: the equality-constrained fragment contains exactly `2`. The
+  disjunction's complete candidates are checked against the full
+  postcondition and produce ordinals 0, 1, 2 for `(0, S0)`, `(0, S2)`,
+  `(1, S0)`; duplicates coalesce and search, replay and certificate checking
+  agree on the full rederived edge set. Filtering the first two pairs leaves
+  ordinal 2 unchanged. Enumeration-meter exhaustion returns `incomplete`
+  without a partial ordinal, plan or certificate.
