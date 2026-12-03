@@ -81,6 +81,16 @@ defines. The three operations therefore act on one selected server at a
 time; an operation's postcondition on `self` grants no writes to another
 server.
 
+O1's published `plan.json` SHALL set `accounting.work_units` to
+`100000000` under [FR-805](FR-805-read-the-plan-request-and-write-the-plan-outcome.md)'s
+existing request interface, leaving every other accounting counter
+unconfigured. The O1 conformance run SHALL use that published request
+without a caller accounting override. This case-specific evaluation bound
+leaves the global accounting defaults and normative charges unchanged;
+unconfigured counters retain their published defaults. The configured
+value is a sufficient bound, not a statement of consumed work or the
+minimum sufficient allowance.
+
 | Case | Model | Rules and objective | Feature exercised |
 | --- | --- | --- | --- |
 | O1 rollout within policy | servers `n1` to `n5`, each `serving`, `drained` or `upgraded`, all on the old version; `drain(s)` (serving, old → drained), `upgrade(s)` (drained → upgraded), `rejoin(s)` (upgraded → serving, new) | policy `KeepServing`: `always holds(size(serving) >= 3)`; goal: all five new and serving; minimize `length`; `domain` `Int[0, 15]` | safety policy pruning, reference arguments, canonical tie order |
@@ -100,7 +110,7 @@ server.
 | FR-810-AC-4 | O4 returns `optimal` with objective 20, the plan `move(process, pack), move(ship, pack)` (staff 2, 4, 2), and an accepted `closure` certificate. | Test (TC-1963) |
 | FR-810-AC-5 | O5 returns `optimal` at length 10 with the plan `move(a, c1), move(a, c2), move(a, b2), move(b, c3), move(b, c2), move(b, c1), move(a, c2), move(a, c3), move(a, c4), move(b, c0)`, no state with both robots in one cell; with the policy bound tightened to `eventually[0, 9]` it returns `infeasible`. | Test (TC-1964) |
 | FR-810-AC-6 | O6 returns `optimal` with the plan `set(3), set(3), set(6), set(4)` and objective exactly `0.80`, the comparison `6 >= 5 × 1.2` holding exactly. | Test (TC-1965) |
-| FR-810-AC-7 | The standard's package publishes `unit.native`, `model.semantic-ir.json`, `snapshot.json` and `plan.json` under `proposals/planning-v1/fixtures/<case>/` for each of the six cases and for `counter`, `timed-go`, `timed-tick` and `probabilistic-try`, and `unit.native` and `plan.json` for `tank`; each `unit.native` checks at S3 against its `model.semantic-ir.json` (`tank`'s on its own), each `snapshot.json` admits for that model, and each `plan.json` is admitted by FR-805's reader once wrapped: placed as the `synthesis` member of a host request whose package is the checked `unit.native` and whose `initial` resolves to the sibling `snapshot.json` (none for `tank`). | Test (TC-2022) |
+| FR-810-AC-7 | The standard's package publishes `unit.native`, `model.semantic-ir.json`, `snapshot.json` and `plan.json` under `proposals/planning-v1/fixtures/<case>/` for each of the six cases and for `counter`, `timed-go`, `timed-tick` and `probabilistic-try`, and `unit.native` and `plan.json` for `tank`; each `unit.native` checks at S3 against its `model.semantic-ir.json` (`tank`'s on its own), each `snapshot.json` admits for that model, and each `plan.json` is admitted by FR-805's reader once wrapped: placed as the `synthesis` member of a host request whose package is the checked `unit.native` and whose `initial` resolves to the sibling `snapshot.json` (none for `tank`). O1's published `plan.json` carries exactly `accounting: {"work_units": 100000000}`, with no other accounting counter configured. | Test |
 
 ## Dependencies
 
