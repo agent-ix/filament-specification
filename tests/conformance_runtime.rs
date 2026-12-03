@@ -16,6 +16,7 @@ const CAPABILITIES: &[&str] = &[
     "V1-RUN-001",
     "V1-RUN-003",
     "V1-RUN-005",
+    "V1-RUN-008",
     "V1-RUN-010",
     "V1-RUN-013",
     "V1-RUN-015",
@@ -84,7 +85,12 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
             assert_eq!(row["subject"]["consumer_type"], "runtime");
             assert_eq!(row["expected"]["disposition"], "value");
             assert_eq!(row["expected"]["value"]["format"], "filament-outcome/1");
-            assert!(row["expected"]["value"]["result"].is_null());
+            if row["expected"]["value"]["operation"] == "execute" && class == "positive" {
+                assert_eq!(row["expected"]["value"]["result"]["kind"], "completed");
+                assert!(row["expected"]["value"]["result"]["value"].is_object());
+            } else {
+                assert!(row["expected"]["value"]["result"].is_null());
+            }
         }
     }
     for row in corpus["vectors"]
