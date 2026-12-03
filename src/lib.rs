@@ -8,6 +8,8 @@
 //! exact authored bytes, plus the typed [`QUALIFICATION_VECTORS`] table that
 //! `build.rs` generates from the authored test-case rows.
 
+use ix_trace_rs::implements;
+
 pub mod conformance_policy;
 
 pub use conformance_policy::{
@@ -124,6 +126,7 @@ include!(concat!(env!("OUT_DIR"), "/published_files.rs"));
 /// `spec/test-cases/TC-210-finite-simulation-reproducibility.md`. Paths outside
 /// those trees and that one inventory path, and paths that name no published
 /// file, return `None`.
+#[implements("FR-660-AC-1", "FR-660-AC-6", "FR-660-AC-7")]
 pub fn published_file(path: &str) -> Option<&'static [u8]> {
     PUBLISHED_FILES
         .iter()
@@ -132,6 +135,7 @@ pub fn published_file(path: &str) -> Option<&'static [u8]> {
 
 /// Lists the published files whose repository-relative paths start with
 /// `prefix`, in lexicographic path order.
+#[implements("FR-660-AC-1", "FR-660-AC-6", "FR-660-AC-7")]
 pub fn published_files(prefix: &str) -> impl Iterator<Item = (&'static str, &'static [u8])> + '_ {
     PUBLISHED_FILES
         .iter()

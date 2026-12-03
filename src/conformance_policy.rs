@@ -3,6 +3,8 @@
 
 //! Standard-owned inventory and unsupported-policy views (FR-336, FR-660).
 
+use ix_trace_rs::implements;
+
 /// The closed scope classification authored by the V1 inventory.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CapabilityClass {
@@ -27,6 +29,7 @@ pub struct TicketKey<'a>(pub(crate) &'a str);
 
 impl<'a> TicketKey<'a> {
     /// Admits exactly `[A-Z][A-Z0-9]*-[1-9][0-9]*`.
+    #[implements("FR-336-AC-13")]
     pub fn parse(value: &'a str) -> Option<Self> {
         let (team, number) = value.split_once('-')?;
         let mut team_bytes = team.bytes();
@@ -41,6 +44,7 @@ impl<'a> TicketKey<'a> {
     }
 
     /// The exact validated issue key; no tracker state is attached.
+    #[implements("FR-336-AC-13")]
     pub const fn as_str(self) -> &'a str {
         self.0
     }
@@ -65,6 +69,7 @@ pub enum CorpusConsumerType {
 
 impl CorpusConsumerType {
     /// Decodes the corpus schema's existing wire spellings.
+    #[implements("FR-336-AC-13")]
     pub fn parse(value: &str) -> Option<Self> {
         match value {
             "language" => Some(Self::Language),
@@ -131,6 +136,7 @@ impl<'a> ConformancePolicyBinding<'a> {
     /// outcome/catalog. Neither is inferred from this metadata. Missing vectors,
     /// primary rows or execution cannot call this method as a coverage substitute.
     /// The caller validates the published policy's shape and references first.
+    #[implements("FR-336-AC-15")]
     pub fn for_matched_unsupported(
         &self,
         corpus: &str,

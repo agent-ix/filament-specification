@@ -10,6 +10,8 @@ use std::fmt::{self, Write as _};
 
 use serde_json::{Map, Value};
 
+use ix_trace_rs::implements;
+
 use crate::conformance_policy::{
     CapabilityClass, ConformancePolicyBinding, CorpusConsumerType, CorpusSubject,
     InventoryCapability, TicketKey, UnsupportedVectorPolicy,
@@ -56,6 +58,7 @@ fn error(code: PublicationErrorCode, at: &str) -> PublicationError {
 }
 
 /// Reads inventory rows without interpreting their descriptions or origins.
+#[implements("FR-660-AC-7")]
 pub fn inventory(text: &str) -> Result<Vec<InventoryCapability<'_>>, PublicationError> {
     let mut result = Vec::new();
     let mut seen = BTreeSet::new();
@@ -80,6 +83,7 @@ pub fn inventory(text: &str) -> Result<Vec<InventoryCapability<'_>>, Publication
     Ok(result)
 }
 
+#[implements("FR-336-AC-13")]
 fn object<'a>(
     value: &'a Value,
     members: &[&str],
@@ -93,6 +97,7 @@ fn object<'a>(
     Ok(object)
 }
 
+#[implements("FR-336-AC-13")]
 fn string<'a>(object: &'a Map<String, Value>, member: &str) -> Result<&'a str, PublicationError> {
     object
         .get(member)
@@ -101,6 +106,7 @@ fn string<'a>(object: &'a Map<String, Value>, member: &str) -> Result<&'a str, P
         .ok_or_else(|| error(PublicationErrorCode::Shape, member))
 }
 
+#[implements("FR-336-AC-13")]
 fn criterion_id(value: &str) -> bool {
     let Some((requirement, ac)) = value.strip_prefix("FR-").and_then(|s| s.split_once("-AC-"))
     else {
@@ -113,6 +119,7 @@ fn criterion_id(value: &str) -> bool {
 }
 
 /// Decodes the closed policy into the same borrowed types the library exposes.
+#[implements("FR-336-AC-13", "FR-336-AC-14")]
 pub fn policy(value: &Value) -> Result<Vec<ConformancePolicyBinding<'_>>, PublicationError> {
     let root = object(value, &["contract_version", "bindings"])?;
     if string(root, "contract_version")? != "filament.conformance-policy/v1" {
@@ -177,6 +184,7 @@ pub fn policy(value: &Value) -> Result<Vec<ConformancePolicyBinding<'_>>, Public
 /// consumer must additionally establish unsupported category from its existing
 /// typed catalog before applying the binding. This checker cannot infer that
 /// category from a code spelling or from the fact that a refusal is expected.
+#[implements("FR-336-AC-14")]
 pub fn references(
     bindings: &[ConformancePolicyBinding<'_>],
     inventory: &[InventoryCapability<'_>],
@@ -249,6 +257,7 @@ pub fn references(
 
 /// Emits borrowed static views; the authored Markdown and JSON remain the only
 /// maintained data, and no inventory population count is embedded.
+#[implements("FR-660-AC-7", "FR-336-AC-13")]
 pub fn generated(
     inventory: &[InventoryCapability<'_>],
     bindings: &[ConformancePolicyBinding<'_>],

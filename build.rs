@@ -11,6 +11,8 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
+use ix_trace_rs::implements;
+
 // The build publisher and library share the same policy types. The build
 // does not call consumers' runtime policy application method.
 #[allow(dead_code)]
@@ -28,6 +30,7 @@ const CASES: [(&str, &str, &str); 5] = [
     ("Tc193", "TC-193-", "TC-193"),
 ];
 
+#[implements("FR-660-AC-7", "FR-336-AC-13", "FR-336-AC-14")]
 fn main() {
     let root = std::env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR");
     let dir = Path::new(&root).join("spec/test-cases");
@@ -78,6 +81,7 @@ fn main() {
     generate_conformance_policy(Path::new(&root));
 }
 
+#[implements("FR-660-AC-7", "FR-336-AC-13", "FR-336-AC-14")]
 fn generate_conformance_policy(root: &Path) {
     let inventory_path = "docs/v1-capability-inventory.md";
     let policy_path = "proposals/conformance-policy-v1/policy.json";
@@ -107,6 +111,7 @@ fn generate_conformance_policy(root: &Path) {
             let Some((id, _)) = criterion.split_once("-AC-") else {
                 return false;
             };
+            #[implements("FR-336-AC-14")]
             fn contains(directory: &Path, id: &str, criterion: &str) -> bool {
                 let Ok(entries) = std::fs::read_dir(directory) else {
                     return false;
@@ -142,6 +147,7 @@ fn generate_conformance_policy(root: &Path) {
     std::fs::write(destination, generated).expect("write typed inventory and policy");
 }
 
+#[implements("FR-660-AC-1", "FR-660-AC-6", "FR-660-AC-7")]
 fn generate_published_files(root: &Path) {
     fn visit(directory: &Path, root: &Path, paths: &mut Vec<String>) {
         println!("cargo:rerun-if-changed={}", directory.display());
