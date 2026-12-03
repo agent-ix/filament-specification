@@ -28,6 +28,18 @@ replicated-role population stated and no obligation violated, under a `closed`
 and an open closure record; then state the population, once with a complete
 `closed` record and once with an obligation pending (FR-059-AC-6).
 
+Assess the worked recording in FR-059's "Worked recording scope"
+(FR-059-AC-7). Independently enumerate the communication, checked `message`
+edge and sequence/branch/join wiring from the admitted protocol. Compare both
+interleavings of `Left` and `Right` in role `R`'s local order. Keep both causal-order
+rows even when their public fields and witnesses are equal. Remove `Right`
+while retaining `Done`, once with open closure and once with closed closure;
+then retain `Right` causally after `Done`. Remove `Done` and finish from an
+open history. Do not add observations for enter/exit ports or fork/join.
+Separately reorder the observation array, renumbering every local-order and
+correlation index consistently while retaining the same causal relation.
+Repeat the subject-inventory check for an attempt-to-effect edge.
+
 ## Expected Results
 
 Valid interleavings conform. Every adverse event names its obligation;
@@ -40,3 +52,13 @@ the independently settled per-obligation truth remains unchanged. The fan-out re
 without a population settles `inconclusive`, cause `incomplete-closure-scope`,
 under either closure state; with the population it settles `proved`, and
 `inconclusive`, cause `open-history`, with an obligation pending.
+
+The worked example retains two distinct causal-order rows for the
+communication and its checked `message` edge and no separate causal-order
+rows for sequence/branch/join wiring. Valid interleavings agree.
+`Done` with `Right` absent is pending while open
+and violated with cause `unexpected` once closed; `Done` causally before
+`Right` violates immediately. Open input without `Done`/finish never proves
+complete success. The checked `effect` edge retains its causal-order row.
+Missing evidence cannot be repaired by dropping a control condition or fabricating a
+virtual observation.
