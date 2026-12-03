@@ -7,6 +7,8 @@ relationships:
     type: implements
   - target: ix://agent-ix/filament-specification/FR-650
     type: specifies
+  - target: ix://agent-ix/filament-specification/FR-013
+    type: depends_on
   - target: ix://agent-ix/filament-specification/FR-800
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-802
@@ -67,6 +69,18 @@ host-surface wrapping (the request envelope that points at them). Each case
 names the planning feature it exercises. In every case the returned plan
 replays natively and every state satisfies the model rules and the policies.
 
+The O1 model SHALL give `drain` and `rejoin` receiver-scoped write grants
+for `Server.state`, and `upgrade` receiver-scoped write grants for
+`Server.state` and `Server.version`, under
+[FR-013](../foundation/FR-013-validate-operation-frames.md)'s existing
+`self.f` scope. Each invocation SHALL preserve every field of every other
+server. The published model document SHALL carry these grants in
+`modifies_receiver`, with `modifies`, `creates` and `deletes` empty, as the
+[model contract's Frames rule](../../../proposals/filament-v1/definitions/model-complete.md)
+defines. The three operations therefore act on one selected server at a
+time; an operation's postcondition on `self` grants no writes to another
+server.
+
 | Case | Model | Rules and objective | Feature exercised |
 | --- | --- | --- | --- |
 | O1 rollout within policy | servers `n1` to `n5`, each `serving`, `drained` or `upgraded`, all on the old version; `drain(s)` (serving, old → drained), `upgrade(s)` (drained → upgraded), `rejoin(s)` (upgraded → serving, new) | policy `KeepServing`: `always holds(size(serving) >= 3)`; goal: all five new and serving; minimize `length`; `domain` `Int[0, 15]` | safety policy pruning, reference arguments, canonical tie order |
@@ -80,7 +94,7 @@ replays natively and every state satisfies the model rules and the policies.
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-810-AC-1 | O1 returns `optimal` at length 15 with the plan `drain n1, drain n2, upgrade n1, upgrade n2, rejoin n1, drain n3, upgrade n3, rejoin n2, drain n4, upgrade n4, rejoin n3, drain n5, upgrade n5, rejoin n4, rejoin n5`, at least 3 servers serving in every state, and a `potential` certificate. | Test (TC-1960) |
+| FR-810-AC-1 | O1 returns `optimal` at length 15 with the plan `drain n1, drain n2, upgrade n1, upgrade n2, rejoin n1, drain n3, upgrade n3, rejoin n2, drain n4, upgrade n4, rejoin n3, drain n5, upgrade n5, rejoin n4, rejoin n5`, at least 3 servers serving in every state, and a `potential` certificate. Each step changes fields of its selected receiver only, under the O1 receiver-scoped frames. | Test |
 | FR-810-AC-2 | O2 returns `optimal` with the plan `charge, idle, discharge, discharge` and objective exactly `0.30`, every state with `soc >= 0.25`; without the `soc` invariant it returns `idle, idle, discharge, discharge` at `0.20`, whose final `soc` is `0.00`. | Test (TC-1961) |
 | FR-810-AC-3 | O3 returns `optimal` with `elapsed` exactly `60 min` and the plan `start(A, M1), tick, tick, tick, start(B, M1), tick, tick, tick`; without `NoWorkInMaintenance` it returns `start(A, M1), start(B, M2), tick, tick, tick` at `30 min`. | Test (TC-1962) |
 | FR-810-AC-4 | O4 returns `optimal` with objective 20, the plan `move(process, pack), move(ship, pack)` (staff 2, 4, 2), and an accepted `closure` certificate. | Test (TC-1963) |
@@ -90,5 +104,7 @@ replays natively and every state satisfies the model rules and the policies.
 
 ## Dependencies
 
+- [FR-013](../foundation/FR-013-validate-operation-frames.md) owns the
+  receiver-scoped write grants O1 uses.
 - [FR-650](FR-650-plan-and-optimize-over-a-state-model.md) and FR-800 to
   FR-808 own every behaviour these cases exercise.

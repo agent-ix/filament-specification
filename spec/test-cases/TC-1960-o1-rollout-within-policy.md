@@ -11,16 +11,35 @@ relationships:
 
 ## Description
 
-Run reference case O1's published example through the planner and check every state of its plan with the native evaluator. Scope: FR-810-AC-1.
+Run reference case O1's published example through the planner, verify its
+receiver-scoped operation frames, and check every state of its plan with the
+native evaluator. Scope:
+[FR-810-AC-1](../functional/analysis/FR-810-plan-and-optimize-the-six-reference-cases.md).
 
 ## Test Procedure
 
-1. Run case O1's plan request as FR-810 describes it.
-2. Run the variant FR-810-AC-1 names, where it names one.
-3. Evaluate every state of each returned plan against the case's rules.
+1. Read O1's published `model.semantic-ir.json` and `unit.native`. Check
+   that the model grants only receiver-scoped `state` writes for `drain`
+   and `rejoin`, and only receiver-scoped `state` and `version` writes for
+   `upgrade`, using the existing model contract's `modifies_receiver`
+   member with empty `modifies`, `creates` and `deletes` arrays.
+2. Run O1's published `plan.json`, with its sibling snapshot and checked
+   unit, as FR-810 describes it. Compare the returned operation/receiver
+   sequence and exact objective with FR-810-AC-1.
+3. Compare each step's pre and post states: only that step's selected
+   receiver may change. Evaluate every state against every model rule and
+   `KeepServing`, including the initial and final states.
+4. Check the returned `potential` certificate and replay the returned plan
+   natively with its recorded receivers and outcome identities.
 
 ## Expected Results
 
-- Step 1: the result, plan and exact objective FR-810-AC-1 states.
-- Step 2: the variant's stated result.
-- Step 3: every rule holds at every state.
+- Step 1: all three operations carry exactly the receiver-scoped grants
+  FR-810 states; no operation grants population-wide writes.
+- Step 2: `optimal`, length and exact objective 15, with exactly the
+  15-operation/receiver sequence FR-810-AC-1 states and all five servers
+  serving on the new version in the final state.
+- Step 3: every nonreceiver field is unchanged across each step; every
+  model rule holds and at least three servers are serving in every state.
+- Step 4: the `potential` certificate is accepted, certification is
+  `certified`, and native replay reports `reproduced` for all 15 steps.
