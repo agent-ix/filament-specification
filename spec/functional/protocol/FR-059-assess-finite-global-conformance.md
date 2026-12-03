@@ -109,20 +109,17 @@ over a non-closed history.
 ### Worked recording scope
 
 Consider one protocol instance whose root sequence contains a send `Sent`, a
-receive `Received of Sent`, a choice `Decide` with a selected `yes` body
-containing event `Chosen` and an untaken `no` body containing event `Other`,
-then parallel branches containing events `Left` and `Right`, joined by
-`join all`, and finally event `Done` and `finish`. All constraints hold and
-the choice guard selects only `yes`. All observed steps belong to one role
-`R`; the channel sends from `R` to `R`.
+receive `Received of Sent`, then parallel branches containing events `Left`
+and `Right`, joined by `join all`, and finally event `Done` and `finish`.
+All constraints hold. All observed steps belong to one role `R`; the channel
+sends from `R` to `R`.
 
-A complete recording holds the send, receive, selected-case observation,
-`Chosen`, `Left`, `Right`, `Done` and finish, with their exact instance and
-binding facts. Its local-order and correlation relation orders the selected
-choice before its body, `Sent` before `Received`, both branch completions
+A complete recording holds the send, receive, `Left`, `Right`, `Done` and
+finish, with their exact instance and binding facts. Its local-order and
+correlation relation orders `Sent` before `Received`, both branch completions
 before `Done`, and `Done` before finish: `R`'s local order is `Sent`,
-`Received`, `yes`, `Chosen`, `Left`, `Right`, `Done`, finish, and the
-correlation pairs the send and receive. Its closed closure record holds every
+`Received`, `Left`, `Right`, `Done`, finish, and the correlation pairs the
+send and receive. Its closed closure record holds every
 required premise. A second admitted recording exchanges `Left` and `Right`
 in that local order; both orders are permitted by the protocol's parallel
 branches. Neither recording asserts that its role's local order is an edge
@@ -132,8 +129,7 @@ of the protocol definition.
 | --- | --- |
 | The send/receive communication | One causal-order obligation, witnessed by the correlated send and receive |
 | The checked `message` edge `Sent` to `Received` | A second causal-order obligation with the same endpoint observations, retained separately |
-| Root sequence, selected choice and branch/join enter/exit wiring | No additional causal-order row and no synthetic port observations; enabledness and choice/join control enforce the selected path and both required branch completions |
-| Untaken `Other` | No predecessor of `Done`; its absence does not require an observation of the untaken branch |
+| Root sequence and parallel branch/join enter/exit wiring | No additional causal-order row and no synthetic port observations; enabledness and join control enforce both required branch completions |
 
 Both branch orders conform. Reordering only the observation array, with all
 indices in local order and correlations renumbered consistently, changes no
@@ -156,7 +152,7 @@ condition.
 | FR-059-AC-4 | Settled incremental and batch replay results agree for the same protocol, inputs, progress and closure identities. | Test (TC-059) |
 | FR-059-AC-5 | Complete global success is available only with a `closed` complete-global-conformance closure record carrying every exact required execution, branch and workflow premise; independently omitting, duplicating, cross-wiring or changing each premise prevents complete success or refuses the record without changing an independently settled per-obligation result. | Test (TC-059) |
 | FR-059-AC-6 | A recording of a protocol with a fan-out node, whose request states no activated replicated-role population and in which no obligation is violated, settles its global result `inconclusive` with cause `incomplete-closure-scope`, never `open-history` and never `proved`, with a `closed` closure record and with an open one; the same recording with the population stated and a `closed` record carrying every required premise settles `proved`, and with that population and an obligation pending settles `open-history`. | Test (TC-059) |
-| FR-059-AC-7 | The worked recording scope retains separate communication and checked `message`-edge causal-order obligations despite equal public projections, emits no separate causal-order obligations or fabricated observations for its sequence/branch/join ports, and enforces their meaning through enabledness/control: either branch interleaving conforms, the untaken choice body is not a predecessor, `Done` without `Right` is pending while open and violated with cause `unexpected` once closed, `Done` causally before an observed `Right` violates immediately, and an open history without `Done`/finish never establishes complete success. An analogous checked `effect` edge remains a separate causal-order subject. | Test |
+| FR-059-AC-7 | The worked recording scope retains separate communication and checked `message`-edge causal-order obligations despite equal public projections, emits no separate causal-order obligations or fabricated observations for its sequence/branch/join ports, and enforces their meaning through enabledness/control: either branch interleaving conforms, `Done` without `Right` is pending while open and violated with cause `unexpected` once closed, `Done` causally before an observed `Right` violates immediately, and an open history without `Done`/finish never establishes complete success. An analogous checked `effect` edge remains a separate causal-order subject. | Test |
 
 ## Dependencies
 

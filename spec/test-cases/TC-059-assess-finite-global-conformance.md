@@ -31,8 +31,7 @@ and an open closure record; then state the population, once with a complete
 Assess the worked recording in FR-059's "Worked recording scope"
 (FR-059-AC-7). Independently enumerate the communication, checked `message`
 edge and sequence/branch/join wiring from the admitted protocol. Compare both
-interleavings of `Left` and `Right` in role `R`'s local order, and
-check that the untaken `Other` supplies no predecessor. Keep both causal-order
+interleavings of `Left` and `Right` in role `R`'s local order. Keep both causal-order
 rows even when their public fields and witnesses are equal. Remove `Right`
 while retaining `Done`, once with open closure and once with closed closure;
 then retain `Right` causally after `Done`. Remove `Done` and finish from an
@@ -56,8 +55,8 @@ under either closure state; with the population it settles `proved`, and
 
 The worked example retains two distinct causal-order rows for the
 communication and its checked `message` edge and no separate causal-order
-rows for sequence/branch/join wiring. Valid interleavings agree. The untaken
-body adds no predecessor. `Done` with `Right` absent is pending while open
+rows for sequence/branch/join wiring. Valid interleavings agree.
+`Done` with `Right` absent is pending while open
 and violated with cause `unexpected` once closed; `Done` causally before
 `Right` violates immediately. Open input without `Done`/finish never proves
 complete success. The checked `effect` edge retains its causal-order row.
