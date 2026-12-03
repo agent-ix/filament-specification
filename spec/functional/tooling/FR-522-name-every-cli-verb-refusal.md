@@ -9,6 +9,8 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-833
     type: references
+  - target: ix://agent-ix/filament-specification/FR-834
+    type: references
   - target: ix://agent-ix/filament-specification/ADR-004
     type: depends_on
   - target: ix://agent-ix/filament-spec-language/FR-624
@@ -51,8 +53,12 @@ One outcome document or diagnostic line, and an exit status.
   [FR-833](FR-833-carry-prove-requests-and-results-as-documents.md)'s
   `native-prove/1` request. Once routed, invalid requests and unavailable or
   refused item capabilities use that contract's typed outcomes and loci;
-  they are not `operation-not-routed`. `generate` retains its unrouted
-  refusal until its own route exists.
+  they are not `operation-not-routed`.
+- For `generate`, this refusal applies only while the build does not route
+  [FR-834](FR-834-carry-generate-requests-and-results-as-documents.md)'s
+  `native-generate/1` request. Once routed, invalid requests and unsupported
+  or refused item targets use that contract's typed outcomes and loci; they
+  are not `operation-not-routed`.
 
 ## Acceptance Criteria
 

@@ -1,0 +1,290 @@
+---
+id: FR-834
+title: "Carry a generate request and its per-item artifacts as documents"
+type: FR
+relationships:
+  - target: ix://agent-ix/filament-specification/US-010
+    type: implements
+  - target: ix://agent-ix/filament-specification/FR-520
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-833
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-300
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-301
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-290
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-331
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-561
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-777
+    type: depends_on
+  - target: ix://agent-ix/filament-spec-language/FR-280
+    type: references
+  - target: ix://agent-ix/filament-spec-language/FR-286
+    type: depends_on
+  - target: ix://agent-ix/filament-driver/FR-001
+    type: references
+---
+# FR-834: Carry a generate request and its per-item artifacts as documents
+
+## Description
+
+When a caller invokes `fsl generate <request-file>` in a build that routes
+generation, the tool SHALL read one `native-generate/1` request, lower the
+selected checked subject to IR, and generate the requested artifacts for its
+items. The tool SHALL write one `filament-outcome/1` document with operation
+`generate` to standard output and return the exit status defined by
+[FR-301](FR-301-expose-complete-cli.md). When `--output` is supplied, the
+language implementation SHALL also write the generated artifact set to that
+directory, as FR-817 assigns target-file writes to the language and not the
+CLI. The outcome document retains every FR-331 artifact's exact bytes and
+source map; the directory is a second destination for those bytes.
+
+This contract reuses the shared source/package selections, provider registry,
+result items and limits. It defines generation-specific item selection,
+target handling, artifact output and refusal behavior. It does not define a
+new provider protocol or generator implementation. This FR defines the
+semantic `generate` result branch; FSL FR-286 and the published
+`filament-outcome/1` schema SHALL add that branch before an implementation
+claims conformance. FR-286 remains the owner of the outcome document's
+serialization. The request and shared result-member reuse follow the
+[FR-833](FR-833-carry-prove-requests-and-results-as-documents.md) pattern:
+FR-834 references the shared native-analyze/1 members in FR-520 instead of
+restating them.
+
+## Inputs
+
+One JSON document `{"format":"native-generate/1","request":{...}}`.
+The outer object admits exactly `format` and `request`; `format` is exactly
+`native-generate/1` and `request` is an object. An absent or non-object
+`request`, an unknown outer member, or another format refuses
+`invalid-request`, exit `20`, before any source or package is read. Another
+format is named by its exact received value.
+
+## Request members
+
+The tool SHALL admit exactly the request members in
+[FR-520](FR-520-carry-analyze-requests-and-results-as-documents.md)'s
+"Document members" request table, with that table's multiplicities, types,
+defaults, path resolution, identity rules and refusals, subject to these
+generate-specific restrictions:
+
+- Exactly one of `program` and `package` is required. Both or neither
+  refuses the whole request `invalid-request`, exit `20`, naming both
+  members. `program` selects source to check and package in this invocation;
+  `package` selects an existing checked-package handoff, admitted under
+  FR-520 without compiling source.
+- `items` is required and is a nonempty ordered array. An absent, non-array
+  or empty `items` refuses the whole request `invalid-request`, exit `20`,
+  naming `items`. No implicit selection of all declarations is performed.
+- Each item admits only FR-520's shared `claim`, `kind`, `backend` and
+  `required` members, with their shared meanings and defaults, and the
+  generation-specific `target` below. A generation item requires explicit
+  `claim` and `kind`; a missing `claim` or `kind` refuses the whole request
+  `invalid-request`, exit `20`, naming the item and member. `backend` keeps
+  FR-290's optional unique-candidate behavior, and `required` keeps
+  FR-520's default. The item does not admit `simulation` or the other
+  analysis-item members; an unknown or disallowed item member refuses the
+  whole request `invalid-request`, exit `20`, naming the item and member.
+
+A `program` selects source to check and package in this invocation. A
+`package` selects an existing checked-package handoff. In either case, the
+driver obtains the emitted package from that check or handoff and passes it
+through the FSL `lower` operation before generation. The request does not
+accept caller-supplied IR bytes or node ids: item selection is resolved
+against the IR lowered from this selected package, preserving its source and
+package identity.
+
+The generation-specific `target` member is:
+
+| Member | Multiplicity | Meaning |
+| --- | --- | --- |
+| `target` | 1..1 | One of `proof-harness`, `aot-crate` or `runtime-monitor`. There is no default. |
+
+Items retain their request order and the same declaration may appear more than
+once when its target or selected backend differs. A missing or empty item
+list, absent required item member, unknown member, duplicate member, malformed
+member, unknown `kind` or unknown `target` refuses the whole request
+`invalid-request`, exit `20`, naming the first offending member in request
+order. A `claim` that does not resolve in the checked package refuses only
+that item as `invalid-request` with its request index and request-member
+locus; no source locus is fabricated.
+
+## Outputs
+
+For each admitted request item, the tool writes one result item in request
+order. The item echoes its zero-based `request_index`, requested `target` and
+`required` value, and carries its FR-331 terminal accounting record. A
+successful item also carries the full FR-331 artifact records belonging to
+that request index, including `kind`, `identity`, exact `bytes` and
+`source_map`. Each source-map entry maps a generated byte region to the
+corresponding lowered node occurrence and its source locus. The generated
+bytes are the artifacts of the selected target; the item does not replace them
+with a path or digest. The outcome document's root `artifacts` member remains
+empty (`[]`) under FR-286; it does not replace the per-item artifact payloads.
+
+An item whose FR-290 candidate set is empty settles `unsupported` with the
+FR-331 diagnostic naming its requested kind, target and resolved claim's
+checked-node source locus. When the request named a backend, the diagnostic
+also names that requested backend; otherwise it names no backend because none
+was selected. A named unknown backend settles FR-290's `unknown-backend`
+refusal naming that requested backend and the resolved claim's source locus.
+If FR-290 selects one backend but its generator cannot emit the requested
+target, the item settles `unsupported` with the FR-331 diagnostic naming its
+requested kind, selected backend, target and resolved claim's source locus.
+Either unsupported item emits no artifact and has no artifact file. A refusal
+or incomplete result remains the typed outcome and cause owned by FR-331 and
+the stage limits; the tool does not substitute an empty artifact or a
+successful result.
+
+The result is one RFC 8785 canonical `filament-outcome/1` document conforming
+to the `generate` branch that FSL FR-286 and its published schema must add. It
+carries the registry and aggregate members and one item result/accounting
+entry for each request item, using the FR-331 terminal-record spellings and
+request ordering, plus the echoed `target`, `required` and per-item FR-331
+artifact payloads defined above. The root `artifacts` member remains empty
+(`[]`) as FR-286 requires. No separate document format is introduced. The
+same admitted request through the library and the CLI produces byte-equal
+outcome documents under FR-300.
+
+## Behavior
+
+- **Generation and routing.** The driver SHALL resolve each `claim` to the
+  selected checked package's lowered IR before routing it. The driver's
+  `lower` then `generate_routed` sequence is the route in
+  [filament-driver FR-001](ix://agent-ix/filament-driver/FR-001): this
+  requirement defines the document contract passed to that sequence, not a
+  driver implementation. FSL's `lower` supplies target-neutral IR, and its
+  generator boundary supplies FR-331 artifacts as
+  [filament-spec-language FR-280](ix://agent-ix/filament-spec-language/FR-280)
+  and ADR-029 EB-6 specify. `proof-harness`, `aot-crate` and
+  `runtime-monitor` are distinct generation targets; requesting one never
+  silently substitutes another.
+- **Capability and target selection.** FR-290 alone determines the candidate
+  set, candidate order, named-backend validation and ambiguity, using its
+  existing kind and other applicable capability rules. `target` does not
+  filter or narrow that set. A named but unknown backend refuses that item
+  with FR-290's `unknown-backend` cause. If there are multiple FR-290
+  candidates and no backend is named, the item is `invalid-request` with
+  `ambiguous-backend`, even if only one candidate can emit the requested
+  target. After exactly one backend has been selected by FR-290, its generator
+  either emits the requested target or settles that item `unsupported` with
+  `unsupported_projection`/`unsupported-requested-capability`, naming the
+  requested kind, selected backend, target and claim source locus. It does not
+  retry another candidate or substitute a different target. FR-290 and the
+  FR-331 manifest schema gain no target-advertisement member under this
+  contract.
+- **Admission and item independence.** Invalid shared members, malformed
+  request structure and source/package admission failures refuse or fail
+  before dispatch under FR-520 and FR-331. Once the request and checked
+  subject are admitted, an item refusal or unsupported target settles that
+  item only; supported siblings continue and retain their artifacts. The
+  record order and every artifact's `request_index` equal the request item
+  order. Every artifact source map resolves through the selected package's
+  source provision; an absent source span remains absent rather than being
+  fabricated.
+- **Required items and aggregate.** `required` keeps FR-520's default of
+  `true` and determines only whether an item contributes to aggregate
+  completeness. A required item contributes complete success only when its
+  requested target generated at least one FR-331 artifact; an unsupported,
+  refused or incomplete item is an aggregate gap. An optional item's
+  settlement does not change aggregate completeness. `required` never changes
+  FR-301's category-based process exit ranking: every item category
+  participates in the same exit ranking whether its item is required or
+  optional.
+- **Provider configuration and limits.** `--provider-config <file>` names
+  only FR-561's explicit process-provider list; absent configuration uses
+  the linked providers and never ambient discovery. `--provider-limit`
+  supplies FR-777's single run-wide provider limit set; provider limits are
+  not members of this request or its provider-configuration document.
+  Request `limits` retain FR-520's meanings. Generation accepts
+  `generate.output_bytes`, default `16,777,216`, and
+  `generate.work_units`, default `16,777,216`; each is caller-settable in
+  `limits` and through FR-301's `--limit <name>=<value>`. The output-byte
+  limit counts the exact generated artifact payload bytes across all items,
+  once per FR-331 artifact. A denied charge stops the affected open item as
+  `incomplete` with FR-461's `limit-reached{limit, value, setting}` and no
+  partial artifact. The provider deadline is separate from the request
+  deadline and generator stage limits.
+- **Artifact directory.** `--output <directory>` resolves the path against
+  the request document's directory and asks the language implementation to materialize
+  the complete generated artifact set there; the CLI itself writes no
+  artifact bytes. The outcome document remains on stdout and still carries
+  every artifact's FR-331 bytes and source map. Each artifact is written
+  exactly once as raw bytes to
+  `item-<request_index>/artifact-<artifact_index>`, where both indices are
+  zero-based decimal positions padded to at least six digits. For an item,
+  `artifact_index` is the zero-based position, in array order, among entries
+  of FR-331's top-level `artifacts` array whose `request_index` equals that
+  item's `request_index`.
+  Artifact identity and kind are not used as path components. With no
+  `--output`, no artifact files are written. The target directory and every
+  path at it SHALL be absent before generation; an existing file, directory
+  or symlink at the target refuses `invalid-request`, exit `20`, naming the
+  target, and is left untouched. The language SHALL expose no partial target
+  directory: it writes the complete admitted artifact set only after all
+  generation results and bytes are ready, and removes any private staging
+  output on a refusal, incomplete result or write failure. A write failure
+  settles the run as internal-failure, exit `30`, with an `output-failure`
+  diagnostic; no target directory remains. When a successful request emits
+  no artifacts because every item is unsupported, `--output` creates an
+  empty target directory and the outcome retains those item settlements.
+- **Cancellation and exits.** Cancellation is polled at each charged
+  generation work unit under FR-300/FR-460. The current item settles
+  `incomplete` with the typed cancellation cause and no partial artifact;
+  already settled items and artifacts remain in the outcome, but an
+  `--output` directory is not committed. FR-301's category ranking applies
+  to the result items. Request admission refusal exits `20`, unsupported
+  items exit `21`, incomplete limits or cancellation exit `22`, output
+  failure exits `30`, and a request whose items all generate successfully
+  exits `0`.
+
+## Acceptance Criteria
+
+All CLI cases use `fsl generate <request-file> --format json` in a build that
+routes `generate`. Unless an AC names `--output`, the command writes no
+artifact files; all result artifacts are present in the stdout outcome.
+
+| ID | Criteria | Verification |
+| --- | --- | --- |
+| FR-834-AC-1 | A valid `native-generate/1` source request with one item whose `claim`, explicit FR-290 `kind`, selected backend and target are supported writes one operation-`generate` outcome item echoing `request_index` 0, the requested `target` and effective `required`; the item carries the full FR-331 artifact bytes and source map, and root `artifacts` is `[]`. The source map resolves to the selected claim's lowered occurrence and the command exits `0`. | Test |
+| FR-834-AC-2 | The same request using a valid FR-520 checked-package handoff instead of `program` generates byte-identical item artifacts and source maps; no source compilation occurs. | Test |
+| FR-834-AC-3 | A request with both or neither `program` and `package` refuses `invalid-request`, exit `20`, naming both members before dispatch. | Test |
+| FR-834-AC-4 | An absent or empty `items` array, absent `claim`, `kind` or `target`, unknown item member, unknown target, unknown kind, absent/non-object `request`, unknown outer member or non-`native-generate/1` format refuses the request before dispatch, exit `20`, naming the first invalid member in input order. | Test |
+| FR-834-AC-5 | A request naming a claim absent from the selected checked package settles only that item `invalid-request` with its request index and request-member locus; an unsupported sibling still settles and no source locus is invented for the missing claim. | Test |
+| FR-834-AC-6 | Where `claim` resolves, an empty FR-290 candidate set settles the item `unsupported` with `unsupported_projection`/`unsupported-requested-capability`, naming the kind, target and checked-node source locus, plus the requested backend if one was named and no backend otherwise; a named unknown backend settles only its item with FR-290's `unknown-backend` refusal naming that backend and the checked-node source locus; after FR-290 selects one backend, if its generator cannot emit the target the item settles `unsupported` with `unsupported_projection`/`unsupported-requested-capability`, naming the kind, selected backend, target and checked-node source locus, and emits no artifact or target file. | Test |
+| FR-834-AC-7 | Two FR-290 candidates for the requested kind and no `backend` settle `ambiguous-backend`, even when only one can emit the requested target; reversing backend registration order leaves the outcome byte-identical. | Test |
+| FR-834-AC-8 | A request with one supported item and one unsupported item keeps the supported item's artifacts, emits none for the unsupported item, retains request order and exits `21`. | Test |
+| FR-834-AC-9 | A source or checked-package admission failure writes no generated artifacts and retains FR-520/FR-331's typed failure and exit category; an absent handoff member is named by the strict package reader. | Test |
+| FR-834-AC-10 | A generator stop at `generate.output_bytes` or `generate.work_units` carries the exact limit, effective value and setting, emits no partial artifact for the stopped item, and exits `22`; increasing only that bound to fit the same request completes without changing the generated bytes. | Test |
+| FR-834-AC-11 | `--provider-config` registers only its named providers, absent configuration uses only linked providers, and one `--provider-limit` set is passed to every process provider; provider configuration and transport limits inside the request refuse `invalid-request`, exit `20`, before dispatch. | Test |
+| FR-834-AC-12 | `--output out` writes each FR-331 artifact's exact bytes once to `out/item-000000/artifact-000000` and subsequent zero-based item/artifact paths, while stdout still carries the full per-item artifact records, including identical `bytes` and `source_map`, and root `artifacts` remains `[]`; the item echoes its requested target. The same request without `--output` writes no artifact files. | Test |
+| FR-834-AC-13 | A target directory that already exists as a file, directory or symlink refuses `invalid-request`, exit `20`, leaves it byte-identical and does not start generation; a refusal, incomplete result or output-write failure leaves no partial target directory. | Test |
+| FR-834-AC-14 | A successful request whose items all settle unsupported with no FR-331 artifacts writes an empty directory when `--output` is supplied, has no artifact entries, preserves all item diagnostics and exits `21`. | Test |
+| FR-834-AC-15 | For an item whose FR-290 candidate set has two backends but only one can emit the requested target, omitting `backend` still settles `ambiguous-backend`; naming either backend selects only that backend, after which the selected generator emits that target or settles the item `unsupported` without trying the other candidate. | Test |
+| FR-834-AC-16 | A `required` item contributes aggregate completeness only when its requested target generated at least one artifact; its unsupported, refused or incomplete settlement is a gap. An optional item does not affect aggregate completeness. Changing `required` never changes FR-301's CLI exit code for otherwise identical item categories. | Test |
+| FR-834-AC-17 | For the same admitted request, the library and CLI produce byte-equal RFC 8785 outcome documents; every artifact byte string in the document equals the bytes at its `--output` path. | Test |
+
+## Dependencies
+
+- [FR-520](FR-520-carry-analyze-requests-and-results-as-documents.md) owns
+  shared source/package selection and shared request-member rules.
+- [FR-290](../../objects/protocol/FR-290-protocol-claim-kind.md) owns
+  capability kinds and backend negotiation; [FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md)
+  owns artifact, diagnostic and terminal-record spellings.
+- [FR-300](FR-300-expose-rust-lifecycle-api.md) owns the typed `lower` and
+  `generate` operations; [FR-301](FR-301-expose-complete-cli.md) owns CLI
+  options, output routing and exit ranking.
+- [FR-561](FR-561-configure-process-providers-through-a-provider-configuration-document.md)
+  owns provider configuration; [FR-777](FR-777-carry-one-provider-limit-set-per-provider-routing-run.md)
+  owns provider transport limits; FR-460/FR-461 own stage limits.
+- FSL [FR-280](ix://agent-ix/filament-spec-language/FR-280) owns the FSL
+  boundary and its FR-331 artifact contract; driver
+  [FR-001](ix://agent-ix/filament-driver/FR-001) owns `lower` followed by
+  `generate_routed`.
+- FSL [FR-286](ix://agent-ix/filament-spec-language/FR-286) and the
+  published `filament-outcome/1` schema must add the generate branch before
+  implementation; this FR defines that branch's generate-specific semantics.
