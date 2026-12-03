@@ -2677,8 +2677,11 @@ request item, so nothing is left to key or replay.
 
 ## Body grammar
 
-A node's `body` is drawn from a closed grammar of five strata, and a
-`probabilistic_claim` body from the claim member below. No production names
+A node's `body` is drawn from a closed grammar of five strata, a
+`probabilistic_claim` body from the claim member below, or an
+`operation_contract` record body from
+[FR-825](FR-825-carry-the-requirement-records-of-a-checked-package.md)'s exact
+seven-binding production. No production names
 itself or a higher stratum, except the claim member, whose nesting the grammar
 caps at a fixed number of aggregates, and a `node_id` holds its operands as
 operand segments, never as nested node ids ("Operand index segments"), so the
@@ -2701,6 +2704,17 @@ than four other aggregates of it. A term outside these rules is outside the
 grammar. The schema spells the cap as five aggregate definitions, one per
 nesting level, the innermost being the Group stratum, so the claim member
 names itself in this prose only.
+
+**Operation-contract record body.** The `claim`/`operation_contract` form uses
+only [FR-825](FR-825-carry-the-requirement-records-of-a-checked-package.md)'s
+ordered record body, including its empty aggregate for an absent operation
+and for an absent population maximum. Its occurrence and population ordinal
+and present maximum are non-negative integer literals; its invariant is a
+Boolean literal. These record-specific aggregates do not extend the generic
+Group, Tuple or Member productions, and do not use the probabilistic claim
+member grammar. FR-825 retains ownership of record joins, reference targets,
+identity and first-refusal ordering; this grammar distinction does not admit
+an `operation_contract` form on another node tag.
 
 FR-640's claim needs the claim member because the Group, Tuple and Member
 strata stop one aggregate short of its bindings. Its `form` holds an `event`
