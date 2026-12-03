@@ -227,6 +227,31 @@ with a typed, located outcome.
 | V1-BACK-024 | Return the same verdict from the SMT encoding and the native runtime on a shared differential corpus. | Required | V1-BACK-019; prose census |
 | V1-BACK-025 | Emit TLA+ 2 and Lean 4 with per-obligation fidelity accounting. | Required | prose census; landing TLA+/Lean copy |
 
+### Vector recipe contract
+
+The recipes below select concrete positive and refusal cases from the owning
+requirements. A recipe is a specification input to corpus authoring; it does
+not certify a compiler run. Preserve the exact source or document mutation,
+consumer, outcome and owning acceptance criterion when creating a vector.
+
+Section 7 contains 25 capabilities, including BACK-025. Section 8 contains
+seven EVID and eleven TOOL capabilities. The five existing grounded pairs are
+BACK-005, BACK-025 and TOOL-002/004/010. The remaining set is 23 BACK plus
+15 EVID/TOOL pairs: **38 pairs**, rather than the earlier reported 37.
+The section-8 remainder is seven EVID plus eight TOOL pairs.
+
+An operation-level refusal before input decoding is a route snapshot. It
+cannot establish the row's semantic positive or refusal behavior. A recipe
+marked **SPEC DECISION** identifies an absent normative rule or an unverified
+execution/flip dependency; corpus authors must preserve that gap explicitly.
+An absent implementation key is not supplied by guessing an audit-register row.
+
+The existing BACK-005 pair remains a tool/`prove` route snapshot. Its later
+request uses `operation-contract` for the state-invariant clause under
+[FR-833](../spec/functional/tooling/FR-833-carry-prove-requests-and-results-as-documents.md#conformance-vector-applicability).
+BACK-025 remains a language/`export` pair. Their corpus inputs and outcomes
+remain owned by their existing vectors.
+
 ## 8. Evidence, qualification, tooling and ecosystem
 
 | ID | Atomic capability | Class | Origin |
