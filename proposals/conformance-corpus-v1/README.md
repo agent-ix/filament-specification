@@ -2,9 +2,12 @@
 
 This proposal defines the wire shape owned by QSpec FR-336. `schema.json` is
 the closed Draft 2020-12 structural schema identified by
-`filament.conformance-corpus/v1`; `fixtures/complete-v1.json` contains the
-formatter example plus positive and refusal source vectors for the 13
-section-1 V1-SRC capabilities and the 34 section-2 V1-TYPE capabilities.
+`filament.conformance-corpus/v1`.
+`fixtures/complete-v1.json` contains the formatter example and positive and
+refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
+section-2 V1-TYPE capabilities. Grounded backend/tool pairs cover V1-BACK-005,
+V1-BACK-025, V1-TOOL-002, V1-TOOL-004 and V1-TOOL-010. The Protocol section
+lists the seven grounded protocol pairs.
 
 The corpus has four top-level members:
 
@@ -94,6 +97,33 @@ and consumes a model object's field through a closed population. Its negative
 substitutes an Object for a Port's required Interface. These pairs do not
 observe Connection-condition admission or explicit Allocation-binder checks.
 
+The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-005 and
+V1-BACK-025 have primary rows and vectors here. BACK-005 records the current
+named `prove` refusal before source reading; BACK-025 records the TLA+ export
+pair. The other 23 Section 7 capabilities are not claimed as covered.
+
+## Section-8 evidence-backed vectors
+
+The current fixture has runnable CLI pairs for V1-TOOL-002 (the analyzer's
+successful result and the named `prove` unsupported result), V1-TOOL-004
+(format success and its syntax refusal), and V1-TOOL-010 (analysis success and
+the named `generate` unsupported result). The refusal for `prove` or `generate`
+happens before a source is read, so its `details.locus` records the CLI
+invocation as vector metadata; it is not presented as an output source locus.
+The expected code and cause remain the CLI's emitted values. A CLI `--example`
+request is only scaffolding and is not recorded as an execution result.
+
+Remaining pairs await the source-backed inputs and outcomes tracked by
+STD-758: V1-EVID-001/003/004/006/007/008/009 and V1-TOOL-001/003/005/006/007/
+008/011/012. The known flip references are VER-4 and OBS-6 for V1-EVID-001,
+and IR-92 and VER-4 for V1-EVID-006. No flip key is recorded here for
+V1-EVID-003/004/007/008/009 because the cited `_fsl-audit/09-gap-register.md`
+is unavailable. Those rows are not represented by guessed vectors.
+
+The Section 7 inventory has 25 V1-BACK rows. The remaining 23 pairs await
+row-specific inputs and outcomes tracked by STD-758; they are not included in
+the primary coverage or language rollup in the fixture.
+
 Structural validation is not the entire admission rule. Before executing
 any vector, a reader also checks that object keys are unique, identifiers are
 in-domain and unique where they identify records, each vector names one
@@ -106,9 +136,72 @@ refusal. These checks do not rewrite `results` or `coverage`.
 The fixture `fixtures/replay-request.json` is a schema-valid example of the
 closed replay adapter shape. Its function obligation has `model: null`
 because no model owns that obligation. It is not an executable replay vector and
-makes no qualification claim. The main corpus fixture covers the formatter and
-the source and type sections of the inventory; other sections remain outside its scope.
+makes no qualification claim. The main corpus fixture covers the source and
+type sections, plus the listed backend, tool and protocol pairs. Other rows
+remain outside primary coverage until grounded vectors are added.
 FR-336-AC-1 still requires owners to cover every inventory capability with
 positive and adverse or boundary vectors where applicable. The FSL runner
 selects a scope from primary rows, then runs only vectors whose applicability
 includes the selected FSL consumer, as specified by FSL FR-350/351.
+
+## Protocol vectors
+
+The corpus includes seven grounded declaration pairs: V1-PROT-001, 004, 005,
+009, 010, 011 and 016. Their complete native sources compile through the public
+`native-compile/1` request route. The positive oracles retain the complete
+checked package, including typed roles, channels and controls. The adverse
+sources exercise duplicate roles, an object used as a message payload type,
+an undeclared channel endpoint, overlapping choice guards, an omitted parallel
+join branch, a zero-progress repeat and a direct choice read of the input.
+Each adverse oracle names the diagnostic code, cause and exact source region.
+The zero-progress repeat's `unsupported_construct` is the required rejection
+of that source form; it is not a claim that bounded iteration is unavailable.
+
+The pairs were confirmed against the fixed FSL candidate at revision
+`b9b95d3e4999b68859cd81345065fb49a43b9537`, reporting version `0.2.0`.
+They establish declaration admission and rejection, not execution of runtime
+bindings, delivery premises or recovery. No protocol capability is represented
+by a generic unsupported operation or by an empty protocol.
+
+The remaining 24 inventory rows are explicit input gaps and have no primary
+coverage entry. The missing facts are:
+
+| Capability | Inputs and oracle still needed |
+| --- | --- |
+| V1-PROT-002 | Two concrete role-instance/workflow bindings, their exact runtime identities and a located identity-substitution refusal (FR-050). |
+| V1-PROT-003 | A complete component/endpoint model and exact role bindings, with an endpoint-substitution refusal (FR-050). |
+| V1-PROT-006 | A recording retaining distinct send, receipt, message, delivery and attempt keys, and a kind-substitution refusal (FR-051). |
+| V1-PROT-007 | A complete correlation relation, observed events and workflow bindings, plus a mismatching event's node and annotation locus (FR-051-AC-9). |
+| V1-PROT-008 | An independently grounded sequence-specific adverse source and its required code/locus; the shared positive exchange alone does not constitute a pair (FR-052). |
+| V1-PROT-012 | A finite dynamic role population and lifetime execution, with its bounds refusal (FR-171). |
+| V1-PROT-013 | Concrete and symbolic capacity bindings with queue execution and the exact missing/invalid-bound refusal (FR-170, FR-785). |
+| V1-PROT-014 | A complete explored subject, invariant/variant and termination/resource claim, with the required adverse outcome (FR-171). |
+| V1-PROT-015 | A finite trace with causal edges independent of timestamp order, and a located invalid-edge refusal (FR-052). |
+| V1-PROT-017 | Source, model, recording and premises distinguishing delivery cardinality, FIFO and duplicate delivery, with a diagnostic refusal separate from a channel-premise violation (FR-054). |
+| V1-PROT-018 | Exact instance, guard and temporal-obligation activation bindings, with an activation-substitution refusal (FR-055). |
+| V1-PROT-019 | Ordered immutable captures and an inclusive await-timeout boundary execution; compensation-deadline admission alone does not establish this behavior (FR-172). |
+| V1-PROT-020 | Effect and compensation-registration recordings with the required lifecycle result and a malformed-registration diagnostic (FR-056). |
+| V1-PROT-021 | Exact effect, action, attempt, retry, commit and recovery identities, with an identity-substitution diagnostic (FR-051, FR-057, FR-058). |
+| V1-PROT-022 | A complete model and commit/recovery execution, with an adverse diagnostic; a disabled compensation step alone is not a refusal (FR-057). |
+| V1-PROT-023 | Complete failed, timed-out, retried, untriggered and partially recovered executions and their distinct expected results (FR-058, FR-173). |
+| V1-PROT-024 | Exact effect-occurrence and effect-key recordings distinguishing duplicate effects from delivery/replay, plus a diagnostic refusal distinct from a duplicate-effect fact (FR-051). |
+| V1-PROT-025 | Authored finite trace bytes, full replay context and the stale-step outcome; a trace generated by the same engine is insufficient as the sole oracle (FR-059-AC-4). |
+| V1-PROT-026 | Selected protocol, implementation recordings, closure premises and full global result, with an out-of-protocol case distinct from input refusal (FR-059). |
+| V1-PROT-027 | An exact public-request bridge for the published projection vectors, preserving their complete context, assessed root, package namespace and full result (FR-174, FR-352). |
+| V1-PROT-028 | The corresponding exact realizability bridge, retaining role knowledge, environment premises, bounds and full result (FR-175, FR-352). |
+| V1-PROT-029 | A complete production assume-guarantee request and discharge records, including the selected-cycle case; injected-provider success is insufficient (FR-176). |
+| V1-PROT-030 | Complete source/model/correspondence/request bytes and expected refinement results, separate from diagnostic refusals (FR-177). |
+| V1-PROT-031 | A portable normative model, recommendation workflow, initial snapshot and analyze request, plus the observed-attempt refusal and evidence that recommendation leaves held state unchanged (FR-182, FR-822). |
+
+The projection and realizability vectors already publish full normative
+contexts in [`../protocol-analysis/vectors.json`](../protocol-analysis/vectors.json).
+Their Rust request interfaces and the native analyze request use different
+representations. These pairs remain outside this corpus until that bridge is
+explicit: neither witness identities nor expected dispositions may be rewritten
+to fit a different subject.
+
+The current `xtask qualify` executes its linked FSL implementation and exposes
+no compiler command-prefix operand. Direct candidate receipts therefore do not
+establish `xtask` qualification against this candidate. Qualification of these
+protocol rows, including the negative expected-code mutation through that
+runner, remains outstanding.

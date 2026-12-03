@@ -13,6 +13,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-331
     type: references
+  - target: ix://agent-ix/filament-specification/FR-833
+    type: references
   - target: ix://agent-ix/filament-spec-language/FR-280
     type: references
 ---
@@ -58,7 +60,7 @@ a clock, or silently performs a later stage.
 | `analyze` | Decide claims over every behaviour with an in-process engine | the checked package, claim items, the subject binding, engine limits | one FR-331 terminal record per item |
 | `lower` | Read the emitted package into target-neutral IR | the emitted package | IR nodes or a typed refusal |
 | `generate` | Emit backend artifacts from IR | IR nodes, the routed backend per item, the generation target | FR-331 `artifacts` with source maps; an unsupported item emits nothing |
-| `prove` | Negotiate, generate, run, replay and settle | the checked package from the same run's `check` and, when `package` emits it, the emitted package; claim items, the subject binding, the provider registry, provider limits | one FR-331 terminal record per item |
+| `prove` | Negotiate, generate, run, replay and settle | the checked package from the same run's `check` or an admitted handoff and, when `package` emits it, the emitted package; claim items, the subject binding, the provider registry, provider limits; [FR-833](FR-833-carry-prove-requests-and-results-as-documents.md) owns the document request | one FR-331 terminal record per item; FR-833 owns the document result |
 | `replay` | Re-execute a counterexample | a replay request with its byte provision (FR-323) | the replay result |
 | `inspect` | Build a typed view of a package, node, outcome, counterexample, trace or state graph | the subject and a view selector | the view |
 | `render` | Turn an outcome or view into text or Graphviz DOT | the outcome or view and the source byte provision | bytes |
