@@ -111,9 +111,11 @@ Use all inputs of `it/related_by.rs`:
 including `related_document`, `related_documents`, `body`, `subject` and
 its recorded transition construction. The model's exact relationship rows
 select the event binder; equal scalar data alone selects nothing.
-Expect only the declared related payment to enable the event.
+The concrete model is `test/fill`: `Owns` relates Cell `c` to Cell `d`,
+and `Pick` binds `PeerAttempt.p`. Expect only peer `d` to enable `Pick`
+under `related by Owns (k, r.p)` with `k` bound to `c`.
 
-Adverse: retain that function's unrelated recorded payment and exact replay
+Adverse: retain that function's unrelated recorded peer `c` and exact replay
 request. Expect `invalid_runtime_input`/`invalid-value` naming the event node
 and failing annotation. Also select
 `an_unsatisfiable_clause_leaves_no_step_in_either_order`: both explicit
@@ -445,13 +447,52 @@ Use `it/analyze_composition_cli.rs` complete `request_for` construction with
 `system()`, `BOUNDED`, and items `[composition("SysAGRely")]`.
 It writes both complete component source libraries, Counter model and initial
 snapshot. The declared edge is `PB::Capped` relying on `PA::Bounded`.
-Use the exact provider registration and strict response construction in
-`a_provider_proof_stands_when_every_component_guarantee_is_proved`.
-Pass `provided("SysAGRely")` in place of that function's `provided("Sys")`;
-retain its `BOUNDED` component input and `ProviderVerdict::Proved` response.
-Compare the independently proved component items and exact assumption keys
-before accepting a composition proof. A provider's offered `proved` label
-alone is not a proof of discharge.
+Use the complete source/request construction in
+`a_provider_proof_stands_when_every_component_guarantee_is_proved`, selecting
+`SysAGRely` in place of `Sys` and retaining its `BOUNDED` component input.
+The donor's bare fixed `ProviderVerdict::Proved` response is not the
+positive discharge record below.
+At the FR-492 planner boundary, construct the positive premise records for
+this exact selected declaration, in dependency order. Derive all three slots
+from its checked package and dependency closure: slot 0 is `PA::Bounded` in
+`test/part-a`, slot 1 is `PB::Capped` in `test/part-b`, and slot 2 is the
+`rely PB::Capped on PA::Bounded` obligation. The two component-guarantee
+assumption sets are exactly `[[],[0]]`; there is no environment or fairness
+slot, and `composition_profile` is `null` for this acyclic declaration.
+
+First establish `PA::Bounded` under the empty sibling-assumption set. Then
+establish `PB::Capped` under precisely the established slot-0 guarantee,
+restricted to the shared Counter interface. Both clauses are
+`always holds(c.value <= 3)` over their own component's selected
+`test/counter` model, receiver `a`, initial value 0, complete finite universe,
+`model-steps` clock and `filament.temporal.infinite-trace/v1` profile. Retain
+the constructor's exact source/library/model/snapshot identities, bounds,
+fairness, stutter closure and correspondence values in each complete FR-331
+request/result pair. Derive its obligation and claim node from that
+component's checked graph; equal local clause text never substitutes for
+the component selection. In the slot keys, retain these request identity
+members and add `assumptions:[]` for slot 0 and `assumptions:[0]` for slot 1
+as FR-491 and FR-492 prescribe. The second proof must answer the assumed
+slot-1 context, not the unassumed `Capped` item of `Sys`.
+
+The independent component oracle is the Counter domain `0..=3`: initial 0
+satisfies the bound and every admitted increment preserves it. Both exact
+component premises are therefore `proved`. Supply their complete matching
+request/result records in slots 0 and 1, with serialized proved entries of
+certification `uncertified`; put the slot-0 record at index 0
+of the guarantee pool and set `discharges:[{slot:2,guarantee:0}]`.
+Use `max_work:100000`, no environment assumptions and no certified-proof
+requirement. These are complete premise records at the planner boundary,
+not a plugin's bare composition claim; no certificate is asserted or checked.
+
+Expect the selected composition `proved` with basis `decisive-witness`,
+certification `uncertified`, slot outcomes `[proved,proved,proved]`, and a complete
+discharge record linking slot 2 to precisely the independently established
+slot-0 guarantee. The record preserves the empty context for `Bounded` and
+the single `Bounded` assumption for `Capped`. A bare offered composition
+`proved` or an unassumed `Capped` proof cannot discharge that context.
+This is the positive FR-176/FR-492 oracle, not a claim that the construction
+source's current route already executes the assumed premise.
 
 Adverse: use `a_cycle_settles_unsupported_under_every_rule_before_any_premise`,
 selecting only `SysCycleAG` and the independent `Local` sibling. Its two
@@ -597,9 +638,16 @@ Observation paths use
   checked-package/source/claim/clock/observation selections, and native join
   budgets. Observe the preserved authority identity and exact original typed
   values/read evidence, not reinjected expected records. For a concrete
-  participation case add RUN004's recording_population recipe: known members
-  x,y remain independently named, observation of x alone does not turn y into
-  an empty population. Diagnostic partner is the exact one-coordinate claim
+  participation case use the complete `it/recording_population.rs` constructor
+  `a_member_absent_from_the_recording_is_refused_or_refuted`, specifically
+  `run("population-unobserved-open", recording(["x"],["x","y"],"open"),
+  Some(known()))`. This selects the same complete `FANOUT` model/protocol,
+  explicit population members `x,y`, observations of only `x`, and branch
+  premises for both members. Expect global `inconclusive` with cause
+  `open-history`, and the `y` control obligations at both `LEFT` and `RIGHT`
+  to remain `pending`. Declared `y` membership survives its absent
+  observation; it is not an empty population. Diagnostic partner is the exact
+  one-coordinate claim
   mutation selector
   `changing_only_the_independent_checked_claim_node_role_or_ordinal_refuses_claim`:
   claim node/role/ordinal change must refuse claim rather than mint new evidence.
