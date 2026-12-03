@@ -307,10 +307,27 @@ each claim whose body references it.
 
 These are not members, because FR-407 places them outside what the claim
 states: the evidence kind, the statistical method and every budget, which are
-request settings (FR-407 "Obligation identity"). The temporal profile is not a
-member either: a package carries one `temporal_profile` selection in its lock
-(`lock.profile_selections`, FR-322 "Temporal clock bindings"), every claim of the package is read under it, and so
-no two claims of one package can differ in it.
+request settings (FR-407 "Obligation identity"). For each `long_run_fraction`
+claim, the package SHALL retain one canonical temporal-profile selection:
+the exact `DefinitionRef` selected by that claim's source `using` alias
+([FR-407](../../functional/analysis/FR-407-state-probabilistic-claims.md)).
+The producer SHALL retain the selected definition in `lock.profile_selections`
+with role `temporal_profile`. The lock records the package's selected
+definitions; it does not assign one profile to every claim. Two LongRun
+claims of one package may select different temporal profiles. A consumer
+SHALL read each claim under its own retained selection. It SHALL NOT infer
+that selection from lock order, claim order, another claim's selection or
+a default. If the per-claim selection is unavailable,
+the consumer SHALL refuse that reading rather than substitute a profile.
+The retained selection SHALL name a temporal profile with exactly one equal
+`temporal_profile` lock row. A missing selection, a selection foreign to that
+lock or a selection of another role SHALL NOT yield an admitted typed read.
+The per-claim association is keyed by the claim's structural node identity;
+the reader and emitter SHALL use this one canonical selection, with no
+second independently selectable profile carrier.
+This retention changes neither source admission nor the selected profile's
+semantics; the nine claim-body bindings above continue to describe the
+claim's stated members.
 
 The node's `node_id` path is
 
@@ -580,7 +597,7 @@ first failure in the same way:
 
    Each failure is `invalid_package` with the cause given, unless a code is
    given. The reader checks the form of each target node only: that a
-   formula's operators are admitted by the package's temporal profile, that
+   formula's operators are admitted by the claim's selected temporal profile, that
    an event has a finite window and that `T` is an object type some
    population admits are the frontend's checks (FR-407), as the sign of a
    reward is.
@@ -607,7 +624,56 @@ parameter nodes and its delay nodes, and its form with its event or measure,
 predicate and formula nodes, exact thresholds, level, horizon or window and
 weighting, its `over` parameter node, its activation and its confidence
 parameters as exact rationals, read from the claim's body and keyed by the
-claim's node identity.
+claim's node identity. For a `long_run_fraction` claim, this typed read SHALL
+also expose its retained, source-chosen temporal-profile selection.
+
+### Mixed-profile LongRun example
+
+Use the complete `Link` source unit, model document and initial snapshot from
+FSL's [`link.native`](https://github.com/agent-ix/filament-spec-language/blob/f5a57735e8e4ea4f47108ec1b63af51f00123cd0/tools/fsl-probability-check/tests/fixtures/link.native),
+[`link.semantic-ir.json`](https://github.com/agent-ix/filament-spec-language/blob/f5a57735e8e4ea4f47108ec1b63af51f00123cd0/tools/fsl-probability-check/tests/fixtures/link.semantic-ir.json)
+and [`link.snapshot.json`](https://github.com/agent-ix/filament-spec-language/blob/f5a57735e8e4ea4f47108ec1b63af51f00123cd0/tools/fsl-probability-check/tests/fixtures/link.snapshot.json).
+Keep their model, operations, workload and snapshot unchanged. The source
+already declares `inf` as `filament.temporal.infinite-trace/v1`. Insert this
+selection immediately before `model M`:
+
+```fsl
+profile ev = "filament.temporal.event-position.false-extension/v1";
+```
+
+Append these declarations:
+
+```fsl
+probabilistic Other using ev on M over (m: M::Msg) under Even on origin {
+  mean of (fraction holds(m.delivered) over [0,2]) >= 0.1
+}
+probabilistic Claim using inf on M over (m: M::Msg) under Even on origin {
+  long_run_fraction holds(m.delivered) >= rational(9,10)
+}
+```
+
+The source selections and the package read have these associations. The
+alias is source syntax; each definition below is an exact `DefinitionRef`
+with authority `agent-ix`.
+
+| Claim | Source alias | Definition identity |
+| --- | --- | --- |
+| `Other` | `ev` | `filament.temporal.event-position.false-extension/v1` |
+| `Claim` | `inf` | `filament.temporal.infinite-trace/v1` |
+
+Request only `Claim` as `probabilistic-satisfaction` with
+`probabilistic.evidence` `exact`, supplying that same model and snapshot.
+The source result is `proved`, `certified`, exit 0. A package reading that
+retains `Claim`'s selection reads it under the infinite-trace definition;
+`Other`'s event-position selection cannot replace it. The example asserts
+no result for an analysis request selecting `Other`.
+
+For the reversed-order case, place `ev` before `inf` in the source header
+and `Claim` before `Other` in the appended declarations. Each declaration
+keeps its `using` alias and the table's association. The package reader and
+emitter preserve those associations regardless of lock-row order. This
+case compares the selected definitions per claim, not node-key bytes across
+reordered source programs.
 
 ## Acceptance Criteria
 
@@ -628,6 +694,7 @@ claim's node identity.
 | FR-640-AC-13 | The checked-package V2 schema admits reference terms in the closed `probabilistic_claim` body positions `from`, `until`, `predicate`, `left`, `right`, and the `guard` of `activation.kind: each`. The schema checks NodeRef shape and leaves target kind and Boolean type resolution to the later FSL semantic reader; it does not identify a target's expression form. | Test (TC-353-PF-29; FSpec schema qualification) |
 | FR-640-AC-14 | The probabilistic claim id changes when its referenced `clock_predicate` body changes. Equivalent normalized quantities (`1 s` and `1000 ms`) and reversed source part/constraint order produce the same predicate and claim ids; different comparisons or bounds produce different ids. The semantic reader rejects noncanonical wire order. This identity and ordering behavior belongs to the later FSL reader qualification route. | Test (TC-353-PF-30; FSL reader route) |
 | FR-640-AC-15 | For one selected model whose only operations are `A::step` and `B::step` on unrelated object types `A` and `B`, a workload weighting `A::step` by 2 and `B::step` by 3 is emitted with `model` referencing that selection's `model_root` and exactly two weight members keyed by their distinct `declaring` nodes. The strict reader and identity-row join admit it and the typed workload retains both operation-weight pairs. Rewriting `model` to reference only `A`'s object-type node refuses `invalid_package`/`invalid-value` at the reference `target`. | Test (TC-1563) |
+| FR-640-AC-16 | The mixed-profile example emits `Claim` with the exact temporal-profile selection `{authority: "agent-ix", identity: "filament.temporal.infinite-trace/v1"}` and retains both `inf` and `ev` definitions in the lock. The typed LongRun read returns that definition for `Claim`, while `Other` continues to select the event-position definition. The reversed-order case retains the same claim/profile associations. Missing `Claim` selection, a selection with no equal temporal-profile lock row and a selection of another role each refuse the LongRun reading; neither the first lock row nor `Other`'s selection nor a default replaces it. | Test |
 
 ## Dependencies
 
