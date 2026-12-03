@@ -325,6 +325,16 @@ partitions remain ungenerated. A zero case bound produces the separate
 These seven files add no common vector or global declaration. Shared
 specialized-value admission and official host qualification remain separate.
 
+RUN017's dedicated [packet](fixtures/inputs/run-017-positive-expected.json)
+executes the actual linked Release plan. Its explicit model has no operations:
+the input replaces only ConfigVersion.operations with an empty array, retaining
+all fields and the complete initial population. The false `safe` claim refutes
+on its first zero-step case; independent `tested` completes twenty cases.
+The `requires` edge blocks `timely` without dispatching it. The complete native
+plan value retains each result, checked clause identity and applicable metadata.
+A string seed produces the separate early member-kind refusal. These seven
+files and the matching guide step add no common vector or global declaration.
+
 This batch leaves the global consumer/criterion rollups and prior results to
 the integration owner. It records no new qualification result, generic feature
 unsupported row, invented flip ticket or spec decision. The remaining typed API
