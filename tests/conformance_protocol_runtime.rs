@@ -8,6 +8,9 @@ use std::path::Path;
 use ix_trace_rs::trace;
 use serde_json::Value;
 
+#[path = "support/base64url.rs"]
+mod base64url;
+
 const CORPUS: &str = include_str!("../proposals/conformance-corpus-v1/fixtures/complete-v1.json");
 const SCHEMA: &str = include_str!("../proposals/conformance-corpus-v1/schema.json");
 const PACKAGE_SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
@@ -260,22 +263,7 @@ fn open_recording_preserves_pending_control_and_global_closure() {
 }
 
 fn decoded_model_state(key: &str) -> Value {
-    let alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
-    let mut bytes = Vec::new();
-    let mut accumulator = 0_u32;
-    let mut bits = 0;
-    for symbol in key.bytes() {
-        let value = alphabet
-            .iter()
-            .position(|candidate| *candidate == symbol)
-            .expect("model key uses base64url");
-        accumulator = (accumulator << 6) | u32::try_from(value).expect("six-bit symbol");
-        bits += 6;
-        if bits >= 8 {
-            bits -= 8;
-            bytes.push(u8::try_from((accumulator >> bits) & 255).expect("one byte"));
-        }
-    }
+    let bytes = base64url::decode(key).expect("model key uses canonical unpadded base64url");
     serde_json::from_slice(&bytes).expect("model key encodes a typed state")
 }
 
@@ -296,6 +284,15 @@ fn recommendation_oracles_preserve_model_state_and_locate_observe_only_refusal()
     assert_eq!(prefix.len(), 2);
     assert_eq!(prefix[0]["transition"]["step"], "recommend");
     assert_eq!(prefix[1]["transition"]["step"], "attempt");
+    let key = prefix[1]["post_state"]["key"].as_str().expect("state key");
+    let noncanonical = format!(
+        "{}1",
+        key.strip_suffix('0').expect("fixture's final symbol")
+    );
+    assert!(
+        base64url::decode(&noncanonical).is_none(),
+        "nonzero trailing bits must refuse"
+    );
     let advice = &prefix[0]["transition"]["recommendation"];
     assert_eq!(advice["type"], "protocol-recommendation");
     assert_eq!(advice["role"], "Auditor");
