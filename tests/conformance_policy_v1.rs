@@ -8,7 +8,7 @@
 use std::collections::BTreeSet;
 
 use filament_specification::{
-    CapabilityClass, CorpusConsumerType, CorpusSubject, InventoryCapability,
+    CapabilityClass, CorpusConsumerType, CorpusSubject, InventoryCapability, PolicyPreflightError,
     UnsupportedVectorPolicy, V1_CAPABILITIES, V1_CAPABILITY_INVENTORY,
     V1_CONFORMANCE_POLICY_BINDINGS, conformance_policy, published_file, published_files,
 };
@@ -74,7 +74,7 @@ fn corpus() -> Value {
 
 fn check_references(value: &Value, corpus: &Value) -> Result<(), publication::PublicationError> {
     let bindings = publication::policy(value)?;
-    publication::references(
+    publication::structural_references(
         &bindings,
         V1_CAPABILITIES,
         |path| (path == CORPUS || path == "proposals/another-corpus.json").then(|| corpus.clone()),
@@ -316,11 +316,104 @@ fn exact_references_reject_missing_duplicate_and_cross_wired_bindings() {
 }
 
 #[test]
+#[trace("FR-336-AC-14", "FR-336-AC-15")]
+fn operation_owned_preflight_rejects_real_ordinary_and_unknown_refusals() {
+    let corpus: Value = serde_json::from_slice(published_file(CORPUS).expect("published corpus"))
+        .expect("authored corpus JSON");
+    // Hand-derived owner classifications exercise the public boundary, not a
+    // replacement Code-to-category decoder or product execution. TYPE-002's
+    // `1 and true` is ordinary ill-typed input. FR-522 explicitly assigns
+    // unsupported to an accepted but unrouted command's operation-not-routed
+    // outcome, including the real TOOL-002 prove vector below.
+    for (id, code, cause, owner_classification) in [
+        ("V1-TYPE-002-refusal", "ill_typed", "type-mismatch", false),
+        (
+            "V1-TOOL-002-refusal-prove-unrouted",
+            "unsupported_operation",
+            "operation-not-routed",
+            true,
+        ),
+    ] {
+        let vector = corpus["vectors"]
+            .as_array()
+            .expect("vectors")
+            .iter()
+            .find(|vector| vector["id"] == id)
+            .expect("real published vector");
+        assert_eq!(vector["expected"]["disposition"], "refusal");
+        assert_eq!(vector["expected"]["code"], code);
+        assert_eq!(vector["expected"]["cause"], cause);
+        let mut row = binding("required-exception");
+        row["vector_id"] = vector["id"].clone();
+        row["capability_id"] = vector["capability_id"].clone();
+        row["subject"] = vector["subject"].clone();
+        let policy = policy(row);
+        let bindings = publication::policy(&policy).expect("closed metadata");
+        assert!(
+            publication::structural_references(
+                &bindings,
+                V1_CAPABILITIES,
+                |path| (path == CORPUS).then(|| corpus.clone()),
+                |_| false
+            )
+            .is_ok(),
+            "structural validation publishes metadata, never execution admission"
+        );
+        let binding = bindings[0];
+        assert_eq!(
+            binding.preflight(|_| None),
+            Err(PolicyPreflightError::Unclassified),
+            "a refusal without its owner's classification must fail closed"
+        );
+        let classified = binding.preflight(|candidate| {
+            assert_eq!(candidate.vector_id, id);
+            assert_eq!(
+                candidate.subject.operation,
+                vector["subject"]["operation"].as_str().expect("operation")
+            );
+            Some(owner_classification)
+        });
+        if !owner_classification {
+            assert_eq!(
+                classified,
+                Err(PolicyPreflightError::NotUnsupported),
+                "ordinary ill-typed input must reject before any execution"
+            );
+            continue;
+        }
+        let admitted = classified.expect("FR-522 explicitly assigns category unsupported");
+        let capability = *V1_CAPABILITIES
+            .iter()
+            .find(|capability| Some(capability.id) == vector["capability_id"].as_str())
+            .expect("Required inventory row");
+        assert!(
+            matches!(admitted.for_matched_unsupported(CORPUS,id,capability,binding.subject,true,true),
+            Some(UnsupportedVectorPolicy::RequiredException {ticket}) if ticket.as_str()=="QSL-2049"),
+            "genuine unsupported Refusal reaches public preflight admission"
+        );
+        assert!(
+            admitted
+                .for_matched_unsupported(CORPUS, id, capability, binding.subject, false, true)
+                .is_none(),
+            "owner-classified unsupported cannot excuse an oracle mismatch"
+        );
+        assert!(
+            admitted
+                .for_matched_unsupported(CORPUS, id, capability, binding.subject, false, false)
+                .is_none(),
+            "fixed refusal becoming success remains denied on the admitted wrapper"
+        );
+    }
+}
+
+#[test]
 #[trace("FR-336-AC-15")]
 fn policy_requires_exact_identity_oracle_agreement_and_consumer_unsupported_classification() {
     let value = policy(binding("required-exception"));
     let bindings = publication::policy(&value).expect("policy");
-    let selected = bindings[0];
+    let selected = bindings[0]
+        .preflight(|_| Some(true))
+        .expect("independent fixture's unsupported envelope");
     let capability = InventoryCapability {
         id: "V1-SRC-001",
         class: CapabilityClass::Required,
@@ -387,15 +480,18 @@ fn policy_requires_exact_identity_oracle_agreement_and_consumer_unsupported_clas
     );
     let negative = policy(binding("intentional-negative"));
     let negative = publication::policy(&negative).expect("negative");
+    let negative = negative[0]
+        .preflight(|_| Some(true))
+        .expect("independent fixture's unsupported envelope");
     assert!(
         matches!(
-            negative[0].for_matched_unsupported(CORPUS, "one", capability, subject, true, true),
+            negative.for_matched_unsupported(CORPUS, "one", capability, subject, true, true),
             Some(UnsupportedVectorPolicy::IntentionalNegative { .. })
         ),
         "negative grants only its policy arm, not positive coverage"
     );
     assert!(
-        negative[0]
+        negative
             .for_matched_unsupported(CORPUS, "one", capability, subject, false, true)
             .is_none()
     );

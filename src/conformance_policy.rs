@@ -129,13 +129,60 @@ pub struct ConformancePolicyBinding<'a> {
 }
 
 impl<'a> ConformancePolicyBinding<'a> {
+    /// Performs consumer preflight before any bound vector executes.
+    ///
+    /// The classifier uses the operation owner's existing typed expected-
+    /// outcome/catalog decoder for this exact binding. Unknown classification
+    /// fails closed. Shape and reference validation precede this stage; the
+    /// generated table contains metadata, not preflight-admitted bindings.
+    pub fn preflight(
+        &self,
+        classify_expected: impl FnOnce(&Self) -> Option<bool>,
+    ) -> Result<PreflightedPolicyBinding<'a>, PolicyPreflightError> {
+        match classify_expected(self) {
+            Some(true) => Ok(PreflightedPolicyBinding { binding: *self }),
+            Some(false) => Err(PolicyPreflightError::NotUnsupported),
+            None => Err(PolicyPreflightError::Unclassified),
+        }
+    }
+}
+
+/// A policy binding admitted by its operation owner's expected-outcome
+/// classifier before execution. Only `ConformancePolicyBinding::preflight`
+/// constructs this stage; raw published metadata cannot grant an exemption.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PreflightedPolicyBinding<'a> {
+    binding: ConformancePolicyBinding<'a>,
+}
+
+/// A failed operation-owned expected-outcome classification during preflight.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PolicyPreflightError {
+    /// The owner classified this as an ordinary refusal or completed result.
+    NotUnsupported,
+    /// No owner classification was available; no vector may execute with it.
+    Unclassified,
+}
+
+impl std::fmt::Display for PolicyPreflightError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::NotUnsupported => "policy target is not an unsupported outcome",
+            Self::Unclassified => "policy target lacks operation-owned classification",
+        })
+    }
+}
+
+impl std::error::Error for PolicyPreflightError {}
+
+impl<'a> PreflightedPolicyBinding<'a> {
     /// Returns this binding's policy only for its exact matched unsupported vector.
     ///
     /// The consumer obtains `oracle_matches` from its existing complete oracle
     /// comparison, and `actual_unsupported` from the operation's existing typed
     /// outcome/catalog. Neither is inferred from this metadata. Missing vectors,
     /// primary rows or execution cannot call this method as a coverage substitute.
-    /// The caller validates the published policy's shape and references first.
+    /// Expected-outcome classification has already passed public preflight.
     #[implements("FR-336-AC-15")]
     pub fn for_matched_unsupported(
         &self,
@@ -146,14 +193,15 @@ impl<'a> ConformancePolicyBinding<'a> {
         oracle_matches: bool,
         actual_unsupported: bool,
     ) -> Option<UnsupportedVectorPolicy<'a>> {
+        let binding = self.binding;
         if !oracle_matches
             || !actual_unsupported
-            || self.corpus != corpus
-            || self.vector_id != vector_id
-            || self.capability_id != capability.id
-            || self.subject != subject
+            || binding.corpus != corpus
+            || binding.vector_id != vector_id
+            || binding.capability_id != capability.id
+            || binding.subject != subject
             || matches!(
-                (capability.class, self.policy),
+                (capability.class, binding.policy),
                 (
                     CapabilityClass::Integrity,
                     UnsupportedVectorPolicy::RequiredException { .. }
@@ -162,6 +210,6 @@ impl<'a> ConformancePolicyBinding<'a> {
         {
             return None;
         }
-        Some(self.policy)
+        Some(binding.policy)
     }
 }

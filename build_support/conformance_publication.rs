@@ -180,12 +180,12 @@ pub fn policy(value: &Value) -> Result<Vec<ConformancePolicyBinding<'_>>, Public
     Ok(result)
 }
 
-/// Validates exact package references. For RefusalDisposition targets the
-/// consumer must additionally establish unsupported category from its existing
-/// typed catalog before applying the binding. This checker cannot infer that
-/// category from a code spelling or from the fact that a refusal is expected.
+/// Validates structural package references for metadata publication, not
+/// execution admission. RefusalDisposition has no outcome category; emitted
+/// metadata must pass the public `ConformancePolicyBinding::preflight` stage
+/// using the operation owner's classifier before any vector executes.
 #[implements("FR-336-AC-14")]
-pub fn references(
+pub fn structural_references(
     bindings: &[ConformancePolicyBinding<'_>],
     inventory: &[InventoryCapability<'_>],
     corpus_file: impl Fn(&str) -> Option<Value>,
@@ -273,7 +273,7 @@ pub fn generated(
         )
         .expect("write string");
     }
-    out.push_str("];\n/// Authored ticket bindings; an empty table grants no unsupported exemption.\npub static V1_CONFORMANCE_POLICY_BINDINGS: &[ConformancePolicyBinding<'static>] = &[\n");
+    out.push_str("];\n/// Authored ticket-binding metadata, requiring operation-owned preflight before execution.\n/// An empty table grants no unsupported exemption.\npub static V1_CONFORMANCE_POLICY_BINDINGS: &[ConformancePolicyBinding<'static>] = &[\n");
     for binding in bindings {
         let policy = match binding.policy {
             UnsupportedVectorPolicy::RequiredException { ticket } => format!(

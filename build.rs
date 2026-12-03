@@ -95,7 +95,7 @@ fn generate_conformance_policy(root: &Path) {
     )
     .expect("policy JSON");
     let bindings = conformance_publication::policy(&policy).expect("closed authored policy");
-    conformance_publication::references(
+    conformance_publication::structural_references(
         &bindings,
         &inventory,
         |path| {
@@ -140,7 +140,7 @@ fn generate_conformance_policy(root: &Path) {
             contains(&root.join("spec"), id, criterion)
         },
     )
-    .expect("policy references published standard");
+    .expect("policy metadata references published standard; consumer preflight still required");
     let generated = conformance_publication::generated(&inventory, &bindings);
     let destination =
         Path::new(&std::env::var("OUT_DIR").expect("OUT_DIR")).join("conformance_policy.rs");

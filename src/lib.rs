@@ -14,7 +14,8 @@ pub mod conformance_policy;
 
 pub use conformance_policy::{
     CapabilityClass, ConformancePolicyBinding, CorpusConsumerType, CorpusSubject,
-    InventoryCapability, TicketKey, UnsupportedVectorPolicy,
+    InventoryCapability, PolicyPreflightError, PreflightedPolicyBinding, TicketKey,
+    UnsupportedVectorPolicy,
 };
 
 /// The exact authored V1 inventory, also available through `published_file`.

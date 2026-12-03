@@ -120,9 +120,12 @@ test cases under `spec/test-cases/`, and the authoritative inventory at
 class, generated from that Markdown. `V1_CONFORMANCE_POLICY_BINDINGS` exposes
 the typed ticket bindings generated from the published
 `proposals/conformance-policy-v1/policy.json`. Its initial empty list grants
-no exception. Consumers compare the full oracle and use their operation's
-typed unsupported classification before applying a binding's
-`for_matched_unsupported` method. A Required exception remains a known gap;
+no exception. Published bindings are metadata, not execution-ready exemptions.
+Before execution, consumers call `preflight` with their operation owner's
+typed expected-outcome classifier. An ordinary refusal or unknown classification
+fails closed. Only the returned `PreflightedPolicyBinding` offers
+`for_matched_unsupported`, which also checks full oracle agreement and the
+actual typed unsupported classification. A Required exception remains a known gap;
 an intentional negative establishes no positive coverage.
 
 ## The Filament ecosystem
