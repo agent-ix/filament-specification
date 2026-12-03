@@ -6,7 +6,8 @@ the closed Draft 2020-12 structural schema identified by
 `fixtures/complete-v1.json` contains the formatter example and positive and
 refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
 section-2 V1-TYPE capabilities. Section 3 has pairs for 27 grounded V1-EXPR
-capabilities and records two missing public routes below.
+capabilities and records two missing public routes below. Section 4 has 21
+monitor/source pairs with five gaps listed below.
 Grounded backend/tool pairs cover V1-BACK-005,
 V1-BACK-025, V1-TOOL-002, V1-TOOL-004 and V1-TOOL-010. The Protocol section
 lists the seven grounded protocol pairs.
@@ -113,24 +114,23 @@ unbounded domain. Two pairs have no primary coverage:
 
 ## Temporal vectors
 
-Temporal cases compare complete monitor outcomes for bounded future/past
-operators, explicit clock bindings, captures, progress, closure, late data and
-partial valuations. Source refusals check profile, clock-role, capture and
-Boolean-atom admission. False traces remain violations; unresolved prefixes
-remain pending. Infinite-profile trace success means tested, never proved.
+Temporal cases compare complete outcomes for operators, clocks, captures,
+progress, closure, late data and partial valuations.
+Source refusals cover profile, clock-role, capture and atom admission.
+False traces are violations; unresolved prefixes stay pending.
+Infinite-profile trace success is tested, never proved.
 
-Coverage is limited to observable verdicts and axes. Late-data cases omit
-unpublished lineage; completeness cases use small record traces; uncertainty
-cases cover timestamp bounds rather than every counter-tick representation.
-Runtime binding-refusal projection remains a consumer gap.
+Lineage and runtime binding-refusal projection remain gaps. Completeness uses record traces;
+uncertainty controls cover bounded points, half-open counter covers and interval
+overrides.
 
 Five pairs have no primary coverage:
 
 - `V1-TEMP-017`: the CLI omits the repair ledger and predecessor identity.
 - `V1-TEMP-019`: the corpus consumer does not admit the public TL-lowering
   result family.
-- `V1-TEMP-023`: a complete independently grounded model-proof outcome oracle
-  remains unserved; the public analyze route exists.
+- `V1-TEMP-023`: a normative model-proof envelope and package-consumer pair
+  remain unserved; public analysis exists.
 - `V1-TEMP-025`: controlled inputs and independent oracles for every analysis
   result label remain unserved.
 - `V1-TEMP-026`: no public configuration for the conditional empty liveness
