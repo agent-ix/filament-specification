@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+predicate Positive using v(x: Integer): Boolean { x > 0 }
+function f using v(): Boolean pure { Positive(3) and not Positive(-1) }

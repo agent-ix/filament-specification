@@ -1,0 +1,5 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+model M = "conformance/contracts";
+function clean using v(x: Integer): Integer pure { x * 2 }
+function f using v(): Integer pure { clean(7) }
