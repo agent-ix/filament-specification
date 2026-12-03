@@ -13,7 +13,12 @@ const CORPUS: &str = include_str!("../proposals/conformance-corpus-v1/fixtures/c
 const SCHEMA: &str = include_str!("../proposals/conformance-corpus-v1/schema.json");
 const PACKAGE_SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
 const CAPABILITIES: &[&str] = &[
-    "V1-RUN-001", "V1-RUN-003", "V1-RUN-005", "V1-RUN-010", "V1-RUN-013", "V1-RUN-015",
+    "V1-RUN-001",
+    "V1-RUN-003",
+    "V1-RUN-005",
+    "V1-RUN-010",
+    "V1-RUN-013",
+    "V1-RUN-015",
 ];
 
 fn corpus() -> Value {
@@ -42,7 +47,10 @@ fn input(name: &str) -> Value {
 #[trace("FR-336-AC-1", "FR-336-AC-4")]
 fn runtime_vectors_are_canonical_complete_operation_inputs() {
     let corpus = corpus();
-    assert_eq!(jcs_canonicalize(&corpus).expect("canonical corpus"), CORPUS.as_bytes());
+    assert_eq!(
+        jcs_canonicalize(&corpus).expect("canonical corpus"),
+        CORPUS.as_bytes()
+    );
     let package: Value = serde_json::from_str(PACKAGE_SCHEMA).expect("package schema");
     let registry = jsonschema::Registry::new()
         .add("urn:filament:checked-package:v2", package)
@@ -54,13 +62,23 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
         .with_registry(&registry)
         .build(&schema)
         .expect("build corpus schema");
-    let errors: Vec<_> = validator.iter_errors(&corpus).map(|error| error.to_string()).collect();
+    let errors: Vec<_> = validator
+        .iter_errors(&corpus)
+        .map(|error| error.to_string())
+        .collect();
     assert!(errors.is_empty(), "corpus schema: {errors:?}");
     for capability in CAPABILITIES {
-        let primary: Vec<_> = corpus["coverage"]["primary"].as_array().expect("primary")
-            .iter().filter(|row| row["capability_id"] == *capability).collect();
+        let primary: Vec<_> = corpus["coverage"]["primary"]
+            .as_array()
+            .expect("primary")
+            .iter()
+            .filter(|row| row["capability_id"] == *capability)
+            .collect();
         assert_eq!(primary.len(), 1, "one runtime primary for {capability}");
-        assert_eq!(primary[0]["applicability"]["consumer_types"], json!(["runtime"]));
+        assert_eq!(
+            primary[0]["applicability"]["consumer_types"],
+            json!(["runtime"])
+        );
         for class in ["positive", "refusal"] {
             let row = vector(&corpus, &format!("{capability}-{class}"));
             assert_eq!(row["subject"]["consumer_type"], "runtime");
@@ -69,24 +87,67 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
             assert!(row["expected"]["value"]["result"].is_null());
         }
     }
-    for row in corpus["vectors"].as_array().expect("vectors").iter()
-        .filter(|row| row["capability_id"].as_str().is_some_and(|id| id.starts_with("V1-RUN-"))) {
-        let listed: Vec<_> = row["input"]["files"].as_array().expect("files").iter()
-            .map(|file| file["path"].as_str().expect("file path")).collect();
+    for row in corpus["vectors"]
+        .as_array()
+        .expect("vectors")
+        .iter()
+        .filter(|row| {
+            row["capability_id"]
+                .as_str()
+                .is_some_and(|id| id.starts_with("V1-RUN-"))
+        })
+    {
+        let listed: Vec<_> = row["input"]["files"]
+            .as_array()
+            .expect("files")
+            .iter()
+            .map(|file| file["path"].as_str().expect("file path"))
+            .collect();
         for path in &listed {
-            let bytes = std::fs::read(root().join(path)).unwrap_or_else(|error| panic!("{path}: {error}"));
+            let bytes =
+                std::fs::read(root().join(path)).unwrap_or_else(|error| panic!("{path}: {error}"));
             if path.ends_with(".json") {
                 let value: Value = serde_json::from_slice(&bytes).expect("JSON input");
-                assert_eq!(jcs_canonicalize(&value).expect("canonical input"), bytes, "{path}");
+                assert_eq!(
+                    jcs_canonicalize(&value).expect("canonical input"),
+                    bytes,
+                    "{path}"
+                );
             }
         }
-        let request_file = row["input"]["files"].as_array().expect("files").iter()
-            .find(|file| file["kind"] == "input").expect("native request");
-        let request: Value = serde_json::from_slice(&std::fs::read(root().join(request_file["path"].as_str().expect("request path"))).expect("request bytes")).expect("native JSON");
+        let request_file = row["input"]["files"]
+            .as_array()
+            .expect("files")
+            .iter()
+            .find(|file| file["kind"] == "input")
+            .expect("native request");
+        let request: Value = serde_json::from_slice(
+            &std::fs::read(root().join(request_file["path"].as_str().expect("request path")))
+                .expect("request bytes"),
+        )
+        .expect("native JSON");
         let native = &request["request"];
-        assert!(listed.contains(&format!("inputs/{}", native["program"]["source"]["file"].as_str().expect("source file")).as_str()));
+        assert!(
+            listed.contains(
+                &format!(
+                    "inputs/{}",
+                    native["program"]["source"]["file"]
+                        .as_str()
+                        .expect("source file")
+                )
+                .as_str()
+            )
+        );
         for model in native["models"].as_array().expect("models") {
-            assert!(listed.contains(&format!("inputs/{}", model["source"]["file"].as_str().expect("model file")).as_str()));
+            assert!(
+                listed.contains(
+                    &format!(
+                        "inputs/{}",
+                        model["source"]["file"].as_str().expect("model file")
+                    )
+                    .as_str()
+                )
+            );
         }
     }
 }
@@ -97,31 +158,65 @@ fn state_oracles_follow_inheritance_and_bounded_parent_order() {
     let corpus = corpus();
     let state = &vector(&corpus, "V1-RUN-001-positive")["expected"]["value"]["items"][0];
     let snapshot = input("run-001-current.json");
-    assert_eq!(snapshot["populations"][0]["objects"][0]["fields"]["field"]["integer"], "7");
-    let model = std::fs::read_to_string(root().join("inputs/run-001-model.fsl")).expect("model source");
+    assert_eq!(
+        snapshot["populations"][0]["objects"][0]["fields"]["field"]["integer"],
+        "7"
+    );
+    let model =
+        std::fs::read_to_string(root().join("inputs/run-001-model.fsl")).expect("model source");
     assert!(model.contains("inherited") && model.contains("object Leaf extends Mid"));
-    assert_eq!(snapshot["populations"][0]["objects"][0]["fields"]["inherited"]["integer"], "3");
+    assert_eq!(
+        snapshot["populations"][0]["objects"][0]["fields"]["inherited"]["integer"],
+        "3"
+    );
     assert_eq!(state["result"], "tested");
-    assert_eq!(state["witness"]["operands"], json!([{"kind":"integer","decimal":"7"},{"kind":"integer","decimal":"7"}]));
-    assert_eq!(state["witness"]["value_path"]["root"]["subject"]["object_identity"], "leaf-1");
+    assert_eq!(
+        state["witness"]["operands"],
+        json!([{"kind":"integer","decimal":"7"},{"kind":"integer","decimal":"7"}])
+    );
+    assert_eq!(
+        state["witness"]["value_path"]["root"]["subject"]["object_identity"],
+        "leaf-1"
+    );
     for (suffix, low, high) in [("positive", 0, 1), ("max", 999, 1000)] {
         let snapshot = input(&format!("run-010-{suffix}-snapshot.json"));
-        let objects = snapshot["populations"][0]["objects"].as_array().expect("objects");
-        let versions: Vec<_> = objects.iter().map(|object| object["fields"]["versionNumber"]["integer"].as_str().expect("version").parse::<u16>().expect("bounded version")).collect();
+        let objects = snapshot["populations"][0]["objects"]
+            .as_array()
+            .expect("objects");
+        let versions: Vec<_> = objects
+            .iter()
+            .map(|object| {
+                object["fields"]["versionNumber"]["integer"]
+                    .as_str()
+                    .expect("version")
+                    .parse::<u16>()
+                    .expect("bounded version")
+            })
+            .collect();
         assert_eq!(versions, [low, high]);
         assert!(versions[0] < versions[1] && versions[1] <= 1000);
-        let item = &vector(&corpus, &format!("V1-RUN-010-{suffix}"))["expected"]["value"]["items"][0];
+        let item =
+            &vector(&corpus, &format!("V1-RUN-010-{suffix}"))["expected"]["value"]["items"][0];
         assert_eq!(item["witness"]["operands"][0]["decimal"], low.to_string());
         assert_eq!(item["witness"]["operands"][1]["decimal"], high.to_string());
         assert_eq!(item["witness"]["deciding_element"]["value"], true);
     }
     for (suffix, object_index) in [("refusal", 0), ("above", 1)] {
         let snapshot = input(&format!("run-010-{suffix}-snapshot.json"));
-        let value = snapshot["populations"][0]["objects"][object_index]["fields"]["versionNumber"]["integer"].as_str().expect("version").parse::<i32>().expect("integer");
+        let value = snapshot["populations"][0]["objects"][object_index]["fields"]["versionNumber"]
+            ["integer"]
+            .as_str()
+            .expect("version")
+            .parse::<i32>()
+            .expect("integer");
         assert!(!(0..=1000).contains(&value));
-        let item = &vector(&corpus, &format!("V1-RUN-010-{suffix}"))["expected"]["value"]["items"][0];
+        let item =
+            &vector(&corpus, &format!("V1-RUN-010-{suffix}"))["expected"]["value"]["items"][0];
         assert_eq!(item["cause"]["code"], "invalid_runtime_input");
-        assert_eq!(item["cause"]["locus"]["pointer"], format!("/populations/0/objects/{object_index}/fields/versionNumber"));
+        assert_eq!(
+            item["cause"]["locus"]["pointer"],
+            format!("/populations/0/objects/{object_index}/fields/versionNumber")
+        );
         assert!(item["axes"]["truth"].is_null());
     }
 }
@@ -140,11 +235,20 @@ fn simulation_oracle_is_the_four_state_chain_with_effective_receiver_identity() 
     assert_eq!(values, [0, 1, 2, 3]);
     for (index, step) in steps.iter().enumerate() {
         assert_eq!(values[index + 1], values[index] + 1);
-        assert_eq!(step["transition"]["operation"], "ix://test/counter/Counter/inc");
+        assert_eq!(
+            step["transition"]["operation"],
+            "ix://test/counter/Counter/inc"
+        );
         assert_eq!(step["transition"]["receiver"]["identity"], "61");
-        assert_eq!(step["transition"]["receiver"]["object_type"], json!({"owner_effective_type":null,"original":{"package":"test/counter","node":"ix://test/counter/Counter"}}));
+        assert_eq!(
+            step["transition"]["receiver"]["object_type"],
+            json!({"owner_effective_type":null,"original":{"package":"test/counter","node":"ix://test/counter/Counter"}})
+        );
     }
-    assert_eq!(item["coverage"], json!({"choices":"0","states":"4","transitions":"3"}));
+    assert_eq!(
+        item["coverage"],
+        json!({"choices":"0","states":"4","transitions":"3"})
+    );
     assert_eq!(item["frontier"], json!([]));
     assert!(item.get("axes").is_none());
     let refusal = &vector(&corpus, "V1-RUN-013-refusal")["expected"]["value"];
@@ -161,7 +265,9 @@ fn relational_cycle_oracle_keeps_item_axes_independent_of_aggregate_gaps() {
     let mut value = 0;
     let mut visited = Vec::new();
     loop {
-        if visited.contains(&value) { break; }
+        if visited.contains(&value) {
+            break;
+        }
         visited.push(value);
         value = if value < 3 { value + 1 } else { 0 };
     }
@@ -171,12 +277,27 @@ fn relational_cycle_oracle_keeps_item_axes_independent_of_aggregate_gaps() {
         let positive = &vector(&corpus, &format!("{cap}-positive"))["expected"]["value"];
         assert_eq!(positive["items"][0]["record"]["result"], "proved");
         assert_eq!(positive["items"][0]["axes"], expected_axes);
-        assert_eq!(positive["items"][0]["exploration"]["states"], visited.len().to_string());
+        assert_eq!(
+            positive["items"][0]["exploration"]["states"],
+            visited.len().to_string()
+        );
         let refusal = &vector(&corpus, &format!("{cap}-refusal"))["expected"]["value"];
-        assert_eq!(refusal["items"][0]["record"]["diagnostic"]["code"], "unsupported_projection");
-        assert_eq!(refusal["items"][0]["axes"], json!({"activation":"unavailable","execution":null,"truth":null,"settlement":"unavailable"}));
-        assert_eq!(refusal["items"][1], positive["items"][1], "generated deadlock item retains its independent successful result");
+        assert_eq!(
+            refusal["items"][0]["record"]["diagnostic"]["code"],
+            "unsupported_projection"
+        );
+        assert_eq!(
+            refusal["items"][0]["axes"],
+            json!({"activation":"unavailable","execution":null,"truth":null,"settlement":"unavailable"})
+        );
+        assert_eq!(
+            refusal["items"][1], positive["items"][1],
+            "generated deadlock item retains its independent successful result"
+        );
         assert_eq!(refusal["aggregate"]["status"], "incomplete");
-        assert_eq!(refusal["aggregate"]["gaps"].as_array().expect("gaps").len(), 1);
+        assert_eq!(
+            refusal["aggregate"]["gaps"].as_array().expect("gaps").len(),
+            1
+        );
     }
 }
