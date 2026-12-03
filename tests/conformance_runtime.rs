@@ -22,6 +22,7 @@ const CAPABILITIES: &[&str] = &[
     "V1-RUN-012",
     "V1-RUN-013",
     "V1-RUN-015",
+    "V1-RUN-018",
 ];
 
 fn corpus() -> Value {
