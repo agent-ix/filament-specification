@@ -252,7 +252,8 @@
             }
           },
           "frame": {
-            "modifies": [
+            "modifies": [],
+            "modifies_receiver": [
               "ix://example/plan-rollout/Server/state"
             ],
             "creates": [],
@@ -274,7 +275,8 @@
             }
           },
           "frame": {
-            "modifies": [
+            "modifies": [],
+            "modifies_receiver": [
               "ix://example/plan-rollout/Server/state",
               "ix://example/plan-rollout/Server/version"
             ],
@@ -297,7 +299,8 @@
             }
           },
           "frame": {
-            "modifies": [
+            "modifies": [],
+            "modifies_receiver": [
               "ix://example/plan-rollout/Server/state"
             ],
             "creates": [],
