@@ -246,6 +246,11 @@ The successful run consumes the four exploration limits above. The missing
 receiver refuses before the protocol system enters search, so its accounting
 has only the request/result identity and linked tool. No hidden certificate
 state payload, guessed resource usage or producer-output oracle is added.
+Both RUN012 requests explicitly select the caller's four-label invocation
+`test` / `run-012-call` / `corpus` / `1`, as the current native request contract
+requires before a replay-capable item runs. Neither expected branch produces a
+replay, so that caller context adds no replay or item-echo member. Historical
+receipts without the newer caller field remain observed evidence.
 
 This batch leaves the global consumer/criterion rollups and prior results to
 the integration owner. It records no new qualification result, generic feature
