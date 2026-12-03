@@ -1,1 +1,45 @@
-{"format":"native-run/1","request":{"models":[{"format":"native-model-unit/1","source":{"authority":"agent-ix","document":"inheritance-model","file":"type-inheritance.native","formal_revision":1,"identity":"conformance/inheritance-model"}}],"program":{"source":{"authority":"agent-ix","document":"type-028-refusal","file":"type-028-refusal.native","formal_revision":1,"identity":"inputs/type-028-refusal.native"}},"call":{"function":"f","arguments":[]}}}
+{
+  "format": "native-run/1",
+  "request": {
+    "models": [
+      {
+        "format": "native-model-unit/1",
+        "source": {
+          "authority": "agent-ix",
+          "document": "inheritance-model",
+          "file": "type-028-model.native",
+          "formal_revision": 1,
+          "identity": "conformance/dispatch-model"
+        }
+      }
+    ],
+    "program": {
+      "source": {
+        "authority": "agent-ix",
+        "document": "type-028-refusal",
+        "file": "type-028-refusal.native",
+        "formal_revision": 1,
+        "identity": "inputs/type-028-refusal.native"
+      }
+    },
+    "clause": {
+      "selection": {
+        "clause": {
+          "name": "Dispatch",
+          "observation": "current",
+          "self": {
+            "population": "ix://conformance/dispatch/members",
+            "key": "child"
+          },
+          "anchor": {
+            "kind": "handler",
+            "name": "validate"
+          }
+        }
+      },
+      "observations": {
+        "current": "type-dispatch.json"
+      }
+    }
+  }
+}

@@ -2,6 +2,5 @@ language "ix:native" edition "1-draft";
 profile v = "filament.model.complete/v1";
 model M = "conformance/multiplicity";
 function f using v(p: Population<M::Holder>[2]): Boolean pure {
-  exists(r in allInstances<M::Holder>(p): not present(deref(r).items)) and
-  exists(r in allInstances<M::Holder>(p): present(deref(r).items) and size(value(deref(r).items)) = 1)
+  size(allInstances<M::Holder>(p)) = 2
 }

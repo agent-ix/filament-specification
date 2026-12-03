@@ -1,0 +1,7 @@
+language "ix:native" edition "1-draft";
+domain "conformance/reachability";
+object Item identity (id) {
+  id: Integer;
+  next: Item?;
+}
+population items: Item;

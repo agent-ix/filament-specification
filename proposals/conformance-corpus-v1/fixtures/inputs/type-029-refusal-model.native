@@ -7,3 +7,4 @@ port outlet: Sys [1,1] out on pump;
 port inlet: Flow [1,1] in on pump;
 connection Pipe pump.outlet -> pump.inlet;
 allocate Allocation from pump to pump;
+population systems: Sys;
