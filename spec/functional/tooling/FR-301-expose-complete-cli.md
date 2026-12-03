@@ -29,9 +29,10 @@ relationships:
 
 ## Description
 
-When a user invokes the FSL CLI, the command SHALL map parse, check, lower,
-execute, replay, monitor, export, inspect, format and version requests to the exact Rust
-lifecycle contracts.
+When a user invokes the FSL CLI, the command SHALL map `parse`, `format`,
+`check`, `compile`, `run`, `export`, `analyze`, `monitor`, `prove`, `replay`,
+`generate` and `inspect` requests, and the separate `version` request, to the
+exact Rust lifecycle contracts.
 
 ## Inputs
 
