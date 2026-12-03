@@ -12,6 +12,10 @@ relationships:
     type: specifies
   - target: ix://agent-ix/filament-specification/FR-195
     type: references
+  - target: ix://agent-ix/filament-specification/FR-191
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-739
+    type: references
   - target: ix://agent-ix/filament-contract-ir/FR-029
     type: references
   - target: ix://agent-ix/filament-specification/FR-290
@@ -410,6 +414,28 @@ before consumption.
 A `U64String` is the canonical decimal string of an unsigned 64-bit
 integer, `0` to `18446744073709551615`, so RFC 8785 keeps every value
 exact.
+
+### Supplied finite population proof
+
+Direct first-party native quantifier evaluation over an admitted supplied
+finite trace population
+([FR-191](../../functional/analysis/FR-191-analyze-relational-hyperproperties.md),
+[FR-739](../../functional/analysis/FR-739-supply-and-read-a-declared-finite-trace-population.md))
+SHALL report a closed, completely
+decided true prefix with basis `{"type":"exhaustive"}` and certification
+`uncertified`. This uses the existing basis and certification values: the
+method decides the supplied finite domain, preserving the quantifier prefix
+and its valid short-circuit decisions, and has no positive core certificate
+checker. The population, evaluated tuples and trace positions SHALL NOT be
+reported as Kani SUCCESS checks or as an accepted positive certificate.
+
+This mapping does not apply to explored model graphs or waive their
+certificate-check requirement below. Conversely, supplied-population closure
+is not explored-graph closure and does not by itself require that graph
+certificate. Open populations and needed incomplete evaluations retain their
+finite result rules. The certified-proof gate in "Certification" still
+converts an otherwise uncertified proof to `proof-not-certified`; it never
+upgrades this method to `certified` or `trusted`.
 
 ### Wire spellings of result causes and proof bases
 
@@ -1638,6 +1664,7 @@ and never yields a decisive refutation from unchecked evidence.
 | FR-331-AC-72 | The schema admits an `inconclusive` entry whose cause is `certificate-rejected` with each of the eleven hybrid proof-certificate rules at a pointer rooted at `/certificate`, and refuses a pointer outside `/certificate`, `work-limit` and `witness-start` as its rule. | Test (TC-431) |
 | FR-331-AC-73 | The schema admits `proof-not-certified` carrying a proof basis and `certification` `uncertified` or `trusted`, and refuses it without `basis`, with `certification` `certified` and with another member. | Test (TC-431) |
 | FR-331-AC-85 | For an EN-5 item using `exact_prob.max_automaton_states` 17 and invoking an independently defaulted EN-6 auxiliary pass with `zone_check.max_automaton_states` 1048576, `accounting.limits.max_automaton_states` is the JSON number 17; auxiliary completion or an auxiliary stop does not replace it with 1048576 or alone add `max_automaton_states` to `reached`. The map retains other consumed item-owned limits and their defaults, including a task-automaton item's explicitly assigned `max_check_work`, but excludes independent auxiliary limits, host compilation/provision budgets and computed ceilings. Existing governing-setting attribution and stage-specific stop routing remain unchanged. | Analysis |
+| FR-331-AC-86 | FR-739's worked direct finite-population proof uses the existing `exhaustive` basis with `uncertified`, never `bounded-proof{checks}` or `certified` without a positive core check. Requiring certification gives `inconclusive` with `proof-not-certified{basis, certification}` and no certification member on the record. This supplied-data mapping does not admit an unchecked closed explored-model-graph proof or replace its `certificate-unchecked` settlement. | Test |
 
 ## Dependencies
 
