@@ -1128,7 +1128,9 @@ population `config_history`, parameterless Boolean operation `attemptUpdate`
 with frame modifying versionNumber. `unit_text()` supplies exact header,
 profile `filament.model.complete/v1`, model selection, invariants
 `ParentOrder`/`NoCycle` and postcondition `VersionAdvances`.
-Append this complete relation (one final newline):
+Append `function bump using v(c: Config::ConfigVersion): Integer pure {
+deref(c).versionNumber + 1 }` as the independent value-validity item,
+then this complete relation (one final newline):
 
 ```filament
 abstraction A using v {
