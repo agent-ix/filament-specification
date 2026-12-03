@@ -17,6 +17,10 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-301
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-203
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-274
+    type: references
 ---
 
 # FR-806: Refuse a plan request with a typed cause and a locus
@@ -87,6 +91,27 @@ refusals. The refusal of an omitted population needs each policy clause's
 resolved and its `over` binding has been accepted. An omitted population that the
 snapshot itself refers to is refused earlier, by snapshot admission.
 
+### Plan-admission refusals
+
+These are found after the plan request and checked package are read, but
+before any search. Their locus is an authored source span under FR-203 and
+FR-274, not a pointer into the request:
+
+| Defect | Code / cause | Locus |
+| --- | --- | --- |
+| a native operation result has no enumerable declared domain and no checked postcondition proves a finite result fragment as FR-804 specifies | `unsupported_construct`/`not-yet-implemented` | the result-bearing contract predicate whose form cannot prove a finite set; if no such predicate exists, the operation's result-type reference. Use that occurrence's original authored source span when available; do not reconstruct it from a name. |
+
+The cause SHALL retain FR-272's required feature, owning-declaration and
+selected-profile context. The feature name is exactly
+`finite native plan result-set generation for non-enumerable result types`;
+the owning declaration is the selected plan `synthesis`, and the profile is
+the exact profile selected by that declaration's `using` name. The cause is
+`unsupported_construct`/`not-yet-implemented`, not a newly invented cause.
+This refusal writes no plan outcome and performs no search. A finite fragment
+proved by FR-804 is not refused. Enumeration stopped by a meter after a
+finite set has been proved is instead `incomplete`, with no partial ordinals
+or outcomes (FR-804).
+
 ### Never a refusal
 
 - A non-safety policy clause is evaluated, not refused (FR-803).
@@ -107,6 +132,7 @@ snapshot itself refers to is refused earlier, by snapshot admission.
 | FR-806-AC-6 | TC-2037's normalized shared-argument conflicts give `unsupported_construct`/`not-yet-implemented` at S3, exit `21`, at the synthesis grammar name, with the exact feature string defined by FR-322 and the existing declaration/profile cause context and deterministic parameter/operation-pair names in the diagnostic. No checked package or plan request/outcome is produced; optional `X` and required `Option<X>` do not create a conflict merely by their spelling. | Test (TC-2037) |
 | FR-806-AC-7 | Over the counter with the policy list `["NotFour", "Nowhere"]`, where `Nowhere` names no declaration: a snapshot listing `counters` with `complete: false` refuses `incomplete_population`/`incomplete-scope` at `/initial`, exit `22`, and a snapshot that omits `counters` refuses `missing_declaration`/`missing-name` at `/policy/1`, exit `20`; neither writes a plan outcome. | Test (TC-1956) |
 | FR-806-AC-8 | Over the counter with the policy list `["NotFour"]` and a snapshot that omits the `counters` population and holds no reference to it, the request refuses `incomplete_population`/`missing-required-artifact` at `/initial`, exit `22`, and writes no plan. | Test (TC-1956) |
+| FR-806-AC-9 | Synthesis `Reach` under `filament.temporal.infinite-trace/v1` has an operation returning unbounded `Integer` whose only result constraint is `result >= 0`. The request refuses `unsupported_construct`/`not-yet-implemented` before search, exit `21`, at the authored source span of that result-bearing predicate. The cause retains feature `finite native plan result-set generation for non-enumerable result types`, owning declaration `Reach` and exact selected profile `filament.temporal.infinite-trace/v1`. No plan-outcome document is written. | Test (TC-1956) |
 
 ## Dependencies
 

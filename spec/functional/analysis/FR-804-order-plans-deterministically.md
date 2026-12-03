@@ -9,6 +9,10 @@ relationships:
     type: specifies
   - target: ix://agent-ix/filament-specification/FR-802
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-203
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-274
+    type: references
 ---
 
 # FR-804: Order plans totally and return the same plan on every run
@@ -72,6 +76,31 @@ post-state-key bytes. This is also their visitation order and the order
 used to assign outcome ordinals. A resultless operation has the same
 absent result for every pair, so only the post-state key orders its outcomes.
 
+When the declared result type has no enumerable native domain, the source
+planner SHALL use a finite result fragment only when checked operation
+postconditions prove one completely. The first supported fragment is a
+top-level conjunct that requires `result` to equal one typed constant or a
+finite disjunction of typed constants. Constants SHALL be independent of the
+result and of the candidate post-state. The planner SHALL extract the complete
+constant set, discard values outside the declared result type, and evaluate
+the full postcondition conjunction for every remaining value and candidate
+post-state. The equality conjunct proves completeness: every admitted result
+is in the extracted set. Distinct result/post-state pairs remain distinct
+even when the post-state is equal. A predicate outside this fragment that
+does not otherwise have a complete enumerable result domain SHALL refuse
+before search as FR-806 specifies; it SHALL NOT guess or probe candidate
+values. The primary source locus is the result-bearing contract predicate
+whose form cannot prove a finite set, or, when no such predicate exists, the
+operation's result-type reference. Use its original authored source span
+under FR-203/FR-274 when available; do not reconstruct a span from a name.
+
+The planner SHALL finish generating, coalescing and ordering the complete
+outcome set before assigning ordinals. Policy, goal and prefix-admissibility
+filters run after ordinal assignment and do not renumber outcomes. If the
+enumeration meter stops before the complete set has been generated, the
+search SHALL settle `incomplete` with no ordinal or partial outcome exposed,
+no plan based on that invocation and no certificate claiming completeness.
+
 At a `Float32` or `Float64` result leaf, the selected floating-point
 profile's `totalOrder` SHALL decide result order, retaining signed zeros
 and distinct NaN payloads. This rule orders invocation results; it does
@@ -118,8 +147,10 @@ order and enclosure validation.
 | FR-804-AC-2 | With an objective on which a 2-step plan and a 3-step plan tie, the 2-step plan is reported. | Test (TC-1954) |
 | FR-804-AC-3 | With a step `move(r: Robot, c: Cell)` the plans `move(a, c1)` and `move(b, c0)` order by `r` first (`a` before `b`), and `move(a, c0)` before `move(a, c1)` by enum declaration order of `Cell`. | Test (TC-1954) |
 | FR-804-AC-4 | The same request run with one worker and with eight gives byte-identical outcome documents, and two runs stopped by the same `plan_search.max_work` give byte-identical `incomplete` documents with the same best plan. | Test (TC-1954) |
-| FR-804-AC-5 | TC-1954's two-operation/two-receiver/Boolean-argument vector orders invocation tuples by operation, then receiver, then argument; one invocation's distinct pairs are visited in ascending result order and then unsigned-lexicographic canonical post-state-key order, irrespective of their generation order, with consecutive ordinals from 0. Equal result/post-state pairs occur once. | Test (TC-1954) |
+| FR-804-AC-5 | TC-1954's two-operation/two-receiver/Boolean-argument vector orders invocation tuples by operation, then receiver, then argument; one invocation's distinct pairs are visited in ascending result order and then unsigned-lexicographic canonical post-state-key order, irrespective of their generation order, with consecutive ordinals from 0. Equal result/post-state pairs occur once. Assign ordinals before policy/goal filtering, so filtering does not renumber a surviving result. | Test (TC-1954) |
 | FR-804-AC-6 | Under the selected IEEE profile, TC-1954's `Float32` result bits `80000000`, `00000000`, `7fc00001`, `7fc00002`, and its `Float64` result bits `8000000000000000`, `0000000000000000`, `7ff8000000000001`, `7ff8000000000002`, order as listed for an otherwise equal post-state; all four results remain distinct and NaN results do not increment `explored.nan_objectives` when the objective is `length`. | Test (TC-1954) |
+| FR-804-AC-7 | With an unbounded declared `Integer` result whose checked postcondition requires `result = 2`, the finite result fragment contains exactly `2`, the full postcondition is checked against it, and search, replay and certificate checking use that complete outcome. An unbounded result constrained only by `result >= 0` has no finite proof and is refused before search as FR-806 specifies. | Test |
+| FR-804-AC-8 | When the enumeration meter stops before a complete native outcome set has been generated, the run is `incomplete`; no partial outcome or ordinal is exposed, no plan depends on the unfinished invocation, and no completeness certificate is written. | Test |
 
 ## Dependencies
 
