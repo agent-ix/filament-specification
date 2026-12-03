@@ -310,6 +310,7 @@ after eight evaluations; the separate package checker validates it. The
 complete thirteen-member synthesis document retains exact limits, typed value,
 lineage and nullable fields. Selecting `Nope` instead preserves the public
 Execute refusal envelope, exact diagnostic hint and synthesis request path.
+Its refusal retains S5, reached by strict package admission before selection.
 These four files add no shared result partition, common vector or global
 declaration. Objective, plan and exhausted-search cases remain separate.
 
