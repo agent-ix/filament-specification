@@ -264,7 +264,10 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   specifies, with an equal `DefinitionRef` in a lock row of role
   `temporal_profile`. Multiple such definitions in the lock do not select
   one for all claims. Package emission and typed reading SHALL preserve
-  the association of each claim with its selected definition; neither
+  the actual selected `DefinitionRef` as canonical material of that claim,
+  participating in its canonical structural reference semantics and visited
+  by canonical visitation. An external lookup or sidecar keyed only by claim
+  node identity SHALL NOT replace this contribution. Neither
   lock order nor claim order nor another claim's selection nor a default
   supplies a missing association.
 - `dependency_selections` — the libraries the unit imports directly
@@ -7533,7 +7536,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-565 | UL-O-R01..R06 preserve strict admission: a known non-own root is invalid at root/declaration, an unknown named ordinal at root/occurrence, a bad selected region at region, and missing authored coverage at /checked_term_data/use_locations. A supplied contributing row is refused before final missing coverage even when both defects occur. Earlier own-declaration ambiguity retains its claim-name refusal. No positive is obtained by deleting derived name rows, widening declaration regions or manufacturing source associations. | Test |
 | FR-322-AC-566 | UL-O-F01 requests a known derived contributing root from an admitted package with a present channel and receives typed missing_root after paid setup, while exact authored roots lend their own rows. UL-O-P04/F02 distinguish an absent channel's existing unavailable outcome from a present empty channel's eligible empty cursor and a non-own root's missing_root. Work denial and paid prefixes remain governed by AC-562; no factory or admission path substitutes a name/rank guess or resets a caller allowance. | Test |
 | FR-322-AC-567 | Native-source coverage contains only operation identities and node forms mapped from complete-V1 source by an FSpec source requirement. It excludes the intentionally no-producer forms listed in "Native source production scope" and `state`/`snapshot`; those exclusions do not alter package-reader conformance and do not block full qualification. Adding a source mapping makes its form coverage-required. | Inspection (FR-339; FR-350) |
-| FR-322-AC-661 | The producer emits FR-640-AC-16's mixed-profile package with both selected definitions as `temporal_profile` lock selections and with `Claim` associated with its exact infinite-trace definition, independently of `Other`'s event-position definition. The typed read returns both associations unchanged; neither lock order nor claim order changes which definition belongs to which claim. A lock containing the two definitions without their per-claim associations does not supply a readable LongRun selection. | Test |
+| FR-322-AC-661 | The producer emits FR-640-AC-16's mixed-profile package with both selected definitions as `temporal_profile` lock selections and with the exact infinite-trace `DefinitionRef` as canonical material of `Claim` itself, participating in its canonical structural reference semantics independently of `Other`'s event-position definition. Canonical visitation visits the selected reference, the typed read exposes it and emission retains it as part of `Claim`; a sidecar or external lookup keyed only by claim node identity fails this criterion. Neither lock order nor claim order changes which definition belongs to which claim. A lock containing the two definitions without that canonical per-claim contribution does not supply a readable LongRun selection. | Test |
 
 
 ### FR-322-AC-467

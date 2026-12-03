@@ -322,9 +322,14 @@ the consumer SHALL refuse that reading rather than substitute a profile.
 The retained selection SHALL name a temporal profile with exactly one equal
 `temporal_profile` lock row. A missing selection, a selection foreign to that
 lock or a selection of another role SHALL NOT yield an admitted typed read.
-The per-claim association is keyed by the claim's structural node identity;
-the reader and emitter SHALL use this one canonical selection, with no
-second independently selectable profile carrier.
+The actual selected `DefinitionRef` SHALL be canonical material of the
+claim itself and SHALL participate in that claim's canonical structural
+reference semantics. Canonical visitation, typed reading and emission SHALL
+visit, expose and retain that selected reference as part of the claim,
+respectively. An external lookup or sidecar keyed only by the claim's node
+identity SHALL NOT satisfy this obligation. The reader and emitter SHALL
+use this one canonical selection, with no second independently selectable
+profile carrier.
 This retention changes neither source admission nor the selected profile's
 semantics; the nine claim-body bindings above continue to describe the
 claim's stated members.
@@ -694,7 +699,7 @@ reordered source programs.
 | FR-640-AC-13 | The checked-package V2 schema admits reference terms in the closed `probabilistic_claim` body positions `from`, `until`, `predicate`, `left`, `right`, and the `guard` of `activation.kind: each`. The schema checks NodeRef shape and leaves target kind and Boolean type resolution to the later FSL semantic reader; it does not identify a target's expression form. | Test (TC-353-PF-29; FSpec schema qualification) |
 | FR-640-AC-14 | The probabilistic claim id changes when its referenced `clock_predicate` body changes. Equivalent normalized quantities (`1 s` and `1000 ms`) and reversed source part/constraint order produce the same predicate and claim ids; different comparisons or bounds produce different ids. The semantic reader rejects noncanonical wire order. This identity and ordering behavior belongs to the later FSL reader qualification route. | Test (TC-353-PF-30; FSL reader route) |
 | FR-640-AC-15 | For one selected model whose only operations are `A::step` and `B::step` on unrelated object types `A` and `B`, a workload weighting `A::step` by 2 and `B::step` by 3 is emitted with `model` referencing that selection's `model_root` and exactly two weight members keyed by their distinct `declaring` nodes. The strict reader and identity-row join admit it and the typed workload retains both operation-weight pairs. Rewriting `model` to reference only `A`'s object-type node refuses `invalid_package`/`invalid-value` at the reference `target`. | Test (TC-1563) |
-| FR-640-AC-16 | The mixed-profile example emits `Claim` with the exact temporal-profile selection `{authority: "agent-ix", identity: "filament.temporal.infinite-trace/v1"}` and retains both `inf` and `ev` definitions in the lock. The typed LongRun read returns that definition for `Claim`, while `Other` continues to select the event-position definition. The reversed-order case retains the same claim/profile associations. Missing `Claim` selection, a selection with no equal temporal-profile lock row and a selection of another role each refuse the LongRun reading; neither the first lock row nor `Other`'s selection nor a default replaces it. | Test |
+| FR-640-AC-16 | The mixed-profile example emits `Claim` with the exact temporal-profile selection `{authority: "agent-ix", identity: "filament.temporal.infinite-trace/v1"}` as canonical material of the claim itself, participating in its canonical structural reference semantics, and retains both `inf` and `ev` definitions in the lock. Canonical visitation visits that selected reference, the typed LongRun read exposes it and emission retains it as part of `Claim`; an external lookup or sidecar keyed only by claim node identity does not satisfy this criterion. `Other` continues to select the event-position definition. The reversed-order case retains the same claim/profile associations. Missing `Claim` selection, a selection with no equal temporal-profile lock row and a selection of another role each refuse the LongRun reading; neither the first lock row nor `Other`'s selection nor a default replaces it. | Test |
 
 ## Dependencies
 
