@@ -5,6 +5,7 @@
 
 use std::path::Path;
 
+use filament_verification_contracts::jcs_canonicalize;
 use ix_trace_rs::trace;
 use serde_json::Value;
 
@@ -29,6 +30,11 @@ const NATIVE: &[&str] = &["V1-PROT-002", "V1-PROT-026", "V1-PROT-031"];
 #[trace("FR-336-AC-1", "FR-336-AC-4")]
 fn grounded_protocol_pairs_have_valid_inputs_and_located_refusals() {
     let corpus: Value = serde_json::from_str(CORPUS).expect("corpus JSON");
+    assert_eq!(
+        jcs_canonicalize(&corpus).expect("corpus canonicalizes"),
+        CORPUS.as_bytes(),
+        "published corpus bytes satisfy FR-336 canonical JSON admission"
+    );
     let schema: Value = serde_json::from_str(SCHEMA).expect("corpus schema JSON");
     let package: Value = serde_json::from_str(PACKAGE_SCHEMA).expect("package schema JSON");
     let registry = jsonschema::Registry::new()
