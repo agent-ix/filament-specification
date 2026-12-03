@@ -83,19 +83,30 @@ existing source-map owner; no second package representation is used.
 
 ### Authored interval construction procedure
 
-Use TC-368's `Rpc` timed model for the standard-language construction and
-FSL's existing `fsl-semantics/tests/it/timed_intervals.rs`
-`a_punctual_interval_is_unsupported_outside_a_bounded_window` for the native
-source oracle. That committed native fixture uses its `ConfigVersion` timed
-subject and `c.healthy` atom; it is not a second definition of `Rpc`. Keep its
-real selected model, source owners, unit declarations and native source check.
+Use TC-368's `Rpc` timed model for the standard-language construction, binding
+`c: Rpc::Call`, `p` to `c.inflight` and `q` to `not c.inflight`. For the native
+construction use the existing `Config::ConfigVersion` timed subject and its
+required `versionNumber: Int[0, 1000]` field from
+`fsl-semantics/tests/it/model_operations.rs::config_version_document`: bind
+`p` to `c.versionNumber = 0` and `q` to `c.versionNumber = 2`.
+`timed_intervals.rs::a_checked_timed_clause_reaches_package_check` already
+uses that declared field in a typed timed-clause package check. Keep the real
+selected model, source owners, unit declarations and native source check.
+
+The committed native
+`timed_intervals.rs::a_punctual_interval_is_unsupported_outside_a_bounded_window`
+remains the exact interval-span oracle, `first(&text, "[2 ms, 2 ms]")`.
+Its `c.healthy` atoms are untyped text in the family check, not declared model
+fields; that text is not a typed package-emission input. P01/P02 below use
+the declared-field bindings and compute the same exact interval oracle in
+their own original source text.
 The following steps specify new package qualification; inspection of that
 committed test alone establishes no runtime PASS for them.
 
 | Construction | Procedure and exact expected result |
 | --- | --- |
-| UL-I-P01 | Check `always (holds(c.healthy) implies eventually[2 ms, 2 ms] holds(not c.healthy))` with the native fixture. Before lowering, record the real consuming declaration/claim occurrence, formula arena ordinal, whole operator capture and `first(&text, "[2 ms, 2 ms]")`. Emit through the existing source-map writer, discard source forms, strict-read only the emitted bytes, and lend the interval slot at that operator's formula visit. Its region equals that recorded span including both brackets and the exact original source reference; the whole operator and declaration regions are different. The formula row keeps the whole operator. The package request's `Unsupported`/`PunctualInterval` names exactly the source request's interval locus. |
-| UL-I-P02 | Repeat with `eventually[2 ms, 2 ms] holds(not c.healthy)` on origin. Strict admission retains the interval fact; classification is `BoundedWindow{horizon: 2}` with no unsupported-punctual disposition. Compare the source and package evaluation of the unbounded form over the same supplied timed trace; existing timed semantics and accounting are equal. Interval provenance does not add an engine arm. |
+| UL-I-P01 | Check `always (holds(c.versionNumber = 0) implies eventually[2 ms, 2 ms] holds(c.versionNumber = 2))` with the typed native fixture above. Before lowering, record the real consuming declaration/claim occurrence, formula arena ordinal, whole operator capture and `first(&text, "[2 ms, 2 ms]")`. Emit through the existing source-map writer, discard source forms, strict-read only the emitted bytes, and lend the interval slot at that operator's formula visit. Its region equals that recorded span including both brackets and the exact original source reference; the whole operator and declaration regions are different. The formula row keeps the whole operator. The package request's `Unsupported`/`PunctualInterval` names exactly the source request's interval locus. |
+| UL-I-P02 | Repeat with `eventually[2 ms, 2 ms] holds(c.versionNumber = 2)` on origin. Strict admission retains the interval fact; classification is `BoundedWindow{horizon: 2}` with no unsupported-punctual disposition. Compare the source and package evaluation of the unbounded form over the same supplied timed trace; existing timed semantics and accounting are equal. Interval provenance does not add an engine arm. |
 | UL-I-P03 | In the same real fixture, use two equal punctual operators in different formula positions and two equal authored declaration occurrences, retaining their genuine distinct occurrence captures even if graph nodes share. Add the existing UL-P02 repeated-edge construction to visit one captured site twice. Every declaration/formula visit has its own use row; member pairs retain each original operator/interval association and source arena ordinal. Repeated reaches retain the same captured site and ordinal without collapsing rows. Compare original captures rather than looking up the repeated text. |
 | UL-I-P04 | At the source-form owner's crate-local construction boundary, use the existing `TemporalFormulaForm::new(nodes, root)`, `TemporalNodeId::from_index` and `TemporalOperatorForm.operands`. For an unbounded `always` over a conjunction of punctual subtrees A and B, retain source operand order `[A, B]` but store B's subtree before A's, remapping ids and preserving every span. Keep the root first and every operand after its parent, as the arena contract requires. This is a crate-local fixture construction, not a public reindex API or a new source-admission route; the ordinary parser's preorder alone does not exercise this distinction. Record the native checker oracle from that actual arena: B is the first punctual site in arena order although A precedes it in formula traversal and source bytes. Emit, discard the forms and compare the package locus: it is B's original interval region, selected by its least captured `source_ordinal`. Repeat through the native embedded-source mapping with a nonzero wrapper prefix and through two source documents containing identical interval text: each interval uses its original source reference and offsets, not the wrapper's or the other document's. Also check a written `[0 ms, *]` normalized to an unbounded operator: its captured member and interval-use row remain present. |
 
