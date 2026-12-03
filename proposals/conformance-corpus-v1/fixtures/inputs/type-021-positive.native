@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+model M = "conformance/types";
+function f using v(p: Population<M::Item>[2]): Boolean pure { size(allInstances<M::Item>(p)) = 2 }

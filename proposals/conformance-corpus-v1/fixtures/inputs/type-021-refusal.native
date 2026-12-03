@@ -1,0 +1,3 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+function f using v(p: Population<Integer>[2]): Boolean pure { true }

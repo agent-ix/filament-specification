@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+type D = Decimal[-1000, 1000; 0, 2; exact];
+function a using v(): D pure { decimal(10, 1) }
+function b using v(): D pure { decimal(100, 2) }
+function f using v(): Boolean pure { a() = b() }

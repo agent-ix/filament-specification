@@ -1,0 +1,5 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+record Point { x: Integer; }
+record Other { x: Integer; }
+function f using v(): Boolean pure { Point { x: 1 } = Other { x: 1 } }

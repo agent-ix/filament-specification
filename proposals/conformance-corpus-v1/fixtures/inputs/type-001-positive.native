@@ -1,0 +1,5 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+record Point { x: Integer; }
+type Alias = Point;
+function f using v(): Boolean pure { let p: Alias = Point { x: 1 } in p = Point { x: 1 } }

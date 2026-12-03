@@ -1,0 +1,7 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+profile g = "filament.state.graph/v1";
+model M = "conformance/types";
+function f using v(p: Population<M::Item>[2]): Boolean pure {
+  forall(r in allInstances<M::Item>(p): reaches(r, r, next))
+}

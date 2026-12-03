@@ -1,0 +1,14 @@
+language "ix:native" edition "1-draft";
+domain "conformance/inheritance";
+object Base identity (id) {
+  id: Integer;
+  x: Integer;
+  items: Integer [0,3];
+  operation measure(): Integer;
+}
+object Child extends Base {
+  z: Integer redefines Base::x;
+  few: Integer [0,2] subsets items;
+  operation measure(): Integer redefines Base::measure;
+}
+population members: Base;
