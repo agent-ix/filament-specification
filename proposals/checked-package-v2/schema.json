@@ -3582,9 +3582,24 @@
                             }
                           },
                           "else": {
-                            "properties": {
-                              "body": {
-                                "$ref": "#/$defs/SemanticTerm"
+                            "if": {
+                              "properties": {
+                                "node_tag": { "const": "claim" },
+                                "semantic_form": { "const": "operation_contract" }
+                              },
+                              "required": ["node_tag", "semantic_form"]
+                            },
+                            "then": {
+                              "description": "FR-825: the closed seven-binding operation-contract record body, including absent-operation and absent-population-bound empty aggregates.",
+                              "properties": {
+                                "body": { "$ref": "#/$defs/OperationContractBody" }
+                              }
+                            },
+                            "else": {
+                              "properties": {
+                                "body": {
+                                  "$ref": "#/$defs/SemanticTerm"
+                                }
                               }
                             }
                           }
@@ -5809,6 +5824,209 @@
         }
       ]
     },
+    "OperationContractBinding": {
+      "type": "object",
+      "required": ["term", "name", "value"],
+      "properties": {
+        "term": { "const": "binding" },
+        "name": { "$ref": "#/$defs/Nonempty" },
+        "value": {}
+      },
+      "additionalProperties": false
+    },
+    "OperationContractReference": {
+      "allOf": [
+        { "$ref": "#/$defs/LeafTerm" },
+        { "properties": { "term": { "enum": ["reference", "dependency_reference"] } } }
+      ]
+    },
+    "OperationContractNonnegativeInteger": {
+      "allOf": [
+        { "$ref": "#/$defs/LeafTerm" },
+        {
+          "properties": {
+            "term": { "const": "literal" },
+            "value_kind": { "const": "integer" },
+            "value": { "type": "integer", "minimum": 0 }
+          }
+        }
+      ]
+    },
+    "OperationContractEmptyAggregate": {
+      "type": "object",
+      "required": ["term", "members"],
+      "properties": {
+        "term": { "const": "aggregate" },
+        "members": { "type": "array", "maxItems": 0 }
+      },
+      "additionalProperties": false
+    },
+    "OperationContractReferences": {
+      "type": "object",
+      "required": ["term", "members"],
+      "properties": {
+        "term": { "const": "aggregate" },
+        "members": { "type": "array", "items": { "$ref": "#/$defs/OperationContractReference" } }
+      },
+      "additionalProperties": false
+    },
+    "OperationContractOccurrence": {
+      "type": "object",
+      "required": ["term", "members"],
+      "properties": {
+        "term": { "const": "aggregate" },
+        "members": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                {
+                  "properties": {
+                    "name": { "const": "role" },
+                    "value": {
+                      "allOf": [
+                        { "$ref": "#/$defs/LeafTerm" },
+                        {
+                          "properties": {
+                            "term": { "const": "literal" },
+                            "value_kind": { "const": "string" },
+                            "value": { "$ref": "#/$defs/Occurrence/properties/role" }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "ordinal" }, "value": { "$ref": "#/$defs/OperationContractNonnegativeInteger" } } }
+              ]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "OperationContractPopulation": {
+      "type": "object",
+      "required": ["term", "members"],
+      "properties": {
+        "term": { "const": "aggregate" },
+        "members": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "member_type" }, "value": { "$ref": "#/$defs/OperationContractReference" } } }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "ordinal" }, "value": { "$ref": "#/$defs/OperationContractNonnegativeInteger" } } }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "maximum" }, "value": { "oneOf": [{ "$ref": "#/$defs/OperationContractEmptyAggregate" }, { "$ref": "#/$defs/OperationContractNonnegativeInteger" }] } } }
+              ]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "OperationContractBody": {
+      "description": "FR-825's ordered record production. Node target kinds, source joins, canonical ordering and identity remain semantic-reader checks.",
+      "type": "object",
+      "required": ["term", "members"],
+      "properties": {
+        "term": { "const": "aggregate" },
+        "members": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "prefixItems": [
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "claim" }, "value": { "$ref": "#/$defs/OperationContractReference" } } }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "occurrence" }, "value": { "$ref": "#/$defs/OperationContractOccurrence" } } }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "result_bound" }, "value": { "$ref": "#/$defs/OperationContractReference" } } }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                {
+                  "properties": {
+                    "name": { "const": "invariant" },
+                    "value": {
+                      "allOf": [
+                        { "$ref": "#/$defs/LeafTerm" },
+                        { "properties": { "term": { "const": "literal" }, "value_kind": { "const": "boolean" }, "value": { "type": "boolean" } } }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "operation" }, "value": { "oneOf": [{ "$ref": "#/$defs/OperationContractEmptyAggregate" }, { "$ref": "#/$defs/OperationContractReference" }] } } }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "model_objects" }, "value": { "$ref": "#/$defs/OperationContractReferences" } } }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                {
+                  "properties": {
+                    "name": { "const": "populations" },
+                    "value": {
+                      "type": "object",
+                      "required": ["term", "members"],
+                      "properties": {
+                        "term": { "const": "aggregate" },
+                        "members": { "type": "array", "items": { "$ref": "#/$defs/OperationContractPopulation" } }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "ProbabilisticClaimBody": {
       "description": "FR-322 \"Body grammar\" claim member at the body root: a Leaf, the body aggregate, or a binding of either. FR-640 rule 6 refuses every root other than its nine-binding aggregate.",
       "oneOf": [
@@ -6849,7 +7067,8 @@
                 "schedulability",
                 "synthesis_request",
                 "probabilistic_claim",
-                "value_validity"
+                "value_validity",
+                "operation_contract"
               ]
             }
           }
