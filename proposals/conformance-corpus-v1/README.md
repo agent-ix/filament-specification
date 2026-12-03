@@ -314,6 +314,17 @@ Its refusal retains S5, reached by strict package admission before selection.
 These four files add no shared result partition, common vector or global
 declaration. Objective, plan and exhausted-search cases remain separate.
 
+RUN014's dedicated [packet](fixtures/inputs/run-014-positive-expected.json)
+uses the public native model-based-test selector and complete Counter model.
+Its eight-step walk covers increment and reset; the minimized counterexample
+retains four increments to the first invariant violation. The complete native
+record preserves nine evaluated points, actual partitions, operation coverage,
+typed references and canonical post-state octets. The adjacent refusal
+partitions remain ungenerated. A zero case bound produces the separate
+[refusal](fixtures/inputs/run-014-refusal-expected.json) before source intake.
+These seven files add no common vector or global declaration. Shared
+specialized-value admission and official host qualification remain separate.
+
 This batch leaves the global consumer/criterion rollups and prior results to
 the integration owner. It records no new qualification result, generic feature
 unsupported row, invented flip ticket or spec decision. The remaining typed API
