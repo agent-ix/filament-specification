@@ -1999,6 +1999,7 @@ The closed `slot` variants, in canonical slot-kind order, are:
 | `state_condition` | none | A `state`/`state_clause`'s condition argument, FR-341. |
 | `hyper_match` | `index` | A `claim`/`hyperproperty`'s match conjunct at zero-based stored conjunct index, FR-402. |
 | `hyper_body` | none | A finite-domain `claim`/`hyperproperty`'s Boolean body, FR-402. |
+| `temporal_interval` | `formula_ordinal` | The authored interval member of the temporal operator at that formula visit, joined as specified below; it is not an expression operand. |
 
 Every slot has `kind` and exactly the other members its row states. A temporal
 slot on a behaviours-domain hyper claim joins through that claim's own body
@@ -2014,7 +2015,7 @@ operands in stored argument order, and stop at the Boolean operand of a
 subtree is visited in full for every incoming use. The walk's zero-based visit
 is the `formula_ordinal` used by its expression slots.
 
-Every other slot has the *expression walk*: start at its selected term and
+Every other slot except `temporal_interval` has the *expression walk*: start at its selected term and
 follow the same local expression and record/tuple/option-value references,
 in the same order and with the same application-term set, as the function
 body walk above. The selected term itself is included when it references a
@@ -2120,6 +2121,142 @@ An eligible slot with no row-bearing visit can return an empty cursor when
 the channel is present. Original setup/work denial and paid-prefix behavior
 retain their existing precedence; this rule creates no new limit, allowance
 or public carrier type.
+
+**Authored temporal interval members.** The producer SHALL retain each authored
+temporal interval through the existing source-map and consuming-use carriers.
+The `formula` row continues to select the whole operator expression; it SHALL
+NOT be repurposed to select the interval. The additional `temporal_interval`
+slot has exactly `kind` and `formula_ordinal`, counts formula visits by the
+existing formula walk and follows `hyper_body` in slot-kind order. Its walk
+has exactly one row-bearing visit, numbered 0, naming that operator's
+`application` and the same selected expression `occurrence` as its `formula`
+row. Its `term_ordinal` is 0. Its captured semantic path is relative to the
+interval site; the existing delta rule applies, starting with an empty path
+for this exact root. It does not walk bound expressions or create graph nodes.
+
+The existing closed `SourceMapEntry` admits one additional optional member,
+`temporal_intervals`. When present it is a nonempty array of closed objects
+with exactly `{operator_region, region, source_ordinal}`. Both region members
+use the existing `SourceRegion` type. `operator_region` is exactly a member
+of this entry's ordinary `regions`; `region` is the separately captured
+interval site associated with that selected operator region. It is not added
+to ordinary `regions`, whose non-overlap and whole-expression meanings stay
+unchanged. The entry has role `expression` and names an interval-capable
+temporal formula operator. There is at most one association for each exact
+`operator_region`; array order is the order of those selected regions in
+`regions`. The interval region has the same native source reference and is
+strictly contained in its paired operator region. These are checks on the
+explicit pair, never a procedure for choosing a region by width or position.
+
+`source_ordinal` is a safe nonnegative JSON integer capturing the operator's
+node ordinal in the original source formula arena, before lowering, graph
+sharing or wire traversal. It may have gaps because non-interval source nodes
+also occupy the arena. Every source interval site retains its original
+ordinal. Within one consuming declaration occurrence, distinct captured sites
+have distinct ordinals; repeated reaches of the same captured site retain its
+ordinal and every separate formula-visit row. The site identity here is the
+exact source-map entry and selected `operator_region` association, not equality
+of interval bounds or source text. The bytes reader checks this consistency
+within each declaration occurrence; it cannot verify the original arena order.
+These pairs are provenance outside structural identity preimages. They add
+no semantic node or occurrence; packages carrying them have different bytes,
+without changing graph or declaration identities.
+
+An interval row's `region` SHALL equal the member `region` of the association
+selected by its corresponding `formula` row's exact application, expression
+occurrence and whole-operator region. The interval fact lent to a caller is
+that row and its association's `source_ordinal`, with their original source
+reference. The map alone does not select a consuming declaration or visit;
+the use row alone does not authenticate which member of an operator was
+captured. The reader SHALL join both and lend no synthesized interval fact.
+Every nonnull canonical interval requires this pair and its interval-use row
+for each consuming formula visit. A written interval normalized to an unbounded
+operator, such as `[0 ms, *]`, also retains its pair and use row; the producer
+captures authored presence before normalization. On bytes alone, an otherwise
+unbounded operator has an interval slot exactly when its selected map
+association records one. The reader does not infer authored presence or absence
+from decoded bounds or `null`. An operator with neither an interval member nor
+a captured authored interval has no interval slot.
+
+While source forms and the selected source/embedding owners are available,
+the producer SHALL verify that each pair is the actual operator and interval
+site and that `source_ordinal` is its actual source-arena ordinal. The interval
+range is the entire written interval including its brackets, whitespace, bound
+text and units. Embedded source is resolved through the existing native
+source-owner mapping to original-source offsets, not wrapper-relative offsets.
+Missing, foreign or altered captures refuse before publication through the
+producer's existing source-provenance owner (FR-203). An emitter SHALL NOT
+manufacture the association from decoded bounds, a text search, source-map
+order, containment, a clause region, an operator region or a default region.
+
+The package-only reader verifies carrier consistency and selected-source
+references, as FR-203 and TC-988 require; it reads no original source text and
+does not certify that consistent bytes faithfully describe a source interval
+or its arena order. Changing a use row to select the whole operator is
+detectably inconsistent with the captured member pair and refuses. Changing
+the pair's interval region to equal its operator region also refuses the
+strict-containment rule. Coordinated changes to a pair and its uses that still
+satisfy every structural rule cannot establish source faithfulness; producer
+verification remains necessary. This contract makes no source-content
+authentication claim for those bytes.
+
+After ordinary graph, source-map and declaration-region checks, check these
+member associations in source-map/association array order before consuming-use
+rows. A missing/extra member, wrong JSON kind, malformed region or unsafe
+`source_ordinal` is `malformed_wire` at its exact member. A map entry on an
+ineligible node/role, an `operator_region` not in its entry, a descending pair,
+or an interval outside its paired source/bounds refuses
+`invalid_package`/`invalid-value`; loci are respectively the entry's
+`temporal_intervals`, the pair's `operator_region`, the descending pair, and
+the pair's `region`. A repeated selected `operator_region` refuses
+`invalid_package`/`conflicting-definition` at the later pair.
+
+For use rows, retain the existing row-array checks and their order. In the
+visit/application/term-ordinal step, additionally join an interval row to its
+formula row: a different application refuses at `application`, a different
+expression occurrence at `occurrence`, and a region unequal to the selected
+member pair at `region`, all `invalid_package`/`invalid-value`. For an interval
+row, selected-region membership in step 3 means membership in this explicit
+member association, not ordinary operator `regions`; declaration source and
+containment checks still apply. If that join finds a missing pair for a
+required interval, it refuses the same code/cause at
+`/source_map/{j}/temporal_intervals`, where `j` is the corresponding formula
+row's selected source-map entry. A missing corresponding formula row
+or required interval row refuses at `/checked_term_data/use_locations` only
+after all supplied rows pass. A `source_ordinal` reused for distinct captured
+sites of one consuming declaration refuses `invalid_package`/`invalid-value`
+at the later consumed pair's `/source_map/{j}/temporal_intervals/{k}/source_ordinal`.
+This check compares captured sites and does not sort or reconstruct source
+order. A slot whose formula ordinal is absent or names an interval-ineligible
+operator refuses at the row's `root/slot`; an interval visit other than 0
+refuses at `visit`. Existing duplicate-row, foreign-root and expression
+occurrence refusals retain their exact code, cause and pointer. No semantic
+refusal exposes a package or a partial interval fact.
+
+On a timed clause whose existing disposition is unsupported for punctuality,
+the consumer SHALL select the punctual site's least captured `source_ordinal`
+and report its exact interval region. Repeated reaches of that same site
+give the same locus. Graph-node order, canonical row order, formula preorder
+and region offsets SHALL NOT substitute for source-arena order. This provenance
+does not change timed classification: the bounded `eventually[2 ms, 2 ms]`
+on origin remains `BoundedWindow` with horizon 2, and supplied timed-trace
+semantics remain unchanged. Missing provenance is a provider failure before
+this unsupported disposition, never a span fallback or profile waiver.
+
+Admission, source capture/emission and lending SHALL prepay every new pair,
+comparison, source-order consistency check and retained walk/index/path
+storage on their existing caller-owned work/storage ledger, under the same
+provider reservation rules and native locations. The strict read uses its
+original native join budget; a lending call uses its original caller allowance
+including paid setup. It SHALL NOT create a default ledger, reset a paid
+prefix or introduce an interval-specific counter or quota. Denial retains the
+provider's typed work/storage outcome, attempted charge and first unpaid native
+locus (`Source(j)` for a member-map join, `Row(i)` for a use-row join, with
+existing root/node/path loci for their work). Native read-budget diagnostic
+and exhaustion rules are unchanged. No partial fact is lent; a denied cursor
+fuses and dropping it leaves the package unchanged. Retrying from that package
+requires an explicitly supplied sufficient caller allowance; prior charges
+are not refunded or hidden. TC-2090 specifies the exact and one-short controls.
 
 ## Structural node identity
 
@@ -7550,6 +7687,11 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-565 | UL-O-R01..R06 preserve strict admission: a known non-own root is invalid at root/declaration, an unknown named ordinal at root/occurrence, a bad selected region at region, and missing authored coverage at /checked_term_data/use_locations. A supplied contributing row is refused before final missing coverage even when both defects occur. Earlier own-declaration ambiguity retains its claim-name refusal. No positive is obtained by deleting derived name rows, widening declaration regions or manufacturing source associations. | Test |
 | FR-322-AC-566 | UL-O-F01 requests a known derived contributing root from an admitted package with a present channel and receives typed missing_root after paid setup, while exact authored roots lend their own rows. UL-O-P04/F02 distinguish an absent channel's existing unavailable outcome from a present empty channel's eligible empty cursor and a non-own root's missing_root. Work denial and paid prefixes remain governed by AC-562; no factory or admission path substitutes a name/rank guess or resets a caller allowance. | Test |
 | FR-322-AC-567 | Native-source coverage contains only operation identities and node forms mapped from complete-V1 source by an FSpec source requirement. It excludes the intentionally no-producer forms listed in "Native source production scope" and `state`/`snapshot`; those exclusions do not alter package-reader conformance and do not block full qualification. Adding a source mapping makes its form coverage-required. | Inspection (FR-339; FR-350) |
+| FR-322-AC-662 | The existing source-map entry's closed `temporal_intervals` pairs and the `temporal_interval` consuming slot retain every authored temporal interval's exact original region, selected whole-operator association and source-arena ordinal. Formula rows continue to name whole operators. Original source/embedding resolution and producer source verification establish the captured fact; strict bytes admission checks the explicit map/use joins without source-text reconstruction. | Test |
+| FR-322-AC-663 | TC-2090's UL-I-P01 bytes-only punctual case lends exactly the authored `[2 ms, 2 ms]` region, distinct from its operator and declaration, and yields the source route's Unsupported/PunctualInterval locus. UL-I-P02 retains BoundedWindow horizon 2 and supplied timed-trace semantics. | Test |
+| FR-322-AC-664 | UL-I-P03/P04 retain distinct equal declarations, equal intervals at different formula visits, repeated reaches, original-source embedded offsets and captured source-arena ordinals. First unsupported punctual selection follows those ordinals even when graph, visit, row and region orders differ. Written intervals normalized to an unbounded operator retain their authored association. | Test |
+| FR-322-AC-665 | Each UL-I-R construction refuses with its stated existing typed code/cause/pointer, before unsupported classification and without a package or partial interval fact. The selected member-map join rejects whole-operator substitution; coordinated structurally consistent edits remain subject to the producer's source-faithfulness boundary. No inference or default region supplies an absent fact. | Test |
+| FR-322-AC-666 | UL-I-W01 prepays interval capture/publication, strict admission and typed lending on their respective original caller work/storage owners. Exact allowance succeeds; one short reports the first unpaid native locus and original provider outcome without a partial fact. Paid setup is retained, a denied cursor fuses and dropping/retrying preserves the package; no fresh default ledger, interval quota or refunded prefix is introduced. | Test |
 | FR-322-AC-661 | The producer emits FR-640-AC-16's mixed-profile package with both selected definitions as `temporal_profile` lock selections and with the exact infinite-trace `DefinitionRef` as canonical material of `Claim` itself, participating in its canonical structural reference semantics independently of `Other`'s event-position definition. Canonical visitation visits the selected reference, the typed read exposes it and emission retains it as part of `Claim`; a sidecar or external lookup keyed only by claim node identity fails this criterion. Neither lock order nor claim order changes which definition belongs to which claim. A lock containing the two definitions without that canonical per-claim contribution does not supply a readable LongRun selection. | Test |
 
 
