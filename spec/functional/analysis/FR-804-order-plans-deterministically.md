@@ -9,6 +9,10 @@ relationships:
     type: specifies
   - target: ix://agent-ix/filament-specification/FR-802
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-148
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-149
+    type: depends_on
   - target: ix://agent-ix/filament-specification/FR-203
     type: references
   - target: ix://agent-ix/filament-specification/FR-274
@@ -162,4 +166,8 @@ order and enclosure validation.
 ## Dependencies
 
 - [FR-650](FR-650-plan-and-optimize-over-a-state-model.md) and
-  [FR-802](FR-802-compute-plan-costs-exactly.md).
+  [FR-802](FR-802-compute-plan-costs-exactly.md) own plan selection and
+  objective comparison. [FR-148](../expressions/FR-148-evaluate-ieee-floating-profiles.md)
+  owns the selected IEEE profile's `totalOrder`, while
+  [FR-149](../type-model/FR-149-apply-complete-equality-matrix.md) owns typed
+  numeric equality and bit identity used by finite float result predicates.

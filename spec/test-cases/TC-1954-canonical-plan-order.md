@@ -13,7 +13,7 @@ relationships:
 
 ## Description
 
-Verify the tie keys, native invocation/outcome order and byte-identical outcomes across worker counts and limits. Scope: FR-804-AC-1 to FR-804-AC-8 and FR-181-AC-34.
+Verify the tie keys, native invocation/outcome order and byte-identical outcomes across worker counts and limits. Scope: FR-804-AC-1 to FR-804-AC-9 and FR-181-AC-34.
 
 ## Test Procedure
 
