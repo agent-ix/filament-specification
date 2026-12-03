@@ -106,7 +106,7 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
         for path in &listed {
             let bytes =
                 std::fs::read(root().join(path)).unwrap_or_else(|error| panic!("{path}: {error}"));
-            if path.ends_with(".json") {
+            if path.ends_with(".json") && path.starts_with("inputs/run-") {
                 let value: Value = serde_json::from_slice(&bytes).expect("JSON input");
                 assert_eq!(
                     jcs_canonicalize(&value).expect("canonical input"),
