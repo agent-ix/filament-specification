@@ -8,6 +8,21 @@
 //! exact authored bytes, plus the typed [`QUALIFICATION_VECTORS`] table that
 //! `build.rs` generates from the authored test-case rows.
 
+pub mod conformance_policy;
+
+pub use conformance_policy::{
+    CapabilityClass, ConformancePolicyBinding, CorpusConsumerType, CorpusSubject,
+    InventoryCapability, TicketKey, UnsupportedVectorPolicy,
+};
+
+/// The exact authored V1 inventory, also available through `published_file`.
+pub const V1_CAPABILITY_INVENTORY: &str = include_str!("../docs/v1-capability-inventory.md");
+
+/// The closed document type of the standard-owned unsupported-vector policy.
+pub const CONFORMANCE_POLICY_VERSION: &str = "filament.conformance-policy/v1";
+
+include!(concat!(env!("OUT_DIR"), "/conformance_policy.rs"));
+
 /// `proposals/filament-v1/definitions/complete-value-selection-vectors.json`:
 /// the accepted, refused and ordering vectors for the complete-value
 /// package selection.
@@ -102,12 +117,13 @@ include!(concat!(env!("OUT_DIR"), "/vectors.rs"));
 include!(concat!(env!("OUT_DIR"), "/published_files.rs"));
 
 /// Returns the exact bytes of one published file under `proposals/` or
-/// `spec/test-cases/`.
+/// `spec/test-cases/`, or the authoritative `docs/v1-capability-inventory.md`.
 ///
 /// `path` is repository-relative, for example
 /// `proposals/checked-package-v2/schema.json` or
 /// `spec/test-cases/TC-210-finite-simulation-reproducibility.md`. Paths outside
-/// those trees and paths that name no published file return `None`.
+/// those trees and that one inventory path, and paths that name no published
+/// file, return `None`.
 pub fn published_file(path: &str) -> Option<&'static [u8]> {
     PUBLISHED_FILES
         .iter()
