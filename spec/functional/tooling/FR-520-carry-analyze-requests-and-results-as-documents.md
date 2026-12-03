@@ -23,6 +23,12 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-521
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-739
+    type: references
+  - target: ix://agent-ix/filament-spec-language/FR-267
+    type: references
+  - target: ix://agent-ix/filament-spec-language/FR-663
+    type: references
   - target: ix://agent-ix/filament-spec-language/FR-620
     type: traces_to
   - target: ix://agent-ix/filament-spec-language/FR-621
@@ -181,6 +187,74 @@ An analysis item has these members:
 - **Canonical bytes.** The tool SHALL write the result in its RFC 8785 (JCS)
   canonical encoding.
 
+### Document admission refusal on a native item
+
+When an admitted native analysis item is declined because its selected
+[FR-739 finite trace population](../analysis/FR-739-supply-and-read-a-declared-finite-trace-population.md)
+fails admission, the tool SHALL carry the admission diagnostic in that item's
+existing `diagnostics` array (FSL FR-621), beside its terminal `record`.
+The entry SHALL use the existing native `OutcomeDiagnostic` member contract
+of [FSL FR-286](ix://agent-ix/filament-spec-language/FR-286), including its
+typed `locus`, rather than the provider diagnostic's member contract.
+The item's `record.diagnostic` SHALL remain the closed FR-331
+`{code, cause, detail}` cause, without a `locus`, `message`, `details` or
+other added member. This composition changes neither the item's settlement
+owner nor its category, terminal cause, admitted request or accounting.
+
+For this admission refusal, `item.diagnostics` SHALL contain exactly one
+native entry for the admission owner's first reported failure. Its `code`
+and `cause` SHALL equal the terminal diagnostic's code and cause. Its
+`message` SHALL retain the admission owner's original human message
+unchanged, and its other members SHALL follow FSL FR-286's existing native
+diagnostic rules. In particular, native `details` is not a copy or an
+extension of terminal `detail`. The tool SHALL NOT append a second entry
+for the same failure or also put it in the document-level `diagnostics`.
+The enclosing request remains admitted; unrelated items and independently
+reported document diagnostics retain their existing settlement and order.
+
+The native entry's `locus` SHALL be the `document` form of
+[FSL FR-267](ix://agent-ix/filament-spec-language/FR-267) and
+[FSL FR-663](ix://agent-ix/filament-spec-language/FR-663), with every member
+those requirements assign. It SHALL retain the selected population's
+provisioned document identity, the actual retained caller path and the
+exact RFC 6901 pointer relative to the population document. A retained
+path SHALL NOT be replaced with `null` or reconstructed from the document
+identity. The writer SHALL use the existing null conditions for `document`,
+`path`, `object` and `member`; it SHALL NOT fabricate a source region,
+snapshot object, outer-request pointer or `detail.document_pointer`.
+
+When the item has no such admission diagnostic, this rule adds no entry.
+FSL FR-290's unusable-provider-counterexample `{code, cause, reason}` item
+diagnostic keeps its existing applicability and spelling; it is not converted
+to a native admission diagnostic. A population admission decline does not
+also claim that a provider returned an unusable counterexample.
+
+### Worked population refusal carrier
+
+An admitted item selects the provisioned population identity
+`{"authority":"test","identity":"population"}`, supplied under caller
+path `inputs/population.json`. Its second trace repeats the first trace's
+identity. Suppose the admission owner reports its first failure as
+`invalid_runtime_input`/`invalid-value`, message `duplicate trace identity`,
+at `/traces/1/identity`. Its native diagnostic has no other applicable
+detail or hint. The exact native entry carried once at
+`items[0].diagnostics[0]` is:
+
+```json
+{"cause":"invalid-value","code":"invalid_runtime_input","details":null,"locus":{"kind":"document","document":{"authority":"test","identity":"population"},"path":"inputs/population.json","pointer":"/traces/1/identity","object":null,"member":"identity"},"message":"duplicate trace identity"}
+```
+
+The example fixes the admission owner's input message for this projection
+check; it does not define a new message catalog. The terminal record keeps
+its own `declined` result and existing cause/detail, with no locus injected
+into `record.diagnostic`. The root `diagnostics` receives no copy. If the
+same population was supplied without a caller path, the locus has
+`path:null` and otherwise retains the same document identity and pointer.
+Changing the selected document, replacing the pointer with a pointer into
+the request, dropping the known path, changing the original message, or
+duplicating the entry breaks the composition contract even if the result
+still says `declined`.
+
 ## Result schema
 
 The analyze result is a `filament-outcome/1` document, so its schema is the
@@ -190,7 +264,9 @@ document it describes (FSL FR-286 "Published schema"). That schema's
 `analyze` branch, selected by `operation` `analyze`, requires the
 `aggregate` and `registry` members and describes each result item, the
 `simulation` item included, with every member "Result items" lists, in
-FR-331's spellings. It closes every object whose member names the format
+FR-331's spellings. The native item diagnostic composition above uses that
+same outcome schema and native diagnostic definition; it adds no member to
+the provider `DiagnosticCause` schema. It closes every object whose member names the format
 fixes, and describes a map keyed by names the program declares with
 `additionalProperties`. The language implementation's completeness test
 fails when a member in a writer's declared member list is absent from the
@@ -234,6 +310,7 @@ a character from U+E000 to U+FFFF.
 | FR-520-AC-12 | Two applicable result-settled items share one diagnostic owner across their invocations and contexts: work and retained usage are cumulative without reset or refund, denied charges do not increase usage, and only expansion candidates reset per expansion. Each carries FR-331's completion stream and cumulative usage snapshot, including incomplete with its actual structured cause when a bound stops work or context is unavailable. Nonapplicable and disposition-settled items have no stream; absence establishes no completion fact. | Test |
 | FR-520-AC-13 | Varying the diagnostic grant or stopping only diagnostic work preserves the native verdict, obligation and request semantic identities, verdict usage, proof basis, counterexample, evidence and warning endpoint identities. An exhausted frontier completes; an unexhausted frontier retains validated pairs and reports incomplete even with no warnings. Zero allowance completes only when no charge is owed. Genuine verdict-phase cancellation retains its existing authority. | Test |
 | FR-520-AC-14 | A `native-analyze/1` request may carry `invocation`, exactly the four labels `authority`, `identity`, `revision_namespace` and `revision` of FR-012's `DocumentRef`. When an analyzed item emits a function-target replay from its counterexample, the request's invocation is carried unchanged as `replay.invocation` and as `replay.source.invocation` on the `Witness` or `Input` source arm; the two replay references are equal. No identity is synthesized from the package, source, request id, snapshot or transcript. A non-function replay carries neither invocation member. This criterion does not change direct `ClaimFree` function replay requests: they carry `replay.invocation` without `replay.source.invocation`, per FSL FR-071. | Test |
+| FR-520-AC-15 | The worked population refusal has exactly one native diagnostic at `items[0].diagnostics[0]`, retaining the stated code, cause, original message, selected document identity, caller path and population-relative pointer. No copy appears in root diagnostics and no locus is injected into the closed terminal diagnostic. Independently changing document identity, pointer, known path or message, omitting a required Document-locus member, or duplicating the native entry fails the contract; supplying the same document without a path retains the identity and pointer with `path:null`. A well-formed population adds no admission diagnostic, and an existing unusable-provider-counterexample diagnostic retains its separate `{code,cause,reason}` spelling. | Test |
 
 ## Dependencies
 

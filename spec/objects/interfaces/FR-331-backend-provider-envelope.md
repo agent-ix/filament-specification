@@ -798,7 +798,10 @@ names, FR-462), `kind` and `result`, and:
   the `cause` object rather than spread over the entry;
 - `diagnostic` — an [FR-272](../foundation/FR-272-typed-diagnostic-cause.md)
   typed cause `{code, cause, detail}`, `detail` keyed by FR-272 payload
-  names;
+  names. A native analysis item's document-admission locus is carried
+  beside this record by
+  [FR-520's native item diagnostic composition](../../functional/tooling/FR-520-carry-analyze-requests-and-results-as-documents.md#document-admission-refusal-on-a-native-item),
+  not by extending this closed provider cause;
 - `certificate` (FR-412 for `exact-value`, `value-bounds` and the vacuous
   conditional `exhaustive` exception below, FR-418 for
   `zone-certified`; for `value-bounds` the claim side's certificate), `counterpart`
