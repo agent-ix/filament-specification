@@ -18,6 +18,7 @@ const CAPABILITIES: &[&str] = &[
     "V1-RUN-005",
     "V1-RUN-008",
     "V1-RUN-010",
+    "V1-RUN-012",
     "V1-RUN-013",
     "V1-RUN-015",
 ];
