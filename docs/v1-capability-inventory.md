@@ -137,6 +137,9 @@ with a typed, located outcome.
 
 ## 5. Protocol and choreography
 
+[Concrete conformance inputs](protocol-runtime-conformance-inputs.md#protocol-pairs)
+bind the remaining protocol pairs to complete constructions and independent observations.
+
 | ID | Atomic capability | Class | Origin |
 | --- | --- | --- | --- |
 | V1-PROT-001 | Declare finite participant roles. | Required | V1-029 |
@@ -172,6 +175,9 @@ with a typed, located outcome.
 | V1-PROT-031 | Observe or recommend workflow actions without executing external business side effects; model runs apply steps only to held model state and return recommendations (FR-182). | Integrity | V1-039 |
 
 ## 6. Runtime, analysis and workflows
+
+[Runtime conformance inputs](protocol-runtime-conformance-inputs.md#runtime-pairs)
+bind V1-RUN-001 through V1-RUN-020 to their consumer inputs and expected observations.
 
 | ID | Atomic capability | Class | Origin |
 | --- | --- | --- | --- |
