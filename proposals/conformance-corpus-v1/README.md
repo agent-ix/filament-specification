@@ -70,53 +70,20 @@ remains not qualified because 10 other capabilities still fail.
 
 ## Type and model vectors
 
-The type vectors use independently authored typed results and refusals.
-Cases select `runtime` / `run` or `language` / `compile` for their public
-operation. The source programs, model units, snapshots and calls
-are listed in each vector's inputs. The sibling `type-*-request.json` files
-also provide public CLI requests for checking the same source cases. Clause
-cases compare the complete public outcome envelope, including its item axes.
-Legacy function-run file loci use the listed source path. Public CLI requests
-resolve source paths relative to their request file.
-Corpus model files use the anonymous model-unit source label: authority
-`filament`, with identity equal to the authored `domain`. The public CLI
-requests retain their explicitly supplied model-source labels. Declaration
-keys remain selected by domain identity and declaration identity.
+Type cases list their source, model, snapshot and call inputs. Sibling CLI
+requests resolve source paths relative to the request file. Functions compare
+typed values; clauses compare complete outcomes. Corpus model labels use
+`filament` authority and domain identity; CLI models retain explicit labels.
 
-The multiplicity case admits two objects: one omits an optional field whose
-lower multiplicity is one, and the other supplies one member. Population
-counting requires both objects to survive admission. The reference case uses
-two objects with equal `amount` fields and distinct identities. Lookup
-uses the supplied closed population, and reachability uses an explicit
-two-object cycle.
+Inheritance reads an original field backed by its redefinition. Systems inputs admit all five declaration kinds and bind Port
+roles; retained derivations and Connection/Allocation binder checks remain
+outside these cases.
 
-The inheritance case reads an original owner's field through a supertype
-reference while the object stores its differently named redefining field.
-This observes the original-to-effective correspondence; it does not compare
-the complete retained derivation. The systems case admits Interface, Part,
-Port, Connection and Allocation declarations, binds protocol roles to Ports,
-and consumes a model object's field through a closed population. Its negative
-substitutes an Object for a Port's required Interface. These pairs do not
-observe Connection-condition admission or explicit Allocation-binder checks.
-
-The frozen QSL-2855 candidate differs from two normative refusal oracles:
-`V1-TYPE-029-refusal` accepts an ordinary Object where a Port requires an
-Interface; `V1-TYPE-027-refusal` returns `ill_typed` / `subsetting-type` but
-omits the imported field's retained source location. STD-701 tracks these
-differences. Expected outcomes retain the standard's requirements.
-The latter refusal occurs during S3 model conformance after structural
-assembly, rather than I1 model-unit compilation. Its location identifies the
-imported field origin, without substituting the selecting program's region.
-
-Language compilation refuses through its `native-run-result/2` command-error
-contract: native source locations use flat `details.path`, `details.source`
-and `details.span`; imported locations use flat `details.path`,
-`details.sourceIdentity` and a line/column-only `details.span` (FR-267).
-The sibling CLI requests render the same semantic locations in outcome
-diagnostic `locus` objects. Both representations retain their authored identity.
-Refusal expectations select named members of the typed subject result, so
-`expected.details.details` selects the command-error envelope's `details`
-member; `expected.details.locus` selects a result with a top-level locus.
+Compile refusals use `native-run-result/2`. Native locations contain
+`details.path`, `details.source` and `details.span`; imported locations use
+`details.sourceIdentity` and line/column spans. CLI outcomes use diagnostic
+`locus`. `expected.details.details` selects the command-error details member;
+`expected.details.locus` selects a top-level locus.
 
 The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-005 and
 V1-BACK-025 have primary rows and vectors here. BACK-005 records the current
@@ -125,55 +92,49 @@ pair. The other 23 Section 7 capabilities are not claimed as covered.
 
 ## Expressions, queries and contracts
 
-The EXPR cases exercise lexical bindings, checked predicate/function calls,
-termination measures, exact arithmetic, IEEE relations and collection queries.
-Model-backed cases distinguish reference identity from equal field values,
-navigate an explicitly listed relationship extent, and bind state clauses to
-their selected observations. Pre and post values differ: the pre value is one,
-the post value three, and the immutable operation argument two. The capture
-case must retain its pre object while reading the post receiver separately.
-Frame inputs record actual writes and exact creation/deletion inventories.
-The frame refusal supplies one valid field under conflicting every-object and
-receiver scopes. Its semantic-IR input is an independently authored variant of
-the standard's counter fixture; both references resolve before the conflicting
-grant is refused (FR-013). It does not claim native-model missing-field
-diagnostic coverage.
+State cases distinguish pre one, post three and immutable argument two. Capture retains the pre object. Frame inputs record writes and
+creation/deletion inventories; a refusal grants one field under conflicting
+receiver and every-object scopes.
 
-State comparisons are authored as pure predicate calls over the selected
-values. FSL FR-265 ends its witness walk at that call, so FR-266 assigns the
-result `closed-scope` without a separating record. The predicates still read
-the selected amount and arguments: changing the current amount or the
-invocation result produces a false boundary. No witness is discarded and no
-producer-assigned expression identity is copied into an expected result.
+Pure predicates read the selected state values. Their authored call ends
+witness derivation with `closed-scope`; changed values supply false boundaries.
+Clauses compare complete `native-run/1` outcomes. Source refusals cover forbidden
+historical reads. Runtime wrong-anchor refusals remain a consumer gap because
+full outcomes nest code/cause in diagnostics. Stage cases cover `source`,
+`check` and `S6a`.
 
-Clause cases select the existing public `native-run/1` operation and compare
-the complete outcome envelope. Source refusals use a typed runtime or compile
-result with its operation-defined location. The stage cases assert the
-native compile result's `source` or `check` stage and the execute envelope's
-`S6a`; those cases do not establish every admission, lowering or observation
-phase in the inventory's wider stage contract.
+`V1-EXPR-027` evaluates concrete supplied collections without proving the
+unbounded domain. Two pairs have no primary coverage:
 
-The state refusals check forbidden historical reads during compilation.
-They do not claim runtime wrong-anchor rejection. That negative remains a
-consumer gap: native-run mode returns a full outcome whose refusal is inside
-`diagnostics`, while `RefusalDisposition` matches top-level `code` and `cause`.
-Freezing unconstrained diagnostic messages or hints in a complete value oracle
-would not supply a standard-owned refusal projection.
+- `V1-EXPR-028`: no grounded native carrier for general induction's base,
+  step and order.
+- `V1-EXPR-029`: no production composition provider for the required success
+  and interface-mismatch pair.
 
-`V1-EXPR-027` covers concrete unbounded-collection value evaluation under
-FR-346-AC-7. A finite supplied value is tested by visiting its occurrences;
-that result is never presented as proof over the declared unbounded domain.
+## Temporal vectors
 
-Two pairs remain explicit STD-702 gaps and have no primary coverage claim:
+Temporal cases compare complete monitor outcomes for bounded future/past
+operators, explicit clock bindings, captures, progress, closure, late data and
+partial valuations. Source refusals check profile, clock-role, capture and
+Boolean-atom admission. False traces remain violations; unresolved prefixes
+remain pending. Infinite-profile trace success means tested, never proved.
 
-- `V1-EXPR-028`: the general authored induction base/step/order input and its
-  native carrier are ungrounded. Temporal k-induction and a terminating
-  recursive function do not substitute for FR-347's obligation.
-- `V1-EXPR-029`: the public analyze route negotiates composition, but the
-  frozen production registry has no composition backend for the required
-  success and interface-mismatch pair. The runtime corpus adapter does not
-  admit analysis negotiation. FR-1044's provider test fixture is not a
-  production provider and is not copied into this corpus.
+Coverage is limited to observable verdicts and axes. Late-data cases omit
+unpublished lineage; completeness cases use small record traces; uncertainty
+cases cover timestamp bounds rather than every counter-tick representation.
+Runtime binding-refusal projection remains a consumer gap.
+
+Five pairs have no primary coverage:
+
+- `V1-TEMP-017`: the CLI omits the repair ledger and predecessor identity.
+- `V1-TEMP-019`: the corpus consumer does not admit the public TL-lowering
+  result family.
+- `V1-TEMP-023`: a complete independently grounded model-proof outcome oracle
+  remains unserved; the public analyze route exists.
+- `V1-TEMP-025`: controlled inputs and independent oracles for every analysis
+  result label remain unserved.
+- `V1-TEMP-026`: no public configuration for the conditional empty liveness
+  registry is grounded.
 
 ## Section-8 evidence-backed vectors
 

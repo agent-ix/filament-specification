@@ -520,6 +520,26 @@ fn expression_vectors_cover_grounded_inventory_and_record_missing_routes() {
     }
 }
 
+#[test]
+#[trace("FR-336-AC-1")]
+fn temporal_vectors_cover_grounded_inventory_and_record_observation_gaps() {
+    let gaps = [
+        "V1-TEMP-017",
+        "V1-TEMP-019",
+        "V1-TEMP-023",
+        "V1-TEMP-025",
+        "V1-TEMP-026",
+    ];
+    assert_capability_vectors_cover_inventory("V1-TEMP-", 26, &gaps);
+    let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for gap in gaps {
+        assert!(
+            tracking.contains(gap),
+            "{gap} records its oracle or carrier gap"
+        );
+    }
+}
+
 fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize, gaps: &[&str]) {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors are an array");
