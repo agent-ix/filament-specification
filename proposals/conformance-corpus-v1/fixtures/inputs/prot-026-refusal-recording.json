@@ -1,0 +1,1 @@
+{"closure":{"premises":[],"state":"open"},"correlations":[],"format":"filament.protocol-recording/1","local_order":{"Courier":[0]},"observations":[{"instance":"w-1","keys":{"delivery":"d-1","message":"m-1"},"kind":"send","node":"Flow::Main::Placed","role":"Courier"}],"protocol":"Flow"}

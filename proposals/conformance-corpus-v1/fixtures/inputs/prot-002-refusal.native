@@ -1,0 +1,14 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile t0 = "filament.temporal.infinite-trace/v1";
+profile pp = "filament.protocol.finite-global/v1";
+model M = "test/litmus";
+protocol R using pp over (k: M::Core) on origin {
+role w on M::Cell;
+role r each M::Cell from cells max 2 lifetime workflow;
+run sequence Main { parallel Both {
+branch left sequence Left { event LeftWork by r as (left_worked: Boolean) { true }; }
+branch right sequence Right { event RightWork by r as (right_worked: Boolean) { true }; }
+} join all [left, right]; }
+finish Done as (d: Boolean) { true };
+}
