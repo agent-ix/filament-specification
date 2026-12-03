@@ -223,8 +223,8 @@ product or replace the shared qualification consumer.
 Terminal analysis items include FR-331 accounting under its item-owned
 producing-configuration scope. The linked default host identifies its tool as
 `fsl-analyze` version `0.3.0`. Model and universal hyper exploration use the
-published state, transition and automaton limits; the hyper equality uses
-copy-swap reduced exploration. Its HP-3 witness-set and HP-1 relation-tuple
+published state, transition, automaton and per-expansion candidate limits; the
+hyper equality uses copy-swap reduced exploration. Its HP-3 witness-set and HP-1 relation-tuple
 defaults are outside that HP-2 run. Recording assessment consumes no search
 limits in these cases, and an HP-4 negotiation disposition has identity-only
 accounting. Clause-run, simulation and itemless refusal contracts remain
