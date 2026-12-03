@@ -135,6 +135,7 @@ impl<'a> ConformancePolicyBinding<'a> {
     /// outcome/catalog decoder for this exact binding. Unknown classification
     /// fails closed. Shape and reference validation precede this stage; the
     /// generated table contains metadata, not preflight-admitted bindings.
+    #[implements("FR-336-AC-14", "FR-336-AC-15")]
     pub fn preflight(
         &self,
         classify_expected: impl FnOnce(&Self) -> Option<bool>,
