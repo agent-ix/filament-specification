@@ -379,7 +379,7 @@ fn recovery_aggregate_counts_refund_identities_and_requires_complete_population(
     assert_eq!(positive["items"], json!([]));
     assert_eq!(
         positive["result"],
-        json!({"kind":"completed","value":{"boolean":true}})
+        json!({"kind":"completed","value":{"type":"boolean","value":true}})
     );
 
     let refusal_snapshot = input("run-008-refusal-snapshot.json");

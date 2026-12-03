@@ -212,7 +212,9 @@ qualification of every criterion in that capability family.
 
 Function-call rows use the native `execute` result: a completed value or a
 located diagnostic, with no analysis items or manufactured accounting. The
-other state and simulation expectations are constructed from their source
+public completed value uses FR-181's tagged canonical form; RUN008 is
+`{"type":"boolean","value":true}`. The other state and simulation expectations
+are constructed from their source
 expression trees and small model mathematics. Relational equality is fixed by
 the deterministic cycle; the unsupported HP4 prefix is fixed by the admitted
 fragment table. Candidate output is an execution receipt checked against those
