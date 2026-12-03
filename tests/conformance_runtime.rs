@@ -407,3 +407,54 @@ fn recovery_aggregate_counts_refund_identities_and_requires_complete_population(
         start + query.len()
     );
 }
+
+#[test]
+#[trace("FR-336-AC-4")]
+fn relationship_navigation_oracle_preserves_endpoints_and_complete_extent() {
+    let corpus = corpus();
+    let snapshot = input("run-009-positive-snapshot.json");
+    let relationship = "ix://test/workflow-relationships/relationship/Order-hasRefund-Refund";
+    let extent = snapshot["relationships"]
+        .as_array()
+        .expect("relationship extents")
+        .iter()
+        .find(|row| row["relationship"] == relationship)
+        .expect("declared refund extent");
+    assert_eq!(extent["complete"], true);
+    let targets = |key: &str| {
+        extent["instances"]
+            .as_array()
+            .expect("ordered endpoint pairs")
+            .iter()
+            .filter(|row| row["source"]["key"] == key)
+            .map(|row| row["target"]["key"].as_str().expect("target key"))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(targets("o1"), ["r1"]);
+    assert_eq!(targets("o2"), ["r2"]);
+    let positive = &vector(&corpus, "V1-RUN-009-positive")["expected"]["value"];
+    let result = &positive["result"]["value"];
+    assert_eq!(result["type"], "option");
+    assert_eq!(result["value"]["type"], "reference");
+    assert_eq!(result["value"]["identity"], "7231");
+    assert_eq!(
+        result["value"]["object_type"],
+        json!({"owner_effective_type":null,"original":{
+            "package":"test/workflow-relationships",
+            "node":"ix://test/workflow-relationships/Refund"
+        }})
+    );
+    let mut incomplete = snapshot.clone();
+    incomplete["relationships"][2]["complete"] = json!(false);
+    assert_eq!(incomplete, input("run-009-refusal-snapshot.json"));
+    assert_eq!(targets("o1"), ["r1"], "the known candidate still exists");
+    let refusal = &vector(&corpus, "V1-RUN-009-refusal")["expected"]["value"];
+    assert!(refusal["result"].is_null());
+    assert_eq!(refusal["diagnostics"][0]["code"], "incomplete_population");
+    assert_eq!(refusal["diagnostics"][0]["cause"], "incomplete-scope");
+    let source = std::fs::read_to_string(root().join("inputs/run-009.native")).expect("source");
+    let span = &refusal["diagnostics"][0]["locus"]["span"];
+    let start = usize::try_from(span["start"]["byte"].as_u64().expect("start")).unwrap();
+    let end = usize::try_from(span["end"]["byte"].as_u64().expect("end")).unwrap();
+    assert_eq!(&source[start..end], "order.refunds");
+}

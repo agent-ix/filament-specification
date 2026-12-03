@@ -174,8 +174,8 @@ runner, remains outstanding.
 
 ## Runtime vector inputs
 
-The corpus now authors eight runtime pairs: RUN001, RUN003, RUN005, RUN008,
-RUN010, RUN012, RUN013 and RUN015, with two extra RUN010 boundary rows. All eighteen rows
+The corpus now authors nine runtime pairs: RUN001, RUN003, RUN005, RUN008,
+RUN009, RUN010, RUN012, RUN013 and RUN015, with two extra RUN010 boundary rows. All twenty rows
 select the existing `run` or `analyze` operation and compare its complete
 `filament-outcome/1` envelope under `expected.value`. The root `result` is
 present, including `null` when the operation has no value. Clause refusals and item dispositions carry their own causes;
@@ -190,14 +190,14 @@ qualification of every criterion in that capability family.
 | Capability | Owning contract and authored observation | Remaining boundary |
 | --- | --- | --- |
 | RUN001 | FR-180-AC-5; complete model-identity state clause is true from inherited=3 and effective field=7. Missing required self declines with `wrong_snapshot` / `wrong-observation`, without truth. | Additional semantic-false cases are outside this pair. |
-| RUN002 | FR-364, FR-323, FR-114-AC-1; exact batch temporal replay constructor remains linked in the guide. | Public monitor consumer integration is required; no native-run substitute or unsupported-feature row is claimed. |
+| RUN002 | FR-364, FR-323, FR-114-AC-1; exact batch temporal replay constructor remains linked in the guide. | Product MonitorRequest and native-monitor/1 exist; the shared qualifier dispatches Runtime replay/run/analyze, with no batch/stream monitor adapter. Its native-run subset permits function/state clauses only. No alternate wire or excluded frontend failure is substituted. |
 | RUN003 | FR-059-AC-1, AC-2, AC-5; the complete Flow recording satisfies every obligation with closed-scope proved. Undeclared Courier refuses `invalid_runtime_input` / `missing-name`. PROT026 input fixtures are reused; Runtime expectations retain observed obligation basis, public causal-order vocabulary and the admitted recording identity on decline. | A causal-order refutation is a separate semantic case, not this diagnostic. |
 | RUN004 | FR-114-AC-1, AC-2, AC-5; incremental monitor constructors define prefix settlement and watermark contradiction. | Streaming monitor consumer integration remains. |
 | RUN005 | FR-521-AC-2; proved maps to active/completed/true/closed-scope, an unsupported item maps to unavailable/null/null/unavailable, while the generated successful deadlock item remains unchanged. | Refuted/incomplete mappings, function-without-axes and the separate FR-061 scope-axis API cases remain. |
 | RUN006 | FR-115-AC-1 through AC-7 and FR-061-AC-3, AC-7, AC-15, AC-16; guide constructors preserve actual authority and typed read evidence. | NativeJoin authority consumer integration remains; a plain protocol recording is not its replacement. |
 | RUN007 | FR-112-AC-1 through AC-7 and FR-113-AC-5, AC-6; guide constructors fix half-open event windows and explicit membership. | Observation authority/window consumer integration remains. |
 | RUN008 | FR-180-AC-5, FR-049-AC-2, AC-8; o1 has reservations2+2 and distinct refunds2+2; d1,d2 reference r1 and d3 references r2. The function completes Boolean true: effect total4, not receipt total6 or amount-deduplicated2. Incomplete refunds refuse `incomplete_population` / `incomplete-scope` at the source population query. | Authored native execute pair. The frozen candidate's earlier reference-conversion refusal does not qualify this oracle. Official selection must include the already merged conversion fix. |
-| RUN009 | FR-111-AC-1, AC-2, AC-4 through AC-8; complete relationship constructor remains linked. | Materialization and complete typed navigation oracle remain; the same old-candidate reference conversion boundary applies. |
+| RUN009 | FR-111-AC-1, AC-2, AC-4 through AC-8; declared Order-hasRefund-Refund links o1 to r1 and o2 to r2, despite their shared provider. Native refunds(o1) completes canonical Option(Some(r1)). Marking only that extent incomplete refuses `incomplete_population` / `incomplete-scope` at order.refunds even though its known edge remains. | Authored native execute pair; primary/Runtime union release is pending. Required-slot correlation outcomes and optional complete-empty navigation remain distinct; no full criterion-family qualification is claimed. |
 | RUN010 | FR-180-AC-1, AC-4, AC-5; ParentOrder is true for 0<1 and 999<1000. Values -1 and 1001 refuse at their exact snapshot object/member pointers. The structural expression identity is preserved across bounds. | No feature staging is asserted. |
 | RUN011 | FR-180-AC-2, AC-5; the accepted complete timed-refund relational snapshot and inclusive deadline are in the guide. | Composed snapshot/trace consumer integration remains. |
 | RUN012 | FR-180-AC-3, AC-5; the full Pay branching/compensated world has80 states,237 proper edges and1 carried automaton state. The native deadlock proof is exhaustive/certified with a structural Pay certificate identity; its request holds Cell at graph index19. Changing only the receiver key to absent declines `invalid_runtime_input` / `invalid-value`, with unavailable axes and no exploration. | Authored native analyze pair; official whole-envelope qualification remains separate. Recovery-false and retry-boundary paths remain the distinct semantic recipe cases. |
