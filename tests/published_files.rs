@@ -30,7 +30,9 @@ fn published_file_returns_every_proposal_byte_and_lists_fixture_paths_in_order()
     let release_tag = "v0.1.1";
     assert_eq!(
         release_version,
-        release_tag.strip_prefix('v').expect("release tag has v prefix"),
+        release_tag
+            .strip_prefix('v')
+            .expect("release tag has v prefix"),
         "Cargo package version must match the release tag"
     );
 
@@ -83,4 +85,61 @@ fn published_file_returns_test_case_bytes_and_lists_paths_in_order() {
         .collect();
     case_files.sort();
     assert_eq!(listed, case_files);
+}
+
+#[test]
+#[trace("FR-810-AC-1", "FR-810-AC-7")]
+fn published_o1_rollout_has_receiver_frames_and_its_configured_work_allowance() {
+    use serde_json::{Value, json};
+
+    let model: Value = serde_json::from_slice(
+        published_file("proposals/planning-v1/fixtures/o1-rollout/model.semantic-ir.json")
+            .expect("the O1 model is published"),
+    )
+    .expect("the published O1 model is JSON");
+    let server = model["types"]
+        .as_array()
+        .expect("the O1 model declares types")
+        .iter()
+        .find(|declaration| declaration["identity"] == "ix://example/plan-rollout/Server")
+        .expect("the O1 model declares Server");
+    let operations = server["operations"]
+        .as_array()
+        .expect("Server declares its operations");
+    let state = "ix://example/plan-rollout/Server/state";
+    let version = "ix://example/plan-rollout/Server/version";
+    let expected = [
+        ("drain", vec![state]),
+        ("upgrade", vec![state, version]),
+        ("rejoin", vec![state]),
+    ];
+    assert_eq!(operations.len(), expected.len());
+    for (operation, (name, fields)) in operations.iter().zip(expected) {
+        assert_eq!(operation["name"], name);
+        assert_eq!(
+            operation["frame"],
+            json!({
+                "modifies": [],
+                "modifies_receiver": fields,
+                "creates": [],
+                "deletes": [],
+            }),
+            "{name} grants only its receiver's declared fields"
+        );
+    }
+
+    let request: Value = serde_json::from_slice(
+        published_file("proposals/planning-v1/fixtures/o1-rollout/plan.json")
+            .expect("the O1 request is published"),
+    )
+    .expect("the published O1 request is JSON");
+    assert_eq!(
+        request,
+        json!({
+            "declaration": "Reach",
+            "initial": "snapshot.json",
+            "policy": ["KeepServing"],
+            "accounting": {"work_units": 100000000},
+        })
+    );
 }
