@@ -191,7 +191,7 @@ qualification of every criterion in that capability family.
 | --- | --- | --- |
 | RUN001 | FR-180-AC-5; complete model-identity state clause is true from inherited=3 and effective field=7. Missing required self declines with `wrong_snapshot` / `wrong-observation`, without truth. | Additional semantic-false cases are outside this pair. |
 | RUN002 | FR-364, FR-323, FR-114-AC-1; exact batch temporal replay constructor remains linked in the guide. | Public monitor consumer integration is required; no native-run substitute or unsupported-feature row is claimed. |
-| RUN003 | FR-059-AC-1, AC-2, AC-5; the complete Flow recording satisfies every obligation with closed-scope proved. Undeclared Courier refuses `invalid_runtime_input` / `missing-name`. The already reviewed PROT026 fixtures and full expectations are shared unchanged. | A causal-order refutation is a separate semantic case, not this diagnostic. |
+| RUN003 | FR-059-AC-1, AC-2, AC-5; the complete Flow recording satisfies every obligation with closed-scope proved. Undeclared Courier refuses `invalid_runtime_input` / `missing-name`. PROT026 input fixtures are reused; Runtime expectations retain observed obligation basis, public causal-order vocabulary and the admitted recording identity on decline. | A causal-order refutation is a separate semantic case, not this diagnostic. |
 | RUN004 | FR-114-AC-1, AC-2, AC-5; incremental monitor constructors define prefix settlement and watermark contradiction. | Streaming monitor consumer integration remains. |
 | RUN005 | FR-521-AC-2; proved maps to active/completed/true/closed-scope, an unsupported item maps to unavailable/null/null/unavailable, while the generated successful deadlock item remains unchanged. | Refuted/incomplete mappings, function-without-axes and the separate FR-061 scope-axis API cases remain. |
 | RUN006 | FR-115-AC-1 through AC-7 and FR-061-AC-3, AC-7, AC-15, AC-16; guide constructors preserve actual authority and typed read evidence. | NativeJoin authority consumer integration remains; a plain protocol recording is not its replacement. |
@@ -219,6 +219,17 @@ the existing complete recording oracle rather than introducing a second copy
 of its inputs. `tests/conformance_runtime.rs` checks canonical bytes, schema,
 complete inputs and these independent observations. It does not execute the
 product or replace the shared qualification consumer.
+
+Terminal analysis items include FR-331 accounting under its item-owned
+producing-configuration scope. The linked default host identifies its tool as
+`fsl-analyze` version `0.3.0`. Model and universal hyper exploration use the
+published state, transition and automaton limits; the hyper equality uses
+copy-swap reduced exploration. Its HP-3 witness-set and HP-1 relation-tuple
+defaults are outside that HP-2 run. Recording assessment consumes no search
+limits in these cases, and an HP-4 negotiation disposition has identity-only
+accounting. Clause-run, simulation and itemless refusal contracts remain
+distinct. These expected fields await official producer qualification; the
+original missing-field receipts remain observed deviations.
 
 This batch leaves the global consumer/criterion rollups and prior results to
 the integration owner. It records no new qualification result, generic feature
