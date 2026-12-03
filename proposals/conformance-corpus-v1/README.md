@@ -3,8 +3,9 @@
 This proposal defines the wire shape owned by QSpec FR-336. `schema.json` is
 the closed Draft 2020-12 structural schema identified by
 `filament.conformance-corpus/v1`; `fixtures/complete-v1.json` contains the
-formatter example plus positive and refusal source vectors for the 13
-section-1 V1-SRC capabilities.
+formatter example, positive and refusal source vectors for the 13 section-1
+V1-SRC capabilities, and the currently grounded pairs for V1-BACK-005,
+V1-BACK-025, V1-TOOL-002, V1-TOOL-004 and V1-TOOL-010.
 
 The corpus has four top-level members:
 
@@ -62,6 +63,33 @@ against FSL 0.3.0: `invalid_package` / `missing-member` returns the
 `/typed_node_schema` pointer in the named extension-definition input. The
 complete-v1 run in `results` records the passing vector. The overall corpus
 remains not qualified because 10 other capabilities still fail.
+
+The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-005 and
+V1-BACK-025 have primary rows and vectors here. BACK-005 records the current
+named `prove` refusal before source reading; BACK-025 records the TLA+ export
+pair. The other 23 Section 7 capabilities are not claimed as covered.
+
+## Section-8 evidence-backed vectors
+
+The current fixture has runnable CLI pairs for V1-TOOL-002 (the analyzer's
+successful result and the named `prove` unsupported result), V1-TOOL-004
+(format success and its syntax refusal), and V1-TOOL-010 (analysis success and
+the named `generate` unsupported result). The refusal for `prove` or `generate`
+happens before a source is read, so its `details.locus` records the CLI
+invocation as vector metadata; it is not presented as an output source locus.
+The expected code and cause remain the CLI's emitted values. A CLI `--example`
+request is only scaffolding and is not recorded as an execution result.
+
+Remaining pairs await the source-backed inputs and outcomes tracked by
+STD-758: V1-EVID-001/003/004/006/007/008/009 and V1-TOOL-001/003/005/006/007/
+008/011/012. The known flip references are VER-4 and OBS-6 for V1-EVID-001,
+and IR-92 and VER-4 for V1-EVID-006. No flip key is recorded here for
+V1-EVID-003/004/007/008/009 because the cited `_fsl-audit/09-gap-register.md`
+is unavailable. Those rows are not represented by guessed vectors.
+
+The Section 7 inventory has 25 V1-BACK rows. The remaining 23 pairs await
+row-specific inputs and outcomes tracked by STD-758; they are not included in
+the primary coverage or language rollup in the fixture.
 
 Structural validation is not the entire admission rule. Before executing
 any vector, a reader also checks that object keys are unique, identifiers are

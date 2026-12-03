@@ -59,6 +59,191 @@ fn v1_source_capabilities() -> Vec<String> {
         })
         .collect()
 }
+
+fn v1_evidenced_tool_capabilities() -> [&'static str; 3] {
+    ["V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"]
+}
+
+/// Each tool vector currently backed by a runnable CLI path has one positive
+/// execution and one refusal with either a source or invocation locus.
+#[test]
+#[trace("FR-336-AC-1")]
+fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let primary = corpus["coverage"]["primary"]
+        .as_array()
+        .expect("primary coverage is an array");
+    let fixture_root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+
+    let tool_rollup = corpus["coverage"]["consumer_rollups"]
+        .as_array()
+        .expect("consumer rollups are an array")
+        .iter()
+        .find(|entry| entry["consumer_type"] == "tool")
+        .expect("tool consumer rollup exists");
+    let rollup_ids: Vec<_> = tool_rollup["capability_ids"]
+        .as_array()
+        .expect("tool rollup capabilities are an array")
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    assert_eq!(
+        rollup_ids,
+        ["V1-BACK-005", "V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"],
+        "tool rollup lists only grounded tool-facing capabilities"
+    );
+
+    for capability in v1_evidenced_tool_capabilities() {
+        assert_eq!(
+            primary
+                .iter()
+                .filter(|entry| entry["capability_id"] == capability)
+                .count(),
+            1,
+            "{capability} has one primary coverage row"
+        );
+        assert!(rollup_ids.contains(&capability));
+
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability)
+            .collect();
+        for class in ["positive", "refusal"] {
+            assert_eq!(
+                cases
+                    .iter()
+                    .filter(|vector| vector["class"] == class)
+                    .count(),
+                1,
+                "{capability} has one {class} vector"
+            );
+        }
+
+        for vector in cases {
+            assert_eq!(vector["subject"]["consumer_type"], "tool");
+            let files = vector["input"]["files"]
+                .as_array()
+                .expect("tool vector inputs are an array");
+            assert!(!files.is_empty());
+            for file in files {
+                let relative = file["path"].as_str().expect("input path is a string");
+                assert!(relative.starts_with("inputs/"));
+                assert!(fixture_root.join(relative).is_file(), "{relative} exists");
+            }
+            if vector["class"] == "refusal" {
+                assert!(vector["expected"]["code"].as_str().is_some());
+                assert!(vector["expected"]["cause"].as_str().is_some());
+                let locus = &vector["expected"]["details"]["locus"];
+                assert!(locus.is_object(), "{} has a vector locus", vector["id"]);
+                assert!(matches!(
+                    locus["kind"].as_str(),
+                    Some("region" | "invocation")
+                ));
+            }
+        }
+    }
+}
+
+/// Only grounded Section 7 capabilities are in the partial coverage rollup.
+#[test]
+#[trace("FR-336-AC-1")]
+fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let primary = corpus["coverage"]["primary"]
+        .as_array()
+        .expect("primary coverage is an array");
+    let fixture_root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    let capabilities = ["V1-BACK-005", "V1-BACK-025"];
+
+    let primary_back: Vec<_> = primary
+        .iter()
+        .filter_map(|entry| entry["capability_id"].as_str())
+        .filter(|id| id.starts_with("V1-BACK-"))
+        .collect();
+    assert_eq!(primary_back, capabilities);
+
+    let language_rollup = corpus["coverage"]["consumer_rollups"]
+        .as_array()
+        .expect("consumer rollups are an array")
+        .iter()
+        .find(|entry| entry["consumer_type"] == "language")
+        .expect("language rollup exists");
+    let rollup_back: Vec<_> = language_rollup["capability_ids"]
+        .as_array()
+        .expect("language rollup ids are an array")
+        .iter()
+        .filter_map(Value::as_str)
+        .filter(|id| id.starts_with("V1-BACK-"))
+        .collect();
+    assert_eq!(rollup_back, capabilities);
+
+    for capability in capabilities {
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability)
+            .collect();
+        for class in ["positive", "refusal"] {
+            assert_eq!(
+                cases
+                    .iter()
+                    .filter(|vector| vector["class"] == class)
+                    .count(),
+                1,
+                "{capability} has one {class} vector"
+            );
+        }
+        for vector in cases {
+            let expected_consumer = if capability == "V1-BACK-005" {
+                "tool"
+            } else {
+                "language"
+            };
+            assert_eq!(vector["subject"]["consumer_type"], expected_consumer);
+            for file in vector["input"]["files"]
+                .as_array()
+                .expect("vector files are an array")
+            {
+                let relative = file["path"].as_str().expect("input path is a string");
+                assert!(relative.starts_with("inputs/"));
+                assert!(fixture_root.join(relative).is_file(), "{relative} exists");
+            }
+            if vector["class"] == "refusal" {
+                assert_eq!(vector["expected"]["disposition"], "refusal");
+                for member in ["code", "cause"] {
+                    assert!(
+                        vector["expected"][member]
+                            .as_str()
+                            .is_some_and(|value| !value.is_empty())
+                    );
+                }
+                assert!(vector["expected"]["details"]["locus"].is_object());
+            }
+            if capability == "V1-BACK-005" {
+                assert_eq!(vector["subject"]["operation"], "prove");
+                assert_eq!(vector["expected"]["disposition"], "refusal");
+                assert_eq!(vector["expected"]["code"], "unsupported_operation");
+                assert_eq!(vector["expected"]["cause"], "operation-not-routed");
+                assert_eq!(vector["expected"]["details"]["locus"]["kind"], "invocation");
+                assert_eq!(
+                    vector["expected"]["details"]["locus"]["argv"],
+                    json!(["fsl", "prove", "--format", "json"])
+                );
+            }
+            if capability == "V1-BACK-025" && vector["class"] == "positive" {
+                assert_eq!(vector["expected"]["disposition"], "value");
+                assert_eq!(
+                    vector["expected"]["value"]["export"]["mapping_profile_id"],
+                    "filament.output.tla2/v1"
+                );
+            }
+        }
+    }
+}
+
 /// Each source capability has positive and refusal cases, and its source,
 /// model, and operation inputs name checked-in fixtures.
 #[test]
@@ -103,6 +288,7 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
         .expect("language rollup capabilities are an array")
         .iter()
         .filter_map(Value::as_str)
+        .filter(|id| id.starts_with("V1-SRC-"))
         .collect();
     assert_eq!(
         rollup_capabilities,
