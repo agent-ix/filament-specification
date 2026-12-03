@@ -106,6 +106,16 @@ The latter refusal occurs during S3 model conformance after structural
 assembly, rather than I1 model-unit compilation. Its location identifies the
 imported field origin, without substituting the selecting program's region.
 
+Language compilation refuses through its `native-run-result/2` command-error
+contract: native source locations use flat `details.path`, `details.source`
+and `details.span`; imported locations use flat `details.path`,
+`details.sourceIdentity` and a line/column-only `details.span` (FR-267).
+The sibling CLI requests render the same semantic locations in outcome
+diagnostic `locus` objects. Both representations retain their authored identity.
+Refusal expectations select named members of the typed subject result, so
+`expected.details.details` selects the command-error envelope's `details`
+member; `expected.details.locus` selects a result with a top-level locus.
+
 The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-005 and
 V1-BACK-025 have primary rows and vectors here. BACK-005 records the current
 named `prove` refusal before source reading; BACK-025 records the TLA+ export

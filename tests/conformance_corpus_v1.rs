@@ -595,9 +595,13 @@ fn type_capability_vectors_cover_each_v1_type_capability() {
                         "{id} has a nonempty {member}"
                     );
                 }
+                let details = expected["details"]
+                    .get("details")
+                    .unwrap_or(&expected["details"]);
                 assert!(
-                    expected["details"]["locus"].is_object()
-                        || expected["details"]["location"].is_object(),
+                    details["locus"].is_object()
+                        || details["location"].is_object()
+                        || (details["span"].is_object() && details["path"].is_string()),
                     "{id} identifies the refused source or runtime expression"
                 );
                 if vector["class"] == "positive" {
