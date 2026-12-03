@@ -7,6 +7,8 @@ relationships:
     type: implements
   - target: ix://agent-ix/filament-specification/FR-300
     type: references
+  - target: ix://agent-ix/filament-specification/FR-833
+    type: references
   - target: ix://agent-ix/filament-specification/FR-560
     type: references
   - target: ix://agent-ix/filament-specification/FR-561
@@ -92,6 +94,12 @@ so two outcomes of one category exit alike whichever path produced them.
 
 ## Request surface
 
+`prove <request-file>` reads the `native-prove/1` request and writes the
+per-item outcome defined by [FR-833](FR-833-carry-prove-requests-and-results-as-documents.md).
+An unrouted build retains [FR-522](FR-522-name-every-cli-verb-refusal.md)'s
+pre-read refusal; a routed build uses the request's admission and settlement
+rules, including typed capability diagnostics and source loci.
+
 The CLI reaches these request-surface features through named commands, all
 in the default build:
 
@@ -99,8 +107,8 @@ in the default build:
 - `analyze`, `prove`, `monitor`, `replay` and `generate` take
   `--provider-config <file>`, the process providers to start
   ([FR-561](FR-561-configure-process-providers-through-a-provider-configuration-document.md)).
-- `analyze`, `run` and `monitor` take `--require-certified`, which sets the
-  request's `require_certified` member `true` (FR-520; FR-824 and FR-820 for
+- `analyze`, `prove`, `run` and `monitor` take `--require-certified`, which sets the
+  request's `require_certified` member `true` (FR-520; FR-833 for `prove`; FR-824 and FR-820 for
   `native-run/1`). Without the flag the request is read as written, so the
   corresponding route requirement applies its default from an
   `assurance_profile` selection in the program/package lock when

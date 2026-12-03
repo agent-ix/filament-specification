@@ -548,6 +548,8 @@ relationships:
     type: contains
   - target: ix://agent-ix/filament-specification/FR-301
     type: contains
+  - target: ix://agent-ix/filament-specification/FR-833
+    type: contains
   - target: ix://agent-ix/filament-specification/FR-302
     type: contains
   - target: ix://agent-ix/filament-specification/FR-303
@@ -992,6 +994,7 @@ The requirement artifacts are indexed below.
 
 | Artifact | Type | Status |
 | --- | --- | --- |
+| [FR-833](functional/tooling/FR-833-carry-prove-requests-and-results-as-documents.md) | FR | Native prove request and per-item result contract |
 | [AD-001](assurance/AD-001-composed-native-language.md) | ArchitectureDescription | Accepted subsystem and ownership boundary; semantic delivery remains separately tracked |
 | [AD-002](assurance/AD-002-native-temporal-vertical-slice.md) | ArchitectureDescription | Accepted FS04 temporal refinement; implementation remains Plan-002 |
 | [AD-003](assurance/AD-003-native-filament-language-charter.md) | ArchitectureDescription | Accepted FS01 language charter and profile identity hierarchy |
