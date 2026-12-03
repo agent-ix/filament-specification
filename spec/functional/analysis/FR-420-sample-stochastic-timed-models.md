@@ -89,11 +89,9 @@ scheduler then chooses, after those draws, a delay in the window of each
 racing identity with a free delay. The smallest delay wins: the model delays
 by it and takes the winning identity with its random arguments drawn
 (FR-406). When several identities tie at the smallest delay, the workload
-orders them, drawing without replacement by operation weight and then
-uniformly within an operation, an operation of weight 0 drawn only when no
-tied operation of positive weight remains, and then uniformly among such
-operations (FR-406); the model delays once and takes them in that
-order at the same instant, each only when it is still enabled at its turn.
+orders them without replacement by the original identity shares defined below;
+the model delays once and takes them in that order at the same instant,
+each only when it is still enabled at its turn.
 Every identity redraws at the new state. With every racing delay given, the
 timed subject under the workload is a Markov chain over timed states; free
 delays make it a Markov decision process, and a bound compares the minimum
@@ -107,6 +105,47 @@ is a time-lock, whether every window is empty or some window is non-empty and
 holds no mass of its given distribution; it names no identity and is settled as
 "Sampling timed runs" states. A quiescent state where no identity races takes
 the idle tail (FR-161).
+
+### Original identity shares in a tie
+
+For the same-instant tie, the provider SHALL retain
+[ADR-024 PM-2](ix://agent-ix/filament-spec-language/ADR-024)'s original
+Ready population: at the race's source state `s`, let `N_o = |E_o(s)|` be
+the number of enabled scheduled identities of operation `o` as defined in
+[FR-406](FR-406-interpret-probabilistic-models.md). These denominators are
+immutable throughout this tie, including identities not due at the minimum.
+At each pick, the eligible set consists only of original minimum-delay tied
+identities not yet picked that are enabled in the evolving state.
+
+While an eligible identity has positive operation weight, the provider SHALL
+choose only among such identities, in proportion to their shares `w(o)/N_o`.
+When none has positive operation weight, the provider SHALL choose among the
+eligible zero-weight identities in proportion to `1/N_o`: zero counts as
+weight one for this fallback, against the same original denominators.
+The provider SHALL normalize these shares over the eligible set for that
+pick, without redistributing a picked or disabled identity's share to its
+operation's remaining identities. A positive-weight identity outside the
+minimum-delay tie does not suppress its zero fallback.
+
+The provider SHALL recheck eligibility after each firing. A disabled identity
+is ineligible while disabled; if it becomes enabled again before the tie ends
+and has not been picked, it retains its original share and operation weight.
+Thus an eligible positive identity again excludes zero-weight identities even
+after an earlier fallback pick. A picked identity never returns to the tie.
+When no unpicked original tied identity is enabled, the tie ends and the next
+race draws afresh; no later identity is added to this original tie.
+
+For example, original Ready contains `A0`, `A1` of operation `A` and `B0` of
+operation `B`, all due at the same minimum, with both operation weights 0.
+Then `N_A = 2`, `N_B = 1`, and fallback shares are `1/2`, `1/2`, `1`.
+The initial probabilities are `1/4`, `1/4`, `1/2`. After `A0` fires and
+`A1`, `B0` remain enabled, their probabilities are `1/3`, `2/3`, not
+`1/2`, `1/2`. If every identity remains enabled until picked, `B0` is last
+with probability `2 * (1/4) * (1/3) = 1/6`, not `1/4`. This is exactly
+the same tie law as weight one on both operations, as
+[FR-406-AC-7](FR-406-interpret-probabilistic-models.md#acceptance-criteria)
+requires; [TC-2118](../../test-cases/TC-2118-zero-weight-original-ready-tie-shares.md)
+checks both discriminators.
 
 ### Events and measures in time
 
@@ -367,7 +406,7 @@ model and ignore distributions.
 | FR-420-AC-5 | A sample exceeding `max_sample_steps` stops the run with `incomplete`, `limit-reached` naming `max_sample_steps`, its value and how to raise it; an omitted `max_sample_steps` is `2^24`. | Test (TC-374) |
 | FR-420-AC-6 | With `reply` under `delay Call::reply ~ uniform;` the event's probability is 0, the statistical item settles `measured: accepted`, and the every-behaviour claim `NoLateReply` settles `refuted`. | Test (TC-374) |
 | FR-420-AC-7 | A sample that reaches a state with no admissible positive delay and no enabled transition identity before its horizon ends there: on the TC-374 `Lock` model, `probability <= 0.5 [eventually[0 ms, 2 ms] holds(c.phase = B)]` has estimate 1 and settles `measured: rejected`, and `mean of (fraction holds(c.phase = B) over [0 ms, 2 ms]) <= 0.5` counts the locked run as 0, as does the exact route, so the estimate is 0 and it settles `measured: accepted` (FR-420-AC-19). | Test (TC-374) |
-| FR-420-AC-8 | Under a workload with weight 0 on `Call::retry` and weight 1 on `Call::reply`, when both tie at the smallest delay `reply` is taken first and `retry` second; when two weight-0 operations tie with no positive-weight operation, each order has probability `1/2`. The model's `delay` declarations are read from its `delay_distribution` nodes. | Test (TC-1561) |
+| FR-420-AC-8 | Under a workload with weight 0 on `Call::retry` and weight 1 on `Call::reply`, when both tie at the smallest delay and remain enabled, `reply` is taken first and `retry` second; when two weight-0 operations each have one original Ready identity tying with no eligible positive-weight identity, each order has probability `1/2`. For original Ready `A0`, `A1`, `B0` with operation weights `A = B = 0`, the worked case and [TC-2118](../../test-cases/TC-2118-zero-weight-original-ready-tie-shares.md) give `A1 = 1/3`, `B0 = 2/3` after `A0`, and `B0` last with probability `1/6` when all remain enabled. Positive-weight identities outside the minimum do not suppress fallback; exhaustion, disabling and re-enabling within the original tie preserve its original denominators and rechecked positive-first eligibility. The model's `delay` declarations are read from its `delay_distribution` nodes. | Test |
 | FR-420-AC-9 | A timed model with two states `Up` and `Down`, `Up` lasting `delay ~ discrete { 1 ms: 1 }` and `Down` `discrete { 3 ms: 1 }`, each step resetting the one clock, has `long_run_fraction holds(phase = Up) weighted by delay` equal to `1/4`: every cycle has `Y_k = 1` and `L_k = 4`, the estimate is `1/4` with a zero-variance cycle sample and a positive half-width, `>= 1/5` settles `measured: accepted` and `>= 1/3` `measured: rejected`, and each sampled run replays with its delays; the unweighted fraction of the same model is `1/2`. | Test (TC-374) |
 | FR-420-AC-10 | A return to the initial discrete state with a clock above 0 is not a regeneration point. Over `Loop` (state `A` initial with `x = 0`; `A` to `B` after `delay ~ discrete { 1 ms: 1 }`, no reset; `B` to `A` with weight 1 after 1 ms with no reset, or to `Z` with weight 1, `Z` to `A` after 1 ms resetting `x`), the return `B` to `A` has `x = 2 ms` and cuts no cycle, and every cut is a return `Z` to `A` where `x = 0` and no draw is pending; a variant of `Loop` in which no step resets `x` never reaches the initial key and settles `incomplete`, `limit-reached` naming `max_cycle_steps`, its value and the request setting. | Test (TC-374) |
 | FR-420-AC-11 | A model whose initial state moves with weight 1 to a terminal state where `P` holds and with weight 1 to a terminal state where `P` does not settles a delay-weighted long-run fraction `>= 1/4` with estimate the mean of the run limits `1` and `0` (value `1/2`), an interval from FR-408's fixed-sample `N` and `ι`, and `measured: accepted`; the same model's `>= 3/4` settles `measured: rejected`. A cycle of total delay 0 contributes nothing to the denominator, and a run that is not time-locked and whose every cycle has total delay 0 takes the unweighted fraction; a run that reaches a time-locked state counts 0 in numerator and denominator, and `0/0` is not taken as the unweighted fraction, so the locked rule wins over that fall-back (FR-420-AC-19). | Test (TC-374) |
