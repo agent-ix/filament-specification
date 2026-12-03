@@ -13,7 +13,7 @@ relationships:
 
 ## Description
 
-Verify the tie keys, native invocation/outcome order and byte-identical outcomes across worker counts and limits. Scope: FR-804-AC-1 to FR-804-AC-8 and FR-181-AC-34.
+Verify the tie keys, native invocation/outcome order and byte-identical outcomes across worker counts and limits. Scope: FR-804-AC-1 to FR-804-AC-9 and FR-181-AC-34.
 
 ## Test Procedure
 
@@ -37,9 +37,11 @@ Verify the tie keys, native invocation/outcome order and byte-identical outcomes
 7. In separate variants of TC-1951's named native model, change `choose`'s
    result type to `Float32` or `Float64`, fix its frame to the unchanged
    state `S0`, and admit exactly the four result bit patterns in the table
-   below. Select the existing IEEE 754 default floating profile, domain
-   `Int[1,1]`, true goal, empty policy and objective `length`. Reorder the
-   result generation; do not turn the result into the objective.
+   below with a checked finite disjunction of
+   `filament::value::ieee::bitIdentical(result, typed-constant)` predicates.
+   Select the existing IEEE 754 default floating profile, domain `Int[1,1]`,
+   true goal, empty policy and objective `length`. Reorder the result
+   generation; do not turn the result into the objective.
 
    | Result type | Canonical result bits at ordinals 0, 1, 2, 3 |
    | --- | --- |
@@ -73,7 +75,9 @@ Verify the tie keys, native invocation/outcome order and byte-identical outcomes
   negative zero, positive zero and both NaN payloads distinct. The
   objective remains integer `length`; `explored.nan_objectives` is 0,
   because a NaN operation result is not a NaN objective. Equal requests
-  give the same selected step identity independent of generation order.
+  give the same selected step identity independent of generation order. The
+  bit-identity predicates admit each listed NaN payload, and the complete
+  postcondition is evaluated against every extracted candidate.
 - Step 8: the equality-constrained fragment contains exactly `2`. The
   disjunction's complete candidates are checked against the full
   postcondition and produce ordinals 0, 1, 2 for `(0, S0)`, `(0, S2)`,
