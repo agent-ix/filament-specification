@@ -503,22 +503,45 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
 #[test]
 #[trace("FR-336-AC-1")]
 fn type_capability_vectors_cover_each_v1_type_capability() {
+    assert_capability_vectors_cover_inventory("V1-TYPE-", 34, &[]);
+}
+
+#[test]
+#[trace("FR-336-AC-1")]
+fn expression_vectors_cover_grounded_inventory_and_record_missing_routes() {
+    let gaps = ["V1-EXPR-028", "V1-EXPR-029"];
+    assert_capability_vectors_cover_inventory("V1-EXPR-", 29, &gaps);
+    let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for gap in gaps {
+        assert!(
+            tracking.contains(gap),
+            "{gap} records its missing public route"
+        );
+    }
+}
+
+fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize, gaps: &[&str]) {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors are an array");
     let primary = corpus["coverage"]["primary"]
         .as_array()
         .expect("primary coverage is an array");
-    let capabilities = v1_capabilities("V1-TYPE-");
-    assert_eq!(capabilities.len(), 34, "section 2 has 34 capabilities");
+    let inventory = v1_capabilities(prefix);
+    assert_eq!(inventory.len(), count, "{prefix} inventory count");
+    assert!(gaps.iter().all(|gap| inventory.iter().any(|id| id == gap)));
+    let capabilities: Vec<_> = inventory
+        .into_iter()
+        .filter(|id| !gaps.contains(&id.as_str()))
+        .collect();
     let primary_ids: Vec<_> = primary
         .iter()
         .filter_map(|row| row["capability_id"].as_str())
-        .filter(|id| id.starts_with("V1-TYPE-"))
+        .filter(|id| id.starts_with(prefix))
         .collect();
     assert_eq!(
         primary_ids,
         capabilities.iter().map(String::as_str).collect::<Vec<_>>(),
-        "type primary coverage follows the canonical inventory in order"
+        "{prefix} primary coverage follows the grounded inventory in order"
     );
     let root =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");

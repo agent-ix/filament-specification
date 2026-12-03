@@ -1,4 +1,4 @@
 language "ix:native" edition "1-draft";
 profile v = "filament.model.complete/v1";
 model M = "conformance/contracts";
-function f using v(): Integer pure { if true then 1 else M::Counter::add(2) }
+function f using v(r: Reference<M::Counter>): Integer pure { if true then 1 else r.add(2) }

@@ -1,4 +1,6 @@
 language "ix:native" edition "1-draft";
 profile v = "filament.model.complete/v1";
 model M = "conformance/contracts";
-post Advanced using v on M::Counter::add { self.value = pre(self.value) + delta }
+predicate UpdateMatches using v(now: Integer, old: Integer, step: Integer): Boolean { now = old + step }
+post Advanced using v on M::Counter::add { UpdateMatches(self.amount, pre(self.amount), delta) }
+pre ReplacementReady using v on M::Counter::replace { true }

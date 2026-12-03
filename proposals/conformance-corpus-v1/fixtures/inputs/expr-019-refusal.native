@@ -1,4 +1,4 @@
 language "ix:native" edition "1-draft";
 profile v = "filament.model.complete/v1";
 model M = "conformance/contracts";
-pre Ready using v on M::Counter::add { pre(self.value) = 1 }
+pre Ready using v on M::Counter::add { pre(self.amount) = 1 }

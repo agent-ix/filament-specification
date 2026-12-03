@@ -1,4 +1,5 @@
 language "ix:native" edition "1-draft";
 profile v = "filament.model.complete/v1";
 model M = "conformance/contracts";
-invariant Current using v on M::Counter at current { self.value = 1 }
+predicate IsOne using v(x: Integer): Boolean { x = 1 }
+invariant Current using v on M::Counter at current { IsOne(self.amount) }

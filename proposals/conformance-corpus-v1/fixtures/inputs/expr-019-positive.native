@@ -1,4 +1,5 @@
 language "ix:native" edition "1-draft";
 profile v = "filament.model.complete/v1";
 model M = "conformance/contracts";
-pre Ready using v on M::Counter::add { self.value = 1 and delta = 2 }
+predicate PreMatches using v(amount: Integer, step: Integer): Boolean { amount = 1 and step = 2 }
+pre Ready using v on M::Counter::add { PreMatches(self.amount, delta) }

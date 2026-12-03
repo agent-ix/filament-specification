@@ -5,7 +5,9 @@ the closed Draft 2020-12 structural schema identified by
 `filament.conformance-corpus/v1`.
 `fixtures/complete-v1.json` contains the formatter example and positive and
 refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
-section-2 V1-TYPE capabilities. Grounded backend/tool pairs cover V1-BACK-005,
+section-2 V1-TYPE capabilities. Section 3 has pairs for 27 grounded V1-EXPR
+capabilities and records two missing public routes below.
+Grounded backend/tool pairs cover V1-BACK-005,
 V1-BACK-025, V1-TOOL-002, V1-TOOL-004 and V1-TOOL-010. The Protocol section
 lists the seven grounded protocol pairs.
 
@@ -120,6 +122,58 @@ The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-005 and
 V1-BACK-025 have primary rows and vectors here. BACK-005 records the current
 named `prove` refusal before source reading; BACK-025 records the TLA+ export
 pair. The other 23 Section 7 capabilities are not claimed as covered.
+
+## Expressions, queries and contracts
+
+The EXPR cases exercise lexical bindings, checked predicate/function calls,
+termination measures, exact arithmetic, IEEE relations and collection queries.
+Model-backed cases distinguish reference identity from equal field values,
+navigate an explicitly listed relationship extent, and bind state clauses to
+their selected observations. Pre and post values differ: the pre value is one,
+the post value three, and the immutable operation argument two. The capture
+case must retain its pre object while reading the post receiver separately.
+Frame inputs record actual writes and exact creation/deletion inventories.
+The frame refusal supplies one valid field under conflicting every-object and
+receiver scopes. Its semantic-IR input is an independently authored variant of
+the standard's counter fixture; both references resolve before the conflicting
+grant is refused (FR-013). It does not claim native-model missing-field
+diagnostic coverage.
+
+State comparisons are authored as pure predicate calls over the selected
+values. FSL FR-265 ends its witness walk at that call, so FR-266 assigns the
+result `closed-scope` without a separating record. The predicates still read
+the selected amount and arguments: changing the current amount or the
+invocation result produces a false boundary. No witness is discarded and no
+producer-assigned expression identity is copied into an expected result.
+
+Clause cases select the existing public `native-run/1` operation and compare
+the complete outcome envelope. Source refusals use a typed runtime or compile
+result with its operation-defined location. The stage cases assert the
+native compile result's `source` or `check` stage and the execute envelope's
+`S6a`; those cases do not establish every admission, lowering or observation
+phase in the inventory's wider stage contract.
+
+The state refusals check forbidden historical reads during compilation.
+They do not claim runtime wrong-anchor rejection. That negative remains a
+consumer gap: native-run mode returns a full outcome whose refusal is inside
+`diagnostics`, while `RefusalDisposition` matches top-level `code` and `cause`.
+Freezing unconstrained diagnostic messages or hints in a complete value oracle
+would not supply a standard-owned refusal projection.
+
+`V1-EXPR-027` covers concrete unbounded-collection value evaluation under
+FR-346-AC-7. A finite supplied value is tested by visiting its occurrences;
+that result is never presented as proof over the declared unbounded domain.
+
+Two pairs remain explicit STD-702 gaps and have no primary coverage claim:
+
+- `V1-EXPR-028`: the general authored induction base/step/order input and its
+  native carrier are ungrounded. Temporal k-induction and a terminating
+  recursive function do not substitute for FR-347's obligation.
+- `V1-EXPR-029`: the public analyze route negotiates composition, but the
+  frozen production registry has no composition backend for the required
+  success and interface-mismatch pair. The runtime corpus adapter does not
+  admit analysis negotiation. FR-1044's provider test fixture is not a
+  production provider and is not copied into this corpus.
 
 ## Section-8 evidence-backed vectors
 
