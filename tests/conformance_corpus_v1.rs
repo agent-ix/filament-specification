@@ -1228,3 +1228,128 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
         "an FR-255 setting name is the consumer decoder's refusal, not the schema's"
     );
 }
+
+/// Section 8 rows with no grounded vector; each is recorded with its reason
+/// and tracking key in the corpus README instead of a guessed pair.
+fn section_8_gaps() -> [&'static str; 15] {
+    [
+        "V1-EVID-001",
+        "V1-EVID-003",
+        "V1-EVID-004",
+        "V1-EVID-006",
+        "V1-EVID-007",
+        "V1-EVID-008",
+        "V1-EVID-009",
+        "V1-TOOL-001",
+        "V1-TOOL-003",
+        "V1-TOOL-005",
+        "V1-TOOL-006",
+        "V1-TOOL-007",
+        "V1-TOOL-008",
+        "V1-TOOL-011",
+        "V1-TOOL-012",
+    ]
+}
+
+/// Every section-8 id is either grounded (a primary row with a positive and a
+/// refusal vector) or a recorded gap with a reason and tracking key.
+#[test]
+#[trace("FR-336-AC-1")]
+fn section_8_capabilities_are_grounded_or_recorded_gaps() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let primary: Vec<&str> = corpus["coverage"]["primary"]
+        .as_array()
+        .expect("primary coverage is an array")
+        .iter()
+        .filter_map(|row| row["capability_id"].as_str())
+        .collect();
+    let gaps = section_8_gaps();
+    let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
+
+    let mut inventory = v1_capabilities("V1-EVID-");
+    inventory.extend(v1_capabilities("V1-TOOL-"));
+    assert_eq!(inventory.len(), 7 + 11, "section 8 inventory count");
+
+    for capability in &inventory {
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability.as_str())
+            .collect();
+        if gaps.contains(&capability.as_str()) {
+            assert!(
+                !primary.contains(&capability.as_str()) && cases.is_empty(),
+                "{capability} is a gap and carries no guessed vector"
+            );
+            let row = tracking
+                .lines()
+                .find(|line| line.starts_with(&format!("| {capability} |")))
+                .unwrap_or_else(|| panic!("{capability} records its gap"));
+            let cells: Vec<_> = row.split('|').map(str::trim).collect();
+            assert!(cells[2].len() > 20, "{capability} states its reason");
+            assert!(
+                ["STD-", "QSL-", "VER-", "IR-"]
+                    .iter()
+                    .any(|key| cells[3].contains(key)),
+                "{capability} names a tracking key"
+            );
+        } else {
+            assert!(
+                primary.contains(&capability.as_str()),
+                "{capability} is in coverage.primary"
+            );
+            for class in ["positive", "refusal"] {
+                assert!(
+                    cases.iter().any(|vector| vector["class"] == class),
+                    "{capability} has a {class} vector"
+                );
+            }
+        }
+    }
+    assert_eq!(
+        inventory
+            .iter()
+            .filter(|id| !gaps.contains(&id.as_str()))
+            .count(),
+        3,
+        "only TOOL-002, TOOL-004 and TOOL-010 are grounded in section 8"
+    );
+}
+
+/// A refusal in a V1-TOOL, V1-EVID or V1-BACK-005 vector names a nonempty
+/// code, cause and locus; an `unsupported_operation` refusal also names its
+/// flip key. This is a STD-707 corpus rule, not a per-capability FR-336-AC-1
+/// criterion, so it carries no trace tag.
+#[test]
+fn tool_refusals_name_code_cause_locus_and_flip_key() {
+    let corpus = parsed(FIXTURE);
+    let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for vector in corpus["vectors"].as_array().expect("vectors") {
+        let capability = vector["capability_id"].as_str().expect("capability id");
+        if !(capability.starts_with("V1-TOOL-")
+            || capability.starts_with("V1-EVID-")
+            || capability == "V1-BACK-005")
+        {
+            continue;
+        }
+        let id = vector["id"].as_str().expect("vector id");
+        let expected = &vector["expected"];
+        if expected["disposition"] != "refusal" {
+            continue;
+        }
+        for member in ["code", "cause"] {
+            assert!(
+                expected[member].as_str().is_some_and(|v| !v.is_empty()),
+                "{id} has a nonempty {member}"
+            );
+        }
+        assert!(expected["details"]["locus"].is_object(), "{id} has a locus");
+        if expected["code"] == "unsupported_operation" {
+            assert!(
+                tracking.lines().any(|line| line.contains(id)
+                    && ["QSL-", "STD-"].iter().any(|key| line.contains(key))),
+                "{id} records the key that removes its refusal"
+            );
+        }
+    }
+}
