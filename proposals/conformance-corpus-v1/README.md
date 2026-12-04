@@ -8,7 +8,7 @@ refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
 section-2 V1-TYPE capabilities. Section 3 has pairs for 27 grounded V1-EXPR
 capabilities and records two missing public routes below. Section 4 has 21
 monitor/source pairs with five gaps listed below.
-Grounded backend/tool pairs cover V1-BACK-005,
+Grounded backend/tool pairs cover V1-BACK-005, V1-BACK-014, V1-BACK-019,
 V1-BACK-025, V1-TOOL-002, V1-TOOL-004 and V1-TOOL-010. The Protocol section
 lists the seven grounded protocol pairs.
 
@@ -86,10 +86,10 @@ Compile refusals use `native-run-result/2`. Native locations contain
 `locus`. `expected.details.details` selects the command-error details member;
 `expected.details.locus` selects a top-level locus.
 
-The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-005 and
-V1-BACK-025 have primary rows and vectors here. BACK-005 records the current
+The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-005, 014, 019 and
+025 have primary rows and vectors here. BACK-005 records the current
 named `prove` refusal before source reading; BACK-025 records the TLA+ export
-pair. Rows 001 to 012 other than 005 are recorded as gaps in the section below.
+pair; BACK-014 and BACK-019 record the same refusal. Every other row of 001 to 024 is a recorded gap in the sections below.
 
 ## Expressions, queries and contracts
 
@@ -374,3 +374,40 @@ Each pair must be authored from its owning requirements before candidate
 execution confirms it. Candidate output is an execution receipt, not an
 independently specified oracle. A refusal before the selected capability
 runs does not establish that capability's negative case.
+
+## Backend vectors V1-BACK-013 through V1-BACK-024 (STD-706, part B)
+
+`fsl prove` is unrouted today: it refuses `unsupported_operation` /
+`operation-not-routed`, exit 21, before reading a request (FR-833,
+FR-002-AC-25). V1-BACK-014 and V1-BACK-019 therefore record that refusal as the
+expected result of both their positive and refusal vectors, like V1-BACK-005.
+Each flips when QSL-4095 routes `prove`; the route refusal is the only recorded
+outcome, so the recipes' `unsupported_projection` observations are not claimed.
+The refusal-side change of each recipe (a descriptor advertising
+`operation-contract` alone for BACK-014, an induction request against a
+quantification-only descriptor for BACK-019) is part of the prove request,
+which has no authored form yet, so the refusal vectors share their program
+with the positive vectors.
+
+| Vector | Flip key |
+| --- | --- |
+| `V1-BACK-014-positive` | `QSL-4095` |
+| `V1-BACK-014-refusal` | `QSL-4095` |
+| `V1-BACK-019-positive` | `QSL-4095` |
+| `V1-BACK-019-refusal` | `QSL-4095` |
+
+The other ten capabilities have no primary coverage; each is a recorded gap
+tracked by STD-706 and the inventory's recipe row:
+
+| Capability | Gap |
+| --- | --- |
+| V1-BACK-013 | NFR-061/TC-147 audit verdicts need the BACK-010 output package and dependency manifests; the recipe assigns no CLI code or locus. |
+| V1-BACK-015 | The writer/strict-reader of `native-run-result/2` is a library boundary with no corpus adapter; the complete case D envelope is not authored (inventory "State-result construction"). |
+| V1-BACK-016 | The same missing reader adapter; `UnsupportedFormat` is a library result, not a catalog code and locus. |
+| V1-BACK-017 | SPEC DECISION in the inventory: no owning decomposition declaration, executable encoding or FR-290 kind rule. |
+| V1-BACK-018 | Registry-seam registration (provider vector `kani-hello`) has no corpus adapter or CLI route. |
+| V1-BACK-020 | Verus emission needs the ConfigVersion construction, a Verus run and the emitted bytes; the `missing-name` refusal has no authored locus. |
+| V1-BACK-021 | The binding result and `malformed-declaration` span are typed library outputs of the SHOP construction; no authored source bytes or adapter. |
+| V1-BACK-022 | `ExportRefusal::Unbound` is an export-seam library result with no corpus adapter. |
+| V1-BACK-023 | The refinement certificate check is a Rust test construction (`World::new`, `certificate(request, 7)`); no adapter or input bytes. |
+| V1-BACK-024 | The comparator's 256 recorded member verdicts have no corpus form or adapter; the `VV-01` model exists only as a provider vector. |

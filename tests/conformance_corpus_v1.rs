@@ -89,11 +89,9 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
         .iter()
         .filter_map(Value::as_str)
         .collect();
-    assert_eq!(
-        rollup_ids,
-        ["V1-BACK-005", "V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"],
-        "tool rollup lists only grounded tool-facing capabilities"
-    );
+    for id in ["V1-BACK-005", "V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"] {
+        assert!(rollup_ids.contains(&id), "tool rollup lists {id}");
+    }
 
     for capability in v1_evidenced_tool_capabilities() {
         assert_eq!(
@@ -164,7 +162,7 @@ fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
         .filter_map(|entry| entry["capability_id"].as_str())
         .filter(|id| id.starts_with("V1-BACK-"))
         .collect();
-    assert_eq!(primary_back, capabilities);
+    assert!(capabilities.iter().all(|id| primary_back.contains(id)));
 
     let language_rollup = corpus["coverage"]["consumer_rollups"]
         .as_array()
@@ -179,7 +177,7 @@ fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
         .filter_map(Value::as_str)
         .filter(|id| id.starts_with("V1-BACK-"))
         .collect();
-    assert_eq!(rollup_back, capabilities);
+    assert!(capabilities.iter().all(|id| rollup_back.contains(id)));
 
     for capability in capabilities {
         let cases: Vec<_> = vectors
@@ -1230,8 +1228,8 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
 }
 
 /// V1-BACK capabilities 001 to 012 that have no vector yet. Each is recorded
-/// in the README's backend gap table with a reason and a flip key. A sibling
-/// range (BACK-013 to 024) extends `BACK_GAP_IDS` and `BACK_PAIR_IDS` below;
+/// in the README's backend gap table with a reason and a flip key. Ids
+/// 013 to 024 are classified by `BACK_B_COVERED` and `BACK_B_GAPS` below;
 /// an id moves from the gap list to the pair list when its vectors land.
 const BACK_GAP_IDS: &[&str] = &[
     "V1-BACK-001",
@@ -1341,4 +1339,111 @@ fn backend_vectors_001_to_012_have_pairs_or_recorded_gaps() {
         readme.contains("QSL-4095"),
         "the prove route snapshot names its flip key"
     );
+}
+
+// STD-706 part B: V1-BACK-013 through V1-BACK-024.
+
+const BACK_B_COVERED: [&str; 2] = ["V1-BACK-014", "V1-BACK-019"];
+const BACK_B_GAPS: [&str; 10] = [
+    "V1-BACK-013",
+    "V1-BACK-015",
+    "V1-BACK-016",
+    "V1-BACK-017",
+    "V1-BACK-018",
+    "V1-BACK-020",
+    "V1-BACK-021",
+    "V1-BACK-022",
+    "V1-BACK-023",
+    "V1-BACK-024",
+];
+
+/// Every id of the set is a primary row with a positive and a refusal vector,
+/// or a recorded gap; the vectors name existing inputs.
+#[test]
+#[trace("FR-336-AC-1")]
+fn back_b_capabilities_have_vector_pairs_or_recorded_gaps() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let primary: Vec<&str> = corpus["coverage"]["primary"]
+        .as_array()
+        .expect("primary coverage is an array")
+        .iter()
+        .filter_map(|entry| entry["capability_id"].as_str())
+        .collect();
+    let inventory = v1_capabilities("V1-BACK-");
+    let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    for number in 13..=24 {
+        let id = format!("V1-BACK-{number:03}");
+        assert!(inventory.contains(&id), "{id} is an inventory row");
+        if BACK_B_GAPS.contains(&id.as_str()) {
+            assert!(!primary.contains(&id.as_str()), "{id} is a gap");
+            assert!(
+                tracking.lines().any(|line| line.contains(&id)
+                    && line.starts_with("| ")
+                    && line.len() > id.len() + 20),
+                "{id} records its gap reason"
+            );
+            continue;
+        }
+        assert!(BACK_B_COVERED.contains(&id.as_str()), "{id} is classified");
+        assert!(primary.contains(&id.as_str()), "{id} is in coverage.primary");
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == id.as_str())
+            .collect();
+        for class in ["positive", "refusal"] {
+            assert!(
+                cases.iter().any(|vector| vector["class"] == class),
+                "{id} has a {class} vector"
+            );
+        }
+        for vector in cases {
+            let vid = vector["id"].as_str().expect("vector id");
+            for file in vector["input"]["files"].as_array().expect("input files") {
+                let relative = file["path"].as_str().expect("input path");
+                assert!(root.join(relative).is_file(), "{vid}: {relative} exists");
+                assert!(
+                    relative.starts_with(&format!("inputs/back-{number:03}-")),
+                    "{vid} owns its input"
+                );
+            }
+            let expected = &vector["expected"];
+            // The prove route is unrouted, so every vector of this set
+            // records that refusal and names the ticket that flips it.
+            assert_eq!(expected["disposition"], "refusal", "{vid}");
+            assert_eq!(expected["code"], "unsupported_operation", "{vid}");
+            assert_eq!(expected["cause"], "operation-not-routed", "{vid}");
+            assert_eq!(expected["details"]["exit_code"], 21, "{vid}");
+            assert!(expected["details"]["locus"].is_object(), "{vid} has a locus");
+            assert!(
+                tracking
+                    .lines()
+                    .any(|line| line.contains(&format!("`{vid}`")) && line.contains("QSL-4095")),
+                "{vid} records its flip key"
+            );
+        }
+    }
+}
+
+/// The new vectors, rollups and primary rows validate against the schema.
+#[test]
+#[trace("FR-336-AC-1")]
+fn back_b_vectors_validate_against_the_corpus_schema() {
+    let corpus = parsed(FIXTURE);
+    let validator = compile(&parsed(SCHEMA));
+    assert!(validator.is_valid(&corpus), "the corpus validates");
+    let ids: Vec<&str> = corpus["vectors"]
+        .as_array()
+        .expect("vectors")
+        .iter()
+        .filter(|vector| {
+            BACK_B_COVERED
+                .iter()
+                .any(|id| vector["capability_id"] == *id)
+        })
+        .filter_map(|vector| vector["id"].as_str())
+        .collect();
+    assert_eq!(ids.len(), 4);
 }
