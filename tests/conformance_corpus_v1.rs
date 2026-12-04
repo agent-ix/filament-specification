@@ -93,8 +93,13 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
         rollup_ids,
         [
             "V1-BACK-005",
+            "V1-BACK-015",
+            "V1-BACK-016",
             "V1-EVID-003",
             "V1-EVID-004",
+            "V1-EVID-007",
+            "V1-EVID-008",
+            "V1-EVID-009",
             "V1-TOOL-002",
             "V1-TOOL-004",
             "V1-TOOL-010",
@@ -173,7 +178,12 @@ fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
         .filter_map(|entry| entry["capability_id"].as_str())
         .filter(|id| id.starts_with("V1-BACK-"))
         .collect();
-    assert_eq!(primary_back, capabilities);
+    // BACK-015 and 016 are `tool` / `read-result` pairs, checked with the
+    // result-reader vectors below.
+    assert_eq!(
+        primary_back,
+        [capabilities.as_slice(), &["V1-BACK-015", "V1-BACK-016"]].concat()
+    );
 
     let language_rollup = corpus["coverage"]["consumer_rollups"]
         .as_array()
@@ -1312,8 +1322,6 @@ const BACK_GAP_IDS: &[&str] = &[
     "V1-BACK-012",
     "V1-BACK-013",
     "V1-BACK-014",
-    "V1-BACK-015",
-    "V1-BACK-016",
     "V1-BACK-017",
     "V1-BACK-018",
     "V1-BACK-019",
@@ -1326,7 +1334,18 @@ const BACK_GAP_IDS: &[&str] = &[
 
 /// V1-BACK capabilities of the range that carry a positive and a refusal
 /// vector.
-const BACK_PAIR_IDS: &[&str] = &["V1-BACK-005"];
+/// A refusal is located by `details.locus`; a `read-result` refusal names the
+/// document member the reader refuses in `details.member` instead.
+fn is_located(vector: &Value) -> bool {
+    let details = &vector["expected"]["details"];
+    if vector["subject"]["operation"] == "read-result" {
+        details["member"].as_str().is_some_and(|member| !member.is_empty())
+    } else {
+        details["locus"].is_object()
+    }
+}
+
+const BACK_PAIR_IDS: &[&str] = &["V1-BACK-005", "V1-BACK-015", "V1-BACK-016"];
 
 #[test]
 #[trace("FR-336-AC-1")]
@@ -1379,7 +1398,7 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
                         "{id} has a nonempty {member}"
                     );
                 }
-                assert!(expected["details"]["locus"].is_object(), "{id} has a locus");
+                assert!(is_located(vector), "{id} has a locus or, for a result read, a member");
             }
         }
     }
@@ -1413,13 +1432,10 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
 
 /// Section 8 rows with no grounded vector; each is recorded with its reason
 /// and tracking key in the corpus README instead of a guessed pair.
-fn section_8_gaps() -> [&'static str; 11] {
+fn section_8_gaps() -> [&'static str; 8] {
     [
         "V1-EVID-001",
         "V1-EVID-006",
-        "V1-EVID-007",
-        "V1-EVID-008",
-        "V1-EVID-009",
         "V1-TOOL-001",
         "V1-TOOL-003",
         "V1-TOOL-005",
@@ -1489,8 +1505,8 @@ fn section_8_capabilities_are_grounded_or_recorded_gaps() {
             .iter()
             .filter(|id| !gaps.contains(&id.as_str()))
             .count(),
-        7,
-        "only TOOL-002, TOOL-004, TOOL-010, TOOL-011, TOOL-012, EVID-003 and EVID-004 are grounded in section 8"
+        10,
+        "only TOOL-002, TOOL-004, TOOL-010, TOOL-011, TOOL-012 and EVID-003, 004, 007, 008, 009 are grounded in section 8"
     );
 }
 
@@ -1521,7 +1537,7 @@ fn tool_refusals_name_code_cause_locus_and_flip_key() {
                 "{id} has a nonempty {member}"
             );
         }
-        assert!(expected["details"]["locus"].is_object(), "{id} has a locus");
+        assert!(is_located(vector), "{id} has a locus or, for a result read, a member");
         if expected["code"] == "unsupported_operation" {
             assert!(
                 tracking.lines().any(|line| line.contains(id)
@@ -1614,4 +1630,60 @@ fn residual_rows_of_grounded_capabilities_name_a_ticket_key() {
         );
     }
     assert!(readme.contains("`QSL-4233`"), "EVID-003 residual cites QSL-4233");
+}
+
+/// Each `tool` / `read-result` capability has one primary row, a positive and
+/// a refusal vector, existing input files, a whole-document positive value and
+/// a refusal that names its member (README "Result-reader vectors").
+#[test]
+#[trace("FR-336-AC-1")]
+fn read_result_capabilities_have_one_primary_row_and_complete_pairs() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let primary = corpus["coverage"]["primary"].as_array().expect("primary");
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    for capability in [
+        "V1-BACK-015",
+        "V1-BACK-016",
+        "V1-EVID-007",
+        "V1-EVID-008",
+        "V1-EVID-009",
+    ] {
+        assert_eq!(
+            primary
+                .iter()
+                .filter(|row| row["capability_id"] == capability)
+                .count(),
+            1,
+            "{capability} has one primary row"
+        );
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability)
+            .collect();
+        for class in ["positive", "refusal"] {
+            assert!(
+                cases.iter().any(|vector| vector["class"] == class),
+                "{capability} has a {class} vector"
+            );
+        }
+        for vector in cases {
+            let id = vector["id"].as_str().expect("vector id");
+            assert_eq!(vector["subject"]["operation"], "read-result", "{id}");
+            let files = vector["input"]["files"].as_array().expect("files");
+            assert_eq!(files.len(), 1, "{id} lists one result document");
+            let path = root.join(files[0]["path"].as_str().expect("path"));
+            let bytes = std::fs::read(&path).unwrap_or_else(|_| panic!("{id}: input exists"));
+            let expected = &vector["expected"];
+            if vector["class"] == "positive" {
+                assert_eq!(expected["disposition"], "value", "{id}");
+                let document: Value = serde_json::from_slice(&bytes).expect("document");
+                assert_eq!(expected["value"], document, "{id}: read-back equality");
+            } else {
+                assert_eq!(expected["disposition"], "refusal", "{id}");
+                assert!(is_located(vector), "{id} names its member");
+            }
+        }
+    }
 }
