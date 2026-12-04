@@ -64,6 +64,7 @@ restate a fact the package already holds.
 | `declaration` | optional (Selection) | optional (Selection) | optional (Selection) |
 | `limits` | optional, `synthesis.*` names below | optional, FR-801's names | optional, FR-801's names |
 | `accounting` | optional, `ScalarLimitsV1` counters | as FR-805 | as FR-805 |
+| `i2` | not admitted | optional, as FR-805 | optional, as FR-805 |
 | `deadline_ms` | optional | as FR-805 | as FR-805 |
 | `initial` | not admitted | required (FR-805) | not admitted |
 | `policy` | not admitted | optional (FR-805) | optional (FR-805) |
