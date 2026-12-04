@@ -8,8 +8,9 @@ refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
 section-2 V1-TYPE capabilities. Section 3 has pairs for 27 grounded V1-EXPR
 capabilities and records two missing public routes below. Section 4 has 21
 monitor/source pairs with five gaps listed below.
-Grounded backend/tool pairs cover V1-BACK-005,
-V1-BACK-025, V1-EVID-003, V1-EVID-004, V1-TOOL-002, V1-TOOL-004, V1-TOOL-010,
+Grounded backend/tool pairs cover V1-BACK-005, V1-BACK-015, V1-BACK-016,
+V1-BACK-025, V1-EVID-003, V1-EVID-004, V1-EVID-007, V1-EVID-008 (collection
+and protocol), V1-EVID-009, V1-TOOL-002, V1-TOOL-004, V1-TOOL-010,
 V1-TOOL-011 and V1-TOOL-012. The Protocol section
 lists the seven grounded protocol pairs.
 
@@ -183,9 +184,6 @@ absent, so no register row is cited.
 | --- | --- | --- |
 | V1-EVID-001 | SPEC DECISION: FR-310 and TC-230 define no attachment constructors or input wire for the typed graph entities. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `VER-4` owns the ledger breadth (`OBS-6` is not a direct flip) |
 | V1-EVID-006 | SPEC DECISION: FR-312 defines no lineage attachment constructors or wire. `replay-request.json` is a closed-shape example, not an executable lineage fixture. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `VER-4`, `IR-92` |
-| V1-EVID-007 | Direct strict-reader input (the protocol-analysis `realizability-refuted` `expected` object, JCS-encoded) has no corpus subject; the clause-result adapter is unfinished. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `QSL-4097` (adapter dependency, not a semantic flip) |
-| V1-EVID-008 | Same reader boundary for the protocol, collection (state-result case D) and temporal families; case D and the temporal constructor are Rust test builders, not corpus bytes. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `QSL-4097` |
-| V1-EVID-009 | Case Z and its two reader refusals are Rust builders consumed by a direct reader; no corpus subject. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `QSL-4097` |
 | V1-TOOL-001 | Rust library API (typed predecessors, compile-fail wrong-artifact case); not a corpus consumer. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `QSL-4095` is prove routing only |
 | V1-TOOL-003 | The outcomes are assigned by FR-302-AC-1/2 (byte-identical CST; recovery edits and located spans, no package); the corpus has no CST parse subject or adapter. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
 | V1-TOOL-005 | SPEC DECISION: FR-304 defines no query constructors, renderer identities or request construction; `render` is unrouted in the inventory snapshot. No open owner exists for the decision itself. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
@@ -273,8 +271,6 @@ selected capability runs does not establish that capability's negative case.
 | V1-BACK-012 | The recipe is an authority-chain audit verdict with no executable subject, code or locus. Key IR-91. |
 | V1-BACK-013 | NFR-061/TC-147 audit verdicts need the BACK-010 output package and dependency manifests; the recipe assigns no CLI code or locus. Key IR-91 (common breadth). |
 | V1-BACK-014 | The recipe is a `native-prove/1` request over the `VV-01` source (`x + 1 > x` over `Int[0,255]`) with a registered backend advertising `operation-contract` alone; no request document is authored and the refusal (`unsupported_projection` / `unsupported-requested-capability`) is not measured. Key QSL-4219 (native-prove/1 request authoring). |
-| V1-BACK-015 | The writer/strict-reader of `native-run-result/2` is a library boundary with no corpus adapter; the complete case D envelope is not authored. Key QSL-45 (producer, Done; the adapter is the gap). |
-| V1-BACK-016 | The same missing reader adapter; `UnsupportedFormat` is a library result, not a catalog code and locus. Key QSL-45 (Done; the adapter is the gap). |
 | V1-BACK-017 | SPEC DECISION in the inventory: no owning decomposition declaration, executable encoding or FR-290 kind rule. Key VER-2 (implementation owner, Backlog). |
 | V1-BACK-018 | Registry-seam registration (provider vector `kani-hello`) has no corpus adapter or CLI route. Key QSL-46 (registry, Done; the adapter is the gap). |
 | V1-BACK-019 | The positive recipe is a `native-prove/1` request against an SMT backend registration (cvc5 with Z3 cross-check); no cvc5 backend is registered and no request document is authored. Key IR-34 (cvc5 backend, Backlog). |
@@ -548,3 +544,40 @@ the integration owner. It records no new qualification result, generic feature
 unsupported row, invented flip ticket or spec decision. The remaining typed API
 or adapter work above has defined product semantics; absent corpus integration
 is not a missing normative rule.
+
+## Result-reader vectors (`tool/read-result`)
+
+V1-BACK-015, V1-BACK-016 and V1-EVID-007, 008 and 009 are vectors of the
+subject `tool` / `read-result`. The vector lists exactly one `input` file: a
+typed result document whose bytes are given to the strict
+`native-run-result/2` reader as supplied, with no new input kind. The
+documents are the recipe constructions: case D and case Z are the writer
+output of the state-result construction, and the protocol document is the
+`.expected` object of `realizability-refuted` in
+[`../protocol-analysis/vectors.json`](../protocol-analysis/vectors.json).
+Each refusal input differs from its positive input in exactly the one member
+the recipe names.
+
+Admission is read-back equality (FR-352-AC-14, FR-352-AC-30): the expected
+value of every positive is the whole admitted document, so the deciding
+integer, index, quantifier, value path and trace position (a decimal string)
+are all asserted as the recipes name them, and nothing is relabelled.
+
+The wrong or absent identifier is `unknown_wire` / `unsupported-version`
+(FR-014-AC-3, FR-352-AC-2). **Harness projection:** `details.member` is a
+projection of the harness for every refusal of this subject, including the
+`unknown_wire` ones (`format` there); the criteria require only that the
+refusal name the member. Every other refusal expects code
+`invalid_runtime_input`, the member the recipe names, and the cause
+`read-refused`. That cause is a harness constant: the library's error kinds
+are not catalog causes and no criterion assigns a cause to these refusals, so
+a conforming reader is compared on code and member only. V1-EVID-009's
+disagreement refusal pins member `witness`; a reader could equally name
+`basis`, so the harness projects the disagreement onto `witness`.
+
+Residual rows for the recipes' remaining parts:
+
+| Part | Why there is no vector | Key |
+| --- | --- | --- |
+| V1-EVID-008 temporal family | The written temporal violation record (position 2, element 0, index 1, `counterexample` under `disposition.temporal`) is built by a Rust test constructor; no authored `native-run-result/2` document exists. | QSL-4219 (author the document) |
+| V1-EVID-007 request-side refusal | Removing `assessed_root.observation` from the request gives `invalid_runtime_input` / `missing-member`; this belongs to the request reader, not the result reader. | QSL-4219 (request-reader owner) |
