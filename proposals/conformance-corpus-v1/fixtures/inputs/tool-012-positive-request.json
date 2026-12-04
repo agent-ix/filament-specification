@@ -1,0 +1,1 @@
+{"entries":[{"child":{"authority":"agent-ix","identity":"inputs/tool-012-refused-child.native","path":"inputs/tool-012-refused-child.native"},"dependencies":[],"kind":"case","packages":[],"parent":{"authority":"agent-ix","identity":"inputs/tool-012-refused-parent.native","path":"inputs/tool-012-refused-parent.native"}}],"format":"refinement-gate/1","gate":"layering"}

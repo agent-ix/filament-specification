@@ -179,8 +179,6 @@ absent, so no register row is cited.
 | Capability | Why there is no vector | Tracking |
 | --- | --- | --- |
 | V1-EVID-001 | SPEC DECISION: FR-310 and TC-230 define no attachment constructors or input wire for the typed graph entities. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `VER-4` owns the ledger breadth (`OBS-6` is not a direct flip) |
-| V1-EVID-003 | The refusal mutates the corpus copy (drops `class` of vector 0) and the qualification-boundary missing-vector gap; the corpus has no consumer operation that validates a corpus or runs `xtask qualify`. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `VER-4`; `QSL-2049` is CI coverage |
-| V1-EVID-004 | The scope/report comparison boundary takes typed statuses (`passed`, `unexecuted`, `unsupported`); the corpus has no scope-report subject or input kind. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `VER-4`; `QSL-603` Done |
 | V1-EVID-006 | SPEC DECISION: FR-312 defines no lineage attachment constructors or wire. `replay-request.json` is a closed-shape example, not an executable lineage fixture. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `VER-4`, `IR-92` |
 | V1-EVID-007 | Direct strict-reader input (the protocol-analysis `realizability-refuted` `expected` object, JCS-encoded) has no corpus subject; the clause-result adapter is unfinished. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `QSL-4097` (adapter dependency, not a semantic flip) |
 | V1-EVID-008 | Same reader boundary for the protocol, collection (state-result case D) and temporal families; case D and the temporal constructor are Rust test builders, not corpus bytes. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `QSL-4097` |
@@ -191,9 +189,55 @@ absent, so no register row is cited.
 | V1-TOOL-006 | Needs the driver's third-party process provider executable and its frame protocol; the corpus has no provider-configuration input kind. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
 | V1-TOOL-007 | FR-306-AC-4 assigns the outcomes (unknown argument exit 20, unsupported backend exit 21); the corpus has no `tool` run-with-engine subject or adapter, and its refusal form needs a code and cause the recipe does not spell. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
 | V1-TOOL-008 | Needs three sources under supplied library identities `L`, `Z` and main; the corpus input has no identity-labelled library kind. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
-| V1-TOOL-011 | Typed gate over two designated source provisions with `document_identity`; the corpus has no gate subject. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
-| V1-TOOL-012 | Typed gate over a child/parent profile edge; the compile half alone would not exercise the gate. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
 
+
+## Gate and corpus-qualification vectors (QSL-4219)
+
+Two `tool` operations carry typed documents as `input` files, selected by
+their `format` member, and add no schema member.
+
+- `refinement-gate` (`refinement-gate/1`) runs the FR-340 versioning gate or
+  the FR-345 layering gate over `entries`, each the gate's existing
+  `pair.json` or `entry.json`. The expected value is the gate's complete
+  report: every case result, the verdict and its exit code. A regression or
+  a tool failure is a typed value of this operation, not a refusal code, so
+  those vectors are class `refusal` with disposition `value`. For `layering`
+  the report holds only the supplied entries; missing-edge, distinguishing
+  and witness coverage failures for entries the request does not supply are
+  omitted.
+  - `V1-TOOL-011-positive`: both revisions hold function `test` (`x >= 0`)
+    over identity `example/compat`, argument 0: `holds`, exit 0.
+    `-refusal-regression` replaces only the superseding `>=` with `>`: the
+    argument-0 case is a `regression` (exit 10) and the argument-1 case
+    still `holds`. `-refusal-identity-changed` supplies a different document
+    identity: tool failure, exit 30, no case run. The unresolved exits 21 and
+    22 name no concrete input and have no vector.
+  - `V1-TOOL-012-positive-refusal-preserved`: both sides refuse with
+    `missing_declaration` / `missing-name` (`absentName`): `holds`, both
+    codes retained. `-positive-admitted-not-applicable`: both sides admit:
+    `not applicable`. `-refusal-renamed-child` renames the child function:
+    tool failure, exit 30, before comparison. The recipe's
+    distinguishing-unit constructor (`time M dense unit ms;`) is not
+    authored: the recipe names its result only in prose.
+- `qualify-corpus` (`qualify-corpus/1`) names the listed `complete-v1.json`
+  as `corpus`.
+  - `mode: admit` removes the listed JSON pointers from a copy and reports
+    whether the runner's own corpus preflight admits it (`admitted`, and
+    each preflight reason). `V1-EVID-003-positive` admits the published
+    corpus; `-refusal-class-removed` drops `/vectors/0/class` and is refused
+    at `/vectors/0/class`. The recipe's second half (removing a required
+    positive vector so that qualification retains a missing-vector gap) is
+    not authored: the runner has no required-class rule, so a capability with
+    one vector left still passes, and no recipe names a capability to empty.
+  - `mode: scope-report` lists, per scope, vectors with a status of `passed`,
+    `failed`, `unsupported` or `unexecuted` (FR-311) and reports `complete`
+    and the `gaps`. `V1-EVID-004-positive` selects `V1-SRC-001-positive` and
+    `V1-SRC-001-refusal` (language) as `passed` and a separately named
+    monitor scope with one required `unexecuted` vector. The label
+    `V1-EVID-004-monitor-required` is authored here because the corpus holds
+    no monitor vector (`"source": "supplied"`). `-refusal-positive-unsupported`
+    changes the language positive to `unsupported`: the language scope keeps
+    that gap and is not complete.
 
 ## Backend gaps V1-BACK-001 to 024
 

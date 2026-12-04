@@ -91,7 +91,16 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
         .collect();
     assert_eq!(
         rollup_ids,
-        ["V1-BACK-005", "V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"],
+        [
+            "V1-BACK-005",
+            "V1-EVID-003",
+            "V1-EVID-004",
+            "V1-TOOL-002",
+            "V1-TOOL-004",
+            "V1-TOOL-010",
+            "V1-TOOL-011",
+            "V1-TOOL-012"
+        ],
         "tool rollup lists only grounded tool-facing capabilities"
     );
 
@@ -1404,11 +1413,9 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
 
 /// Section 8 rows with no grounded vector; each is recorded with its reason
 /// and tracking key in the corpus README instead of a guessed pair.
-fn section_8_gaps() -> [&'static str; 15] {
+fn section_8_gaps() -> [&'static str; 11] {
     [
         "V1-EVID-001",
-        "V1-EVID-003",
-        "V1-EVID-004",
         "V1-EVID-006",
         "V1-EVID-007",
         "V1-EVID-008",
@@ -1419,8 +1426,6 @@ fn section_8_gaps() -> [&'static str; 15] {
         "V1-TOOL-006",
         "V1-TOOL-007",
         "V1-TOOL-008",
-        "V1-TOOL-011",
-        "V1-TOOL-012",
     ]
 }
 
@@ -1484,8 +1489,8 @@ fn section_8_capabilities_are_grounded_or_recorded_gaps() {
             .iter()
             .filter(|id| !gaps.contains(&id.as_str()))
             .count(),
-        3,
-        "only TOOL-002, TOOL-004 and TOOL-010 are grounded in section 8"
+        7,
+        "only TOOL-002, TOOL-004, TOOL-010, TOOL-011, TOOL-012, EVID-003 and EVID-004 are grounded in section 8"
     );
 }
 
