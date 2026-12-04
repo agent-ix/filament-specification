@@ -14,7 +14,6 @@ const SCHEMA: &str = include_str!("../proposals/conformance-corpus-v1/schema.jso
 const PACKAGE_SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
 const CAPABILITIES: &[&str] = &[
     "V1-RUN-001",
-    "V1-RUN-003",
     "V1-RUN-005",
     "V1-RUN-008",
     "V1-RUN-009",
@@ -312,13 +311,7 @@ fn relational_cycle_oracle_keeps_item_axes_independent_of_aggregate_gaps() {
 }
 
 #[test]
-#[trace(
-    "FR-180-AC-5",
-    "FR-049-AC-2",
-    "FR-049-AC-8",
-    "FR-046-AC-6",
-    "FR-336-AC-4"
-)]
+#[trace("FR-180-AC-5", "FR-049-AC-2", "FR-049-AC-8", "FR-336-AC-4")]
 fn recovery_aggregate_counts_refund_identities_and_requires_complete_population() {
     let corpus = corpus();
     let snapshot = input("run-008-positive-snapshot.json");
@@ -411,7 +404,7 @@ fn recovery_aggregate_counts_refund_identities_and_requires_complete_population(
 }
 
 #[test]
-#[trace("FR-336-AC-4")]
+#[trace("FR-111-AC-1", "FR-336-AC-4")]
 fn relationship_navigation_oracle_preserves_endpoints_and_complete_extent() {
     let corpus = corpus();
     let snapshot = input("run-009-positive-snapshot.json");
@@ -447,7 +440,13 @@ fn relationship_navigation_oracle_preserves_endpoints_and_complete_extent() {
         }})
     );
     let mut incomplete = snapshot.clone();
-    incomplete["relationships"][2]["complete"] = json!(false);
+    let position = incomplete["relationships"]
+        .as_array()
+        .expect("relationship extents")
+        .iter()
+        .position(|row| row["relationship"] == relationship)
+        .expect("declared refund extent");
+    incomplete["relationships"][position]["complete"] = json!(false);
     assert_eq!(incomplete, input("run-009-refusal-snapshot.json"));
     assert_eq!(targets("o1"), ["r1"], "the known candidate still exists");
     let refusal = &vector(&corpus, "V1-RUN-009-refusal")["expected"]["value"];
@@ -459,4 +458,157 @@ fn relationship_navigation_oracle_preserves_endpoints_and_complete_extent() {
     let start = usize::try_from(span["start"]["byte"].as_u64().expect("start")).unwrap();
     let end = usize::try_from(span["end"]["byte"].as_u64().expect("end")).unwrap();
     assert_eq!(&source[start..end], "order.refunds");
+}
+
+#[test]
+#[trace("FR-180-AC-3", "FR-180-AC-5", "FR-336-AC-4")]
+fn branching_world_oracle_proves_deadlock_freedom_and_refuses_an_absent_receiver() {
+    let corpus = corpus();
+    let positive_request = input("run-012-positive-analyze.json");
+    let refusal_request = input("run-012-refusal-analyze.json");
+    let start = input("run-012-start.json");
+    let cells = start["populations"]
+        .as_array()
+        .expect("populations")
+        .iter()
+        .find(|population| population["population"] == "ix://test/fill/cells")
+        .expect("cell population");
+    let keys: Vec<_> = cells["objects"]
+        .as_array()
+        .expect("objects")
+        .iter()
+        .map(|object| object["key"].as_str().expect("key"))
+        .collect();
+    assert_eq!(keys, ["c"], "the start world holds exactly the receiver c");
+    let receiver = |request: &Value| {
+        request["request"]["subject"]["protocol"]["over"]["reference"]["key"]
+            .as_str()
+            .expect("receiver key")
+            .to_owned()
+    };
+    assert_eq!(receiver(&positive_request), "c");
+    assert_eq!(receiver(&refusal_request), "absent");
+    assert!(!keys.contains(&receiver(&refusal_request).as_str()));
+    // The pair differs only in the receiver key and the (identical) source file name.
+    let mut normalised = refusal_request.clone();
+    normalised["request"]["subject"]["protocol"]["over"]["reference"]["key"] = json!("c");
+    normalised["request"]["program"]["source"]["file"] = json!("run-012-positive.native");
+    assert_eq!(normalised, positive_request);
+    assert_eq!(
+        std::fs::read(root().join("inputs/run-012-positive.native")).expect("positive source"),
+        std::fs::read(root().join("inputs/run-012-refusal.native")).expect("refusal source"),
+    );
+
+    let positive = &vector(&corpus, "V1-RUN-012-positive")["expected"]["value"];
+    assert_eq!(positive["category"], "success");
+    assert_eq!(positive["aggregate"]["status"], "complete");
+    let item = &positive["items"][0];
+    assert_eq!(item["claim_name"], "Pay");
+    assert_eq!(item["record"]["result"], "proved");
+    assert_eq!(item["record"]["basis"], json!({"type":"exhaustive"}));
+    assert_eq!(item["record"]["certification"], "certified");
+    assert_eq!(item["certificate"]["accepted"], true);
+    assert_eq!(
+        item["axes"],
+        json!({"activation":"active","execution":"completed","truth":"true","settlement":"closed-scope"})
+    );
+    assert_eq!(
+        item["exploration"],
+        json!({"states":"80","transitions":"237","automaton_states":"1"})
+    );
+    // Cell is the graph node the claim names and the certificate identity cites.
+    assert_eq!(
+        item["request"]["claim"]["node"]["path"],
+        json!(["Pay", {"node": 19}])
+    );
+    assert_eq!(
+        item["certificate"]["identity"]["node_id"]["path"][1]["path"],
+        json!(["model", "object_type", "ix://test/fill/Cell"])
+    );
+    assert_eq!(item["request"]["temporal"]["item_kind"], "deadlock-freedom");
+
+    let refusal = &vector(&corpus, "V1-RUN-012-refusal")["expected"]["value"];
+    assert_eq!(refusal["category"], "refusal");
+    let item = &refusal["items"][0];
+    assert_eq!(
+        item["record"]["diagnostic"],
+        json!({"code":"invalid_runtime_input","cause":"invalid-value"})
+    );
+    assert_eq!(item["record"]["result"], "declined");
+    assert_eq!(
+        item["request"]["temporal"]["subject"]["protocol"]["over"]["reference"]["key"],
+        "absent"
+    );
+    assert!(item.get("exploration").is_none(), "no exploration ran");
+    assert_eq!(
+        item["axes"],
+        json!({"activation":"unavailable","execution":null,"truth":null,"settlement":"unavailable"})
+    );
+    assert_eq!(
+        refusal["aggregate"]["gaps"],
+        json!([{"reason":"not-proved","request_index":0,"result":"declined"}])
+    );
+}
+
+#[test]
+#[trace("FR-193-AC-7", "FR-193-AC-23", "FR-336-AC-4")]
+fn hybrid_oracle_refutes_the_slow_claim_at_the_first_lower_corner_and_refuses_rate_one() {
+    let corpus = corpus();
+    let source =
+        std::fs::read_to_string(root().join("inputs/run-018-braking.native")).expect("source");
+    // Moving admits v in [0,20] and a in [1,2]; the first lower corner is v=0,a=1.
+    assert!(source.contains("v >= 0 and v <= 20 and a >= 1 and a <= 2"));
+    let (v, a) = (0_i64, 1_i64);
+    assert!((0..=20).contains(&v) && (1..=2).contains(&a));
+    // TooSlow requires v > 5 over [0,10]; at time 0 it fails. SlowEnough (v < 30) holds.
+    assert!(source.contains("temporal TooSlow") && source.contains("holds(h.v > 5)"));
+    assert!(v <= 5, "the corner violates TooSlow at time 0");
+    assert!(source.contains("holds(h.v < 30)") && v < 30);
+
+    let item = &vector(&corpus, "V1-RUN-018-positive")["expected"]["value"]["items"][0];
+    assert_eq!(item["claim_name"], "TooSlow");
+    assert_eq!(item["record"]["result"], "refuted");
+    assert_eq!(
+        item["axes"],
+        json!({"activation":"active","execution":"completed","truth":"false","settlement":"decisive-counterexample"})
+    );
+    assert_eq!(
+        item["replay"],
+        json!({"reproduced":true,"target":{"state_clause":"TooSlow"}})
+    );
+    let start = &item["counterexample"]["trace"]["start"];
+    assert_eq!(start["mode"], "Moving");
+    let point = |value: &Value| {
+        assert_eq!(value["lower"], value["upper"], "a point enclosure");
+        assert_eq!(value["lower"]["denominator"], "1");
+        value["lower"]["numerator"]
+            .as_str()
+            .expect("numerator")
+            .parse::<i64>()
+            .expect("integer")
+    };
+    assert_eq!(point(&start["enclosure"]["v"]), v);
+    assert_eq!(point(&start["enclosure"]["a"]), a);
+    assert_eq!(point(&start["time"]), 0);
+    assert_eq!(item["counterexample"]["trace"]["jumps"], json!([]));
+
+    let refusal = &vector(&corpus, "V1-RUN-018-refusal")["expected"]["value"];
+    assert_eq!(refusal["items"], json!([]));
+    let diagnostic = &refusal["diagnostics"][0];
+    assert_eq!(diagnostic["code"], "invalid_timed_model");
+    assert_eq!(diagnostic["cause"], "rate-one-hybrid");
+    let timer =
+        std::fs::read_to_string(root().join("inputs/run-018-rate-one.native")).expect("timer");
+    let start = usize::try_from(diagnostic["locus"]["start"].as_u64().expect("start")).unwrap();
+    let end = usize::try_from(diagnostic["locus"]["end"].as_u64().expect("end")).unwrap();
+    assert_eq!(
+        &timer[start..end],
+        "Timer",
+        "the locus is the hybrid's name"
+    );
+    assert_eq!(
+        timer.matches("t' = 1").count(),
+        2,
+        "every mode flows at rate one"
+    );
 }
