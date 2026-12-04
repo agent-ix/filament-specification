@@ -1,0 +1,8 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile w = "filament.temporal.timestamped-event.finite-window/v1";
+record Reading { level: Int[0, 9]; }
+dimension Time;
+unit s : Time = rational(1, 1);
+unit ms : Time = rational(1, 1000) * s;
+temporal T using w over (r: Reading) clock "plant-ms" on origin { eventually[0,5] holds(r.level > 0) }

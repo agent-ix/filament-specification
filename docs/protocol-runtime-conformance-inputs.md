@@ -810,7 +810,7 @@ Observation paths use
       capture amount0: Int[0,1000] = deref(paid).amount;
       eventually[0,120] holds(deref(o.refunds).done = 1 and
         deref(o.refunds).amount = amount0 and
-        deref(o.refunds).compensates = paid)
+        o.refunds.compensates = paid)
     }
   ```
 
@@ -959,7 +959,12 @@ Observation paths use
   `tests/it/request_surface_s1_16.rs::the_verification_plan_member_selects_one_plan_or_refuses`
   fixes MODEL_HEADER+RELEASE_PLAN, bump_directory(unit,["c1"],true), narrowed
   ConfigVersion model, initial s.json, verification_plan initial=s.json,
-  max_trace_length8. Expected filament.verification-plan-outcome/v1,
+  max_trace_length8. For the dedicated plan-dispatch packet, explicitly set
+  ConfigVersion.operations to [] (`/types/1/operations` in this model), retaining
+  every field, population, source claim and dependency. The original constructor
+  includes attemptUpdate; it is not an empty-operation model. The dedicated
+  input isolates plan settlement with zero-step native cases; RUN014 separately
+  retains model-operation traces and coverage. Expected filament.verification-plan-outcome/v1,
   plan Release, safe.status refuted, inputs.max_trace_length="8". This is a
   real plan execution, not just a parser result. Diagnostic selector
   `the_verification_plan_reader_refuses_a_malformed_member_at_its_pointer`:

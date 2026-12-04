@@ -1,0 +1,14 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+model Workflow = "test/workflow-aggregates";
+type Total = Int[0, 10000];
+type Count = Int[0, 4];
+function refundTotal using v(order: Workflow::Order, refunds: Population<Workflow::Refund>[4], receipts: Population<Workflow::DeliveryReceipt>[4]): Total pure {
+  sum<Total>(r in allInstances<Workflow::Refund>(refunds): if deref(r).order = order and count<Count>(d in allInstances<Workflow::DeliveryReceipt>(receipts): deref(d).effect = r) > 0 then deref(r).amount else 0)
+}
+function reservationTotal using v(order: Workflow::Order, reservations: Population<Workflow::Reservation>[4]): Total pure {
+  sum<Total>(r in allInstances<Workflow::Reservation>(reservations): if deref(r).order = order then deref(r).amount else 0)
+}
+function recovered using v(order: Workflow::Order, reservations: Population<Workflow::Reservation>[4], refunds: Population<Workflow::Refund>[4], receipts: Population<Workflow::DeliveryReceipt>[4]): Boolean pure {
+  reservationTotal(order, reservations) = refundTotal(order, refunds, receipts)
+}

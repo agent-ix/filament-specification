@@ -57,7 +57,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | limits | `filament.value.accounting/v1` limit objects |
 | stage_limits | present on a replay request |
 | results | one ordered typed disposition per selected item |
-| replay | present only on a replay request; carries one of `function`, `frame_operation` or `state_clause` (sub-members, see Field sources); a function request also carries its actual invocation `DocumentRef` |
+| replay | present only on a replay request; carries one of `function`, `frame_operation` or `state_clause` (sub-members, see Field sources); a function request also carries its actual invocation `DocumentRef` and caller-selected FR-207 `ObservationIdentity` |
 
 
 - `contract_version` — exactly `filament.native-runtime/v1`.
@@ -217,7 +217,9 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   verdict; the `ReplaySource` (`Witness` or `Input`, FR-197); the *replay
   target* (below); for a function request, `invocation`, the actual invocation
   document reference (the exact four identity labels `authority`, `identity`,
-  `revision_namespace` and `revision` from FR-012), and `arguments` keyed by
+  `revision_namespace` and `revision` from FR-012), `observation`, the exact
+  FR-207 `ObservationIdentity` supplied by the caller for the observation
+  under which this replay reads values, and `arguments` keyed by
   parameter node id; the
   semantic profile selections; for a function request, `occurrence_key`, the failing node's
   occurrence key (`node_id`, `role`, `ordinal`, FR-322 `source_map` key); the proof bounds
@@ -225,8 +227,13 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   position; and the `backend` member (FSL ADR-013 O-19). No replay member is
   inferred from the package or from the non-replay properties above (QC-8).
   The invocation reference is the source identity used by FR-207 invocation
-  binding roots; it is not `request_id`, a selected snapshot reference, or an
-  identity reconstructed from the function target.
+  binding roots; it is not `request_id`, the selected observation identity, or
+  an identity reconstructed from the function target. `observation` is the
+  independent identity used by FR-207 path roots. The producer takes it from
+  the caller's selected observation and binds it to the observation selected
+  by the replay source; it never derives or copies it from `invocation`,
+  `request_id`, the package, or a function target. A missing or source-mismatched
+  identity refuses the request before evaluation.
 
   For a function target, the selected `Witness` or `Input` source arm also
   carries its own `invocation` `DocumentRef`, the identity of the invocation
@@ -670,23 +677,26 @@ Members every arm carries:
   `protocol-analysis` or `hybrid`.
 - `settlement`: the arm's own settlement. `witness`, `observed-temporal`,
   `model-graph`, `protocol-analysis` and `hybrid` settle
-  `reproduced-with-evaluated-witness` or `inconclusive`, `model-graph`
+  `reproduced-with-evaluated-witness` or `inconclusive`; `witness`, `model-graph`
   and `hybrid` also `incomplete`, and `hybrid` also
-  `reproduced-with-validated-witness` (FR-652); `input` settles `reproduced-without-witness` or
-  `inconclusive`, never `reproduced-with-evaluated-witness` (FSL FR-072).
+  `reproduced-with-validated-witness` (FR-652); `input` settles `reproduced-without-witness`,
+  `inconclusive` or `incomplete`, never `reproduced-with-evaluated-witness` (FSL FR-072).
 - `category`: the FSL ADR-013 O-16 category in its wire spelling.
 
 Arm members:
 
 | `arm` | Members beside `arm`, `settlement` and `category` |
 | --- | --- |
-| `witness` | `value` (the Boolean evaluated value, or `null` when the replay completed none); `charges` (the FR-336 `ScalarLimits` object); `resolved_regions` (ordered source regions); `record` (the FR-351 separating-witness record, or `null`); `disagreement` (present exactly when `settlement` is `inconclusive`: the typed cause, `kind` `verdicts`, `no-value`, `witness` or `hybrid-trace`, with its `proved` and `replayed` verdicts); `limit` (present exactly when an accounting limit stopped the replay: `{limit, consumed, next_charge, charge_point}`, counts as decimal strings); `supplied` (present exactly for a pre-call stop: the "Pre-call result context" object) |
+| `witness` | `value` (the Boolean evaluated value, or `null` when the replay completed none); `charges` (the FR-336 `ScalarLimits` object); `resolved_regions` (ordered source regions); `record` (the FR-351 separating-witness record, or `null`); `disagreement` (present exactly when `settlement` is `inconclusive`: the typed cause, `kind` `verdicts`, `no-value`, `witness` or `hybrid-trace`, with its `proved` and `replayed` verdicts); `limit` (present exactly when an accounting limit stopped the replay: `{limit, consumed, next_charge, charge_point}`, counts as decimal strings); `semantic_incomplete` (present exactly when the replay stopped on an admitted semantic-incomplete outcome, which settles `incomplete`; an accounting stop settles `inconclusive` for `witness` and `input` and carries `limit`, never `semantic_incomplete`: the semantic-incomplete `code`, `cause`, `fields`, `location` and FR-207 `value_path`, retaining their typed source values); `supplied` (present exactly for a pre-call stop: the "Pre-call result context" object) |
 | `input` | the `witness` arm's members, with `record` always `null` |
 | `observed-temporal` | `position` (the packet's trace position, decimal ASCII with no leading zero); `outcome` (the typed temporal outcome, spelled as FR-352's `disposition.temporal` row of its kind, with that row's members beside `kind` except `counterexample`, which a replay row never carries because the packet it replays is the counterexample: `holds`, `violated`, `undefined`, `insufficient-data`, `pending`, `missing-fairness-premise`, `incomplete` or `window-limit-reached`, with the exception below); `undefined_locus` (the `FormulaNodeId` of the first atom observed undefined, as a bare JSON number, or `null`); `parity` (present exactly when `settlement` is `inconclusive`: `{expected, expected_position, actual_locus}`, `expected` `{"kind": "formula"}` or `{"kind": "undefined-evaluation", "locus", "cause"}`, `actual_locus` the `FormulaNodeId` of the first atom the replay observed undefined, as a bare JSON number, or `null`); `charges`; `limit` (as for `witness`) |
 | `model-graph` | `evaluated_predicates` (ordered `{role, value}` objects, `role` `target`, `from` or `to`, `value` Boolean, in evidence evaluation order); `closure_nodes` (decimal string or `null`); `first_target` (the unpadded base64url state key of the first target state of a replayed trap closure, or `null`); `disagreement` (present exactly when `settlement` is `inconclusive`: the typed cause, as for `witness`); `limit` (present exactly when `settlement` is `incomplete`: `{limit, value, setting}`, FR-394's `limit-reached` members, with `limit` the stopped limit's name, `value` its configured bound as a decimal string, and `setting` the name of the request limits member that raises it, for example `{"limit": "max_states", "value": "1", "setting": "model_check.max_states"}`) |
 | `hybrid` | `replay` (FR-193's replay object `{"static": s}` or `{"static": s, "exact": e}`, with `e` also `{"outcome": "reproduced"}` when exact replay reproduced the trace); `counterexample` (present exactly when `settlement` is `reproduced-with-evaluated-witness`: the `HybridCounterexample` exact replay reproduced, its `kind` the replay's own; or `reproduced-with-validated-witness`: the request's `HybridCounterexample`, whose `validated-witness` the replay accepted again by FR-652, since exact replay cannot decide it); `disagreement` (present exactly when `settlement` is `inconclusive`: FSL FR-450's `{"cause": "hybrid-trace", "disagreement": {"type": "not-reproduced"` or `"not-exact", "counterexample": ...}}` with the request's complete counterexample); `limit` (present exactly when `settlement` is `incomplete`: `{limit, value, setting}`, `limit` `work_units`, `value` its configured bound as a decimal string and `setting` `accounting.work_units`) |
 | `protocol-analysis` | `disagreement` (present exactly when `settlement` is `inconclusive`: `{"kind": "walk", "reason": R}`, `R` one of `unknown-choice`, `not-must-merge`, `step-not-successor`, `action-mismatch`, `wrong-branch`, `not-the-stated-divergence` and `cut`, with `port`, the FR-433 port reference `{"node": <CheckedNodeId>, "port": "enter"` or `"exit"}`, for `step-not-successor` and for no other reason) |
 
+- A `witness` or `input` row whose `settlement` is `incomplete` has `category`
+  `incomplete`; its `value` is `null`. Its semantic-incomplete payload is
+  separate from an accounting `limit` and the two are mutually exclusive.
 - A `model-graph` or `hybrid` row's `category` is `success`, `inconclusive`
   or `incomplete` with its settlement, a `hybrid` row's `success` also for
   `reproduced-with-validated-witness`; a `protocol-analysis` row's is `success`
@@ -786,6 +796,8 @@ out-of-domain values and non-canonical encodings refuse before consumption.
 | FR-323-AC-48 | Over FR-652-AC-3's `Grow`, the replay request of its hybrid claim `Below` (`always [0, 40] holds(h.v < 30)`), refuted through FR-652-AC-3's accepted nine-step `validated-witness`, carries `{"state_clause": "Below"}`, the `HybridCounterexample` and that witness at `/replay/certificate`, and its row is `{"arm": "hybrid", "settlement": "reproduced-with-validated-witness", "category": "success"}` with `replay` and `counterexample`; the same request with the witness cut after its step at `[28, 32]` is `inconclusive` with `disagreement` `hybrid-trace` `not-exact` carrying the request's counterexample, and the same request with no `certificate` is `inconclusive` the same way; the witness on a request whose target is a `function` refuses `invalid_runtime_input`/`unknown-member` at `/replay/certificate`, and a `flowpipe` certificate on the `Below` request refuses `invalid_runtime_input`/`invalid-value` at `/replay/certificate/type`. | Test (TC-2049) |
 | FR-323-AC-49 | A request selecting `{"file": "handoff/checked-package.json", "equality": "handoff/equality.json"}` over FSL FR-754-AC-3's `Pick` package (whose `checked_term_data.equality_decisions` is non-empty) is admitted with the equality rows of that file and runs; `{"file": "handoff/checked-package.json"}` alone refuses `invalid_package`/`missing-file` at `/request/package/equality`, exit 20, with no member run; `{"directory": "handoff", "equality": "handoff/equality.json"}` and `{"file": "handoff/checked-package.json", "equality": 7}` each refuse `invalid-request` naming `package.equality` before any selected file is opened; a package with no equality decision (FSL FR-1039-AC-1's `half`) runs from `{file}` alone, its `call` `half` giving `-4`, exit 0; `Pick` from `{file, equality}` gives `candidate` 7, exit 0. | Test (TC-278) |
 | FR-323-AC-50 | A function replay request's selected `Witness` or `Input` source arm carries its independently selected invocation `DocumentRef`; the request also carries `replay.invocation`, each with exactly `authority`, `identity`, `revision_namespace` and `revision`, and both references are equal. Parameter-binding value paths use that exact four-label reference as the FR-207 invocation root. A missing source reference is refused at decode with `invalid_runtime_input`/`missing-member` at `/replay/source/invocation`; a missing product reference is refused at `/replay/invocation`. `null`, incomplete or extra-label references are refused at their respective pointer with `invalid_runtime_input`/`invalid-value`. Two well-shaped but unequal references are refused at `/replay/invocation` with `invalid_runtime_input`/`invalid-value` before evaluation. A `frame_operation` or `state_clause` request omits both references; the decoder refuses either member on those target arms, and no invocation-rooted parameter path is synthesized for them. | Test |
+| FR-323-AC-51 | A function replay request carries `observation`, exactly the FR-207 `ObservationIdentity` `{authority, identity}` of the observation independently selected by the caller as the replay source's observation; the decoder compares it with the selected observation identity resolved from source metadata, not with a request echo. The identity is distinct from `invocation` and is carried unchanged to FR-207 path roots. A missing `observation` is refused with `invalid_runtime_input`/`missing-member` at `/replay/observation`; a `null`, malformed, extra-member or source-mismatched `observation` is refused with `invalid_runtime_input`/`invalid-value` at `/replay/observation`, each before evaluation. A frame-operation or state-clause replay request omits `observation`; the decoder refuses that member on those target arms. | Test |
+| FR-323-AC-52 | A function replay with an admitted FR-145 semantic-incomplete result for either `witness` or `input` writes a closed row with `settlement` and `category` `incomplete`, `value` `null`, and `semantic_incomplete` containing exactly the original typed `code`, `cause`, `fields`, `location` and FR-207 `value_path`; the FR-145 cause and actual value path retain their existing semantics. It carries no kernel `limit` or `disagreement`. A kernel accounting stop on a `witness` or `input` replay instead settles `inconclusive` with `limit` and no `semantic_incomplete`. Readers refuse a row missing any semantic-incomplete member, with an extra member, or with both `limit` and `semantic_incomplete`; they preserve the supplied cause and path without relabeling it as a kernel limit. | Test |
 
 ## Dependencies
 
