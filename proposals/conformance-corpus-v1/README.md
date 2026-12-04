@@ -243,7 +243,7 @@ vector, kept as a tracked row:
 
 | Capability | Residual | Tracking |
 | --- | --- | --- |
-| V1-EVID-003 | FR-336-AC-2 and FR-311-AC-2: remove a required positive vector (for example `V1-SRC-001-positive`) from a corpus copy while keeping its primary row, and expect the retained missing-vector gap. The runner settles a capability from the vectors it has and has no required-class rule, so the copy still passes; the expected gap cannot be authored until the rule is decided. | `QSL-4233` (runner has no required-class rule); `QSL-4219` (open) |
+| V1-EVID-003 | FR-336-AC-2 and FR-311-AC-2: remove a required positive vector (for example `V1-SRC-001-positive`) from a corpus copy while keeping its primary row, and expect the retained missing-vector gap. The required-class rule (`missing-required-vector`) is specified in FR-311-AC-5 and FR-336-AC-18; the runner implements it in `QSL-4233`, and this residual remains until that lands. | `QSL-4233` (rule specified in #1006); `QSL-4219` (open) |
 | V1-TOOL-012 | FR-453-AC-7: the distinguishing-unit constructor (`time M dense unit ms;`, parent prohibition is declaration-form, child admits) edge result has no concrete expected value in the recipe. | `QSL-4219` (open); recipe source STD-758 (Done) |
 
 ## Backend gaps V1-BACK-001 to 024
