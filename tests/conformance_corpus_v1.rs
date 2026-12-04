@@ -1174,15 +1174,16 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
             "non-function target omits both invocation references"
         );
 
+        let mut observation_only = non_function.clone();
+        observation_only["observation"] = fixture["observation"].clone();
+        assert!(
+            !request.is_valid(&observation_only),
+            "non-function target refuses observation"
+        );
+
         for (add_top_level_reference, add_source_reference) in
             [(true, false), (false, true), (true, true)]
         {
-            let mut observation_only = non_function.clone();
-            observation_only["observation"] = fixture["observation"].clone();
-            assert!(
-                !request.is_valid(&observation_only),
-                "non-function target refuses observation"
-            );
             let mut forbidden = non_function.clone();
             if add_top_level_reference {
                 forbidden["invocation"] = fixture["invocation"].clone();
@@ -1195,6 +1196,15 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
                 "non-function target refuses either invocation reference alone or both"
             );
         }
+
+        let mut all_three = non_function.clone();
+        all_three["observation"] = fixture["observation"].clone();
+        all_three["invocation"] = fixture["invocation"].clone();
+        all_three["source"]["invocation"] = fixture["source"]["invocation"].clone();
+        assert!(
+            !request.is_valid(&all_three),
+            "non-function target refuses observation with both invocation references"
+        );
     }
 
     let mut unknown_member = fixture.clone();
