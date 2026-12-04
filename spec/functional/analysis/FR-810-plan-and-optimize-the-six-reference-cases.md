@@ -91,6 +91,11 @@ unconfigured counters retain their published defaults. The configured
 value is a sufficient bound, not a statement of consumed work or the
 minimum sufficient allowance.
 
+O3's published `plan.json` SHALL state `i2` `{"work_units": 2000000}` under
+FR-805's request interface: O3's checked package needs more I2 reader work
+than the stage-limit default, and the O3 conformance run SHALL use that
+published request.
+
 | Case | Model | Rules and objective | Feature exercised |
 | --- | --- | --- | --- |
 | O1 rollout within policy | servers `n1` to `n5`, each `serving`, `drained` or `upgraded`, all on the old version; `drain(s)` (serving, old → drained), `upgrade(s)` (drained → upgraded), `rejoin(s)` (upgraded → serving, new) | policy `KeepServing`: `always holds(size(serving) >= 3)`; goal: all five new and serving; minimize `length`; `domain` `Int[0, 15]` | safety policy pruning, reference arguments, canonical tie order |
