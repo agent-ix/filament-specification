@@ -87,7 +87,7 @@
         },
         {
           "op": "add",
-          "path": "/checked_term_data/use_locations/2",
+          "path": "/checked_term_data/use_locations/3",
           "value": {
             "application": {
               "ordinal": 0,
@@ -115,7 +115,7 @@
               "role": "expression"
             },
             "region": {
-              "end": 10,
+              "end": 11,
               "source": {
                 "authority": "agent-ix",
                 "identity": "example"
@@ -135,7 +135,7 @@
         },
         {
           "op": "add",
-          "path": "/checked_term_data/use_locations/3",
+          "path": "/checked_term_data/use_locations/4",
           "value": {
             "application": {
               "ordinal": 0,
@@ -180,6 +180,55 @@
             },
             "term_ordinal": 0,
             "visit": 1
+          }
+        },
+        {
+          "op": "add",
+          "path": "/checked_term_data/use_locations/5",
+          "value": {
+            "application": {
+              "ordinal": 0,
+              "package": "example",
+              "path": [
+                "temporal",
+                "formula",
+                {
+                  "node": 28
+                },
+                "filament.op.temporal.eventually",
+                "steps:0..3",
+                "temporal_formula",
+                {
+                  "node": 0
+                }
+              ]
+            },
+            "location": {
+              "down": [],
+              "up": 0
+            },
+            "occurrence": {
+              "ordinal": 0,
+              "role": "expression"
+            },
+            "region": {
+              "end": 10,
+              "source": {
+                "authority": "agent-ix",
+                "identity": "example"
+              },
+              "start": 9
+            },
+            "root": {
+              "declaration": "<clause>",
+              "occurrence": 1,
+              "slot": {
+                "formula_ordinal": 0,
+                "kind": "temporal_interval"
+              }
+            },
+            "term_ordinal": 0,
+            "visit": 0
           }
         }
       ]
