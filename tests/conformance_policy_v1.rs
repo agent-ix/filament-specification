@@ -10,7 +10,8 @@ use std::collections::BTreeSet;
 use filament_specification::{
     CapabilityClass, CorpusConsumerType, CorpusSubject, InventoryCapability, PolicyPreflightError,
     UnsupportedVectorPolicy, V1_CAPABILITIES, V1_CAPABILITY_INVENTORY,
-    V1_CONFORMANCE_POLICY_BINDINGS, conformance_policy, published_file, published_files,
+    V1_CONFORMANCE_POLICY_BINDINGS, conformance_criterion_exists, conformance_policy,
+    published_file, published_files,
 };
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
@@ -78,7 +79,7 @@ fn check_references(value: &Value, corpus: &Value) -> Result<(), publication::Pu
         &bindings,
         V1_CAPABILITIES,
         |path| (path == CORPUS || path == "proposals/another-corpus.json").then(|| corpus.clone()),
-        |criterion| criterion == "FR-336-AC-15",
+        conformance_criterion_exists,
     )
 }
 
@@ -130,7 +131,7 @@ fn published_inventory_is_complete_unique_and_generated_from_authored_rows() {
             }
         ]
     );
-    let generated = publication::generated(&changed, &[]);
+    let generated = publication::generated(&changed, &[], &BTreeSet::new());
     assert!(generated.contains("V1-TEST-001"));
     assert!(generated.contains("CapabilityClass::Integrity"));
     assert!(!generated.contains("V1-SRC-001"));
@@ -494,5 +495,172 @@ fn policy_requires_exact_identity_oracle_agreement_and_consumer_unsupported_clas
         negative
             .for_matched_unsupported(CORPUS, "one", capability, subject, false, true)
             .is_none()
+    );
+}
+
+#[test]
+#[trace("FR-660-AC-8", "FR-336-AC-14")]
+fn published_criterion_membership_checks_actual_rows_without_publishing_fr_files() {
+    for criterion in ["FR-336-AC-14", "FR-660-AC-8"] {
+        assert!(conformance_criterion_exists(criterion), "{criterion}");
+    }
+    for criterion in [
+        "",
+        "FR-336",
+        "FR-336-AC-0",
+        "FR-336-AC-014",
+        "FR-336-AC-14\n",
+        "fr-336-ac-14",
+        "FR-999999-AC-1",
+    ] {
+        assert!(!conformance_criterion_exists(criterion), "{criterion:?}");
+    }
+    let authored =
+        publication::criterion_ids(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec"))
+            .expect("the standard's own authored criteria are readable");
+    for criterion in &authored {
+        assert!(conformance_criterion_exists(criterion), "{criterion}");
+    }
+    assert!(published_file("spec/objects/interfaces/FR-336-conformance-corpus.md").is_none());
+    assert!(published_files("spec/objects/").next().is_none());
+
+    let mut negative = policy(binding("intentional-negative"));
+    assert!(check_references(&negative, &corpus()).is_ok());
+    negative["bindings"][0]["policy"]["criterion"] = json!("FR-999999-AC-1");
+    assert_eq!(
+        check_references(&negative, &corpus())
+            .expect_err("an absent criterion cannot reach operation-owner preflight")
+            .code,
+        publication::PublicationErrorCode::Criterion
+    );
+}
+
+#[test]
+#[trace("FR-660-AC-8")]
+fn criterion_extraction_excludes_other_sections_examples_and_other_owners() {
+    let authored = "# FR-336\n\n## Description\n\n| ID | Criteria | Verification |\n| --- | --- | --- |\n| FR-336-AC-1 | A mentioned row outside acceptance. | Test |\n\n```markdown\n## Acceptance Criteria\n| ID | Criteria | Verification |\n| --- | --- | --- |\n| FR-336-AC-2 | An example section. | Test |\n```\n\n## Acceptance Criteria\n\n| FR-336-AC-3 | A row without a table header. | Test |\n\n| ID | Criteria | Verification |\n| --- | --- | --- |\n| FR-336-AC-4 | The authored criterion. | Test |\n| FR-999-AC-5 | A different requirement. | Test |\n| FR-336-AC-06 | A malformed identity. | Test |\n\n~~~markdown\n| ID | Criteria | Verification |\n| --- | --- | --- |\n| FR-336-AC-7 | A fenced example table. | Test |\n~~~\n\n## Dependencies\n\n| ID | Criteria | Verification |\n| --- | --- | --- |\n| FR-336-AC-8 | A mentioned row after acceptance. | Test |\n";
+    assert_eq!(
+        publication::criterion_rows("FR-336-example.md", authored),
+        BTreeSet::from(["FR-336-AC-4"])
+    );
+    assert!(publication::criterion_rows("FR-999-example.md", authored).contains("FR-999-AC-5"));
+    assert!(!publication::criterion_rows("FR-999-example.md", authored).contains("FR-336-AC-4"));
+    for file_name in [
+        "TC-336-example.md",
+        "FR-bad-example.md",
+        "FR-336-example.json",
+    ] {
+        assert!(publication::criterion_rows(file_name, authored).is_empty());
+    }
+}
+
+#[test]
+#[trace("FR-660-AC-8", "FR-336-AC-14")]
+fn criterion_row_addition_and_removal_change_generation_and_policy_admission_together() {
+    let initial = "## Acceptance Criteria\n\n| ID | Criteria | Verification |\n| --- | --- | --- |\n| FR-336-AC-15 | Ground the deliberate negative. | Test |\n";
+    let added = format!("{initial}| FR-336-AC-16 | An added criterion. | Test |\n");
+    let removed =
+        "## Acceptance Criteria\n\n| ID | Criteria | Verification |\n| --- | --- | --- |\n";
+    let negative = policy(binding("intentional-negative"));
+    let bindings = publication::policy(&negative).expect("closed intentional-negative binding");
+    let corpus = corpus();
+    for (text, expected_ids, expected_admission) in [
+        (initial, vec!["FR-336-AC-15"], true),
+        (added.as_str(), vec!["FR-336-AC-15", "FR-336-AC-16"], true),
+        (removed, Vec::new(), false),
+    ] {
+        let criteria: BTreeSet<String> = publication::criterion_rows("FR-336-fixture.md", text)
+            .into_iter()
+            .map(str::to_owned)
+            .collect();
+        assert_eq!(
+            criteria.iter().map(String::as_str).collect::<Vec<_>>(),
+            expected_ids
+        );
+        let generated = publication::generated(&[], &[], &criteria);
+        let expected_rows: String = expected_ids
+            .iter()
+            .map(|criterion| format!("{criterion:?},\n"))
+            .collect();
+        assert!(generated.ends_with(&format!(
+            "static CONFORMANCE_CRITERIA: &[&str] = &[\n{expected_rows}];\n"
+        )));
+        let admission = publication::structural_references(
+            &bindings,
+            V1_CAPABILITIES,
+            |path| (path == CORPUS).then(|| corpus.clone()),
+            |criterion| criteria.contains(criterion),
+        );
+        if expected_admission {
+            admission.expect("the authored grounding criterion is present");
+        } else {
+            assert_eq!(
+                admission
+                    .expect_err("removing the authored criterion invalidates the same binding")
+                    .code,
+                publication::PublicationErrorCode::Criterion
+            );
+        }
+    }
+}
+
+/// Lists every `| FR-n-AC-m |` line outside fenced blocks in FR files for the
+/// file's own FR number, without the publisher's section or table state.
+fn authored_own_rows(directory: &std::path::Path, found: &mut BTreeSet<String>) {
+    for entry in std::fs::read_dir(directory).expect("spec directory") {
+        let path = entry.expect("spec entry").path();
+        if path.is_dir() {
+            authored_own_rows(&path, found);
+            continue;
+        }
+        let name = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("");
+        let Some(number) = name
+            .strip_prefix("FR-")
+            .filter(|rest| name.ends_with(".md") && !rest.is_empty())
+            .and_then(|rest| rest.split('-').next())
+            .filter(|number| {
+                !number.is_empty() && number.bytes().all(|byte| byte.is_ascii_digit())
+            })
+        else {
+            continue;
+        };
+        let prefix = format!("| FR-{number}-AC-");
+        let mut fenced = false;
+        for line in std::fs::read_to_string(&path).expect("spec file").lines() {
+            let trimmed = line.trim_start();
+            if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+                fenced = !fenced;
+            } else if !fenced && line.starts_with(&prefix) {
+                let id = line[2..].split(" |").next().unwrap_or("").trim();
+                if id.len() > prefix.len() - 2
+                    && id
+                        .bytes()
+                        .skip(prefix.len() - 2)
+                        .all(|b| b.is_ascii_digit())
+                {
+                    found.insert(format!("{id} ({name})"));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+#[trace("FR-660-AC-8")]
+fn every_authored_owner_criterion_row_is_published_not_silently_dropped() {
+    let spec = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec");
+    let published = publication::criterion_ids(&spec).expect("authored criteria");
+    let mut authored = BTreeSet::new();
+    authored_own_rows(&spec, &mut authored);
+    let dropped: Vec<_> = authored
+        .iter()
+        .filter(|entry| !published.contains(entry.split(' ').next().unwrap_or("")))
+        .collect();
+    assert!(
+        dropped.is_empty(),
+        "criterion rows outside the Acceptance Criteria table are not published: {dropped:?}"
     );
 }

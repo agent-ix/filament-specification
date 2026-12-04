@@ -7,6 +7,7 @@
 
 use std::collections::BTreeSet;
 use std::fmt::{self, Write as _};
+use std::path::Path;
 
 use serde_json::{Map, Value};
 
@@ -116,6 +117,98 @@ fn criterion_id(value: &str) -> bool {
         && requirement.bytes().all(|byte| byte.is_ascii_digit())
         && matches!(ac.as_bytes().first(), Some(b'1'..=b'9'))
         && ac.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+/// Extracts the owning FR's acceptance-table identities, excluding examples
+/// and tables in other sections.
+#[implements("FR-660-AC-8")]
+pub fn criterion_rows<'a>(file_name: &str, text: &'a str) -> BTreeSet<&'a str> {
+    let Some((number, _)) = file_name
+        .strip_prefix("FR-")
+        .filter(|name| name.ends_with(".md"))
+        .and_then(|name| name.split_once('-'))
+    else {
+        return BTreeSet::new();
+    };
+    if number.is_empty() || !number.bytes().all(|byte| byte.is_ascii_digit()) {
+        return BTreeSet::new();
+    }
+    let owner = format!("FR-{number}-AC-");
+    let mut result = BTreeSet::new();
+    let mut acceptance = false;
+    let mut table = false;
+    let mut fence = None;
+    for line in text.lines() {
+        let trimmed = line.trim_start();
+        let marker = trimmed.as_bytes().first().copied();
+        let fence_length = trimmed
+            .bytes()
+            .take_while(|byte| Some(*byte) == marker)
+            .count();
+        if let Some((fenced_marker, length)) = fence {
+            if marker == Some(fenced_marker)
+                && fence_length >= length
+                && trimmed[fence_length..].trim().is_empty()
+            {
+                fence = None;
+            }
+            continue;
+        }
+        if matches!(marker, Some(b'`' | b'~')) && fence_length >= 3 {
+            fence = marker.map(|marker| (marker, fence_length));
+            table = false;
+            continue;
+        }
+        if line.starts_with("# ") || line.starts_with("## ") {
+            acceptance = line == "## Acceptance Criteria";
+            table = false;
+            continue;
+        }
+        if !acceptance {
+            continue;
+        }
+        let Some(row) = line.strip_prefix('|') else {
+            table = false;
+            continue;
+        };
+        let mut cells = row.split('|').map(str::trim);
+        let Some(id) = cells.next() else {
+            continue;
+        };
+        if id == "ID" {
+            table = cells.next() == Some("Criteria") && cells.next() == Some("Verification");
+            continue;
+        }
+        if table && id.starts_with(&owner) && criterion_id(id) {
+            result.insert(id);
+        }
+    }
+    result
+}
+
+/// Reads authored criterion rows once for publication checks and generated
+/// package membership. A missing source cannot silently publish a partial set.
+#[implements("FR-660-AC-8")]
+pub fn criterion_ids(directory: &Path) -> std::io::Result<BTreeSet<String>> {
+    let mut result = BTreeSet::new();
+    for entry in std::fs::read_dir(directory)? {
+        let entry = entry?;
+        let kind = entry.file_type()?;
+        if kind.is_dir() {
+            result.extend(criterion_ids(&entry.path())?);
+        } else if kind.is_file() {
+            let name = entry.file_name();
+            let Some(name) = name
+                .to_str()
+                .filter(|name| name.starts_with("FR-") && name.ends_with(".md"))
+            else {
+                continue;
+            };
+            let text = std::fs::read_to_string(entry.path())?;
+            result.extend(criterion_rows(name, &text).into_iter().map(str::to_owned));
+        }
+    }
+    Ok(result)
 }
 
 /// Decodes the closed policy into the same borrowed types the library exposes.
@@ -257,10 +350,11 @@ pub fn structural_references(
 
 /// Emits borrowed static views; the authored Markdown and JSON remain the only
 /// maintained data, and no inventory population count is embedded.
-#[implements("FR-660-AC-7", "FR-336-AC-13")]
+#[implements("FR-660-AC-7", "FR-660-AC-8", "FR-336-AC-13")]
 pub fn generated(
     inventory: &[InventoryCapability<'_>],
     bindings: &[ConformancePolicyBinding<'_>],
+    criteria: &BTreeSet<String>,
 ) -> String {
     let mut out = String::from(
         "/// Every authored V1 inventory row, in authored order.\npub static V1_CAPABILITIES: &[InventoryCapability<'static>] = &[\n",
@@ -286,6 +380,11 @@ pub fn generated(
             ),
         };
         writeln!(out, "ConformancePolicyBinding {{ corpus: {:?}, vector_id: {:?}, capability_id: {:?}, subject: CorpusSubject {{ consumer_type: CorpusConsumerType::{:?}, operation: {:?} }}, policy: {policy} }},", binding.corpus, binding.vector_id, binding.capability_id, binding.subject.consumer_type, binding.subject.operation).expect("write string");
+    }
+    out.push_str("];\n");
+    out.push_str("static CONFORMANCE_CRITERIA: &[&str] = &[\n");
+    for criterion in criteria {
+        writeln!(out, "{criterion:?},").expect("write string");
     }
     out.push_str("];\n");
     out

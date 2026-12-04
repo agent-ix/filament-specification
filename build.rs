@@ -81,7 +81,7 @@ fn main() {
     generate_conformance_policy(Path::new(&root));
 }
 
-#[implements("FR-660-AC-7", "FR-336-AC-13", "FR-336-AC-14")]
+#[implements("FR-660-AC-7", "FR-660-AC-8", "FR-336-AC-13", "FR-336-AC-14")]
 fn generate_conformance_policy(root: &Path) {
     let inventory_path = "docs/v1-capability-inventory.md";
     let policy_path = "proposals/conformance-policy-v1/policy.json";
@@ -95,6 +95,8 @@ fn generate_conformance_policy(root: &Path) {
     )
     .expect("policy JSON");
     let bindings = conformance_publication::policy(&policy).expect("closed authored policy");
+    let criteria = conformance_publication::criterion_ids(&root.join("spec"))
+        .expect("read authored acceptance criteria");
     conformance_publication::structural_references(
         &bindings,
         &inventory,
@@ -107,41 +109,10 @@ fn generate_conformance_policy(root: &Path) {
             }
             serde_json::from_slice(&std::fs::read(root.join(path)).ok()?).ok()
         },
-        |criterion| {
-            let Some((id, _)) = criterion.split_once("-AC-") else {
-                return false;
-            };
-            #[implements("FR-336-AC-14")]
-            fn contains(directory: &Path, id: &str, criterion: &str) -> bool {
-                let Ok(entries) = std::fs::read_dir(directory) else {
-                    return false;
-                };
-                for entry in entries.flatten() {
-                    let path = entry.path();
-                    if path.is_dir() && contains(&path, id, criterion) {
-                        return true;
-                    }
-                    if path
-                        .file_name()
-                        .and_then(|name| name.to_str())
-                        .is_some_and(|name| {
-                            name.starts_with(&format!("{id}-")) && name.ends_with(".md")
-                        })
-                        && std::fs::read_to_string(&path).is_ok_and(|text| {
-                            text.lines()
-                                .any(|line| line.starts_with(&format!("| {criterion} |")))
-                        })
-                    {
-                        return true;
-                    }
-                }
-                false
-            }
-            contains(&root.join("spec"), id, criterion)
-        },
+        |criterion| criteria.contains(criterion),
     )
     .expect("policy metadata references published standard; consumer preflight still required");
-    let generated = conformance_publication::generated(&inventory, &bindings);
+    let generated = conformance_publication::generated(&inventory, &bindings, &criteria);
     let destination =
         Path::new(&std::env::var("OUT_DIR").expect("OUT_DIR")).join("conformance_policy.rs");
     std::fs::write(destination, generated).expect("write typed inventory and policy");

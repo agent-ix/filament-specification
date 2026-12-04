@@ -26,6 +26,18 @@ pub const CONFORMANCE_POLICY_VERSION: &str = "filament.conformance-policy/v1";
 
 include!(concat!(env!("OUT_DIR"), "/conformance_policy.rs"));
 
+/// Tests exact acceptance-criterion membership in this pinned standard.
+///
+/// Only authored rows in their owning FR's acceptance-criteria table enter
+/// this generated set. Malformed, absent and merely mentioned IDs return false.
+/// Policy readers validate raw intentional-negative criteria with this query
+/// before operation-owned binding preflight; it grants no policy permission.
+#[must_use]
+#[implements("FR-660-AC-8")]
+pub fn conformance_criterion_exists(criterion: &str) -> bool {
+    CONFORMANCE_CRITERIA.binary_search(&criterion).is_ok()
+}
+
 /// `proposals/filament-v1/definitions/complete-value-selection-vectors.json`:
 /// the accepted, refused and ordering vectors for the complete-value
 /// package selection.
