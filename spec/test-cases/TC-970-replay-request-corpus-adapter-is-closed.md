@@ -19,15 +19,16 @@ Verify the corpus-owned replay adapter fixture against the published schema,
 including FR-323 source and target forms, structural nested types, and the
 relative byte-provision reference rule.
 
-Scope: FR-197-AC-23, FR-323-AC-50, FR-336-AC-7, FR-336-AC-8,
+Scope: FR-197-AC-23, FR-207-AC-14, FR-323-AC-50, FR-323-AC-51, FR-323-AC-52, FR-336-AC-7,
+FR-336-AC-8,
 FR-336-AC-12.
 
 ## Test Procedure
 
 Validate `proposals/conformance-corpus-v1/schema.json` as Draft 2020-12 and
 validate `fixtures/replay-request.json` against `$defs.ReplayRequest`. Confirm
-that this function-target request has the 15 `ReplayRequestWire` members,
-including `invocation` and `package`, and that each
+that this function-target request has the 16 `ReplayRequestWire` members,
+including `invocation`, `observation` and `package`, and that each
 nested object and tagged variant is closed. Remove `package`, and replace it
 with an object that is not a checked package; each is refused. Confirm that every
 node id the request names (`replay_target`, `obligation_identity`,
@@ -61,13 +62,36 @@ unequal references are refused with `invalid_runtime_input`/`invalid-value` at
 request, before evaluation. The adapter derives neither reference from
 `request_id`, `object_environment`, the function target or the other reference.
 
+Confirm the fixture's two-member `observation` identity maps unchanged to
+`ReplayRequestWire.observation` and FR-323 product `replay.observation`, and
+matches the observation independently selected from the replay source. Remove
+`observation`, set it to `null`, remove each required label, add an extra label,
+and substitute a different but well-shaped identity; removal is refused with
+`invalid_runtime_input`/`missing-member` and every other case with
+`invalid_runtime_input`/`invalid-value`, at `/observation` in the adapter and
+`/replay/observation` in the product request, each before evaluation. Change
+only `observation`, then only `invocation`, and confirm each changes the FR-207
+path root. The adapter does not derive or copy it from `invocation` or any
+other request member. For `frame_operation` and `state_clause`, independently
+remove `observation` and confirm acceptance without an observation-rooted path;
+add the fixture member and confirm closed decoding refusal.
+
 Starting from the fixture, independently select a valid `frame_operation` and
-`state_clause` target and remove both `invocation` and `source.invocation`; each
-14-common-member request is accepted, maps the target unchanged, and retains
-invocation absence without synthesizing a parameter path. Add either reference
-alone, then both references, to each request; the closed schema/decoder refuses
-each before evaluation. The schema therefore requires both references on the
-function arm and forbids both on the frame-operation and state-clause arms.
+`state_clause` target and remove `invocation`, `source.invocation` and `observation`;
+each 14-common-member request is accepted, maps the target unchanged, and retains
+all three absent without synthesizing a parameter path. Add each of the three
+members alone, then all three, to each request; the closed schema/decoder refuses
+each before evaluation. The schema therefore requires all three on the function
+arm and forbids all three on the frame-operation and state-clause arms.
+
+For the direct function replay result, provide a semantic incomplete outcome
+with a typed cause and FR-207 value path. Confirm the closed Witness/Input row
+retains `code`, `cause`, `fields`, `location` and `value_path` under
+`semantic_incomplete`, with `settlement` and `category` `incomplete`, and
+`value` null. Confirm an accounting-limit outcome instead carries `limit` and
+no `semantic_incomplete`; reject rows that combine the two or drop a required
+semantic-incomplete member. The original semantic path and cause must not be
+replaced with a kernel limit record.
 
 For `obligation_identity.model`, confirm that the function replay fixture
 carries `null`, matching the absence of an owning model. Validate that request
@@ -92,16 +116,17 @@ owning-model checks with `#[trace("TC-970", "FR-336-AC-12")]`.
 ## Expected Results
 
 The published function replay fixture validates with its equal source and
-top-level invocation references; frame-operation and state-clause requests
-validate only with both references absent. All documented source and target
-forms map to their named FR-323 members, structural values reject unknown
-fields and tags, and byte paths admit only listed sibling `bytes` files whose
-raw bytes supply the located provision.
+top-level invocation references and its observation identity; frame-operation
+and state-clause requests validate only with all three absent. All documented
+source and target forms map to their named FR-323 members, structural values
+reject unknown fields and tags, and byte paths admit only listed sibling `bytes`
+files whose raw bytes supply the located provision.
 For function replay, the source-selected `DocumentRef` remains byte-for-byte
 equal across `source.invocation`, `ReplayRequestWire.invocation` and product
-`replay.invocation`; malformed or unequal references never reach evaluation.
-Non-function target arms preserve invocation absence and never produce a
-synthesized invocation-rooted parameter path.
+`replay.invocation`; malformed or unequal references never reach evaluation, and
+`observation` stays distinct from them, byte-equal to product
+`replay.observation`. Non-function target arms preserve absence and never
+produce a synthesized invocation or observation path root.
 The owning-model member preserves absence as `None` and a non-empty model
 identity as `Some` of the exact supplied string; missing or malformed members
 are refused rather than defaulted.
