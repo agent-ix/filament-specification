@@ -45,6 +45,18 @@ where applicable. Each vector result is `passed`, `failed`, `unsupported` or
 in the scope that contains it. A scope claims complete success only when every
 required vector in it passed.
 
+Every capability with a primary row SHALL have at least one authored corpus vector
+of class `positive` and one of class `refusal`; the other classes are required
+only where applicable. A required class counts as present when the corpus
+authors a vector of that class for the capability, whether or not the selected
+subjects execute it; an authored vector that is not executed is an `unexecuted`
+gap under the rule above, not a missing class. When the corpus authors no vector
+of a required class for a capability with a primary row, the capability reports
+a gap with code `missing-required-vector` naming the class and the capability,
+separately from vector results, and does not settle `passed`. A capability with a
+primary row and no vectors reports this gap for both classes. A capability with
+no primary row is outside this rule.
+
 ### Scope and full-inventory completeness
 
 The published inventory view of
@@ -84,6 +96,8 @@ its applicability is not missing merely because it excludes that consumer.
 | FR-311-AC-2 | A missing/unexecuted/unsupported vector prevents only its containing qualification scope from claiming complete success. | Test (TC-231) |
 | FR-311-AC-3 | Given an inventory ID absent from `coverage.primary`, the full-inventory assessment names that ID as a missing-primary gap; deleting a declared row's required applicability instead gives a preflight refusal and names that ID's applicability gap. Neither is inferred out-of-scope or qualified. A passing explicitly selected declared capability does not remove either gap or yield a complete-inventory qualification claim. | Test |
 | FR-311-AC-4 | For declared language, monitor-only and out-of-catalog-profile capabilities, FSL retains its FR-351 default and explicit-selection behavior. Adding another inventory ID with no primary row changes the full-inventory gap assessment but does not add FSL applicability, expand resolved execution scope or execute that ID. The scoped claim states its selected scope and the full-inventory gap remains visible. | Test |
+| FR-311-AC-5 | When the corpus authors no `positive` or no `refusal` vector for a capability with a primary row, that capability reports a gap with code `missing-required-vector` naming the class and the capability; a capability with a primary row and no vectors reports the gap for both classes. An authored vector that no selected subject executes is not a missing class. | Test (TC-231) |
+| FR-311-AC-6 | A capability reporting a `missing-required-vector` gap does not settle `passed`: it settles `incomplete`, or keeps a worse outcome or `uncovered`. No new result status or schema member is introduced, the gap is reported apart from the per-class `selected`, `executed` and `unexecuted` counts, and the other vector classes remain required only where applicable. | Test (TC-231) |
 
 ## Dependencies
 

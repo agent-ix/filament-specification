@@ -56,7 +56,10 @@ The schema's `$id` is `urn:filament:conformance-corpus:v1`.
   operation-defined `details`.
 - `class` — exactly one of `positive`, `lower-boundary`, `upper-boundary`,
   `just-outside`, `refusal`, `incomplete` or `metamorphic`. A metamorphic
-  vector names the vector it mutates in `mutation_of`.
+  vector names the vector it mutates in `mutation_of`. The classes `positive` and
+  `refusal` are required for every capability with a `coverage.primary` entry;
+  no schema member declares them, and the other classes are required where
+  applicable (FR-311).
 - `subject` — the `consumer_type` and operation the vector exercises.
   The consumer type is one of `language`, `runtime`, `monitor`,
   `analyzer/backend`, `tool` or `consuming-system`.
@@ -430,6 +433,7 @@ old expected unsupported result after a fix causes a mismatch deterministically.
 | FR-336-AC-15 | An exact unsupported match with an intentional-negative binding grants only an adverse-test exemption; a Required exception retains its ticket and gap; an unbound Required unsupported result grants no exemption. Ordinary exact invalid-input refusals need no exception. Missing primary rows or execution remain gaps; expected refusal becoming success and every other oracle mismatch remain mismatches with either arm. No live tracker access occurs. | Test |
 | FR-336-AC-16 | The official host's sole Driver operation-owner callback admits the genuine FR-522 unsupported/unserved expected command outcome through public binding preflight; an ordinary invalid-input refusal rejects, and absent or unknown owner classification fails closed before any bound vector executes. The path uses the supplied owner callback without a consumer whitelist/code map, FSL-to-Driver/Codegen dependency or subprocess fallback. | Test |
 | FR-336-AC-17 | A complete native envelope with a non-first known unserved item reports that Required item gap under either a success or refusal root, with the same result after item permutation or a null-root-result substitution. An unknown item category beside a known unsupported root or item fails closed while retaining known gaps. A mixed envelope receives no exemption even with an exact ticket binding; only an entirely classified whole-vector unsupported outcome remains eligible for the existing policy. | Test |
+| FR-336-AC-18 | A capability with a `coverage.primary` entry requires at least one authored `positive` and one authored `refusal` vector, counted from the corpus whether or not a subject executes them; a corpus copy without one of them for that capability is incomplete and reports the FR-311-AC-5 gap. | Test (TC-231) |
 
 ## Dependencies
 
