@@ -603,3 +603,64 @@ fn criterion_row_addition_and_removal_change_generation_and_policy_admission_tog
         }
     }
 }
+
+/// Lists every `| FR-n-AC-m |` line outside fenced blocks in FR files for the
+/// file's own FR number, without the publisher's section or table state.
+fn authored_own_rows(directory: &std::path::Path, found: &mut BTreeSet<String>) {
+    for entry in std::fs::read_dir(directory).expect("spec directory") {
+        let path = entry.expect("spec entry").path();
+        if path.is_dir() {
+            authored_own_rows(&path, found);
+            continue;
+        }
+        let name = path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("");
+        let Some(number) = name
+            .strip_prefix("FR-")
+            .filter(|rest| name.ends_with(".md") && !rest.is_empty())
+            .and_then(|rest| rest.split('-').next())
+            .filter(|number| {
+                !number.is_empty() && number.bytes().all(|byte| byte.is_ascii_digit())
+            })
+        else {
+            continue;
+        };
+        let prefix = format!("| FR-{number}-AC-");
+        let mut fenced = false;
+        for line in std::fs::read_to_string(&path).expect("spec file").lines() {
+            let trimmed = line.trim_start();
+            if trimmed.starts_with("```") || trimmed.starts_with("~~~") {
+                fenced = !fenced;
+            } else if !fenced && line.starts_with(&prefix) {
+                let id = line[2..].split(" |").next().unwrap_or("").trim();
+                if id.len() > prefix.len() - 2
+                    && id
+                        .bytes()
+                        .skip(prefix.len() - 2)
+                        .all(|b| b.is_ascii_digit())
+                {
+                    found.insert(format!("{id} ({name})"));
+                }
+            }
+        }
+    }
+}
+
+#[test]
+#[trace("FR-660-AC-8")]
+fn every_authored_owner_criterion_row_is_published_not_silently_dropped() {
+    let spec = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("spec");
+    let published = publication::criterion_ids(&spec).expect("authored criteria");
+    let mut authored = BTreeSet::new();
+    authored_own_rows(&spec, &mut authored);
+    let dropped: Vec<_> = authored
+        .iter()
+        .filter(|entry| !published.contains(entry.split(' ').next().unwrap_or("")))
+        .collect();
+    assert!(
+        dropped.is_empty(),
+        "criterion rows outside the Acceptance Criteria table are not published: {dropped:?}"
+    );
+}

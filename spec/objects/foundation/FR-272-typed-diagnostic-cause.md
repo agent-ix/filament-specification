@@ -246,6 +246,7 @@ SHALL NOT be reconstructed from input text or error class.
 | FR-272-AC-32 | The native-diagnostics row and this requirement's row of `invalid_capability` each list `value-validity-not-unbounded`, name its payload (the backend identity and the modes the manifest advertises for `value-validity`) and scope it to a host that admits an external `value-validity` provider solely for unbounded operands (FSL FR-968). At such a host, an external provider whose manifest advertises `value-validity` only in the `bounded` mode is refused with `invalid_capability`/`value-validity-not-unbounded` carrying its backend identity and `["bounded"]`, and does not register; the general registry admits the same bounded-only manifest (NG-02, NG-05, NG-06) and never raises this cause. | Test (TC-271) |
 | FR-272-AC-34 | The native-diagnostics row and this requirement's row of `invalid_capability` each list `invalid-memory-models`; each states that this registration cause names only a defective `memory_models` member and retains the backend identity and the defect `empty`, `duplicate-label` or `non-temporal`, with the offending model label for `duplicate-label`. Neither row assigns these memory-model defects to `invalid-dynamics`. | Test |
 | FR-272-AC-35 | Model-transition diagnostics preserve the refusal family `invalid_model_transition` and exactly its three causes. `noncanonical-text` admits each original operation, receiver and argument site, preserving index `"0"` and `"18446744073709551615"`; `null-receiver` admits only the receiver site; `noncanonical-identity` has no site/detail. Missing, unknown, cross-code or extra causes/site/payload members, a non-argument index, absent argument index, numeric/negative/padded/overflow index and any fabricated identity site are refused. Existing input-byte/allocation pairs retain an original constructor site when supplied and omit it for an identity refusal; their existing fields and all other diagnostic pairs remain unchanged. | Test |
+| FR-272-AC-33 | This requirement's cause table and the checked-package V2 `Diagnostic` pairing each list `stale-node-key` only under `invalid_package` and associate it with the exact identity-bearing owner-model edge plus its mismatching structural key segment; no other code lists `stale-node-key`. A refusal using this pair exposes the edge pointer as its primary locus and the offending protocol clause as its graph-node locus. | Test (TC-233) |
 
 ## Canonical cause payload contract
 
@@ -272,8 +273,6 @@ revision.
 - [FR-274](FR-274-diagnostic-location-kind.md) supplies the location kinds.
 - [FR-200](FR-200-filament-assessment-domain.md) supplies the identity
   discipline.
-
-| FR-272-AC-33 | This requirement's cause table and the checked-package V2 `Diagnostic` pairing each list `stale-node-key` only under `invalid_package` and associate it with the exact identity-bearing owner-model edge plus its mismatching structural key segment; no other code lists `stale-node-key`. A refusal using this pair exposes the edge pointer as its primary locus and the offending protocol clause as its graph-node locus. | Test (TC-233) |
 
 ## Status
 
