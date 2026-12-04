@@ -1,0 +1,7 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile t0 = "filament.temporal.infinite-trace/v1";
+model M = "test/counter";
+function Noop using v(): Boolean pure { true }
+pre CanInc using v on M::Counter::inc { self.value < 3 }
+post Inc using v on M::Counter::inc { self.value - pre(self.value) = 1 }

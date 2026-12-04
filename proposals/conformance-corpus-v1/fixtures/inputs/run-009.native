@@ -1,0 +1,8 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+model Workflow = "test/workflow-relationships";
+function shipments using v(order: Reference<Workflow::Order>): Set<Reference<Workflow::Shipment>>[0,3] pure { order.shipments }
+function paymentAttempts using v(order: Reference<Workflow::Order>): Reference<Workflow::PaymentAttempt> pure { order.paymentAttempts }
+function refunds using v(order: Reference<Workflow::Order>): Option<Reference<Workflow::Refund>> pure { order.refunds }
+function provider using v(order: Reference<Workflow::Order>): Option<Reference<Workflow::Provider>> pure { order.usesProvider }
+function providerOrders using v(provider: Reference<Workflow::Provider>): Set<Reference<Workflow::Order>>[0,3] pure { provider.orders }

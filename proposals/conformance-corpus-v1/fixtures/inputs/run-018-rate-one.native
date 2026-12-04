@@ -1,0 +1,11 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile p = "filament.temporal.infinite-trace/v1";
+profile t = "filament.temporal.timed/v1";
+profile e = "filament.temporal.event-position.false-extension/v1";
+dimension Time;
+dimension Mass;
+unit s : Time = rational(1, 1);
+unit ms : Time = rational(1, 1000) * s;
+unit kg : Mass = rational(1, 1);
+hybrid Timer using p { mode A invariant { true } flow { t' = 1; } mode B invariant { true } flow { t' = 1; } }

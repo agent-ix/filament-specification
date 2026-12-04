@@ -243,113 +243,179 @@ runner, remains outstanding.
 
 ## Runtime vector inputs
 
-The twenty runtime, analysis and workflow capabilities, V1-RUN-001 through
-V1-RUN-020, still need complete corpus pairs. A pair fixes source, model,
-observation and request bytes, the complete expected result, and a diagnostic
-refusal with its code, cause and locus. Semantic `false`, `refuted` and
-`no-candidate` results retain their value disposition.
+The corpus now authors nine runtime pairs: RUN001, RUN005, RUN008,
+RUN009, RUN010, RUN012, RUN013, RUN015 and RUN018, with two extra RUN010 boundary rows. All twenty rows
+select the existing `run` or `analyze` operation and compare its complete
+`filament-outcome/1` envelope under `expected.value`. The root `result` is
+present, including `null` when the operation has no value. Clause refusals and item dispositions carry their own causes;
+a native request-reader diagnostic may have null cause and locus.
 
-The runtime, analysis, monitoring, replay, verification-plan and synthesis
-request contracts exist. The missing material is the capability-specific
-fixture and oracle bytes described below. V1-RUN-021 is a later inventory
-addition outside this twenty-capability scope.
+The input constructors and owning requirements for all twenty pairs remain in
+[the runtime recipes](../../docs/protocol-runtime-conformance-inputs.md#runtime-pairs).
+The following table distinguishes authored pairs from remaining work. A primary
+row records authored applicability; it does not record a candidate pass or
+qualification of every criterion in that capability family.
 
-- **V1-RUN-001 — state execution.** FR-323 and FR-550 define the runtime
-  envelope and typed values. Supply a state-clause request and complete
-  expected result, plus a state-admission refusal input and its locus.
-  The compiler's `examples/model-identity` supplies a runnable positive
-  example; changing its field value produces semantic false.
-- **V1-RUN-002 — temporal replay.** FR-364 and FR-323 define the trace
-  binding. Supply one complete request joining the temporal source, model,
-  snapshots and finite or lasso trace, plus its result and refusal pair.
-  The compiler's counter-monitor source and counter snapshots are separate
-  components without that authored request and oracle.
-- **V1-RUN-003 — protocol replay.** FR-059, FR-433 and FR-323 require
-  exact protocol obligations and recording identities. Supply the complete
-  source, model, snapshots, finite recording and replay request, with the
-  successful result and a receive-before-send refusal at its trace position.
-- **V1-RUN-004 — incremental monitoring.** FR-114 requires temporal and
-  protocol monitoring. Supply the source, monitor request, record stream,
-  progress and closure inputs, per-record results and unchanged-state refusal.
-  Package-level monitor-plan fixtures do not execute that stream.
-- **V1-RUN-005 — execution axes.** FR-521 and FR-061 require independent
-  execution, truth, activation and settlement. Supply runtime requests and
-  complete results that vary settlement independently, plus the invalid
-  combination's input, refusal code and locus.
-- **V1-RUN-006 — participation and provenance.** FR-115, FR-061, FR-285,
-  FR-286 and FR-295 define participation, assumptions, completeness and
-  provenance. Supply complete runtime bindings and independent-axis results,
-  with an invalid binding's request bytes and diagnostic locus.
-- **V1-RUN-007 — finite populations.** FR-112 and FR-113 require explicit
-  snapshot and event-time membership. Supply event-window declarations,
-  observations, membership and closure, the runtime request and full result,
-  plus an unknown, duplicate or unbounded population refusal pair.
-- **V1-RUN-008 — workflow aggregates.** FR-180 and TC-209 assign the
-  cross-workflow aggregate family. Supply order, reservation and refund
-  populations, grouping keys, duplicate rules, closure and runtime requests,
-  with aggregate results and a diagnostic refusal. A scalar sum does not
-  exercise these populations.
-- **V1-RUN-009 — workflow relationships.** FR-111 requires explicit
-  relationships between order, shipment, payment-attempt and refund instances.
-  Supply their declarations, observations and runtime requests, with complete
-  results and a wrong-order or ambiguous-relation refusal and locus.
-- **V1-RUN-010 — state reference workflow.** FR-180 and TC-209 require
-  ConfigVersion cases at 0 and 1000 and refusals at -1 and 1001. Supply the
-  materialized current-edition source, domain model, snapshots, requests and
-  complete results. The compiler example supplies generators; the historical
-  state-core proposal retains an unadopted edition and an unresolved model.
-- **V1-RUN-011 — timed-refund workflow.** FR-180 requires exact order,
-  payment and refund identities and inclusive deadlines. Supply the current
-  source, model, event times, clock, progress, closure and runtime request,
-  with complete results and a diagnostic refusal pair.
-- **V1-RUN-012 — compensated choreography.** FR-180 requires branching,
-  fan-out, join, retry and compensation outcomes. Supply the complete source,
-  model, recording and runtime request, with independent attempt/effect and
-  recovery results and a diagnostic refusal. Protocol compile vectors do not
-  execute this workflow.
-- **V1-RUN-013 — finite simulation.** FR-181 requires bounded
-  nondeterministic exploration without effects. Supply source, model, initial
-  state and simulation request bytes, full traces, coverage and frontier
-  results, and a refusal such as `max_steps: 0` with its exact pointer.
-- **V1-RUN-014 — generated tests and shrinking.** FR-190 requires
-  reproducible generated traces and shrink lineage. Supply the bounded
-  counter model, initial state, verification plan and complete request, with
-  the four-increment counterexample's shrink result and a diagnostic refusal.
-- **V1-RUN-015 — relational analysis.** FR-191 and FR-395 define
-  comparisons over model behaviours. The compiler's
-  `tests/corpus/refinement/hyper-*.analyze.json` examples bind source,
-  counter-step model and initial state. Supply complete authored outcomes
-  and an analysis-specific diagnostic refusal pair; the published verdict
-  snippets alone do not fix the full result.
-- **V1-RUN-016 — finite trace-set hyperproperties.** FR-191 requires
-  explicit trace identities, closure, quantifier order and alignment.
-  Supply the complete finite population, alignment, source, request and
-  expected results, including incomplete closure/alignment cases, and a
-  separately grounded diagnostic refusal pair. The compiler's finite-hyper
-  source lacks that request; `over behaviours` examples use a different
-  trace domain.
-- **V1-RUN-017 — verification plans.** FR-192 and FR-824 define linked
-  plan execution. Supply source, imports, model, plan and request bytes,
-  with complete evidence-obligation results and a refusal such as missing
-  `max_trace_length`, including the member pointer.
-- **V1-RUN-018 — hybrid dynamics.** FR-193 and FR-652 require a declared
-  numeric/time model and certified analysis. The compiler's hybrid-braking
-  example supplies source and requests for proved and refuted claims.
-  Supply complete authored results and a diagnostic refusal pair, such as
-  an all-rate-one hybrid's `invalid_timed_model` / `rate-one-hybrid`, with
-  source bytes and locus.
-- **V1-RUN-019 — bounded synthesis.** FR-194 and FR-823 distinguish
-  validated candidates, exhaustive absence and incomplete search. Supply the
-  bounded Digit source, synthesis request and complete candidate/coverage
-  results, with an invalid-limit refusal and its pointer. The published
-  synthesis source alone does not fix these bytes.
-- **V1-RUN-020 — authorized external workflow.** FR-182, AD-008 and
-  IT-071 require authority, typed decisions, idempotency, receipts and effect
-  observations. Supply those contracts and complete request/result/refusal
-  fixtures. Model-only recommendations exercise purity; external effects
-  require the authorized adapter's own qualification boundary.
+| Capability | Owning contract and authored observation | Remaining boundary |
+| --- | --- | --- |
+| RUN001 | FR-180-AC-5; complete model-identity state clause is true from inherited=3 and effective field=7. Missing required self declines with `wrong_snapshot` / `wrong-observation`, without truth. | Additional semantic-false cases are outside this pair. |
+| RUN002 | FR-364, FR-323, FR-114-AC-1; exact batch temporal replay constructor remains linked in the guide. | Product MonitorRequest and native-monitor/1 exist; the shared qualifier dispatches Runtime replay/run/analyze, with no batch/stream monitor adapter. Its native-run subset permits function/state clauses only. No alternate wire or excluded frontend failure is substituted. |
+| RUN003 | FR-059-AC-1, AC-2, AC-5; held by the owner, not published. | Its obligation-count and identity ruling is owner-held: the reused PROT026 recording yields a duplicate causal-order obligation and a basis (`observed` against `recording`) that disagrees with V1-PROT-026. No RUN003 vector, input or primary row is published until that ruling lands. |
+| RUN004 | FR-114-AC-1, AC-2, AC-5; incremental prefix settlement and covered-watermark refusal. | Dedicated native packet; shared batch mapping and producer qualification remain pending. |
+| RUN005 | FR-521-AC-2; proved maps to active/completed/true/closed-scope, an unsupported item maps to unavailable/null/null/unavailable, while the generated successful deadlock item remains unchanged. | This pair reuses the RUN015 inputs and expected values byte for byte (only the vector and capability ids differ); it adds no RUN005-specific input. Not covered: the refuted mapping (active, completed, false, decisive-counterexample), incomplete mappings, function-without-axes and the FR-061 AxisOmitted and scope-axis API cases. |
+| RUN006 | FR-115-AC-1 through AC-7 and FR-061-AC-3, AC-7, AC-15, AC-16; guide constructors preserve actual authority and typed read evidence. | NativeJoin authority consumer integration remains; a plain protocol recording is not its replacement. |
+| RUN007 | Dedicated protocol-membership packet: two admitted members and duplicate-member refusal. | Full observation authority and half-open window coverage remain separate. |
+| RUN008 | FR-180-AC-5, FR-049-AC-2, AC-8; o1 has reservations2+2 and distinct refunds2+2; d1,d2 reference r1 and d3 references r2. The function completes Boolean true: effect total4, not receipt total6 or amount-deduplicated2. Incomplete refunds refuse `incomplete_population` / `incomplete-scope` at the source population query. | Authored native execute pair. The frozen candidate's earlier reference-conversion refusal does not qualify this oracle. Official selection must include the already merged conversion fix. |
+| RUN009 | FR-111-AC-1, AC-2, AC-4 through AC-8; declared Order-hasRefund-Refund links o1 to r1 and o2 to r2, despite their shared provider. Native refunds(o1) completes canonical Option(Some(r1)). Marking only that extent incomplete refuses `incomplete_population` / `incomplete-scope` at order.refunds even though its known edge remains. | Authored native execute pair. Required-slot correlation outcomes and optional complete-empty navigation remain distinct; no full criterion-family qualification is claimed. |
+| RUN010 | FR-180-AC-1, AC-4, AC-5; ParentOrder is true for 0<1 and 999<1000. Values -1 and 1001 refuse at their exact snapshot object/member pointers. The structural expression identity is preserved across bounds. | No feature staging is asserted. |
+| RUN011 | Dedicated timed-refund snapshots preserve declared relationships, captures and inclusive deadline. | Shared batch mapping and official producer qualification remain pending. |
+| RUN012 | FR-180-AC-3, AC-5; the full Pay branching/compensated world has80 states,237 proper edges and1 carried automaton state. The native deadlock proof is exhaustive/certified with a structural Pay certificate identity; its request holds Cell at graph index19. Changing only the receiver key to absent declines `invalid_runtime_input` / `invalid-value`, with unavailable axes and no exploration. Naming the absent receiver is not part of the contract: FR-180-AC-3 and AC-5 and the FR-058 and FR-061 text require only the code and cause, so the expected value carries no receiver name. | Authored native analyze pair; official whole-envelope qualification remains separate. Recovery-false and retry-boundary paths remain the distinct semantic recipe cases. |
+| RUN013 | FR-181-AC-21 and the finite simulation contract; the independent four-state 0→1→2→3 oracle has three inc transitions, no choice, no frontier and current effective receiver identities. The zero-step sample refuses at the outer native reader with `invalid-request`, null cause/locus and no items. | The frozen candidate writes old NodeId `receiver.object_type`; this is the existing QSL-4008/#4654 conversion boundary. The normative oracle remains intact pending an official candidate containing that fix. |
+| RUN014 | FR-190-AC-1 through AC-9; guide fixes the four-increment model counterexample and shrink lineage. | The public native-run/1 model_based_test member executes and writes its dedicated model-based document. The shared AC26 guard accepts call XOR clause only and rejects this selector before execution; an explicit consumer/result mapping is needed. Native-generate/artifact work is a separate lifecycle. No scalar shrinker or unrelated frontend refusal is substituted. |
+| RUN015 | FR-191-AC-6, FR-395; the only counter-step behaviour is 0→1→2→3→0, so universal lockstep equality is proved. HP4 exists-before-forall is the intentionally outside fragment of FR-396-AC-2 and returns `unsupported_projection` / `unsupported-requested-capability`; its generated deadlock item still proves. | This is intentional fragment admission, not a staged feature or a future flip. Finite supplied traces belong to RUN016. |
+| RUN016 | FR-191-AC-2 through AC-5; complete finite-population constructor and independent tuple/position oracle remain linked. | FR898 supplies a real native-analyze route with a closed filament.trace-population/1 reader, a documents identity wrapper and the required event-position clock. Independent whole-envelope authoring is being grounded against that owner; no replacement population format is invented. |
+| RUN017 | FR-192, FR-824-AC-1, AC-3, AC-6, AC-7; guide fixes Release and its exact missing/wrong-member diagnostic. | The public native-run/1 verification_plan selector executes and writes its dedicated plan outcome. Shared AC26 rejects that selector; it needs its own public result/closure mapping rather than a function-call error. |
+| RUN018 | FR-193-AC-7, AC-23 and FR-652; the actual linked reference provider's first lower-corner candidate has v=0,a=1 at time0, refuting TooSlow by exact replay. | Authored full native refutation and all-rate-one Timer admission refusal. The older S4/use_locations receipt remains an observed frontend deviation; it does not qualify hybrid analysis. Official producer qualification remains pending. |
+| RUN019 | Dedicated value-synthesis packet: candidate7, independent validation and missing-declaration refusal. | QSL4169 owns the shared specialized-result mapping. |
+| RUN020 | FR-182-AC-1 through AC-5, FR-329-AC-1 through AC-3; accepted fixture-only I11 adapter policy is complete in the guide. | No implemented external-effect consumer for that fixture boundary. No external effect was attempted or qualified. |
 
-Each pair must be authored from its owning requirements before candidate
-execution confirms it. Candidate output is an execution receipt, not an
-independently specified oracle. A refusal before the selected capability
-runs does not establish that capability's negative case.
+Function-call rows use the native `execute` result: a completed value or a
+located diagnostic, with no analysis items or manufactured accounting. The
+public completed value uses FR-181's tagged canonical form; RUN008 is
+`{"type":"boolean","value":true}`. The other state and simulation expectations
+are constructed from their source
+expression trees and small model mathematics. Relational equality is fixed by
+the deterministic cycle; the unsupported HP4 prefix is fixed by the admitted
+fragment table. Candidate output is an execution receipt checked against those
+expectations. The candidate binary is not their semantic oracle. Refusals
+carry a locus only where the standard or compiler gives one: RUN008, RUN009 and RUN010 do. The RUN005, RUN012 and RUN015 refusals carry code and cause with no locus, because no requirement fixes one; RUN013 is a reader diagnostic with null cause and locus. `tests/conformance_runtime.rs` checks canonical bytes, schema,
+complete inputs and these independent observations (including the RUN012 and RUN018 values). It does not execute the
+product or replace the shared qualification consumer.
+
+Terminal analysis items include FR-331 accounting under its item-owned
+producing-configuration scope. The linked default host identifies its tool as
+`fsl-analyze` version `0.3.0`. Model and universal hyper exploration use the
+published state, transition, automaton and per-expansion candidate limits; the
+hyper equality uses copy-swap reduced exploration. Its HP-3 witness-set and HP-1 relation-tuple
+defaults are outside that HP-2 run. Recording assessment consumes no search
+limits in these cases, and an HP-4 negotiation disposition has identity-only
+accounting. Clause-run, simulation and itemless refusal contracts remain
+distinct. These expected fields await official producer qualification; the
+original missing-field receipts remain observed deviations.
+
+RUN012's whole-world count follows the finite phase/history partition of its
+original input, including both failure records and each legal interleaving.
+Its request and certificate use different FR-322 representations. The request's
+held Cell index19 follows the original dependency-first, structural-key emitter:
+before Cell are three scalar nodes, one Level domain, two Due formula nodes,
+four literal nodes, six Boolean parameters, two empty controls and the finish
+obligation. Integer equality literals and interval/name/level metadata are
+inline terms; they add no nodes. Cell sorts before the other reachable model
+declarations. The certificate keeps Cell's complete structural model identity.
+The successful run consumes the four exploration limits above. The missing
+receiver refuses before the protocol system enters search, so its accounting
+has only the request/result identity and linked tool. No hidden certificate
+state payload, guessed resource usage or producer-output oracle is added.
+Both RUN012 requests explicitly select the caller's four-label invocation
+`test` / `run-012-call` / `corpus` / `1`, as the current native request contract
+requires before a replay-capable item runs. Neither expected branch produces a
+replay, so that caller context adds no replay or item-echo member. Historical
+receipts without the newer caller field remain observed evidence.
+
+RUN018 retains the original braking source and explicitly selects the reference
+provider's published solver budgets and options. Its source-derived first
+candidate is the Moving lower corner v=0,a=1 at time0, where TooSlow is false;
+the provider and core both exact-replay it, with no certificate or invented
+resource usage. The original dependency-first emitter has 34 own nodes; the
+request's held operands are Boolean0, Text3, TooSlow formula30 and over h31.
+The actual provider installs and checks the item-owned solver time and Picard
+attempt caps, so both belong in accounting. The negative source is the
+all-rate-one Timer admission case, refused at its own declaration name before
+items run. Its raw a/u source region is bytes386..391. The normative request
+echo retains `hybrid.limits` and `requirements` even though the original native
+writer drops them. Those original-source deviations await producer qualification.
+
+RUN004's dedicated [packet](fixtures/inputs/run-004-expected.json) uses the
+existing native `observation.sample` records. Reaches and Never stay pending
+over levels0,1, settle true/false at2, and retain those reports over1,0.
+The real negative is a sample stamped2 after complete watermark2: it refuses
+before becoming a witness, preserving the pending report and complete
+two-position progress ledger. The later timestamp order7,6 under watermark5
+is admitted and is not mislabeled as the refusal. The packet derives the
+ledger's structural clause binding and content fingerprints from its actual
+input and original owners. It preserves the normative finite-summary absence
+of `ledger`, whose existing producer/schema reconciliation remains pending.
+These seven dedicated files add no common vector, consumer/global declaration
+or qualification result. Native checkpoint byte equality remains a separate
+typed-session assertion; the batch packet asserts the retained report/ledger.
+
+RUN007's dedicated [membership packet](fixtures/inputs/run-007-expected.json)
+uses the existing native recording-mode analyze request. Each of two explicitly
+supplied members completes both branches; sixteen obligations are satisfied
+and the closed recording proves. Repeating one supplied member refuses the
+admitted item before assessment, with its exact population diagnostic.
+The packet preserves the recording identity, complete request echo and actual
+tool accounting. Publication follows checked structural subjects, member
+selectors and observation occurrences; it retains the public `control` kind.
+The six files cover this protocol-membership witness only. Full RUN007
+observation authority and half-open event windows remain unmaterialized.
+The common corpus, global declarations and qualification results are unchanged.
+
+RUN011's dedicated [packet](fixtures/inputs/run-011-expected.json) preserves the
+complete model, ten-object snapshots and declared payment/refund relationships.
+The refund linked to o1 compensates its captured payment. Its amount10 and
+done1 at the inclusive deadline120 settle the positive before the later
+progress record. Changing only that refund amount to9 settles a violation
+when complete progress reaches120. The complete expectations retain native
+events, settlements, observed counterexample and snapshot progress ledger.
+The source uses reference navigation for `o.refunds.compensates`; dereferencing
+the refund is reserved for its fields. The guide has that same syntax repair.
+These nine dedicated files add no common vector or global declaration.
+
+RUN019's dedicated [packet](fixtures/inputs/run-019-expected.json) uses the
+public native synthesis selector. Digit0..9 reaches candidate7 for square49
+after eight evaluations; the separate package checker validates it. The
+complete thirteen-member synthesis document retains exact limits, typed value,
+lineage and nullable fields. Selecting `Nope` instead preserves the public
+Execute refusal envelope, exact diagnostic hint and synthesis request path.
+Its refusal retains S5, reached by strict package admission before selection.
+These four files add no shared result partition, common vector or global
+declaration. Objective, plan and exhausted-search cases remain separate.
+
+RUN014's dedicated [packet](fixtures/inputs/run-014-positive-expected.json)
+uses the public native model-based-test selector and complete Counter model.
+Its eight-step walk covers increment and reset; the minimized counterexample
+retains four increments to the first invariant violation. The complete native
+record preserves nine evaluated points, actual partitions, operation coverage,
+typed references and canonical post-state octets. The adjacent refusal
+partitions remain ungenerated. A zero case bound produces the separate
+[refusal](fixtures/inputs/run-014-refusal-expected.json) before source intake.
+These seven files add no common vector or global declaration. Shared
+specialized-value admission and official host qualification remain separate.
+
+RUN017's dedicated [packet](fixtures/inputs/run-017-positive-expected.json)
+executes the actual linked Release plan. Its explicit model has no operations:
+the input replaces only ConfigVersion.operations with an empty array, retaining
+all fields and the complete initial population. The false `safe` claim refutes
+on its first zero-step case; independent `tested` completes twenty cases.
+The `requires` edge blocks `timely` without dispatching it. The complete native
+plan value retains each result, checked clause identity and applicable metadata.
+A string seed produces the separate early member-kind refusal. These seven
+files and the matching guide step add no common vector or global declaration.
+
+RUN016's dedicated [packet](fixtures/inputs/run-016-positive-expected.json)
+supplies three finite traces as complete canonical records. All nine ordered
+tuples satisfy determinism, giving exhaustive, uncertified proof with explicit
+`require_certified:false`. Adding a fourth trace with duplicate identity `a`
+produces the separate [refusal](fixtures/inputs/run-016-refusal-expected.json).
+Its single native item diagnostic retains the admission owner's exact message,
+selected document identity, caller path and population-relative identity pointer.
+The terminal cause remains closed and the root receives no diagnostic copy.
+These seven files add no common vector or global declaration. Canonical reader,
+proof mapping and diagnostic producer qualification remain separate.
+
+This batch leaves the global consumer/criterion rollups and prior results to
+the integration owner. It records no new qualification result, generic feature
+unsupported row, invented flip ticket or spec decision. The remaining typed API
+or adapter work above has defined product semantics; absent corpus integration
+is not a missing normative rule.
