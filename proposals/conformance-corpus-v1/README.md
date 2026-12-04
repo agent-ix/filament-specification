@@ -147,12 +147,40 @@ invocation as vector metadata; it is not presented as an output source locus.
 The expected code and cause remain the CLI's emitted values. A CLI `--example`
 request is only scaffolding and is not recorded as an execution result.
 
-Remaining pairs await the source-backed inputs and outcomes tracked by
-STD-758: V1-EVID-001/003/004/006/007/008/009 and V1-TOOL-001/003/005/006/007/
-008/011/012. The known flip references are VER-4 and OBS-6 for V1-EVID-001,
-and IR-92 and VER-4 for V1-EVID-006. No flip key is recorded here for
-V1-EVID-003/004/007/008/009 because the cited `_fsl-audit/09-gap-register.md`
-is unavailable. Those rows are not represented by guessed vectors.
+Unserved routes carry their flip key in this table. Each key is a ticket named
+by the inventory or by STD-707; none is guessed.
+
+| Vector | Current typed refusal | Flip key |
+| --- | --- | --- |
+| `V1-BACK-005-positive`, `V1-BACK-005-refusal` | `unsupported_operation` / `operation-not-routed` (`prove`) | `QSL-4095` (inventory Verified implementation ownership: prove CLI routing only) |
+| `V1-TOOL-002-refusal-prove-unrouted` | `unsupported_operation` / `operation-not-routed` (`prove`) | `QSL-4095`; STD-707 also cites `QSL-66` |
+| `V1-TOOL-010-refusal-generate-unrouted` | `unsupported_operation` / `operation-not-routed` (`generate`) | `QSL-1976`, `QSL-1977` as cited by STD-707 (the per-verb mapping is not verified) |
+
+The remaining section-8 rows have no vectors and no primary coverage. Each is a
+recorded gap, not a guessed pair. Every recipe in the inventory states that it
+claims no execution, and no corpus consumer operation exists for the subject
+named below (the corpus has `language` compile/export, `runtime` run/analyze
+and `tool` analyze/format/prove/generate only). The `_fsl-audit` register is
+absent, so no register row is cited.
+
+| Capability | Why there is no vector | Tracking |
+| --- | --- | --- |
+| V1-EVID-001 | SPEC DECISION: FR-310 and TC-230 define no attachment constructors or input wire for the typed graph entities. | STD-758; `VER-4` owns the ledger breadth (`OBS-6` is not a direct flip) |
+| V1-EVID-003 | The refusal mutates the corpus copy (drops `class` of vector 0) and the qualification-boundary missing-vector gap; the corpus has no consumer operation that validates a corpus or runs `xtask qualify`. | STD-758; `VER-4`; `QSL-2049` is CI coverage |
+| V1-EVID-004 | The scope/report comparison boundary takes typed statuses (`passed`, `unexecuted`, `unsupported`); the corpus has no scope-report subject or input kind. | STD-758; `VER-4`; `QSL-603` Done |
+| V1-EVID-006 | SPEC DECISION: FR-312 defines no lineage attachment constructors or wire. `replay-request.json` is a closed-shape example, not an executable lineage fixture. | STD-758; `VER-4`, `IR-92` |
+| V1-EVID-007 | Direct strict-reader input (the protocol-analysis `realizability-refuted` `expected` object, JCS-encoded) has no corpus subject; the clause-result adapter is unfinished. | STD-758; `QSL-4097` (adapter dependency, not a semantic flip) |
+| V1-EVID-008 | Same reader boundary for the protocol, collection (state-result case D) and temporal families; case D and the temporal constructor are Rust test builders, not corpus bytes. | STD-758; `QSL-4097` |
+| V1-EVID-009 | Case Z and its two reader refusals are Rust builders consumed by a direct reader; no corpus subject. | STD-758; `QSL-4097` |
+| V1-TOOL-001 | Rust library API (typed predecessors, compile-fail wrong-artifact case); not a corpus consumer. | STD-758; `QSL-4095` is prove routing only |
+| V1-TOOL-003 | The positive/adverse outcomes (byte-identical CST; recovery edits and spans, no package) name no concrete code or span values, and the corpus has no CST subject. | STD-758 |
+| V1-TOOL-005 | SPEC DECISION: FR-304 defines no query constructors, renderer identities or request construction; `render` is unrouted. | STD-758 |
+| V1-TOOL-006 | Needs the driver's third-party process provider executable and its frame protocol; the corpus has no provider-configuration input kind. | STD-758 |
+| V1-TOOL-007 | Refusals are exit codes only (20, 21) with no stated refusal code or locus, and the corpus has no `tool` run subject over interpreter/AOT/JIT. | STD-758 |
+| V1-TOOL-008 | Needs three sources under supplied library identities `L`, `Z` and main; the corpus input has no identity-labelled library kind. | STD-758 |
+| V1-TOOL-011 | Typed gate over two designated source provisions with `document_identity`; the corpus has no gate subject. | STD-758 |
+| V1-TOOL-012 | Typed gate over a child/parent profile edge; the compile half alone would not exercise the gate. | STD-758 |
+
 
 The Section 7 inventory has 25 V1-BACK rows. The remaining 23 pairs await
 row-specific inputs and outcomes tracked by STD-758; they are not included in
