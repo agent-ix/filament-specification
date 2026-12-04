@@ -20,9 +20,14 @@ const CAPABILITIES: &[&str] = &[
     "V1-RUN-010",
     "V1-RUN-012",
     "V1-RUN-013",
+    "V1-RUN-014",
     "V1-RUN-015",
+    "V1-RUN-017",
     "V1-RUN-018",
+    "V1-RUN-019",
 ];
+/// Positives whose expected value is the operation's public native record, not a `filament-outcome/1` envelope.
+const SPECIALIZED: &[&str] = &["V1-RUN-017", "V1-RUN-019"];
 
 fn corpus() -> Value {
     serde_json::from_str(CORPUS).expect("published corpus JSON")
@@ -82,12 +87,21 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
             primary[0]["applicability"]["consumer_types"],
             json!(["runtime"])
         );
-        for class in ["positive", "refusal"] {
+        let classes: &[&str] = match *capability {
+            "V1-RUN-014" => &["refusal"],
+            "V1-RUN-019" => &["positive"],
+            _ => &["positive", "refusal"],
+        };
+        for class in classes {
             let row = vector(&corpus, &format!("{capability}-{class}"));
             assert_eq!(row["subject"]["consumer_type"], "runtime");
             assert_eq!(row["expected"]["disposition"], "value");
+            if *class == "positive" && SPECIALIZED.contains(capability) {
+                assert!(row["expected"]["value"].is_object());
+                continue;
+            }
             assert_eq!(row["expected"]["value"]["format"], "filament-outcome/1");
-            if row["expected"]["value"]["operation"] == "execute" && class == "positive" {
+            if row["expected"]["value"]["operation"] == "execute" && *class == "positive" {
                 assert_eq!(row["expected"]["value"]["result"]["kind"], "completed");
                 assert!(row["expected"]["value"]["result"]["value"].is_object());
             } else {
@@ -610,6 +624,182 @@ fn hybrid_oracle_refutes_the_slow_claim_at_the_first_lower_corner_and_refuses_ra
         timer.matches("t' = 1").count(),
         2,
         "every mode flows at rate one"
+    );
+}
+
+#[test]
+#[trace("FR-190-AC-9")]
+fn model_based_refusal_names_the_zero_case_bound_before_any_case() {
+    let corpus = corpus();
+    let request = input("run-014-refusal-run.json");
+    let positive = input("run-014-positive-run.json");
+    // The refusal request differs from the positive one only in max_cases (0 here).
+    let (mut refused, mut accepted) = (request.clone(), positive.clone());
+    assert_eq!(refused["request"]["model_based_test"]["max_cases"], 0);
+    assert!(accepted["request"]["model_based_test"]["max_cases"].as_u64() > Some(0));
+    refused["request"]["model_based_test"]["max_cases"] = json!(0);
+    accepted["request"]["model_based_test"]["max_cases"] = json!(0);
+    assert_eq!(refused, accepted);
+    let refusal = &vector(&corpus, "V1-RUN-014-refusal")["expected"]["value"];
+    assert_eq!(refusal["category"], "refusal");
+    assert_eq!(refusal["items"], json!([]));
+    let diagnostic = &refusal["diagnostics"][0];
+    assert_eq!(diagnostic["code"], "invalid_runtime_input");
+    assert_eq!(diagnostic["cause"], "invalid-value");
+    assert_eq!(diagnostic["details"]["path"], "/model_based_test/max_cases");
+}
+
+#[test]
+#[trace("FR-824-AC-1", "FR-824-AC-6")]
+fn verification_plan_oracle_is_derived_from_the_plan_source() {
+    let corpus = corpus();
+    let source = std::fs::read_to_string(root().join("inputs/run-017.native")).expect("source");
+    // Truth of each invariant literal and the checks of the Release plan, read from the source.
+    let invariant = |name: &str| -> bool {
+        let line = source
+            .lines()
+            .find(|line| line.starts_with(&format!("invariant {name} ")))
+            .expect("invariant");
+        let body = line
+            .rsplit('{')
+            .next()
+            .expect("body")
+            .trim_end_matches(['}', ' ']);
+        body.trim() == "true"
+    };
+    let mut status = std::collections::BTreeMap::new();
+    let mut exits = Vec::new();
+    for line in source
+        .lines()
+        .filter(|line| line.trim_start().starts_with("check "))
+    {
+        let words: Vec<&str> = line
+            .trim()
+            .trim_end_matches(';')
+            .split_whitespace()
+            .collect();
+        let step = words[1];
+        let claim = words[words.iter().position(|w| *w == "claim").unwrap() + 1];
+        let blocked_by = line
+            .split("depends [")
+            .nth(1)
+            .map(|rest| rest.split(']').next().unwrap().to_owned());
+        // A false invariant over the one initial object refutes on the zero-step case.
+        let state = match &blocked_by {
+            Some(dep) if status.get(dep.as_str()) == Some(&"refuted") => "blocked",
+            _ if invariant(claim) => "tested",
+            _ => "refuted",
+        };
+        status.insert(step.to_owned(), state);
+        // FR-301: refuted exits 10, blocked 22, tested 0; the plan exits the highest.
+        exits.push(match state {
+            "refuted" => 10,
+            "blocked" => 22,
+            _ => 0,
+        });
+    }
+    let plan = &vector(&corpus, "V1-RUN-017-positive")["expected"]["value"]["verification_plan"];
+    assert_eq!(status.len(), 3);
+    for (step, expected) in &status {
+        assert_eq!(
+            plan["dispositions"][step.as_str()]["status"],
+            *expected,
+            "{step}"
+        );
+    }
+    assert_eq!(plan["dispositions"]["timely"]["blocked_by"], "safe");
+    assert!(plan["dispositions"]["timely"]["result"].is_null());
+    let failed: Vec<_> = status
+        .iter()
+        .filter(|(_, s)| **s == "refuted")
+        .map(|(k, _)| k.clone())
+        .collect();
+    assert_eq!(plan["failed_steps"], json!(failed));
+    assert_eq!(plan["status"], "failed");
+    // The step `bound 20` is the number of generated cases of the passing step.
+    assert_eq!(
+        plan["dispositions"]["tested"]["result"]["cases"]["generated"],
+        20
+    );
+    let packet = input("run-017-positive-expected.json");
+    assert_eq!(
+        packet["expected_exit_code"],
+        json!(exits.iter().max().unwrap())
+    );
+
+    // FR-824-AC-6: a string seed refuses wrong-value-kind at the carried pointer.
+    let request = input("run-017-refusal-run.json");
+    assert!(request["request"]["verification_plan"]["seed"].is_string());
+    let refusal = &vector(&corpus, "V1-RUN-017-refusal")["expected"]["value"];
+    let diagnostic = &refusal["diagnostics"][0];
+    assert_eq!(diagnostic["code"], "invalid_runtime_input");
+    assert_eq!(diagnostic["cause"], "wrong-value-kind");
+    assert_eq!(
+        diagnostic["details"]["path"],
+        "/request/verification_plan/seed"
+    );
+}
+
+#[test]
+#[trace("FR-194-AC-6")]
+fn synthesis_oracle_finds_the_only_square_root_of_49_in_digit() {
+    let corpus = corpus();
+    let source = std::fs::read_to_string(root().join("inputs/run-019.native")).expect("source");
+    assert!(source.contains("type Digit = Int[0, 9];"));
+    assert!(source.contains("satisfies { Pick * Pick = 49 }"));
+    // Enumerate Digit in order; the first (and only) satisfying value is the candidate.
+    let found: Vec<i64> = (0..=9).filter(|d| d * d == 49).collect();
+    assert_eq!(found, vec![7]);
+    let synthesis = &vector(&corpus, "V1-RUN-019-positive")["expected"]["value"]["synthesis"];
+    assert_eq!(
+        synthesis["candidate"],
+        json!({"type":"integer","value":found[0].to_string()})
+    );
+    assert_eq!(synthesis["check"], "validated");
+    // The search visits candidates 0..=7, so eight evaluations and index 7.
+    assert_eq!(synthesis["explored"]["visited"], found[0] + 1);
+    assert_eq!(synthesis["lineage"]["index"], found[0]);
+}
+
+#[test]
+fn held_runtime_vectors_are_not_published_and_each_held_row_carries_its_key() {
+    let corpus = corpus();
+    let readme = std::fs::read_to_string(root().join("../README.md")).expect("README");
+    let held: &[(&str, &[&str], &[&str])] = &[
+        ("RUN014", &["V1-RUN-014-positive"], &["QSL-4231"]),
+        (
+            "RUN016",
+            &["V1-RUN-016-positive", "V1-RUN-016-refusal"],
+            &["STD-774", "STD-772"],
+        ),
+        ("RUN019", &["V1-RUN-019-refusal"], &["QSL-4232"]),
+    ];
+    for (row, vectors, keys) in held {
+        for id in *vectors {
+            assert!(
+                !corpus["vectors"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .any(|v| v["id"] == *id),
+                "{id} is held and must not be published"
+            );
+        }
+        let line = readme
+            .lines()
+            .find(|line| line.starts_with(&format!("| {row} ")))
+            .unwrap_or_else(|| panic!("README row {row}"));
+        assert!(line.contains("held, not published"), "{row}");
+        for key in *keys {
+            assert!(line.contains(key), "{row} names {key}");
+        }
+    }
+    assert!(
+        !corpus["coverage"]["primary"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|row| row["capability_id"] == "V1-RUN-016")
     );
 }
 
