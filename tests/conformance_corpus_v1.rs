@@ -1316,16 +1316,20 @@ fn section_8_capabilities_are_grounded_or_recorded_gaps() {
     );
 }
 
-/// A refusal in a section-8 or backend tool vector names a nonempty code,
-/// cause and locus; an unserved-route refusal also names its flip key.
+/// A refusal in a V1-TOOL, V1-EVID or V1-BACK-005 vector names a nonempty
+/// code, cause and locus; an `unsupported_operation` refusal also names its
+/// flip key. This is a STD-707 corpus rule, not a per-capability FR-336-AC-1
+/// criterion, so it carries no trace tag.
 #[test]
-#[trace("FR-336-AC-1")]
 fn tool_refusals_name_code_cause_locus_and_flip_key() {
     let corpus = parsed(FIXTURE);
     let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
     for vector in corpus["vectors"].as_array().expect("vectors") {
         let capability = vector["capability_id"].as_str().expect("capability id");
-        if !(capability.starts_with("V1-TOOL-") || capability.starts_with("V1-EVID-")) {
+        if !(capability.starts_with("V1-TOOL-")
+            || capability.starts_with("V1-EVID-")
+            || capability == "V1-BACK-005")
+        {
             continue;
         }
         let id = vector["id"].as_str().expect("vector id");

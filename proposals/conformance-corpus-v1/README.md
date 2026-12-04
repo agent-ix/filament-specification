@@ -147,14 +147,20 @@ invocation as vector metadata; it is not presented as an output source locus.
 The expected code and cause remain the CLI's emitted values. A CLI `--example`
 request is only scaffolding and is not recorded as an execution result.
 
-Unserved routes carry their flip key in this table. Each key is a ticket named
-by the inventory or by STD-707; none is guessed.
+These three rows are historical route snapshots, taken when `prove` and
+`generate` returned `unsupported_operation` / `operation-not-routed`. They are
+not the current driver behavior: driver main routes both verbs (an
+unrequested `fsl prove` or `fsl generate` now returns `invalid-request`, exit
+20). The route keys have flipped, so the expected outcomes of these vectors no
+longer match driver main. A follow-up under STD-707 (and STD-706 for BACK-005)
+regrounds them from the `native-prove/1` and `native-generate/1` contracts;
+this change does not assert their replacement outcomes.
 
-| Vector | Current typed refusal | Flip key |
+| Vector | Historical snapshot | Flipped by |
 | --- | --- | --- |
-| `V1-BACK-005-positive`, `V1-BACK-005-refusal` | `unsupported_operation` / `operation-not-routed` (`prove`) | `QSL-4095` (inventory Verified implementation ownership: prove CLI routing only) |
-| `V1-TOOL-002-refusal-prove-unrouted` | `unsupported_operation` / `operation-not-routed` (`prove`) | `QSL-4095`; STD-707 also cites `QSL-66` |
-| `V1-TOOL-010-refusal-generate-unrouted` | `unsupported_operation` / `operation-not-routed` (`generate`) | `QSL-1976`, `QSL-1977` as cited by STD-707 (the per-verb mapping is not verified) |
+| `V1-BACK-005-positive`, `V1-BACK-005-refusal` | `unsupported_operation` / `operation-not-routed` (`prove`) | `QSL-4095` (Done) |
+| `V1-TOOL-002-refusal-prove-unrouted` | `unsupported_operation` / `operation-not-routed` (`prove`) | `QSL-4095` (Done); `QSL-66` is only the umbrella |
+| `V1-TOOL-010-refusal-generate-unrouted` | `unsupported_operation` / `operation-not-routed` (`generate`) | `QSL-4100` (spec `STD-759`) |
 
 The remaining section-8 rows have no vectors and no primary coverage. Each is a
 recorded gap, not a guessed pair. Every recipe in the inventory states that it
@@ -165,21 +171,21 @@ absent, so no register row is cited.
 
 | Capability | Why there is no vector | Tracking |
 | --- | --- | --- |
-| V1-EVID-001 | SPEC DECISION: FR-310 and TC-230 define no attachment constructors or input wire for the typed graph entities. | STD-758; `VER-4` owns the ledger breadth (`OBS-6` is not a direct flip) |
-| V1-EVID-003 | The refusal mutates the corpus copy (drops `class` of vector 0) and the qualification-boundary missing-vector gap; the corpus has no consumer operation that validates a corpus or runs `xtask qualify`. | STD-758; `VER-4`; `QSL-2049` is CI coverage |
-| V1-EVID-004 | The scope/report comparison boundary takes typed statuses (`passed`, `unexecuted`, `unsupported`); the corpus has no scope-report subject or input kind. | STD-758; `VER-4`; `QSL-603` Done |
-| V1-EVID-006 | SPEC DECISION: FR-312 defines no lineage attachment constructors or wire. `replay-request.json` is a closed-shape example, not an executable lineage fixture. | STD-758; `VER-4`, `IR-92` |
-| V1-EVID-007 | Direct strict-reader input (the protocol-analysis `realizability-refuted` `expected` object, JCS-encoded) has no corpus subject; the clause-result adapter is unfinished. | STD-758; `QSL-4097` (adapter dependency, not a semantic flip) |
-| V1-EVID-008 | Same reader boundary for the protocol, collection (state-result case D) and temporal families; case D and the temporal constructor are Rust test builders, not corpus bytes. | STD-758; `QSL-4097` |
-| V1-EVID-009 | Case Z and its two reader refusals are Rust builders consumed by a direct reader; no corpus subject. | STD-758; `QSL-4097` |
-| V1-TOOL-001 | Rust library API (typed predecessors, compile-fail wrong-artifact case); not a corpus consumer. | STD-758; `QSL-4095` is prove routing only |
-| V1-TOOL-003 | The positive/adverse outcomes (byte-identical CST; recovery edits and spans, no package) name no concrete code or span values, and the corpus has no CST subject. | STD-758 |
-| V1-TOOL-005 | SPEC DECISION: FR-304 defines no query constructors, renderer identities or request construction; `render` is unrouted. | STD-758 |
-| V1-TOOL-006 | Needs the driver's third-party process provider executable and its frame protocol; the corpus has no provider-configuration input kind. | STD-758 |
-| V1-TOOL-007 | Refusals are exit codes only (20, 21) with no stated refusal code or locus, and the corpus has no `tool` run subject over interpreter/AOT/JIT. | STD-758 |
-| V1-TOOL-008 | Needs three sources under supplied library identities `L`, `Z` and main; the corpus input has no identity-labelled library kind. | STD-758 |
-| V1-TOOL-011 | Typed gate over two designated source provisions with `document_identity`; the corpus has no gate subject. | STD-758 |
-| V1-TOOL-012 | Typed gate over a child/parent profile edge; the compile half alone would not exercise the gate. | STD-758 |
+| V1-EVID-001 | SPEC DECISION: FR-310 and TC-230 define no attachment constructors or input wire for the typed graph entities. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `VER-4` owns the ledger breadth (`OBS-6` is not a direct flip) |
+| V1-EVID-003 | The refusal mutates the corpus copy (drops `class` of vector 0) and the qualification-boundary missing-vector gap; the corpus has no consumer operation that validates a corpus or runs `xtask qualify`. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `VER-4`; `QSL-2049` is CI coverage |
+| V1-EVID-004 | The scope/report comparison boundary takes typed statuses (`passed`, `unexecuted`, `unsupported`); the corpus has no scope-report subject or input kind. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `VER-4`; `QSL-603` Done |
+| V1-EVID-006 | SPEC DECISION: FR-312 defines no lineage attachment constructors or wire. `replay-request.json` is a closed-shape example, not an executable lineage fixture. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `VER-4`, `IR-92` |
+| V1-EVID-007 | Direct strict-reader input (the protocol-analysis `realizability-refuted` `expected` object, JCS-encoded) has no corpus subject; the clause-result adapter is unfinished. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `QSL-4097` (adapter dependency, not a semantic flip) |
+| V1-EVID-008 | Same reader boundary for the protocol, collection (state-result case D) and temporal families; case D and the temporal constructor are Rust test builders, not corpus bytes. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `QSL-4097` |
+| V1-EVID-009 | Case Z and its two reader refusals are Rust builders consumed by a direct reader; no corpus subject. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `QSL-4097` |
+| V1-TOOL-001 | Rust library API (typed predecessors, compile-fail wrong-artifact case); not a corpus consumer. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `QSL-4095` is prove routing only |
+| V1-TOOL-003 | The outcomes are assigned by FR-302-AC-1/2 (byte-identical CST; recovery edits and located spans, no package); the corpus has no CST parse subject or adapter. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
+| V1-TOOL-005 | SPEC DECISION: FR-304 defines no query constructors, renderer identities or request construction; `render` is unrouted in the inventory snapshot. No open owner exists for the decision itself. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
+| V1-TOOL-006 | Needs the driver's third-party process provider executable and its frame protocol; the corpus has no provider-configuration input kind. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
+| V1-TOOL-007 | FR-306-AC-4 assigns the outcomes (unknown argument exit 20, unsupported backend exit 21); the corpus has no `tool` run-with-engine subject or adapter, and its refusal form needs a code and cause the recipe does not spell. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
+| V1-TOOL-008 | Needs three sources under supplied library identities `L`, `Z` and main; the corpus input has no identity-labelled library kind. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
+| V1-TOOL-011 | Typed gate over two designated source provisions with `document_identity`; the corpus has no gate subject. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
+| V1-TOOL-012 | Typed gate over a child/parent profile edge; the compile half alone would not exercise the gate. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
 
 
 The Section 7 inventory has 25 V1-BACK rows. The remaining 23 pairs await
