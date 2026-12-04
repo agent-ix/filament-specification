@@ -21,6 +21,8 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-777
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-484
+    type: references
   - target: ix://agent-ix/filament-spec-language/FR-280
     type: references
   - target: ix://agent-ix/filament-spec-language/FR-286
@@ -92,6 +94,12 @@ defaults, path resolution, identity rules and refusals, plus the generate-only
   analysis-item members; an unknown or disallowed item member refuses the
   whole request `invalid-request`, exit `20`, naming the item and member.
 
+`clocks` and `extensions` are admitted as FR-520 defines them. Both are
+request-wide and neither is an item member. `clocks` applies to the source
+route only and gives every item the same compile, as an analyze request over
+the same source; `extensions` is admitted on the source and the package routes,
+as FR-520 states.
+
 A `program` selects source to check and package in this invocation. A
 `package` selects an existing checked-package handoff. In either case, the
 driver obtains the emitted package from that check or handoff and passes it
@@ -144,9 +152,18 @@ once when its target or selected backend differs. A missing or empty item
 list, absent required item member, unknown member, duplicate member, malformed
 member, unknown `kind` or unknown `target` refuses the whole request
 `invalid-request`, exit `20`, naming the first offending member in request
-order. A `claim` that does not resolve in the checked package refuses only
-that item as `invalid-request` with its request index and request-member
-locus; no source locus is fabricated.
+order. A `claim` resolves as FR-520 states for analyze: a clause or claim
+name or, for a `value-validity` item, a `Boolean`-result function's body root
+([FR-484](../ir-proof/FR-484-check-value-validity-items.md) "Claim"; the
+FR-290 claim-form table). A function that is not `Boolean`-result is not a
+form, and a `Boolean` function with no clause occurrence (a literal or local
+body) has none to claim: each resolves, and after FR-290 backend selection
+settles `unsupported` as "Capability and target selection" states for a claim
+the generator cannot emit, naming the kind, selected backend, target and the
+function's declaration locus. A `claim` that does not resolve in the checked
+package (unknown, or a bare name shared by two declarations) refuses only that
+item as `invalid-request` with its request index and request-member locus; no
+source locus is fabricated.
 
 ## Outputs
 
@@ -333,6 +350,11 @@ artifact files; all result artifacts are present in the stdout outcome.
 | FR-834-AC-18 | `native-generate/1` admits direct `limits` members `generate.output_bytes` and `generate.work_units` as positive JSON safe integers, uses each published default when absent, and uses a supplied value unchanged; zero, negative, fractional, string, boolean, null and greater-than-9007199254740991 values, unknown names and a nested `generate` object refuse `invalid-request` naming the setting and pointer before source/package admission. Supplying the same setting in request `limits` and `--limit` refuses `invalid-request` naming `limits` and the setting; a different `--limit` setting remains applicable. | Test |
 | FR-834-AC-19 | A request with one `proof-harness` item and a valid `kani` object passes its explicit memory-byte ceiling, wall-clock ceiling, subject path and unwind bound unchanged to the Kani generation context; every proof-harness item in one request receives the same context. | Test (TC-2119) |
 | FR-834-AC-20 | A `proof-harness` request with absent or malformed `kani` context, or a request with no proof-harness item and a supplied `kani` object, refuses the whole request `invalid-request`, exit `20`, before any generator call and produces no item settlements or artifacts. | Test (TC-2119) |
+| FR-834-AC-21 | With a test registry whose provider advertises `temporal-satisfaction` `bounded` with `fairness_kinds: []` and records the claim it is given, a source request with `clocks` `{"events":{"kind":"event_position","sequence_authority":"events"}}` and one `temporal-satisfaction` item over `temporal Unused using ep over (s: Sample) clock "events" on origin {...}` calls the provider once, for that clause, over a package whose `temporal_bindings` row for the clause holds the `event_position` clock `events`. The same request without `clocks` refuses `invalid-request`, exit `20`, `details.cause` `missing-clock-selection`, and the provider is not called. | Test (TC-2120) |
+| FR-834-AC-22 | `clocks` beside `package` refuses the whole request `invalid-request`, exit `20`, naming `clocks`, before any generator runs; a `clocks` entry FSL FR-640 refuses (unknown `kind`, empty `sequence_authority`) refuses at its pointer. A valid `extensions` member is admitted beside `program`; beside `package` over the checked package of FSL FR-660-AC-1's `retention` unit extended with `function Small using v(n: Int[0, 9]): Boolean pure { n <= 9 }`, with FR-467-AC-1's `retention` entry, a valid `kani` context and the item of AC-23, it is admitted and that item generates against the package, while the same request without the entry refuses at the catalog link. An entry missing `file` refuses `invalid-request` at stage `request` naming `file`, as FR-520-AC-17 states. | Test (TC-2120) |
+| FR-834-AC-23 | Over `function Small using v(n: Int[0, 9]): Boolean pure { n <= 9 }`, the item `{claim: "Small", kind: "value-validity", target: "proof-harness"}` with a valid `kani` context and a registry advertising Kani `value-validity` `bounded` calls the Kani generator once with the claim `(Small's body root, its least claim/declaration occurrence)`, and every artifact source map names that node and occurrence. A claim spelled as a name no declaration carries settles `invalid-request` with its request index (AC-5). | Test (TC-2121) |
+| FR-834-AC-24 | With a valid `kani` context and a registry advertising Kani `value-validity` `bounded`, the item `{claim: "negate", kind: "value-validity", backend: "kani", target: "proof-harness"}` over a non-`Boolean` function `negate` resolves (it is not `invalid-request`) and settles `unsupported` with `unsupported_projection`/`unsupported-requested-capability`, its diagnostic naming kind `value-validity`, selected backend `kani`, target `proof-harness` and `negate`'s declaration source locus, the Kani generator is not called for it, with no artifact and no target file; a supported sibling still generates. With no `backend` and two candidates it settles `ambiguous-backend` instead (FR-290 keeps precedence). | Test (TC-2121) |
+| FR-834-AC-25 | A `Boolean` function whose body is a literal or a parameter (so it has no `claim`/`declaration` clause occurrence) requested as in AC-24 with a valid `kani` context settles the same `unsupported` outcome and the same four named fields, naming the function's declaration locus; it never reaches the generator. | Test (TC-2121) |
 
 ## Dependencies
 
