@@ -51,6 +51,7 @@ refusal naming the first defect by its RFC 6901 pointer.
   "policy": ["NotFour"],
   "limits": {"max_states": 100000, "max_work": 1000000},
   "accounting": {"work_units": 1000000},
+  "i2": {"work_units": 2000000},
   "deadline_ms": 60000
 }
 ```
@@ -62,10 +63,13 @@ refusal naming the first defect by its RFC 6901 pointer.
   declaration states (FR-819); `policy` (optional, default empty) the ordered policy clause
   names (FR-803), each at most once; `limits` (optional) any subset of
   FR-801's planner limits; `accounting` (optional) any subset of the
-  `ScalarLimitsV1` counters; `deadline_ms` (optional) the wall-clock
+  `ScalarLimitsV1` counters; `i2` (optional) an object whose only member is `work_units`, the
+  positive integer work bound of the I2 package reader that admits the
+  request's checked package, as the stage-limit name `i2.work_units` of FR-323
+  states it; `deadline_ms` (optional) the wall-clock
   deadline; `dwell_grid` (required for, and only admitted on, a hybrid plan,
   FR-819) the exact positive dwell grid.
-- The member list is closed: these seven members and `format` and
+- The member list is closed: these eight members and `format` and
   `package` are the only ones. Test seams (FR-650 "Test seams") and engine
   selection are library parameters, never request members.
 - `dwell_grid` SHALL be written in FR-181's typed value form of an exact
@@ -281,6 +285,7 @@ which is a definite negative answer and is never success.
 | FR-805-AC-10 | TC-1955's three-outcome steps carry JSON-integer ordinals 0, 1 or 2; omission, `-1`, `3`, a non-integer, or ordinal `0` on a singleton fails the FR-650 library checks with the respective replay method-failure or certificate `closure` contract. A valid changed ordinal selecting an equal post-state replays as a different result/step identity; duplicating that identity in a certificate while losing the original edge rejects `closure`. | Test (TC-1955) |
 | FR-805-AC-11 | FR-803-AC-6's run with `NotFour` writes `status` `inconclusive` and `cause` `{"type": "no-instance"}`, with `objective` `{"direction": "minimize", "expression": "length", "value": null}`, `plan`, `replay`, `certificate`, `certification` and `bound` `null`, `explored` `{"states": 0, "work": 0, "nan_objectives": 0, "undefined_objectives": 0}`, `limits` listed, no member absent, and exits `22`. | Test (TC-1955) |
 | FR-805-AC-12 | TC-1956's non-enumerable unbounded result with no finite checked result fragment refuses `unsupported_construct`/`not-yet-implemented` as FR-806-AC-9 specifies, exit `21`, before search, and writes no `filament.plan-outcome/v1` document. | Test (TC-1956) |
+| FR-805-AC-13 | A plan request may state `i2` `{"work_units": N}` beside `accounting`: with N above the I2 reader work the request's checked package needs, the package is read and the plan runs, and with N below it the request refuses `stage_limit_exceeded` (cause `work-budget-exceeded`, FR-272) at stage `package_read`, exit `20`, with details `kind`, `bound` N, `actual` the count the denied charge would have reached and `setting` `i2.work_units`, and writes no `filament.plan-outcome/v1` document; with `i2` absent, FR-810-AC-3's O3 request plans as that criterion states. A value synthesis request carrying `i2` refuses `unknown-member` at `/i2` (FR-823) once the kind is known; the `i2` bound still governs the package read that precedes it. An `i2` member other than `work_units` refuses `unknown-member` at `/i2/<member>`, `work_units` `0` refuses `invalid-value` and a non-integer `work_units` refuses `wrong-value-kind`, each at `/i2/work_units`, and under a host `synthesis` member at `/request/synthesis/i2/work_units`. | Test (TC-1955) |
 
 ## Dependencies
 

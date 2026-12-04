@@ -265,7 +265,8 @@
             }
           },
           "frame": {
-            "modifies": [
+            "modifies": [],
+            "modifies_receiver": [
               "ix://example/plan-routing/Robot/at"
             ],
             "creates": [],
