@@ -81,7 +81,7 @@ fn main() {
     generate_conformance_policy(Path::new(&root));
 }
 
-#[implements("FR-660-AC-7", "FR-336-AC-13", "FR-336-AC-14")]
+#[implements("FR-660-AC-7", "FR-660-AC-8", "FR-336-AC-13", "FR-336-AC-14")]
 fn generate_conformance_policy(root: &Path) {
     let inventory_path = "docs/v1-capability-inventory.md";
     let policy_path = "proposals/conformance-policy-v1/policy.json";

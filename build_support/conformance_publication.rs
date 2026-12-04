@@ -121,6 +121,7 @@ fn criterion_id(value: &str) -> bool {
 
 /// Extracts the owning FR's acceptance-table identities, excluding examples
 /// and tables in other sections.
+#[implements("FR-660-AC-8")]
 pub fn criterion_rows<'a>(file_name: &str, text: &'a str) -> BTreeSet<&'a str> {
     let Some((number, _)) = file_name
         .strip_prefix("FR-")
@@ -187,6 +188,7 @@ pub fn criterion_rows<'a>(file_name: &str, text: &'a str) -> BTreeSet<&'a str> {
 
 /// Reads authored criterion rows once for publication checks and generated
 /// package membership. A missing source cannot silently publish a partial set.
+#[implements("FR-660-AC-8")]
 pub fn criterion_ids(directory: &Path) -> std::io::Result<BTreeSet<String>> {
     let mut result = BTreeSet::new();
     for entry in std::fs::read_dir(directory)? {
@@ -348,7 +350,7 @@ pub fn structural_references(
 
 /// Emits borrowed static views; the authored Markdown and JSON remain the only
 /// maintained data, and no inventory population count is embedded.
-#[implements("FR-660-AC-7", "FR-336-AC-13")]
+#[implements("FR-660-AC-7", "FR-660-AC-8", "FR-336-AC-13")]
 pub fn generated(
     inventory: &[InventoryCapability<'_>],
     bindings: &[ConformancePolicyBinding<'_>],

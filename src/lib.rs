@@ -33,6 +33,7 @@ include!(concat!(env!("OUT_DIR"), "/conformance_policy.rs"));
 /// Policy readers validate raw intentional-negative criteria with this query
 /// before operation-owned binding preflight; it grants no policy permission.
 #[must_use]
+#[implements("FR-660-AC-8")]
 pub fn conformance_criterion_exists(criterion: &str) -> bool {
     CONFORMANCE_CRITERIA.binary_search(&criterion).is_ok()
 }
