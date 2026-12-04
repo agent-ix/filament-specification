@@ -612,3 +612,259 @@ fn hybrid_oracle_refutes_the_slow_claim_at_the_first_lower_corner_and_refuses_ra
         "every mode flows at rate one"
     );
 }
+
+const HELD: &[&str] = &["V1-RUN-002", "V1-RUN-004", "V1-RUN-007", "V1-RUN-011"];
+
+fn records(name: &str) -> Vec<Value> {
+    std::fs::read_to_string(root().join("inputs").join(name))
+        .expect("records")
+        .lines()
+        .map(|line| serde_json::from_str(line).expect("record line"))
+        .collect()
+}
+
+fn collect_pending<'a>(value: &'a Value, found: &mut Vec<&'a Value>) {
+    match value {
+        Value::Object(members) => {
+            if members
+                .get("temporal")
+                .and_then(|temporal| temporal["kind"].as_str())
+                .is_some_and(|kind| matches!(kind, "pending-window" | "pending-next-event"))
+            {
+                found.push(value);
+            }
+            members
+                .values()
+                .for_each(|member| collect_pending(member, found));
+        }
+        Value::Array(items) => items.iter().for_each(|item| collect_pending(item, found)),
+        _ => {}
+    }
+}
+
+#[test]
+fn held_runtime_packets_have_no_vector_or_primary_row_and_say_why() {
+    let corpus = corpus();
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for id in HELD {
+        assert!(
+            corpus["vectors"]
+                .as_array()
+                .expect("vectors")
+                .iter()
+                .all(|row| row["capability_id"] != *id),
+            "{id} has no vector"
+        );
+        assert!(
+            corpus["coverage"]["primary"]
+                .as_array()
+                .expect("primary")
+                .iter()
+                .all(|row| row["capability_id"] != *id),
+            "{id} has no primary row"
+        );
+        let row = readme
+            .lines()
+            .find(|line| {
+                line.starts_with(&format!("| {} |", id.replace("V1-", "").replace('-', "")))
+            })
+            .unwrap_or_else(|| panic!("README row for {id}"));
+        assert!(
+            row.contains("held, not published"),
+            "{id} is recorded as held"
+        );
+    }
+    for id in HELD {
+        let rolled = corpus["coverage"]["consumer_rollups"]
+            .as_array()
+            .expect("rollups")
+            .iter()
+            .any(|row| {
+                row["capability_ids"]
+                    .as_array()
+                    .expect("ids")
+                    .iter()
+                    .any(|value| value == *id)
+            });
+        assert!(!rolled, "{id} is in no consumer rollup");
+    }
+}
+
+#[test]
+#[trace("FR-352-AC-16")]
+fn monitor_packets_write_no_truth_member_on_pending_dispositions() {
+    let mut checked = 0;
+    for name in [
+        "run-002-expected.json",
+        "run-004-expected.json",
+        "run-011-expected.json",
+    ] {
+        let expected = input(name);
+        let mut pending = Vec::new();
+        collect_pending(&expected, &mut pending);
+        for disposition in pending {
+            checked += 1;
+            assert_eq!(disposition["category"], "pending", "{name}");
+            assert!(
+                disposition.get("truth").is_none(),
+                "{name}: pending carries no truth"
+            );
+        }
+    }
+    assert!(checked >= 4, "the packets contain pending dispositions");
+}
+
+#[test]
+fn monitor_packet_expected_files_are_canonical_json() {
+    for name in [
+        "run-002-expected.json",
+        "run-004-expected.json",
+        "run-007-expected.json",
+        "run-011-expected.json",
+    ] {
+        let bytes = std::fs::read(root().join("inputs").join(name)).expect("bytes");
+        assert_eq!(
+            jcs_canonicalize(&input(name)).expect("canonical"),
+            bytes,
+            "{name}"
+        );
+    }
+}
+
+#[test]
+#[trace("FR-114-AC-5")]
+fn counter_and_sample_monitor_packets_settle_where_the_supplied_trace_decides() {
+    // RUN002: the counter reads 0, 1, 2; eventually[0,2] value=2 is decided at position 2.
+    let mut values = Vec::new();
+    for name in ["run-002-s0.json", "run-002-s1.json", "run-002-s2.json"] {
+        let snapshot = input(name);
+        let object = &snapshot["populations"][0]["objects"][0];
+        assert_eq!(object["key"], "c1");
+        values.push(
+            object["fields"]["value"]["integer"]
+                .as_str()
+                .expect("value")
+                .to_owned(),
+        );
+    }
+    assert_eq!(values, ["0", "1", "2"]);
+    let positive = &input("run-002-expected.json")["positive"]["value"];
+    let events = positive["events"].as_array().expect("events");
+    let decided = values
+        .iter()
+        .position(|value| value == "2")
+        .expect("witness");
+    assert_eq!(events.len(), values.len());
+    for (record, event) in events.iter().enumerate() {
+        assert_eq!(event["record"], record);
+        assert_eq!(event["position"], record);
+        assert_eq!(event["settled"], record >= decided);
+        assert_eq!(
+            event["category"],
+            if record >= decided {
+                "success"
+            } else {
+                "violation"
+            }
+        );
+    }
+    assert_eq!(events[decided]["settlement"]["basis"], "decisive-witness");
+    assert_eq!(
+        events[decided]["settlement"]["position"],
+        decided.to_string()
+    );
+    assert_eq!(positive["summary"]["records"], 3);
+    let short = &input("run-002-expected.json")["false_formula"]["value"];
+    assert_eq!(short["summary"]["clauses"][0]["category"], "violation");
+    assert_eq!(short["summary"]["clauses"][0]["settled"], true);
+
+    // RUN004: levels 0,1,2,1,0; Reaches holds and Never is violated at the first 2, then both stay.
+    let levels: Vec<String> = records("run-004-positive-records.jsonl")
+        .iter()
+        .map(|record| {
+            record["observation"]["sample"]["level"]["integer"]
+                .as_str()
+                .expect("level")
+                .to_owned()
+        })
+        .collect();
+    assert_eq!(levels, ["0", "1", "2", "1", "0"]);
+    let decided = levels
+        .iter()
+        .position(|level| level == "2")
+        .expect("first 2");
+    let positive = &input("run-004-expected.json")["positive"]["value"];
+    let events = positive["events"].as_array().expect("events");
+    let settled: Vec<_> = events
+        .iter()
+        .filter(|event| event["settled"] == true)
+        .collect();
+    assert_eq!(
+        settled.len(),
+        2,
+        "each clause settles once and never changes again"
+    );
+    for event in &settled {
+        assert_eq!(event["record"], decided);
+        assert_eq!(event["settlement"]["horizon"], decided.to_string());
+    }
+    assert!(
+        events
+            .iter()
+            .all(|event| event["record"].as_u64().expect("record") <= decided as u64)
+    );
+    let never = settled
+        .iter()
+        .find(|event| event["clause"] == "Never")
+        .expect("Never");
+    assert_eq!(never["category"], "violation");
+    assert_eq!(
+        never["disposition"]["temporal"]["counterexample"]["prefix"],
+        json!([{"sample":"0"},{"sample":"1"},{"sample":"2"}])
+    );
+    assert_eq!(positive["summary"]["records"], levels.len());
+    assert!(
+        positive["summary"].get("ledger").is_none(),
+        "finite summary has no ledger"
+    );
+
+    // RUN004 refusal: the fifth record restates stamp 2 after completeness through 2.
+    let stream = records("run-004-refusal-records.jsonl");
+    let stamps: Vec<_> = stream
+        .iter()
+        .filter_map(|record| record["stamp"].as_u64())
+        .collect();
+    assert_eq!(stamps, [0, 2, 2]);
+    let watermark = stream[3]["progress"]["watermark"]
+        .as_u64()
+        .expect("watermark");
+    assert_eq!(watermark, 2);
+    assert!(
+        stamps[2] <= watermark,
+        "the refused stamp is already covered"
+    );
+    let refusal = &input("run-004-expected.json")["refusal"]["value"];
+    let refused = refusal["events"]
+        .as_array()
+        .expect("events")
+        .last()
+        .expect("event");
+    assert_eq!(refused["record"], 4);
+    assert_eq!(
+        refused["position"], 1,
+        "two observations were accepted before it"
+    );
+    assert_eq!(refusal["summary"]["records"], 5);
+    assert_eq!(refusal["summary"]["refused"], 1);
+    let entry = &refusal["summary"]["ledger"]["entries"][0];
+    assert_eq!(entry["watermark"], watermark);
+    assert_eq!(entry["completeness"], json!({"complete": {"through": 2}}));
+    let covered = entry["covered"].as_array().expect("covered");
+    assert_eq!(covered[0]["stamp"], 0);
+    assert_eq!(covered[1]["stamp"], 2);
+    assert_eq!(
+        covered[0]["fingerprint"], covered[1]["fingerprint"],
+        "equal sample content, distinct positions"
+    );
+    assert_ne!(covered[0]["identity"], covered[1]["identity"]);
+}
