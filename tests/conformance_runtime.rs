@@ -629,7 +629,7 @@ fn collect_pending<'a>(value: &'a Value, found: &mut Vec<&'a Value>) {
             if members
                 .get("temporal")
                 .and_then(|temporal| temporal["kind"].as_str())
-                .is_some_and(|kind| kind.starts_with("pending"))
+                .is_some_and(|kind| matches!(kind, "pending-window" | "pending-next-event"))
             {
                 found.push(value);
             }
@@ -710,18 +710,29 @@ fn monitor_packets_write_no_truth_member_on_pending_dispositions() {
                 "{name}: pending carries no truth"
             );
         }
-        let bytes = std::fs::read(root().join("inputs").join(name)).expect("bytes");
-        assert_eq!(
-            jcs_canonicalize(&expected).expect("canonical"),
-            bytes,
-            "{name}"
-        );
     }
     assert!(checked >= 4, "the packets contain pending dispositions");
 }
 
 #[test]
-#[trace("FR-114-AC-1", "FR-114-AC-5")]
+fn monitor_packet_expected_files_are_canonical_json() {
+    for name in [
+        "run-002-expected.json",
+        "run-004-expected.json",
+        "run-007-expected.json",
+        "run-011-expected.json",
+    ] {
+        let bytes = std::fs::read(root().join("inputs").join(name)).expect("bytes");
+        assert_eq!(
+            jcs_canonicalize(&input(name)).expect("canonical"),
+            bytes,
+            "{name}"
+        );
+    }
+}
+
+#[test]
+#[trace("FR-114-AC-5")]
 fn counter_and_sample_monitor_packets_settle_where_the_supplied_trace_decides() {
     // RUN002: the counter reads 0, 1, 2; eventually[0,2] value=2 is decided at position 2.
     let mut values = Vec::new();
