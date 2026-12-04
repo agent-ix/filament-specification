@@ -110,9 +110,10 @@ full outcomes nest code/cause in diagnostics. Stage cases cover `source`,
 unbounded domain. Two pairs have no primary coverage:
 
 - `V1-EXPR-028`: no grounded native carrier for general induction's base,
-  step and order.
+  step and order. Vector owner `STD-702`; no implementation ticket
+  exists for FR-347 (audit 2026-12-03), so there is no flip key yet.
 - `V1-EXPR-029`: no production composition provider for the required success
-  and interface-mismatch pair.
+  and interface-mismatch pair. Register row `G-043`. Vector owner `STD-702`.
 
 ## Temporal vectors
 
@@ -128,15 +129,20 @@ overrides.
 
 Five pairs have no primary coverage:
 
-- `V1-TEMP-017`: the CLI omits the repair ledger and predecessor identity.
+- `V1-TEMP-017`: the CLI omits the repair ledger and predecessor identity. Register rows `G-086` to `G-090`.
+  Vector owner `STD-703`.
 - `V1-TEMP-019`: the corpus consumer does not admit the public TL-lowering
-  result family.
+  result family. Register rows `G-086` to `G-090`; `QSL-4219` (open) adds
+  consumer subject kinds. Vector owner `STD-703`.
 - `V1-TEMP-023`: a normative model-proof envelope and package-consumer pair
-  remain unserved; public analysis exists.
+  remain unserved; public analysis exists. Register row `G-158`; `QSL-1976` (Done) is the
+  analyze verb, `QSL-4097` (open) the consumer bridge. Vector owner `STD-703`.
 - `V1-TEMP-025`: controlled inputs and independent oracles for every analysis
-  result label remain unserved.
+  result label remain unserved. `QSL-4097` (open) is the consumer bridge.
+  Vector owner `STD-703`.
 - `V1-TEMP-026`: no public configuration for the conditional empty liveness
-  registry is grounded.
+  registry is grounded. Vector owner `STD-703`; no implementation ticket is
+  named, so there is no flip key yet.
 
 ## Section-8 evidence-backed vectors
 
