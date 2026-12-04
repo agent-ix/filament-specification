@@ -19,7 +19,7 @@ Verify the corpus-owned replay adapter fixture against the published schema,
 including FR-323 source and target forms, structural nested types, and the
 relative byte-provision reference rule.
 
-Scope: FR-197-AC-23, FR-323-AC-50, FR-323-AC-51, FR-323-AC-52, FR-336-AC-7,
+Scope: FR-197-AC-23, FR-207-AC-14, FR-323-AC-50, FR-323-AC-51, FR-323-AC-52, FR-336-AC-7,
 FR-336-AC-8,
 FR-336-AC-12.
 
@@ -66,8 +66,12 @@ Confirm the fixture's two-member `observation` identity maps unchanged to
 `ReplayRequestWire.observation` and FR-323 product `replay.observation`, and
 matches the observation independently selected from the replay source. Remove
 `observation`, set it to `null`, remove each required label, add an extra label,
-and substitute a different but well-shaped identity; each is refused before
-evaluation. The adapter does not derive or copy it from `invocation` or any
+and substitute a different but well-shaped identity; removal is refused with
+`invalid_runtime_input`/`missing-member` and every other case with
+`invalid_runtime_input`/`invalid-value`, at `/observation` in the adapter and
+`/replay/observation` in the product request, each before evaluation. Change
+only `observation`, then only `invocation`, and confirm each changes the FR-207
+path root. The adapter does not derive or copy it from `invocation` or any
 other request member. For `frame_operation` and `state_clause`, independently
 remove `observation` and confirm acceptance without an observation-rooted path;
 add the fixture member and confirm closed decoding refusal.

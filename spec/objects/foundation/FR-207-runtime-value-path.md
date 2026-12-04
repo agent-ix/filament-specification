@@ -71,9 +71,10 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   For a function replay, that invocation identity is the actual invocation
   `DocumentRef` carried by the product replay request under FR-323. The
   independent observation component of the path root is the caller-selected
-  `ObservationIdentity` carried separately by that request. It is the exact
-  two-member object `{authority, identity}` identifying the selected
-  observation. The producer SHALL
+  `ObservationIdentity` carried separately by that request. FR-207 defines
+  `ObservationIdentity` as the exact closed two-member object
+  `{authority, identity}` identifying the selected observation (the corpus
+  schema's `$defs.ObservationIdentity` is its wire form). The producer SHALL
   NOT substitute `request_id`, a selected snapshot/object environment, the
   invocation reference, the function identity, or an identity reconstructed
   from those values for either root component.
