@@ -9,7 +9,7 @@ section-2 V1-TYPE capabilities. Section 3 has pairs for 27 grounded V1-EXPR
 capabilities and records two missing public routes below. Section 4 has 21
 monitor/source pairs with five gaps listed below.
 Grounded backend/tool pairs cover V1-BACK-005, V1-BACK-015, V1-BACK-016,
-V1-BACK-025, V1-EVID-003, V1-EVID-004, V1-EVID-007, V1-EVID-008 (collection
+V1-BACK-025, V1-EVID-001, V1-EVID-003, V1-EVID-004, V1-EVID-006, V1-EVID-007, V1-EVID-008 (collection
 and protocol), V1-EVID-009, V1-TOOL-002, V1-TOOL-004, V1-TOOL-010,
 V1-TOOL-011 and V1-TOOL-012. The Protocol section
 lists the seven grounded protocol pairs.
@@ -182,11 +182,9 @@ absent, so no register row is cited.
 
 | Capability | Why there is no vector | Tracking |
 | --- | --- | --- |
-| V1-EVID-001 | SPEC DECISION: FR-310 and TC-230 define no attachment constructors or input wire for the typed graph entities. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `VER-4` owns the ledger breadth (`OBS-6` is not a direct flip) |
-| V1-EVID-006 | SPEC DECISION: FR-312 defines no lineage attachment constructors or wire. `replay-request.json` is a closed-shape example, not an executable lineage fixture. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `VER-4`, `IR-92` |
 | V1-TOOL-001 | Rust library API (typed predecessors, compile-fail wrong-artifact case); not a corpus consumer. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `QSL-4095` is prove routing only |
 | V1-TOOL-003 | The outcomes are assigned by FR-302-AC-1/2 (byte-identical CST; recovery edits and located spans, no package); the corpus has no CST parse subject or adapter. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
-| V1-TOOL-005 | SPEC DECISION: FR-304 defines no query constructors, renderer identities or request construction; `render` is unrouted in the inventory snapshot. No open owner exists for the decision itself. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
+| V1-TOOL-005 | Decided in FR-304 (STD-778): `view-request/1` selects an FR-298 view kind and form. No consumer runs it: `fsl render` and `fsl query` return `unknown verb` (exit 20, no outcome document) on driver 5472f909, and `render` is a library operation of `fsl-inspect` with no request wire. A vector would need a corpus `view` operation and adapter; the positive result needs a real package render, so none is hand-derived. | `QSL-4219` (open: subject kinds and adapters) plus `QSL-4237` (consumer for `view-request/1`); recipe source STD-758 (Done) |
 | V1-TOOL-006 | Needs the driver's third-party process provider executable and its frame protocol; the corpus has no provider-configuration input kind. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
 | V1-TOOL-007 | FR-306-AC-4 assigns the outcomes (unknown argument exit 20, unsupported backend exit 21); the corpus has no `tool` run-with-engine subject or adapter, and its refusal form needs a code and cause the recipe does not spell. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
 | V1-TOOL-008 | Needs three sources under supplied library identities `L`, `Z` and main; the corpus input has no identity-labelled library kind. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
@@ -585,3 +583,37 @@ Residual rows for the recipes' remaining parts:
 | --- | --- | --- |
 | V1-EVID-008 temporal family | The written temporal violation record (position 2, element 0, index 1, `counterexample` under `disposition.temporal`) is built by a Rust test constructor; no authored `native-run-result/2` document exists. | QSL-4219 (author the document) |
 | V1-EVID-007 request-side refusal | Removing `assessed_root.observation` from the request gives `invalid_runtime_input` / `missing-member`; this belongs to the request reader, not the result reader. | QSL-4219 (request-reader owner) |
+
+## Decided-contract vectors (STD-778)
+
+V1-EVID-001 and V1-EVID-006 are `tool` vectors whose one `input` file is a
+typed document defined by the FSpec decision of STD-778:
+`evidence-attachment/1` (subject operation `attach-evidence`, FR-310-AC-4 to
+AC-6) and `counterexample-lineage/1` (operation `lineage`, FR-312-AC-4 to
+AC-6). **Hand-derived:** no compiler verb reads either document (driver
+5472f909 has none; `fsl export --example-evidence` is an export request and
+`fsl replay` reads `native-replay/1` only), so every expected value is derived
+from the normative wire text, not from a run. A consumer that implements the
+wire confirms or corrects them under `QSL-4237`; a mismatch is a defect in the
+vector or the consumer, decided against the FR text.
+
+| Vector | Input differs from the positive in | Expected |
+| --- | --- | --- |
+| `V1-EVID-001-positive` | (the graph: claim, assumption, subject, method, run, artifact, evidence, decision) | claim `c1` `discharged` with decision `d1` and evidence `e1` |
+| `V1-EVID-001-refusal` | edge 0 `to` is the `run` identity instead of the semantic subject | `invalid_evidence_attachment` / `kind-mismatch`, member `/edges/0/to` |
+| `V1-EVID-001-unresolved-cycle` (`incomplete`) | `e1` is also `derived-from` the claim it supports | `c1` `unresolved`, reason `no-independent-evidence` |
+| `V1-EVID-006-positive` | (r0 original, r1 shrink, r2 replay, one scoped failure) | `replay_qualified` true, no limitations |
+| `V1-EVID-006-redacted` (`incomplete`) | r1 is a `redact` removing `y` | `replay_qualified` false, limitation `{r1, [y]}` |
+| `V1-EVID-006-refusal-verdict` | r1 `failure` differs from r0 | `invalid_counterexample_lineage` / `verdict-changed`, member `/revisions/1/failure` |
+| `V1-EVID-006-refusal-domain` | r1 `domain_valid` false | `invalid_counterexample_lineage` / `domain-invalid`, member `/revisions/1/domain_valid` |
+
+Refusals name `details.member`, a JSON Pointer into the input, like the
+result-reader vectors; the code and cause values are the FR-310 and FR-312
+wire sections' own. The `FR-197-AC-20` replay-request refusal in the V1-EVID-006
+recipe (a removed parameter assignment) is a `native-replay/1` request check,
+not a lineage rule, and stays with the replay owner (`IR-92`).
+
+V1-TOOL-005 keeps a recorded gap above: FR-304 now defines `view-request/1`
+(over FR-298's view kinds and forms), but its positive result is bytes
+rendered from a real checked package, which cannot be derived by hand, and no
+verb routes `render` (`fsl render` is `unknown verb`, exit 20). Key `QSL-4237`.

@@ -44,6 +44,32 @@ the exact requirement/claim, reach independently produced evidence and end at
 an attributed decision; cycles without an independent evidence node confer no
 support.
 
+
+## Attachment wire
+
+The producer attaches evidence by reading one JCS-encoded `evidence-attachment/1` document and returning one `evidence-attachment-result/1` document or a refusal. This section is the representational contract of the Evidence graph contract above; it adds no relation or node kind.
+
+An identity is the pair `{"kind": K, "name": N}` where `K` is one of `source-document`, `package`, `model-binding`, `clause`, `claim`, `assumption`, `semantic-subject`, `implementation`, `method-provider`, `run`, `artifact`, `evidence` or `decision` (`claim` is the requirement or claim a discharge path begins at) and `N` is a nonempty string. Two identities are equal only when both members are equal; the same name under two kinds is two identities.
+
+The document has `format` (exactly `evidence-attachment/1`), `nodes` (identities, each at most once) and `edges`. An edge has `relation` (one of the closed relations), `from` and `to` (identities), `scope` and `provenance` (nonempty strings). A relation admits only these endpoint kinds, and no other pairing is valid:
+
+| Relation | `from` kind | `to` kind |
+| --- | --- | --- |
+| `derived-from` | `claim`, `evidence`, `package` | `assumption`, `claim`, `clause`, `source-document`, `artifact`, `evidence` |
+| `evaluates` | `run` | `semantic-subject` |
+| `implements` | `implementation` | `clause`, `claim` |
+| `generated-by` | `run` | `method-provider` |
+| `generated-by` | `artifact`, `evidence` | `run` |
+| `replays` | `run` | `run` |
+| `supports`, `contradicts` | `evidence` | `claim` |
+| `decides` | `decision` | `claim` |
+
+An evidence node is independent for a claim when it has a `generated-by` edge to a `run` and no path of `derived-from` edges leads from it to that claim. A claim is `discharged` when an independent evidence node `supports` it and a `decision` node `decides` it; otherwise it is `unresolved` with reason `no-independent-evidence` (no independent evidence node supports it) or `no-decision`, checked in that order.
+
+The result has `format` `evidence-attachment-result/1` and `claims`, one entry per `claim` node ordered by name. A discharged entry has `claim`, `decision`, `evidence` (the independent supporting identities ordered by name) and `state` `discharged`. An unresolved entry has `claim`, `reason` and `state` `unresolved`.
+
+A refusal has code `invalid_evidence_attachment`, `details.member` (the JSON Pointer of the offending member) and one cause: `unknown-identity` when an edge endpoint equals no node, `kind-mismatch` when the endpoint kinds are not an admitted pairing of the table, `duplicate-identity` when a node is repeated, or `unsupported-relation` when `relation` is not one of the closed relations. The first violation in document order is reported.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -51,6 +77,9 @@ support.
 | FR-310-AC-1 | Every subsystem result traces to exact requirement, assumptions, method/provider and semantic subject. | Test (TC-230) |
 | FR-310-AC-2 | Cross-kind identity substitution refuses evidence attachment. | Test (TC-230) |
 | FR-310-AC-3 | Unsupported circular discharge remains unresolved and visible. | Test (TC-230) |
+| FR-310-AC-4 | An `evidence-attachment/1` document is admitted only with `format`, identities of the closed kinds and edges of the closed relations carrying `scope` and `provenance`; its `evidence-attachment-result/1` lists every `claim` node as `discharged` (with its decision and independent evidence) or `unresolved` with reason `no-independent-evidence` or `no-decision`. | Test (TC-230) |
+| FR-310-AC-5 | An edge whose endpoint kinds are not an admitted pairing of the relation table (for example an `evaluates` edge whose `to` is a `run`) is refused `invalid_evidence_attachment` / `kind-mismatch` with `details.member` the offending endpoint pointer; an unknown relation is `unsupported-relation`. | Test (TC-230) |
+| FR-310-AC-6 | An edge endpoint equal to no node is refused `unknown-identity`, a repeated node `duplicate-identity`, and the first violation in document order is the one reported. | Test (TC-230) |
 
 ## Dependencies
 

@@ -43,6 +43,25 @@ versioned style profile, producing an artifact plus an identity-to-region map.
 Truncation is marked incomplete with the omitted frontier; visual adjacency,
 layout or labels never create a semantic relationship.
 
+
+## View request
+
+Rendering is the `render` operation of `fsl-inspect` (filament-spec-language FR-298), which owns the output forms, the `render.output_bytes` limit and the unsupported-form refusal; this section adds only the request that selects a view. It defines no renderer other than those forms.
+
+A request is a JCS-encoded `view-request/1` document with:
+
+- `format`, exactly `view-request/1`;
+- `package`, the checked package the query is evaluated against;
+- `view`, one of `package`, `node`, `outcome`, `counterexample`, `trace` or `state-graph`, the closed view kinds of FR-298;
+- `subject`, the qualified identity (a NodeId) the view is rooted at, required for `node` and the identity root of every other query;
+- `traversal`, `filter` and `projection`, each a closed name the view kind defines, or `null` for the view's default;
+- `bound`, a positive integer, the finite result bound;
+- `renderer`, `{"form": F, "profile": P}` with `F` one of `json`, `text` or `dot` and `P` the `format` identity the view serializes under (its versioned profile).
+
+The result has `format` `view-result/1`, `complete` (boolean), `rendered` (the bytes, as FR-298 returns them), `regions` (the identity-to-region map) and `omitted` (the omitted frontier: the identities not returned, empty when `complete` is true). A query that reaches `bound` returns `complete` false with its frontier; it never returns `complete` true with fewer facts than the traversal reaches.
+
+An unknown `view`, `form` or `subject` is refused with code `invalid_quire_context`, category refusal and exit 20. For `form` or `view` the cause is FR-298's `unsupported-render-form` with payload `view` and `form`; for a `subject` that names no node of the package the cause is `unknown-view-subject` with payload `subject`.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -50,6 +69,9 @@ layout or labels never create a semantic relationship.
 | FR-304-AC-1 | Equal package/query/renderer inputs produce byte-identical output and loss records. | Test (TC-224) |
 | FR-304-AC-2 | Every displayed/omitted fact maps to its exact semantic/source identity. | Test (TC-224) |
 | FR-304-AC-3 | Unknown subject, unsupported view meaning or exhausted rendering refuses/incompletes without a misleading partial-equivalence claim. | Test (TC-224) |
+| FR-304-AC-4 | A `view-request/1` document is admitted only with `format`, a package, a view kind of the closed set, a subject, a positive `bound` and a renderer form of `json`, `text` or `dot` with the view's profile; its `view-result/1` carries `complete`, `rendered`, `regions` and `omitted`. | Test (TC-224) |
+| FR-304-AC-5 | A subject that names no node of the package is refused `invalid_quire_context` / `unknown-view-subject`, and an unsupported view kind or form `unsupported-render-form`, each with category refusal, exit 20 and no rendered bytes. | Test (TC-224) |
+| FR-304-AC-6 | A query whose traversal reaches more identities than `bound` returns `complete` false with the omitted frontier listing each identity not returned, and never `complete` true. | Test (TC-224) |
 
 ## Dependencies
 
