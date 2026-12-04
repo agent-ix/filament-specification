@@ -48,7 +48,7 @@ Verify the outcome document members, native receiver/outcome identity, exits and
     two target post-states are equal.
 12. Run TC-1953 step 6's goal `true` request with `NotFour` and read the
     whole outcome document.
-13. Run FR-810-AC-3's O3 request with `i2` `{"work_units": 2000000}`, again with `i2` absent, and with `i2` `{"work_units": 1}`; send `i2` `{"nodes": 1}`, `{"work_units": 0}` and `{"work_units": "5"}`, bare and under a host `synthesis` member.
+13. Run FR-810-AC-3's O3 request with `i2` `{"work_units": 2000000}`, again with `i2` absent, and with `i2` `{"work_units": 1}`; send `i2` `{"nodes": 1}`, `{"work_units": 0}` and `{"work_units": "5"}`, bare and under a host `synthesis` member. Send `i2` `{"work_units": 2000000}` on a value synthesis request.
 
 ## Expected Results
 
@@ -78,4 +78,4 @@ Verify the outcome document members, native receiver/outcome identity, exits and
   `objective.value`, `plan`, `replay`, `certificate`, `certification` and
   `bound` `null`, all four `explored` counts zero, every member present,
   exit `22`.
-- Step 13: with the stated bound O3 plans as FR-810-AC-3; with `i2` absent the published default applies unchanged; with 1 the run is `incomplete` naming `i2.work_units`; the three malformed forms refuse `unknown-member` at `/i2/nodes`, `invalid-value` and `wrong-value-kind` at `/i2/work_units` (prefixed `/request/synthesis` under a host member), exit 20.
+- Step 13: with the stated bound O3 plans as FR-810-AC-3; with `i2` absent O3 plans as FR-810-AC-3; with 1 the request refuses `stage_limit_exceeded`/`work-budget-exceeded` at stage `package_read`, exit `20`, details `setting` `i2.work_units` and `bound` 1, and no plan outcome document is written; the three malformed forms refuse `unknown-member` at `/i2/nodes`, `invalid-value` and `wrong-value-kind` at `/i2/work_units` (prefixed `/request/synthesis` under a host member), exit 20. The value synthesis request with `i2` refuses `unknown-member` at `/i2` before any package read.
