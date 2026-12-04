@@ -92,9 +92,9 @@ value is a sufficient bound, not a statement of consumed work or the
 minimum sufficient allowance.
 
 O3's published `plan.json` SHALL state `i2` `{"work_units": 2000000}` under
-FR-805's request interface: O3's checked package needs more I2 reader work
-than the stage-limit default, and the O3 conformance run SHALL use that
-published request.
+FR-805's request interface, so its package read does not rest on the
+stage-limit default, and the O3 conformance run SHALL use that published
+request.
 
 | Case | Model | Rules and objective | Feature exercised |
 | --- | --- | --- | --- |

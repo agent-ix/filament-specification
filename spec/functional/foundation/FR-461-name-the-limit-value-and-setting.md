@@ -104,6 +104,10 @@ setting.
    This bound is independent of the plan search's
    `plan_search.max_check_work` (FR-801) and the task-product expansion bound
    `zone_check.max_task_product_work` (FR-415).
+   The I2 reader's work bound `i2.work_units` is an unsigned 64-bit integer of at
+   least 1 whose published default is 1,000,000 work units; an omitted bound
+   selects it, and an explicit positive value (a plan request's `i2`, FR-805)
+   is used as supplied.
    The simulator (FR-181 "Simulation bounds and their published defaults") has `simulation.max_steps`, default 16,777,216 (2^24), and `simulation.samples`, default 1, beside `explore.states` (default 10,000,000) and `identity.input_bytes` (default 16,777,216) for its state count and state-key bytes. The list of counters is open: each engine's limits
    type defines its members, and each member has exactly one setting name. An
    engine item that stops at a limit settles `incomplete` and names the limit,
