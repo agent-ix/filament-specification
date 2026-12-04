@@ -87,9 +87,11 @@ Compile refusals use `native-run-result/2`. Native locations contain
 `expected.details.locus` selects a top-level locus.
 
 The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-005 and
-V1-BACK-025 have primary rows and vectors here. BACK-005 records the current
-named `prove` refusal before source reading; BACK-025 records the TLA+ export
-pair. The other 23 Section 7 capabilities are not claimed as covered.
+V1-BACK-025 have primary rows and vectors here. The BACK-005 vectors are a
+historical route snapshot of the pre-read `prove` refusal; the Section-8
+snapshot table below records its flip key and the follow-up that regrounds it.
+BACK-025 records the TLA+ export pair. Every other row of 001 to 024 is a
+recorded gap in the Backend gaps section.
 
 ## Expressions, queries and contracts
 
@@ -188,9 +190,42 @@ absent, so no register row is cited.
 | V1-TOOL-012 | Typed gate over a child/parent profile edge; the compile half alone would not exercise the gate. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
 
 
-The Section 7 inventory has 25 V1-BACK rows. The remaining 23 pairs await
-row-specific inputs and outcomes tracked by STD-758; they are not included in
-the primary coverage or language rollup in the fixture.
+## Backend gaps V1-BACK-001 to 024
+
+The Section 7 inventory has 25 V1-BACK rows. V1-BACK-005 and V1-BACK-025 have
+pairs. The 23 rows below (BACK-001 to 024 except 005) have no vector because
+each recipe lacks an executable input, a corpus adapter or a measured outcome;
+none is represented by a guessed vector. Each row names its own key. `prove`
+is routed (QSL-4095, Done); where a row needs a prove request, the gap is the
+authored `native-prove/1` request, tracked by QSL-4219. A refusal before the
+selected capability runs does not establish that capability's negative case.
+
+| Capability | Gap and key |
+| --- | --- |
+| V1-BACK-001 | The recipe's `VV-01` (`x + 1 > x` over `Int[0,255]`) needs a `native-prove/1` request with a backend-selection subject binding (FR-833-AC-7); no request document is authored. Key QSL-4219 (native-prove/1 request authoring). |
+| V1-BACK-002 | Needs the BACK-001 source, a two-item ordered prove request with an unknown-backend sibling (FR-833-AC-9) and, for exhaustion, an independently enumerated charge fixture. Key QSL-4219 (native-prove/1 request authoring). |
+| V1-BACK-003 | The recipe is a contract-ir library reader/lowerer pair over `positive-all-families.json` with `CompleteLoweringProfileV2`; the corpus has no lowering subject, and the `invalid_semantic_graph` refusal has no authored locus. IR-172 and IR-173 are Done; no flip key is inferred. Tracked by STD-706. |
+| V1-BACK-004 | Engine selection (`--engine`) is not a corpus input, the unlinked `aot`/`jit` refusal has no authored code, and the recipe states that no universal CLI refusal spelling exists. IR-94 and IR-95 are Done. Tracked by STD-706. |
+| V1-BACK-006 | Needs the generated frame harness, installed Kani retained playback and the Twin model; no receipt is captured. Key IR-92. |
+| V1-BACK-007 | Needs the OCL mapper's measured output regions and the typed unrepresented disposition at the mapper; no mapper adapter or measured refusal exists. Keys IR-99 and IR-91. |
+| V1-BACK-008 | Needs the SysML/KerML mapper's measured output and the typed `unrepresented` mapping result; no adapter exists. Keys IR-98 (its project is halted, so the gap may not flip) and IR-91. |
+| V1-BACK-009 | Needs a FRETish mapper adapter; the adverse oracle is the allowed set `{unrepresented, refused}`, which a single `expected` disposition cannot hold. Key IR-97. |
+| V1-BACK-010 | Needs a package-assembly subject (reassembly under changed ambient time and an out-of-range region); the corpus has no assembler operation. Key IR-91. |
+| V1-BACK-011 | Needs an assembler subject with an empty `records` request; the assembler failure has no authored code or locus. Key IR-91. |
+| V1-BACK-012 | The recipe is an authority-chain audit verdict with no executable subject, code or locus. Key IR-91. |
+| V1-BACK-013 | NFR-061/TC-147 audit verdicts need the BACK-010 output package and dependency manifests; the recipe assigns no CLI code or locus. Key IR-91 (common breadth). |
+| V1-BACK-014 | The recipe is a `native-prove/1` request over the `VV-01` source (`x + 1 > x` over `Int[0,255]`) with a registered backend advertising `operation-contract` alone; no request document is authored and the refusal (`unsupported_projection` / `unsupported-requested-capability`) is not measured. Key QSL-4219 (native-prove/1 request authoring). |
+| V1-BACK-015 | The writer/strict-reader of `native-run-result/2` is a library boundary with no corpus adapter; the complete case D envelope is not authored. Key QSL-45 (producer, Done; the adapter is the gap). |
+| V1-BACK-016 | The same missing reader adapter; `UnsupportedFormat` is a library result, not a catalog code and locus. Key QSL-45 (Done; the adapter is the gap). |
+| V1-BACK-017 | SPEC DECISION in the inventory: no owning decomposition declaration, executable encoding or FR-290 kind rule. Key VER-2 (implementation owner, Backlog). |
+| V1-BACK-018 | Registry-seam registration (provider vector `kani-hello`) has no corpus adapter or CLI route. Key QSL-46 (registry, Done; the adapter is the gap). |
+| V1-BACK-019 | The positive recipe is a `native-prove/1` request against an SMT backend registration (cvc5 with Z3 cross-check); no cvc5 backend is registered and no request document is authored. Key IR-34 (cvc5 backend, Backlog). |
+| V1-BACK-020 | Verus emission needs the ConfigVersion construction, a Verus run and the emitted bytes; the `missing-name` refusal has no authored locus. Key IR-32 (Verus breadth, Backlog). |
+| V1-BACK-021 | The binding result and `malformed-declaration` span are typed library outputs of the SHOP construction; no authored source bytes or adapter. Key QSL-36 (binding, Done; the adapter is the gap). |
+| V1-BACK-022 | `ExportRefusal::Unbound` is an export-seam library result with no corpus adapter. Key QSL-36 (Done; the adapter is the gap). |
+| V1-BACK-023 | The refinement certificate check is a Rust test construction (`World::new`, `certificate(request, 7)`); no adapter or input bytes. Key QSL-662 (core checking, Done; the adapter is the gap). |
+| V1-BACK-024 | The comparator's 256 recorded member verdicts have no corpus form or adapter; the `VV-01` model exists only as a provider vector. Key IR-33 (differential corpus, Backlog). |
+
 
 Structural validation is not the entire admission rule. Before executing
 any vector, a reader also checks that object keys are unique, identifiers are
