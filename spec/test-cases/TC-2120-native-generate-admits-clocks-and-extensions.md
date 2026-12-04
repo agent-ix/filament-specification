@@ -30,9 +30,11 @@ table, so analyze and generate admit them by one definition.
    `missing-clock-selection`. Repeat with `clocks` and `package` and verify
    the whole request refuses naming `clocks`.
 2. Submit a request whose `extensions` member holds FR-467-AC-1's `retention`
-   entry (`agent-ix`/`ext.retention`) over FSL FR-660-AC-1's `retention` unit,
+   entry (`agent-ix`/`ext.retention`) over FSL FR-660-AC-1's `retention` unit
+   extended with `function Small using v(n: Int[0, 9]): Boolean pure { n <= 9 }`,
    once with `program` and once with `package` naming that unit's checked
-   package. Verify both are admitted and settle their items. Repeat the
+   package, each with the item `{claim: "Small", kind: "value-validity"}`.
+   Verify both are admitted and settle that item. Repeat the
    package request without the entry and with only `agent-ix`/`ext.other`, and
    verify each refuses at the catalog link, so an implementation that ignores
    `extensions` fails. Repeat each route with an entry missing `file` and
@@ -50,8 +52,11 @@ table, so analyze and generate admit them by one definition.
    entry that has an unknown `kind` or an empty `sequence_authority`. Verify
    whole-request `invalid-request`, exit `20`, naming `clocks` (or the entry's
    pointer), before any generator runs. Submit a valid `extensions` member
-   beside `program`, and beside `package` as in step 2, and verify both are
-   admitted and the package route generates against the entry's catalog.
+   beside `program`, and beside `package` as in step 2 with the item of
+   FR-834-AC-23 (`target` `proof-harness`, a valid `kani` context and a
+   registry advertising Kani `value-validity` `bounded`), and verify both are
+   admitted and the package route generates that item against the entry's
+   catalog.
 
 ## Expected Results
 
