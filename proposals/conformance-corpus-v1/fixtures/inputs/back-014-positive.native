@@ -1,3 +1,0 @@
-language "ix:native" edition "1-draft";
-profile v = "filament.value.complete/v1";
-function Succ using v(x: Int[0, 255]): Boolean pure { x + 1 > x }

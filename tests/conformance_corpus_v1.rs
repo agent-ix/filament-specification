@@ -89,9 +89,11 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
         .iter()
         .filter_map(Value::as_str)
         .collect();
-    for id in ["V1-BACK-005", "V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"] {
-        assert!(rollup_ids.contains(&id), "tool rollup lists {id}");
-    }
+    assert_eq!(
+        rollup_ids,
+        ["V1-BACK-005", "V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"],
+        "tool rollup lists only grounded tool-facing capabilities"
+    );
 
     for capability in v1_evidenced_tool_capabilities() {
         assert_eq!(
@@ -162,7 +164,7 @@ fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
         .filter_map(|entry| entry["capability_id"].as_str())
         .filter(|id| id.starts_with("V1-BACK-"))
         .collect();
-    assert!(capabilities.iter().all(|id| primary_back.contains(id)));
+    assert_eq!(primary_back, capabilities);
 
     let language_rollup = corpus["coverage"]["consumer_rollups"]
         .as_array()
@@ -177,7 +179,7 @@ fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
         .filter_map(Value::as_str)
         .filter(|id| id.starts_with("V1-BACK-"))
         .collect();
-    assert!(capabilities.iter().all(|id| rollup_back.contains(id)));
+    assert_eq!(rollup_back, capabilities);
 
     for capability in capabilities {
         let cases: Vec<_> = vectors
@@ -1227,10 +1229,9 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
     );
 }
 
-/// V1-BACK capabilities 001 to 012 that have no vector yet. Each is recorded
-/// in the README's backend gap table with a reason and a flip key. Ids
-/// 013 to 024 are classified by `BACK_B_COVERED` and `BACK_B_GAPS` below;
-/// an id moves from the gap list to the pair list when its vectors land.
+/// V1-BACK capabilities 001 to 024 other than 005 have no vector. Each is
+/// recorded in the README's backend gap tables with a reason and an open key.
+/// BACK-005 is the only pair in the range; BACK-025 is outside it.
 const BACK_GAP_IDS: &[&str] = &[
     "V1-BACK-001",
     "V1-BACK-002",
@@ -1243,15 +1244,27 @@ const BACK_GAP_IDS: &[&str] = &[
     "V1-BACK-010",
     "V1-BACK-011",
     "V1-BACK-012",
+    "V1-BACK-013",
+    "V1-BACK-014",
+    "V1-BACK-015",
+    "V1-BACK-016",
+    "V1-BACK-017",
+    "V1-BACK-018",
+    "V1-BACK-019",
+    "V1-BACK-020",
+    "V1-BACK-021",
+    "V1-BACK-022",
+    "V1-BACK-023",
+    "V1-BACK-024",
 ];
 
-/// V1-BACK capabilities of this range that carry a positive and a refusal
+/// V1-BACK capabilities of the range that carry a positive and a refusal
 /// vector.
 const BACK_PAIR_IDS: &[&str] = &["V1-BACK-005"];
 
 #[test]
 #[trace("FR-336-AC-1")]
-fn backend_vectors_001_to_012_have_pairs_or_recorded_gaps() {
+fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors are an array");
     let primary: Vec<&str> = corpus["coverage"]["primary"]
@@ -1264,8 +1277,8 @@ fn backend_vectors_001_to_012_have_pairs_or_recorded_gaps() {
     assert_eq!(inventory.len(), 25, "V1-BACK inventory count");
     let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
 
-    // Every id 001..=012 is either a pair or a gap, never both or neither.
-    for number in 1..=12 {
+    // Every id 001..=024 is either a pair or a gap, never both or neither.
+    for number in 1..=24 {
         let id = format!("V1-BACK-{number:03}");
         assert!(inventory.contains(&id), "{id} is an inventory row");
         let paired = BACK_PAIR_IDS.contains(&id.as_str());
@@ -1306,7 +1319,7 @@ fn backend_vectors_001_to_012_have_pairs_or_recorded_gaps() {
     }
 
     // A gap has no vector and no primary entry, and its README row gives a
-    // reason and a ticket key or register row.
+    // reason and its own ticket key.
     for gap in BACK_GAP_IDS {
         assert!(
             !vectors.iter().any(|vector| vector["capability_id"] == *gap),
@@ -1315,135 +1328,19 @@ fn backend_vectors_001_to_012_have_pairs_or_recorded_gaps() {
         let row = readme
             .lines()
             .find(|line| line.starts_with(&format!("| {gap} |")))
-            .unwrap_or_else(|| panic!("{gap} is recorded in the README gap table"));
+            .unwrap_or_else(|| panic!("{gap} is recorded in a README gap table"));
         assert!(
-            ["QSL-", "IR-", "STD-"].iter().any(|prefix| row.contains(prefix)),
-            "{gap} names a ticket key"
+            ["QSL-", "IR-", "STD-", "VER-"]
+                .iter()
+                .any(|prefix| row.contains(prefix)),
+            "{gap} names its own ticket key"
         );
         assert!(row.len() > 60, "{gap} states a reason");
     }
 
-    // A vector for a not-yet-served capability carries a flip key: the
-    // existing BACK-005 route snapshot is tracked by QSL-4095.
-    let route_snapshots: Vec<_> = vectors
-        .iter()
-        .filter(|vector| {
-            vector["capability_id"]
-                .as_str()
-                .is_some_and(|id| BACK_PAIR_IDS.contains(&id))
-                && vector["expected"]["code"] == "unsupported_operation"
-        })
-        .collect();
-    assert!(!route_snapshots.is_empty());
+    // The BACK-005 vectors are a historical route snapshot, labelled so.
     assert!(
-        readme.contains("QSL-4095"),
-        "the prove route snapshot names its flip key"
+        readme.contains("historical route snapshot"),
+        "the BACK-005 vectors are labelled a historical route snapshot"
     );
-}
-
-// STD-706 part B: V1-BACK-013 through V1-BACK-024.
-
-const BACK_B_COVERED: [&str; 2] = ["V1-BACK-014", "V1-BACK-019"];
-const BACK_B_GAPS: [&str; 10] = [
-    "V1-BACK-013",
-    "V1-BACK-015",
-    "V1-BACK-016",
-    "V1-BACK-017",
-    "V1-BACK-018",
-    "V1-BACK-020",
-    "V1-BACK-021",
-    "V1-BACK-022",
-    "V1-BACK-023",
-    "V1-BACK-024",
-];
-
-/// Every id of the set is a primary row with a positive and a refusal vector,
-/// or a recorded gap; the vectors name existing inputs.
-#[test]
-#[trace("FR-336-AC-1")]
-fn back_b_capabilities_have_vector_pairs_or_recorded_gaps() {
-    let corpus = parsed(FIXTURE);
-    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
-    let primary: Vec<&str> = corpus["coverage"]["primary"]
-        .as_array()
-        .expect("primary coverage is an array")
-        .iter()
-        .filter_map(|entry| entry["capability_id"].as_str())
-        .collect();
-    let inventory = v1_capabilities("V1-BACK-");
-    let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
-    let root =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
-    for number in 13..=24 {
-        let id = format!("V1-BACK-{number:03}");
-        assert!(inventory.contains(&id), "{id} is an inventory row");
-        if BACK_B_GAPS.contains(&id.as_str()) {
-            assert!(!primary.contains(&id.as_str()), "{id} is a gap");
-            assert!(
-                tracking.lines().any(|line| line.contains(&id)
-                    && line.starts_with("| ")
-                    && line.len() > id.len() + 20),
-                "{id} records its gap reason"
-            );
-            continue;
-        }
-        assert!(BACK_B_COVERED.contains(&id.as_str()), "{id} is classified");
-        assert!(primary.contains(&id.as_str()), "{id} is in coverage.primary");
-        let cases: Vec<_> = vectors
-            .iter()
-            .filter(|vector| vector["capability_id"] == id.as_str())
-            .collect();
-        for class in ["positive", "refusal"] {
-            assert!(
-                cases.iter().any(|vector| vector["class"] == class),
-                "{id} has a {class} vector"
-            );
-        }
-        for vector in cases {
-            let vid = vector["id"].as_str().expect("vector id");
-            for file in vector["input"]["files"].as_array().expect("input files") {
-                let relative = file["path"].as_str().expect("input path");
-                assert!(root.join(relative).is_file(), "{vid}: {relative} exists");
-                assert!(
-                    relative.starts_with(&format!("inputs/back-{number:03}-")),
-                    "{vid} owns its input"
-                );
-            }
-            let expected = &vector["expected"];
-            // The prove route is unrouted, so every vector of this set
-            // records that refusal and names the ticket that flips it.
-            assert_eq!(expected["disposition"], "refusal", "{vid}");
-            assert_eq!(expected["code"], "unsupported_operation", "{vid}");
-            assert_eq!(expected["cause"], "operation-not-routed", "{vid}");
-            assert_eq!(expected["details"]["exit_code"], 21, "{vid}");
-            assert!(expected["details"]["locus"].is_object(), "{vid} has a locus");
-            assert!(
-                tracking
-                    .lines()
-                    .any(|line| line.contains(&format!("`{vid}`")) && line.contains("QSL-4095")),
-                "{vid} records its flip key"
-            );
-        }
-    }
-}
-
-/// The new vectors, rollups and primary rows validate against the schema.
-#[test]
-#[trace("FR-336-AC-1")]
-fn back_b_vectors_validate_against_the_corpus_schema() {
-    let corpus = parsed(FIXTURE);
-    let validator = compile(&parsed(SCHEMA));
-    assert!(validator.is_valid(&corpus), "the corpus validates");
-    let ids: Vec<&str> = corpus["vectors"]
-        .as_array()
-        .expect("vectors")
-        .iter()
-        .filter(|vector| {
-            BACK_B_COVERED
-                .iter()
-                .any(|id| vector["capability_id"] == *id)
-        })
-        .filter_map(|vector| vector["id"].as_str())
-        .collect();
-    assert_eq!(ids.len(), 4);
 }
