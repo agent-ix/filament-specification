@@ -665,7 +665,9 @@ fn held_runtime_packets_have_no_vector_or_primary_row_and_say_why() {
         );
         let row = readme
             .lines()
-            .find(|line| line.starts_with(&format!("| {} |", id.trim_start_matches("V1-"))))
+            .find(|line| {
+                line.starts_with(&format!("| {} |", id.replace("V1-", "").replace('-', "")))
+            })
             .unwrap_or_else(|| panic!("README row for {id}"));
         assert!(
             row.contains("held, not published"),
