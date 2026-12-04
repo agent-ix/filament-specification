@@ -9,7 +9,8 @@ section-2 V1-TYPE capabilities. Section 3 has pairs for 27 grounded V1-EXPR
 capabilities and records two missing public routes below. Section 4 has 21
 monitor/source pairs with five gaps listed below.
 Grounded backend/tool pairs cover V1-BACK-005,
-V1-BACK-025, V1-TOOL-002, V1-TOOL-004 and V1-TOOL-010. The Protocol section
+V1-BACK-025, V1-EVID-003, V1-EVID-004, V1-TOOL-002, V1-TOOL-004, V1-TOOL-010,
+V1-TOOL-011 and V1-TOOL-012. The Protocol section
 lists the seven grounded protocol pairs.
 
 The corpus has four top-level members:
@@ -145,7 +146,9 @@ Five pairs have no primary coverage:
 
 ## Section-8 evidence-backed vectors
 
-The current fixture has runnable CLI pairs for V1-TOOL-002 (the analyzer's
+The current fixture has runnable pairs for V1-TOOL-011, V1-TOOL-012, V1-EVID-003
+and V1-EVID-004 (the gate and corpus-qualification section below) and runnable
+CLI pairs for V1-TOOL-002 (the analyzer's
 successful result and the named `prove` unsupported result), V1-TOOL-004
 (format success and its syntax refusal), and V1-TOOL-010 (analysis success and
 the named `generate` unsupported result). The refusal for `prove` or `generate`
@@ -216,19 +219,17 @@ their `format` member, and add no schema member.
     `missing_declaration` / `missing-name` (`absentName`): `holds`, both
     codes retained. `-positive-admitted-not-applicable`: both sides admit:
     `not applicable`. `-refusal-renamed-child` renames the child function:
-    tool failure, exit 30, before comparison. The recipe's
-    distinguishing-unit constructor (`time M dense unit ms;`) is not
-    authored: the recipe names its result only in prose.
+    tool failure, exit 30, before comparison. The distinguishing-unit
+    constructor (FR-453-AC-7) is a residual row below.
 - `qualify-corpus` (`qualify-corpus/1`) names the listed `complete-v1.json`
   as `corpus`.
   - `mode: admit` removes the listed JSON pointers from a copy and reports
     whether the runner's own corpus preflight admits it (`admitted`, and
-    each preflight reason). `V1-EVID-003-positive` admits the published
+    each refusal as structured `instance`, `keyword` and, for a missing
+    required member, `missing`). `V1-EVID-003-positive` admits the published
     corpus; `-refusal-class-removed` drops `/vectors/0/class` and is refused
-    at `/vectors/0/class`. The recipe's second half (removing a required
-    positive vector so that qualification retains a missing-vector gap) is
-    not authored: the runner has no required-class rule, so a capability with
-    one vector left still passes, and no recipe names a capability to empty.
+    as `{instance: /vectors/0, keyword: required, missing: class}`. The
+    recipe's second half (FR-336-AC-2) is a residual row below.
   - `mode: scope-report` lists, per scope, vectors with a status of `passed`,
     `failed`, `unsupported` or `unexecuted` (FR-311) and reports `complete`
     and the `gaps`. `V1-EVID-004-positive` selects `V1-SRC-001-positive` and
@@ -238,6 +239,14 @@ their `format` member, and add no schema member.
     no monitor vector (`"source": "supplied"`). `-refusal-positive-unsupported`
     changes the language positive to `unsupported`: the language scope keeps
     that gap and is not complete.
+
+Residuals of the grounded rows above. Each is the part of the recipe that has no
+vector, kept as a tracked row:
+
+| Capability | Residual | Tracking |
+| --- | --- | --- |
+| V1-EVID-003 | FR-336-AC-2 and FR-311-AC-2: remove a required positive vector (for example `V1-SRC-001-positive`) from a corpus copy while keeping its primary row, and expect the retained missing-vector gap. The runner settles a capability from the vectors it has and has no required-class rule, so the copy still passes; the expected gap cannot be authored until the rule is decided. | `QSL-4219` (open); runner-rule ticket to be filed |
+| V1-TOOL-012 | FR-453-AC-7: the distinguishing-unit constructor (`time M dense unit ms;`, parent prohibition is declaration-form, child admits) edge result has no concrete expected value in the recipe. | `QSL-4219` (open); recipe source STD-758 (Done) |
 
 ## Backend gaps V1-BACK-001 to 024
 
