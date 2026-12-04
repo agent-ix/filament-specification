@@ -91,7 +91,16 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
         .collect();
     assert_eq!(
         rollup_ids,
-        ["V1-BACK-005", "V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"],
+        [
+            "V1-BACK-005",
+            "V1-EVID-003",
+            "V1-EVID-004",
+            "V1-TOOL-002",
+            "V1-TOOL-004",
+            "V1-TOOL-010",
+            "V1-TOOL-011",
+            "V1-TOOL-012"
+        ],
         "tool rollup lists only grounded tool-facing capabilities"
     );
 
@@ -1404,11 +1413,9 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
 
 /// Section 8 rows with no grounded vector; each is recorded with its reason
 /// and tracking key in the corpus README instead of a guessed pair.
-fn section_8_gaps() -> [&'static str; 15] {
+fn section_8_gaps() -> [&'static str; 11] {
     [
         "V1-EVID-001",
-        "V1-EVID-003",
-        "V1-EVID-004",
         "V1-EVID-006",
         "V1-EVID-007",
         "V1-EVID-008",
@@ -1419,8 +1426,6 @@ fn section_8_gaps() -> [&'static str; 15] {
         "V1-TOOL-006",
         "V1-TOOL-007",
         "V1-TOOL-008",
-        "V1-TOOL-011",
-        "V1-TOOL-012",
     ]
 }
 
@@ -1484,8 +1489,8 @@ fn section_8_capabilities_are_grounded_or_recorded_gaps() {
             .iter()
             .filter(|id| !gaps.contains(&id.as_str()))
             .count(),
-        3,
-        "only TOOL-002, TOOL-004 and TOOL-010 are grounded in section 8"
+        7,
+        "only TOOL-002, TOOL-004, TOOL-010, TOOL-011, TOOL-012, EVID-003 and EVID-004 are grounded in section 8"
     );
 }
 
@@ -1525,4 +1530,88 @@ fn tool_refusals_name_code_cause_locus_and_flip_key() {
             );
         }
     }
+}
+
+/// The gate and corpus-qualification capabilities carry typed documents as
+/// `input` files and value dispositions: each has one primary row, a positive
+/// and a refusal vector, only existing input files (the corpus itself may be
+/// listed by its own name) and, for gates, a verdict and an exit code.
+#[test]
+#[trace("FR-336-AC-1")]
+fn gate_and_corpus_qualification_vectors_are_grounded() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors");
+    let primary = corpus["coverage"]["primary"].as_array().expect("primary");
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    for capability in ["V1-TOOL-011", "V1-TOOL-012", "V1-EVID-003", "V1-EVID-004"] {
+        assert_eq!(
+            primary
+                .iter()
+                .filter(|row| row["capability_id"] == capability)
+                .count(),
+            1,
+            "{capability} has one primary row"
+        );
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability)
+            .collect();
+        for class in ["positive", "refusal"] {
+            assert!(
+                cases.iter().any(|vector| vector["class"] == class),
+                "{capability} has a {class} vector"
+            );
+        }
+        for vector in cases {
+            let id = vector["id"].as_str().expect("id");
+            let operation = vector["subject"]["operation"].as_str().expect("operation");
+            assert_eq!(vector["subject"]["consumer_type"], "tool", "{id}");
+            assert!(
+                ["refinement-gate", "qualify-corpus"].contains(&operation),
+                "{id} names a gate or corpus-qualification operation"
+            );
+            assert_eq!(vector["expected"]["disposition"], "value", "{id}");
+            let value = &vector["expected"]["value"];
+            assert!(value.is_object(), "{id} expects a typed result");
+            if operation == "refinement-gate" {
+                assert!(value["verdict"].is_string(), "{id} has a verdict");
+                assert!(value["exit"].is_u64(), "{id} has an exit code");
+            }
+            let files = vector["input"]["files"].as_array().expect("files");
+            assert!(
+                files.iter().any(|file| file["kind"] == "input"),
+                "{id} lists its request"
+            );
+            for file in files {
+                let path = file["path"].as_str().expect("path");
+                assert!(
+                    path == "complete-v1.json" || path.starts_with("inputs/"),
+                    "{id} lists {path} under inputs/ or the corpus itself"
+                );
+                assert!(root.join(path).is_file(), "{id} input {path} exists");
+            }
+        }
+    }
+}
+
+/// A residual row of a grounded capability names a ticket key.
+#[test]
+#[trace("FR-336-AC-1")]
+fn residual_rows_of_grounded_capabilities_name_a_ticket_key() {
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for capability in ["V1-EVID-003", "V1-TOOL-012"] {
+        let row = readme
+            .lines()
+            .find(|line| line.starts_with(&format!("| {capability} | FR-")))
+            .unwrap_or_else(|| panic!("{capability} records its residual"));
+        let tracking = row.split('|').map(str::trim).nth(3).expect("tracking cell");
+        assert!(
+            ["STD-", "QSL-", "VER-", "IR-"]
+                .iter()
+                .any(|key| tracking.contains(key)),
+            "{capability} residual names a tracking key"
+        );
+    }
+    assert!(readme.contains("`QSL-4233`"), "EVID-003 residual cites QSL-4233");
 }

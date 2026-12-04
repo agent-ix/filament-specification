@@ -1,0 +1,1 @@
+{"corpus":"complete-v1.json","format":"qualify-corpus/1","mode":"scope-report","scopes":[{"name":"language","vectors":[{"id":"V1-SRC-001-positive","status":"unsupported"},{"id":"V1-SRC-001-refusal","status":"passed"}]},{"name":"monitor","vectors":[{"id":"scope-monitor-required-vector","source":"supplied","status":"unexecuted"}]}]}
