@@ -517,6 +517,7 @@ fn expression_vectors_cover_grounded_inventory_and_record_missing_routes() {
             tracking.contains(gap),
             "{gap} records its missing public route"
         );
+        assert_gap_names_owner(tracking, gap, "STD-702");
     }
 }
 
@@ -537,7 +538,18 @@ fn temporal_vectors_cover_grounded_inventory_and_record_observation_gaps() {
             tracking.contains(gap),
             "{gap} records its oracle or carrier gap"
         );
+        assert_gap_names_owner(tracking, gap, "STD-703");
     }
+}
+
+fn assert_gap_names_owner(tracking: &str, gap: &str, owner: &str) {
+    let marker = format!("- `{gap}`:");
+    let start = tracking.find(&marker).expect("gap bullet");
+    let bullet = tracking[start..].split("\n- ").next().expect("bullet text");
+    assert!(
+        bullet.contains(&format!("Vector owner `{owner}`")),
+        "{gap} names its vector owner"
+    );
 }
 
 fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize, gaps: &[&str]) {
