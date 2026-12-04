@@ -946,8 +946,8 @@ fn replay_request_carries_the_proved_checked_package() {
     );
     assert_eq!(
         fixture.as_object().expect("request is an object").len(),
-        15,
-        "14 common members plus the function-only invocation reference"
+        16,
+        "14 common members plus the function-only invocation and observation members"
     );
     assert_eq!(
         fixture["source"]["invocation"], fixture["invocation"],
@@ -1097,6 +1097,31 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
     assert_eq!(fixture["source"]["invocation"], fixture["invocation"]);
     let parameter = fixture["obligation_identity"]["node_id"].clone();
 
+    let mut missing_observation = fixture.clone();
+    missing_observation
+        .as_object_mut()
+        .expect("request is an object")
+        .remove("observation");
+    assert!(
+        !request.is_valid(&missing_observation),
+        "function observation is required"
+    );
+    for (case, observation) in [
+        ("null", json!(null)),
+        ("missing label", json!({"authority": "test"})),
+        (
+            "extra label",
+            json!({"authority": "test", "identity": "observations/example-check", "extra": "x"}),
+        ),
+    ] {
+        let mut malformed = fixture.clone();
+        malformed["observation"] = observation;
+        assert!(
+            !request.is_valid(&malformed),
+            "function observation refuses {case}"
+        );
+    }
+
     let mut missing_source_invocation = fixture.clone();
     missing_source_invocation["source"]
         .as_object_mut()
@@ -1136,6 +1161,10 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
             .as_object_mut()
             .expect("request is an object")
             .remove("invocation");
+        non_function
+            .as_object_mut()
+            .expect("request is an object")
+            .remove("observation");
         non_function["source"]
             .as_object_mut()
             .expect("source is an object")
@@ -1143,6 +1172,13 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
         assert!(
             request.is_valid(&non_function),
             "non-function target omits both invocation references"
+        );
+
+        let mut observation_only = non_function.clone();
+        observation_only["observation"] = fixture["observation"].clone();
+        assert!(
+            !request.is_valid(&observation_only),
+            "non-function target refuses observation"
         );
 
         for (add_top_level_reference, add_source_reference) in
@@ -1160,6 +1196,15 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
                 "non-function target refuses either invocation reference alone or both"
             );
         }
+
+        let mut all_three = non_function.clone();
+        all_three["observation"] = fixture["observation"].clone();
+        all_three["invocation"] = fixture["invocation"].clone();
+        all_three["source"]["invocation"] = fixture["source"]["invocation"].clone();
+        assert!(
+            !request.is_valid(&all_three),
+            "non-function target refuses observation with both invocation references"
+        );
     }
 
     let mut unknown_member = fixture.clone();
