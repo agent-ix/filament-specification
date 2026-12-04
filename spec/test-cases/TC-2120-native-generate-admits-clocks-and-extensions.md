@@ -29,12 +29,15 @@ table, so analyze and generate admit them by one definition.
    without `clocks` and verify `invalid-request`, exit `20`, `details.cause`
    `missing-clock-selection`. Repeat with `clocks` and `package` and verify
    the whole request refuses naming `clocks`.
-2. Submit a request whose `extensions` member holds one valid FSL FR-660 entry,
-   once with `program` and once with `package`. Verify both are admitted, that
-   the source route compiles the unit selecting the entry and that the package
-   route reads the package against the entry as its definition catalog. Repeat
-   each route with an entry FSL FR-660 refuses and verify the refusal is at
-   the entry's pointer.
+2. Submit a request whose `extensions` member holds FR-467-AC-1's `retention`
+   entry (`agent-ix`/`ext.retention`) over FSL FR-660-AC-1's `retention` unit,
+   once with `program` and once with `package` naming that unit's checked
+   package. Verify both are admitted and settle their items. Repeat the
+   package request without the entry and with only `agent-ix`/`ext.other`, and
+   verify each refuses at the catalog link, so an implementation that ignores
+   `extensions` fails. Repeat each route with an entry missing `file` and
+   verify `invalid-request` at stage `request` naming `file`, with no file other
+   than the request read.
 3. Submit the step 1 request as a `native-generate/1` request with a test
    registry whose provider advertises `temporal-satisfaction` `bounded` with
    `fairness_kinds: []` and records the claim it is given, and one
@@ -47,7 +50,8 @@ table, so analyze and generate admit them by one definition.
    entry that has an unknown `kind` or an empty `sequence_authority`. Verify
    whole-request `invalid-request`, exit `20`, naming `clocks` (or the entry's
    pointer), before any generator runs. Submit a valid `extensions` member
-   beside `program` and beside `package` and verify both are admitted.
+   beside `program`, and beside `package` as in step 2, and verify both are
+   admitted and the package route generates against the entry's catalog.
 
 ## Expected Results
 

@@ -6,7 +6,7 @@ relationships:
   - target: ix://agent-ix/filament-specification/FR-834
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-484
-    type: verifies
+    type: references
 ---
 
 # TC-2121: Native generation resolves a function claim as analyze does
@@ -35,7 +35,7 @@ same rule analyze uses.
    `invalid-request` and settles `unsupported` with
    `unsupported_projection`/`unsupported-requested-capability`, its diagnostic
    naming kind `value-validity`, backend `kani`, target `proof-harness` and
-   `negate`'s declaration locus, with no artifact or target file, and that
+   `negate`'s declaration locus, that the Kani generator is not called for it, with no artifact or target file, and that
    `Small` still generates. Repeat without `backend` over a registry with two
    `value-validity` candidates and verify `ambiguous-backend`.
 3. Submit the same item shape for a `Boolean` function whose body is a literal
