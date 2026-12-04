@@ -19,7 +19,10 @@ Verify the evidence a target proof, model check or counterexample gives, by disp
 2. Record a constrained and a complete TLC run.
 3. Record a proof over a conditional and over an unrepresented record.
 4. Read back a TLC counterexample and an edited one.
-5. Apply a Lean proof to a changed package.
+5. Apply a recorded Lean proof result to a model edit that changes the
+   complete FR-299 package key. Then recheck the proof artifact against the
+   re-derived proposition, once with an artifact that checks and once with
+   an artifact that does not.
 
 ## Expected Results
 
@@ -27,4 +30,7 @@ Verify the evidence a target proof, model check or counterexample gives, by disp
 - Step 2: `bounded` naming the constraint; `unbounded`.
 - Step 3: the condition as an assumption; no entry.
 - Step 4: `refuted` after replay; nothing for the edited trace.
-- Step 5: inapplicable.
+- Step 5: the recorded result is inapplicable to the changed key. A fresh
+  successful check yields evidence for the re-derived package; a failed
+  check yields no settled entry. Equal compact descriptors do not transfer
+  the old result.

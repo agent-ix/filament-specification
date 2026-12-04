@@ -1,0 +1,5 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+function even using v(): Float32[nearest-even] pure { let a: Float32[nearest-even] = float32(bits: 0x3f800000) in let b: Float32[nearest-even] = float32(bits: 0x33800000) in a + b }
+function away using v(): Float32[nearest-away] pure { let a: Float32[nearest-away] = float32(bits: 0x3f800000) in let b: Float32[nearest-away] = float32(bits: 0x33800000) in a + b }
+function f using v(): Boolean pure { even() = float32(bits: 0x3f800000) and away() = float32(bits: 0x3f800001) }

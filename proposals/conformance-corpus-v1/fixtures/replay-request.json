@@ -431,7 +431,13 @@
   },
   "source": {
     "kind": "input",
-    "assignments": []
+    "assignments": [],
+    "invocation": {
+      "authority": "test",
+      "identity": "invocations/example-check",
+      "revision_namespace": "test",
+      "revision": "1"
+    }
   },
   "obligation_identity": {
     "node_id": {

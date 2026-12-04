@@ -13,7 +13,7 @@ relationships:
 
 Admit, refuse and settle FR-492 requests for TC-984 case 1's guarantee item.
 
-Scope: FR-492-AC-1 to FR-492-AC-14 and FR-331-AC-64 to FR-331-AC-65.
+Scope: FR-492-AC-1 to FR-492-AC-16 and FR-331-AC-64 to FR-331-AC-65.
 
 ## Test Procedure
 
@@ -72,6 +72,41 @@ local Rust boundary:
     then `tested`, then leave it unfilled, then supply in `guarantees` only a guarantee over
     another subject; then fill every slot `proved` except that one `rely`
     slot's peer clause has a stronger but different supplied guarantee.
+19. Build a profiled composition with guarantees in derived slot order:
+    Alpha's `A1` and `A2` form an SCC at slots 0 and 1 (`A1` depends on `A2`,
+    `A2` depends on `A1`); Beta's `B1` and `B2` form an SCC at slots 2 and 3,
+    `B1` depends on `A1` and `B2`, and `B2` depends on `A2` and `B1`; and
+    acyclic `Tail` at slot 4 depends on `B1`. Supply only exact FR-331
+    request/result values through the existing `guarantees` pool, and make all
+    five guarantees prove through the dependency-first evaluation. The
+    schedule has three groups: Alpha's cyclic SCC, Beta's cyclic SCC, and
+    `Tail` as an acyclic singleton. Include
+    Alpha's empty, growth and equality rounds, and Beta's empty, growth and
+    equality rounds. In round 0 prove `A1` and `B1` only; in round 1 prove
+    `A2` and `B2`; round 2 proves both members in each group again. For Beta's
+    requests, include the already-proved Alpha peer indices in each exact
+    request key while its group's `assumptions`
+    contains only Beta's local prior-round set. `Tail`'s singleton group has
+    kind `acyclic`, one round numbered 0 with empty local assumptions, and its
+    exact source-derived request key `[2]`.
+20. Build two independent two-guarantee cyclic SCCs at slot vectors `[0, 1]`
+    and `[2, 3]`. Supply their results with the guarantee pool in reversed
+    order, then in canonical order, with both SCCs settling fully.
+21. Build one cyclic SCC with three members in a dependency cycle at slots
+    `[0, 1, 2]`. In its terminal round, provide valid results at slots 0 and 2
+    that are `refuted` with distinct counterexamples, and a valid `unsupported`
+    result at slot 1. Then run the same SCC with slot 0 `proved`, slot 1
+    `incomplete` with cause `cancelled`, and slot 2 `unsupported`; every result
+    has the exact request key for that round. The planner must validate all
+    members before settling.
+22. Build a profiled composition whose first group is acyclic singleton slot
+    0 and whose later group is cyclic slots `[1, 2]`; both later guarantees
+    depend on slot 0 and on each other as needed to form their SCC. In
+    separate runs, make
+    the singleton result `tested`, `refuted`, `inconclusive`, `absent`,
+    `unsupported` and `incomplete` (including cause `cancelled`). Supply valid
+    results for the later group as well, so the record must show whether that
+    group was evaluated or stopped by the singleton.
 
 ## Expected Results
 
@@ -113,3 +148,33 @@ local Rust boundary:
     (`inconclusive`, `tested`, `absent`, and `absent` for the pool entry over
     another subject), never `refuted`; the last case `inconclusive`,
     `premise-unproved`.
+19. `discharge.iterations` contains exactly three groups, in order:
+    `{scc: 0, kind: cyclic, component_guarantees: [0, 1]}`,
+    `{scc: 1, kind: cyclic, component_guarantees: [2, 3]}`, and
+    `{scc: 2, kind: acyclic, component_guarantees: [4]}`. Every result record
+    repeats its group's `scc` marker and names its slot: Alpha's member records
+    use `scc: 0` with slots 0 and 1, Beta's use `scc: 1` with slots 2 and 3.
+    The first two groups use local rounds
+    `[0, 1, 2]`, with local assumption sets `[]`, `[0]`, `[0, 1]` for Alpha
+    and `[]`, `[2]`, `[2, 3]` for Beta. Every round has exactly two result
+    entries in its group's slot order. Beta's round-0 request keys carry Alpha
+    peer indices `[0]` and `[1]`; round 1 carries `[0]` for `B1` and `[1, 2]`
+    for `B2`; round 2 carries `[0, 3]` for `B1` and `[1, 2]` for `B2`, while
+    the Beta group assumptions remain local. `Tail`'s singleton group has
+    round `[0]`, empty local assumptions, and one result record `{scc: 2,
+    slot: 4}` whose exact source-derived peer key is `[2]`. All guarantees
+    prove and the composition is `proved`.
+20. Both pool orders produce the same groups and local rounds:
+    `scc: 0` for `[0, 1]`, then `scc: 1` for `[2, 3]`; each local round
+    sequence starts at zero. The output is dependency-first with the
+    lexicographic slot-vector tie-break and does not depend on pool order.
+21. In the mixed terminal round, all three results validate; the composition
+    is `refuted` using slot 0's counterexample, the lowest-index valid
+    refutation, despite slot 1's `unsupported` result and slot 2's refutation.
+    In the second run, slot 1's `incomplete` outcome with cause `cancelled`
+    decides before slot 2's `unsupported`; no later SCC group is recorded.
+22. For singleton `tested`, `refuted`, `inconclusive` and `absent`, the
+    composition is `inconclusive`/`premise-unproved` naming slot 0; no later
+    SCC group is recorded. For singleton `unsupported` and `incomplete`,
+    including cancellation cause, the composition preserves that typed outcome
+    and cause; no later SCC group is recorded.

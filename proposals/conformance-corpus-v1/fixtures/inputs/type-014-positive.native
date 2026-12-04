@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+function f using v(): Boolean pure {
+  let a: Sequence<Integer>[0,3] = sequence[1, 1, 2] in
+  let b: Sequence<Integer>[0,3] = sequence[2, 1, 1] in size(a) = 3 and a != b
+}

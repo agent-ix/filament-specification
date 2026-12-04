@@ -43,6 +43,25 @@ The models below are defined here in full; the citation names the FSL design rec
 - **`Pinch`**. `time Pinch dense unit ms;`. One object `c: Gate { phase: P, x: Clock, z: Clock }`, `P` one of `Start`, `Mid` and `Done`, initially `phase = Start` and both clocks 0, `x` never reset, with no `delay` declaration and no workload. `Gate::first` has pre `phase = Start`, resets `z` and sets `phase = Mid`; `Gate::low` has pre `phase = Mid and x <= 0 ms` and `Gate::high` has pre `phase = Mid and x >= 1 ms`, each setting `phase = Done`. Time invariants: `x <= 1 ms` while `phase = Start`, and `z <= 0 ms` while `phase = Mid`. `first` at `t = 0` or `t = 1` reaches `Done`; at any `t` strictly between, the run time-locks. So the expected elapsed time to `Done` has an infinite maximum, while at integer times it is at most 1 ms.
 - **`FairLoop`**. `time FairLoop dense unit ms;`. One object `c: Gate { done: Boolean, x: Clock }`, initially `done` false and `x = 0`, with no `delay` declaration and no workload. `Gate::loop` has pre `not done and x <= 1 ms` and resets `x`; `Gate::t` has pre `not done and x >= 1 ms` and sets `done`. The time invariant is `x <= 1 ms` while `not done`. On dense time `loop` every `1/2` ms keeps `x <= 1/2`, so `t` is enabled at no instant, the run is strongly fair for `t` and its time diverges: the minimum probability of reaching `done` is 0. At integer times time passes only when `x` reaches 1, where `t` is enabled, so every admitted fair run takes `t`: the minimum is 1.
 
+- **`Stop`**. `time Stop dense unit ms;`. One object `c: Gate` with
+  `phase` in `Start`, `Good`, `Waiting`, `Bad`, and clock `x`, initially
+  `phase = Start`, `x = 0`. `Gate::start`, enabled only in `Start`, draws
+  a Boolean with equal probability and sets `phase` to `Good` or `Waiting`
+  accordingly. `Gate::activate`, enabled only in `Waiting`, sets `phase = Bad`.
+  Both operations leave `x` unchanged and have delay `discrete { 0 ms: 1 }`;
+  workload `W` gives each weight 1. The time invariant is `x <= 0 ms` while
+  `phase = Waiting or phase = Bad`. There are no other operations or invariants.
+  `Good` has an unbounded constant-true idle continuation; `Bad` is a local
+  physical lock. `Waiting` is a global physical lock: time cannot advance
+  there, and its only finite action reaches `Bad`, from which time cannot
+  advance either. That finite activating action remains enabled.
+  The reading is `long_run_fraction holds(c.phase = Good)` under `W`,
+  activated `on each (k: Stop::Gate) when (k.phase = Good or k.phase = Bad)`.
+  It uses one original stochastic root, never a distribution over two initial
+  states. The controls start instead in `Waiting` or `Bad`; the no-Waiting-lock
+  variant restricts the invariant to `Bad`, leaving the all-given workload
+  unchanged.
+
 ## Vectors
 
 | Vector | Input | Expected result |
@@ -87,6 +106,7 @@ The models below are defined here in full; the citation names the FSL design rec
 | DG-16 | FR-421-AC-16: DG-15's `Send` (`reply` at 12 ms), exact: `probability >= 0.5 [steps from holds(c.phase = 0) until holds(c.phase = 2) within 12 ms <= 2]` and `probability >= 0.5 [accumulate cost from holds(c.phase = 0) until holds(c.phase = 2) within 12 ms <= 4]` | Window = stamps at most 12 ms, closed at 12 = {p0, p1, p2}, the idle tail beginning at 12 adding no position; `a` = p0, `b` = p2. Steps into p1 and p2: 2, `2 <= 2`. Cost: `1 + 3 = 4`, `4 <= 4`. Each event has probability 1 >= 0.5: `proved`, `exact-value{1}`, with a `time-window-measure` certificate the checker accepts |
 | DG-17 | FR-421-AC-17: DG-15's `Send`, exact: `probability >= 0.5 [steps from holds(c.phase = 1) until holds(c.phase = 2) within 11 ms <= 5]` and `probability >= 0.5 [accumulate cost from holds(c.phase = 1) until holds(c.phase = 2) within 11 ms <= 5]` | The window starts at the activating position p0: stamps at most 11 ms = {p0, p1}; `a` = p1; `B` holds at no window position (p2 at 12 > 11), so each measure is censored and exceeds 5. Probability 0 < 0.5: `refuted`, `exact-value{0}`, by a one-path set of probability 1 that replays. A window started at `a` (2 ms) would reach 13 ms and give 1 step, cost 3, probability 1: that reading fails the row |
 | DG-18 | FR-421-AC-18: DG-15's `Send` (`reply` at 12 ms), under every scheduler, exact: DG-15's `[0 ms, 5 ms]` claim and DG-16's two claims | Each race state has one drawn outcome with one winner and p2 is quiescent, so the minimum and maximum equal the workload's values: the fraction `3/4` at its maximum, `refuted`, `exact-value{3/4}`, with an FR-413 subsystem certificate on the chain the witness induces; each `steps`/`accumulate` claim `1` at its minimum, `proved`, `exact-value{1}`, with a `time-window-measure` certificate whose `optimization` is `minimum`; a checker run without the provider accepts each certificate |
+| DG-19 | FR-421-AC-19: `Stop`, exact, at `>= rational(3, 4)` and `<= rational(3, 4)`; the initial-Waiting, initially-Bad and no-Waiting-lock controls | If the residual scheduler activates on the Waiting branch with probability `r`, the activation mass is `1/2 + r/2` and the numerator is `1/2`, so the conditional value is `1/(1+r)`. Minimum `1/2` at `r = 1` and maximum 1 at `r = 0`; each bound refutes with that exact extremum and its corresponding workload `optimum` role. Reset at Waiting is optional, preserving `activate`; its proper maximum policy satisfies `v = 1/2 + v/2`, never a policy that resets forever. The independent checker establishes the original physical lock and both conditional roles. Initial-Waiting: every activating scheduler has payoff 0, so the value is 0, never vacuous. Initially-Bad: first activation is read before ending, so the value is 0. With the invariant only at Bad, Waiting has a divergent continuation in the original source and is no physical lock; the given zero delay forces activation under W, no stopping choice remains, and `ratio` has numerator `1/2`, denominator 1 and value `1/2`. |
 
 ## Expected Results
 

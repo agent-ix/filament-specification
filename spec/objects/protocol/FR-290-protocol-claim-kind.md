@@ -265,7 +265,7 @@ names, by the node's tag and `semantic_form` (FR-322) and its occurrence role:
 | `correspondence`/`component_composition` of any rule ([FR-491](../../functional/analysis/FR-491-spell-and-check-a-component-composition-declaration.md)) | `protocol` |
 | any `protocol` node | `protocol` |
 
-A `component_composition` node read for the planner's FR-492 settlement request is not a request item and has no family; the family applies only to a `composition` request item an analyze request names. A cycle in a composition declaration derives no `fixed-point` item; its composition item settles `unsupported` (FR-489 "Cycles").
+A `component_composition` node read for the planner's FR-492 settlement request is not a request item and has no family; the family applies only to a `composition` request item an analyze request names. A cycle in a composition declaration derives no `fixed-point` item. A cycle without the exact selected and held `filament.composition.guarantee-powerset/v1` profile, or under a rule other than `assume-guarantee`, settles `unsupported` on the existing composition item (FR-489 "Cycles"). With that matching profile, the existing planner-local composition item is settled by FR-492's fixed-point procedure (FR-176); it does not become a `fixed-point` request item.
 
 A claim that names a node of no row has no declaration family. Examples are
 any other `expression` occurrence, a `claim`/`verification_claim`,

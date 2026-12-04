@@ -70,6 +70,13 @@
         "$ref": "#/$defs/ProtocolCorrelationOccurrence"
       }
     },
+    "type_invariant_forms": {
+      "description": "FR-832: absent means unavailable; a present array claims complete checked type-invariant facts for the selected model documents.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TypeInvariantForm"
+      }
+    },
     "schedulability_claims": {
       "type": "array",
       "minItems": 1,
@@ -117,6 +124,23 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "TypeInvariantForm": {
+      "type": "object",
+      "required": ["owner", "clause", "body", "self_parameter", "applies_to"],
+      "properties": {
+        "owner": { "$ref": "#/$defs/NodeRef" },
+        "clause": { "$ref": "#/$defs/Nonempty" },
+        "body": { "$ref": "#/$defs/NodeRef" },
+        "self_parameter": { "$ref": "#/$defs/NodeRef" },
+        "applies_to": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/NodeRef" }
+        }
+      },
+      "additionalProperties": false
+    },
     "Nonempty": {
       "type": "string",
       "minLength": 1
@@ -150,6 +174,7 @@
             "edition",
             "profile",
             "assurance_profile",
+            "composition_profile",
             "binding_contract",
             "temporal_profile",
             "protocol_profile"
@@ -2073,10 +2098,17 @@
     "ComponentCompositionBody": {
       "description": "FR-491: the correspondence/component_composition body; the four premise lists stay separate.",
       "type": "object",
-      "required": ["term", "rule", "components", "guarantees", "relies", "liveness_dependencies", "supplies", "environment"],
+      "required": ["term", "rule", "composition_profile", "components", "guarantees", "relies", "liveness_dependencies", "supplies", "environment"],
       "properties": {
         "term": {"const": "component_composition"},
         "rule": {"enum": ["assume-guarantee", "protocol-refinement", "refinement-transfer", "interface"]},
+        "composition_profile": {
+          "description": "FR-176/FR-491: the exact selected fixed-point profile, or null when this composition selects none.",
+          "oneOf": [
+            {"type": "null"},
+            {"$ref": "#/$defs/DefinitionRef"}
+          ]
+        },
         "components": {
           "type": "array",
           "minItems": 2,
@@ -3550,9 +3582,24 @@
                             }
                           },
                           "else": {
-                            "properties": {
-                              "body": {
-                                "$ref": "#/$defs/SemanticTerm"
+                            "if": {
+                              "properties": {
+                                "node_tag": { "const": "claim" },
+                                "semantic_form": { "const": "operation_contract" }
+                              },
+                              "required": ["node_tag", "semantic_form"]
+                            },
+                            "then": {
+                              "description": "FR-825: the closed seven-binding operation-contract record body, including absent-operation and absent-population-bound empty aggregates.",
+                              "properties": {
+                                "body": { "$ref": "#/$defs/OperationContractBody" }
+                              }
+                            },
+                            "else": {
+                              "properties": {
+                                "body": {
+                                  "$ref": "#/$defs/SemanticTerm"
+                                }
                               }
                             }
                           }
@@ -5777,6 +5824,209 @@
         }
       ]
     },
+    "OperationContractBinding": {
+      "type": "object",
+      "required": ["term", "name", "value"],
+      "properties": {
+        "term": { "const": "binding" },
+        "name": { "$ref": "#/$defs/Nonempty" },
+        "value": {}
+      },
+      "additionalProperties": false
+    },
+    "OperationContractReference": {
+      "allOf": [
+        { "$ref": "#/$defs/LeafTerm" },
+        { "properties": { "term": { "enum": ["reference", "dependency_reference"] } } }
+      ]
+    },
+    "OperationContractNonnegativeInteger": {
+      "allOf": [
+        { "$ref": "#/$defs/LeafTerm" },
+        {
+          "properties": {
+            "term": { "const": "literal" },
+            "value_kind": { "const": "integer" },
+            "value": { "type": "integer", "minimum": 0 }
+          }
+        }
+      ]
+    },
+    "OperationContractEmptyAggregate": {
+      "type": "object",
+      "required": ["term", "members"],
+      "properties": {
+        "term": { "const": "aggregate" },
+        "members": { "type": "array", "maxItems": 0 }
+      },
+      "additionalProperties": false
+    },
+    "OperationContractReferences": {
+      "type": "object",
+      "required": ["term", "members"],
+      "properties": {
+        "term": { "const": "aggregate" },
+        "members": { "type": "array", "items": { "$ref": "#/$defs/OperationContractReference" } }
+      },
+      "additionalProperties": false
+    },
+    "OperationContractOccurrence": {
+      "type": "object",
+      "required": ["term", "members"],
+      "properties": {
+        "term": { "const": "aggregate" },
+        "members": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                {
+                  "properties": {
+                    "name": { "const": "role" },
+                    "value": {
+                      "allOf": [
+                        { "$ref": "#/$defs/LeafTerm" },
+                        {
+                          "properties": {
+                            "term": { "const": "literal" },
+                            "value_kind": { "const": "string" },
+                            "value": { "$ref": "#/$defs/Occurrence/properties/role" }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "ordinal" }, "value": { "$ref": "#/$defs/OperationContractNonnegativeInteger" } } }
+              ]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "OperationContractPopulation": {
+      "type": "object",
+      "required": ["term", "members"],
+      "properties": {
+        "term": { "const": "aggregate" },
+        "members": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "prefixItems": [
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "member_type" }, "value": { "$ref": "#/$defs/OperationContractReference" } } }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "ordinal" }, "value": { "$ref": "#/$defs/OperationContractNonnegativeInteger" } } }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "maximum" }, "value": { "oneOf": [{ "$ref": "#/$defs/OperationContractEmptyAggregate" }, { "$ref": "#/$defs/OperationContractNonnegativeInteger" }] } } }
+              ]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "OperationContractBody": {
+      "description": "FR-825's ordered record production. Node target kinds, source joins, canonical ordering and identity remain semantic-reader checks.",
+      "type": "object",
+      "required": ["term", "members"],
+      "properties": {
+        "term": { "const": "aggregate" },
+        "members": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "prefixItems": [
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "claim" }, "value": { "$ref": "#/$defs/OperationContractReference" } } }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "occurrence" }, "value": { "$ref": "#/$defs/OperationContractOccurrence" } } }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "result_bound" }, "value": { "$ref": "#/$defs/OperationContractReference" } } }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                {
+                  "properties": {
+                    "name": { "const": "invariant" },
+                    "value": {
+                      "allOf": [
+                        { "$ref": "#/$defs/LeafTerm" },
+                        { "properties": { "term": { "const": "literal" }, "value_kind": { "const": "boolean" }, "value": { "type": "boolean" } } }
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "operation" }, "value": { "oneOf": [{ "$ref": "#/$defs/OperationContractEmptyAggregate" }, { "$ref": "#/$defs/OperationContractReference" }] } } }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                { "properties": { "name": { "const": "model_objects" }, "value": { "$ref": "#/$defs/OperationContractReferences" } } }
+              ]
+            },
+            {
+              "allOf": [
+                { "$ref": "#/$defs/OperationContractBinding" },
+                {
+                  "properties": {
+                    "name": { "const": "populations" },
+                    "value": {
+                      "type": "object",
+                      "required": ["term", "members"],
+                      "properties": {
+                        "term": { "const": "aggregate" },
+                        "members": { "type": "array", "items": { "$ref": "#/$defs/OperationContractPopulation" } }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "ProbabilisticClaimBody": {
       "description": "FR-322 \"Body grammar\" claim member at the body root: a Leaf, the body aggregate, or a binding of either. FR-640 rule 6 refuses every root other than its nine-binding aggregate.",
       "oneOf": [
@@ -6511,6 +6761,7 @@
                 "literal",
                 "enum_value",
                 "collection_value",
+                "map_value",
                 "record_value",
                 "tuple_value",
                 "union_value",
@@ -6816,7 +7067,8 @@
                 "schedulability",
                 "synthesis_request",
                 "probabilistic_claim",
-                "value_validity"
+                "value_validity",
+                "operation_contract"
               ]
             }
           }
@@ -7092,6 +7344,27 @@
           "items": {
             "$ref": "#/$defs/SourceRegion"
           }
+        },
+        "temporal_intervals": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/TemporalIntervalSource"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "TemporalIntervalSource": {
+      "type": "object",
+      "required": ["operator_region", "region", "source_ordinal"],
+      "properties": {
+        "operator_region": {"$ref": "#/$defs/SourceRegion"},
+        "region": {"$ref": "#/$defs/SourceRegion"},
+        "source_ordinal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
         }
       },
       "additionalProperties": false
@@ -15651,7 +15924,7 @@
           "required": ["kind", "formula_ordinal"],
           "properties": {
             "kind": {
-              "enum": ["holds", "aggregate_predicate", "aggregate_value", "aggregate_filter", "aggregate_threshold"]
+              "enum": ["holds", "aggregate_predicate", "aggregate_value", "aggregate_filter", "aggregate_threshold", "temporal_interval"]
             },
             "formula_ordinal": {"type": "integer", "minimum": 0, "maximum": 9007199254740991}
           },

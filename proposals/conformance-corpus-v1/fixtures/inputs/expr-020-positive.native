@@ -1,0 +1,5 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+model M = "conformance/contracts";
+predicate PostMatches using v(now: Integer, old: Integer, step: Integer, returned: Integer): Boolean { now = old + step and returned = now }
+post Advanced using v on M::Counter::add { PostMatches(self.amount, pre(self.amount), delta, result) }

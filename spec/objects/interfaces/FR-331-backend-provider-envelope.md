@@ -12,6 +12,10 @@ relationships:
     type: specifies
   - target: ix://agent-ix/filament-specification/FR-195
     type: references
+  - target: ix://agent-ix/filament-specification/FR-191
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-739
+    type: references
   - target: ix://agent-ix/filament-contract-ir/FR-029
     type: references
   - target: ix://agent-ix/filament-specification/FR-290
@@ -411,6 +415,28 @@ A `U64String` is the canonical decimal string of an unsigned 64-bit
 integer, `0` to `18446744073709551615`, so RFC 8785 keeps every value
 exact.
 
+### Supplied finite population proof
+
+Direct first-party native quantifier evaluation over an admitted supplied
+finite trace population
+([FR-191](../../functional/analysis/FR-191-analyze-relational-hyperproperties.md),
+[FR-739](../../functional/analysis/FR-739-supply-and-read-a-declared-finite-trace-population.md))
+SHALL report a closed, completely
+decided true prefix with basis `{"type":"exhaustive"}` and certification
+`uncertified`. This uses the existing basis and certification values: the
+method decides the supplied finite domain, preserving the quantifier prefix
+and its valid short-circuit decisions, and has no positive core certificate
+checker. The population, evaluated tuples and trace positions SHALL NOT be
+reported as Kani SUCCESS checks or as an accepted positive certificate.
+
+This mapping does not apply to explored model graphs or waive their
+certificate-check requirement below. Conversely, supplied-population closure
+is not explored-graph closure and does not by itself require that graph
+certificate. Open populations and needed incomplete evaluations retain their
+finite result rules. The certified-proof gate in "Certification" still
+converts an otherwise uncertified proof to `proof-not-certified`; it never
+upgrades this method to `certified` or `trusted`.
+
 ### Wire spellings of result causes and proof bases
 
 Every proof basis and cause below is a closed wire value, spelled exactly as
@@ -798,7 +824,10 @@ names, FR-462), `kind` and `result`, and:
   the `cause` object rather than spread over the entry;
 - `diagnostic` — an [FR-272](../foundation/FR-272-typed-diagnostic-cause.md)
   typed cause `{code, cause, detail}`, `detail` keyed by FR-272 payload
-  names;
+  names. A native analysis item's document-admission locus is carried
+  beside this record by
+  [FR-520's native item diagnostic composition](../../functional/tooling/FR-520-carry-analyze-requests-and-results-as-documents.md#document-admission-refusal-on-a-native-item),
+  not by extending this closed provider cause;
 - `certificate` (FR-412 for `exact-value`, `value-bounds` and the vacuous
   conditional `exhaustive` exception below, FR-418 for
   `zone-certified`; for `value-bounds` the claim side's certificate), `counterpart`
@@ -1192,7 +1221,8 @@ probabilistic engine's is `exact_prob`.
   mode, `fingerprint` `{bits, seed, key_inputs}` where `key_inputs` counts
   every initial-state and successor-candidate state-key input occurrence,
   repeats included; the effective
-  `limits` it ran under, the limits it `reached`, its state `constraint`,
+  item-owned `limits` it ran under and the in-scope limits it `reached`
+  ("Accounting limit scope" below), its state `constraint`,
   `warnings` (FR-369 `fairness.strong-would-exclude`,
   `memory.load-buffering-shape{load, store}` under FR-439 (each member a
   transition identity), and `cross-check-absent{tool}` for FR-349's absent cross-check) and the FR-196
@@ -1210,6 +1240,46 @@ probabilistic engine's is `exact_prob`.
   `{bound, strict}` or `"infinity"`, and its Büchi extension is `components`
   (a component index per node), `reasons` (per component) and `divergence`
   (per node, the time-divergent target node).
+
+### Accounting limit scope
+
+For a result-settled item, `accounting.limits` SHALL report the effective
+limits assigned by the owning contract to the item's selected
+producing-backend configuration and actually consumed by its verdict run,
+including published defaults and checker budgets explicitly assigned to that
+item kind. In particular, a task-automaton item's `temporal.limits.max_check_work`
+belongs in this map, including its default, under FR-418 and FR-461.
+
+The map SHALL NOT merge independently configured auxiliary limits or their
+defaults, host compilation or provision budgets, or computed working ceilings.
+Derived ceilings retain their existing attribution to the governing public
+setting and value under their owning contract. `reached` SHALL name only
+limits in this accounting scope. An auxiliary stop SHALL NOT overwrite a
+same-named item-owned limit or mark that limit reached merely because its
+counter spelling matches. Auxiliary work retains its existing counter,
+configured value, setting ownership and outcome routing; this scope rule
+introduces no new stop or fallback. FR-461's entry-point admission rule still
+applies: registration of a setting alone does not expose its override through
+the outer item's API.
+
+For example, consider an EN-5 exact probabilistic item that uses
+`exact_prob.max_automaton_states` 17 and invokes an EN-6 time-lock-freedom
+auxiliary pass whose independently defaulted `zone_check.max_automaton_states`
+is 1048576. The following is the `limits` fragment for that counter, with
+other item-owned limits omitted from the illustration:
+
+```json
+{"max_automaton_states":17}
+```
+
+Both bounds are JSON-number `Count`s, but only 17 belongs to this map. The
+auxiliary default does not replace it or independently require disclosure on
+successful completion. In this route, auxiliary symbolic-state and
+symbolic-transition limit stops are promoted to the existing exact product
+stops; other auxiliary limit stops retain the route's reachable-or-unknown
+time-lock fact. They do not all become a native limit-reached result. This
+example adds no field, qualified counter name, or all-stage disclosure
+contract; broader disclosure requires a separately versioned specification.
 
 ## Independently bounded load-buffering diagnostics
 
@@ -1283,7 +1353,14 @@ The diagnostic cause is exactly one of:
   preserving the observed native cancellation source under diagnostic stop
   ownership, whether local or forwarded from the request.
 - `refused{diagnostic}` containing the actual catalogued FR-272
-  `DiagnosticCause`; this leaf does not itself express warning completion.
+  `DiagnosticCause`; this leaf does not itself express warning completion. The
+  `invalid_model_transition` family preserves FR-272's original closed native
+  variant and typed constructor site/index, or the genuine absence of a site
+  for `noncanonical-identity`. It is a refusal, never a `native-stopped` fault.
+  The schema SHALL enforce that family's closed causes and payloads, including
+  when it is nested in diagnostic warning completion. This adds no verdict
+  cause, changes no verdict or warning identity, and does not relabel existing
+  input-byte or allocation causes.
 - `native-stopped{outcome, diagnostic[, where]}` for a native admission
   incomplete/fault or a catalog-only evaluation/expansion stop not represented
   by the precise arms above. `outcome` is exactly `incomplete` for native
@@ -1571,7 +1648,7 @@ and never yields a decisive refutation from unchecked evidence.
 | FR-331-AC-81 | A missing grant or a nonapplicable/disposition-settled item has no completion stream and establishes no no-warning fact. With a grant, every applicable result-settled item carries its stream, including an unavailable-context incomplete stream. Complete means the required frontier is exhausted; insufficient allowance retains validated pairs and reports incomplete, while zero allowance completes only if no charge is owed. Cumulative usage snapshots stay within the grant and are not summed as per-item deltas. | Test (TC-431) |
 | FR-331-AC-82 | Load-buffering stream entries retain the existing load/store transition identities and closed-member refusal; legacy Warning entries remain admitted and fairness/cross-check warnings may accompany a stream in the ordinary warning list. Load-buffering completion certifies no other warning producer. Diagnostic stops leave verdict, value, label, basis, counterexample, evidence, semantic identities and verdict usage unchanged, while genuine verdict-phase cancellation remains authoritative. | Test (TC-431) |
 | FR-331-AC-83 | Existing published-file accessors expose the exact authored provider schema/vector bytes with the new grant, usage and completion definitions. TC-431 qualifies schema admission/refusal only; downstream strict-reader/report and native producer checks remain separate obligations. | Test (TC-431) |
-
+| FR-331-AC-84 | An incomplete load-buffering diagnostic stream carrying a refused `invalid_model_transition` diagnostic admits all three FR-272 variants with their exact typed payloads, including every constructor-site arm and the full native u64 argument index. It refuses malformed, missing, extra or cross-code variant/site/index fields and refuses these semantic refusals disguised as native-stopped. Other catalogued refusals, input-byte and allocation causes remain admitted, and enclosing completion, warning identities and verdict members are unchanged. | Test |
 | FR-331-AC-61 | A refuted local-projection or realizability result carries the complete `ProtocolAnalysisCounterexample` in its indexed canonical entry, with both realizability kinds and both projection decisions preserved, and never the FR-352 result record in place of the body. Writing and strict reading preserve every typed member including ordered plays, send records, actions, premises and separating witness. | Test |
 | FR-331-AC-62 | The schema admits the protocol-analysis positive vectors and refuses their structural adverse vectors: unknown body, action or decision kinds; unknown, missing or wrongly null members; malformed node ids and index spellings; numeric key bounds or channel quantities, leading-zero decimal strings or values above u64; wrong key kind; empty branch defeats; and malformed projection pair lengths or duplicate case/instance identifiers. | Test |
 | FR-331-AC-63 | In-process and frame readers refuse a body whose requested item, backend, key, selected role, witness root, deciding node or event position disagrees; out-of-range play indices; altered transition or send-record data; indistinguishable histories with unequal observations or actions that are not disjoint and required; omitted, duplicate or misordered defeated branches; nondivergent projection actions; and acting instances outside the live authored bound. Native replay reproduces each admitted refutation under its original analysis key and work limits; structural schema admission alone never settles refuted. | Test |
@@ -1585,6 +1662,8 @@ and never yields a decisive refutation from unchecked evidence.
 | FR-331-AC-71 | The result schema admits a `proved` `witnessed` `temporal-satisfaction` entry whose `evidence` is a non-empty array of `witness`-arm `GraphEvidence` values, and the same entry with `evidence` one `witness`-arm value; it refuses that `evidence` as an empty array, as a single `trap` arm, holding a `trap` arm, holding an element with an extra member, and `evidence` on a `proved` `inductive` entry. | Test (TC-431) |
 | FR-331-AC-72 | The schema admits an `inconclusive` entry whose cause is `certificate-rejected` with each of the eleven hybrid proof-certificate rules at a pointer rooted at `/certificate`, and refuses a pointer outside `/certificate`, `work-limit` and `witness-start` as its rule. | Test (TC-431) |
 | FR-331-AC-73 | The schema admits `proof-not-certified` carrying a proof basis and `certification` `uncertified` or `trusted`, and refuses it without `basis`, with `certification` `certified` and with another member. | Test (TC-431) |
+| FR-331-AC-85 | For an EN-5 item using `exact_prob.max_automaton_states` 17 and invoking an independently defaulted EN-6 auxiliary pass with `zone_check.max_automaton_states` 1048576, `accounting.limits.max_automaton_states` is the JSON number 17; auxiliary completion or an auxiliary stop does not replace it with 1048576 or alone add `max_automaton_states` to `reached`. The map retains other consumed item-owned limits and their defaults, including a task-automaton item's explicitly assigned `max_check_work`, but excludes independent auxiliary limits, host compilation/provision budgets and computed ceilings. Existing governing-setting attribution and stage-specific stop routing remain unchanged. | Analysis |
+| FR-331-AC-86 | FR-739's worked direct finite-population proof uses the existing `exhaustive` basis with `uncertified`, never `bounded-proof{checks}` or `certified` without a positive core check. Requiring certification gives `inconclusive` with `proof-not-certified{basis, certification}` and no certification member on the record. This supplied-data mapping does not admit an unchecked closed explored-model-graph proof or replace its `certificate-unchecked` settlement. | Test |
 
 ## Dependencies
 

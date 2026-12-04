@@ -49,7 +49,7 @@ no identity-equivalence declaration exists.
 The model checker SHALL retain every phase-1 original declaration and its
 actual FCD origin in the immutable selection inventory, including originals
 whose kinds have no phase-2 qualify rule. It SHALL derive effective entries
-only for the selected rules' kinds. A retained scalar, population, namespace, or non-`quire` clause
+only for the selected rules' kinds. A retained scalar, population, namespace, or clause in an admitted non-`filament` language
 without such a rule SHALL NOT receive an invented qualify fact, effective
 declaration or additional declaration charge. An operation's `Pre:` or `Post:` contract clause is not a declaration, so it is neither retained nor qualified. Effective entries and fact
 inputs reference keys from the exact retained inventory. This inventory is
@@ -112,7 +112,7 @@ package admission, declaration building and feature checks (FR-154);
 object types, record value types, event types, state machines, processes,
 persistence interfaces, variant types, interfaces, variant cases (owned by
 their variant type), fields, relationships, operations (owned by a type,
-interface or persistence interface), `quire` invariant clauses owned by a type,
+interface or persistence interface), `filament` invariant clauses owned by a type,
 parts, ports (owned by their part's owning type), connections and allocations
 (owned by each end's end-owner type);
 (3) `filament.model.normalize.inherit/v2`, inheritance along each direct declared

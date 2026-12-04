@@ -115,12 +115,13 @@ object type's module. Filament gives it meaning.
 | Relationships | `## Relationships` rows with target and multiplicity | `TypeDefinition.relationships[]` with `multiplicity` | Typed reference edges with checked bounds |
 | Operations | `## Operations` signature; `Pre:` and `Post:` lines naming clause ids | `Operation.params`, `returns`; `pre[]` and `post[]`, clause ids into the type's `clauses[]` | Typed contracts over pre and post anchors; each named clause is the operation's precondition or postcondition |
 | Effect frames | `Modifies:`, `Creates:`, `Deletes:` lines under an operation | `Operation.frame` | Everything outside the frame is unchanged |
-| Invariants | `## Invariants`, one `### <clauseId>` with one `quire` fence | `Clause` with `language: quire` | An invariant, checked and evaluated by Filament, unless a transition's guard or an operation's `Pre:` or `Post:` names it: a guard is no invariant, and a clause an operation names is that operation's precondition or postcondition and no invariant (FR-208) |
+| Invariants | `## Invariants`, one `### <clauseId>` with one `filament` fence | `Clause` with `language: filament` | An invariant, checked and evaluated by Filament, unless a transition's guard or an operation's `Pre:` or `Post:` names it: a guard is no invariant, and a clause an operation names is that operation's precondition or postcondition and no invariant (FR-208) |
 | Populations | `population` artifact listing member types and extent | Population node | Closed extents for quantification |
 | Systems structure | One artifact per interface, part, port, connection and allocation (spec-objects-architecture) | Type definitions whose constructs name a `filament.meaning.systems.*` meaning, each identified by its artifact id, with `owner` and end references | Interfaces, parts, ports, connections and allocations resolved in the model view, interfaces first; ownership places a construct in the view and is never part of its identity |
 
-Clauses in any language other than `quire` are carried with their span and are
-never evaluated or used as proof obligations.
+Clauses in any admitted ClauseLanguage other than `filament` are carried with
+their span and are never evaluated or used as proof obligations. Bare `quire`
+and other invalid language values are refused under FR-154, not carried unchecked.
 
 ## Language surface
 

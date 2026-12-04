@@ -1,5 +1,5 @@
 {
-  "note": "STD-562: end-to-end vectors of the FR-483 check arm. Node ids are written $node:<label> and the harness maps each label to the structural NodeId {package: arm, path: [label], ordinal: 0}. 'registry' is the descriptors, 'item' the request item as FR-290 reads it (a simulation item may also carry the harness-only member 'refinement_step_simulable', false when the claim refinement declares a hidden field, a history field or an any row, the arm's own derivation from the refinement node, never a wire member), 'negotiation' the FR-290 disposition, 'arm' the arm outcome and result for an item negotiated supported, 'outcome' the FR-331 outcome stage the provider writes, 'model' a value-validity claim the harness evaluates by enumeration, 'candidate' the assignment an engine reports as a violation, and 'replay' whether the native replay reproduces a refutation. An operation-contract case that records or receives a counterexample carries 'context_model', harness-only: 'context' the declaration-key text of the context and 'populations' the context model's population names in declaration order. A 'replay_model' with 'every_object' naming a population evaluates its premises at every object of that population in pre_state and its obligation at every object of it in the violated state.",
+  "note": "STD-562: end-to-end vectors of the FR-483 check arm. Node ids are written $node:<label> and the harness maps each label to the structural NodeId {package: arm, path: [label], ordinal: 0}. 'registry' is the descriptors, 'item' the request item as FR-290 reads it (a simulation item may also carry the harness-only member 'refinement_step_simulable', false when the claim refinement declares a hidden field, a history field or an any row, the arm's own derivation from the refinement node, never a wire member), 'negotiation' the FR-290 disposition, 'arm' the arm outcome and result for an item negotiated supported, 'outcome' the FR-331 outcome stage the provider writes, 'model' a value-validity claim the harness evaluates by enumeration, 'candidate' the assignment an engine reports as a violation, and 'replay' whether the native replay reproduces a refutation. An operation-contract case that records or receives a counterexample carries 'context_model', harness-only: 'context' the declaration-key text of the context and 'populations' the context model's population names in declaration order. A 'replay_model' with 'every_object' naming a population evaluates its premises at every object of that population in pre_state and its obligation at every object of it in the violated state. A case that refuses with 'cross-model-state' carries 'cross_model', harness-only and never a wire member: 'context' the context model's name and 'others' each other model the item reads with its 'name' and declaration 'key' ({package, node}).",
   "provider_obligations": [
     "FR-484-AC-3",
     "FR-485-AC-2",
@@ -10466,6 +10466,118 @@
         "relationships": [],
         "object_fields": [
           "value"
+        ]
+      }
+    },
+    {
+      "id": "OC-32",
+      "tc": "TC-974",
+      "name": "an item that reads two other models on an arm that cannot carry a second model: one cause naming every model",
+      "acs": [
+        "FR-485-AC-20"
+      ],
+      "registry": [
+        {
+          "backend": "contract-checker",
+          "advertises": [
+            {
+              "kind": "operation-contract",
+              "mode": "bounded"
+            }
+          ],
+          "domains": [
+            "collection",
+            "population",
+            "integer",
+            "recursive"
+          ],
+          "bounds": {
+            "max_cases": 10000
+          },
+          "implementation_engine": true
+        }
+      ],
+      "item": {
+        "kind": "operation-contract",
+        "form": "invariant",
+        "claim": "oc.inv.cross",
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "extent": {
+          "classification": "bounded",
+          "bound_kinds": [
+            "integer"
+          ]
+        },
+        "bound": false
+      },
+      "negotiation": {
+        "disposition": "supported"
+      },
+      "arm": {
+        "outcome": "unsupported",
+        "result": "unsupported"
+      },
+      "outcome": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [
+          {
+            "request_index": 0,
+            "disposition": "supported"
+          }
+        ],
+        "artifacts": [],
+        "results": [
+          {
+            "request_index": 0,
+            "backend": "contract-checker",
+            "kind": "operation-contract",
+            "result": "unsupported",
+            "diagnostic": {
+              "code": "unsupported_projection",
+              "cause": "unsupported-requested-capability",
+              "detail": {
+                "kind": "operation-contract",
+                "form": "invariant",
+                "reason": "cross-model-state",
+                "models": [
+                  "Vault",
+                  "Zeta",
+                  "Alpha"
+                ]
+              }
+            }
+          }
+        ],
+        "counterexamples": [],
+        "accounting": [
+          {
+            "request_index": 0,
+            "settled_by": "result"
+          }
+        ]
+      },
+      "cross_model": {
+        "note": "Harness only: the context model and the other models the item reads, listed out of declaration-key order; Zeta (package acme/audit) precedes Alpha (package acme/books) by declaration key, the reverse of name order.",
+        "context": "Vault",
+        "others": [
+          {
+            "name": "Alpha",
+            "key": {
+              "package": "acme/books",
+              "node": "ix://acme/books/Alpha"
+            }
+          },
+          {
+            "name": "Zeta",
+            "key": {
+              "package": "acme/audit",
+              "node": "ix://acme/audit/Zeta"
+            }
+          }
         ]
       }
     }

@@ -17,7 +17,6 @@ const FIXTURE: &str = include_str!("../proposals/conformance-corpus-v1/fixtures/
 const CHECKED_PACKAGE_SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
 const V1_CAPABILITY_INVENTORY: &str = include_str!("../docs/v1-capability-inventory.md");
 
-
 /// A published file in index view: the replay request's embedded package
 /// names operands by operand slots, and its document-held ids by index
 /// segments, so the oracles compare them in one form (FR-322).
@@ -51,15 +50,200 @@ fn compile(schema: &Value) -> jsonschema::Validator {
         .expect("schema compiles")
 }
 
-fn v1_source_capabilities() -> Vec<String> {
+fn v1_capabilities(prefix: &str) -> Vec<String> {
     V1_CAPABILITY_INVENTORY
         .lines()
         .filter_map(|line| {
             let id = line.strip_prefix("| ")?.split('|').next()?.trim();
-            id.starts_with("V1-SRC-").then(|| id.to_owned())
+            id.starts_with(prefix).then(|| id.to_owned())
         })
         .collect()
 }
+
+fn v1_evidenced_tool_capabilities() -> [&'static str; 3] {
+    ["V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"]
+}
+
+/// Each tool vector currently backed by a runnable CLI path has one positive
+/// execution and one refusal with either a source or invocation locus.
+#[test]
+#[trace("FR-336-AC-1")]
+fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let primary = corpus["coverage"]["primary"]
+        .as_array()
+        .expect("primary coverage is an array");
+    let fixture_root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+
+    let tool_rollup = corpus["coverage"]["consumer_rollups"]
+        .as_array()
+        .expect("consumer rollups are an array")
+        .iter()
+        .find(|entry| entry["consumer_type"] == "tool")
+        .expect("tool consumer rollup exists");
+    let rollup_ids: Vec<_> = tool_rollup["capability_ids"]
+        .as_array()
+        .expect("tool rollup capabilities are an array")
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    assert_eq!(
+        rollup_ids,
+        ["V1-BACK-005", "V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"],
+        "tool rollup lists only grounded tool-facing capabilities"
+    );
+
+    for capability in v1_evidenced_tool_capabilities() {
+        assert_eq!(
+            primary
+                .iter()
+                .filter(|entry| entry["capability_id"] == capability)
+                .count(),
+            1,
+            "{capability} has one primary coverage row"
+        );
+        assert!(rollup_ids.contains(&capability));
+
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability)
+            .collect();
+        for class in ["positive", "refusal"] {
+            assert_eq!(
+                cases
+                    .iter()
+                    .filter(|vector| vector["class"] == class)
+                    .count(),
+                1,
+                "{capability} has one {class} vector"
+            );
+        }
+
+        for vector in cases {
+            assert_eq!(vector["subject"]["consumer_type"], "tool");
+            let files = vector["input"]["files"]
+                .as_array()
+                .expect("tool vector inputs are an array");
+            assert!(!files.is_empty());
+            for file in files {
+                let relative = file["path"].as_str().expect("input path is a string");
+                assert!(relative.starts_with("inputs/"));
+                assert!(fixture_root.join(relative).is_file(), "{relative} exists");
+            }
+            if vector["class"] == "refusal" {
+                assert!(vector["expected"]["code"].as_str().is_some());
+                assert!(vector["expected"]["cause"].as_str().is_some());
+                let locus = &vector["expected"]["details"]["locus"];
+                assert!(locus.is_object(), "{} has a vector locus", vector["id"]);
+                assert!(matches!(
+                    locus["kind"].as_str(),
+                    Some("region" | "invocation")
+                ));
+            }
+        }
+    }
+}
+
+/// Only grounded Section 7 capabilities are in the partial coverage rollup.
+#[test]
+#[trace("FR-336-AC-1")]
+fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let primary = corpus["coverage"]["primary"]
+        .as_array()
+        .expect("primary coverage is an array");
+    let fixture_root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    let capabilities = ["V1-BACK-005", "V1-BACK-025"];
+
+    let primary_back: Vec<_> = primary
+        .iter()
+        .filter_map(|entry| entry["capability_id"].as_str())
+        .filter(|id| id.starts_with("V1-BACK-"))
+        .collect();
+    assert_eq!(primary_back, capabilities);
+
+    let language_rollup = corpus["coverage"]["consumer_rollups"]
+        .as_array()
+        .expect("consumer rollups are an array")
+        .iter()
+        .find(|entry| entry["consumer_type"] == "language")
+        .expect("language rollup exists");
+    let rollup_back: Vec<_> = language_rollup["capability_ids"]
+        .as_array()
+        .expect("language rollup ids are an array")
+        .iter()
+        .filter_map(Value::as_str)
+        .filter(|id| id.starts_with("V1-BACK-"))
+        .collect();
+    assert_eq!(rollup_back, capabilities);
+
+    for capability in capabilities {
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability)
+            .collect();
+        for class in ["positive", "refusal"] {
+            assert_eq!(
+                cases
+                    .iter()
+                    .filter(|vector| vector["class"] == class)
+                    .count(),
+                1,
+                "{capability} has one {class} vector"
+            );
+        }
+        for vector in cases {
+            let expected_consumer = if capability == "V1-BACK-005" {
+                "tool"
+            } else {
+                "language"
+            };
+            assert_eq!(vector["subject"]["consumer_type"], expected_consumer);
+            for file in vector["input"]["files"]
+                .as_array()
+                .expect("vector files are an array")
+            {
+                let relative = file["path"].as_str().expect("input path is a string");
+                assert!(relative.starts_with("inputs/"));
+                assert!(fixture_root.join(relative).is_file(), "{relative} exists");
+            }
+            if vector["class"] == "refusal" {
+                assert_eq!(vector["expected"]["disposition"], "refusal");
+                for member in ["code", "cause"] {
+                    assert!(
+                        vector["expected"][member]
+                            .as_str()
+                            .is_some_and(|value| !value.is_empty())
+                    );
+                }
+                assert!(vector["expected"]["details"]["locus"].is_object());
+            }
+            if capability == "V1-BACK-005" {
+                assert_eq!(vector["subject"]["operation"], "prove");
+                assert_eq!(vector["expected"]["disposition"], "refusal");
+                assert_eq!(vector["expected"]["code"], "unsupported_operation");
+                assert_eq!(vector["expected"]["cause"], "operation-not-routed");
+                assert_eq!(vector["expected"]["details"]["locus"]["kind"], "invocation");
+                assert_eq!(
+                    vector["expected"]["details"]["locus"]["argv"],
+                    json!(["fsl", "prove", "--format", "json"])
+                );
+            }
+            if capability == "V1-BACK-025" && vector["class"] == "positive" {
+                assert_eq!(vector["expected"]["disposition"], "value");
+                assert_eq!(
+                    vector["expected"]["value"]["export"]["mapping_profile_id"],
+                    "filament.output.tla2/v1"
+                );
+            }
+        }
+    }
+}
+
 /// Each source capability has positive and refusal cases, and its source,
 /// model, and operation inputs name checked-in fixtures.
 #[test]
@@ -70,10 +254,13 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
     let primary = corpus["coverage"]["primary"]
         .as_array()
         .expect("primary coverage is an array");
-    let fixture_root = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("proposals/conformance-corpus-v1/fixtures");
-    let capabilities = v1_source_capabilities();
-    assert!(!capabilities.is_empty(), "inventory has source capabilities");
+    let fixture_root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    let capabilities = v1_capabilities("V1-SRC-");
+    assert!(
+        !capabilities.is_empty(),
+        "inventory has source capabilities"
+    );
 
     let primary_source_capabilities: Vec<_> = primary
         .iter()
@@ -91,12 +278,17 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
         .iter()
         .filter(|entry| entry["consumer_type"] == "language")
         .collect();
-    assert_eq!(language_rollups.len(), 1, "one language coverage rollup exists");
+    assert_eq!(
+        language_rollups.len(),
+        1,
+        "one language coverage rollup exists"
+    );
     let rollup_capabilities: Vec<_> = language_rollups[0]["capability_ids"]
         .as_array()
         .expect("language rollup capabilities are an array")
         .iter()
         .filter_map(Value::as_str)
+        .filter(|id| id.starts_with("V1-SRC-"))
         .collect();
     assert_eq!(
         rollup_capabilities,
@@ -120,7 +312,10 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
             .collect();
         for class in ["positive", "refusal"] {
             assert_eq!(
-                cases.iter().filter(|vector| vector["class"] == class).count(),
+                cases
+                    .iter()
+                    .filter(|vector| vector["class"] == class)
+                    .count(),
                 1,
                 "{capability} has exactly one {class} vector"
             );
@@ -202,7 +397,10 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
                     "SRC-013 records the exact compiler capability report"
                 );
                 let value = &vector["expected"]["value"];
-                assert_eq!(value["lock"]["edition"]["definition"]["identity"], "ix:native");
+                assert_eq!(
+                    value["lock"]["edition"]["definition"]["identity"],
+                    "ix:native"
+                );
                 let definition_selections = value["lock"]["definition_selections"]
                     .as_array()
                     .expect("SRC-013 records exact definition selections");
@@ -298,18 +496,166 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
                     assert_eq!(locus["pointer"], "/typed_node_schema");
                 }
             }
-            if vector["class"] == "positive" && vector["expected"]["disposition"] == "refusal" {
-                let details = &vector["expected"]["details"];
-                assert!(
-                    details["gap_key"]
-                        .as_str()
-                        .is_some_and(|value| !value.is_empty())
-                        || details["register_row"]
+        }
+    }
+}
+
+#[test]
+#[trace("FR-336-AC-1")]
+fn type_capability_vectors_cover_each_v1_type_capability() {
+    assert_capability_vectors_cover_inventory("V1-TYPE-", 34, &[]);
+}
+
+#[test]
+#[trace("FR-336-AC-1")]
+fn expression_vectors_cover_grounded_inventory_and_record_missing_routes() {
+    let gaps = ["V1-EXPR-028", "V1-EXPR-029"];
+    assert_capability_vectors_cover_inventory("V1-EXPR-", 29, &gaps);
+    let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for gap in gaps {
+        assert!(
+            tracking.contains(gap),
+            "{gap} records its missing public route"
+        );
+    }
+}
+
+#[test]
+#[trace("FR-336-AC-1")]
+fn temporal_vectors_cover_grounded_inventory_and_record_observation_gaps() {
+    let gaps = [
+        "V1-TEMP-017",
+        "V1-TEMP-019",
+        "V1-TEMP-023",
+        "V1-TEMP-025",
+        "V1-TEMP-026",
+    ];
+    assert_capability_vectors_cover_inventory("V1-TEMP-", 26, &gaps);
+    let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for gap in gaps {
+        assert!(
+            tracking.contains(gap),
+            "{gap} records its oracle or carrier gap"
+        );
+    }
+}
+
+fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize, gaps: &[&str]) {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let primary = corpus["coverage"]["primary"]
+        .as_array()
+        .expect("primary coverage is an array");
+    let inventory = v1_capabilities(prefix);
+    assert_eq!(inventory.len(), count, "{prefix} inventory count");
+    assert!(gaps.iter().all(|gap| inventory.iter().any(|id| id == gap)));
+    let capabilities: Vec<_> = inventory
+        .into_iter()
+        .filter(|id| !gaps.contains(&id.as_str()))
+        .collect();
+    let primary_ids: Vec<_> = primary
+        .iter()
+        .filter_map(|row| row["capability_id"].as_str())
+        .filter(|id| id.starts_with(prefix))
+        .collect();
+    assert_eq!(
+        primary_ids,
+        capabilities.iter().map(String::as_str).collect::<Vec<_>>(),
+        "{prefix} primary coverage follows the grounded inventory in order"
+    );
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    let call_validator = definition_validator(&parsed(SCHEMA), "CallInput");
+    let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for capability in capabilities {
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability)
+            .collect();
+        for class in ["positive", "refusal"] {
+            assert!(
+                cases.iter().any(|vector| vector["class"] == class),
+                "{capability} has a {class} vector"
+            );
+        }
+        for vector in cases {
+            let id = vector["id"].as_str().expect("vector id");
+            let consumer = vector["subject"]["consumer_type"]
+                .as_str()
+                .expect("consumer type");
+            assert!(matches!(consumer, "language" | "runtime"), "{id}");
+            let operation = vector["subject"]["operation"].as_str().expect("operation");
+            assert!(
+                matches!(
+                    (consumer, operation),
+                    ("language", "compile") | ("runtime", "run")
+                ),
+                "{id} uses an existing public corpus adapter"
+            );
+            assert!(
+                corpus["coverage"]["consumer_rollups"]
+                    .as_array()
+                    .expect("consumer rollups")
+                    .iter()
+                    .any(|row| row["consumer_type"] == consumer
+                        && row["capability_ids"]
+                            .as_array()
+                            .expect("capability ids")
+                            .iter()
+                            .any(|value| value == &capability)),
+                "{id} is included in its consumer rollup"
+            );
+            let files = vector["input"]["files"].as_array().expect("input files");
+            assert_eq!(
+                files.iter().filter(|file| file["kind"] == "source").count(),
+                1,
+                "{id} has one source program"
+            );
+            for file in files {
+                let relative = file["path"].as_str().expect("input path");
+                assert!(relative.starts_with("inputs/"), "{id}: {relative}");
+                let path = root.join(relative);
+                assert!(path.is_file(), "{id}: {} exists", path.display());
+                if file["kind"] == "call" {
+                    let bytes = std::fs::read_to_string(&path).expect("call file reads");
+                    assert!(call_validator.is_valid(&parsed(&bytes)), "{id}: {relative}");
+                }
+                if relative.ends_with(".json") {
+                    let bytes = std::fs::read_to_string(&path).expect("JSON file reads");
+                    serde_json::from_str::<Value>(&bytes).expect("input JSON is valid");
+                }
+            }
+            let expected = &vector["expected"];
+            if vector["class"] == "refusal" {
+                assert_eq!(expected["disposition"], "refusal", "{id}");
+            }
+            if expected["disposition"] == "refusal" {
+                for member in ["code", "cause"] {
+                    assert!(
+                        expected[member]
                             .as_str()
                             .is_some_and(|value| !value.is_empty()),
-                    "{} documents the gap tracking its current typed refusal",
-                    vector["id"]
+                        "{id} has a nonempty {member}"
+                    );
+                }
+                let details = expected["details"]
+                    .get("details")
+                    .unwrap_or(&expected["details"]);
+                assert!(
+                    details["locus"].is_object()
+                        || details["location"].is_object()
+                        || (details["span"].is_object() && details["path"].is_string()),
+                    "{id} identifies the refused source or runtime expression"
                 );
+                if vector["class"] == "positive" {
+                    assert!(
+                        tracking.lines().any(|line| line.contains(id)
+                            && ["G-", "QSL-", "STD-"]
+                                .iter()
+                                .any(|prefix| line.contains(prefix))),
+                        "{id} records a tracked unsupported capability"
+                    );
+                }
             }
         }
     }
@@ -598,7 +944,15 @@ fn replay_request_carries_the_proved_checked_package() {
             .collect::<Vec<_>>()
             .join("; ")
     );
-    assert_eq!(fixture.as_object().expect("request is an object").len(), 14);
+    assert_eq!(
+        fixture.as_object().expect("request is an object").len(),
+        15,
+        "14 common members plus the function-only invocation reference"
+    );
+    assert_eq!(
+        fixture["source"]["invocation"], fixture["invocation"],
+        "the function source and product invocation references are equal"
+    );
 
     let mut without_package = fixture.clone();
     without_package
@@ -740,7 +1094,73 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
     let request = definition_validator(&schema, "ReplayRequest");
     let fixture = parsed(REPLAY_REQUEST);
     assert!(request.is_valid(&fixture));
+    assert_eq!(fixture["source"]["invocation"], fixture["invocation"]);
     let parameter = fixture["obligation_identity"]["node_id"].clone();
+
+    let mut missing_source_invocation = fixture.clone();
+    missing_source_invocation["source"]
+        .as_object_mut()
+        .expect("source is an object")
+        .remove("invocation");
+    assert!(
+        !request.is_valid(&missing_source_invocation),
+        "function source invocation is required"
+    );
+
+    for (case, invocation) in [
+        ("null", json!(null)),
+        (
+            "missing label",
+            json!({"authority": "test", "identity": "invocations/example-check", "revision_namespace": "test"}),
+        ),
+        (
+            "extra label",
+            json!({"authority": "test", "identity": "invocations/example-check", "revision_namespace": "test", "revision": "1", "extra": "x"}),
+        ),
+    ] {
+        let mut malformed = fixture.clone();
+        malformed["source"]["invocation"] = invocation;
+        assert!(
+            !request.is_valid(&malformed),
+            "function source invocation refuses {case}"
+        );
+    }
+
+    for target in [
+        json!({"frame_operation": {"object": "Object", "operation": "step"}}),
+        json!({"state_clause": "Clause"}),
+    ] {
+        let mut non_function = fixture.clone();
+        non_function["replay_target"]["members"] = target;
+        non_function
+            .as_object_mut()
+            .expect("request is an object")
+            .remove("invocation");
+        non_function["source"]
+            .as_object_mut()
+            .expect("source is an object")
+            .remove("invocation");
+        assert!(
+            request.is_valid(&non_function),
+            "non-function target omits both invocation references"
+        );
+
+        for (add_top_level_reference, add_source_reference) in
+            [(true, false), (false, true), (true, true)]
+        {
+            let mut forbidden = non_function.clone();
+            if add_top_level_reference {
+                forbidden["invocation"] = fixture["invocation"].clone();
+            }
+            if add_source_reference {
+                forbidden["source"]["invocation"] = fixture["source"]["invocation"].clone();
+            }
+            assert!(
+                !request.is_valid(&forbidden),
+                "non-function target refuses either invocation reference alone or both"
+            );
+        }
+    }
 
     let mut unknown_member = fixture.clone();
     unknown_member["invented"] = json!(true);

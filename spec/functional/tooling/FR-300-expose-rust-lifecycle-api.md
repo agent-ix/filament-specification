@@ -13,6 +13,10 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-331
     type: references
+  - target: ix://agent-ix/filament-specification/FR-833
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-834
+    type: references
   - target: ix://agent-ix/filament-spec-language/FR-280
     type: references
 ---
@@ -57,8 +61,8 @@ a clock, or silently performs a later stage.
 | `monitor` | Check a supplied finite or lasso trace against temporal clauses | the checked package, clause selections, a trace | one verdict per clause |
 | `analyze` | Decide claims over every behaviour with an in-process engine | the checked package, claim items, the subject binding, engine limits | one FR-331 terminal record per item |
 | `lower` | Read the emitted package into target-neutral IR | the emitted package | IR nodes or a typed refusal |
-| `generate` | Emit backend artifacts from IR | IR nodes, the routed backend per item, the generation target | FR-331 `artifacts` with source maps; an unsupported item emits nothing |
-| `prove` | Negotiate, generate, run, replay and settle | the checked package from the same run's `check` and, when `package` emits it, the emitted package; claim items, the subject binding, the provider registry, provider limits | one FR-331 terminal record per item |
+| `generate` | Emit backend artifacts from lowered IR | The selected checked package's lowered IR, the `native-generate/1` items and their routed backends and targets ([FR-834](FR-834-carry-generate-requests-and-results-as-documents.md)) | One FR-331 terminal record per item and its generated `artifacts` with source maps; an unsupported item emits nothing |
+| `prove` | Negotiate, generate, run, replay and settle | the checked package from the same run's `check` or an admitted handoff and, when `package` emits it, the emitted package; claim items, the subject binding, the provider registry, provider limits; [FR-833](FR-833-carry-prove-requests-and-results-as-documents.md) owns the document request | one FR-331 terminal record per item; FR-833 owns the document result |
 | `replay` | Re-execute a counterexample | a replay request with its byte provision (FR-323) | the replay result |
 | `inspect` | Build a typed view of a package, node, outcome, counterexample, trace or state graph | the subject and a view selector | the view |
 | `render` | Turn an outcome or view into text or Graphviz DOT | the outcome or view and the source byte provision | bytes |
@@ -104,7 +108,7 @@ inside `prove` or `analyze` settles FR-331 `incomplete` with its cause kept.
 | FR-300-AC-1 | Every lifecycle operation accepts its typed request with explicit limits and a `Cancel` value, returns its typed outcome, and preserves the source, definition and capability identity of its input. | Test (TC-220) |
 | FR-300-AC-2 | Passing an operation the artifact of the wrong stage fails to compile, and a request naming an unknown profile or capability returns a typed failure and no partial artifact. | Test (TC-220) |
 | FR-300-AC-3 | The same request through the library and through the CLI gives byte-equal JSON outcome documents. | Test (TC-220) |
-| FR-300-AC-4 | Cancelling a running `check`, `execute`, `analyze` or `prove` stops it within one charge; `check` and `execute` return the typed `cancelled` failure with cause `requested` and emit no partial artifact, and each open `analyze` or `prove` item settles `incomplete` with the cancellation cause. | Test (TC-220) |
+| FR-300-AC-4 | Cancelling a running `check`, `execute`, `analyze`, `generate` or `prove` stops it within one charge; `check` and `execute` return the typed `cancelled` failure with cause `requested` and emit no partial artifact, and each open `analyze`, `generate` or `prove` item settles `incomplete` with the cancellation cause and emits no partial item artifact. | Test (TC-220) |
 | FR-300-AC-5 | A serialized outcome carries its `format` identity, and a reader given a document with any other format identity refuses it. | Test (TC-220) |
 | FR-300-AC-6 | For a checked package that declares a `statistical` probabilistic claim and that `package` refuses to emit, `prove` routing the claim's item to the in-process statistical engine returns one `measured` terminal record equal to the one `analyze` returns for that item, checked package, binding and limits; the same item with a process provider named as its backend settles `unsupported` with `unsupported_projection`/`unsupported-requested-capability`, naming `probabilistic-satisfaction`, that backend and that the package is not emitted, and no request frame is written. `prove` and `analyze` take the same subject binding for the comparison. | Test (TC-220) |
 

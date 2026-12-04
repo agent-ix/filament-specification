@@ -16,6 +16,11 @@ use ix_trace_rs::{implements, trace};
 use filament_verification_contracts::jcs_canonicalize;
 use serde_json::{Value, json};
 
+#[path = "support/base64url.rs"]
+mod base64url;
+
+use base64url::{ALPHABET, decode};
+
 #[path = "support/operand_slots.rs"]
 mod operand_slots;
 
@@ -27,6 +32,9 @@ mod region_corner;
 
 #[path = "support/diagnostic_stream.rs"]
 mod diagnostic_stream;
+
+#[path = "support/model_transition.rs"]
+mod model_transition;
 
 const SCHEMA: &str = include_str!("../proposals/backend-provider-v1/schema.json");
 const VECTORS: &str = include_str!("../proposals/backend-provider-v1/vectors.json");
@@ -45,8 +53,6 @@ const PACKAGE_FIXTURE: &str =
 
 const DEPENDENCY_FIXTURE: &str =
     include_str!("../proposals/checked-package-v2/fixtures/positive-dependency-library.json");
-
-const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
 
 fn parsed(text: &str) -> Value {
@@ -81,33 +87,6 @@ fn encode(bytes: &[u8]) -> String {
         }
     }
     out
-}
-
-/// The strict decoder FR-331 requires: base64url alphabet, no padding, no
-/// length of 1 modulo 4 and zero unused trailing bits, so each byte string has
-/// one spelling.
-fn decode(text: &str) -> Option<Vec<u8>> {
-    let values = text
-        .bytes()
-        .map(|byte| ALPHABET.iter().position(|symbol| *symbol == byte))
-        .collect::<Option<Vec<_>>>()?;
-    if values.len() % 4 == 1 {
-        return None;
-    }
-    let mut out = Vec::with_capacity(values.len() * 3 / 4);
-    for chunk in values.chunks(4) {
-        let n = chunk
-            .iter()
-            .enumerate()
-            .fold(0_u32, |n, (i, value)| n | ((*value as u32) << (18 - 6 * i)));
-        let bytes = [(n >> 16) as u8, (n >> 8) as u8, n as u8];
-        let kept = chunk.len() - 1;
-        if bytes[kept..].iter().any(|byte| *byte != 0) && chunk.len() < 4 {
-            return None;
-        }
-        out.extend_from_slice(&bytes[..kept]);
-    }
-    Some(out)
 }
 
 fn package_bytes() -> Vec<u8> {

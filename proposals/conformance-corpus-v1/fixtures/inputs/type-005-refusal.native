@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+type D = Decimal[-9, 9; 0, 0; exact];
+function f using v(): D pure { decimal(150, 2) }

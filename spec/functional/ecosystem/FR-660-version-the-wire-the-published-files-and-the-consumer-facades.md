@@ -9,6 +9,10 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-661
     type: references
+  - target: ix://agent-ix/filament-specification/FR-311
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-336
+    type: references
 ---
 
 # FR-660: Version the checked-package wire, the standard's published files and the consumer facades, and pin them through Cargo
@@ -65,9 +69,28 @@ version, and its readers that refuse wire documents of any other document type.
    fixtures, vector files, catalogs and the consumer-fact inventory (FR-661))
    and every file under `spec/test-cases/` (the test cases that a consumer reads
    by path, such as `spec/test-cases/TC-210-finite-simulation-reproducibility.md`).
+   The published set also includes exactly
+   `docs/v1-capability-inventory.md`, the authoritative complete-V1 inventory.
+   Its generated `V1_CAPABILITIES` view contains exactly capability `id` and
+   Required/Integrity `class`; it supplies no consumer or profile applicability.
+   [FR-311](FR-311-qualify-complete-v1-corpus.md) owns the distinction between
+   resolved execution scope and full-inventory metadata gaps.
+   The library SHALL provide `conformance_criterion_exists(criterion: &str) -> bool`
+   for exact acceptance-criterion membership in that pinned standard. The
+   query SHALL return true only for an authored acceptance-criterion table row
+   in its owning FR artifact; mentions, malformed identities and absent rows
+   return false. The package SHALL generate this membership from the authored
+   rows, using the same extracted identities for
+   [FR-336](../../objects/interfaces/FR-336-conformance-corpus.md)'s policy
+   reference validation. Adding or removing a row SHALL change membership on
+   rebuild without a separately maintained criterion list. Policy readers
+   validating raw intentional-negative bindings SHALL use this pinned
+   membership authority before operation-owned binding preflight. The query
+   publishes no additional Markdown files and requires no consumer filesystem
+   access to the standard.
    The library SHALL expose each published file's exact bytes by its
    repository-relative path through `published_file(path)`, which returns
-   `None` for any path outside those two trees, with the same exact-bytes rule
+   `None` for any path outside those two trees and that inventory path, with the same exact-bytes rule
    for both, and `published_files(prefix)`, which lists the
    published files under a directory prefix in path order. A release of the
    standard is a git tag `vX.Y.Z` whose package `version` is `X.Y.Z`.
@@ -137,12 +160,14 @@ refuses before it is linked.
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-660-AC-1 | The standard's package `version` equals the release tag without its `v`; `published_file` returns the exact bytes of every file under `proposals/` by its repository-relative path, and `None` for a path outside `proposals/` and `spec/test-cases/` and for a path under them that names no file; `published_files("proposals/checked-package-v2/fixtures/")` lists exactly the files of that directory in path order. | Test (TC-1640) |
+| FR-660-AC-1 | The standard's package `version` equals the release tag without its `v`; `published_file` returns the exact bytes of every file under `proposals/` by its repository-relative path, and `None` for a path outside `proposals/`, `spec/test-cases/` and `docs/v1-capability-inventory.md` and for a path under them that names no file; `published_files("proposals/checked-package-v2/fixtures/")` lists exactly the files of that directory in path order. | Test (TC-1640) |
 | FR-660-AC-2 | In a consumer of the standard's published files, `cargo metadata --locked` lists `filament-specification-qualification` from a git source with a `tag` or from a registry, every published vector the consumer runs is read through the pinned library, and no Makefile, build script, source or test of the consumer reads an environment variable or a filesystem path to locate the standard. | Test (TC-1641) |
 | FR-660-AC-3 | Every cross-repository Filament dependency in a committed manifest names a `tag` or a registry `version`; a manifest with a `branch` dependency on a Filament repository fails the consumer's pin check, naming the dependency, and no file outside `Cargo.toml` and `Cargo.lock` records an expected release version, hash or digest of another repository. | Test (TC-1642) |
 | FR-660-AC-4 | A reader built against a standard release refuses the release's positive fixture with `contract_version` replaced by `filament.checked-package/v3`, and by `filament.checked-package/v1`, as `unknown_contract_version`, with no cause, at `/contract_version`, and returns no package; a producer built against the same release writes exactly the release's document type. | Test (TC-1643) |
 | FR-660-AC-5 | A consumer's resolved standard dependency, as `cargo metadata --offline` reports it, comes from a git source with a `tag` or from a registry, and its package `version` is a semantic version `X.Y.Z` that equals the tag without its `v`, so Cargo's compatibility rules carry the release's bump promise; a resolved `branch` source fails, naming the dependency. | Test (TC-1644) |
 | FR-660-AC-6 | `published_file("spec/test-cases/TC-210-finite-simulation-reproducibility.md")` returns that file's exact bytes, and `published_files("spec/test-cases/")` lists the files of that directory in path order. | Test (TC-1640) |
+| FR-660-AC-7 | A package consumer obtains the exact inventory Markdown bytes at `docs/v1-capability-inventory.md` through both published accessors and obtains every unique inventory ID and its Required/Integrity class through the generated typed `V1_CAPABILITIES` table, whose entries contain exactly `id` and `class` without consumer/profile applicability. Editing, adding or removing an authored inventory row changes that table on rebuild, without a second maintained inventory or a fixed population count; another `docs/` path remains unpublished. | Test |
+| FR-660-AC-8 | A package consumer's `conformance_criterion_exists` query returns true for an authored acceptance criterion such as `FR-336-AC-14` and false for a malformed ID, a well-formed absent criterion, or an ID merely mentioned outside its owning acceptance-criterion table. Adding or removing an authored row changes the generated query result on rebuild and the policy publication validator uses that same extracted membership. A raw intentional-negative binding with an absent criterion is rejected before operation-owner preflight; consumers need no standard checkout, and normative FR file bytes remain outside `published_file` and `published_files`. | Test |
 
 ## Dependencies
 

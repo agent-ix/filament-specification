@@ -21,7 +21,7 @@
           "key": "shop",
           "type": "ix://example/plan-production/Shop",
           "fields": {
-            "tick": {
+            "now": {
               "integer": "0"
             },
             "aRemaining": {

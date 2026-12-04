@@ -69,7 +69,7 @@ catalog).
 | `invalid_identifier` | A typed identity failed validation. |
 | `output_serialization` | A validated result could not be encoded under the selected output wire contract. |
 | output_failure | Wire spelling `output-failure`, exact as written. An admitted request whose result was produced and whose named output could not be written: an export's target file (a missing parent directory, a denied permission, a full device; FR-817) or a replay results row that fails to encode (FSL FR-862). Category internal-failure, exit `30`. It differs from `output_serialization`, which refuses a result the selected output wire contract cannot encode, and from an existing file at the output path, which is an admission refusal. |
-| `invalid_quire_context` | A lifecycle request supplied an incompatible package, stage or semantic context. |
+| `invalid_render_context` | A render request selected an output form unsupported by its typed view; cause `unsupported-render-form`, payload `view` and `form`, category refusal, exit `20`. |
 | `invalid_source_identity` | A required source label (authority or identity) is empty or only whitespace, or the source path is empty. Its causes are `blank-label` and `empty-path`. |
 | `invalid_source_map` | A source map was non-monotone, out of bounds or split a UTF-8 scalar. |
 | `cardinality_out_of_bound` | A constructed, converted or supplied collection whose occurrence or member count lies outside its type's inclusive cardinality bound (FR-144). |
@@ -82,6 +82,7 @@ catalog).
 | `duplicate_selection` | A second domain-package model selection of an already-selected identity. A package selects at most one version of a domain-package identity. |
 | `conflicting_declaration` | Two declarations at the S3 compile or link that must be unique resolving to one identity: two `operation-body` declarations resolving to one operation identity (FR-151), or two tasks with one name. Dimensions of one name in different packages, or in a package and the unit of compilation, are distinct dimensions and refuse nothing (FR-142 "Namespaces"). |
 | `stage_limit_exceeded` | A compiler stage S1-S4, the I2 reader, the FR-330 ContractPackage reader, a family `check`, `replay` or `route` reached one of its own stage limits. Its limits are caller-configured FR-461 settings carried by the stage limits (FR-323) (the FR-330 ContractPackage reader's are the members of its own limits argument, FR-330), not the work-budget meter of `resource_exhausted`; the two are distinct. |
+| `invalid_model_transition` | A caller-supplied model-transition identity refused by its original native constructor or identity encoder: a noncanonical operation/receiver/argument document, an explicitly null receiver, or structural terms with no RFC 8785 encoding. Category refusal, never an inferred invariant fault. FR-272 preserves its closed native cause and actual transition site. |
 | `noncanonical_wire` | A JSON wire document that its RFC 8785 encoding does not carry as written: a number whose exact value that encoding loses, with cause `inexact-integer` or `inexact-number` at its `document_pointer`, or, for a reader that requires canonical bytes as the checked-package V2 reader does (FR-322), any other bytes, as a refusal about the byte stream. |
 | `unknown_contract_version` | A document whose contract version is not the exact version the reader admits; the document is not a package of that contract. |
 | `malformed_wire` | A wire whose JSON syntax or closed structure the reader's schema refuses, including a nested shape outside its closed grammar. |
@@ -168,6 +169,7 @@ settling unselected native literals or treating spelling as a global convention.
 | FR-271-AC-6 | The values table has exactly one row for each of `invalid_source_identity` and the eleven evaluator value-refusal codes: `inexact_decimal`, `inexact_conversion`, `decimal_out_of_domain`, `division_out_of_domain`, `modulo_out_of_domain`, `text_length_out_of_domain`, `integer_out_of_domain`, `rational_out_of_domain`, `ieee_not_exact`, `ieee_nan_payload_not_representable` and `ieee_rational_out_of_domain`. | Test (TC-233) |
 | FR-271-AC-7 | The values table has exactly one row for each of `unknown_contract_version`, `malformed_wire`, `duplicate_member`, `unknown_member`, `unknown_required_capability`, `invalid_semantic_graph` and `unsupported_node_tag`, the codes of the FR-322 reader vocabulary that no other row holds. | Test (TC-233) |
 | FR-271-AC-8 | The values table has exactly one row for `output_failure`, whose wire spelling is `output-failure`, and FR-272 gives it the one cause `output-failure`; an export whose target file cannot be written reports that code and cause (FR-817-AC-15). | Inspection (TC-2047) |
+| FR-271-AC-9 | The selected catalog classifies original model-transition `NotCanonicalJson`, `NullReceiver` and identity-encoding `IdentityRefusal::NonCanonical` as caller refusals in the `invalid_model_transition` family, distinct from wire canonicality, malformed input, resource denial and an invariant fault. FR-272 and the native-diagnostics catalog agree on exactly `noncanonical-text`, `null-receiver` and `noncanonical-identity` for that family. | Inspection |
 
 ## Resolved catalog namespaces
 
@@ -190,9 +192,16 @@ those kebab-case codes do not alias native members.
 
 ## Resolved retained code spellings
 
+The former underscored `invalid_quire_context` is removed from this closed
+catalog, with no alias or acceptance period. A current-catalog reader SHALL
+refuse its interpretation while retaining the original diagnostic and
+provenance, as for any unresolved code. This does not rename the native
+hyphenated `invalid-quire-context` for a genuine Quire SemanticContext failure,
+nor the Quire tool stages `quire-context` and `quire`.
+
 The values table fixes the seven previously meaning-only spellings as
 `io_error`, `malformed_command`, `invalid_identifier`, `output_serialization`,
-`invalid_quire_context`, `invalid_source_identity` and `invalid_source_map`.
+`invalid_render_context`, `invalid_source_identity` and `invalid_source_map`.
 It additionally fixes `unimplemented_capability` and `parity_failure` for the
 complete-V1 lifecycle, `cardinality_out_of_bound` for FR-144 collection
 construction and FR-145 conversion, `ambiguous_dispatch` for FR-151 link-time
@@ -212,6 +221,7 @@ FR-153 and FR-204, the checked-package operation variants,
 for FR-146, the `unbounded-extent` and `tool-unavailable` causes of
 `unsupported_projection`, the `stage_limit_exceeded` causes, the
 `noncanonical_wire` causes, and the `invalid_source_identity` causes; `operator-ineligible` remains `ill_typed`. Matching remains catalog-qualified and exact.
+
 
 ## Dependencies
 

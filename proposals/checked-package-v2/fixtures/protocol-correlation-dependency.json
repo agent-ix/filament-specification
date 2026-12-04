@@ -39,7 +39,7 @@
           "role": "expression"
         },
         "region": {
-          "end": 58,
+          "end": 59,
           "source": {
             "authority": "agent-ix",
             "identity": "acme/flow"
@@ -150,6 +150,76 @@
         },
         "term_ordinal": 0,
         "visit": 1
+      },
+      {
+        "application": {
+          "ordinal": 0,
+          "package": "acme/flow",
+          "path": [
+            "temporal",
+            "formula",
+            {
+              "node": 56
+            },
+            "filament.op.temporal.eventually",
+            "steps:0..3",
+            "temporal_formula",
+            {
+              "node": 0
+            }
+          ]
+        },
+        "location": {
+          "up": 0,
+          "down": []
+        },
+        "occurrence": {
+          "ordinal": 0,
+          "role": "expression"
+        },
+        "region": {
+          "end": 58,
+          "source": {
+            "authority": "agent-ix",
+            "identity": "acme/flow"
+          },
+          "start": 57
+        },
+        "root": {
+          "declaration": {
+            "ordinal": 0,
+            "package": "acme/flow",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 19
+              },
+              {
+                "node": 2
+              },
+              "model-steps",
+              "kind",
+              "origin",
+              {
+                "node": 57
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.event-position.false-extension/v1",
+              "temporal",
+              {
+                "node": 0
+              }
+            ]
+          },
+          "occurrence": 0,
+          "slot": {
+            "formula_ordinal": 0,
+            "kind": "temporal_interval"
+          }
+        },
+        "term_ordinal": 0,
+        "visit": 0
       }
     ]
   },
@@ -14522,7 +14592,7 @@
       "ordinal": 0,
       "regions": [
         {
-          "end": 58,
+          "end": 59,
           "source": {
             "authority": "agent-ix",
             "identity": "acme/flow"
@@ -14530,7 +14600,28 @@
           "start": 57
         }
       ],
-      "role": "expression"
+      "role": "expression",
+      "temporal_intervals": [
+        {
+          "operator_region": {
+            "end": 59,
+            "source": {
+              "authority": "agent-ix",
+              "identity": "acme/flow"
+            },
+            "start": 57
+          },
+          "region": {
+            "end": 58,
+            "source": {
+              "authority": "agent-ix",
+              "identity": "acme/flow"
+            },
+            "start": 57
+          },
+          "source_ordinal": 1
+        }
+      ]
     },
     {
       "node_id": {

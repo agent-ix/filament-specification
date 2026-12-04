@@ -17,6 +17,10 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-322
     type: references
+  - target: ix://agent-ix/filament-specification/FR-739
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-331
+    type: references
 ---
 
 # FR-191: Analyze relational and finite-trace-set hyperproperties
@@ -66,6 +70,27 @@ spelling follows FR-090's trace-subject rules, and the caller binds it to one
 configuration of the profile's kind, which every trace of the clause reads
 (FR-322 "Hyper clause rows").
 
+### Proof over a supplied finite population
+
+When direct first-party native evaluation decides that the quantifier prefix
+holds over a closed supplied population, with every tuple needed for that
+decision decided, the result SHALL use the existing `exhaustive` proof basis
+and `uncertified` certification
+([FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md#supplied-finite-population-proof)).
+This is a proof over the supplied population only. It does not assert closure
+of a model's explored graph, a Kani SUCCESS check or acceptance by a positive
+core certificate checker.
+
+The basis SHALL NOT change the prefix's left-to-right quantifier semantics.
+Evaluation MAY stop an existential search at a deciding true completion and
+a universal search at a deciding false completion; it SHALL NOT skip a tuple
+needed to decide the prefix. In particular, `exhaustive` does not require
+visiting existential alternatives that cannot change an already decided
+result, or turn an undecided tuple into a Boolean value. Open population,
+absent alignment, evaluation refusal and resource-stop rules remain binding.
+The request's certified-proof requirement SHALL still be applied as FR-331
+"Certification" specifies; this basis grants no certification.
+
 ## Model subjects
 
 A trace variable's domain may instead be the fair behaviours of a model
@@ -94,6 +119,7 @@ correlated across traces by universe key, never by local name.
 | FR-191-AC-4 | Universal/existential quantifier order is preserved and ranges over exact trace identities from the closed population. | Test (TC-213) |
 | FR-191-AC-5 | An absent or ambiguous alignment returns incomplete without comparing unrelated positions by index or name. | Test (TC-213) |
 | FR-191-AC-6 | A hyper clause over `behaviours` quantifies over the fair behaviours of the subject each variable's alias names, compares them only at lockstep or projected positions and only on matched steps, and preserves quantifier order in its result and identity. | Test (TC-338, TC-339, TC-346) |
+| FR-191-AC-7 | Direct native evaluation of FR-739's worked closed population settles its universal determinism claim `proved`, `exhaustive`, `uncertified` when certification is not required. Its mixed `forall x exists y` equality claim may stop each existential search at a true completion and has the same basis/certification, while reversing that prefix to `exists y forall x` refutes. No unvisited, incomplete or refused evaluation is reported as a Kani check or positive certificate. Requiring certified proof applies FR-331's `proof-not-certified` gate. | Test |
 
 ## Dependencies
 

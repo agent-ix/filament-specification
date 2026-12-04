@@ -192,7 +192,7 @@ sequence maximum is five; MoneyTotal is integer 0..100/U. AttemptNumber is 1..3.
 All referenced predicate and state/temporal declarations are exact linked
 declarations, not built-ins inferred from the names below.
 
-```quire
+```filament
 temporal OrderClosureBounded using T
     over (sample: M::OrderView) clock "order-clock" on origin {
   eventually[0,300] holds(sample.closed)
@@ -264,7 +264,7 @@ the refund registration remains untriggered and is not demonstrated recovery.
 
 An alternative to an immediate receive explicitly models a response deadline:
 
-```quire
+```filament
 await ResponseWindow after Main::Requested using T clock "reply-clock" within [0,30]
   match receive Reply via Charges of Main::Requested
       as (reply: M::ChargeRequest) { reply.order = order };
@@ -276,7 +276,7 @@ This fragment is an alternative control node, not an additional second receive
 for the first example. A repeat likewise makes its bound and exhausted path
 explicit:
 
-```quire
+```filament
 repeat Poll by Fulfillment visible (view.moreWork) max 3 while { view.moreWork }
   sequence Pass {
     attempt Polled by Fulfillment on M::Shipment::poll contracts []

@@ -1830,7 +1830,10 @@
               }
             ]
           },
-          "occurrence": 0
+          "occurrence": 0,
+          "task_set": "Ctl",
+          "release_bindings": [],
+          "mode_switch_bindings": []
         },
         {
           "declaration": {
@@ -1968,7 +1971,10 @@
               }
             ]
           },
-          "occurrence": 0
+          "occurrence": 0,
+          "task_set": "Ctl",
+          "release_bindings": [],
+          "mode_switch_bindings": []
         }
       ],
       "expected_order": [

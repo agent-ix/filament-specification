@@ -7,6 +7,10 @@ relationships:
     type: implements
   - target: ix://agent-ix/filament-specification/FR-301
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-833
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-834
+    type: references
   - target: ix://agent-ix/filament-specification/ADR-004
     type: depends_on
   - target: ix://agent-ix/filament-spec-language/FR-624
@@ -45,6 +49,16 @@ One outcome document or diagnostic line, and an exit status.
   a tool failure, exit `30`.
 - The refusal describes a build that lacks a verb; it removes no verb from
   the lifecycle FR-301 requires.
+- For `prove`, this refusal applies only while the build does not route
+  [FR-833](FR-833-carry-prove-requests-and-results-as-documents.md)'s
+  `native-prove/1` request. Once routed, invalid requests and unavailable or
+  refused item capabilities use that contract's typed outcomes and loci;
+  they are not `operation-not-routed`.
+- For `generate`, this refusal applies only while the build does not route
+  [FR-834](FR-834-carry-generate-requests-and-results-as-documents.md)'s
+  `native-generate/1` request. Once routed, invalid requests and unsupported
+  or refused item targets use that contract's typed outcomes and loci; they
+  are not `operation-not-routed`.
 
 ## Acceptance Criteria
 

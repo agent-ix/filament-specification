@@ -1,0 +1,12 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+model M = "conformance/types";
+enum E { A, B }
+record Point { n: Integer; }
+function f using v(p: Population<M::Item>[2]): Boolean pure {
+  let s: Sequence<Integer>[0,2] = sequence[1,2] in
+  let t: Sequence<Integer>[0,2] = sequence[1,2] in
+  1 = 1 and E::A != E::B and Point { n: 1 } = Point { n: 1 } and
+  s = t and
+  exists(a in allInstances<M::Item>(p): exists(b in allInstances<M::Item>(p): a != b and deref(a).amount = deref(b).amount))
+}

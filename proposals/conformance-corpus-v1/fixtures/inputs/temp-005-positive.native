@@ -1,0 +1,5 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile t = "filament.temporal.event-position.false-extension/v1";
+record Reading { level: Int[0,9]; }
+temporal Watch using t over (r: Reading) clock "events" on origin { (once[1,1] not holds(r.level = 0)) and (historically[0,2] true) and (true since[1,1] not holds(r.level = 0)) and (holds(r.level = 0) triggered[1,1] true) }

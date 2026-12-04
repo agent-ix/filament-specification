@@ -5,6 +5,10 @@ type: TC
 relationships:
   - target: ix://agent-ix/filament-specification/FR-336
     type: verifies
+  - target: ix://agent-ix/filament-specification/FR-323
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-197
+    type: verifies
 ---
 
 # TC-970: The corpus replay adapter maps closed requests and byte provisions
@@ -15,7 +19,8 @@ Verify the corpus-owned replay adapter fixture against the published schema,
 including FR-323 source and target forms, structural nested types, and the
 relative byte-provision reference rule.
 
-Scope: FR-323-AC-51, FR-323-AC-52, FR-336-AC-7, FR-336-AC-8,
+Scope: FR-197-AC-23, FR-323-AC-50, FR-323-AC-51, FR-323-AC-52, FR-336-AC-7,
+FR-336-AC-8,
 FR-336-AC-12.
 
 ## Test Procedure
@@ -39,19 +44,23 @@ the `replay_target.members` accepts exactly one FR-323 target member, and the
 expected result retains the FR-323 `results` envelope with one FR-072 replay
 result.
 
-Confirm the fixture's four-label `invocation` `DocumentRef` maps unchanged to
-`ReplayRequestWire.invocation` and FR-323 product `replay.invocation`, matching
-the replay source's invocation document. Independently remove `invocation`, set
-it to `null`, remove each required label, add an extra label, and substitute a
-different but well-shaped reference. The missing reference is refused at
-decode with `invalid_runtime_input`/`missing-member` at `/invocation`; null,
-incomplete, extra and substituted references are refused with
-`invalid_runtime_input`/`invalid-value` at `/invocation` for malformed shapes.
-After mapping a well-shaped reference, a value other than the replay source's
-invocation document is refused with `invalid_runtime_input`/`invalid-value` at
-the product pointer `/replay/invocation`, before evaluation.
-The adapter never derives the reference from `request_id`, `object_environment`
-or the function target.
+Confirm the fixture carries equal four-label references at top-level
+`invocation` and `source.invocation`. The source reference maps unchanged to
+the selected invocation identity on FR-323's `replay.source`; the top-level
+reference maps unchanged to `ReplayRequestWire.invocation` and product
+`replay.invocation`. The source reference identifies the invocation represented
+by its witness transcript or input assignments; it does not supply or replace
+those arguments. Independently remove either reference, set either to `null`,
+remove each required label, add an extra label, and substitute a different
+well-shaped reference. A missing source reference is refused at
+`/source/invocation`; a missing top-level reference is refused at `/invocation`;
+each with `invalid_runtime_input`/`missing-member`. Null, incomplete or extra
+references are refused at their respective pointers with
+`invalid_runtime_input`/`invalid-value`. Two individually well-shaped but
+unequal references are refused with `invalid_runtime_input`/`invalid-value` at
+`/invocation` in the corpus adapter and `/replay/invocation` in the product
+request, before evaluation. The adapter derives neither reference from
+`request_id`, `object_environment`, the function target or the other reference.
 
 Confirm the fixture's two-member `observation` identity maps unchanged to
 `ReplayRequestWire.observation` and FR-323 product `replay.observation`, and
@@ -64,13 +73,12 @@ remove `observation` and confirm acceptance without an observation-rooted path;
 add the fixture member and confirm closed decoding refusal.
 
 Starting from the fixture, independently select a valid `frame_operation` and
-`state_clause` target and remove `invocation` and `observation`; each 14-member
-request is accepted, maps the target unchanged, and retains both fields absent
-without synthesizing a parameter path. Add the fixture's otherwise well-shaped
-`invocation` reference and `observation` identity to each request; the closed schema/decoder refuses them
-before evaluation. The schema therefore requires both actual identities on
-the function arm and forbids both members on the frame-operation and
-state-clause arms.
+`state_clause` target and remove `invocation`, `source.invocation` and `observation`;
+each 14-common-member request is accepted, maps the target unchanged, and retains
+all three absent without synthesizing a parameter path. Add each of the three
+members alone, then all three, to each request; the closed schema/decoder refuses
+each before evaluation. The schema therefore requires all three on the function
+arm and forbids all three on the frame-operation and state-clause arms.
 
 For the direct function replay result, provide a semantic incomplete outcome
 with a typed cause and FR-207 value path. Confirm the closed Witness/Input row
@@ -103,16 +111,17 @@ owning-model checks with `#[trace("TC-970", "FR-336-AC-12")]`.
 
 ## Expected Results
 
-The published function replay fixture validates with its required invocation
-reference and observation identity; frame-operation and state-clause requests
-validate only with both members absent. All documented source and target
-forms map to their named FR-323 members, structural values reject unknown
-fields and tags, and byte paths admit only listed sibling `bytes` files whose
-raw bytes supply the located provision.
-For function replay, the invocation `DocumentRef` remains byte-for-byte equal
-across the corpus field, `ReplayRequestWire.invocation` and product
-`replay.invocation`; malformed or source-mismatched references never reach
-evaluation. Non-function target arms preserve both fields' absence and never
+The published function replay fixture validates with its equal source and
+top-level invocation references and its observation identity; frame-operation
+and state-clause requests validate only with all three absent. All documented
+source and target forms map to their named FR-323 members, structural values
+reject unknown fields and tags, and byte paths admit only listed sibling `bytes`
+files whose raw bytes supply the located provision.
+For function replay, the source-selected `DocumentRef` remains byte-for-byte
+equal across `source.invocation`, `ReplayRequestWire.invocation` and product
+`replay.invocation`; malformed or unequal references never reach evaluation, and
+`observation` stays distinct from them, byte-equal to product
+`replay.observation`. Non-function target arms preserve absence and never
 produce a synthesized invocation or observation path root.
 The owning-model member preserves absence as `None` and a non-empty model
 identity as `Some` of the exact supplied string; missing or malformed members

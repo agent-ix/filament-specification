@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile t = "filament.temporal.event-position.false-extension/v1";
+record Reading { level: Int[0,9]; }
+function Nonnegative using v(n: Integer): Boolean pure { n >= 0 }
+temporal Watch using t over (r: Reading) clock "events" on origin { capture m: Integer = 3 mod (2 - r.level); always[0,1] holds(Nonnegative(m)) }

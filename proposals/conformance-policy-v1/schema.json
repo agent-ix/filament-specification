@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:filament:conformance-policy:v1",
+  "title": "Ticket-bound policy for complete-V1 unsupported vectors",
+  "type": "object",
+  "required": ["contract_version", "bindings"],
+  "properties": {
+    "contract_version": {"const": "filament.conformance-policy/v1"},
+    "bindings": {"type": "array", "items": {"$ref": "#/$defs/Binding"}}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Nonempty": {"type": "string", "minLength": 1},
+    "Ticket": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*-[1-9][0-9]*$"},
+    "Policy": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "ticket"],
+          "properties": {
+            "kind": {"const": "required-exception"},
+            "ticket": {"$ref": "#/$defs/Ticket"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "ticket", "criterion"],
+          "properties": {
+            "kind": {"const": "intentional-negative"},
+            "ticket": {"$ref": "#/$defs/Ticket"},
+            "criterion": {"type": "string", "pattern": "^FR-[0-9]+-AC-[1-9][0-9]*$"}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Binding": {
+      "type": "object",
+      "required": ["corpus", "vector_id", "capability_id", "subject", "policy"],
+      "properties": {
+        "corpus": {"$ref": "#/$defs/Nonempty"},
+        "vector_id": {"$ref": "#/$defs/Nonempty"},
+        "capability_id": {"$ref": "#/$defs/Nonempty"},
+        "subject": {"$ref": "urn:filament:conformance-corpus:v1#/$defs/Subject"},
+        "policy": {"$ref": "#/$defs/Policy"}
+      },
+      "additionalProperties": false
+    }
+  }
+}

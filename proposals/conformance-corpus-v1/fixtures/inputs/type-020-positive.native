@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+record List { head: Integer; tail: List?; }
+function f using v(): Boolean pure {
+  List { head: 1, tail: List { head: 2 } } = List { head: 1, tail: List { head: 2 } }
+}

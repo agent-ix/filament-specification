@@ -1,0 +1,12 @@
+language "ix:native" edition "1-draft";
+domain "conformance/types";
+object Item identity (id) {
+  id: Int[0,9];
+  amount: Integer;
+  next: Item?;
+}
+object Other identity (id) {
+  id: Int[0,9];
+}
+population items: Item;
+population others: Other;

@@ -290,8 +290,13 @@ A source map type is admitted wherever a type is written: a record field, a
 tuple position, a union payload, a parameter, a result, a `let` annotation, a
 collection element and a `convert` target of the same map type. A map value
 reaches an expression through a model field, a parameter or runtime input, a
-`let` binding, or a field, position or payload that holds one; Complete V1 has
-no map literal. A map is read by indexing (`m[k]`, above), by `size(m)`, its
+`let` binding, or a field, position or payload that holds one. A map literal
+has the source form `map[k1 -> v1, ..., kn -> vn]` and requires an expected
+`Map<K, V>` type. Each key and value is checked against `K` and `V`
+respectively; duplicate keys refuse `duplicate-member` at the repeated key.
+The resulting map preserves the declared key/value types and contains each
+written pair. An empty literal is `map[]` and also requires an expected map
+type. A map is read by indexing (`m[k]`, above), by `size(m)`, its
 entry count typed as `size` of a collection with the same bound is (FR-145),
 and by `contains(m, k)`, true exactly when `m` holds an entry whose key is `k`
 (the key `k` checked against `K`; values are not searched). `contains(m, k)`
@@ -511,6 +516,7 @@ incomplete at the first unavailable occurrence met, with the cause of FR-145
 | FR-144-AC-32 | With no fact, `s[0]`, `s[i]` and `s[5]` over `s: Sequence<Integer>[0, 3]` are each `refused { code: undefined_expression, cause: unproved-presence }` at the index; `t[0]` over `t: Set<Integer>[0, 3]` or `Bag<Integer>[0, 3]`, and `n[0]` over `n: Integer` or a record, are `ill_typed`/`operator-ineligible` at the indexing expression; `s[true]` is `ill_typed`/`type-mismatch` at `true`; `s[0..1]` is `invalid_syntax`; and no evaluation returns `Option<T>`, a default or a wrapped index. | Test (TC-1320) |
 | FR-144-AC-33 | A parameter `m: Map<Text[0, 8; nfc], Int[0, 9]>[0, 4]` and a record field of type `Map<Int[0, 3], Boolean>` are admitted; `m[k]` under `contains(m, k)` is typed `Int[0, 9]` and is the value at `k`, `m[k]` without that fact is `undefined_expression`/`unproved-presence` at `k`, `size(m)` is the entry count and `contains(m, k)` tests keys only; `Map<Cfg, Integer>` over `record Cfg { a: Boolean; }`, `Map<Option<Integer>, Integer>` and `Map<M::Ratio, Integer>`, where `M` selects a domain package whose value type `Ratio` has `scalar` `rational` and no `constraints` (FR-154-AC-42's unbounded `Rational`, the native key that has no row in the canonical-key table), are `ill_typed`/`operator-ineligible` at the key type, while `Map<Rational[0, 1; 1, 12], Integer>` is admitted with the bounded `Rational[..]` row's key; `Map<Integer, Integer>[0, 2]` and `Map<Integer, Integer>` are different types; a `Set<Map<Integer, Boolean>>` orders its members by the `Map<K, V>` canonical-key row. | Test (TC-1321) |
 | FR-144-AC-34 | Under direct kernel evaluation with no linking proof, over `s: Sequence<Integer>[0, 3]` holding `7, 8, 7`, `o: OrderedSet<Integer>[0, 3]` holding `7, 8` and `m: Map<Int[0, 3], Boolean>` holding the single key `1`, each of `s[-1]`, `s[3]`, `o[2]` and `m[0]` is `undefined` with the reason `no-element`, located at its `filament.op.collection.index` application, after both operands complete, with no `collection.element` or `collection.result-retain` charge and no value; none is refused, incomplete, a default, a wrapped or a clamped element, and `s[2]`, `o[1]` and `m[1]` complete `7`, `8` and the value at key `1`. | Test (TC-1927) |
+| FR-144-AC-35 | In an expected `Map<Integer, Integer>` context, `map[1 -> 2, 3 -> 4]` checks as a map containing both pairs, `map[]` checks as the empty map, and `map[1 -> 2, 1 -> 3]` refuses `duplicate-member` at the second occurrence of key `1`; each key and value is checked against the expected key and value types. | Test (TC-189) |
 
 ## Dependencies
 

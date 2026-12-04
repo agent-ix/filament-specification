@@ -22,12 +22,12 @@ clause against the clause's own domain package through the self alias of the
 clause's owner, independently of the unit that imports the package.
 
 A **domain clause** is clause text that a domain package itself carries: a
-`Clause` with `language: quire` in a type definition's `clauses[]`, whether
+`Clause` with `language: filament` in a type definition's `clauses[]`, whether
 it is an invariant, a transition guard or a contract clause (FR-208). An
 `Operation`'s `pre` and `post` entries are clause ids naming clauses in the
 `clauses[]` of the type that declares the operation, so an operation's
 precondition and postcondition are domain clauses of that type.
-In a spec artifact each is one `quire` fence under its own heading, with no
+In a spec artifact each is one `filament` fence under its own heading, with no
 header and no import. The **owner** of a domain clause is the type definition
 whose `clauses[]` holds it. A transition guard of a state machine resolves
 through the state machine's own self alias, and a clause an operation's `pre`

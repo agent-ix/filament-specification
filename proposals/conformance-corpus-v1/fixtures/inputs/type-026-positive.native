@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.model.complete/v1";
+model M = "conformance/inheritance";
+function f using v(p: Population<M::Base>[1]): Boolean pure {
+  size(allInstances<M::Base>(p)) = 1 and size(allInstances<M::Child>(p)) = 1
+}

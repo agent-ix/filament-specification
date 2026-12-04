@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+union Shape { Empty, Rect(Integer, Integer) }
+function f using v(): Boolean pure { Shape::Rect(2, 3) = Shape::Rect(2, 3) and Shape::Rect(2, 3) != Shape::Empty }

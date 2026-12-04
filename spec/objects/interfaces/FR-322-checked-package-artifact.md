@@ -6,6 +6,12 @@ object: value_object
 relationships:
   - target: ix://agent-ix/filament-specification/FR-491
     type: references
+  - target: ix://agent-ix/filament-specification/FR-001
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-176
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-492
+    type: references
   - target: ix://agent-ix/filament-specification/FR-610
     type: references
   - target: ix://agent-ix/filament-specification/interface_004
@@ -84,6 +90,10 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-spec-language/FR-391
     type: references
+  - target: ix://agent-ix/filament-specification/FR-339
+    type: references
+  - target: ix://agent-ix/filament-spec-language/FR-350
+    type: references
   - target: ix://agent-ix/filament-specification/FR-451
     type: references
   - target: ix://agent-ix/filament-specification/FR-307
@@ -127,6 +137,41 @@ closed schema and independent vectors are the I04 public boundary; native
 parser/CST and implementation-private package values are not part of that
 boundary.
 
+## Native source production scope
+
+A node form or operation identity being admitted does not by itself require a
+native complete-V1 source producer to emit it. An FSpec source requirement
+SHALL state which complete-V1 source construct, or specified derived form,
+produces a form before that form is required native-source coverage. The
+complete-V1 grammar in FR-339 defines syntax; a token or literal production
+alone does not define a checked-package mapping. A source requirement that adds
+such a mapping also adds its form to required source coverage.
+
+A native-source qualification corpus such as FSL FR-350 SHALL use the required
+forms as its source-coverage set. A form classified as intentionally no
+producer SHALL be outside that set: it needs no native source example, is not
+an outstanding unproduced form, and SHALL NOT block full qualification. This
+classification does not remove the form from the checked-package schema or
+waive any reader's specified admission and refusal behavior. A corpus may
+still use package-level reader vectors for it.
+
+The following forms have no required native complete-V1 source producer:
+
+| Form | Source-coverage classification | Basis |
+|---|---|---|
+| `filament.op.claim.clause` | Intentionally no producer | No FSpec source requirement maps a complete-V1 source construct or derived form to this operation identity. |
+| `value`/`collection_value` | Intentionally no producer | FR-339's grammar for collection literals does not specify a mapping to this checked-package node form. |
+| `correspondence`/`binding_role` | Intentionally no producer | No FSpec source requirement maps a complete-V1 source construct or derived form to this node form. |
+| `correspondence`/`profile_correspondence` | Intentionally no producer | No FSpec source requirement maps a complete-V1 source construct or derived form to this node form. |
+| `correspondence`/`source_locus` | Intentionally no producer | No FSpec source requirement maps a complete-V1 source construct or derived form to this node form. |
+
+The `state`/`snapshot` form is outside native source production by the separate
+state boundary: FSL FR-105 requires S4 to emit no snapshot, and ADR-012 §15.4
+keeps snapshots as run observations outside package identity. It is not an
+unproduced form and SHALL NOT be made a source-coverage or full-qualification
+blocker. This classification does not change checked-package reader
+requirements.
+
 ## Properties
 
 | Field | Type | Multiplicity | Constraints |
@@ -144,6 +189,7 @@ boundary.
 | temporal_clause_names | JsonObject | 0..1 |  |
 | claim_names | JsonObject | 0..1 |  |
 | protocol_correlation_occurrences | JsonObject | 0..1 |  |
+| type_invariant_forms | JsonObject | 0..1 |  |
 | schedulability_claims | JsonObject | 0..1 |  |
 | operation_effects | JsonObject | 0..1 |  |
 | operation_bodies | JsonObject | 0..1 |  |
@@ -160,7 +206,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 |---|---|
 | contract_version | exactly `filament.checked-package/v2` |
 | name | non-empty package identity; equal only when UTF-8 bytes are equal |
-| lock | source-document, edition, ordered semantic and assurance profile, dependency and required-feature identities; entries are `{authority, identity}` |
+| lock | source-document, edition, ordered semantic, assurance and composition profile selections, dependency and required-feature identities; entries are `{authority, identity}` |
 | lock_dependency_selections | lock member `/lock/dependency_selections`; one `{identity}` per directly imported library, strictly ascending UTF-8 byte order; multiplicity when none not stated in source; see Field sources |
 | lock_refinement_internals | lock member only; present only when some refinement list is non-empty, absent otherwise (absent is the empty list, never null or []) |
 | lock_dependency_clock_selections | lock member only; present only when a library unit of the closure takes a clock configuration from the compile request, absent otherwise (never null or []) |
@@ -171,6 +217,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | temporal_clause_names | absent exactly when the graph has no temporal/temporal_clause node; see Field sources |
 | claim_names | absent exactly when the graph has no state/state_clause, relation/refinement, correspondence/component_composition or claim node other than a claim/value_validity or claim/operation_contract record node; see Field sources |
 | protocol_correlation_occurrences | optional array (FR-831); absent means the authored correlation provenance is unavailable, never empty; present is complete, and `[]` only when every eligible control occurrence has an empty `related`; outside every identity preimage |
+| type_invariant_forms | optional array ([FR-832](FR-832-carry-checked-type-invariant-facts.md)); absent means checked type-invariant facts are unavailable, not empty; present is complete for the selected model documents and lends the original clause, receiver, Boolean body and effective-type applicability |
 | schedulability_claims | optional; when present a non-empty array of closed rows with {declaration, occurrence, task_set, release_bindings, mode_switch_bindings}; the two binding arrays are present and may be empty |
 | operation_effects | optional; absent means effects are unavailable, not empty |
 | operation_bodies | optional; absent means bodies are unavailable, not empty; present is one row per operation member and may be an empty array |
@@ -203,13 +250,26 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   node alone, whose closed owner is `{kind: "model_root", identity}`. No lock row,
   digest or version exists for a model, and the host supplies
   the document under the identity at read and replay.
-- `lock` — exact source-document, edition, ordered semantic and assurance profile, dependency and
+- `lock` — exact source-document, edition, ordered semantic, assurance and composition profile, dependency and
   required-feature identities. A source-document entry is `{authority, identity}`
   and carries nothing else: no byte digest of the source exists anywhere in the
   package. A definition selection is a `DefinitionRef` `{authority, identity}`.
   Its `profile_selections` may include the `assurance_profile` role and exact
-  `filament.assurance.certified/v1` identity; this row is retained with its
-  source selections and is not a semantic layer.
+  `filament.assurance.certified/v1` identity, or `composition_profile` and
+  exact `filament.composition.guarantee-powerset/v1` identity; each row is
+  retained with its source selections and neither is a semantic layer.
+  For a `long_run_fraction` probabilistic claim, the package SHALL retain
+  that claim's source-chosen temporal-profile selection as
+  [FR-640](FR-640-carry-probabilistic-model-declarations-in-the-checked-package.md)
+  specifies, with an equal `DefinitionRef` in a lock row of role
+  `temporal_profile`. Multiple such definitions in the lock do not select
+  one for all claims. Package emission and typed reading SHALL preserve
+  the actual selected `DefinitionRef` as canonical material of that claim,
+  participating in its canonical structural reference semantics and visited
+  by canonical visitation. An external lookup or sidecar keyed only by claim
+  node identity SHALL NOT replace this contribution. Neither
+  lock order nor claim order nor another claim's selection nor a default
+  supplies a missing association.
 - `dependency_selections` — the libraries the unit imports directly
   ([FR-307](../../functional/tooling/FR-307-package-reusable-semantic-libraries.md)):
   one `DependencySelection` per directly imported library identity, each
@@ -555,8 +615,8 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   chooses the path of an anonymous member as it does for a group of several
   declared members.
   The body walk has a separate termination rule: a directed cycle whose
-  members are all entered `expression`, `record_value`, `tuple_value` or
-  `option_value` nodes refuses `invalid_semantic_graph`, with no cause, in the
+  members are all entered `expression`, `record_value`, `tuple_value`, `option_value` or
+  `map_value` nodes refuses `invalid_semantic_graph`, with no cause, in the
   graph-shape step, at `/semantic_graph/nodes/{i}` for the cycle member with
   the least `node_id`. This refusal applies even when every cycle member has
   the same `recursion_group`; it does not alter admission of cycles that also
@@ -752,7 +812,20 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   `invalid_semantic_graph` at `/semantic_graph/nodes/{n}/dependencies`. The
   schema admits this body only for `value`/`option_value`.
   `option-value-vectors.json` selects type and payload nodes from
-  `positive-integer-literal-references.json`.
+  `positive-integer-literal-references.json`. A map literal is a `value` node
+  with `semantic_form: "map_value"`. Its `semantic_type` is an admitted
+  `composite_type`/`map` node. Its body is an ordered aggregate with one entry
+  aggregate per source entry; each entry aggregate has exactly two terms, key
+  then value. Each term is a
+  `literal` or a `reference` to a checked value, and its literal `type` or
+  referenced value `semantic_type` is the corresponding key or value type from
+  the map type. Empty map literals have an empty body
+  aggregate. The node path identifies the map type and then each referenced key and value
+  target in entry order (inline literals add no path operand); `dependencies` is exactly the unique node-id-ascending
+  set of referenced key and value targets, excluding `semantic_type`. The schema
+  admits this body only for `value`/`map_value`. A map value is a composite
+  container, not an operation application; body walks traverse each key then
+  value reference in entry order and do not assign the container a term row.
   An `expression` whose body root is
   an application has the `semantic_form` fixed by its operator class; the
   node's `dependencies` are exactly the unique node-id-ascending `reference`
@@ -1581,8 +1654,8 @@ A frame body refusal, meaning-join or canonical-order
   has no body walk and no rows, and its `decreases` binding is never walked.
   The walk starts at the local node the `body` binding references and visits
   nodes in pre-order. The producer and reader SHALL descend through a
-  `value`/`record_value`, `value`/`tuple_value` or `value`/`option_value` node,
-  including when the function's body binding references that value directly.
+  `value`/`record_value`, `value`/`tuple_value`, `value`/`option_value` or
+  `value`/`map_value` node, including when the function's body binding references that value directly.
   For an option value, the walk follows its sole `value` binding as its payload
   component; the option-value node is a composite container, not a term. At
   each visited
@@ -1590,7 +1663,7 @@ A frame body refusal, meaning-join or canonical-order
   occur in a pre-order traversal of that node's `body` term (members, then
   arguments, left to right), each `reference` leaf whose target is a local
   `expression` node of any form or a local `value`/`record_value`,
-  `value`/`tuple_value` or `value`/`option_value` node, and visits that node
+  `value`/`tuple_value` or `value`/`option_value` or `value`/`map_value` node, and visits that node
   next. For a record value, component references are followed in the node's
   stored field order; for a tuple value, in ascending position order; for an
   option value, its sole payload reference is followed. Each component
@@ -1926,6 +1999,7 @@ The closed `slot` variants, in canonical slot-kind order, are:
 | `state_condition` | none | A `state`/`state_clause`'s condition argument, FR-341. |
 | `hyper_match` | `index` | A `claim`/`hyperproperty`'s match conjunct at zero-based stored conjunct index, FR-402. |
 | `hyper_body` | none | A finite-domain `claim`/`hyperproperty`'s Boolean body, FR-402. |
+| `temporal_interval` | `formula_ordinal` | The authored interval member of the temporal operator at that formula visit, joined as specified below; it is not an expression operand. |
 
 Every slot has `kind` and exactly the other members its row states. A temporal
 slot on a behaviours-domain hyper claim joins through that claim's own body
@@ -1941,7 +2015,7 @@ operands in stored argument order, and stop at the Boolean operand of a
 subtree is visited in full for every incoming use. The walk's zero-based visit
 is the `formula_ordinal` used by its expression slots.
 
-Every other slot has the *expression walk*: start at its selected term and
+Every other slot except `temporal_interval` has the *expression walk*: start at its selected term and
 follow the same local expression and record/tuple/option-value references,
 in the same order and with the same application-term set, as the function
 body walk above. The selected term itself is included when it references a
@@ -2047,6 +2121,142 @@ An eligible slot with no row-bearing visit can return an empty cursor when
 the channel is present. Original setup/work denial and paid-prefix behavior
 retain their existing precedence; this rule creates no new limit, allowance
 or public carrier type.
+
+**Authored temporal interval members.** The producer SHALL retain each authored
+temporal interval through the existing source-map and consuming-use carriers.
+The `formula` row continues to select the whole operator expression; it SHALL
+NOT be repurposed to select the interval. The additional `temporal_interval`
+slot has exactly `kind` and `formula_ordinal`, counts formula visits by the
+existing formula walk and follows `hyper_body` in slot-kind order. Its walk
+has exactly one row-bearing visit, numbered 0, naming that operator's
+`application` and the same selected expression `occurrence` as its `formula`
+row. Its `term_ordinal` is 0. Its captured semantic path is relative to the
+interval site; the existing delta rule applies, starting with an empty path
+for this exact root. It does not walk bound expressions or create graph nodes.
+
+The existing closed `SourceMapEntry` admits one additional optional member,
+`temporal_intervals`. When present it is a nonempty array of closed objects
+with exactly `{operator_region, region, source_ordinal}`. Both region members
+use the existing `SourceRegion` type. `operator_region` is exactly a member
+of this entry's ordinary `regions`; `region` is the separately captured
+interval site associated with that selected operator region. It is not added
+to ordinary `regions`, whose non-overlap and whole-expression meanings stay
+unchanged. The entry has role `expression` and names an interval-capable
+temporal formula operator. There is at most one association for each exact
+`operator_region`; array order is the order of those selected regions in
+`regions`. The interval region has the same native source reference and is
+strictly contained in its paired operator region. These are checks on the
+explicit pair, never a procedure for choosing a region by width or position.
+
+`source_ordinal` is a safe nonnegative JSON integer capturing the operator's
+node ordinal in the original source formula arena, before lowering, graph
+sharing or wire traversal. It may have gaps because non-interval source nodes
+also occupy the arena. Every source interval site retains its original
+ordinal. Within one consuming declaration occurrence, distinct captured sites
+have distinct ordinals; repeated reaches of the same captured site retain its
+ordinal and every separate formula-visit row. The site identity here is the
+exact source-map entry and selected `operator_region` association, not equality
+of interval bounds or source text. The bytes reader checks this consistency
+within each declaration occurrence; it cannot verify the original arena order.
+These pairs are provenance outside structural identity preimages. They add
+no semantic node or occurrence; packages carrying them have different bytes,
+without changing graph or declaration identities.
+
+An interval row's `region` SHALL equal the member `region` of the association
+selected by its corresponding `formula` row's exact application, expression
+occurrence and whole-operator region. The interval fact lent to a caller is
+that row and its association's `source_ordinal`, with their original source
+reference. The map alone does not select a consuming declaration or visit;
+the use row alone does not authenticate which member of an operator was
+captured. The reader SHALL join both and lend no synthesized interval fact.
+Every nonnull canonical interval requires this pair and its interval-use row
+for each consuming formula visit. A written interval normalized to an unbounded
+operator, such as `[0 ms, *]`, also retains its pair and use row; the producer
+captures authored presence before normalization. On bytes alone, an otherwise
+unbounded operator has an interval slot exactly when its selected map
+association records one. The reader does not infer authored presence or absence
+from decoded bounds or `null`. An operator with neither an interval member nor
+a captured authored interval has no interval slot.
+
+While source forms and the selected source/embedding owners are available,
+the producer SHALL verify that each pair is the actual operator and interval
+site and that `source_ordinal` is its actual source-arena ordinal. The interval
+range is the entire written interval including its brackets, whitespace, bound
+text and units. Embedded source is resolved through the existing native
+source-owner mapping to original-source offsets, not wrapper-relative offsets.
+Missing, foreign or altered captures refuse before publication through the
+producer's existing source-provenance owner (FR-203). An emitter SHALL NOT
+manufacture the association from decoded bounds, a text search, source-map
+order, containment, a clause region, an operator region or a default region.
+
+The package-only reader verifies carrier consistency and selected-source
+references, as FR-203 and TC-988 require; it reads no original source text and
+does not certify that consistent bytes faithfully describe a source interval
+or its arena order. Changing a use row to select the whole operator is
+detectably inconsistent with the captured member pair and refuses. Changing
+the pair's interval region to equal its operator region also refuses the
+strict-containment rule. Coordinated changes to a pair and its uses that still
+satisfy every structural rule cannot establish source faithfulness; producer
+verification remains necessary. This contract makes no source-content
+authentication claim for those bytes.
+
+After ordinary graph, source-map and declaration-region checks, check these
+member associations in source-map/association array order before consuming-use
+rows. A missing/extra member, wrong JSON kind, malformed region or unsafe
+`source_ordinal` is `malformed_wire` at its exact member. A map entry on an
+ineligible node/role, an `operator_region` not in its entry, a descending pair,
+or an interval outside its paired source/bounds refuses
+`invalid_package`/`invalid-value`; loci are respectively the entry's
+`temporal_intervals`, the pair's `operator_region`, the descending pair, and
+the pair's `region`. A repeated selected `operator_region` refuses
+`invalid_package`/`conflicting-definition` at the later pair.
+
+For use rows, retain the existing row-array checks and their order. In the
+visit/application/term-ordinal step, additionally join an interval row to its
+formula row: a different application refuses at `application`, a different
+expression occurrence at `occurrence`, and a region unequal to the selected
+member pair at `region`, all `invalid_package`/`invalid-value`. For an interval
+row, selected-region membership in step 3 means membership in this explicit
+member association, not ordinary operator `regions`; declaration source and
+containment checks still apply. If that join finds a missing pair for a
+required interval, it refuses the same code/cause at
+`/source_map/{j}/temporal_intervals`, where `j` is the corresponding formula
+row's selected source-map entry. A missing corresponding formula row
+or required interval row refuses at `/checked_term_data/use_locations` only
+after all supplied rows pass. A `source_ordinal` reused for distinct captured
+sites of one consuming declaration refuses `invalid_package`/`invalid-value`
+at the later consumed pair's `/source_map/{j}/temporal_intervals/{k}/source_ordinal`.
+This check compares captured sites and does not sort or reconstruct source
+order. A slot whose formula ordinal is absent or names an interval-ineligible
+operator refuses at the row's `root/slot`; an interval visit other than 0
+refuses at `visit`. Existing duplicate-row, foreign-root and expression
+occurrence refusals retain their exact code, cause and pointer. No semantic
+refusal exposes a package or a partial interval fact.
+
+On a timed clause whose existing disposition is unsupported for punctuality,
+the consumer SHALL select the punctual site's least captured `source_ordinal`
+and report its exact interval region. Repeated reaches of that same site
+give the same locus. Graph-node order, canonical row order, formula preorder
+and region offsets SHALL NOT substitute for source-arena order. This provenance
+does not change timed classification: the bounded `eventually[2 ms, 2 ms]`
+on origin remains `BoundedWindow` with horizon 2, and supplied timed-trace
+semantics remain unchanged. Missing provenance is a provider failure before
+this unsupported disposition, never a span fallback or profile waiver.
+
+Admission, source capture/emission and lending SHALL prepay every new pair,
+comparison, source-order consistency check and retained walk/index/path
+storage on their existing caller-owned work/storage ledger, under the same
+provider reservation rules and native locations. The strict read uses its
+original native join budget; a lending call uses its original caller allowance
+including paid setup. It SHALL NOT create a default ledger, reset a paid
+prefix or introduce an interval-specific counter or quota. Denial retains the
+provider's typed work/storage outcome, attempted charge and first unpaid native
+locus (`Source(j)` for a member-map join, `Row(i)` for a use-row join, with
+existing root/node/path loci for their work). Native read-budget diagnostic
+and exhaustion rules are unchanged. No partial fact is lent; a denied cursor
+fuses and dropping it leaves the package unchanged. Retrying from that package
+requires an explicitly supplied sufficient caller allowance; prior charges
+are not refunded or hidden. TC-2090 specifies the exact and one-short controls.
 
 ## Structural node identity
 
@@ -2616,8 +2826,11 @@ request item, so nothing is left to key or replay.
 
 ## Body grammar
 
-A node's `body` is drawn from a closed grammar of five strata, and a
-`probabilistic_claim` body from the claim member below. No production names
+A node's `body` is drawn from a closed grammar of five strata, a
+`probabilistic_claim` body from the claim member below, or an
+`operation_contract` record body from
+[FR-825](FR-825-carry-the-requirement-records-of-a-checked-package.md)'s exact
+seven-binding production. No production names
 itself or a higher stratum, except the claim member, whose nesting the grammar
 caps at a fixed number of aggregates, and a `node_id` holds its operands as
 operand segments, never as nested node ids ("Operand index segments"), so the
@@ -2640,6 +2853,17 @@ than four other aggregates of it. A term outside these rules is outside the
 grammar. The schema spells the cap as five aggregate definitions, one per
 nesting level, the innermost being the Group stratum, so the claim member
 names itself in this prose only.
+
+**Operation-contract record body.** The `claim`/`operation_contract` form uses
+only [FR-825](FR-825-carry-the-requirement-records-of-a-checked-package.md)'s
+ordered record body, including its empty aggregate for an absent operation
+and for an absent population maximum. Its occurrence and population ordinal
+and present maximum are non-negative integer literals; its invariant is a
+Boolean literal. These record-specific aggregates do not extend the generic
+Group, Tuple or Member productions, and do not use the probabilistic claim
+member grammar. FR-825 retains ownership of record joins, reference targets,
+identity and first-refusal ordering; this grammar distinction does not admit
+an `operation_contract` form on another node tag.
 
 FR-640's claim needs the claim member because the Group, Tuple and Member
 strata stop one aggregate short of its bindings. Its `form` holds an `event`
@@ -5595,6 +5819,22 @@ or source text. The member coordinates in
 give the source order of the composition's members separately from this
 declaration order.
 
+**Composition fixed-point profile.** A `correspondence`/
+`component_composition` body's required `composition_profile` is `null` when
+the source composition has no `using` profile, or the exact
+`{authority, identity}` `DefinitionRef` selected by that source alias. The
+reader SHALL require a non-null value to equal exactly one
+`lock.profile_selections` row with role `composition_profile`; the only
+definition in this slice is `{authority: "agent-ix", identity:
+"filament.composition.guarantee-powerset/v1"}`. A wrong role, unselected,
+ambiguous or differing identity refuses `invalid_package`/
+`operation-law-unselected` at the body's `/composition_profile`. A body with
+`null` cannot authorize a cyclic fixed-point composition, even if the lock
+contains an unused composition profile. The selected DefinitionRef is part of
+the composition item's request identity, so a result for another profile
+cannot be reused. The V2 schema requires this member and admits only `null` or
+a closed `DefinitionRef`.
+
 **Rows of one declaration.** Names are unique per source declaration, not
 per row. One declaration can introduce several occurrences: a step relation
 has a `declaration` and a `claim` occurrence of its node; a hyper clause has a
@@ -6005,7 +6245,8 @@ the `operation_bodies` carrier; then FR-640's `probabilistic` reader
 checks; then FR-825's requirement-record step (`path_condition_frames`,
 `claim`/`value_validity` and `claim`/`operation_contract` nodes, then
 `requirement_items`); then the
-`checked_term_data` records; then the `protocol_correlation_occurrences`
+`checked_term_data` records; then the `type_invariant_forms` rows and coverage
+([FR-832](FR-832-carry-checked-type-invariant-facts.md)); then the `protocol_correlation_occurrences`
 rows, the last carrier step ([FR-831](FR-831-carry-the-authored-correlation-clauses-of-protocol-controls.md)). The owner
 join therefore outranks every carrier check: a clause function whose owner names
 no declared operation member refuses `missing_declaration`/`missing-selection` at
@@ -6137,7 +6378,25 @@ the five clause bindings are ordered reference aggregates. A `time_source`
 body is exactly `kind`, `unit` for `dense`, and exactly `kind`, `unit`,
 `model`, `operation`, `period` for `tick`; the operation reference is to a
 `state`/`operation_anchor`, and that anchor's `context` is the tick model. The
-source model equals the root model. A `clock_place` body is exactly `model`,
+source model equals the root model.
+
+For a selected model with an explicit timed owner (FR-415), the root's
+`model` names that owner's exact object-type model node; it does not replace
+the authenticated selected model that owns the state world. A `clock_place`
+SHALL keep that root `model` binding, while the first `resolved_path` row
+SHALL name the object type that actually declares its first member. The
+reader SHALL join that declaring type through the root's authenticated
+selected-model resolution, then check the remaining member/type chain by
+the existing row rules. This permits clocks declared by another object
+type of the same selected model without discarding them. It does not
+admit a declaring type solely because its URI has a matching package
+spelling: imported or composed declarations SHALL pass the existing
+authenticated model resolution, and a declaration of a foreign or
+unselected model SHALL refuse `invalid_package`/`malformed-clock-place` at
+its row. Original valid joins, including joins through admitted imported
+record/tuple/union types, remain valid.
+
+A `clock_place` body is exactly `model`,
 `path`, `resolved_path`: it has no `guards` field, the guards that constrain a
 place being the `clock_guard` nodes of the root and the predicate expressions of
 their parts, which a place cannot list without a cycle in a graph whose nodes
@@ -6381,7 +6640,16 @@ writes `=`, admitted in a guard because a guard may test equality, and excluded 
 node, nonnegative and in lowest terms. `operation` is a `reference` to a
 `state`/`operation_anchor` node of the root's model with no execution point
 (FR-342-AC-11), the one node that stands for the operation in every clause
-that names it. `point_anchor`, present exactly when the guard or reset comes
+that names it. For an explicitly selected timed owner, the operation
+anchor's `context` SHALL resolve within the same authenticated selected
+model as the root; it need not equal the owner's object-type node. Thus a
+root selecting `Pair` can retain a `Node::fire` guard or reset in that
+world. An operation urgency's `model` and `operation_name` SHALL resolve
+by that same world membership rule. A foreign or unselected operation
+context SHALL still refuse `invalid_package`/`timed-node-reference` at
+the reference. The tick source is different: its operation anchor's
+context SHALL still equal its explicit root model (FR-415).
+`point_anchor`, present exactly when the guard or reset comes
 from a source clause bound to an execution point, is a `reference` to the
 point-qualified `state`/`operation_anchor` node of the same context and
 operation, `pre{operation}` for a guard and `post{operation}` for a reset
@@ -7121,7 +7389,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-121 | The reader runs body steps in the order state-graph, temporal, abstraction, implementation-guarantee, composition, refinement, terminal, step-relation, hyperproperty, hybrid, timed-model, protocol, schedulability, after state checks and before operation checks. In a schema-valid package with independent abstraction, refinement and terminal defects and no earlier defect, the abstraction step reports first; repairing only that defect reports refinement, and then repairing only the refinement defect reports terminal. When a schema-valid package has a defect in its timed-model graph and protocol graph but no earlier defect, the timed-model step reports first, when that timed defect is repaired the protocol step reports, and when a hybrid defect is added the hybrid step reports before the timed-model step. | Test (TC-233) |
 | FR-322-AC-122 | A checked package containing each of the eight `timed_model` structural forms is admitted with each node's self `semantic_type`; removing, adding, reordering or changing the type/count of any required child is refused by the published wire schema. | Test (TC-367; `proposals/checked-package-v2/fixtures/positive-timed-model-nodes.json`, `timed-model-node-vectors.json`) |
 | FR-322-AC-123 | The timed root's `time_dimension` reference and source unit's `dimension_node_id` name the same nominal node, and that node is the selected base dimension `Time`. A dimension-name lookup, dimension equivalence, derived dimension or declaration-order inference never substitutes a different node. A mismatched root/unit reference or a unit of another dimension refuses `ill_typed`/`invalid-time-quantity`; changing the explicit binding changes the timed root's body. | Test (TC-367; TM-06, TM-07) |
-| FR-322-AC-124 | Every clock-place path step has exactly one matching `resolved_path` row; rows identify owner, member identity and declared type, and collection rows carry kind and bounds. The final row is the `Clock` terminal. The reader resolves rows against the selected model declaration without reopening source; an absent row, mismatched path, undeclared member, coherently forged member chain, wrong terminal type, or wrong collection bound refuses `invalid_package`/`malformed-clock-place` at the affected path step `/semantic_graph/nodes/{i}/body/members/1/value/members/{j}` or resolved-path row `/semantic_graph/nodes/{i}/body/members/2/value/members/{j}`. The positive `Order.clockMap["key"]` vector records the selected `Order` field as `Map<Text, Clock>`, its map-value slot, and terminal Clock. | Test (TC-367; TM-07, TM-15..TM-19, TM-22) |
+| FR-322-AC-124 | Every clock-place path step has exactly one matching `resolved_path` row; rows identify owner, member identity and declared type, and collection rows carry kind and bounds. The final row is the `Clock` terminal. The reader resolves rows against the authenticated selected model without reopening source; for an explicit timed owner, the first declaring type may differ from that root owner while resolving within the same selected model, as FR-415-AC-32 requires. An absent row, mismatched path, undeclared member, coherently forged member chain, foreign/unselected declaring type, wrong terminal type, or wrong collection bound refuses `invalid_package`/`malformed-clock-place` at the affected path step `/semantic_graph/nodes/{i}/body/members/1/value/members/{j}` or resolved-path row `/semantic_graph/nodes/{i}/body/members/2/value/members/{j}`. The positive `Order.clockMap["key"]` vector records the selected `Order` field as `Map<Text, Clock>`, its map-value slot, and terminal Clock. | Test (TC-367; TM-07, TM-15..TM-19, TM-22; CK-43) |
 | FR-322-AC-125 | A tick source's `operation` reference targets a `state`/`operation_anchor`; its anchor context equals both the tick source's `model` and the timed root's `model`, and its operation resolves as a declared operation of that model. A function node or an anchor of another model refuses `invalid_package`/`timed-node-reference` in the timed-model step. An unresolved name on a model-owned operation anchor is refused earlier by FR-342 as `missing_declaration`/`missing-name` at the operation member. A valid anchor advances time by the exact positive period per occurrence. | Test (TC-367; TM-08, TM-11, TM-20, TM-21) |
 | FR-322-AC-131 | `ExecutionPoint` has exactly `initialization{name: AnchorName}`, `handler{name: AnchorName}`, `pre{operation: AnchorName}` and `post{operation: AnchorName}` variants; each rejects unknown tags, missing/extra members and empty names. The state-clause application and operation-anchor body carry it at the locations FR-341/FR-342 specify, so a point is part of that node's body; omitting it is distinct from every point. | Test (TC-233) |
 | FR-322-AC-126 | I2 refuses a tick source that owns any clock place as `invalid_package`/`clock-without-dense-time` at the offending place node's `model` binding pointer `/semantic_graph/nodes/{place}/body/members/0/value/target`. A tick source with no places remains admissible; TM-23 starts from the positive tick fixture, adds the positive dense fixture's valid clock-place node to its root, and reports the appended place node's model pointer. | Test (TC-367; TM-23) |
@@ -7418,6 +7686,15 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-564 | UL-O-P01 preserves the authored Q1/Q2 and derived conjunction's contributing claim-name rows and regions, while consuming roots cover only each declaration's own node. UL-O-P02 retains every actual claim occurrence of equal authored declarations sharing an own node. UL-O-P03 proves eligibility is per declaration/claim row when one node is an own node for one declaration and a contributing node for another; neither node-wide exclusion nor least-claim selection loses a root. All genuine row regions and visit/term ordinals are unchanged. | Test |
 | FR-322-AC-565 | UL-O-R01..R06 preserve strict admission: a known non-own root is invalid at root/declaration, an unknown named ordinal at root/occurrence, a bad selected region at region, and missing authored coverage at /checked_term_data/use_locations. A supplied contributing row is refused before final missing coverage even when both defects occur. Earlier own-declaration ambiguity retains its claim-name refusal. No positive is obtained by deleting derived name rows, widening declaration regions or manufacturing source associations. | Test |
 | FR-322-AC-566 | UL-O-F01 requests a known derived contributing root from an admitted package with a present channel and receives typed missing_root after paid setup, while exact authored roots lend their own rows. UL-O-P04/F02 distinguish an absent channel's existing unavailable outcome from a present empty channel's eligible empty cursor and a non-own root's missing_root. Work denial and paid prefixes remain governed by AC-562; no factory or admission path substitutes a name/rank guess or resets a caller allowance. | Test |
+| FR-322-AC-567 | Native-source coverage contains only operation identities and node forms mapped from complete-V1 source by an FSpec source requirement. It excludes the intentionally no-producer forms listed in "Native source production scope" and `state`/`snapshot`; those exclusions do not alter package-reader conformance and do not block full qualification. Adding a source mapping makes its form coverage-required. | Inspection (FR-339; FR-350) |
+| FR-322-AC-662 | The existing source-map entry's closed `temporal_intervals` pairs and the `temporal_interval` consuming slot retain every authored temporal interval's exact original region, selected whole-operator association and source-arena ordinal. Formula rows continue to name whole operators. Original source/embedding resolution and producer source verification establish the captured fact; strict bytes admission checks the explicit map/use joins without source-text reconstruction. | Test |
+| FR-322-AC-663 | TC-2090's UL-I-P01 bytes-only punctual case lends exactly the authored `[2 ms, 2 ms]` region, distinct from its operator and declaration, and yields the source route's Unsupported/PunctualInterval locus. UL-I-P02 retains BoundedWindow horizon 2 and supplied timed-trace semantics. | Test |
+| FR-322-AC-664 | UL-I-P03/P04 retain distinct equal declarations, equal intervals at different formula visits, repeated reaches, original-source embedded offsets and captured source-arena ordinals. First unsupported punctual selection follows those ordinals even when graph, visit, row and region orders differ. Written intervals normalized to an unbounded operator retain their authored association. | Test |
+| FR-322-AC-665 | Each UL-I-R construction refuses with its stated existing typed code/cause/pointer, before unsupported classification and without a package or partial interval fact. The selected member-map join rejects whole-operator substitution; coordinated structurally consistent edits remain subject to the producer's source-faithfulness boundary. No inference or default region supplies an absent fact. | Test |
+| FR-322-AC-666 | UL-I-W01 prepays interval capture/publication, strict admission and typed lending on their respective original caller work/storage owners. Exact allowance succeeds; one short reports the first unpaid native locus and original provider outcome without a partial fact. Paid setup is retained, a denied cursor fuses and dropping/retrying preserves the package; no fresh default ledger, interval quota or refunded prefix is introduced. | Test |
+| FR-322-AC-661 | The producer emits FR-640-AC-16's mixed-profile package with both selected definitions as `temporal_profile` lock selections and with the exact infinite-trace `DefinitionRef` as canonical material of `Claim` itself, participating in its canonical structural reference semantics independently of `Other`'s event-position definition. Canonical visitation visits the selected reference, the typed read exposes it and emission retains it as part of `Claim`; a sidecar or external lookup keyed only by claim node identity fails this criterion. Neither lock order nor claim order changes which definition belongs to which claim. A lock containing the two definitions without that canonical per-claim contribution does not supply a readable LongRun selection. | Test |
+| FR-322-AC-659 | A `value`/`map_value` node names an admitted map type and carries an ordered aggregate of two-term entry aggregates (key, value); each literal or reference has the corresponding declared type, its dependency list is exactly the unique node-id-ascending referenced-target set, and its structural path carries the map type and referenced targets in entry order. Empty map values are admitted. The reader refuses an entry with a non-aggregate body, other than two terms, a key/value term whose literal `type` or target `semantic_type` differs from the map type, a wrong dependency set, or a path disagreement at the map-value node; body walks visit referenced keys then values in entry order and omit the map container as a term. | Test (TC-2091) |
+| FR-322-AC-660 | The V2 schema requires each `component_composition` body to carry `composition_profile`, either null or a closed DefinitionRef. A source composition selecting `filament.composition.guarantee-powerset/v1` carries that exact ref in the body and one matching lock `profile_selections` row with role `composition_profile`; the reader admits it. A missing member or malformed ref is `malformed_wire`; a non-null body ref without exactly one equal lock row of that role refuses `invalid_package`/`operation-law-unselected` at the body member. Existing node-index vectors carry explicit null when no profile is selected. | Test (TC-233, TC-985) |
 
 
 ### FR-322-AC-467

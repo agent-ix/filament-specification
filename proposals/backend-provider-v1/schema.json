@@ -203,8 +203,33 @@
       ]
     },
 
+    "ModelTransitionSite": {
+      "description": "The original native constructor site; only Argument has a zero-based exact native index.",
+      "oneOf": [
+        {"type": "object", "required": ["type"], "properties": {"type": {"const": "operation"}}, "additionalProperties": false},
+        {"type": "object", "required": ["type"], "properties": {"type": {"const": "receiver"}}, "additionalProperties": false},
+        {"type": "object", "required": ["type", "index"], "properties": {"type": {"const": "argument"}, "index": {"$ref": "#/$defs/U64String"}}, "additionalProperties": false}
+      ]
+    },
+    "ModelTransitionDiagnostic": {
+      "description": "FR-272: the closed original semantic model-transition refusals; byte limits and allocator failures keep their existing families.",
+      "type": "object",
+      "required": ["code", "cause"],
+      "properties": {"code": {"const": "invalid_model_transition"}, "cause": {"type": "string"}, "detail": {}},
+      "oneOf": [
+        {"properties": {"cause": {"const": "noncanonical-text"}, "detail": {"type": "object", "required": ["site"], "properties": {"site": {"$ref": "#/$defs/ModelTransitionSite"}}, "additionalProperties": false}}, "required": ["detail"]},
+        {"properties": {"cause": {"const": "null-receiver"}, "detail": {"type": "object", "required": ["site"], "properties": {"site": {"type": "object", "required": ["type"], "properties": {"type": {"const": "receiver"}}, "additionalProperties": false}}, "additionalProperties": false}}, "required": ["detail"]},
+        {"properties": {"cause": {"const": "noncanonical-identity"}}, "not": {"required": ["detail"]}}
+      ],
+      "additionalProperties": false
+    },
     "DiagnosticCause": {
       "description": "FR-272: a typed diagnostic cause: its code family, its closed variant and, keyed by FR-272 payload names, the payload the variant requires.",
+      "allOf": [
+        {"if": {"properties": {"code": {"const": "invalid_model_transition"}}, "required": ["code"]}, "then": {"$ref": "#/$defs/ModelTransitionDiagnostic"}},
+        {"if": {"properties": {"cause": {"enum": ["noncanonical-text", "null-receiver", "noncanonical-identity"]}}, "required": ["cause"]}, "then": {"properties": {"code": {"const": "invalid_model_transition"}}}},
+        {"if": {"oneOf": [{"properties": {"code": {"const": "stage_limit_exceeded"}, "cause": {"const": "input-bytes-exceeded"}}, "required": ["code", "cause"]}, {"properties": {"code": {"const": "resource_exhausted"}, "cause": {"const": "allocation-failed"}}, "required": ["code", "cause"]}]}, "then": {"properties": {"detail": {"properties": {"site": {"$ref": "#/$defs/ModelTransitionSite"}}}}}}
+      ],
       "type": "object",
       "required": ["code", "cause"],
       "properties": {
@@ -1477,6 +1502,7 @@
     "CertificateNodeId": {"description": "FR-201 canonical structural NodeId used in certificate identity JSON. Its path encodes canonical identity, not checked-package-v2 wire references.", "type": "object", "required": ["package", "path", "ordinal"], "properties": {"package": {"$ref": "#/$defs/Nonempty"}, "path": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/CertificatePathSegment"}}, "ordinal": {"$ref": "#/$defs/Count"}}, "additionalProperties": false},
     "CertificatePathSegment": {"description": "One canonical FR-201 path segment: an authored string or a recursively nested structural NodeId.", "oneOf": [{"type": "string"}, {"$ref": "#/$defs/CertificateNodeId"}]},
     "CertificateIdentity": {"description": "FR-412/FR-479: the structural identity binding a certificate to its obligation: the obligation node, optional owning domain-model identity and ordinal, compared componentwise. model is required and null for an obligation with no owner; its referenced subject model is not substituted. node_id uses certificate identity JSON, not checked-package-v2 wire PathSegment.", "type": "object", "required": ["node_id", "model", "ordinal"], "properties": {"node_id": {"$ref": "#/$defs/CertificateNodeId"}, "model": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/Nonempty"}]}, "ordinal": {"$ref": "#/$defs/Count"}}, "additionalProperties": false},
+    "PositiveInfinityValue": {"description": "FR-412: the explicitly derived positive-infinity value in an expected-reward exact proof.", "type": "object", "required": ["positive_infinity"], "properties": {"positive_infinity": {"const": true}}, "additionalProperties": false},
     "ProbabilityCertificate": {
       "description": "FR-412, FR-725: three disjoint arms: existing forms, the two unchanged reset projections, or the General region-corner initial-envelope projection. A delay-weighted form cannot fall back to the legacy reader. Schema admission does not establish native numerical or causal premises.",
       "oneOf": [
@@ -1493,14 +1519,17 @@
         "identity": {"$ref": "#/$defs/CertificateIdentity"},
         "objective": {"description": "FR-412 owns the objective's members.", "type": "object", "minProperties": 1},
         "kind": {"enum": ["lower", "upper", "exact", "long-run", "conditional"]},
-        "values": {"type": "array", "items": {"type": "object", "required": ["state", "value"], "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "value": {"$ref": "#/$defs/Rational"}}, "additionalProperties": false}},
+        "values": {"type": "array", "items": {"type": "object", "required": ["state", "value"], "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "value": {"oneOf": [{"$ref": "#/$defs/Rational"}, {"$ref": "#/$defs/PositiveInfinityValue"}]}}, "additionalProperties": false}},
         "ranking": {"type": "array", "items": {"type": "object", "required": ["state", "rank"], "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "rank": {"$ref": "#/$defs/Count"}}, "additionalProperties": false}},
         "policy": {"type": "array", "items": {"type": "object", "required": ["state", "choice"], "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "choice": {"$ref": "#/$defs/ProbabilityPolicyChoice"}}, "additionalProperties": false}},
         "components": {"type": "array", "items": {"type": "object", "required": ["value", "gain", "bias"], "properties": {"zero_weight": {"$ref": "#/$defs/LongRunClassPair"}, "value": {"$ref": "#/$defs/Rational"}, "gain": {"$ref": "#/$defs/Rational"}, "bias": {"type": "array", "items": {"type": "object", "required": ["state", "value"], "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "value": {"$ref": "#/$defs/Rational"}}, "additionalProperties": false}}, "policy": {"description": "FR-412 \"Long-run certificate wire shape and witnesses\": present exactly under minimum or maximum, one row per state of the component, absent under workload.", "type": "array", "items": {"type": "object", "required": ["state", "choice"], "properties": {"state": {"$ref": "#/$defs/ProbabilityProductKey"}, "choice": {"$ref": "#/$defs/ProbabilityPolicyChoice"}}, "additionalProperties": false}}}, "additionalProperties": false}},
         "conditional": {"$ref": "#/$defs/ProbabilityConditional"}
       },
       "additionalProperties": false,
-      "allOf": [{"description": "FR-725-AC-3/5: existing timed-product families retain lower/upper/exact kinds and reject component/conditional payloads; untimed long-run and conditional certificates are unchanged.", "if": {"required": ["objective"], "properties": {"objective": {"required": ["profile", "timed"], "properties": {"profile": {"const": "filament.probability-objective/timed-product/v1"}}}}}, "then": {"properties": {"kind": {"enum": ["lower", "upper", "exact"]}, "components": false, "conditional": false}}}],
+      "allOf": [
+        {"description": "FR-725-AC-3/5: existing timed-product families retain lower/upper/exact kinds and reject component/conditional payloads; untimed long-run and conditional certificates are unchanged.", "if": {"required": ["objective"], "properties": {"objective": {"required": ["profile", "timed"], "properties": {"profile": {"const": "filament.probability-objective/timed-product/v1"}}}}}, "then": {"properties": {"kind": {"enum": ["lower", "upper", "exact"]}, "components": false, "conditional": false}}},
+        {"description": "FR-412-AC-45: only an exact expected-reward profile admits an explicit positive-infinity value; all other certificates remain finite-rational.", "if": {"required": ["kind", "objective"], "properties": {"kind": {"const": "exact"}, "objective": {"required": ["profile"], "properties": {"profile": {"enum": ["filament.probability-objective/expected-reward/v1", "filament.probability-objective/dtmc-expected-reward/v1", "filament.probability-objective/cyclic-mdp-expected-reward/v1"]}}}}}, "then": {}, "else": {"properties": {"values": {"items": {"properties": {"value": {"$ref": "#/$defs/Rational"}}}}}}}
+      ],
       "not": {"required": ["objective"], "properties": {"objective": {"required": ["timed"], "properties": {"timed": {"anyOf": [{"required": ["form"], "properties": {"form": {"const": "delay-weighted-long-run"}}}, {"required": ["semantics"]}, {"required": ["reading"]}, {"required": ["projection"]}]}}}}}
     },
     "DelayLongRunRawKey": {
@@ -1946,7 +1975,7 @@
     "DiagnosticNativeStopped": {
       "description": "FR-331: exact native admission incomplete/fault or catalog-only stop class. Admission incomplete retains structured native fields and its ordered typed path, even if empty.",
       "type": "object", "required": ["type", "outcome", "diagnostic"],
-      "properties": {"type": {"const": "native-stopped"}, "outcome": {"enum": ["incomplete", "fault", "stopped"]}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}, "where": {"$ref": "#/$defs/Where"}},
+      "properties": {"type": {"const": "native-stopped"}, "outcome": {"enum": ["incomplete", "fault", "stopped"]}, "diagnostic": {"allOf": [{"$ref": "#/$defs/DiagnosticCause"}, {"not": {"properties": {"code": {"const": "invalid_model_transition"}}, "required": ["code"]}}]}, "where": {"$ref": "#/$defs/Where"}},
       "allOf": [{"if": {"properties": {"outcome": {"const": "incomplete"}}}, "then": {"properties": {"diagnostic": {"required": ["detail"], "properties": {"detail": {"required": ["path"], "properties": {"path": {"type": "array", "items": {"$ref": "#/$defs/DiagnosticAdmissionPathStep"}}}}}}}}}],
       "additionalProperties": false
     },
@@ -2011,8 +2040,8 @@
         "fingerprint": {"description": "FR-331: when the item used fingerprint mode, echoes the selected width, exact seed and number of canonical state-key input occurrences; present for clean outcomes and replayed violations.", "$ref": "#/$defs/FingerprintAccounting"},
         "spill_memory_ceiling_bytes": {"description": "FR-331: the caller-selected resident-memory ceiling applied to the spill-backed frontier and seen set, echoed when supplied.", "$ref": "#/$defs/PositiveCount"},
         "witness_samples": {"description": "FR-392.", "$ref": "#/$defs/Count"},
-        "limits": {"description": "FR-391, FR-392, FR-408, FR-439, FR-428: the effective value of each limit the run used, defaults included.", "$ref": "#/$defs/CountMap"},
-        "reached": {"description": "FR-439, FR-428: the limits the run reached.", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/LimitName"}},
+        "limits": {"description": "FR-331 accounting limit scope; FR-391, FR-392, FR-408, FR-439, FR-428: effective consumed item-owned producing-configuration limits, including defaults and checker budgets explicitly assigned to the item kind; excludes independent auxiliary limits, host compilation/provision budgets and computed working ceilings.", "$ref": "#/$defs/CountMap"},
+        "reached": {"description": "FR-331 accounting limit scope; FR-439, FR-428: only limits in the item-owned limits map that the run reached; an independently configured auxiliary stop does not mark a same-named item-owned limit reached.", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/LimitName"}},
         "constraint": {"description": "FR-382, FR-385: the state constraint the run used.", "$ref": "#/$defs/NodeId"},
         "warnings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/Warning"}},
         "load_buffering_diagnostics": {"$ref": "#/$defs/LoadBufferingDiagnosticStream"},

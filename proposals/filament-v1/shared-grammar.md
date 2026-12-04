@@ -1090,7 +1090,8 @@ checked component packages. FR-491 owns its static meaning, refusals,
 dependency graph and derived slots.
 
 ```ebnf
-composition-decl    = 'compose', ident, 'rule', composition-rule, '{',
+composition-decl    = 'compose', ident, 'rule', composition-rule,
+                      [ 'using', ident ], '{',
                       component-decl, component-decl, { component-decl },
                       { composition-member }, '}' ;
 composition-rule    = 'assume-guarantee' | 'protocol-refinement'
@@ -1272,7 +1273,7 @@ aggregate-term = ( 'count' | 'sum' | 'min' | 'max'
 window         = '[', horizon, ',', horizon, ']' ;
 temporal-primary =/ aggregate-atom ;
 
-time-decl      = 'time', ident, ( 'dense'
+time-decl      = 'time', ident, [ '::', member-name ], ( 'dense'
                                 | 'tick', qualified-name, 'period', quantity-literal ),
                  'unit', qualified-name, ';' ;
 time-invariant = 'time', 'invariant', ident, 'when', block,
@@ -1600,7 +1601,7 @@ predicate rules; T selects timestamped-event finite-window meaning. The binding
 declares a seconds-based exact clock role `refund-clock` and keeps each order,
 payment effect and refund relationship explicit.
 
-```quire
+```filament
 predicate RefundMatches using S
     (sample: M::RefundSample, payment: M::PaymentId, amount: M::Amount): Boolean {
   present(sample.refund) and

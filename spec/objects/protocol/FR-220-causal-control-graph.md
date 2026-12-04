@@ -39,7 +39,7 @@ components (Identity and comparison).
 ## Invariants
 
 The clauses the graph enforces over its own properties. Each clause owns one
-`quire` fence under its own `### <clauseId>` heading.
+`filament` fence under its own `### <clauseId>` heading.
 
 Finiteness, acyclicity and the authored origin of every edge are stated over
 the authored causal, branch and progress edges, which this artifact describes
@@ -53,7 +53,7 @@ A labeled choice is an authored control node of this graph
 ([FR-227](FR-227-owned-choice.md): "a choice is an authored control node in the
 causal control graph").
 
-```quire
+```filament
 forall(c in self.choices: contains(self.node_occurrences, c.occurrence))
 ```
 

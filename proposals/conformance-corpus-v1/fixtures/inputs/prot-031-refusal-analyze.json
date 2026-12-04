@@ -1,0 +1,73 @@
+{
+  "format": "native-analyze/1",
+  "request": {
+    "program": {
+      "source": {
+        "file": "prot-031-refusal.native",
+        "authority": "example",
+        "identity": "recommendation",
+        "document": "Recommendation",
+        "formal_revision": 1
+      }
+    },
+    "models": [
+      {
+        "format": "semantic-ir/2.0.0",
+        "source": {
+          "file": "prot-031-model.json",
+          "authority": "example",
+          "identity": "counter-model",
+          "document": "Counter",
+          "formal_revision": 1
+        }
+      }
+    ],
+    "documents": [
+      {
+        "file": "prot-031-start.json"
+      }
+    ],
+    "subject": {
+      "initial_states": [
+        {
+          "authority": "example",
+          "identity": "recommendation-start"
+        }
+      ],
+      "universes": [
+        {
+          "authority": "example",
+          "identity": "recommendation-start"
+        }
+      ],
+      "protocol": {
+        "protocol": "Review",
+        "over": {
+          "reference": {
+            "population": "ix://test/counter/counters",
+            "key": "counter"
+          }
+        },
+        "roles": {
+          "Auditor": {
+            "type": "model-binding",
+            "selection": "test/counter"
+          },
+          "Seller": {
+            "type": "model-binding",
+            "selection": "test/counter"
+          }
+        }
+      }
+    },
+    "items": [
+      {
+        "claim": "Review",
+        "kind": "temporal-satisfaction",
+        "temporal": {
+          "item_kind": "deadlock-freedom"
+        }
+      }
+    ]
+  }
+}

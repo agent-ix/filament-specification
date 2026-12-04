@@ -347,16 +347,22 @@ long-run form.
   `Pr(act) = 0`, and that is decided by graph reachability: no activating
   state is reachable from the initial state along steps of positive
   probability. A vacuous reading reads no ratio.
-- **Under every scheduler, and under a workload with free delays,** the
+- **Under every scheduler, and under a workload with residual choices,** the
   value for a `>=` bound is the minimum, and for a `<=` bound the maximum,
   of the conditional value over the schedulers (with a fairness set, the
-  fair schedulers; under a workload with free delays, the choices of those
-  delays) that activate with positive probability. The ratio of a
+  fair schedulers; under a workload, the choices of free delays and optional
+  physical-lock ends that
+  [FR-421](../temporal/FR-421-check-probabilistic-timed-claims-exactly.md)
+  "Optional ending under a workload" allocates) that activate with positive
+  probability. The ratio of a
   separately optimised numerator and denominator is not this optimum. It is computed exactly by the reset construction for
   conditional probabilities in Markov decision processes: every state from
   which activation is no longer reachable steps back to the initial state,
   and every end component that holds no activating state gains a step back
-  to the initial state. Each first activating state is terminal and valued
+  to the initial state. An independently proved optional physical-lock end
+  before first activation also permits a step back to the initial state,
+  retaining every original outgoing action while activation remains reachable.
+  Each first activating state is terminal and valued
   by the optimal value of the form read from it. The optimal expected
   terminal value of the reset process, over its schedulers that reach a
   terminal state with probability 1, is the conditional optimum. The

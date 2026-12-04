@@ -1,0 +1,7 @@
+language "ix:native" edition "1-draft";
+domain "conformance/inheritance";
+object Base { x: Integer; }
+object Left extends Base { x: Integer redefines Base::x; }
+object Right extends Base { x: Integer redefines Base::x; }
+object Join extends Left, Right {}
+population members: Base;

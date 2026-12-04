@@ -23,6 +23,12 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-521
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-739
+    type: references
+  - target: ix://agent-ix/filament-spec-language/FR-267
+    type: references
+  - target: ix://agent-ix/filament-spec-language/FR-663
+    type: references
   - target: ix://agent-ix/filament-spec-language/FR-620
     type: traces_to
   - target: ix://agent-ix/filament-spec-language/FR-621
@@ -33,6 +39,12 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-spec-language/FR-286
     type: depends_on
+  - target: ix://agent-ix/filament-spec-language/FR-640
+    type: references
+  - target: ix://agent-ix/filament-spec-language/FR-660
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-484
+    type: references
 ---
 # FR-520: Carry an analyze request and its result as one document pair
 
@@ -63,6 +75,8 @@ members:
 | `package` | 0..1 | A selection `{directory}` naming the checked-package handoff directory (FSL FR-517) that holds an existing `filament.checked-package/v2` artifact (FR-322), resolved against the request document's directory. The analysis admits the directory's `checked-package.json` with the checked-package reader, with no source compiled, and attaches the identity rows of its required `identities.json` and the equality rows of its optional `equality.json`, each read by its strict reader; those rows are the identity witness a package read from its bytes needs, and they come from those files only, never from the package bytes (FSL FR-531). A directory, `checked-package.json` or `identities.json` that is absent refuses the request `invalid_package`, `missing-file`, naming the path; an identity file its reader refuses refuses `invalid_package` with `malformed-file`, `unknown-format`, `unjoined-row` or `native-witness`, and a present equality file its reader refuses with `refused-file`, each naming the file (FSL FR-850). |
 | `models` | 0..* | Domain model selections `{format, source}`, each `source` a source selection as for `program`, as the native run request carries them (FR-323): `format` `semantic-ir/2.0.0` selects a domain package document, and `native-model-unit/1` an FSL model unit that FSL compiles to its domain package document before admission (FSL FR-710); any other format refuses `invalid-request`, exit `20`, naming `models` and the format. |
 | `libraries` | 0..* | `{identity, source, refinement_internals?, integer_division?}` library selections: `identity` is the library's package identity, `source` a source selection as for `program`, `refinement_internals` that library's refinement internals (below), and `integer_division` that library's integer-division law name (below), as the native run request's dependency entries carry them (FR-323 `DependencyEntry`). |
+| `clocks` | 0..1 | The clock configurations the program compiles under, an object keyed by clock name, in FSL FR-640's `Inputs` form. Allowed only with `program`; beside `package` it refuses the whole request `invalid-request`, exit `20`, naming `clocks`. |
+| `extensions` | 0..* | Request-supplied extension definitions, in FSL FR-660's form. Admitted with `program` and with `package`: on the package route they supply the definition catalog the package is read against. |
 | `refinement_internals` | 0..1 | The program's own refinement internals: one JSON value naming, for each refinement the program declares, the internal names its abstract side reads (FR-375), handed to compilation unchanged. Absent means the empty list. The same member on a `libraries` entry names that library's refinements only. |
 | `integer_division` | 0..1 | The program's integer-division law name, `euclidean`, `floor` or `truncating`, as the native run request carries it (FR-301, FR-570): it selects the law for every program unit's `div` and `rem`, composes with a header law as FR-570 states, and never reaches a library, which takes only its own `integer_division`. An unknown name refuses `unknown_profile` `unsupported-selection` before any source is read; a member beside `package` refuses `invalid-request`. |
 | `documents` | 0..* | `{file}` or `{file, identity}` selections of supplied documents: initial-state snapshots (`filament.state.snapshot/v1`), supplied finite protocol traces (`trace`, below) and FR-737 protocol recordings (`recording`, below). Each is provisioned under the `{authority, identity}` it declares for itself; a stated `identity` must equal it, and binds a recording that declares none (FR-821). A second document under one identity refuses `invalid-request`. |
@@ -71,15 +85,16 @@ members:
 | `boundary` | 0..1 | The run's observe boundary, `model-state` or `observe-only` ([FR-822](../protocol/FR-822-declare-observe-only-protocol-boundaries-and-typed-recommendations.md) "Run-wide observe mode"). Absent means `model-state`: FR-182's run-wide boundary alone. `observe-only` treats every role and the whole `run` control of each protocol the request steps as observe-only and refuses the run at each offending action before any step. Another value refuses `invalid_runtime_input`/`invalid-value` at `/request/boundary`. The member is part of the request identity. |
 | `subject` | 0..1 | The default model subject `{initial_states, universes, proof_bounds}` in FR-331's `temporal.subject` spelling; each reference names a provisioned document by `{authority, identity}`. It, and an item's `temporal.subject`, may carry `protocol`, a protocol binding `{protocol, over, roles, capacities}` in FR-433's `protocol-subject` spelling without `type`: the subject is then the protocol subject of that clause over the model subject (FR-425), its outermost `parallel` controls resolved by `memory` (FR-434). `protocol` names a protocol clause by qualified name; `over` is required and binds the clause's `over` parameter to exactly one object reference of its population universe (FR-425, FR-433); `roles` binds each static role on a model type to `{"type": "model-binding", "selection": <identity>}`; `capacities` is FR-785's capacity binding. The binding is closed, and the request writer carries it into the item's FR-331 `temporal.subject` as the member `protocol`. |
 | `items` | 0..* | The analysis items below. |
-| `limits` | 0..1 | `{accounting, observation, normalization}`, each optional: `accounting` is any subset of the ten `filament.value.accounting/v1` counters, each a JSON integer from 0 to 2^53 - 1, an omitted counter taking its published default (FR-461); `observation` and `normalization` are the observation and model-normalization limits FR-461 names, each with its published default. |
+| `limits` | 0..1 | `{accounting, observation, normalization}`, each optional: `accounting` is any subset of the ten `filament.value.accounting/v1` counters, each a JSON integer from 0 to 2^53 - 1, an omitted counter taking its published default (FR-461); `observation` and `normalization` are the observation and model-normalization limits FR-461 names, each with its published default. The `native-generate/1` request reuses these members and additionally admits its two operation-specific dotted setting names as direct members of this object, as specified by FR-834; those names are not members of a `native-analyze/1` request. |
 | `deadline_ms` | 0..1 | The run's deadline in milliseconds, a JSON integer from 0 to 2^53 - 1 (9007199254740991), the largest integer every JSON reader holds exactly. Absent means no deadline. |
+| `invocation` | 0..1 | The caller-selected four-label invocation `DocumentRef` (FR-012) carried by any analyzer-generated function replay. When an item can produce a function-target replay, FSL FR-620 requires this member. It is provenance only: it does not supply or replace arguments, and FSL does not derive it from the package, source identity, request id, snapshot or transcript. |
 | `require_certified` | 0..1 | Boolean. When absent, the default is `true` if the selected program or checked package lock contains the `assurance_profile` selection for `filament.assurance.certified/v1` (FR-001, FR-322), and `false` otherwise. An explicit `true` or `false` overrides that default. When true, a proof whose `certification` would be `uncertified` or `trusted` settles `inconclusive`, `proof-not-certified{basis, certification}` (FR-331 "Certification", FSL FR-1052). Any other JSON value refuses the whole request `invalid-request`, exit `20`, naming `require_certified`. The member is part of the request identity. |
 
 An analysis item has these members:
 
 | Member | Multiplicity | Meaning |
 | --- | --- | --- |
-| `claim` | 0..1 | The declared qualified name of the checked declaration the item decides: a temporal or state clause, a state-graph claim, a hyper clause, a refinement declaration, a schedulability or response claim, a probabilistic claim, a protocol clause, or, for a derived item, the declaration the derived item anchors at (FR-368 "Claim and anchor of a derived or refinement item"). Absent only for a `simulation` item. |
+| `claim` | 0..1 | The declared qualified name of the checked declaration the item decides: a temporal or state clause, a state-graph claim, a hyper clause, a refinement declaration, a schedulability or response claim, a probabilistic claim, a protocol clause, a function with a `Boolean` result, for a `value-validity` item, which denotes the function's body root ([FR-484](../ir-proof/FR-484-check-value-validity-items.md) "Claim"; FR-290), or, for a derived item, the declaration the derived item anchors at (FR-368 "Claim and anchor of a derived or refinement item"). Absent only for a `simulation` item. |
 | `kind` | 0..1 | The FR-290 kind, or `simulation` for a simulation item (below). Absent means the one kind FR-290 admits for the claim's declaration family; absent on a family that admits several refuses the item `invalid-request` `absent-kind`. |
 | `backend` | 0..1 | A `BackendId` the caller names. |
 | `required` | 0..1 | Boolean, default `true`: whether the result's `aggregate` counts this item, so that complete aggregate success needs it settled `proved` or `measured`. |
@@ -93,7 +108,8 @@ An analysis item has these members:
 - **Request members.** The request carries the program or checked-package
   selection, domain packages, libraries and refinement internals in the
   native run request's spelling; supplied `documents` (snapshots and finite
-  protocol traces) provisioned under their own identities; `memory`
+  protocol traces) provisioned under their own identities; `clocks` and
+  `extensions` in FSL FR-640's and FR-660's spelling; `memory`
   selections, `diagnostics`, a default `subject`, `items`, shared `limits` and
   an optional `deadline_ms`, spelled as the tables in "Document members" state.
 - **Diagnostic grant and ownership.** The tool SHALL admit `diagnostics`
@@ -180,6 +196,74 @@ An analysis item has these members:
 - **Canonical bytes.** The tool SHALL write the result in its RFC 8785 (JCS)
   canonical encoding.
 
+### Document admission refusal on a native item
+
+When an admitted native analysis item is declined because its selected
+[FR-739 finite trace population](../analysis/FR-739-supply-and-read-a-declared-finite-trace-population.md)
+fails admission, the tool SHALL carry the admission diagnostic in that item's
+existing `diagnostics` array (FSL FR-621), beside its terminal `record`.
+The entry SHALL use the existing native `OutcomeDiagnostic` member contract
+of [FSL FR-286](ix://agent-ix/filament-spec-language/FR-286), including its
+typed `locus`, rather than the provider diagnostic's member contract.
+The item's `record.diagnostic` SHALL remain the closed FR-331
+`{code, cause, detail}` cause, without a `locus`, `message`, `details` or
+other added member. This composition changes neither the item's settlement
+owner nor its category, terminal cause, admitted request or accounting.
+
+For this admission refusal, `item.diagnostics` SHALL contain exactly one
+native entry for the admission owner's first reported failure. Its `code`
+and `cause` SHALL equal the terminal diagnostic's code and cause. Its
+`message` SHALL retain the admission owner's original human message
+unchanged, and its other members SHALL follow FSL FR-286's existing native
+diagnostic rules. In particular, native `details` is not a copy or an
+extension of terminal `detail`. The tool SHALL NOT append a second entry
+for the same failure or also put it in the document-level `diagnostics`.
+The enclosing request remains admitted; unrelated items and independently
+reported document diagnostics retain their existing settlement and order.
+
+The native entry's `locus` SHALL be the `document` form of
+[FSL FR-267](ix://agent-ix/filament-spec-language/FR-267) and
+[FSL FR-663](ix://agent-ix/filament-spec-language/FR-663), with every member
+those requirements assign. It SHALL retain the selected population's
+provisioned document identity, the actual retained caller path and the
+exact RFC 6901 pointer relative to the population document. A retained
+path SHALL NOT be replaced with `null` or reconstructed from the document
+identity. The writer SHALL use the existing null conditions for `document`,
+`path`, `object` and `member`; it SHALL NOT fabricate a source region,
+snapshot object, outer-request pointer or `detail.document_pointer`.
+
+When the item has no such admission diagnostic, this rule adds no entry.
+FSL FR-290's unusable-provider-counterexample `{code, cause, reason}` item
+diagnostic keeps its existing applicability and spelling; it is not converted
+to a native admission diagnostic. A population admission decline does not
+also claim that a provider returned an unusable counterexample.
+
+### Worked population refusal carrier
+
+An admitted item selects the provisioned population identity
+`{"authority":"test","identity":"population"}`, supplied under caller
+path `inputs/population.json`. Its second trace repeats the first trace's
+identity. Suppose the admission owner reports its first failure as
+`invalid_runtime_input`/`invalid-value`, message `duplicate trace identity`,
+at `/traces/1/identity`. Its native diagnostic has no other applicable
+detail or hint. The exact native entry carried once at
+`items[0].diagnostics[0]` is:
+
+```json
+{"cause":"invalid-value","code":"invalid_runtime_input","details":null,"locus":{"kind":"document","document":{"authority":"test","identity":"population"},"path":"inputs/population.json","pointer":"/traces/1/identity","object":null,"member":"identity"},"message":"duplicate trace identity"}
+```
+
+The example fixes the admission owner's input message for this projection
+check; it does not define a new message catalog. The terminal record keeps
+its own `declined` result and existing cause/detail, with no locus injected
+into `record.diagnostic`. The root `diagnostics` receives no copy. If the
+same population was supplied without a caller path, the locus has
+`path:null` and otherwise retains the same document identity and pointer.
+Changing the selected document, replacing the pointer with a pointer into
+the request, dropping the known path, changing the original message, or
+duplicating the entry breaks the composition contract even if the result
+still says `declined`.
+
 ## Result schema
 
 The analyze result is a `filament-outcome/1` document, so its schema is the
@@ -189,7 +273,9 @@ document it describes (FSL FR-286 "Published schema"). That schema's
 `analyze` branch, selected by `operation` `analyze`, requires the
 `aggregate` and `registry` members and describes each result item, the
 `simulation` item included, with every member "Result items" lists, in
-FR-331's spellings. It closes every object whose member names the format
+FR-331's spellings. The native item diagnostic composition above uses that
+same outcome schema and native diagnostic definition; it adds no member to
+the provider `DiagnosticCause` schema. It closes every object whose member names the format
 fixes, and describes a map keyed by names the program declares with
 `additionalProperties`. The language implementation's completeness test
 fails when a member in a writer's declared member list is absent from the
@@ -232,6 +318,10 @@ a character from U+E000 to U+FFFF.
 | FR-520-AC-11 | Source and checked-package `native-analyze/1` requests admit the exact FR-331 `diagnostics.load_buffering` grant, including zero and u64::MAX canonical strings. Missing, extra, numeric, negative, leading-zero or overflowing grant members refuse the whole request `invalid-request`, exit `20`, naming `diagnostics` and the offending member. A required pre-check without the grant refuses before applicable dispatch; a legacy request without required diagnostic work remains admitted without it. | Test |
 | FR-520-AC-12 | Two applicable result-settled items share one diagnostic owner across their invocations and contexts: work and retained usage are cumulative without reset or refund, denied charges do not increase usage, and only expansion candidates reset per expansion. Each carries FR-331's completion stream and cumulative usage snapshot, including incomplete with its actual structured cause when a bound stops work or context is unavailable. Nonapplicable and disposition-settled items have no stream; absence establishes no completion fact. | Test |
 | FR-520-AC-13 | Varying the diagnostic grant or stopping only diagnostic work preserves the native verdict, obligation and request semantic identities, verdict usage, proof basis, counterexample, evidence and warning endpoint identities. An exhausted frontier completes; an unexhausted frontier retains validated pairs and reports incomplete even with no warnings. Zero allowance completes only when no charge is owed. Genuine verdict-phase cancellation retains its existing authority. | Test |
+| FR-520-AC-14 | A `native-analyze/1` request may carry `invocation`, exactly the four labels `authority`, `identity`, `revision_namespace` and `revision` of FR-012's `DocumentRef`. When an analyzed item emits a function-target replay from its counterexample, the request's invocation is carried unchanged as `replay.invocation` and as `replay.source.invocation` on the `Witness` or `Input` source arm; the two replay references are equal. No identity is synthesized from the package, source, request id, snapshot or transcript. A non-function replay carries neither invocation member. This criterion does not change direct `ClaimFree` function replay requests: they carry `replay.invocation` without `replay.source.invocation`, per FSL FR-071. | Test |
+| FR-520-AC-15 | The worked population refusal has exactly one native diagnostic at `items[0].diagnostics[0]`, retaining the stated code, cause, original message, selected document identity, caller path and population-relative pointer. No copy appears in root diagnostics and no locus is injected into the closed terminal diagnostic. Independently changing document identity, pointer, known path or message, omitting a required Document-locus member, or duplicating the native entry fails the contract; supplying the same document without a path retains the identity and pointer with `path:null`. A well-formed population adds no admission diagnostic, and an existing unusable-provider-counterexample diagnostic retains its separate `{code,cause,reason}` spelling. | Test |
+| FR-520-AC-16 | A `native-analyze/1` source request carrying `clocks` `{"events":{"kind":"event_position","sequence_authority":"events"}}` over `temporal Unused using ep over (s: Sample) clock "events" on origin {...}` compiles the clause with an `event_position` binding named `events` and settles the item; the same request without `clocks` refuses `invalid-request`, exit `20`, `details.cause` `missing-clock-selection`; `clocks` beside `package` refuses the whole request `invalid-request`, exit `20`, naming `clocks`. | Test (TC-2120) |
+| FR-520-AC-17 | A request whose `extensions` member supplies one valid FSL FR-660 entry is admitted on the source route, where the unit that selects it compiles, and on the package route, where the entry is the definition catalog the package is read against. Over the checked package of FSL FR-660-AC-1's `retention` unit extended with `function Small using v(n: Int[0, 9]): Boolean pure { n <= 9 }` (which selects `agent-ix`/`ext.retention`), the package request carrying FR-467-AC-1's `retention` entry and the item `{claim: "Small", kind: "value-validity"}` is admitted and settles that item, and the same request without the entry, or with only `agent-ix`/`ext.other`, refuses at the catalog link. An entry missing `file` (FSL FR-660-AC-4) refuses `invalid-request` at stage `request`, naming the member `file` of that entry, on both routes before any file other than the request is read. | Test (TC-2120) |
 
 ## Dependencies
 

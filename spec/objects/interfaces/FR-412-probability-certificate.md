@@ -45,7 +45,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | identity | JSON object `{node_id, model, ordinal}`; `proposals/backend-provider-v1/schema.json` `CertificateIdentity` |
 | objective | JSON object; `proposals/backend-provider-v1/schema.json` `ProbabilityCertificate.objective` |
 | kind | string tag lower, upper, exact, long-run or conditional |
-| values | array of `{state, value}` objects; `proposals/backend-provider-v1/schema.json` `ProbabilityCertificate.values` |
+| values | array of `{state, value}` objects; `value` is an exact rational object, or in an expected-reward `exact` proof profile the exact positive-infinity marker `{"positive_infinity": true}`; `proposals/backend-provider-v1/schema.json` `ProbabilityCertificate.values` |
 | ranking | array of `{state, rank}` objects; `proposals/backend-provider-v1/schema.json` `ProbabilityCertificate.ranking` |
 | policy | array of `{state, choice}` objects; `proposals/backend-provider-v1/schema.json` `ProbabilityCertificate.policy` |
 | components | for `long-run`: per component, its value, a gain-bias pair and, under `minimum` or `maximum`, its `policy` rows |
@@ -60,7 +60,7 @@ components, conditional}`:
 | `identity` | The item's obligation identity, the structural `{node_id, model, ordinal}` of FR-418-AC-9, that binds the proof to the exact subject and claim it proves. `node_id` is the canonical structural `NodeId` of FR-201, including recursively nested structural node keys in `path`; the backend-provider-v1 schema defines this as `CertificateNodeId`/`CertificatePathSegment`. This is certificate identity JSON, not a checked-package-v2 wire `NodeId`: checked-package-v2's `PathSegment` remains exactly string, `NodeIndex` or `OperandSlot`, and the checked-package reader reconstructs the canonical structural key from those graph references. |
 | `objective` | The target or decided states, the reward, the optimisation, and the claim's fairness set when it states one. The optimisation is `minimum` or `maximum` over every scheduler. Under a workload, it is `workload` when the checker's product has exactly one choice at every state; otherwise it is `workload-minimum` for a `>=` bound and `workload-maximum` for a `<=` bound. The residual choices are the scheduler's free-delay and time-passing choices (a unit delay against the idle delay), so the bound is decided on the corresponding extremum of the choices the workload leaves to the scheduler. Exception: for an `expected-elapsed` form whose least expected time is `+infinity`, `optimization` is `minimum` under every scheduler and `workload` under a workload, regardless of residual choices; `values` and `ranking` are empty and the checker rederives the infinity. |
 | `kind` | `lower`, `upper`, `exact`, `long-run` or `conditional`. |
-| `values` | One exact rational per product state the certificate names (a dyadic value is an exact rational), keyed by product state key (FR-411). |
+| `values` | One value per product state the certificate names, keyed by product state key (FR-411). A finite value is an exact rational object (a dyadic value is an exact rational). An expected-reward `exact` proof profile also admits the exact marker `{"positive_infinity": true}` for a state whose exact expected reward is `+infinity`; no other profile or certificate kind admits that marker. |
 | `ranking` | For `lower` and `exact`, and for `upper` under a fairness set with the optimisation `minimum`: one natural number per named state. A `lower` certificate under a fairness set with the optimisation `minimum` carries none ("Fair minimum"). For an expected reward, `exact` and `upper` carry it and `lower` carries none ("Expected reward"). For `long-run` under a fairness set with the optimisation `minimum` or `maximum` (never under `workload`), and for a long-run bound certificate (`lower` or `upper` carrying `components`), it is the progress ranking of "Long-run certificate wire shape and witnesses": rank 0 at the states of the `components` components, a positive rank at every other undecided state. |
 | `policy` | In the fair-minimum (FSL FR-1041), value-bounds (FSL FR-1042) and finite-horizon measure (FSL FR-1043) checker profiles: optional per-state hints, checked by Policy hints below. In FSL FR-201's closed `filament.probability-objective/reachability/v1` exact document profile: absent, by Reachability exact below; it is not an optional hint there. Outside those four profiles, for `kind` `exact` under minimum or maximum objectives including workload variants and an `optimum` certificate's `post` part: required, with exactly one current action choice per checked undecided state. For the `reset` part of an `optimum` certificate: required, with one choice per waiting state: a transition identity, `{"type": "reset"}`, or with a fairness set a randomized choice over them. |
 | `components` | For `long-run` and for a long-run bound certificate: per component, its value `ρ_C`, a gain–bias pair and, under `minimum` or `maximum`, its `policy` rows (FR-412 "Long-run certificate wire shape and witnesses"). One entry per maximal end component (under a fairness set, per maximal fair end component) of the every-action graph the checker rebuilds, reachable from an initial state, whether or not the optimising scheduler enters it: a missing or an extra entry is rejected `malformed` at `{"member": "components"}`. |
@@ -322,6 +322,20 @@ accept a proof-side certificate as a refutation without FR-413's comparison.
   tight actions, those whose `Q(y, a)` equals `y`.
 - **Expected reward**: the same conditions with the reward added to `F`, and
   the states whose value exceeds every finite threshold recomputed by graph.
+  In an expected-reward `exact` proof profile, a named state whose exact
+  expected reward is `+infinity` SHALL use the exact `value` object
+  `{"positive_infinity": true}`. The checker SHALL independently derive whether
+  each named state's exact expected reward is finite or `+infinity` from its
+  admitted graph and the certificate's objective. The checker SHALL NOT trust
+  the marker as evidence. The checker SHALL reject the marker at a finite-valued
+  state, or a finite rational at a state it derives as `+infinity`, with
+  `inequality-fails` at that state. Lower and upper expected-reward bounds
+  retain their existing rational witness semantics. When aggregating multiple
+  initial roots, the checker SHALL compare their independently derived
+  extended values, with every finite rational below `+infinity`, before
+  applying the claim bound.
+  The objective, value rows and root identities remain those of the existing
+  expected-reward profile; the profile version does not change.
   Bounds swap the roles of the ranking: a `lower` certificate (`x <= F(x)`,
   under every action for a minimum, under the policy for a maximum) needs
   none, since an improper scheduler has value `+∞` and a proper one has a
@@ -357,6 +371,16 @@ accept a proof-side certificate as a refutation without FR-413's comparison.
   The checker rebuilds the activating states, the states from which
   activation is reachable and the reset process itself, by its own graph
   code; no part of the certificate supplies them.
+  An independently proved optional physical-lock end while Waiting, as
+  [FR-421](../../functional/temporal/FR-421-check-probabilistic-timed-claims-exactly.md)
+  "Optional ending under a workload" states, makes Reset an additional
+  eligible choice even when first activation remains reachable. The checker
+  SHALL retain every original outgoing action and check the same properness
+  and root-specific coverage as for other optional Reset choices. Under a
+  workload this competing end is residual nondeterminism, including when all
+  racing delays are given: the conditional role is `optimum` with
+  `workload-minimum` or `workload-maximum`, not `ratio`. A selected policy
+  does not establish physical lockhood or absence of a residual choice.
   - `ratio`, only under the objective `workload` (a workload that leaves no
     choice): `numerator` and `denominator` are `exact` certificates over the
     same Markov chain, for `Pr(E and act)` (or `Ex(X · [act])`) and for
@@ -683,6 +707,7 @@ the initial verdict unchanged. No other profile is refused for a cycle.
 | FR-412-AC-42 | For a `long-run` `minimum` or `maximum` proof, `values` is constant on each component, lies on the optimizer's correct side of its component value `ρ_C` and every exiting action's expected successor value, and equals at least one of those options. Outside components, each state value equals the optimizer over all enabled actions' expected successor values. The checker rejects a wrong-side comparison, unequal component-state values, a missing attaining option, or a failed outside-component equality as `inequality-fails` at the failing state (or the component's first state when no option attains it). On the two-phase model of TC-2117, maximum values `0` at phase 0 and `1` at phase 1 are rejected because `go` has expected value 1, and minimum values `1` at both phases are rejected because the shared component value `v_C=1` exceeds `ρ_C=0`; the actual extrema are 1 for maximum and 0 for minimum, so the claims `<= 1/2` and `>= 1/2` are refuted. | Test (TC-2117) |
 | FR-412-AC-43 | The backend-provider schema admits each of `["enter-idle-delay"]`, `["idle-delay"]` and `["idle-observe"]` as a certificate policy choice, directly and within the existing exact-rational randomized wrapper. It rejects an empty or extended idle array, an unknown idle tag, an object-shaped idle alias, a one-alternative randomized wrapper, a malformed probability or an extra wrapper or alternative member. Existing transition, reset and fair-reset randomized forms retain their admission. Action enabledness and TS-5 continuation progress remain independent-checker obligations. | Test (TC-431) |
 | FR-412-AC-44 | `CertificateIdentity` admits all three required members `node_id`, `model` and `ordinal`, with `model` either null for an authored obligation without an owning domain package or its nonempty owner identity. It rejects an omitted member, empty or non-string/non-null model, malformed node or ordinal, and any extra identity member. A referenced subject model is not a replacement for a missing owner. | Test (TC-431) |
+| FR-412-AC-45 | For a two-root model in the `filament.probability-objective/dtmc-expected-reward/v1` profile with exact value 2 at one root and `+infinity` at the other because a positive reward is earned on every loop, the `kind: exact`, `minimum` certificate for `>= 1` carries rational value rows for finite states and exactly `{"positive_infinity": true}` for each infinite-valued state. Replay derives the finite and infinite values from its admitted graph and objective, computes the minimum as 2, and accepts. Marking the finite root as infinite or supplying a finite rational for the infinite root is rejected `inequality-fails` at that product state. For a `kind: exact`, `maximum` claim with a finite `<=` bound on the same roots, the checker uses the `+infinity` maximum and does not accept the claim. | Test (TC-361) |
 
 ### Conditional timed ratio qualification
 
