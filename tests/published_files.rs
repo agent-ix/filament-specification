@@ -142,4 +142,19 @@ fn published_o1_rollout_has_receiver_frames_and_its_configured_work_allowance() 
             "accounting": {"work_units": 100000000},
         })
     );
+
+    let o3: Value = serde_json::from_slice(
+        published_file("proposals/planning-v1/fixtures/o3-production-schedule/plan.json")
+            .expect("the O3 request is published"),
+    )
+    .expect("the published O3 request is JSON");
+    assert_eq!(
+        o3,
+        json!({
+            "declaration": "Reach",
+            "initial": "snapshot.json",
+            "policy": [],
+            "i2": {"work_units": 2000000},
+        })
+    );
 }

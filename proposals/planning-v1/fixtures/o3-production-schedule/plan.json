@@ -1,5 +1,6 @@
 {
   "declaration": "Reach",
   "initial": "snapshot.json",
-  "policy": []
+  "policy": [],
+  "i2": {"work_units": 2000000}
 }
