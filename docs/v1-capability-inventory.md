@@ -691,12 +691,12 @@ A discharge path starts at the claim, reaches independent evidence and ends
 at the decision, retaining scope and provenance. **Refusal:** replace only
 the attachment's subject identity with its run identity; refuse cross-kind
 substitution. A cycle without independent evidence remains unresolved.
-**SPEC DECISION:** FR-310 and [TC-230](../spec/test-cases/TC-230-semantic-assurance-traceability.md) supply no concrete graph
-constructors/input wire for attaching these typed graph entities. That
-representational contract is the precise missing rule; existing graph invariants
-and cross-kind rejection already apply without a universal CLI diagnostic. This is an evidence-attachment consumer, not a compile
-request; do not invent JSON for the illustrative graph. Execution and its
-attachment adapter remain unverified.
+**DECIDED (STD-778):** FR-310 now defines the `evidence-attachment/1` document
+(typed identities, closed relations with an endpoint-kind table, scope and
+provenance) and its result, and refuses cross-kind attachment with
+`invalid_evidence_attachment` / `kind-mismatch` (FR-310-AC-4 to AC-6).
+Fixtures `evid-001-*` are hand-derived from that wire and held, with no vector, until a consumer
+(QSL-4237) confirms them. Execution remains unverified.
 
 #### V1-EVID-003 — complete independently authored vectors
 
@@ -743,9 +743,11 @@ is a closed-shape example, explicitly not an executable proof/lineage fixture.
 **Refusal:** remove one required parameter assignment; refuse before
 execution under FR-197-AC-20. A minimization changing domain validity or the
 scoped failure fails lineage preservation, never silently changing the claim.
-**SPEC DECISION:** FR-312 defines no concrete lineage attachment constructors
-or wire assigning immutable revision links. That representational boundary
-needs definition; the preservation/parity rules themselves already apply.
+**DECIDED (STD-778):** FR-312 now defines the `counterexample-lineage/1`
+document (ordered revisions with parent, transformation, assignments,
+`domain_valid`, scoped `failure` and `redacted` fields) and its result
+(FR-312-AC-4 to AC-6). Fixtures `evid-006-*` are hand-derived
+from that wire and held, with no vector, for the consumer tracked by QSL-4237.
 VER-4 and IR-92 are verified Backlog owners for ledger/lineage and replay breadth. Runtime replay support alone
 does not establish this evidence boundary; no lineage run is verified.
 
@@ -842,12 +844,16 @@ versioned renderer profile. Repeated rendering has byte-equal output,
 source-region and loss records. **Adverse:** select an absent subject, or
 exhaust the explicit bound; refuse unknown/unsupported selection, or report
 incomplete with omitted frontier, never partial equivalence.
-**SPEC DECISION:** FR-304 defines no concrete query constructors, renderer
-identities or request construction. That is the precise missing typed
-query boundary; existing deterministic/loss-accounting rules are already defined. Do not invent
-JSON for those missing contracts. Existing routed handoff inspection is not
-general semantic-view support; `render` is unrouted in the dispatch snapshot.
-No semantic-view execution or row-specific flip is verified.
+**DECIDED (STD-778):** FR-304 now defines the `view-request/1` document: a view
+kind of FR-298 (`package`, `node`, `outcome`, `counterexample`, `trace`,
+`state-graph`), a subject, a finite `bound` and a renderer form (`json`,
+`text`, `dot`) under the view's own profile (FR-304-AC-4 to AC-6). Renderer
+identities are FR-298's forms; no other renderer is defined. The result
+`view-result/1` carries `complete`, `rendered`, `regions` and the omitted
+frontier. Existing routed handoff inspection is not
+general semantic-view support; `fsl render` and `fsl query` are `unknown verb`
+(exit 20) on driver 5472f909, so no semantic-view execution is verified and no
+vector is authored (QSL-4237).
 
 #### V1-TOOL-006 — explicit plugin contract
 
@@ -1270,10 +1276,10 @@ recipes. Only the pre-read prove snapshot has a measured staged outcome here.
 ### Remaining decisions and input dependencies
 
 **SPEC DECISION:** BACK-017 still lacks its generic decomposition declaration,
-subject/query and declaration-to-kind rule. EVID-001 lacks concrete typed
-attachment constructors/wire; EVID-006 lacks concrete lineage attachment
-constructors/wire; TOOL-005 lacks its typed query/renderer request contract.
-Each row identifies that precise boundary. Existing semantic rules are not
+subject/query and declaration-to-kind rule. Each row identifies that precise
+boundary. EVID-001, EVID-006 and TOOL-005 were decided by STD-778 (FR-310-AC-4
+to AC-6, FR-312-AC-4 to AC-6, FR-304-AC-4 to AC-6); their consumers are
+tracked by QSL-4237. Existing semantic rules are not
 reopened merely because a fixture, CLI wrapper or qualification adapter is absent.
 
 BACK-006 now has a complete reproducible backend-origin constructor. IR-92

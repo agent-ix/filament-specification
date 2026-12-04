@@ -1687,3 +1687,48 @@ fn read_result_capabilities_have_one_primary_row_and_complete_pairs() {
         }
     }
 }
+
+/// V1-EVID-001 and V1-EVID-006 are decided (FR-310, FR-312) but have no
+/// consumer, so they carry no vector, primary row or rollup entry and their
+/// README gap rows name QSL-4237; the held fixtures exist and parse.
+#[test]
+fn decided_evidence_rows_are_held_for_their_consumer() {
+    let corpus = parsed(FIXTURE);
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures/inputs");
+    for (capability, files) in [
+        (
+            "V1-EVID-001",
+            ["evid-001-positive.json", "evid-001-refusal.json", "evid-001-unresolved-cycle.json"].as_slice(),
+        ),
+        (
+            "V1-EVID-006",
+            [
+                "evid-006-positive.json",
+                "evid-006-positive-redacted.json",
+                "evid-006-refusal-verdict.json",
+                "evid-006-refusal-domain.json",
+            ]
+            .as_slice(),
+        ),
+    ] {
+        assert!(
+            corpus["vectors"].as_array().expect("vectors").iter().all(|v| v["capability_id"] != capability),
+            "{capability} has no vector"
+        );
+        assert!(
+            corpus["coverage"]["primary"].as_array().expect("primary").iter().all(|r| r["capability_id"] != capability),
+            "{capability} has no primary row"
+        );
+        let row = readme
+            .lines()
+            .find(|line| line.starts_with(&format!("| {capability} |")))
+            .unwrap_or_else(|| panic!("{capability} has a README gap row"));
+        assert!(row.contains("`QSL-4237`"), "{capability} row names QSL-4237");
+        for file in files {
+            let bytes = std::fs::read(root.join(file)).expect("held fixture exists");
+            assert!(serde_json::from_slice::<Value>(&bytes).is_ok(), "{file} parses");
+        }
+    }
+}
