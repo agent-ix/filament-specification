@@ -1228,3 +1228,117 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
         "an FR-255 setting name is the consumer decoder's refusal, not the schema's"
     );
 }
+
+/// V1-BACK capabilities 001 to 012 that have no vector yet. Each is recorded
+/// in the README's backend gap table with a reason and a flip key. A sibling
+/// range (BACK-013 to 024) extends `BACK_GAP_IDS` and `BACK_PAIR_IDS` below;
+/// an id moves from the gap list to the pair list when its vectors land.
+const BACK_GAP_IDS: &[&str] = &[
+    "V1-BACK-001",
+    "V1-BACK-002",
+    "V1-BACK-003",
+    "V1-BACK-004",
+    "V1-BACK-006",
+    "V1-BACK-007",
+    "V1-BACK-008",
+    "V1-BACK-009",
+    "V1-BACK-010",
+    "V1-BACK-011",
+    "V1-BACK-012",
+];
+
+/// V1-BACK capabilities of this range that carry a positive and a refusal
+/// vector.
+const BACK_PAIR_IDS: &[&str] = &["V1-BACK-005"];
+
+#[test]
+#[trace("FR-336-AC-1")]
+fn backend_vectors_001_to_012_have_pairs_or_recorded_gaps() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let primary: Vec<&str> = corpus["coverage"]["primary"]
+        .as_array()
+        .expect("primary coverage is an array")
+        .iter()
+        .filter_map(|entry| entry["capability_id"].as_str())
+        .collect();
+    let inventory = v1_capabilities("V1-BACK-");
+    assert_eq!(inventory.len(), 25, "V1-BACK inventory count");
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
+
+    // Every id 001..=012 is either a pair or a gap, never both or neither.
+    for number in 1..=12 {
+        let id = format!("V1-BACK-{number:03}");
+        assert!(inventory.contains(&id), "{id} is an inventory row");
+        let paired = BACK_PAIR_IDS.contains(&id.as_str());
+        let gap = BACK_GAP_IDS.contains(&id.as_str());
+        assert!(paired ^ gap, "{id} is exactly one of pair or gap");
+        assert_eq!(primary.contains(&id.as_str()), paired, "{id} primary entry");
+    }
+
+    for capability in BACK_PAIR_IDS {
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == *capability)
+            .collect();
+        for class in ["positive", "refusal"] {
+            assert!(
+                cases.iter().any(|vector| vector["class"] == class),
+                "{capability} has a {class} vector"
+            );
+        }
+        for vector in cases {
+            let id = vector["id"].as_str().expect("vector id");
+            let expected = &vector["expected"];
+            if vector["class"] == "refusal" {
+                assert_eq!(expected["disposition"], "refusal", "{id}");
+            }
+            if expected["disposition"] == "refusal" {
+                for member in ["code", "cause"] {
+                    assert!(
+                        expected[member]
+                            .as_str()
+                            .is_some_and(|value| !value.is_empty()),
+                        "{id} has a nonempty {member}"
+                    );
+                }
+                assert!(expected["details"]["locus"].is_object(), "{id} has a locus");
+            }
+        }
+    }
+
+    // A gap has no vector and no primary entry, and its README row gives a
+    // reason and a ticket key or register row.
+    for gap in BACK_GAP_IDS {
+        assert!(
+            !vectors.iter().any(|vector| vector["capability_id"] == *gap),
+            "{gap} has no guessed vector"
+        );
+        let row = readme
+            .lines()
+            .find(|line| line.starts_with(&format!("| {gap} |")))
+            .unwrap_or_else(|| panic!("{gap} is recorded in the README gap table"));
+        assert!(
+            ["QSL-", "IR-", "STD-"].iter().any(|prefix| row.contains(prefix)),
+            "{gap} names a ticket key"
+        );
+        assert!(row.len() > 60, "{gap} states a reason");
+    }
+
+    // A vector for a not-yet-served capability carries a flip key: the
+    // existing BACK-005 route snapshot is tracked by QSL-4095.
+    let route_snapshots: Vec<_> = vectors
+        .iter()
+        .filter(|vector| {
+            vector["capability_id"]
+                .as_str()
+                .is_some_and(|id| BACK_PAIR_IDS.contains(&id))
+                && vector["expected"]["code"] == "unsupported_operation"
+        })
+        .collect();
+    assert!(!route_snapshots.is_empty());
+    assert!(
+        readme.contains("QSL-4095"),
+        "the prove route snapshot names its flip key"
+    );
+}

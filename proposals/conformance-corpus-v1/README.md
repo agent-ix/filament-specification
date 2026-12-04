@@ -89,7 +89,7 @@ Compile refusals use `native-run-result/2`. Native locations contain
 The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-005 and
 V1-BACK-025 have primary rows and vectors here. BACK-005 records the current
 named `prove` refusal before source reading; BACK-025 records the TLA+ export
-pair. The other 23 Section 7 capabilities are not claimed as covered.
+pair. Rows 001 to 012 other than 005 are recorded as gaps in the section below.
 
 ## Expressions, queries and contracts
 
@@ -154,9 +154,30 @@ and IR-92 and VER-4 for V1-EVID-006. No flip key is recorded here for
 V1-EVID-003/004/007/008/009 because the cited `_fsl-audit/09-gap-register.md`
 is unavailable. Those rows are not represented by guessed vectors.
 
-The Section 7 inventory has 25 V1-BACK rows. The remaining 23 pairs await
-row-specific inputs and outcomes tracked by STD-758; they are not included in
-the primary coverage or language rollup in the fixture.
+## Backend gaps V1-BACK-001 to 012
+
+The Section 7 inventory has 25 V1-BACK rows. V1-BACK-005 and V1-BACK-025 have
+pairs. The eleven rows below (BACK-001 to 012 except 005) have no vector
+because each recipe lacks an executable input, a corpus adapter or a measured
+outcome; none is represented by a guessed vector. Each row names the key that
+removes the gap. The `prove` route refusal (`unsupported_operation` /
+`operation-not-routed`, exit 21, FR-002-AC-25, FR-833) is the only measured
+outcome and is not a backend settlement; QSL-4095 flips it.
+
+| Capability | Gap and flip key |
+| --- | --- |
+| V1-BACK-001 | The recipe's `VV-01` has no native source (`x + 1 > x` over `Int[0,255]`) and no backend-selection prove request form (FR-833-AC-7); `prove` is unrouted. Flip key QSL-4095. |
+| V1-BACK-002 | Needs the BACK-001 source, a two-item ordered prove request with an unknown-backend sibling (FR-833-AC-9) and, for exhaustion, an independently enumerated charge fixture. Flip key QSL-4095. |
+| V1-BACK-003 | The recipe is a contract-ir library reader/lowerer pair over `positive-all-families.json` with `CompleteLoweringProfileV2`; the corpus has no lowering subject, and the `invalid_semantic_graph` refusal has no authored locus. IR-172 and IR-173 are Done; no flip key is inferred. Tracked by STD-706. |
+| V1-BACK-004 | Engine selection (`--engine`) is not a corpus input, the unlinked `aot`/`jit` refusal has no authored code, and the recipe states that no universal CLI refusal spelling exists. IR-94 and IR-95 are Done. Tracked by STD-706. |
+| V1-BACK-006 | Needs the generated frame harness, installed Kani retained playback and the Twin model; no receipt is captured. Flip key IR-92. |
+| V1-BACK-007 | Needs the OCL mapper's measured output regions and the typed unrepresented disposition at the mapper; no mapper adapter or measured refusal exists. Flip keys IR-99 and IR-91. |
+| V1-BACK-008 | Needs the SysML/KerML mapper's measured output and the typed `unrepresented` mapping result; no adapter exists. Flip keys IR-98 and IR-91. |
+| V1-BACK-009 | Needs a FRETish mapper adapter; the adverse oracle is the allowed set `{unrepresented, refused}`, which a single `expected` disposition cannot hold. Flip key IR-97. |
+| V1-BACK-010 | Needs a package-assembly subject (reassembly under changed ambient time and an out-of-range region); the corpus has no assembler operation. Flip key IR-91. |
+| V1-BACK-011 | Needs an assembler subject with an empty `records` request; the assembler failure has no authored code or locus. Flip key IR-91. |
+| V1-BACK-012 | The recipe is an authority-chain audit verdict with no executable subject, code or locus. Flip key IR-91. |
+
 
 Structural validation is not the entire admission rule. Before executing
 any vector, a reader also checks that object keys are unique, identifiers are
