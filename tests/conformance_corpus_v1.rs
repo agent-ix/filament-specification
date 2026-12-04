@@ -1594,3 +1594,24 @@ fn gate_and_corpus_qualification_vectors_are_grounded() {
         }
     }
 }
+
+/// A residual row of a grounded capability names a ticket key.
+#[test]
+#[trace("FR-336-AC-1")]
+fn residual_rows_of_grounded_capabilities_name_a_ticket_key() {
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for capability in ["V1-EVID-003", "V1-TOOL-012"] {
+        let row = readme
+            .lines()
+            .find(|line| line.starts_with(&format!("| {capability} | FR-")))
+            .unwrap_or_else(|| panic!("{capability} records its residual"));
+        let tracking = row.split('|').map(str::trim).nth(3).expect("tracking cell");
+        assert!(
+            ["STD-", "QSL-", "VER-", "IR-"]
+                .iter()
+                .any(|key| tracking.contains(key)),
+            "{capability} residual names a tracking key"
+        );
+    }
+    assert!(readme.contains("`QSL-4233`"), "EVID-003 residual cites QSL-4233");
+}
