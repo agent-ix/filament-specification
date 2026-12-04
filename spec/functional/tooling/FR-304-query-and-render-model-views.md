@@ -60,7 +60,7 @@ A request is a JCS-encoded `view-request/1` document with:
 
 The result has `format` `view-result/1`, `complete` (boolean), `rendered` (the bytes, as FR-298 returns them), `regions` (the identity-to-region map) and `omitted` (the omitted frontier: the identities not returned, empty when `complete` is true). A query that reaches `bound` returns `complete` false with its frontier; it never returns `complete` true with fewer facts than the traversal reaches.
 
-An unknown `view`, `form` or `subject` is refused with code `invalid_quire_context`, category refusal and exit 20. For `form` or `view` the cause is FR-298's `unsupported-render-form` with payload `view` and `form`; for a `subject` that names no node of the package the cause is `unknown-view-subject` with payload `subject`.
+A request is refused, with category refusal and exit 20 and no rendered bytes, in these cases only. A `form` the known `view` has no rendering in (`dot` for a view other than `trace` and `state-graph`) is FR-298's `invalid_render_context` / `unsupported-render-form` with payload `view` and `form`; that cause never carries an unknown view kind. A `view` outside the six kinds, a `subject` that names no node of the package, or a `bound` that is not a positive integer is a malformed request: code `invalid_view_request` with cause `unknown-view-kind`, `unknown-view-subject` or `invalid-bound` and `member` the pointer of the offending member (FR-271, FR-272).
 
 ## Acceptance Criteria
 
@@ -70,7 +70,7 @@ An unknown `view`, `form` or `subject` is refused with code `invalid_quire_conte
 | FR-304-AC-2 | Every displayed/omitted fact maps to its exact semantic/source identity. | Test (TC-224) |
 | FR-304-AC-3 | Unknown subject, unsupported view meaning or exhausted rendering refuses/incompletes without a misleading partial-equivalence claim. | Test (TC-224) |
 | FR-304-AC-4 | A `view-request/1` document is admitted only with `format`, a package, a view kind of the closed set, a subject, a positive `bound` and a renderer form of `json`, `text` or `dot` with the view's profile; its `view-result/1` carries `complete`, `rendered`, `regions` and `omitted`. | Test (TC-224) |
-| FR-304-AC-5 | A subject that names no node of the package is refused `invalid_quire_context` / `unknown-view-subject`, and an unsupported view kind or form `unsupported-render-form`, each with category refusal, exit 20 and no rendered bytes. | Test (TC-224) |
+| FR-304-AC-5 | A `form` the known view has no rendering in is refused `invalid_render_context` / `unsupported-render-form`; an unknown view kind, a subject that names no node of the package and a non-positive `bound` are refused `invalid_view_request` / `unknown-view-kind`, `unknown-view-subject` and `invalid-bound`; each with category refusal, exit 20 and no rendered bytes. | Test (TC-224) |
 | FR-304-AC-6 | A query whose traversal reaches more identities than `bound` returns `complete` false with the omitted frontier listing each identity not returned, and never `complete` true. | Test (TC-224) |
 
 ## Dependencies

@@ -95,10 +95,8 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
             "V1-BACK-005",
             "V1-BACK-015",
             "V1-BACK-016",
-            "V1-EVID-001",
             "V1-EVID-003",
             "V1-EVID-004",
-            "V1-EVID-006",
             "V1-EVID-007",
             "V1-EVID-008",
             "V1-EVID-009",
@@ -1336,13 +1334,11 @@ const BACK_GAP_IDS: &[&str] = &[
 
 /// V1-BACK capabilities of the range that carry a positive and a refusal
 /// vector.
-/// A refusal is located by `details.locus`; a `read-result`, `attach-evidence` or `lineage` refusal names the
+/// A refusal is located by `details.locus`; a `read-result` refusal names the
 /// document member the reader refuses in `details.member` instead.
 fn is_located(vector: &Value) -> bool {
     let details = &vector["expected"]["details"];
-    if ["read-result", "attach-evidence", "lineage"]
-        .contains(&vector["subject"]["operation"].as_str().unwrap_or_default())
-    {
+    if vector["subject"]["operation"] == "read-result" {
         details["member"].as_str().is_some_and(|member| !member.is_empty())
     } else {
         details["locus"].is_object()
@@ -1436,8 +1432,10 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
 
 /// Section 8 rows with no grounded vector; each is recorded with its reason
 /// and tracking key in the corpus README instead of a guessed pair.
-fn section_8_gaps() -> [&'static str; 6] {
+fn section_8_gaps() -> [&'static str; 8] {
     [
+        "V1-EVID-001",
+        "V1-EVID-006",
         "V1-TOOL-001",
         "V1-TOOL-003",
         "V1-TOOL-005",
@@ -1507,8 +1505,8 @@ fn section_8_capabilities_are_grounded_or_recorded_gaps() {
             .iter()
             .filter(|id| !gaps.contains(&id.as_str()))
             .count(),
-        12,
-        "only TOOL-002, TOOL-004, TOOL-010, TOOL-011, TOOL-012 and EVID-001, 003, 004, 006, 007, 008, 009 are grounded in section 8"
+        10,
+        "only TOOL-002, TOOL-004, TOOL-010, TOOL-011, TOOL-012 and EVID-003, 004, 007, 008, 009 are grounded in section 8"
     );
 }
 
@@ -1690,144 +1688,47 @@ fn read_result_capabilities_have_one_primary_row_and_complete_pairs() {
     }
 }
 
-/// Reads a vector's one input document from the fixture directory.
-fn vector_document(vector: &Value) -> Value {
+/// V1-EVID-001 and V1-EVID-006 are decided (FR-310, FR-312) but have no
+/// consumer, so they carry no vector, primary row or rollup entry and their
+/// README gap rows name QSL-4237; the held fixtures exist and parse.
+#[test]
+fn decided_evidence_rows_are_held_for_their_consumer() {
+    let corpus = parsed(FIXTURE);
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
     let root =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
-    let files = vector["input"]["files"].as_array().expect("files");
-    assert_eq!(files.len(), 1, "one input document");
-    let bytes = std::fs::read(root.join(files[0]["path"].as_str().expect("path")))
-        .expect("input exists");
-    serde_json::from_slice(&bytes).expect("input is JSON")
-}
-
-fn capability_vectors<'a>(corpus: &'a Value, capability: &str) -> Vec<&'a Value> {
-    corpus["vectors"]
-        .as_array()
-        .expect("vectors")
-        .iter()
-        .filter(|vector| vector["capability_id"] == capability)
-        .collect()
-}
-
-/// The endpoint kinds the FR-310 attachment wire admits per relation.
-fn admitted_pairing(relation: &str, from: &str, to: &str) -> bool {
-    match relation {
-        "derived-from" => {
-            ["claim", "evidence", "package"].contains(&from)
-                && [
-                    "assumption",
-                    "claim",
-                    "clause",
-                    "source-document",
-                    "artifact",
-                    "evidence",
-                ]
-                .contains(&to)
-        }
-        "evaluates" => from == "run" && to == "semantic-subject",
-        "implements" => from == "implementation" && ["clause", "claim"].contains(&to),
-        "generated-by" => {
-            (from == "run" && to == "method-provider")
-                || (["artifact", "evidence"].contains(&from) && to == "run")
-        }
-        "replays" => from == "run" && to == "run",
-        "supports" | "contradicts" => from == "evidence" && to == "claim",
-        "decides" => from == "decision" && to == "claim",
-        _ => false,
-    }
-}
-
-/// V1-EVID-001 vectors (`attach-evidence`): the positive and unresolved inputs
-/// only use admitted endpoint pairings over declared nodes, and the refusal
-/// input differs from the positive in one endpoint whose pairing is not
-/// admitted, named by the refusal's member pointer. The expected values are
-/// derived by hand from the FR-310 attachment wire (no consumer exists yet).
-#[test]
-#[trace("FR-310-AC-5")]
-fn evid_001_inputs_follow_the_attachment_wire() {
-    let corpus = parsed(FIXTURE);
-    let cases = capability_vectors(&corpus, "V1-EVID-001");
-    assert_eq!(cases.len(), 3);
-    let positive = vector_document(cases.iter().find(|v| v["class"] == "positive").unwrap());
-    for case in &cases {
-        assert_eq!(case["subject"]["operation"], "attach-evidence");
-        let document = vector_document(case);
-        assert_eq!(document["format"], "evidence-attachment/1");
-        if case["class"] == "refusal" {
-            let expected = &case["expected"];
-            assert_eq!(expected["code"], "invalid_evidence_attachment");
-            assert_eq!(expected["cause"], "kind-mismatch");
-            let member = expected["details"]["member"].as_str().expect("member");
-            assert_ne!(document.pointer(member), positive.pointer(member));
-            assert_eq!(document["nodes"], positive["nodes"]);
-            let edge = &document["edges"][0];
-            assert!(!admitted_pairing(
-                edge["relation"].as_str().unwrap(),
-                edge["from"]["kind"].as_str().unwrap(),
-                edge["to"]["kind"].as_str().unwrap()
-            ));
-            continue;
-        }
-        let nodes = document["nodes"].as_array().expect("nodes");
-        for edge in document["edges"].as_array().expect("edges") {
-            for end in ["from", "to"] {
-                assert!(nodes.contains(&edge[end]), "endpoint {end} is a declared node");
-            }
-            assert!(admitted_pairing(
-                edge["relation"].as_str().unwrap(),
-                edge["from"]["kind"].as_str().unwrap(),
-                edge["to"]["kind"].as_str().unwrap()
-            ));
-        }
-    }
-}
-
-/// V1-EVID-006 vectors (`lineage`): the positive input is an ordered chain
-/// with null original parent, the refusal inputs each break exactly the
-/// member their pointer names, and the redacted case lists its fields as a
-/// limitation. Expected values are derived by hand from the FR-312 wire.
-#[test]
-#[trace("FR-312-AC-5")]
-fn evid_006_inputs_follow_the_lineage_wire() {
-    let corpus = parsed(FIXTURE);
-    let cases = capability_vectors(&corpus, "V1-EVID-006");
-    assert_eq!(cases.len(), 4);
-    let positive = vector_document(cases.iter().find(|v| v["class"] == "positive").unwrap());
-    let revisions = positive["revisions"].as_array().expect("revisions");
-    assert!(revisions[0]["parent"].is_null() && revisions[0]["transformation"].is_null());
-    for pair in revisions.windows(2) {
-        assert_eq!(pair[1]["parent"], pair[0]["id"]);
-        assert_eq!(pair[1]["failure"], pair[0]["failure"]);
-        assert_eq!(pair[1]["domain_valid"], true);
-    }
-    for case in &cases {
-        assert_eq!(case["subject"]["operation"], "lineage");
-        let document = vector_document(case);
-        assert_eq!(document["format"], "counterexample-lineage/1");
-        let expected = &case["expected"];
-        match case["class"].as_str().unwrap() {
-            "refusal" => {
-                assert_eq!(expected["code"], "invalid_counterexample_lineage");
-                let member = expected["details"]["member"].as_str().expect("member");
-                let cause = expected["cause"].as_str().expect("cause");
-                assert!(["domain-invalid", "verdict-changed", "unknown-parent"].contains(&cause));
-                let broken = document.pointer(member).expect("member exists");
-                assert_ne!(Some(broken), positive.pointer(member), "{member} is the change");
-            }
-            "incomplete" => {
-                assert_eq!(expected["value"]["replay_qualified"], false);
-                let limited = &expected["value"]["limitations"][0];
-                let revision = revisions
-                    .iter()
-                    .position(|r| r["id"] == limited["revision"])
-                    .expect("limited revision");
-                assert_eq!(
-                    document["revisions"][revision]["redacted"], limited["fields"],
-                    "the limitation is the revision's removed fields"
-                );
-            }
-            _ => assert_eq!(expected["value"]["replay_qualified"], true),
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures/inputs");
+    for (capability, files) in [
+        (
+            "V1-EVID-001",
+            ["evid-001-positive.json", "evid-001-refusal.json", "evid-001-unresolved-cycle.json"].as_slice(),
+        ),
+        (
+            "V1-EVID-006",
+            [
+                "evid-006-positive.json",
+                "evid-006-positive-redacted.json",
+                "evid-006-refusal-verdict.json",
+                "evid-006-refusal-domain.json",
+            ]
+            .as_slice(),
+        ),
+    ] {
+        assert!(
+            corpus["vectors"].as_array().expect("vectors").iter().all(|v| v["capability_id"] != capability),
+            "{capability} has no vector"
+        );
+        assert!(
+            corpus["coverage"]["primary"].as_array().expect("primary").iter().all(|r| r["capability_id"] != capability),
+            "{capability} has no primary row"
+        );
+        let row = readme
+            .lines()
+            .find(|line| line.starts_with(&format!("| {capability} |")))
+            .unwrap_or_else(|| panic!("{capability} has a README gap row"));
+        assert!(row.contains("`QSL-4237`"), "{capability} row names QSL-4237");
+        for file in files {
+            let bytes = std::fs::read(root.join(file)).expect("held fixture exists");
+            assert!(serde_json::from_slice::<Value>(&bytes).is_ok(), "{file} parses");
         }
     }
 }

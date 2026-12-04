@@ -47,9 +47,9 @@ support.
 
 ## Attachment wire
 
-The producer attaches evidence by reading one JCS-encoded `evidence-attachment/1` document and returning one `evidence-attachment-result/1` document or a refusal. This section is the representational contract of the Evidence graph contract above; it adds no relation or node kind.
+The producer attaches evidence by reading one JCS-encoded `evidence-attachment/1` document and returning one `evidence-attachment-result/1` document or a refusal. This section is the representational contract of the Evidence graph contract above; it adds no relation. It adds two node kinds the Evidence graph contract uses without naming: `claim` (the requirement or claim a discharge path begins at) and `assumption` (the assumptions an obligation is linked to in Inputs).
 
-An identity is the pair `{"kind": K, "name": N}` where `K` is one of `source-document`, `package`, `model-binding`, `clause`, `claim`, `assumption`, `semantic-subject`, `implementation`, `method-provider`, `run`, `artifact`, `evidence` or `decision` (`claim` is the requirement or claim a discharge path begins at) and `N` is a nonempty string. Two identities are equal only when both members are equal; the same name under two kinds is two identities.
+An identity is the pair `{"kind": K, "name": N}` where `K` is one of `source-document`, `package`, `model-binding`, `clause`, `claim`, `assumption`, `semantic-subject`, `implementation`, `method-provider`, `run`, `artifact`, `evidence` or `decision` and `N` is a nonempty string. Two identities are equal only when both members are equal; the same name under two kinds is two identities.
 
 The document has `format` (exactly `evidence-attachment/1`), `nodes` (identities, each at most once) and `edges`. An edge has `relation` (one of the closed relations), `from` and `to` (identities), `scope` and `provenance` (nonempty strings). A relation admits only these endpoint kinds, and no other pairing is valid:
 

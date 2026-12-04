@@ -694,9 +694,9 @@ substitution. A cycle without independent evidence remains unresolved.
 **DECIDED (STD-778):** FR-310 now defines the `evidence-attachment/1` document
 (typed identities, closed relations with an endpoint-kind table, scope and
 provenance) and its result, and refuses cross-kind attachment with
-`invalid_evidence_attachment` / `kind-mismatch` (FR-310-AC-4 to AC-6). Vectors
-`V1-EVID-001-*` are hand-derived from that wire; a consumer is tracked by
-QSL-4237. Execution remains unverified.
+`invalid_evidence_attachment` / `kind-mismatch` (FR-310-AC-4 to AC-6).
+Fixtures `evid-001-*` are hand-derived from that wire and held, with no vector, until a consumer
+(QSL-4237) confirms them. Execution remains unverified.
 
 #### V1-EVID-003 — complete independently authored vectors
 
@@ -746,8 +746,8 @@ scoped failure fails lineage preservation, never silently changing the claim.
 **DECIDED (STD-778):** FR-312 now defines the `counterexample-lineage/1`
 document (ordered revisions with parent, transformation, assignments,
 `domain_valid`, scoped `failure` and `redacted` fields) and its result
-(FR-312-AC-4 to AC-6). Vectors `V1-EVID-006-*` in the corpus are hand-derived
-from that wire; a consumer is tracked by QSL-4237.
+(FR-312-AC-4 to AC-6). Fixtures `evid-006-*` are hand-derived
+from that wire and held, with no vector, for the consumer tracked by QSL-4237.
 VER-4 and IR-92 are verified Backlog owners for ledger/lineage and replay breadth. Runtime replay support alone
 does not establish this evidence boundary; no lineage run is verified.
 

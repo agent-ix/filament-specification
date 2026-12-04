@@ -47,19 +47,20 @@ counterexample substitute.
 
 ## Lineage wire
 
-The evidence boundary reads one JCS-encoded `counterexample-lineage/1` document and returns one `counterexample-lineage-result/1` document or a refusal. This section is the representational contract of the Revision and equivalence contract above; it adds no transformation kind.
+The evidence boundary reads one JCS-encoded `counterexample-lineage/1` document and returns one `counterexample-lineage-result/1` document or a refusal. This section is the representational contract of the Revision and equivalence contract above; it adds one transformation kind, `replay`, which records a native replay of the parent's values as a revision (the "replayed" counterexample of FR-312-AC-1), and one revision member, `run`, which names the method/provider run identity the Inputs require.
 
 The document has `format` (exactly `counterexample-lineage/1`), `claim` (a nonempty string naming the claim the failure is scoped to) and `revisions`, an ordered array. A revision has:
 
 - `id`, a nonempty string unique in the document;
 - `parent`, the `id` of an earlier revision, or `null` for the single original revision, which is first;
+- `run`, a nonempty string naming the method/provider run that produced the revision;
 - `transformation`, `null` for the original, otherwise `{"identity": T, "options": O}` with `T` one of `shrink`, `normalize`, `translate`, `redact` or `replay` and `O` an object;
 - `assignments`, an array of `{"name": N, "value": V}` in the parameter order of the replayed function, where `V` is the canonical decimal text of an integer value or the text of a text value, and absent when a `redact` removed it;
 - `domain_valid`, a boolean;
 - `failure`, the nonempty string naming the scoped failure the revision replays to;
 - `redacted`, an array of the field names a `redact` removed, empty when nothing was removed.
 
-The result has `format` `counterexample-lineage-result/1`, `claim`, `revisions` (the `id` values in document order), `limitations` (one `{"fields": [...], "revision": id}` entry per revision with a nonempty `redacted`, in document order) and `replay_qualified`, which is `true` exactly when `limitations` is empty.
+The result has `format` `counterexample-lineage-result/1`, `claim`, `revisions` (the `id` values in document order), `limitations` (one `{"claims": [...], "fields": [...], "revision": id}` entry per revision with a nonempty `redacted`, in document order; `claims` is the single document `claim`, the only claim a document scopes) and `replay_qualified`, which is `true` exactly when `limitations` is empty.
 
 A refusal has code `invalid_counterexample_lineage`, `details.member` (the JSON Pointer of the offending member) and one cause: `unknown-parent` when a `parent` is not an earlier revision `id` (or a revision other than the first has a null parent), `domain-invalid` when a revision with a transformation other than `redact` has `domain_valid` false, or `verdict-changed` when a revision's `failure` differs from its parent's. The first violation in document order is reported. A `redact` revision keeps its parent's `failure`; it is retained with its limitation, never refused for the removed fields.
 
