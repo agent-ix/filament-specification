@@ -281,8 +281,8 @@ in that order. Select the observations by a deterministic causal linear
 extension: repeatedly choose a causally minimal remaining effect observation;
 when several are minimal, choose the one with the least FR-287 business-effect
 identity key. Each later observation is paired with the first observation in
-that extension. This makes the witness stable when effects are unordered and
-the recording array is permuted consistently with its causal relations.
+that extension. This makes the selected key order independent of array
+position; witness indices still refer to the supplied recording array.
 Replaying either complete effect identity adds no duplicate obligation. A
 reused key with unequal binding facts is instead refused as an identity
 contradiction under FR-737; it is never reported as a duplicate.
