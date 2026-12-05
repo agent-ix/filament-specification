@@ -46,7 +46,7 @@ delivery open and closed, `exactly-once-premise` with the same, a reversed
 a window reading at the bound, one past it and absent, open and closed;
 a registration observed twice, and an open and a closed failed saga with no
 commit observation; and readers' entries with an unlisted spelling
-(FR-059-AC-8 to AC-14).
+(FR-059-AC-8 to AC-10, AC-12 to AC-14).
 
 ## Expected Results
 
