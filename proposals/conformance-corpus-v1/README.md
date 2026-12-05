@@ -330,22 +330,20 @@ They establish declaration admission and rejection, not execution of runtime
 bindings, delivery premises or recovery. No protocol capability is represented
 by a generic unsupported operation or by an empty protocol.
 
-The remaining 24 inventory rows are explicit input gaps and have no primary
+Three further pairs were authored for STD-704 against the same candidate. V1-PROT-003 is a native-compile pair: a role on an object type is admitted (two roles may bind one type and stay distinct slots, FR-050-AC-5), and a role on a record type refuses `invalid_model_binding`/`malformed-declaration` at the role's target name (FR-465-AC-1). V1-PROT-008 and V1-PROT-015 are native analyze pairs over a request/response sequence with a return channel: the in-order closed recording settles `proved`, and the recipe's receive-before-send recording settles `refuted` with `causal-order` obligations `violated`/`misordered`, the `Placed` to `Got` communication at witness positions `[0,3]` (FR-059-AC-2). V1-PROT-015 reverses the observation array and remaps `local_order` and `correlations` (FR-737-AC-2): it settles the same outcomes, and the refuted witness positions are the same two observations under the remap, `[3,0]`. The obligation list and `basis` spelling in these results follow the V1-PROT-026 candidate form and inherit the owner-held obligation basis ruling listed under RUN003; STD-779 decides the recording-obligation verdict wire. The analyze results also carry no FR-331 per-item accounting, as V1-PROT-026 omits it; the two analyze pairs (008 and 015) inherit that omission and fall under the same correction PR as 026, and no accounting is authored here. The V1-PROT-008 positive is a closed in-order recording, not the recipe's FR-052-AC-1/AC-6 linear-extension oracle, which no corpus operation returns. V1-PROT-003 covers only which kind of type a role may bind (FR-465-AC-1, FR-050-AC-5); the linked port and endpoint oracle (FR-050-AC-2, AC-4) is held on QSL-4273.
+
+V1-PROT-002, 026 and 031 are grounded by their runtime analyze pairs. The inventory rows with a gap row below are explicit input gaps and have no primary
 coverage entry. The missing facts are:
 
 | Capability | Inputs and oracle still needed |
 | --- | --- |
-| V1-PROT-002 | Two concrete role-instance/workflow bindings, their exact runtime identities and a located identity-substitution refusal (FR-050). |
-| V1-PROT-003 | A complete component/endpoint model and exact role bindings, with an endpoint-substitution refusal (FR-050). |
-| V1-PROT-006 | A recording retaining distinct send, receipt, message, delivery and attempt keys, and a kind-substitution refusal (FR-051). |
-| V1-PROT-007 | A complete correlation relation, observed events and workflow bindings, plus a mismatching event's node and annotation locus (FR-051-AC-9). |
-| V1-PROT-008 | An independently grounded sequence-specific adverse source and its required code/locus; the shared positive exchange alone does not constitute a pair (FR-052). |
+| V1-PROT-006 | Missing: (1) the positive. FR-737-AC-3, FR-054-AC-1 and FR-051-AC-1 already define one message key with two delivery keys as a second delivery of one message, but the corpus has no attempt and effect observation wire to carry the 1, 2, 1 cardinalities and no verdict wire for the `at-least-once` channel premise (STD-779 recording-obligation verdict, STD-780 attempt and effect). The fixed candidate reads a second receive at the one receive node as an unexpected extra step (`enabledness` violated); that deviates from those criteria and is a producer deviation (defect QSL-4280), not an oracle. (2) The refusal. FR-737-AC-3 and FR-051-AC-8 refuse a reused key with different facts as an identity contradiction with `invalid_runtime_input`, and FR-737 says the refusal names a JSON Pointer, but no criterion fixes the cause or the first offending member's pointer; the candidate reports an observation position instead. Supplied by: STD-779, STD-780 and STD-781 (the contradiction pointer). |
+| V1-PROT-007 | Missing: the model input. The recipe's `test/fill` model document (`Cell` with the `owns` relationship, the `PeerAttempt` record and a snapshot carrying the relationship rows) exists only as Rust fixture code (`fill.rs` `document()` with `related_by_support::add_owns_relationship`); no corpus model file materializes it, so the native analyze request cannot name it. FR-051-AC-9 does fix the refusal (`invalid_runtime_input`/`invalid-value`, naming the node and annotation) but not its detail text. Supplied by: materializing that model and snapshot as corpus inputs (no spec decision) and an FR-051-AC-9 detail form. |
 | V1-PROT-012 | A finite dynamic role population and lifetime execution, with its bounds refusal (FR-171). |
 | V1-PROT-013 | Concrete and symbolic capacity bindings with queue execution and the exact missing/invalid-bound refusal (FR-170, FR-785). |
 | V1-PROT-014 | A complete explored subject, invariant/variant and termination/resource claim, with the required adverse outcome (FR-171). |
-| V1-PROT-015 | A finite trace with causal edges independent of timestamp order, and a located invalid-edge refusal (FR-052). |
 | V1-PROT-017 | Source, model, recording and premises distinguishing delivery cardinality, FIFO and duplicate delivery, with a diagnostic refusal separate from a channel-premise violation (FR-054). |
-| V1-PROT-018 | Exact instance, guard and temporal-obligation activation bindings, with an activation-substitution refusal (FR-055). |
+| V1-PROT-018 | Missing: the activation wire. FR-055-AC-1 to AC-4 are observed through effect, compensation-attempt and activation observations with their keys and registrations, which is the open compensation wire STD-780; the identity-substitution refusal (FR-055-AC-4) is the typed `axes()` of the Protocol repository's `Surface` and has no serialized code, cause or locus, which needs a typed-activation subject kind (QSL-4273). Supplied by: STD-780 and QSL-4273. |
 | V1-PROT-019 | Ordered immutable captures and an inclusive await-timeout boundary execution; compensation-deadline admission alone does not establish this behavior (FR-172). |
 | V1-PROT-020 | Effect and compensation-registration recordings with the required lifecycle result and a malformed-registration diagnostic (FR-056). |
 | V1-PROT-021 | Exact effect, action, attempt, retry, commit and recovery identities, with an identity-substitution diagnostic (FR-051, FR-057, FR-058). |
@@ -353,12 +351,10 @@ coverage entry. The missing facts are:
 | V1-PROT-023 | Complete failed, timed-out, retried, untriggered and partially recovered executions and their distinct expected results (FR-058, FR-173). |
 | V1-PROT-024 | Exact effect-occurrence and effect-key recordings distinguishing duplicate effects from delivery/replay, plus a diagnostic refusal distinct from a duplicate-effect fact (FR-051). |
 | V1-PROT-025 | Authored finite trace bytes, full replay context and the stale-step outcome; a trace generated by the same engine is insufficient as the sole oracle (FR-059-AC-4). |
-| V1-PROT-026 | Selected protocol, implementation recordings, closure premises and full global result, with an out-of-protocol case distinct from input refusal (FR-059). |
 | V1-PROT-027 | An exact public-request bridge for the published projection vectors, preserving their complete context, assessed root, package namespace and full result (FR-174, FR-352). |
 | V1-PROT-028 | The corresponding exact realizability bridge, retaining role knowledge, environment premises, bounds and full result (FR-175, FR-352). |
 | V1-PROT-029 | A complete production assume-guarantee request and discharge records, including the selected-cycle case; injected-provider success is insufficient (FR-176). |
 | V1-PROT-030 | Complete source/model/correspondence/request bytes and expected refinement results, separate from diagnostic refusals (FR-177). |
-| V1-PROT-031 | A portable normative model, recommendation workflow, initial snapshot and analyze request, plus the observed-attempt refusal and evidence that recommendation leaves held state unchanged (FR-182, FR-822). |
 
 The projection and realizability vectors already publish full normative
 contexts in [`../protocol-analysis/vectors.json`](../protocol-analysis/vectors.json).

@@ -1,0 +1,18 @@
+language "ix:native" edition "1-draft";
+profile m = "filament.model.complete/v1";
+profile p = "filament.protocol.finite-global/v1";
+object Order { ready: Boolean; population orders; }
+object Buyer { active: Boolean; population buyers; }
+object Seller { active: Boolean; population sellers; }
+record Offer { accepted: Boolean; }
+protocol Purchase using p over (order: Order) on origin {
+  role Customer on Buyer;
+  role Merchant on Offer;
+  channel Offers from Customer to Merchant carries Offer
+    ordering unordered delivery exactly-once-premise capacity 1 overflow block;
+  run sequence Exchange {
+    send Offered via Offers as (offer: Offer) { true };
+    receive Received via Offers of Offered as (receipt: Offer) { true };
+  }
+  finish Closed as (closed: Boolean) { true };
+}

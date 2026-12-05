@@ -17,6 +17,7 @@ const SCHEMA: &str = include_str!("../proposals/conformance-corpus-v1/schema.jso
 const PACKAGE_SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
 const GROUNDED: &[&str] = &[
     "V1-PROT-001",
+    "V1-PROT-003",
     "V1-PROT-004",
     "V1-PROT-005",
     "V1-PROT-009",
@@ -25,6 +26,8 @@ const GROUNDED: &[&str] = &[
     "V1-PROT-016",
 ];
 const NATIVE: &[&str] = &["V1-PROT-002", "V1-PROT-026", "V1-PROT-031"];
+/// Recording pairs whose adverse member is a refuted (violation) outcome, not a refused input.
+const RECORDED: &[&str] = &["V1-PROT-008", "V1-PROT-015"];
 
 #[test]
 #[trace("FR-336-AC-1", "FR-336-AC-4")]
@@ -103,7 +106,11 @@ fn grounded_protocol_pairs_have_valid_inputs_and_located_refusals() {
         .collect();
     assert_eq!(
         listed,
-        GROUNDED.iter().chain(NATIVE).copied().collect::<Vec<_>>(),
+        {
+            let mut all: Vec<_> = GROUNDED.iter().chain(NATIVE).chain(RECORDED).copied().collect();
+            all.sort_unstable();
+            all
+        },
         "unresolved protocol capabilities are not claimed"
     );
 }
@@ -115,7 +122,8 @@ fn native_protocol_pairs_keep_the_complete_operation_result() {
     let vectors = corpus["vectors"].as_array().expect("vectors");
     let root =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
-    for capability in NATIVE {
+    for capability in NATIVE.iter().chain(RECORDED) {
+        let violation = RECORDED.contains(capability);
         for class in ["positive", "refusal"] {
             let rows: Vec<_> = vectors
                 .iter()
@@ -130,7 +138,18 @@ fn native_protocol_pairs_keep_the_complete_operation_result() {
             let outcome = &row["expected"]["value"];
             assert_eq!(outcome["format"], "filament-outcome/1");
             assert_eq!(outcome["operation"], "analyze");
-            if class == "refusal" {
+            if class == "refusal" && violation {
+                assert_eq!(outcome["category"], "violation");
+                assert_eq!(outcome["items"][0]["global"]["label"], "refuted");
+                let ordering: Vec<_> = outcome["items"][0]["obligations"]
+                    .as_array()
+                    .expect("obligations")
+                    .iter()
+                    .filter(|entry| entry["obligation"]["kind"] == "causal-order" && entry["verdict"] == "violated")
+                    .collect();
+                assert!(!ordering.is_empty(), "{capability}: a violated causal-order obligation");
+                assert!(ordering.iter().all(|entry| entry["cause"] == "misordered"));
+            } else if class == "refusal" {
                 assert_eq!(outcome["category"], "refusal");
                 let diagnostic = if outcome["diagnostics"]
                     .as_array()
