@@ -27,7 +27,7 @@ const CAPABILITIES: &[&str] = &[
     "V1-RUN-019",
 ];
 /// Positives whose expected value is the operation's public native record, not a `filament-outcome/1` envelope.
-const SPECIALIZED: &[&str] = &["V1-RUN-017", "V1-RUN-019"];
+const SPECIALIZED: &[&str] = &["V1-RUN-014", "V1-RUN-017", "V1-RUN-019"];
 
 fn corpus() -> Value {
     serde_json::from_str(CORPUS).expect("published corpus JSON")
@@ -88,7 +88,7 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
             json!(["runtime"])
         );
         let classes: &[&str] = match *capability {
-            "V1-RUN-014" => &["refusal"],
+            "V1-RUN-014" => &["positive", "refusal"],
             "V1-RUN-019" => &["positive"],
             _ => &["positive", "refusal"],
         };
@@ -650,6 +650,30 @@ fn model_based_refusal_names_the_zero_case_bound_before_any_case() {
 }
 
 #[test]
+#[trace("FR-190-AC-32", "FR-301-AC-2")]
+fn model_based_positive_vector_matches_its_packet_and_refuted_exit() {
+    let corpus = corpus();
+    let vector = vector(&corpus, "V1-RUN-014-positive");
+    let packet: Value = serde_json::from_slice(
+        &std::fs::read(root().join("inputs/run-014-positive-expected.json")).expect("packet"),
+    )
+    .expect("packet JSON");
+
+    assert_eq!(packet["expected_exit_code"], 10);
+    assert_eq!(
+        vector["expected"],
+        json!({"disposition": "value", "value": packet["value"]})
+    );
+    assert_eq!(
+        packet["value"]["model_based_test"]["counterexample"]["prefix"]
+            .as_array()
+            .expect("counterexample prefix")
+            .len(),
+        4
+    );
+}
+
+#[test]
 #[trace("FR-824-AC-1", "FR-824-AC-6")]
 fn verification_plan_oracle_is_derived_from_the_plan_source() {
     let corpus = corpus();
@@ -766,7 +790,6 @@ fn held_runtime_vectors_are_not_published_and_each_held_row_carries_its_key() {
     let corpus = corpus();
     let readme = std::fs::read_to_string(root().join("../README.md")).expect("README");
     let held: &[(&str, &[&str], &[&str])] = &[
-        ("RUN014", &["V1-RUN-014-positive"], &["QSL-4231"]),
         (
             "RUN016",
             &["V1-RUN-016-positive", "V1-RUN-016-refusal"],
