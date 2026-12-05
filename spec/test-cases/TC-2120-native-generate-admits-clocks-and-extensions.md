@@ -56,7 +56,9 @@ table, so analyze and generate admit them by one definition.
    FR-834-AC-23 (`target` `proof-harness`, a valid `kani` context and a
    registry advertising Kani `value-validity` `bounded`), and verify both are
    admitted and the package route generates that item against the entry's
-   catalog.
+   catalog. PLANNED/UNRUN for the generation clause (QSL-4266: until the clause
+   harness lands the item settles `unsupported` by FR-834-AC-6); admission is
+   active.
 
 ## Expected Results
 
