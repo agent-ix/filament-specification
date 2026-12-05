@@ -1979,7 +1979,10 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
         if let Some(row) = gap {
             assert!(cases.is_empty(), "{capability} gap has no guessed vectors");
             assert_eq!(primary_count, 0, "{capability} gap has no primary row");
-            assert!(row.len() > capability.len() + 20, "{capability} gap explains its reason");
+            assert!(
+                row.len() > capability.len() + 20,
+                "{capability} gap explains its reason"
+            );
             assert!(
                 ["FR-", "QSL-", "STD-", "IR-", "VER-"]
                     .iter()
@@ -2000,15 +2003,15 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
 }
 
 /// V1-PROT-017, 019, 020, 021 and 022 have decided wires (FR-059, STD-779 and
-/// STD-780) but no consumer runs a recording, so they carry no vector, no
-/// primary row and no criteria or consumer rollup entry, and the README row of
-/// the held section (the one after its heading) names QSL-4282.
+/// STD-780) but no qualified vector on main, so they carry no primary row and
+/// no criteria or consumer rollup entry. The README records their remaining
+/// vector work under STD-704 and preserves the draft candidates in PR #1029.
 #[test]
 fn decided_recording_obligation_rows_are_held_for_their_consumer() {
     let corpus = parsed(FIXTURE);
     let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
     let section = readme
-        .split("## Decided recording-obligation wires held for QSL-4282")
+        .split("## Decided recording-obligation wires held for STD-704")
         .nth(1)
         .expect("held section exists");
     let mentions = |value: &Value, capability: &str| value.to_string().contains(capability);
@@ -2040,6 +2043,7 @@ fn decided_recording_obligation_rows_are_held_for_their_consumer() {
             .filter(|line| line.starts_with(&format!("| {capability} |")))
             .collect();
         assert_eq!(rows.len(), 1, "{capability} has one held row");
-        assert!(rows[0].contains("`QSL-4282`"), "{capability} names QSL-4282");
+        assert!(rows[0].contains("STD-704"), "{capability} names STD-704");
+        assert!(rows[0].contains("PR #1029"), "{capability} identifies its draft source");
     }
 }

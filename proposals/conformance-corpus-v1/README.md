@@ -262,10 +262,11 @@ The Section 7 inventory has 25 V1-BACK rows. V1-BACK-025 has a pair, and
 V1-BACK-015 and 016 have result-reader pairs. The 22 rows below (BACK-001 to
 024 except 015 and 016) have no vector because
 each recipe lacks an executable input, a corpus adapter or a measured outcome;
-none is represented by a guessed vector. Each row names its own key. `prove`
-is routed (QSL-4095, Done); where a row needs a prove request, the gap is the
-authored `native-prove/1` request, tracked by QSL-4219. A refusal before the
-selected capability runs does not establish that capability's negative case.
+none is represented by a guessed vector. Each row names its current owner.
+`prove` is routed (QSL-4095, Done), and QSL-4219's prove route is Done; where a
+row needs an authored `native-prove/1` request or measured result, its gap is
+retained under STD-706 or its per-row owner. A refusal before the selected
+capability runs does not establish that capability's negative case.
 
 | Capability | Gap and key |
 | --- | --- |
@@ -410,19 +411,19 @@ coverage entry. The missing facts are:
 
 | Capability | Inputs and oracle still needed |
 | --- | --- |
-| V1-PROT-006 | Missing: a corpus subject for the recording and a qualified recording result. The message/delivery identity and `channel-premise` wires are specified. The identity-contradiction refusal now has its deterministic RFC 6901 pointer under STD-781; the earlier duplicate-receive producer defect was absorbed into QSL-4281. Supplied by: QSL-4282 for the recording subject and vectors. |
-| V1-PROT-007 | Missing: the model input. The recipe's `test/fill` model document (`Cell` with the `owns` relationship, the `PeerAttempt` record and a snapshot carrying the relationship rows) exists only as Rust fixture code (`fill.rs` `document()` with `related_by_support::add_owns_relationship`); no corpus model file materializes it, so the native analyze request cannot name it. FR-051-AC-9 does fix the refusal (`invalid_runtime_input`/`invalid-value`, naming the node and annotation) but not its detail text. Supplied by: materializing that model and snapshot as corpus inputs (no spec decision) and an FR-051-AC-9 detail form. |
-| V1-PROT-012 | Owners FR-171-AC-3, AC-5, FR-428-AC-4, AC-8, AC-11, AC-12, FR-429-AC-14. FR-428-AC-11 and TC-382 use the non-keyword population name `missing` for the missing-declaration case. A compile-only pair does not cover spawn and lifetime execution. The spawn, retirement and `no-role-instance` deadlock outcomes still need independently authored complete oracles and execution; apply the protocol model-check comparison below. |
-| V1-PROT-013 | Owners FR-170-AC-3, AC-6, AC-7 and FR-785. The symbolic binding and `requires-bound` refusal are fixed by FR-785, including the unbound-capacity answer. Complete deadlock-freedom oracles at capacities 1 and 2 remain to be independently authored and executed using the comparison below; candidate exploration counts are not normative oracle values. |
-| V1-PROT-014 | Owners FR-171-AC-2, AC-6, FR-368 and FR-331. The loop grammar, verdicts and invariant/termination meanings are fixed. FR-368 fixes the repeat control node and its declaration occurrence at ordinal 0; FR-425/FR-181/FR-331 fix the full protocol-state key. Complete loop oracles still need independent authoring and execution using the comparison below. |
-| V1-PROT-017 | The verdict wire is decided: see "Decided recording-obligation wires" below (`channel-premise` entry, FR-059-AC-8 to AC-14). Not published: the corpus has no subject kind for a recording-mode result and no hand-derived complete envelope exists. Tracked by QSL-4282. |
-| V1-PROT-018 | Missing: a producer-owned path from authored files through the admitted activation relation, selected trigger and genuine immutable capture result to the selected/offered assessment inputs. A legacy Binding JSON, capture identifier or Boolean activation carries no such authority. Inactive versus recovered recording scope remains distinct. Supplied by: QSL-4273 (producer path and activation subject) and QSL-4282 (recording vectors); STD-785 decided the recording facts. |
-| V1-PROT-019 | The `window` entry wire is decided: see "Decided recording-obligation wires" below. Per-observation `clocks` are FR-737. Native protocol capture-order and await exploration outcomes use FR-336's comparison rule below. Recording-mode vectors still need their subject kind, independently authored complete envelope and execution (QSL-4282). |
-| V1-PROT-020 | The `compensation` entry wire and `limit-reached` refusal are decided and implemented (FR-056-AC-6). Not published: no recording-mode corpus subject or qualified result. Tracked by QSL-4282. |
-| V1-PROT-021 | The identity-contradiction pointer and `retry-bound-exceeded` violation wire are decided and implemented (FR-737-AC-3, FR-051-AC-8, FR-058-AC-7, AC-11, AC-12). Not published: no recording-mode corpus subject or qualified result. Tracked by QSL-4282. |
-| V1-PROT-022 | The ordering-violation names and the `pending`/`awaiting` result are decided and implemented (FR-057-AC-9); FR-737 `commit` and `recovery` observations provide the route. Not published: no recording-mode corpus subject or qualified result. Tracked by QSL-4282. |
-| V1-PROT-023 | FR-059-AC-15 and FR-736 now specify each compensation attempt outcome and the separate instance recovery summary (STD-785). The wire is no longer a spec gap. Missing: a corpus subject and qualified recording result for the full untriggered, failed-saga, retry and recovery cases. Tracked by QSL-4282. |
-| V1-PROT-024 | STD-786 specifies the `duplicate-effect` obligation kind, `duplicated` cause and deterministic witness; STD-781 specifies the identity-contradiction refusal pointer. The wire is no longer a spec gap. Missing: a corpus subject and qualified recording result for duplicate-effect and reused-key cases. Tracked by QSL-4282. |
+| V1-PROT-006 | Missing: a corpus subject for the recording and a qualified recording result. The message/delivery identity and `channel-premise` wires are specified. The identity-contradiction refusal now has its deterministic RFC 6901 pointer under STD-781; the earlier duplicate-receive producer defect was absorbed into QSL-4281. Supplied by: STD-704 vector and subject work. |
+| V1-PROT-007 | Missing: the model input. The recipe's `test/fill` model document (`Cell` with the `owns` relationship, the `PeerAttempt` record and a snapshot carrying the relationship rows) exists only as Rust fixture code (`fill.rs` `document()` with `related_by_support::add_owns_relationship`); no corpus model file materializes it, so the native analyze request cannot name it. FR-051-AC-9 does fix the refusal (`invalid_runtime_input`/`invalid-value`, naming the node and annotation) but not its detail text. Supplied by: materializing that model and snapshot as corpus inputs (no spec decision) and an FR-051-AC-9 detail form; the remaining vector gap is recorded in STD-704. |
+| V1-PROT-012 | Owners FR-171-AC-3, AC-5, FR-428-AC-4, AC-8, AC-11, AC-12, FR-429-AC-14. FR-428-AC-11 and TC-382 use the non-keyword population name `missing` for the missing-declaration case. A compile-only pair does not cover spawn and lifetime execution. The spawn, retirement and `no-role-instance` deadlock outcomes still need independently authored complete oracles and execution; apply the protocol model-check comparison below. This vector gap is recorded in STD-704. |
+| V1-PROT-013 | Owners FR-170-AC-3, AC-6, AC-7 and FR-785. The symbolic binding and `requires-bound` refusal are fixed by FR-785, including the unbound-capacity answer. Complete deadlock-freedom oracles at capacities 1 and 2 remain to be independently authored and executed using the comparison below; candidate exploration counts are not normative oracle values. This vector gap is recorded in STD-704. |
+| V1-PROT-014 | Owners FR-171-AC-2, AC-6, FR-368 and FR-331. The loop grammar, verdicts and invariant/termination meanings are fixed. FR-368 fixes the repeat control node and its declaration occurrence at ordinal 0; FR-425/FR-181/FR-331 fix the full protocol-state key. Complete loop oracles still need independent authoring and execution using the comparison below. This vector gap is recorded in STD-704. |
+| V1-PROT-017 | The verdict wire is decided: see "Decided recording-obligation wires" below (`channel-premise` entry, FR-059-AC-8 to AC-14). Not published: the corpus has no qualified recording result on main. QSL-4282's five-family work is Done; vector promotion remains with STD-704. |
+| V1-PROT-018 | Missing: a producer-owned path from authored files through the admitted activation relation, selected trigger and genuine immutable capture result to the selected/offered assessment inputs. A legacy Binding JSON, capture identifier or Boolean activation carries no such authority. Inactive versus recovered recording scope remains distinct. Supplied by: QSL-4273 (producer path and activation subject); STD-785 decided the recording facts. |
+| V1-PROT-019 | The `window` entry wire is decided: see "Decided recording-obligation wires" below. Per-observation `clocks` are FR-737. Native protocol capture-order and await exploration outcomes use FR-336's comparison rule below. Recording-mode vectors still need a qualified result on main; QSL-4282's five-family work is Done and vector promotion remains with STD-704. |
+| V1-PROT-020 | The `compensation` entry wire and `limit-reached` refusal are decided and implemented (FR-056-AC-6). Not published: no qualified recording result on main. QSL-4282's five-family work is Done; vector promotion remains with STD-704. |
+| V1-PROT-021 | The identity-contradiction pointer and `retry-bound-exceeded` violation wire are decided and implemented (FR-737-AC-3, FR-051-AC-8, FR-058-AC-7, AC-11, AC-12). Not published: no qualified recording result on main. QSL-4282's five-family work is Done; vector promotion remains with STD-704. |
+| V1-PROT-022 | The ordering-violation names and the `pending`/`awaiting` result are decided and implemented (FR-057-AC-9); FR-737 `commit` and `recovery` observations provide the route. Not published: no qualified recording result on main. QSL-4282's five-family work is Done; vector promotion remains with STD-704. |
+| V1-PROT-023 | FR-059-AC-15 and FR-736 now specify each compensation attempt outcome and the separate instance recovery summary (STD-785). The wire is no longer a spec gap. Missing: a qualified corpus result for the full untriggered, failed-saga, retry and recovery cases. Vector work is recorded in STD-704; QSL-4282 does not include this capability. |
+| V1-PROT-024 | STD-786 specifies the `duplicate-effect` obligation kind, `duplicated` cause and deterministic witness; STD-781 specifies the identity-contradiction refusal pointer. The wire is no longer a spec gap. Missing: a qualified corpus result for duplicate-effect and reused-key cases. Vector work is recorded in STD-704; QSL-4282 does not include this capability. |
 | V1-PROT-025 | The FR-520 `finite-replay` request and stale-first-step refusal are defined (FR-433-AC-2, FSL FR-636-AC-3). FR-425/FR-181/FR-331 define the full post-state keys. The separate named trace-document carrier (`filament.protocol-trace/v1`) remains unspecified: FR-433 spells the counterexample, not that document. This gap still prevents the Placed/Got/Ship positive; a refusal alone is not a pair. Finite replay is outside FR-336's exploration-count exclusion. The separately tracked missing `disposition` member remains QSL-4292. |
 | V1-PROT-029 | Draft source/model/snapshot inputs, original-context full premise pairs using the genuine public request projection and independent discharge/cycle oracles are authored in [the residual candidates](drafts/protocol-residuals/README.md). Full public request/result shapes pass schema checks. Pending: actual contextual key admission/discharge, including effective policy and original cumulative native accounting, package execution and runtime qualification. Source-derived empty finite context is not a substitute. No primary promotion or execution result is claimed. Key QSL-4273. |
 | V1-PROT-030 | Draft CAS/lost-update sources, models, snapshots, existing refinement_internals selections and independent semantic oracles are authored in [the residual candidates](drafts/protocol-residuals/README.md). Missing: native abstract-protocol binding propagation, real source/admitted-package protocol execution and actual typed replay-result writer/reader propagation. No primary promotion or execution result is claimed. Key QSL-4273. |
@@ -703,24 +704,27 @@ V1-TOOL-005 keeps its recorded gap: FR-304 now defines `view-request/1` over
 FR-298's view kinds and forms, but its positive result is bytes rendered from a
 real checked package and `fsl render` is `unknown verb`. Key `QSL-4237`.
 
-## Decided recording-obligation wires held for QSL-4282 (STD-779, STD-780)
+## Decided recording-obligation wires held for STD-704 (STD-779, STD-780)
 
 STD-779 and STD-780 decided how the verdicts of V1-PROT-017, 019, 020, 021 and
 022 are serialized: FR-059 "Recording obligation entries on the wire"
 (FR-059-AC-8 to AC-14, FR-056-AC-6, FR-057-AC-9, FR-058-AC-11, AC-12). The
 entries extend FSL FR-990's `obligations` of a recording-mode
 `global-conformance` item of `filament-outcome/1`; no diagnostic code is added.
-The corpus has no subject kind that submits a `filament.protocol-recording/1`
-document, so these rows have no vector, primary row or rollup entry, and no
-hand-derived value is published. For these five capabilities the row below is
-the current row: it replaces the earlier input-gap row of the same capability
-in the table above, including the "Missing:" wording of the gap rows (PR #1013
-rewrites those rows and its text yields to this section where they differ).
+No qualified vectors for these five capabilities are published on main. The
+completed QSL-4282 scope covered these five families, and draft PR #1029 holds
+candidate inputs outside `complete-v1.json`; this section records the remaining
+STD-704 vector work without promoting or duplicating that draft. These rows
+have no primary row or rollup entry. For these five capabilities the row below
+is the current row: it replaces the earlier input-gap row of the same
+capability in the table above, including the "Missing:" wording of the gap
+rows (PR #1013 rewrites those rows and its text yields to this section where
+they differ).
 
 | Capability | Decided wire (held, no vector) | Tracking |
 | --- | --- | --- |
-| V1-PROT-017 | `channel-premise` entry at the channel's checked identity: `pending` (open), `satisfied` (closed, premise held), or `violated` with `duplicated`, `misordered`, `unexpected`, `missing` or `wrongly-correlated` by FR-059's precedence, witness ordered `[receiving, sending]`. | `QSL-4282` (corpus subject and vectors; the candidate already emits kind, node, verdict and cause) |
-| V1-PROT-019 | `window` entry: inside the inclusive interval `satisfied`, outside `violated` with `unexpected`, witness the one observation index; no reading `pending` (open) or `violated`/`missing` (closed). | `QSL-4282` |
-| V1-PROT-020 | One `compensation` entry per registration key; replay adds no entry; no `created` flag. The definitions-population refusal is `limit-reached` with `limit` `max_compensation_definitions`, setting `conformance.max_compensation_definitions`. | `QSL-4281` (compensation entries and limits), `QSL-4282` |
-| V1-PROT-021 | `violations` `retry-bound-exceeded` with `cause` `unexpected`; the six algebra limits as `limit-reached` over `temporal.limits.max_compensation_*`. | `QSL-4281`, `QSL-4282` |
-| V1-PROT-022 | `violations` `registration-after-commit`, `compensation-before-forward-effect`, `compensation-after-commit` with `cause` `misordered`; an open recording with a missing input is `pending` with `awaiting`, a closed one settles by absence. | `QSL-4281`, `QSL-4282` |
+| V1-PROT-017 | `channel-premise` entry at the channel's checked identity: `pending` (open), `satisfied` (closed, premise held), or `violated` with `duplicated`, `misordered`, `unexpected`, `missing` or `wrongly-correlated` by FR-059's precedence, witness ordered `[receiving, sending]`. | STD-704; draft candidates remain in PR #1029 |
+| V1-PROT-019 | `window` entry: inside the inclusive interval `satisfied`, outside `violated` with `unexpected`, witness the one observation index; no reading `pending` (open) or `violated`/`missing` (closed). | STD-704; draft candidates remain in PR #1029 |
+| V1-PROT-020 | One `compensation` entry per registration key; replay adds no entry; no `created` flag. The definitions-population refusal is `limit-reached` with `limit` `max_compensation_definitions`, setting `conformance.max_compensation_definitions`. | STD-704; draft candidates remain in PR #1029 |
+| V1-PROT-021 | `violations` `retry-bound-exceeded` with `cause` `unexpected`; the six algebra limits as `limit-reached` over `temporal.limits.max_compensation_*`. | STD-704; draft candidates remain in PR #1029 |
+| V1-PROT-022 | `violations` `registration-after-commit`, `compensation-before-forward-effect`, `compensation-after-commit` with `cause` `misordered`; an open recording with a missing input is `pending` with `awaiting`, a closed one settles by absence. | STD-704; draft candidates remain in PR #1029 |
