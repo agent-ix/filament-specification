@@ -22,7 +22,7 @@ Verify that `filament::protocol::message`, `filament::protocol::delivery` and
 `filament::protocol::effect` check to their `Option` identity types, refuse
 every ill-formed or misplaced use, are carried as FR-322 `protocol`/`step_read`
 nodes keyed by field and target, and evaluate at each position to the
-identity the position's step carries. Scope: FR-828-AC-1 to FR-828-AC-9,
+identity the position's step carries. Scope: FR-828-AC-1 to FR-828-AC-10,
 FR-322-AC-480 to FR-322-AC-482 and FR-093-AC-8.
 
 ## Test Procedure
@@ -48,6 +48,9 @@ Snd via ch; receive Rcv via ch of Snd }`) over the `Fill` model, and protocol
    with `max_live_instances` 1, count the obligation instances of the `on
    origin` form (FR-093-AC-8), and assess it over a recording of the two runs.
 9. Check each placement and cycle case of FR-828-AC-9 and FR-322-AC-482.
+10. Check FR-828-AC-10's clause of reads `message(P::Gone)`,
+    `delivery(Nope::Rcv)`, `message(P::Snd)`, `effect(Nope::Missing)` and
+    `message(P::Gone)`, and its single-read, guard, capture and kind cases.
 
 ## Expected Results
 
@@ -75,6 +78,11 @@ Snd via ch; receive Rcv via ch of Snd }`) over the `Fill` model, and protocol
   obligation instance; the recording's identity-claim obligation is
   `satisfied`.
 - Step 9: each kind and location FR-828-AC-9 and FR-322-AC-482 state.
+- Step 10: four `missing_declaration`/`missing-name` refusals naming `P::Gone`,
+  `Nope::Rcv`, `Nope::Missing` and `P::Gone`, in that order, none for the
+  resolving read; the single-read cases one refusal each; the guard, capture
+  and `holds` misses in that order; a miss then a kind refusal and nothing
+  after it.
 
 Assertions compare typed fields, causes, identities and keys, never message
 text.
