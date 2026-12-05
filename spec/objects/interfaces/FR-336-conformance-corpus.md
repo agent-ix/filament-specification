@@ -518,6 +518,17 @@ five-family primary. Other refusals preserve their original typed code, cause,
 member locus and limit/value/setting. Protocol deviations remain acquired
 violated results; comparison mismatches fail both vector and capability.
 
+The same retained-row shape is reserved for the precisely typed lifecycle-evidence
+refusal once the original native owner supplies and validates its provenance.
+Keep the existing closed terminal `{code,cause,detail}` diagnostic and preserve
+the original document/evidence locus through the typed native/item diagnostic
+and source. Generic invalid-input/code/cause values, parsed detail strings or
+caller markers cannot establish that provenance. With no such admitted owner
+path, this branch remains unresolved and unprojectable; ordinary invalid
+recordings gain no partial-row exception. The current comparison schema admits
+the incomplete-input arm only and intentionally does not admit a generic
+invalid-input arm as a substitute for this pending producer integration.
+
 The existing corpus schema's `RecordingProjection` definition checks the fixed
 comparison structure and closed selected rows. Original outcome admission and
 recording-context checks remain the result owner's obligations, including
@@ -556,7 +567,7 @@ assessment; the oracle derives from authored observations and normative rules.
 | FR-336-AC-18 | A capability with a `coverage.primary` entry requires at least one authored `positive` and one authored `refusal` vector, counted from the corpus whether or not a subject executes them; a corpus copy without one of them for that capability is incomplete and reports the FR-311-AC-5 gap. | Test (TC-231) |
 | FR-336-AC-19 | Two otherwise equal complete native protocol exploration outcomes compare equal when only their three well-formed exploration counts differ. Missing, extra, mistyped, out-of-range or noncanonical counts are mismatches before projection; an item with no exploration gains no synthetic counts. Other subjects and operations retain their existing comparison. | Test |
 | FR-336-AC-20 | For the symbolic-capacity deadlock and loop-proof cases, comparison retains the full FR-425/FR-433 initial and post-state keys and the FR-368 repeat-node declaration occurrence at ordinal 0. Changing a key component, transition, capacity, request bound, reached limit, verdict, replay status, item order or anchor remains a mismatch; two repeats have distinct anchors while the invariant and termination items of one repeat share theirs. | Test |
-| FR-336-AC-21 | RecordingProjection admits complete selected rows with mandatory empty witnesses, compensation attempts and separately keyed summaries, and the explicit incomplete disposition retaining known rows. It refuses missing required fields, extra projection/row/child members, invalid closed labels, textual instances, attempts on noncompensation rows, complete results without summaries and incomplete dispositions carrying summaries. This is structure evidence, not original-recording reference validity. | Test |
+| FR-336-AC-21 | RecordingProjection admits complete selected rows with mandatory empty witnesses, compensation attempts and separately keyed summaries, and explicit incomplete-input retaining known rows. It refuses missing/extra fields, invalid closed labels, textual instances, attempts on another kind, complete results without summaries and incomplete dispositions with summaries. Generic invalid-input cannot enter the reserved lifecycle-evidence branch without typed original-owner provenance; that pending integration remains unprojectable, not inferred by schema structure. | Test |
 | FR-336-AC-22 | The recording subject retains actual request/publication order, duplicate-looking rows and optional-member presence after original-owner validation. Independent witness, cause, count, attempt outcome, violation order or summary mutations fail vector and capability. Both source and genuine package positives/adverses must qualify before any five-family primary/rollup is published; uncompiled candidate handoffs remain pending. | Test |
 
 ## Dependencies

@@ -49,26 +49,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-020-equal-replay/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-020",
@@ -109,26 +95,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-020-two-definitions/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-020",
@@ -169,26 +141,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-020-identity-contradiction/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-020",
@@ -229,26 +187,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-020-definitions-one-over/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-021",
@@ -289,26 +233,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-021-retained-retry-labels/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-021",
@@ -349,26 +279,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-021-third-distinct-attempt/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-021",
@@ -409,26 +325,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-021-interleaving/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-021",
@@ -469,26 +371,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-021-conflicting-attempt-label/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -529,26 +417,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-registration-after-commit/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -589,26 +463,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-attempt-before-forward/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -649,26 +509,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-recovery-after-commit/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -709,26 +555,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-aggregate-absent-open/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -769,26 +601,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-aggregate-absent-closed/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -829,26 +647,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-recovered/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -889,32 +693,18 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-unrecovered/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
       "name": "explicit-pending",
       "classification": "incomplete",
-      "oracle_status": "unresolved-pending-relation",
+      "oracle_status": "unresolved-native-prefix",
       "source_request": "V1-PROT-022-explicit-pending-source-analyze.json",
       "source": "pay.native",
       "recording": "cases/V1-PROT-022-explicit-pending/recording.json",
@@ -950,26 +740,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-explicit-pending/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -1010,26 +786,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-activation-unknown/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -1070,26 +832,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-origin-empty/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -1130,32 +878,18 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-partially-recovered/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
       "name": "pending-precedence",
       "classification": "incomplete",
-      "oracle_status": "unresolved-pending-relation",
+      "oracle_status": "unresolved-native-prefix",
       "source_request": "V1-PROT-022-pending-precedence-source-analyze.json",
       "source": "pay-three.native",
       "recording": "cases/V1-PROT-022-pending-precedence/recording.json",
@@ -1191,26 +925,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-pending-precedence/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -1251,26 +971,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-selected-commit-open-missing/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -1311,26 +1017,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-selected-commit-closed-absent/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -1371,39 +1063,25 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-offered-label-mismatch/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
-      "name": "missing-target-evidence",
+      "name": "missing-checkpoint-evidence",
       "classification": "refusal",
-      "source_request": "V1-PROT-022-missing-target-evidence-source-analyze.json",
+      "source_request": "V1-PROT-022-missing-checkpoint-evidence-source-analyze.json",
       "source": "pay.native",
-      "recording": "cases/V1-PROT-022-missing-target-evidence/recording.json",
-      "oracle": "cases/V1-PROT-022-missing-target-evidence/oracle.json",
-      "package_request": "V1-PROT-022-missing-target-evidence-package-analyze.json",
+      "recording": "cases/V1-PROT-022-missing-checkpoint-evidence/recording.json",
+      "oracle": "cases/V1-PROT-022-missing-checkpoint-evidence/oracle.json",
+      "package_request": "V1-PROT-022-missing-checkpoint-evidence-package-analyze.json",
       "package_status": "pending-genuine-public-compiler-handoff",
       "required_handoff": {
-        "directory": "cases/V1-PROT-022-missing-target-evidence/handoff",
+        "directory": "cases/V1-PROT-022-missing-checkpoint-evidence/handoff",
         "required": [
           "checked-package.json",
           "identities.json"
@@ -1416,7 +1094,7 @@
       "source_files": [
         {
           "kind": "input",
-          "path": "V1-PROT-022-missing-target-evidence-source-analyze.json"
+          "path": "V1-PROT-022-missing-checkpoint-evidence-source-analyze.json"
         },
         {
           "kind": "source",
@@ -1431,26 +1109,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
-          "path": "cases/V1-PROT-022-missing-target-evidence/recording.json"
+          "path": "cases/V1-PROT-022-missing-checkpoint-evidence/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -1491,26 +1155,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-forged-trigger/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -1551,26 +1201,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-origin-empty-missing-header/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -1611,26 +1247,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-origin-empty-key-substitution/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -1671,26 +1293,12 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-interleaving-commit-last/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     },
     {
       "capability_id": "V1-PROT-022",
@@ -1731,32 +1339,19 @@
           "path": "pay-start.json"
         },
         {
-          "kind": "object-context",
-          "path": "pay-target.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-partial.json"
-        },
-        {
-          "kind": "object-context",
-          "path": "pay-achieved-open.json"
-        },
-        {
           "kind": "input",
           "path": "cases/V1-PROT-022-interleaving-remapped/recording.json"
         }
-      ]
+      ],
+      "input_status": "template-awaiting-genuine-lifecycle-prefix",
+      "lifecycle_status": "pending-genuine-source-and-package-prefix"
     }
   ],
   "qualification": {
     "unresolved_oracles": [
-      "V1-PROT-022-explicit-pending: author and independently prove a genuine admitted pending relation on source and package routes",
-      "V1-PROT-022-pending-precedence: use that admitted pending aggregate to derive mixed-set precedence independently"
+      "All compensation templates require genuine numeric initial selection, full native source/package steps, bidirectional bindings and exact final N/L horizon before lifecycle-dependent expectations apply.",
+      "V1-PROT-022-explicit-pending: prove actual final Activated registration with live compensation thread; no completion observation stands in for pending.",
+      "V1-PROT-022-pending-precedence: prove actual final statuses Recovered/Unrecovered/Activated with complete all-registration coverage."
     ],
     "source": "pending-owner-implementation-and-execution",
     "package": "pending-public-compiler-handoff-and-owner-execution",

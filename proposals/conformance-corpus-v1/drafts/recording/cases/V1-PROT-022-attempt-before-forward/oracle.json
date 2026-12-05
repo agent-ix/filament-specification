@@ -46,8 +46,46 @@
     }
   ],
   "remaining": [
+    "Materialize and verify the genuine original source/package lifecycle prefix, complete bidirectional bindings and final horizon before running this template or asserting any lifecycle-dependent result.",
     "Compile the complete source/model through the real public compiler.",
     "Admit recording evidence and read actual source/package results through the same original owner.",
     "Confirm full selected publication order and every retained row before promotion."
-  ]
+  ],
+  "input_status": "template-awaiting-genuine-lifecycle-prefix",
+  "pending_lifecycle": {
+    "required": "Original native source AND admitted-package prefixes with numeric authentic initial selector, existing full native step wrappers, exact bindings and final N/L horizon; no prefix/checkpoint/state key is supplied or inferred here.",
+    "authored_links": [
+      {
+        "observation": 2,
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund"
+          ],
+          "ordinal": 0
+        }
+      },
+      {
+        "observation": 6,
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund"
+          ],
+          "ordinal": 0
+        },
+        "trigger": 5
+      }
+    ],
+    "missing": [
+      "genuine original-owner initial-state selector",
+      "genuine raw transition/post_state/required-send_record wrappers",
+      "bidirectional complete original-scope observation/delta bindings and causal joins",
+      "verified checkpoints k+1 and exact final N/L horizon"
+    ]
+  }
 }

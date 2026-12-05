@@ -27,18 +27,6 @@
         "file": "pay-start.json"
       },
       {
-        "file": "pay-target.json"
-      },
-      {
-        "file": "pay-achieved.json"
-      },
-      {
-        "file": "pay-achieved-partial.json"
-      },
-      {
-        "file": "pay-achieved-open.json"
-      },
-      {
         "file": "cases/V1-PROT-022-selected-commit-closed-absent/recording.json",
         "identity": {
           "authority": "test",

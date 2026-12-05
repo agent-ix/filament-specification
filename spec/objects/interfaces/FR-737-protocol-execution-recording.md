@@ -33,6 +33,7 @@ Pointer of the first offending member.
 | `format` | the text `filament.protocol-recording/1` |
 | `protocol` | the FR-288 qualified definition key of the protocol |
 | `execution_instance` | required for an origin-activated protocol: the selected FR-287 workflow key `{authority, kind: "workflow-instance", identity: [byte, ...]}`; equal to the native recording item's selected binding |
+| `lifecycle` | optional closed finite-prefix evidence `{initial_state, prefix, bindings, horizon}`, admitted by the original source/package operation as below; omission supplies no lifecycle authority |
 | `observations` | an array, each entry one observation (below) |
 | `local_order` | per role, the array of observation indices in the order that role performed or observed them |
 | `correlations` | an array of `{send, receive}` pairs of observation indices, each pairing a receive with the send of the message it received |
@@ -78,43 +79,128 @@ generating a key. Empty origin recordings obey these same rules.
 
 ### Activation and recovery evidence
 
-`activate.evidence` is exactly `{definition, trigger}`. `definition` resolves
-the checked structural compensation-declaration node identity in the selected
-package; `trigger` is an index of the actual admitted trigger observation in
-this recording. The observation's `keys.registration` identifies the exact
-registration derived from that definition and established forward effect.
-Its instance must match the admitted workflow binding. The trigger's record,
-source type, role/node, visibility, valuation and selected subject must pass
-observation binding. The evaluator SHALL evaluate the checked guard and capture
-nodes at their original evaluation anchor through the source or package
-evaluator, retaining immutable captured values. An index alone supplies no
-activation authority; no caller activation Boolean is admitted.
+`activate.evidence` is exactly `{definition, trigger, checkpoint}`.
+`definition` resolves the checked structural compensation declaration;
+`trigger` indexes the actual admitted trigger observation. A causing transition
+at prefix index `k` requires `checkpoint:k+1`. Checkpoint 0 is the authentic
+initial state. The original owner evaluates the guard and captures at their
+original anchor, retaining exact values and the registration/thread delta.
+Compensation registration and activation are folded into their causing
+Event/send/receive transition. Native `StepKind::Activate` creates an on-each
+workflow instance and is not a compensation-activation transition. An effect
+is an Event carrying the genuine BusinessEffectOccurrence. Effect, trigger
+and activation annotations may share a causing step only when its authentic
+pre/post delta establishes all those roles.
 
-`recovery.evidence` is exactly `{definition, target, achieved, population}`.
-`definition` resolves the checked compensation/recovery expression. `target`
-and `achieved` are existing `{authority, identity}` references to full original
-provisioned state snapshots. `population` uses the existing native
-SubjectSelection `{initial_states, universes, proof_bounds}` binding for the
-declared scope, membership and completeness premises; it introduces no new
-population encoding. Original DocumentProvision, relation types, profiles,
-clock binding and completeness authorities must admit these inputs.
-The evaluator SHALL evaluate the selected recovery relation over those states
-and require the offered `outcome` to equal its FR-236 aggregate fact. Full and
-partial recovery remain distinct authored relations. A successful attempt
-supplies neither a snapshot nor an aggregate result. A timeout requires
-declared admitted progress/clock evidence, never observation-array order.
+`recovery.evidence` is exactly `{definition, checkpoint}`. Its bound native
+`CEnd` or `CExpire` at index `k` requires `checkpoint:k+1`. The admitted
+observation's recovery record must equal the native step's record. The existing
+checked Boolean recovery predicate and frozen capture frame decide successful
+or failed completion; an actual timeout transition decides timed-out completion.
+An undecided predicate skips its successor and supplies no completion fact.
+Offered `recovery.outcome` must equal that actual result. `pending` is not a
+Boolean recovery-expression result. This contract introduces no
+target/achieved/population bridge or multivalued recovery evaluator.
 
-Registration state retains the full definition, concrete forward-effect and
-workflow key. Aggregate state additionally retains the selected relation and
-scope/membership/completeness authorities. Source and package use the same
-admitted definitions, captures and documents. Missing required evidence refuses
-`invalid_runtime_input`/`missing-member` at
-`/observations/<i>/evidence/<member>`. An unequal definition, registration,
-instance, relation, snapshot, scope or offered outcome refuses `invalid-value`
-at the first differing member. Undefined evidence members refuse
-`unknown-member`. Structurally valid but unavailable activation or aggregate
-authority follows FR-059's explicit incomplete-input publication rule; it
-never manufactures a pending label.
+### Lifecycle prefix and final horizon
+
+The closed `lifecycle` members have these meanings:
+
+| Member | Value |
+| --- | --- |
+| `initial_state` | Nonnegative JSON integer selecting the authentic initial-state sequence of the original admitted model/protocol subject; never a supplied state key or workflow identity |
+| `prefix` | Array of existing full native step wrappers `{transition, post_state[, send_record]}` in the ProtocolCounterexampleWire/ProtocolWireStep spelling |
+| `bindings` | Array of closed `{observation, transition}` nonnegative integer indices into the original observations and supplied prefix |
+| `horizon` | Closed `{observations:N, checkpoint:L}` with `N` exactly the original admitted recording's observation count and `L` exactly `prefix.len()` |
+
+The evaluator SHALL retain raw transition JSON and match each wrapper uniquely
+against genuine bounded native successors under the original admitted source
+or package owner. ProtocolTransition has no standalone Deserialize codec.
+The existing raw-step reader/matcher owns its encoding, required `send_record`
+and full `post_state` comparison. Every post key must equal the computed full
+concrete protocol key, including lifecycle, captures and compensation threads;
+a quotient key or caller-supplied state is no authority. No counterexample
+envelope, source recompilation, invented step or second transition codec is
+admitted by this interface.
+
+Every relevant observation-class representative has exactly one matching
+causing/completion step. Equal full-key replays with equal admitted facts may
+bind several observation indices to that same step. Legitimate distinct
+annotations of one atomic causing step may share it. Duplicate identical pairs
+and contradictory multiple steps for one representative refuse. A caller may
+not select an earlier summary horizon or a shorter recording slice.
+
+### Closed scope and causal coverage
+
+Summary scope is all checked compensation definitions and registrations of
+every originally admitted workflow instance, across all `N` observations.
+It includes all relevant effects, triggers, attempts, compensation effects,
+recoveries, cend/timeouts and selected commits. It is not a caller-selected
+subset of registrations or facts convenient for a desired label.
+
+The evaluator SHALL require coverage in both directions before publishing any
+instance summary. Every relevant admitted observation class must match its
+native step or verified folded delta, including records, captures, attempts,
+outcomes and observed late cend. Conversely, every prefix step or pre/post delta
+that creates, activates, captures, attempts, commits, completes, expires, closes
+or otherwise changes a scoped registration, thread or summary must have the
+corresponding admitted recording fact in the same horizon. An unobserved cend,
+expiry, registration or activation cannot change the summary. Only genuinely
+structural settling/control steps with no independent observation and no
+lifecycle/capture/summary-authority delta may be unbound. Unobserved or
+unsupported causal/model dependencies leave authority unavailable.
+
+After legitimate replay/atomic-role contraction, bindings must preserve every
+relevant `local_order` edge and send/receive correlation, hence their transitive
+causal order. Distinct physical actions require strictly increasing transition
+indices. Equality is permitted only for verified atomic roles or replay aliases,
+never for distinct send/receive, attempts, effects or completion actions. An
+enabled native prefix cannot repair a mapped causal inversion. Concurrent
+classes may take a consistent interleaving, but differing possible summary
+facts under insufficient evidence leave authority unavailable. Prefix order
+never adds edges to the raw recording's causal relation.
+
+The original FR-287 workflow key must join the genuine runtime instance.
+Exact business-effect identity and checked node/thread-path/occurrence ordinal
+must join the genuine BusinessEffectOccurrence; checked template plus effect
+must join the actual RegistrationKey and lifecycle delta. Cross-definition,
+cross-workflow and same-text foreign joins refuse. Internal instance/thread
+ordinals remain coordinates and never become an external workflow key.
+
+Each summary comes only from the authentic state at final checkpoint `L`,
+covering all original scoped observations and lifecycle changes. Intermediate
+activation checkpoints cannot hide a later observed cend. Final state and
+original closure must agree on covered finish, selected commit and closed
+registration facts; open future history supplies no completion. A genuinely
+bound empty origin can use verified `L:0` when no relevant action is present.
+The original operation retains admitted checkpoint/binding/coverage facts for
+read-back; result validation does not run the engine again.
+
+### Authority failure and retained recording facts
+
+Raw causal/ordering/retry obligations are assessed independently first. A
+well-formed protocol-deviating recording may have no enabled native covering
+prefix. Missing coverage, appended native-valid but unobserved cend, truncation
+before an observed cend, unavailable checkpoint or disabled optional witness
+step leaves lifecycle authority unavailable. It yields FR-059's existing
+incomplete-input disposition with known raw rows retained, not a repaired run,
+fabricated pending summary or invalid-recording reclassification.
+
+Explicit malformed or contradictory lifecycle metadata has its own typed
+evidence refusal: `invalid_runtime_input`/`invalid-value` or `missing-member`,
+at `/lifecycle/...` or `/observations/<i>/evidence/...`. This includes
+out-of-range indices, forged identity/record joins, contradictory bindings,
+impossible claimed post keys, checkpoint other than `k+1`, earlier horizon and
+explicit causal inversion. Undefined members refuse `unknown-member` at their
+member. Retain independently decided raw rows and recording identity with that
+precisely identified evidence refusal; omit summary/global proof. Ordinary
+recording admission and identity contradictions retain their original refusal
+rules and gain no partial-row exception.
+
+The source/package replay and read-only registration/status access remain in
+the existing native lifecycle owner under original budgets, memory, cancellation
+and subject authority. Known `Activated` with its authentic live compensation
+thread supplies Pending; missing lifecycle/completion evidence alone does not.
 
 ### Observation and closure admission
 
@@ -134,7 +220,7 @@ never manufactures a pending label.
   order: `kind`, `node`, `role`, `instance`, `role_instance`, `keys` (keys by
   UTF-8 member name), `record`, `outcome`, `clocks` (keys by UTF-8 member name),
   then `occurrence` (`path` before `ordinal`), then `evidence` (`definition`,
-  `trigger`, `target`, `achieved`, `population` in that order). When an object member is present
+  `trigger`, `checkpoint` in that order). When an object member is present
   on only one observation, the pointer names that member in the later
   observation, even if it is absent there. Escape each JSON Pointer token by
   replacing `~` with `~0` and `/` with `~1`. The refusal never emits an
@@ -152,8 +238,12 @@ never manufactures a pending label.
 | FR-737-AC-4 | Reusing a business-effect key with an unequal `record` or `occurrence.ordinal` refuses as `invalid_runtime_input`/`invalid-value` at `/observations/<later>/record` or `/observations/<later>/occurrence/ordinal`, respectively. Equal replay is retained once, while a distinct key for the same occurrence remains a duplicate-effect fact under FR-059. | Test |
 | FR-737-AC-5 | Two different FR-236 labels for one exact compensation-attempt/admitted-observation pair refuse as an identity contradiction at the later observation's `/outcome`; a single exact label is published with its attempt observation, never substituted for an aggregate recovery result. | Test |
 | FR-737-AC-6 | Origin source and package recordings with zero observations, exact closure and equal selected/header opaque workflow keys admit that key unchanged. Missing selected/header keys, empty identity, wrong authority/kind and key substitution with unchanged document identity refuse at the specified member; textual instance annotations refuse. | Test |
-| FR-737-AC-7 | A true checked trigger admits exact registration, captures and original anchor; forged trigger indices, wrong definition/registration/instance and capture/anchor substitution refuse before results. A false guard in an open trigger scope does not establish inactivity. Missing or undefined evidence members refuse with their exact cause and pointer. | Test |
-| FR-737-AC-8 | Recovery evaluates the declared relation over the original target/achieved snapshots and population authority on both source and package routes. Snapshot/relation/scope/completeness substitution or an offered label unequal to evaluation refuses at its member. A successful attempt alone supplies no recovery fact; unavailable authority remains incomplete-input, and an explicit evaluated pending relation remains distinct from an absent aggregate. | Test |
+| FR-737-AC-7 | A genuine causing step's folded registration/activation delta admits the exact trigger, definition, registration, captures, anchor and checkpoint k+1. Binding compensation activation to on-each StepKind::Activate, forged trigger/checkpoint, wrong identity or capture/record substitution refuses as typed evidence; effect/trigger/activation may share one verified causing step. | Test |
+| FR-737-AC-8 | Native cend evaluates the admitted Boolean recovery record and frozen captures on source and package routes: true yields recovered, false unrecovered, actual timeout timed-out, and undecided supplies no successor. Offered labels must match. Pending comes only from an authentic final Activated registration and live compensation thread, never an evaluated-Pending predicate or absent completion. | Test |
+| FR-737-AC-9 | A numeric initial-state selector and existing raw full native step wrappers match genuine bounded successors, required send_record and full concrete post keys. Negative/string/out-of-range selectors, forged post keys, wrong records and checkpoint other than k+1 refuse at their evidence member; no standalone ProtocolTransition decoder or supplied state authority is accepted. | Test |
+| FR-737-AC-10 | Every relevant observation and every lifecycle/capture/thread/summary-changing native step/delta in all original workflow/definition/registration scope has coverage in the other direction. Appended unobserved cend/expiry/registration or truncation before observed completion leaves authority unavailable, retaining raw findings on incomplete-input; a valid prefix alone proves no summary. | Test |
+| FR-737-AC-11 | Exact workflow/effect-occurrence/template/RegistrationKey joins and every mapped local-order/correlation edge hold after legitimate replay/atomic contraction. Foreign joins, inverse edges or collapsing distinct physical actions refuse as typed evidence; equal replay adds no transition. Only final exact N/L horizon supplies summaries, and an intermediate horizon refuses even if its checkpoint is native-valid. | Test |
+| FR-737-AC-12 | A raw compensation-before-effect or over-bound attempt remains its exact violated row when no native-valid covering prefix exists. Missing coverage yields incomplete-input; explicit contradictory lifecycle metadata yields its exact typed evidence refusal and locus, both retaining known rows without summaries/global proof. Ordinary recording admission gains no partial-row exception. | Test |
 
 ## Dependencies
 

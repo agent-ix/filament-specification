@@ -194,6 +194,15 @@ fn recording_projection_limits_summary_omission_to_incomplete_input() {
         !validator.is_valid(&changed),
         "incomplete input carries no global proof"
     );
+    changed["items"][0]["record"] = json!({
+        "result":"declined",
+        "cause":{"kind":"invalid-input","code":"invalid_runtime_input"},
+        "diagnostic":{"code":"invalid_runtime_input","cause":"invalid-value","detail":{}}
+    });
+    assert!(
+        !validator.is_valid(&changed),
+        "generic invalid-input cannot stand in for pending typed lifecycle provenance"
+    );
 }
 
 fn draft_json(root: &std::path::Path, path: &str) -> Value {
@@ -313,8 +322,35 @@ fn recording_draft_source_closures_keep_genuine_package_handoffs_pending() {
         );
         let oracle = draft_json(&root, case["oracle"].as_str().expect("oracle"));
         assert_eq!(oracle["status"], "independently-authored-unexecuted");
+        assert_eq!(
+            case["input_status"],
+            "template-awaiting-genuine-lifecycle-prefix"
+        );
+        assert_eq!(oracle["input_status"], case["input_status"]);
+        let recording = draft_json(&root, case["recording"].as_str().expect("recording path"));
+        assert!(
+            recording.get("lifecycle").is_none(),
+            "no genuine native prefix has been produced"
+        );
+        assert!(
+            recording["observations"]
+                .as_array()
+                .expect("observations")
+                .iter()
+                .all(|observation| observation.get("evidence").is_none()),
+            "templates cannot invent observation checkpoints or keep the retired snapshot bridge"
+        );
+        assert!(oracle["pending_lifecycle"]["authored_links"].is_array());
+        assert!(
+            oracle["assertions"]
+                .as_array()
+                .expect("assertions")
+                .iter()
+                .all(|assertion| assertion["kind"] != "instance-recovery"),
+            "summary expectations remain conditional on actual native lifecycle authority"
+        );
         if case.get("oracle_status").is_some() {
-            assert_eq!(case["oracle_status"], "unresolved-pending-relation");
+            assert_eq!(case["oracle_status"], "unresolved-native-prefix");
             assert!(
                 oracle["unresolved"].is_object(),
                 "unresolved goals remain explicit"
@@ -326,7 +362,7 @@ fn recording_draft_source_closures_keep_genuine_package_handoffs_pending() {
                     .expect("assertions")
                     .iter()
                     .all(|assertion| assertion["kind"] != "instance-recovery"),
-                "an unresolved pending relation cannot assert a summary"
+                "an unresolved native prefix cannot assert a summary"
             );
         }
         for assertion in oracle["assertions"].as_array().expect("assertions") {
@@ -359,8 +395,8 @@ fn recording_draft_source_closures_keep_genuine_package_handoffs_pending() {
     }
 }
 
-/// FR-520 reuses this existing FR-331 member codec in both native subject
-/// selections and FR-737 recovery evidence. This checks that member with its
+/// FR-520 reuses this existing FR-331 member codec in native subject
+/// selections. This checks that remaining carrier with its
 /// published schema, not merely whether each containing file parses as JSON.
 #[test]
 #[trace("FR-331-AC-32")]
@@ -374,7 +410,6 @@ fn recording_draft_proof_bounds_use_the_existing_subject_array_codec() {
         .join("proposals/conformance-corpus-v1/drafts/recording");
     let manifest = draft_json(&root, "compensation-candidates.json");
     let mut requests = 0;
-    let mut recovery_populations = 0;
     for case in manifest["cases"].as_array().expect("compensation cases") {
         for route in ["source_request", "package_request"] {
             let request = draft_json(&root, case[route].as_str().expect("request path"));
@@ -395,32 +430,15 @@ fn recording_draft_proof_bounds_use_the_existing_subject_array_codec() {
         }
         let recording = draft_json(&root, case["recording"].as_str().expect("recording path"));
         for observation in recording["observations"].as_array().expect("observations") {
-            if let Some(population) = observation.pointer("/evidence/population") {
-                let offered = population
-                    .get("proof_bounds")
-                    .expect("explicit evidence bounds");
-                assert!(
-                    bounds.is_valid(offered),
-                    "{} recovery population: {offered}",
-                    case["name"]
-                );
-                let mut wrong = population.clone();
-                wrong["proof_bounds"] = json!({});
-                assert!(
-                    !bounds.is_valid(&wrong["proof_bounds"]),
-                    "evidence must reuse the same codec"
-                );
-                recovery_populations += 1;
-            }
+            assert!(
+                observation.pointer("/evidence/population").is_none(),
+                "the superseded recovery population bridge is retired"
+            );
         }
     }
     assert_eq!(
         requests, 58,
         "both routes of all compensation drafts were checked"
-    );
-    assert_eq!(
-        recovery_populations, 21,
-        "every retained recovery population was checked"
     );
     assert!(
         bounds.is_valid(&json!([])),

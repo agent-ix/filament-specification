@@ -91,40 +91,6 @@
       "outcome": "successful",
       "clocks": {
         "c": "1"
-      },
-      "evidence": {
-        "definition": {
-          "package": "analysis-unit",
-          "path": [
-            "Pay",
-            "compensate",
-            "Refund"
-          ],
-          "ordinal": 0
-        },
-        "target": {
-          "authority": "test",
-          "identity": "pay-target"
-        },
-        "achieved": {
-          "authority": "test",
-          "identity": "pay-achieved"
-        },
-        "population": {
-          "initial_states": [
-            {
-              "authority": "test",
-              "identity": "pay-start"
-            }
-          ],
-          "universes": [
-            {
-              "authority": "test",
-              "identity": "pay-start"
-            }
-          ],
-          "proof_bounds": []
-        }
       }
     },
     {
@@ -209,18 +175,6 @@
       },
       "keys": {
         "registration": "registration-1"
-      },
-      "evidence": {
-        "definition": {
-          "package": "analysis-unit",
-          "path": [
-            "Pay",
-            "compensate",
-            "Refund"
-          ],
-          "ordinal": 0
-        },
-        "trigger": 5
       }
     },
     {

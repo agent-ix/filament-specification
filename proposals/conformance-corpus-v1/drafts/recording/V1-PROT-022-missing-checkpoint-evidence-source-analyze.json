@@ -27,19 +27,7 @@
         "file": "pay-start.json"
       },
       {
-        "file": "pay-target.json"
-      },
-      {
-        "file": "pay-achieved.json"
-      },
-      {
-        "file": "pay-achieved-partial.json"
-      },
-      {
-        "file": "pay-achieved-open.json"
-      },
-      {
-        "file": "cases/V1-PROT-022-missing-target-evidence/recording.json",
+        "file": "cases/V1-PROT-022-missing-checkpoint-evidence/recording.json",
         "identity": {
           "authority": "test",
           "identity": "recording"

@@ -1,10 +1,9 @@
 {
   "status": "independently-authored-unexecuted",
   "unresolved": {
-    "goal": "Independently prove pending precedence over mixed successful/failed recovery aggregates on both source and genuine package routes.",
-    "reason": "Refund3 currently reads only r.bal = 0 with supplied bal:0, so it cannot provide the required evaluated pending aggregate. Partial snapshot completeness does not affect this record-only predicate.",
-    "current_input": "Retained as a mixed true/false/true relation placeholder with offered successful outcome for Refund3; no instance summary or precedence result is asserted.",
-    "qualification": "Blocked until the same block independently disposes the exact pending authority mechanism under existing Boolean recovery and Activated lifecycle semantics, then proves the source/package mixed-set summary. No new multivalued recovery algebra is assumed."
+    "goal": "Pending precedence over Recovered/Unrecovered/Activated siblings at the exact final native horizon, on source and genuine package routes.",
+    "reason": "The third template's false pending completion assertion and completion observation are removed. No genuine prefix currently proves A Recovered, B Unrecovered and C Activated with live thread.",
+    "qualification": "Author real source/package transitions and exact all-registration coverage before asserting the mixed-set summary; no status is inferred from absence."
   },
   "criteria": [
     "FR-059-AC-15",
@@ -12,9 +11,84 @@
   ],
   "assertions": [],
   "remaining": [
-    "Resolve the exact pending authority mechanism, then independently prove the source/package pending and mixed-set precedence fixtures; this placeholder proves neither.",
+    "Materialize and verify the genuine original source/package lifecycle prefix, complete bidirectional bindings and final horizon before running this template or asserting any lifecycle-dependent result.",
     "Original native source and package admission and read-back remain pending.",
     "Compile actual public handoff and validate structural definition keys before promotion.",
     "These assertions do not stand in for a full observed publication-order projection."
-  ]
+  ],
+  "input_status": "template-awaiting-genuine-lifecycle-prefix",
+  "pending_lifecycle": {
+    "required": "Original native source AND admitted-package prefixes with numeric authentic initial selector, existing full native step wrappers, exact bindings and final N/L horizon; no prefix/checkpoint/state key is supplied or inferred here.",
+    "authored_links": [
+      {
+        "observation": 1,
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund"
+          ],
+          "ordinal": 0
+        }
+      },
+      {
+        "observation": 3,
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund"
+          ],
+          "ordinal": 0
+        },
+        "trigger": 2
+      },
+      {
+        "observation": 4,
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund2"
+          ],
+          "ordinal": 0
+        }
+      },
+      {
+        "observation": 5,
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund2"
+          ],
+          "ordinal": 0
+        },
+        "trigger": 2
+      },
+      {
+        "observation": 6,
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund3"
+          ],
+          "ordinal": 0
+        },
+        "trigger": 2
+      }
+    ],
+    "missing": [
+      "genuine original-owner initial-state selector",
+      "genuine raw transition/post_state/required-send_record wrappers",
+      "bidirectional complete original-scope observation/delta bindings and causal joins",
+      "verified checkpoints k+1 and exact final N/L horizon"
+    ]
+  }
 }

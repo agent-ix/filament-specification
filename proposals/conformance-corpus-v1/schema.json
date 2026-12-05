@@ -117,7 +117,7 @@
               "type": "object", "required": ["result", "cause"],
               "properties": {"result": {"const": "declined"}, "cause": {"type": "object", "required": ["kind"], "properties": {"kind": {"const": "incomplete-input"}}}},
               "not": {"anyOf": [{"required": ["global"]}, {"required": ["instance_recovery"]}]},
-              "description": "The unchanged native declined/incomplete-input record; remaining native fields and typed diagnostic details are validated by the existing native outcome owner."
+              "description": "The unchanged native declined/incomplete-input record. The reserved lifecycle-evidence refusal needs actual typed native/item diagnostic provenance and original-owner context; that producer integration is pending and no generic invalid-input arm is admitted here. Remaining native fields are validated by the existing native outcome owner."
             }
           },
           "additionalProperties": false,
