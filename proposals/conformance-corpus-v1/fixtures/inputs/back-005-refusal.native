@@ -1,3 +1,0 @@
-language "ix:native" edition "1-draft";
-profile v = "filament.value.complete/v1";
-function Unbounded using v(x: Integer): Integer pure { x }

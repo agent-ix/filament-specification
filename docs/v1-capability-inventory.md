@@ -241,9 +241,11 @@ not certify a compiler run. Preserve the exact source or document mutation,
 consumer, outcome and owning acceptance criterion when creating a vector.
 
 Section 7 contains 25 capabilities, including BACK-025. Section 8 contains
-seven EVID and eleven TOOL capabilities. The five existing grounded pairs are
-BACK-005, BACK-025 and TOOL-002/004/010. The remaining set is 23 BACK plus
-15 EVID/TOOL pairs: **38 pairs**, rather than the earlier reported 37.
+seven EVID and eleven TOOL capabilities. The existing grounded pairs are
+BACK-025 and TOOL-002/004; TOOL-010 has its analysis positive and a recorded
+refusal gap. BACK-005's former pair was a route snapshot of the unrouted
+`prove` refusal and is now a recorded gap. The remaining set is 24 BACK plus
+15 EVID/TOOL pairs: **39 pairs**, with TOOL-010's refusal also open.
 The section-8 remainder is seven EVID plus eight TOOL pairs.
 
 An operation-level refusal before input decoding is a route snapshot. It
@@ -253,8 +255,8 @@ execution adapter or unverified flip dependency is an implementation evidence
 gap, kept separate from a missing rule. An absent implementation key is not
 supplied by guessing an audit-register row.
 
-The existing BACK-005 pair remains a tool/`prove` route snapshot. Its later
-request uses `operation-contract` for the state-invariant clause under
+The former BACK-005 pair was a tool/`prove` route snapshot and is removed. A
+later request uses `operation-contract` for the state-invariant clause under
 [FR-833](../spec/functional/tooling/FR-833-carry-prove-requests-and-results-as-documents.md#conformance-vector-applicability).
 BACK-025 remains a language/`export` pair. Their corpus inputs and outcomes
 remain owned by their existing vectors.
@@ -265,7 +267,8 @@ routes `analyze`, `monitor`, `replay` and `inspect`. It still sends `prove`
 and `generate` to the
 [pre-read refusal](https://github.com/agent-ix/filament-driver/blob/01ad64bd8972b5e855663e0ba4e6fced8d85ecf7/fsl-cli/src/cli.rs#L2667-L2685):
 `unsupported_operation` / `operation-not-routed`, exit 21. QSL-4095 owns the
-`prove` route flip. This snapshot does not establish any backend's settlement.
+`prove` route flip, and QSL-4100 the `generate` flip; both verbs are now routed on
+driver main. This snapshot does not establish any backend's settlement.
 
 ### Backend vector recipes
 
@@ -277,10 +280,16 @@ registry, subject, domain and checked claim when adapting it; caller-supplied
 `request_index`, `extent` and `candidates` are forbidden by [FR-833-AC-5](../spec/functional/tooling/FR-833-carry-prove-requests-and-results-as-documents.md#acceptance-criteria).
 
 These recipes define normative observations at their named boundaries.
-Current execution is claimed only for the retained route snapshot. Verified
+No current execution is claimed: the former route snapshots were removed. Verified
 implementation ownership and completed source slices are listed below; tracker
 status alone is never a staged runtime refusal. QSL-4095 removes only the
 `prove` route refusal. Missing selected runs/adapters remain execution work.
+
+V1-BACK-005 has no recipe here. It is a recorded gap in the
+[corpus README](../proposals/conformance-corpus-v1/README.md) (STD-706): its
+routed forms are `generate` with target `proof-harness` (FR-834-AC-19/20) or a
+`prove` `operation-contract` invariant request (FR-833), and no AC fixes an
+observable positive or refusal value for a corpus source.
 
 #### V1-BACK-001 — independent capability selection
 
@@ -673,8 +682,10 @@ new CLI/report wire. IR-33 Backlog is the verified differential-corpus owner.
 ### Evidence and tooling vector recipes
 
 The remaining set is exactly EVID-001/003/004/006/007/008/009 and
-TOOL-001/003/005/006/007/008/011/012. Preserve TOOL-002/004/010's existing
-corpus pairs, including their historical route snapshots.
+TOOL-001/003/005/006/007/008/011/012. Preserve TOOL-004's existing corpus
+pair and TOOL-002's and TOOL-010's analysis positives. The unrouted
+`prove`/`generate` refusal snapshots are replaced (STD-706, STD-707); see the
+corpus README.
 
 As in section 7, these recipes do not claim new compiler executions.
 VER-4 is verified ownership for EVID-001/003/004/006, and IR-92 for replay
