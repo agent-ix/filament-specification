@@ -111,10 +111,14 @@ full outcomes nest code/cause in diagnostics. Stage cases cover `source`,
 `check` and `S6a`.
 
 `V1-EXPR-027` evaluates concrete supplied collections without proving the
-unbounded domain. Two pairs have no primary coverage:
+unbounded domain. `V1-EXPR-028-positive` uses the public `native-compile/1`
+request and compares its complete package, including the typed induction
+property/base/step/order references and declaration region. The refusal case
+omits the order member and checks `invalid_model_binding` /
+`malformed-declaration` at the induction name. QSL-4289 supplies the carrier;
+these compile vectors make no induction-proof claim. One pair has no primary
+coverage:
 
-- `V1-EXPR-028`: no grounded native carrier for general induction's base,
-  step and order. Vector owner `STD-702`; flip key `QSL-4223`.
 - `V1-EXPR-029`: no production composition provider for the required success
   and interface-mismatch pair. Register row `G-043`. Vector owner `STD-702`.
 
@@ -144,8 +148,12 @@ Five pairs have no primary coverage:
 - `V1-TEMP-025`: controlled inputs and independent oracles for every analysis
   result label remain unserved. No flip key yet; `QSL-4097` (open) is related runner work.
   Vector owner `STD-703`.
-- `V1-TEMP-026`: no public configuration for the conditional empty liveness
-  registry is grounded. Vector owner `STD-703`; flip key `QSL-4224`.
+`V1-TEMP-026-positive` selects `engine_set: "empty"` through the public
+`native-analyze/1` request. Its full outcome has no registry rows, one
+`unsupported-requested-capability` disposition, and an incomplete aggregate.
+`V1-TEMP-026-refusal` supplies an unknown selector and checks the complete
+`invalid-request` outcome before analysis. QSL-4289 supplies this route; neither
+vector claims the temporal assertion was proved.
 
 ## Section-8 evidence-backed vectors
 
