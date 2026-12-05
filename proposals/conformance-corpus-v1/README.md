@@ -11,9 +11,10 @@ monitor/source pairs with five gaps listed below.
 Grounded backend/tool pairs cover V1-BACK-015, V1-BACK-016,
 V1-BACK-025, V1-EVID-003, V1-EVID-004, V1-EVID-007, V1-EVID-008 (collection
 and protocol), V1-EVID-009, V1-TOOL-002, V1-TOOL-004, V1-TOOL-011 and
-V1-TOOL-012. V1-TOOL-010 has its analysis positive only; its refusal is a
-recorded gap. The Protocol section
-lists the seven grounded protocol pairs.
+V1-TOOL-012. All 18 section-8 capabilities have a primary coverage row; eight
+remain recorded gaps without vectors. V1-TOOL-010 has its analysis positive
+and a refusal vector for an empty `generate` item list; its generate positive
+remains a recorded gap. The Protocol section lists the seven grounded pairs.
 
 The corpus has four top-level members:
 
@@ -151,41 +152,43 @@ The current fixture has runnable pairs for V1-TOOL-011, V1-TOOL-012, V1-EVID-003
 and V1-EVID-004 (the gate and corpus-qualification section below) and runnable
 CLI pairs for V1-TOOL-002 (the analyzer's successful result and the `prove`
 wrong-wire refusal), V1-TOOL-004 (format success and its syntax refusal), and
-the analysis positive for V1-TOOL-010, whose `generate` refusal is a recorded
-gap (below). The expected code and cause come from the owning requirements.
-A CLI `--example`
-request is only scaffolding and is not recorded as an execution result.
+the analysis positive for V1-TOOL-010. TOOL-010's `generate` refusal is a
+complete CLI outcome value backed by the FSL `fsl` binary at revision
+`7e681c203281fed2700296de07188f7789f7ea4d`. A CLI `--example` request is only
+scaffolding and is not recorded as an execution result.
 
 `prove` and `generate` were once unrouted and returned
 `unsupported_operation` / `operation-not-routed` (FR-522). Both are now routed
 on the driver (`QSL-4095` `native-prove/1`, `QSL-4100` `native-generate/1`), so
 FR-522's refusal no longer applies to them, and the corpus carries no vector
 for it. The unrouted-route snapshots were replaced under STD-706 and STD-707.
-Expected values below come from the owning requirements, not from running the
-driver.
+The prove refusal below is grounded in FR-833-AC-21. The generate refusal
+uses the complete typed outcome returned for the FR-834 empty-items request;
+FR-834 specifies the invalid-request disposition and exit status but no
+diagnostic cause or source locus.
 
 | Vector | Expected | Owning criterion |
 | --- | --- | --- |
 | `V1-TOOL-002-refusal-prove-wrong-wire` | Refusal `unknown_wire` / `unsupported-wire`, exit `20`, for `fsl prove` given the `native-analyze/1` request document in `inputs/tool-analyze-request.json`. | `FR-833-AC-21` (FR-833 "Inputs": another `format` refuses `unknown_wire`/`unsupported-wire`, exit `20`) |
+| `V1-TOOL-010-refusal-generate-empty-items` | `fsl generate` receives `native-generate/1` with an empty `items` array and returns an operation-`generate` `filament-outcome/1` refusal, code `invalid-request`. The expected value is the complete outcome document; no cause or source locus is specified. | `FR-834` "Inputs" and "Request members" (items is required and nonempty; exit `20`) |
 
 FR-833-AC-21 defines no locus and no payload member naming the received
 format for this refusal, so the vector carries no `details.locus` and asserts
 only `details.exit_code`; a consumer compares code, cause and exit code and no
 locus.
 
-Gaps left by this regrounding. Each is a documented gap, not a guessed value:
+Gap left by this regrounding. It is documented, not a guessed value:
 
 | Capability or vector | Why no value is grounded | Key |
 | --- | --- | --- |
-| `V1-TOOL-010-refusal` (a `fsl generate` refusal) | FR-834-AC-4 and "Inputs" refuse a bad request document with category `invalid-request`, exit `20`, but name no code or cause (FR-272 has no `invalid-request` code family). The typed item refusals (FR-834-AC-6/7, for example a named unknown backend) are outcome-document item settlements, not command refusals, and the extent of the checked-node source locus they carry is not specified for a corpus source. Consequence: V1-TOOL-010 keeps its primary row with no `refusal` vector, so qualifying the corpus reports `missing-required-vector` (class `refusal`) for it and settles `incomplete` (FR-311-AC-5, FR-336-AC-18) until a refusal is authored. | `STD-707`; owner of the code and cause is the FSL catalog (FR-272) and FR-834 |
 | `V1-TOOL-010` generate positive | FR-834-AC-1 requires FR-331 artifact bytes and source map for a supported target; no AC fixes those bytes for a corpus source. | `STD-707`; `QSL-4219` |
 
-The remaining section-8 rows have no vectors and no primary coverage. Each is a
-recorded gap, not a guessed pair. Every recipe in the inventory states that it
-claims no execution, and no corpus consumer operation exists for the subject
-named below (the corpus has `language` compile/export, `runtime` run/analyze
-and `tool` analyze/format/prove/generate only). The `_fsl-audit` register is
-absent, so no register row is cited.
+The following eight section-8 rows have primary coverage but no vectors. Each
+remains a recorded gap, not a guessed pair. Every recipe in the inventory
+states that it claims no execution, and no corpus consumer operation exists for
+the subject named below (the corpus has `language` compile/export, `runtime`
+run/analyze and `tool` analyze/format/prove/generate only). The `_fsl-audit`
+register is absent, so no register row is cited.
 
 | Capability | Why there is no vector | Tracking |
 | --- | --- | --- |

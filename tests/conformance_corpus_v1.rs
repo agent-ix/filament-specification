@@ -66,10 +66,10 @@ fn v1_evidenced_tool_capabilities() -> [&'static str; 3] {
     ["V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"]
 }
 
-/// Each tool vector currently backed by a runnable CLI path has one positive
-/// execution and, except V1-TOOL-010 (a recorded README gap), one refusal with
-/// a source or invocation locus. `V1-TOOL-002-refusal-prove-wrong-wire` has no
-/// locus: FR-833-AC-21 defines none.
+/// Each evidenced tool capability has a positive and refusal case.
+/// `V1-TOOL-010-refusal-generate-empty-items` compares the complete CLI
+/// outcome document because FR-834 defines the request refusal but no
+/// diagnostic cause or source locus.
 #[test]
 #[trace("FR-336-AC-1")]
 fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
@@ -98,34 +98,30 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
         [
             "V1-BACK-015",
             "V1-BACK-016",
+            "V1-EVID-001",
             "V1-EVID-003",
             "V1-EVID-004",
+            "V1-EVID-006",
             "V1-EVID-007",
             "V1-EVID-008",
             "V1-EVID-009",
+            "V1-TOOL-001",
             "V1-TOOL-002",
+            "V1-TOOL-003",
             "V1-TOOL-004",
+            "V1-TOOL-005",
+            "V1-TOOL-006",
+            "V1-TOOL-007",
+            "V1-TOOL-008",
             "V1-TOOL-010",
             "V1-TOOL-011",
             "V1-TOOL-012"
         ],
-        "tool rollup lists only grounded tool-facing capabilities"
+        "tool rollup lists all primary tool-facing capabilities"
     );
 
-    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
     for capability in v1_evidenced_tool_capabilities() {
-        // TOOL-010's generate refusal has no spec-defined code or cause; it is
-        // a recorded README gap, not a vector.
-        let classes: &[&str] = if capability == "V1-TOOL-010" {
-            assert!(
-                readme.lines().any(|line| line.starts_with("| `V1-TOOL-010-refusal`")
-                    && line.contains("STD-707")),
-                "V1-TOOL-010's refusal gap is recorded with its key"
-            );
-            &["positive"]
-        } else {
-            &["positive", "refusal"]
-        };
+        let classes = ["positive", "refusal"];
         assert_eq!(
             primary
                 .iter()
@@ -163,6 +159,14 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
                 assert!(fixture_root.join(relative).is_file(), "{relative} exists");
             }
             if vector["class"] == "refusal" {
+                if vector["id"] == "V1-TOOL-010-refusal-generate-empty-items" {
+                    let value = &vector["expected"]["value"];
+                    assert_eq!(vector["expected"]["disposition"], "value");
+                    assert_eq!(value["category"], "refusal");
+                    assert_eq!(value["operation"], "generate");
+                    assert_eq!(value["diagnostics"][0]["code"], "invalid-request");
+                    continue;
+                }
                 assert!(vector["expected"]["code"].as_str().is_some());
                 assert!(vector["expected"]["cause"].as_str().is_some());
                 if vector["id"] == WRONG_WIRE_ID {
@@ -202,7 +206,7 @@ fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
     // result-reader vectors below.
     assert_eq!(
         primary_back,
-        [capabilities.as_slice(), &["V1-BACK-015", "V1-BACK-016"]].concat()
+        [&["V1-BACK-015", "V1-BACK-016"], capabilities.as_slice()].concat()
     );
 
     let language_rollup = corpus["coverage"]["consumer_rollups"]
@@ -1439,8 +1443,8 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
     );
 }
 
-/// Section 8 rows with no grounded vector; each is recorded with its reason
-/// and tracking key in the corpus README instead of a guessed pair.
+/// Section 8 rows with no grounded vector; each has primary coverage and is
+/// recorded with its reason and tracking key instead of a guessed pair.
 fn section_8_gaps() -> [&'static str; 8] {
     [
         "V1-EVID-001",
@@ -1454,9 +1458,8 @@ fn section_8_gaps() -> [&'static str; 8] {
     ]
 }
 
-/// Every section-8 id is either grounded (a primary row with a positive and a
-/// refusal vector, except V1-TOOL-010, whose refusal is a recorded gap) or a
-/// recorded gap with a reason and tracking key.
+/// Every section-8 id has a primary row; grounded ids have positive and
+/// refusal vectors, and the remaining eight have a reason and tracking key.
 #[test]
 #[trace("FR-336-AC-1")]
 fn section_8_capabilities_are_grounded_or_recorded_gaps() {
@@ -1482,8 +1485,8 @@ fn section_8_capabilities_are_grounded_or_recorded_gaps() {
             .collect();
         if gaps.contains(&capability.as_str()) {
             assert!(
-                !primary.contains(&capability.as_str()) && cases.is_empty(),
-                "{capability} is a gap and carries no guessed vector"
+                primary.contains(&capability.as_str()) && cases.is_empty(),
+                "{capability} has primary coverage and no guessed vector"
             );
             let row = tracking
                 .lines()
@@ -1503,10 +1506,6 @@ fn section_8_capabilities_are_grounded_or_recorded_gaps() {
                 "{capability} is in coverage.primary"
             );
             for class in ["positive", "refusal"] {
-                // TOOL-010's refusal is a recorded README gap (STD-707).
-                if capability == "V1-TOOL-010" && class == "refusal" {
-                    continue;
-                }
                 assert!(
                     cases.iter().any(|vector| vector["class"] == class),
                     "{capability} has a {class} vector"
@@ -1701,8 +1700,8 @@ fn read_result_capabilities_have_one_primary_row_and_complete_pairs() {
 }
 
 /// V1-EVID-001 and V1-EVID-006 are decided (FR-310, FR-312) but have no
-/// consumer, so they carry no vector, primary row or rollup entry and their
-/// README gap rows name QSL-4237; the held fixtures exist and parse.
+/// corpus consumer. They have primary rows, no vectors, and README gaps that
+/// name QSL-4237; the held fixtures exist and parse.
 #[test]
 fn decided_evidence_rows_are_held_for_their_consumer() {
     let corpus = parsed(FIXTURE);
@@ -1729,10 +1728,14 @@ fn decided_evidence_rows_are_held_for_their_consumer() {
             corpus["vectors"].as_array().expect("vectors").iter().all(|v| v["capability_id"] != capability),
             "{capability} has no vector"
         );
-        assert!(
-            corpus["coverage"]["primary"].as_array().expect("primary").iter().all(|r| r["capability_id"] != capability),
-            "{capability} has no primary row"
-        );
+        let primary: Vec<_> = corpus["coverage"]["primary"]
+            .as_array()
+            .expect("primary")
+            .iter()
+            .filter(|row| row["capability_id"] == capability)
+            .collect();
+        assert_eq!(primary.len(), 1, "{capability} has one primary row");
+        assert_eq!(primary[0]["applicability"]["consumer_types"], json!(["tool"]));
         let row = readme
             .lines()
             .find(|line| line.starts_with(&format!("| {capability} |")))
