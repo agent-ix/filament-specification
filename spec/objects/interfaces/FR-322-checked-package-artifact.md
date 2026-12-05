@@ -2702,6 +2702,28 @@ nested ids.
   `NodeId` identity value is the structural key; FR-201 states it with nested
   operand ids because it is a value, not a wire encoding.
 
+### Induction declarations
+
+An admitted general induction declaration (FR-347) is a `relation` node of
+semantic form `induction`. Its structural path is `relation`, `induction`,
+the declared name, then the property, base, step and order function keys in
+that order; its ordinal is zero. It has its own semantic type, a declaration
+occurrence, and its declared name in the induction declaration namespace.
+Induction names do not collide with function names. The dependencies are the
+distinct referenced function nodes in ascending node-key order.
+
+Its body uses the existing typed aggregate vocabulary: exactly four bindings
+named `property`, `base`, `step`, `order`, in that order. Each binding has no
+binder and its value is a reference to the corresponding function node; the
+root has no temporal profile. These references use the ordinary V2 operand
+encoding. The property and base are unary predicates over the same domain;
+the step is a predicate with two parameters of that domain; the order is a
+unary function over that domain returning Integer or an integer range. The
+reader refuses a malformed body, inconsistent identity or incompatible
+member signature as `invalid_semantic_graph` at the induction body. The
+carrier states an obligation; it does not assert that an induction proof has
+been discharged.
+
 ### Declaration-less function nodes
 
 A `function` node with no `declaration` that a producer emits from a body (for
@@ -7692,6 +7714,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-664 | UL-I-P03/P04 retain distinct equal declarations, equal intervals at different formula visits, repeated reaches, original-source embedded offsets and captured source-arena ordinals. First unsupported punctual selection follows those ordinals even when graph, visit, row and region orders differ. Written intervals normalized to an unbounded operator retain their authored association. | Test |
 | FR-322-AC-665 | Each UL-I-R construction refuses with its stated existing typed code/cause/pointer, before unsupported classification and without a package or partial interval fact. The selected member-map join rejects whole-operator substitution; coordinated structurally consistent edits remain subject to the producer's source-faithfulness boundary. No inference or default region supplies an absent fact. | Test |
 | FR-322-AC-666 | UL-I-W01 prepays interval capture/publication, strict admission and typed lending on their respective original caller work/storage owners. Exact allowance succeeds; one short reports the first unpaid native locus and original provider outcome without a partial fact. Paid setup is retained, a denied cursor fuses and dropping/retrying preserves the package; no fresh default ledger, interval quota or refunded prefix is introduced. | Test |
+| FR-322-AC-667 | An admitted induction declaration is retained as the typed relation/induction node of "Induction declarations", preserving its property, base, step and order references through canonical writing and strict reading. Malformed role bindings, mismatched identity operands, wrong function kinds or incompatible domain/arity/order-result signatures refuse invalid_semantic_graph at its body. The reader charges the original work and storage allowance before work or allocation and publishes no partial induction on exhaustion. | Test |
 | FR-322-AC-661 | The producer emits FR-640-AC-16's mixed-profile package with both selected definitions as `temporal_profile` lock selections and with the exact infinite-trace `DefinitionRef` as canonical material of `Claim` itself, participating in its canonical structural reference semantics independently of `Other`'s event-position definition. Canonical visitation visits the selected reference, the typed read exposes it and emission retains it as part of `Claim`; a sidecar or external lookup keyed only by claim node identity fails this criterion. Neither lock order nor claim order changes which definition belongs to which claim. A lock containing the two definitions without that canonical per-claim contribution does not supply a readable LongRun selection. | Test |
 | FR-322-AC-659 | A `value`/`map_value` node names an admitted map type and carries an ordered aggregate of two-term entry aggregates (key, value); each literal or reference has the corresponding declared type, its dependency list is exactly the unique node-id-ascending referenced-target set, and its structural path carries the map type and referenced targets in entry order. Empty map values are admitted. The reader refuses an entry with a non-aggregate body, other than two terms, a key/value term whose literal `type` or target `semantic_type` differs from the map type, a wrong dependency set, or a path disagreement at the map-value node; body walks visit referenced keys then values in entry order and omit the map container as a term. | Test (TC-2091) |
 | FR-322-AC-660 | The V2 schema requires each `component_composition` body to carry `composition_profile`, either null or a closed DefinitionRef. A source composition selecting `filament.composition.guarantee-powerset/v1` carries that exact ref in the body and one matching lock `profile_selections` row with role `composition_profile`; the reader admits it. A missing member or malformed ref is `malformed_wire`; a non-null body ref without exactly one equal lock row of that role refuses `invalid_package`/`operation-law-unselected` at the body member. Existing node-index vectors carry explicit null when no profile is selected. | Test (TC-233, TC-985) |
