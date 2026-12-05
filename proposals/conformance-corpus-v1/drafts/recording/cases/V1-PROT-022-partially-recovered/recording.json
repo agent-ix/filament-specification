@@ -98,7 +98,7 @@
               "identity": "pay-start"
             }
           ],
-          "proof_bounds": {}
+          "proof_bounds": []
         }
       }
     },
@@ -201,7 +201,7 @@
               "identity": "pay-start"
             }
           ],
-          "proof_bounds": {}
+          "proof_bounds": []
         }
       }
     },

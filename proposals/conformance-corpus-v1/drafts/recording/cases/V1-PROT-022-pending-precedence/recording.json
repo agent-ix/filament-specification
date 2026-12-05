@@ -98,7 +98,7 @@
               "identity": "pay-start"
             }
           ],
-          "proof_bounds": {}
+          "proof_bounds": []
         }
       }
     },
@@ -201,7 +201,7 @@
               "identity": "pay-start"
             }
           ],
-          "proof_bounds": {}
+          "proof_bounds": []
         }
       }
     },
@@ -253,7 +253,7 @@
       "record": {
         "bal": 0
       },
-      "outcome": "pending",
+      "outcome": "successful",
       "clocks": {
         "c": "1"
       },
@@ -288,7 +288,7 @@
               "identity": "pay-start"
             }
           ],
-          "proof_bounds": {}
+          "proof_bounds": []
         }
       }
     },

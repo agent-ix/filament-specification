@@ -48,9 +48,14 @@ package, identity-witness or equality identifiers are invented here.
 
 The recovery predicate is authored as `r.bal = 0`. Record `bal:0` supplies the
 independent true case and `bal:1` the false case, with corresponding retained
-achieved snapshots. The explicit-pending drafts require owner evaluation under
-the stated partial completeness authority. An absent aggregate has a separate
-incomplete-input assertion and never receives a fabricated pending summary.
+achieved snapshots. The two pending-recovery goals remain unresolved: this
+record-only predicate with `bal:0` is true and cannot become pending merely
+because an unrelated snapshot has incomplete populations. Their recordings
+retain true-relation placeholders and their oracles assert no pending summary.
+The same block must author and independently prove a genuine admitted pending
+relation and mixed-set precedence case on both source and package routes.
+An absent aggregate has a separate incomplete-input assertion and never
+receives a fabricated pending summary.
 
 ## Expected facts
 
@@ -67,8 +72,9 @@ first effect and last selected commit. A remapped-array case deliberately puts
 the effect at index 5 and commit at index 0. Presentation order supplies no
 causal edges; explicit local order retains that authority.
 
-Complete inactive scope, explicit pending, recovered, mixed recovery and
-unrecovered cases keep the five summary classes separate. Open activation and
+Complete inactive scope, recovered, mixed recovery and unrecovered candidates
+keep those summary classes separate. Explicit pending and its precedence over
+mixed aggregates remain required unresolved cases. Open activation and
 open/closed absent aggregate cases require an incomplete-input disposition
 retaining known rows, with no instance summary or global proof.
 

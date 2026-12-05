@@ -50,7 +50,7 @@
           "identity": "pay-start"
         }
       ],
-      "proof_bounds": {}
+      "proof_bounds": []
     },
     "items": [
       {

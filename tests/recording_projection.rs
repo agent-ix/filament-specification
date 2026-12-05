@@ -313,6 +313,22 @@ fn recording_draft_source_closures_keep_genuine_package_handoffs_pending() {
         );
         let oracle = draft_json(&root, case["oracle"].as_str().expect("oracle"));
         assert_eq!(oracle["status"], "independently-authored-unexecuted");
+        if case.get("oracle_status").is_some() {
+            assert_eq!(case["oracle_status"], "unresolved-pending-relation");
+            assert!(
+                oracle["unresolved"].is_object(),
+                "unresolved goals remain explicit"
+            );
+            assert!(oracle.get("expected_projection").is_none());
+            assert!(
+                oracle["assertions"]
+                    .as_array()
+                    .expect("assertions")
+                    .iter()
+                    .all(|assertion| assertion["kind"] != "instance-recovery"),
+                "an unresolved pending relation cannot assert a summary"
+            );
+        }
         for assertion in oracle["assertions"].as_array().expect("assertions") {
             if let Some(rows) = assertion.get("rows") {
                 for expected in rows.as_array().expect("selected rows") {
@@ -341,4 +357,77 @@ fn recording_draft_source_closures_keep_genuine_package_handoffs_pending() {
             "unproduced handoffs must not contain invented identity/equality evidence"
         );
     }
+}
+
+/// FR-520 reuses this existing FR-331 member codec in both native subject
+/// selections and FR-737 recovery evidence. This checks that member with its
+/// published schema, not merely whether each containing file parses as JSON.
+#[test]
+#[trace("FR-331-AC-32")]
+fn recording_draft_proof_bounds_use_the_existing_subject_array_codec() {
+    let backend = parsed(include_str!("../proposals/backend-provider-v1/schema.json"));
+    let bounds = definition_validator(
+        &backend,
+        "Temporal/properties/subject/properties/proof_bounds",
+    );
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("proposals/conformance-corpus-v1/drafts/recording");
+    let manifest = draft_json(&root, "compensation-candidates.json");
+    let mut requests = 0;
+    let mut recovery_populations = 0;
+    for case in manifest["cases"].as_array().expect("compensation cases") {
+        for route in ["source_request", "package_request"] {
+            let request = draft_json(&root, case[route].as_str().expect("request path"));
+            let subject = &request["request"]["subject"];
+            let offered = subject.get("proof_bounds").expect("explicit bounds member");
+            assert!(
+                bounds.is_valid(offered),
+                "{} {route}: {offered}",
+                case["name"]
+            );
+            let mut wrong = subject.clone();
+            wrong["proof_bounds"] = json!({});
+            assert!(
+                !bounds.is_valid(&wrong["proof_bounds"]),
+                "the old object codec must refuse"
+            );
+            requests += 1;
+        }
+        let recording = draft_json(&root, case["recording"].as_str().expect("recording path"));
+        for observation in recording["observations"].as_array().expect("observations") {
+            if let Some(population) = observation.pointer("/evidence/population") {
+                let offered = population
+                    .get("proof_bounds")
+                    .expect("explicit evidence bounds");
+                assert!(
+                    bounds.is_valid(offered),
+                    "{} recovery population: {offered}",
+                    case["name"]
+                );
+                let mut wrong = population.clone();
+                wrong["proof_bounds"] = json!({});
+                assert!(
+                    !bounds.is_valid(&wrong["proof_bounds"]),
+                    "evidence must reuse the same codec"
+                );
+                recovery_populations += 1;
+            }
+        }
+    }
+    assert_eq!(
+        requests, 58,
+        "both routes of all compensation drafts were checked"
+    );
+    assert_eq!(
+        recovery_populations, 21,
+        "every retained recovery population was checked"
+    );
+    assert!(
+        bounds.is_valid(&json!([])),
+        "empty native proof bounds are an array"
+    );
+    assert!(
+        !bounds.is_valid(&json!([{}])),
+        "array elements retain the existing ProofBound contract"
+    );
 }

@@ -1,27 +1,16 @@
 {
   "status": "independently-authored-unexecuted",
+  "unresolved": {
+    "goal": "An independently derived, owner-evaluated pending recovery aggregate on both source and genuine package routes.",
+    "reason": "The current r.bal = 0 relation reads only the supplied bal:0 record and is decidably true. An unrelated incomplete snapshot cannot make that predicate pending. Existing recovery evaluation has no grounded explicit evaluated-Pending result path.",
+    "current_input": "Retained as a true-relation placeholder with offered successful outcome; no instance summary is asserted.",
+    "qualification": "Blocked until a genuine relation/authority path and independent pending derivation are authored and proved in this same block."
+  },
   "criteria": [
     "FR-059-AC-15",
     "FR-737-AC-8"
   ],
   "assertions": [
-    {
-      "kind": "instance-recovery",
-      "value": [
-        {
-          "instance": {
-            "authority": "test/workflow",
-            "kind": "workflow-instance",
-            "identity": [
-              119,
-              45,
-              49
-            ]
-          },
-          "outcome": "pending"
-        }
-      ]
-    },
     {
       "kind": "attempt-outcomes",
       "value": [
@@ -33,7 +22,7 @@
     }
   ],
   "remaining": [
-    "Producer must admit an explicit evaluated incomplete relation fact from the retained partial completeness authority; a missing snapshot is never pending.",
+    "Author a genuine pending relation and exact admitted authority path before asserting any pending aggregate; this placeholder provides none.",
     "Genuine source/package compilation and contextual reading remain pending."
   ]
 }

@@ -913,7 +913,8 @@
     {
       "capability_id": "V1-PROT-022",
       "name": "explicit-pending",
-      "classification": "refusal",
+      "classification": "incomplete",
+      "oracle_status": "unresolved-pending-relation",
       "source_request": "V1-PROT-022-explicit-pending-source-analyze.json",
       "source": "pay.native",
       "recording": "cases/V1-PROT-022-explicit-pending/recording.json",
@@ -1153,7 +1154,8 @@
     {
       "capability_id": "V1-PROT-022",
       "name": "pending-precedence",
-      "classification": "refusal",
+      "classification": "incomplete",
+      "oracle_status": "unresolved-pending-relation",
       "source_request": "V1-PROT-022-pending-precedence-source-analyze.json",
       "source": "pay-three.native",
       "recording": "cases/V1-PROT-022-pending-precedence/recording.json",
@@ -1752,6 +1754,10 @@
     }
   ],
   "qualification": {
+    "unresolved_oracles": [
+      "V1-PROT-022-explicit-pending: author and independently prove a genuine admitted pending relation on source and package routes",
+      "V1-PROT-022-pending-precedence: use that admitted pending aggregate to derive mixed-set precedence independently"
+    ],
     "source": "pending-owner-implementation-and-execution",
     "package": "pending-public-compiler-handoff-and-owner-execution",
     "active_primary": false,
