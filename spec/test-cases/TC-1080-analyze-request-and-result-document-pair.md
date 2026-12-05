@@ -34,5 +34,19 @@ FR-331 and FR-352 wire. Planned.
 
 ## Expected Results
 
+For FR-520-AC-20, compare source and admitted-package runs of an empty bare
+trace, a valid nonterminal prefix, a complete bare trace, a malformed trace,
+a stale first step and a protocol expression that evaluates undefined.
+The first three carry the generic `evaluate`/`success` disposition with
+completed Boolean `true` and `closed-scope`; the malformed and stale cases
+carry `admit`/`refusal` with the original code, cause and present step/path
+fields and `unavailable`; the undefined case carries `evaluate`/`violation`,
+Boolean truth `false`, its actual undefined reason and
+`decisive-counterexample`. None has `temporal`. A required formula's actual
+reading retains its existing complete temporal disposition instead.
+Assert the exact disposition objects and retain the terminal record, step
+count, trace, counterexample and replay-status assertions. A missing
+disposition, invented temporal row or changed payload is a failure.
+
 The request round-trips through the FR-331 item vocabulary and the result
 carries only registered kinds.

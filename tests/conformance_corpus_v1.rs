@@ -2004,7 +2004,7 @@ fn decided_recording_obligation_rows_are_held_for_their_consumer() {
 }
 
 #[test]
-#[trace("FR-336-AC-1", "FR-322-AC-667", "FR-520-AC-20")]
+#[trace("FR-336-AC-1", "FR-322-AC-667", "FR-520-AC-21")]
 fn induction_and_empty_registry_vectors_assert_the_public_wire_contracts() {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().unwrap();

@@ -381,6 +381,44 @@ them. The key order is UTF-16 code-unit order, which differs from UTF-8
 byte order for a key holding a supplementary character against one holding
 a character from U+E000 to U+FFFF.
 
+## Finite-replay disposition
+
+When an admitted `finite-replay` item reports a supplied-trace decision, the
+writer SHALL include `disposition`, composed from the existing
+[FR-352](../foundation/FR-352-mint-native-run-result-witness-wire.md) stage,
+category and payload members and the analysis settlement `basis` below.
+The item's FR-331 terminal record, trace identity, step count, diagnostic,
+counterexample and replay status remain unchanged. The disposition describes
+this supplied trace only; it claims neither exhaustive protocol exploration
+nor satisfaction of an unevaluated temporal formula.
+
+| Supplied-trace decision | `stage` | `category` | Payload | `basis` |
+| --- | --- | --- | --- | --- |
+| Bare protocol claim: every supplied step replays and no protocol expression is undefined; no required temporal clause was evaluated | `evaluate` | `success` | `truth: true`; `outcome: {"kind":"completed","value":{"kind":"boolean","value":true}}` | `closed-scope` |
+| Trace read or replay declines as invalid input | `admit` | `refusal` | `refusal` with the actual diagnostic `code` and `cause`; its `fields.position`, when present, is the step index as a canonical unsigned decimal string and `fields.path`, when present, is the original trace-document JSON Pointer | `unavailable` |
+| A protocol expression is undefined at a replayed state | `evaluate` | `violation` | `truth: false`; `outcome: {"kind":"undefined","reason": <actual FR-100 reason>}` | `decisive-counterexample` |
+| A required temporal clause was evaluated and decides the item | the existing evaluated-clause stage | the deciding clause's category | the complete existing FR-352 temporal disposition, including its actual `temporal` row and applicable `truth`, `outcome` or fault | the deciding clause's basis |
+
+The bare-success row applies to the empty trace and to a valid prefix that
+ends before the protocol finishes. Its completed Boolean is the result of
+checking the supplied prefix, not a temporal evaluator reading. For each of
+the first three rows, `temporal` is absent: a writer SHALL NOT synthesize a
+`holds`, `violated` or `undefined` temporal row when no temporal clause was
+evaluated. `refusal` is absent in the two evaluated non-formula rows;
+`truth` and `outcome` are absent in the declined row. Omitted `position` or
+`path` stays omitted; no position, pointer or reason is inferred. An undefined
+protocol expression retains its actual `where` and complete counterexample
+in the terminal record and item respectively.
+
+The existing FR-352 member vocabularies and typed writer remain the wire
+authority; this table introduces no new disposition kind or trace format.
+Pre-execution document-admission and negotiation failures retain their
+existing FR-331 records and diagnostics; the table does not assert that a
+trace ran on those paths. A backend fault retains its original typed fault,
+never a completed Boolean or invented temporal result. Source and admitted
+package routes SHALL use the same rows. The corresponding FSL requirement
+is [FR-941](ix://agent-ix/filament-spec-language/FR-941).
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -404,7 +442,8 @@ a character from U+E000 to U+FFFF.
 | FR-520-AC-17 | A request whose `extensions` member supplies one valid FSL FR-660 entry is admitted on the source route, where the unit that selects it compiles, and on the package route, where the entry is the definition catalog the package is read against. Over the checked package of FSL FR-660-AC-1's `retention` unit extended with `function Small using v(n: Int[0, 9]): Boolean pure { n <= 9 }` (which selects `agent-ix`/`ext.retention`), the package request carrying FR-467-AC-1's `retention` entry and the item `{claim: "Small", kind: "value-validity"}` is admitted and settles that item, and the same request without the entry, or with only `agent-ix`/`ext.other`, refuses at the catalog link. An entry missing `file` (FSL FR-660-AC-4) refuses `invalid-request` at stage `request`, naming the member `file` of that entry, on both routes before any file other than the request is read. | Test (TC-2120) |
 | FR-520-AC-18 | A selected `SysAGRely` source or admitted-package invocation binds settlement to its original effective component requests, document provision, effective certification policy and spent native accounting owner. Its canonical request includes authored selections and all effective derived echoes despite unequal counts, with required status from resolver provenance. Changing only same-label snapshot/universe bytes causes the native persisted-result reader to refuse the earlier result at `/meaning`; arbitrary uncertified FR-492 premise pairs establish no historical byte provenance. | Test |
 | FR-520-AC-19 | A source or admitted-package protocol refinement retains `temporal.abstract_subject.protocol`, its declared owner/clause, exact role bindings, admitted object/capacities and abstract initial states through echo, canonical identity, checking, replay and output generation. Changed owner/clause/role selections refuse before execution, an unsupported package execution path is not replaced with root-model execution, and model-only requests remain valid with no protocol member. | Test |
-| FR-520-AC-20 | The public analyze route over an infinite-trace claim and no external provider, selected with `engine_set: "empty"`, settles `unsupported` and names the missing `temporal-satisfaction` capability. `engine_set: "linked"` retains the linked registry, and an absent selector preserves existing caller options. Invalid selectors refuse `invalid-request` before stage execution. Prove and generate retain their closed shared-member sets and refuse this analyze-only member. | Test |
+| FR-520-AC-20 | Source and admitted-package finite replay of an empty or valid nonterminal bare trace publishes the exact bare-success disposition row, without `temporal`. A malformed or stale trace publishes the declined row with its actual code, cause and present position/path fields; an undefined protocol expression publishes the generic violation row with its actual reason, where and counterexample. A deciding temporal clause retains its existing complete disposition. No row fabricates a temporal evaluation or changes the terminal result, replay status, trace or step count. | Test |
+| FR-520-AC-21 | The public analyze route over an infinite-trace claim and no external provider, selected with `engine_set: "empty"`, settles `unsupported` and names the missing `temporal-satisfaction` capability. `engine_set: "linked"` retains the linked registry, and an absent selector preserves existing caller options. Invalid selectors refuse `invalid-request` before stage execution. Prove and generate retain their closed shared-member sets and refuse this analyze-only member. | Test |
 
 ## Dependencies
 
