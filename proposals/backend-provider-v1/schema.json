@@ -1894,12 +1894,12 @@
     },
     "DiagnosticScalarKind": {
       "description": "filament.value.accounting/v1 ScalarLimitsV1 counter vocabulary.",
-      "enum": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units"]
+      "enum": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units", "projection_bytes"]
     },
     "DiagnosticScalarLimits": {
       "description": "FR-331: the existing ScalarLimitsV1 under an independent diagnostic owner, with exact u64 bounds.",
       "type": "object",
-      "required": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units"],
+      "required": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units", "projection_bytes"],
       "properties": {
         "integer_bits": {"$ref": "#/$defs/U64String"},
         "decimal_digits": {"$ref": "#/$defs/U64String"},
@@ -1910,7 +1910,8 @@
         "unit_edges": {"$ref": "#/$defs/U64String"},
         "value_occurrences": {"$ref": "#/$defs/U64String"},
         "work_units": {"$ref": "#/$defs/U64String"},
-        "result_units": {"$ref": "#/$defs/U64String"}
+        "result_units": {"$ref": "#/$defs/U64String"},
+        "projection_bytes": {"$ref": "#/$defs/U64String"}
       },
       "additionalProperties": false
     },
@@ -1951,6 +1952,7 @@
         {"properties": {"limit": {"const": "value_occurrences"}, "setting": {"const": "accounting.value_occurrences"}}},
         {"properties": {"limit": {"const": "work_units"}, "setting": {"const": "accounting.work_units"}}},
         {"properties": {"limit": {"const": "result_units"}, "setting": {"const": "accounting.result_units"}}},
+        {"properties": {"limit": {"const": "projection_bytes"}, "setting": {"const": "accounting.projection_bytes"}}},
         {"properties": {"limit": {"const": "live_occurrences"}, "setting": {"const": "evaluation.live_occurrences"}}}
       ],
       "additionalProperties": false

@@ -9,8 +9,9 @@ reverse dependency on that root.
 Every complete-value request carries `ScalarLimitsV1` with exact unsigned
 64-bit (`u64`) limits for, in this field order, `integer_bits`, `decimal_digits`, `scale_expansion`,
 `text_input_bytes`, `text_scalars`, `normalized_scalars`, `unit_edges`,
-`value_occurrences`, `work_units` and `result_units`. Omission is a refused
-request. Every consumed counter is also an exact `u64`; a semantic size or next
+`value_occurrences`, `work_units`, `result_units` and `projection_bytes`.
+Omission is a refused request; no member has a default, and callers supply every
+limit explicitly. Every consumed counter is also an exact `u64`; a semantic size or next
 charge greater than `u64::MAX` returns incomplete at that named counter before
 narrowing, allocation or arithmetic. Zero is a real limit and never means
 unlimited.
@@ -50,12 +51,15 @@ completed result. That record is closed; its members are defined under
 | temporal | `temporal.visit`, charged by a temporal evaluator once per visit it makes; the evaluator owns its traversal, its memoization and when a visit occurs, and a visit it makes is charged once |
 | frame | for each field write of an invocation, in ascending (object reference key, field declaration key) order: one `frame.write` before the write is tested against the frame's `modifies` grants, then one `frame.redefines-link` before each `redefines` link followed from the written member, stopping at the first member a `modifies` entry names or at a member with no `redefines` link |
 | model candidate | `model.candidate` before caller-declared candidate work (argument vectors, candidate states or evaluated result pairs), and before canonical plan-policy key work or storage growth as specified below |
+| funded runtime projection | `projection.retain` before each retained field-map or snapshot-map `Reserve { bytes: B }`, charge `projection_bytes += B`; charge the exact requested bytes before reserving or copying, and do not create a partial projection when the cumulative counter is exhausted |
 
 Each charge is the following exact `{ counter: amount }` vector. A semantic-size
 counter records the high-water maximum, not a sum: admitting amount `n` changes
-its consumed value to `max(consumed,n)`. `work_units` and `result_units` are
-cumulative additions. Thus counter aggregation is independent of batching or an
-implementation's internal algorithm.
+its consumed value to `max(consumed,n)`. `work_units`, `result_units` and
+`projection_bytes` are cumulative additions. `projection_bytes` counts retained
+bytes requested for funded runtime projections; it is separate from input bytes
+and value occurrences. Zero admits no projected bytes. Thus counter aggregation
+is independent of batching or an implementation's internal algorithm.
 
 Let `bits(x)` be the magnitude bit length of a mathematical integer (zero is
 one), `digits(x)` its base-ten magnitude digit count (zero is one), `occ(v)` the

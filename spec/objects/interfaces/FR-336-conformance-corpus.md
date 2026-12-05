@@ -162,7 +162,7 @@ order; object maps retain their string keys.
 | `obligation_identity` | `ReplayRequestWire.obligation_identity`: the structural obligation identity `{node_id, model, ordinal}` ([FR-201](../foundation/FR-201-canonical-identity-domain.md)); the required `model` member is `null` for no owning model or the non-empty owning-model identity string. |
 | `backend` | `ReplayRequestWire.backend`: FR-323 backend identity string, unchanged. |
 | `state_environment` | `ReplayRequestWire.state_environment`: ordered `[name, value]` string pairs, preserving the stored tuple order. |
-| `accounting_limits` | `ReplayRequestWire.accounting_limits`: complete FR-255 `ScalarLimitsV1`; every numeric member is an unsigned decimal string. |
+| `accounting_limits` | `ReplayRequestWire.accounting_limits`: complete FR-255 `ScalarLimitsV1` with all eleven required members; every numeric member is an unsigned decimal string, including the explicit `projection_bytes` limit. |
 | `stage_limits` | `ReplayRequestWire.stage_limits`: string-keyed map of FR-255 setting names to unsigned decimal strings. |
 | `supplied_limits` | `ReplayRequestWire.supplied_limits`: `null` or complete FR-323 `limits.supplied` object `{admission_work_units, conversion_work_units, numeric_magnitude_bits}`. |
 | `object_environment` | `ReplayRequestWire.object_environment`: `null` or FR-106 reference `{identity}`; identity is the closed two-member `{authority, identity}`, the FR-001 labels. |
@@ -236,7 +236,7 @@ copied from actual replay.
 | --- | --- |
 | `ProfileSelection` | `{profile, value}`; both strings. |
 | `DependencyEntryWire` | `{identity, sources}` plus the optional `refinement_internals`; identity string and source entries use the FR-323 shapes. |
-| `ScalarLimits` | `integer_bits`, `decimal_digits`, `scale_expansion`, `text_input_bytes`, `text_scalars`, `normalized_scalars`, `unit_edges`, `value_occurrences`, `work_units`, `result_units`; each is an unsigned decimal string. |
+| `ScalarLimits` | `integer_bits`, `decimal_digits`, `scale_expansion`, `text_input_bytes`, `text_scalars`, `normalized_scalars`, `unit_edges`, `value_occurrences`, `work_units`, `result_units`, `projection_bytes`; each is an unsigned decimal string. |
 | `RequestTargetWire` | `{members, arguments, occurrence_key, over}` as described above. |
 | `ReplayOverBinding` | `{population, key}`, both strings. |
 | `DeclaredDomain` | `{domain, kind, bound}`; `domain` is tagged `node` `{node, path}` or `population` `{member_type, ordinal}`, `kind` is null or tagged `DomainKind`, and `bound` uses `FiniteBound`. |

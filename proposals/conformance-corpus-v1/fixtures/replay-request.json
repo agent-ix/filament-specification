@@ -463,7 +463,7 @@
     "unit_edges": "0",
     "value_occurrences": "0",
     "work_units": "0",
-    "result_units": "0"
+    "result_units": "0", "projection_bytes": "0"
   },
   "stage_limits": {},
   "supplied_limits": {

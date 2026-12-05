@@ -68,7 +68,8 @@
     "temporal.visit",
     "frame.write",
     "frame.redefines-link",
-    "model.candidate"
+    "model.candidate",
+    "projection.retain"
   ],
   "undeclared": [
     "equality.plan-forms",

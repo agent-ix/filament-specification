@@ -13,7 +13,8 @@
     "unit_edges",
     "value_occurrences",
     "work_units",
-    "result_units"
+    "result_units",
+    "projection_bytes"
   ],
   "undeclared": [
     "unit_work",
@@ -22,6 +23,7 @@
     "Work_Units",
     "integer-bits",
     "accounting.work_units",
+    "projection-byte",
     "max_states",
     ""
   ]

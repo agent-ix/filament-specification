@@ -141,6 +141,9 @@
             "result_units": {
               "$ref": "#/$defs/CanonicalUnsignedDecimal"
             },
+            "projection_bytes": {
+              "$ref": "#/$defs/CanonicalUnsignedDecimal"
+            },
             "integer_bits": {
               "$ref": "#/$defs/CanonicalUnsignedDecimal"
             },
@@ -609,7 +612,8 @@
         "unit_edges",
         "value_occurrences",
         "work_units",
-        "result_units"
+        "result_units",
+        "projection_bytes"
       ],
       "properties": {
         "integer_bits": {
@@ -640,6 +644,9 @@
           "$ref": "#/$defs/UnsignedDecimal"
         },
         "result_units": {
+          "$ref": "#/$defs/UnsignedDecimal"
+        },
+        "projection_bytes": {
           "$ref": "#/$defs/UnsignedDecimal"
         }
       },
