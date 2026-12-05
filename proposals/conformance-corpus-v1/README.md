@@ -366,13 +366,17 @@ expects `unsupported_projection` for on-each activation; FR-174-AC-3 requires
 projection rules for checked dynamic constructs.
 
 `tool/parse-cst` takes exactly one `source` file and calls the parser's bytes
-entry point. Its compared value is `{round_trip_identical, recoveries}`, where
+entry point. Its compared value is
+`{round_trip_identical, recovered, recovery_loci_valid}`, where
 `round_trip_identical` compares rendered CST bytes to the input and
-`recoveries` lists each edit's numeric `start` and `end` byte offsets. The
+`recovered` reports whether explicit recovery edits exist. Each recovery
+retains the input's source identity and path; `recovery_loci_valid` requires
+that ownership and ordered spans with `0 <= start <= end <= input length`. The
 positive source retains a comment and whitespace and round-trips with no
 recoveries (FR-302-AC-1). The adverse source removes only the final brace and
-its trailing newline: the 148 retained bytes round-trip, and the missing
-brace is a zero-width recovery at `[148,148)` (FR-302-AC-2). Its class is
+its trailing newline: the retained bytes round-trip and expose recoveries
+with valid owned loci (FR-302-AC-2). The oracle does not prescribe an insertion
+or deletion algorithm or a predetermined edit range. Its class is
 `refusal` with disposition `value`. The projection does not claim the
 checked-package part of FR-302-AC-2; that remains a compiler-route check.
 

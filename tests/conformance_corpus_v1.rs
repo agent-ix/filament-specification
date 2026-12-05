@@ -1571,11 +1571,11 @@ fn protocol_analysis_vectors_use_public_requests_and_semantic_oracles() {
     }
 }
 
-/// The CST adverse oracle's recovery locus follows from the exact retained
-/// source bytes, independently of any parser run.
+/// The CST pair requires explicit source-owned recoveries without fixing a
+/// parser's insertion or deletion strategy.
 #[test]
 #[trace("FR-336-AC-1")]
-fn cst_vector_recovery_locus_is_the_missing_final_brace() {
+fn cst_vectors_require_recovery_without_prescribing_an_edit_strategy() {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors");
     let root =
@@ -1592,20 +1592,18 @@ fn cst_vector_recovery_locus_is_the_missing_final_brace() {
         );
         assert_eq!(vector["expected"]["disposition"], "value");
         let value = &vector["expected"]["value"];
-        assert_eq!(value.as_object().expect("CST projection").len(), 2);
+        assert_eq!(value.as_object().expect("CST projection").len(), 3);
         assert_eq!(value["round_trip_identical"], true);
+        assert_eq!(value["recovered"], class == "refusal");
+        assert_eq!(value["recovery_loci_valid"], true);
         let files = vector["input"]["files"].as_array().expect("files");
         assert_eq!(files.len(), 1);
         assert_eq!(files[0]["kind"], "source");
         let source = std::fs::read_to_string(root.join(files[0]["path"].as_str().expect("path")))
             .expect("source bytes");
-        let expected = if class == "positive" {
+        if class == "positive" {
             assert!(source.starts_with("// retained comment\n"));
-            json!([])
-        } else {
-            json!([{"start": source.len(), "end": source.len()}])
-        };
-        assert_eq!(value["recoveries"], expected);
+        }
         sources.push(source);
     }
     assert_eq!(sources[0], format!("{}}}\n", sources[1]));
