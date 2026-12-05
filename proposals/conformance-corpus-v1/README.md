@@ -622,3 +622,23 @@ The `FR-197-AC-20` replay-request refusal in the V1-EVID-006 recipe is a
 V1-TOOL-005 keeps its recorded gap: FR-304 now defines `view-request/1` over
 FR-298's view kinds and forms, but its positive result is bytes rendered from a
 real checked package and `fsl render` is `unknown verb`. Key `QSL-4237`.
+
+## Decided recording-obligation wires held for QSL-4282 (STD-779, STD-780)
+
+STD-779 and STD-780 decided how the verdicts of V1-PROT-017, 019, 020, 021 and
+022 are serialized: FR-059 "Recording obligation entries on the wire"
+(FR-059-AC-8 to AC-11, FR-056-AC-6, FR-057-AC-9, FR-058-AC-11, AC-12). The
+entries extend the `obligations` of a recording-mode `global-conformance`
+item of `filament-outcome/1`; no diagnostic code is added. The corpus has no
+subject kind that submits a `filament.protocol-recording/1` document, so these
+rows have no vector, primary row or rollup entry, and no hand-derived value is
+published. Each README gap row above for these capabilities is superseded by
+the row below.
+
+| Capability | Decided wire (held, no vector) | Tracking |
+| --- | --- | --- |
+| V1-PROT-017 | `channel-premise` entry at the channel name: `pending`; `violated` with `duplicated` (witness: the receive indices of every delivery) or `misordered` (send indices, then receive indices of the first reversed pair). | `QSL-4282` (corpus subject and vectors; the candidate already emits kind, node, verdict and cause) |
+| V1-PROT-019 | `window` entry: inside the inclusive interval `satisfied`, outside `violated` with `unexpected`, witness the one observation index; no reading `pending` (open) or `violated`/`missing` (closed). | `QSL-4282` |
+| V1-PROT-020 | One `compensation` entry per registration key; replay adds no entry; no `created` flag. The `AlgebraResource::Definitions` refusal is `limit-reached` with `limit` `max_compensation_definitions`. | `QSL-4281` (compensation entries and limits), `QSL-4282` |
+| V1-PROT-021 | `violations` `retry-bound-exceeded` with `cause` `duplicated`; the six algebra limits as `limit-reached` with `options.compensation_limits`. | `QSL-4281`, `QSL-4282` |
+| V1-PROT-022 | `violations` `registration-after-commit`, `compensation-before-forward-effect`, `compensation-after-commit` with `cause` `misordered`; a missing commit is `pending` with `awaiting` `["commit"]`. | `QSL-4281`, `QSL-4282` |

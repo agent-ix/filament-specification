@@ -1293,6 +1293,19 @@ to AC-6, FR-312-AC-4 to AC-6, FR-304-AC-4 to AC-6); their consumers are
 tracked by QSL-4237. Existing semantic rules are not
 reopened merely because a fixture, CLI wrapper or qualification adapter is absent.
 
+**DECIDED (STD-779, STD-780):** the verdict wires of V1-PROT-017, 019, 020, 021
+and 022 are fixed in FR-059 "Recording obligation entries on the wire"
+(FR-059-AC-8 to AC-11, FR-056-AC-6, FR-057-AC-9, FR-058-AC-11 and AC-12).
+017 is the `channel-premise` entry (`pending`; `violated` with `duplicated`
+or `misordered`); 019 is the `window` entry (`satisfied`; `violated` with
+`unexpected`); 020 is one `compensation` entry per registration key with no
+`created` flag; 021 adds the `retry-bound-exceeded` violation and the
+`limit-reached` refusal for an algebra resource; 022 adds the three ordering
+violations and `pending` with `awaiting` for a missing input. They extend the
+FR-990 `obligations` entry of the `filament-outcome/1` result; no FR-271 code
+is added. The consumer work is QSL-4281 (compensation entries) and QSL-4282
+(corpus subject and vectors). No vector exists for any of the five rows.
+
 BACK-006 now has a complete reproducible backend-origin constructor. IR-92
 owns materializing its real backend receipt and any expanded limit table
 required by the vector lane; no newly generated receipt or execution is claimed.
