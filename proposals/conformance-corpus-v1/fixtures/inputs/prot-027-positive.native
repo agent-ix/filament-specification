@@ -1,0 +1,29 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile t0 = "filament.temporal.infinite-trace/v1";
+profile pp = "filament.protocol.finite-global/v1";
+model M = "test/fill";
+record Ack { ok: Boolean; }
+record PickMsg { ok: Boolean; }
+record CancelMsg { ok: Boolean; }
+record Txt { s: String; }
+protocol Flow using pp over (k: M::Cell) on origin {
+role Buyer on M::Cell;
+role Seller on M::Cell;
+role Warehouse on M::Cell;
+channel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;
+channel Tell from Seller to Buyer carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;
+channel Pick from Seller to Warehouse carries PickMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;
+channel Cancelled from Seller to Warehouse carries CancelMsg ordering unordered delivery exactly-once-premise capacity 4 overflow reject;
+channel Words from Buyer to Seller carries Txt ordering unordered delivery exactly-once-premise capacity 4 overflow reject;
+run sequence Main {
+send Placed via Order as (placed: Ack) { true };
+receive Got via Order of Placed as (got: Ack) { true };
+choice Decide by Seller visible (got.ok) {
+case no when { not got.ok } sequence Cancel { send Cn via Cancelled as (c: CancelMsg) { true };
+receive Cn2 via Cancelled of Cn as (d: CancelMsg) { true }; }
+case yes when { got.ok } sequence Ship { send PickIt via Pick as (p: PickMsg) { true };
+receive PickedUp via Pick of PickIt as (q: PickMsg) { true }; }
+} }
+finish Done as (zz: Boolean) { true };
+}

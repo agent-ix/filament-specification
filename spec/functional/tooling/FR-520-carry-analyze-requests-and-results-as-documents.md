@@ -264,6 +264,44 @@ the request, dropping the known path, changing the original message, or
 duplicating the entry breaks the composition contract even if the result
 still says `declined`.
 
+### Protocol-analysis conformance bridge
+
+The conformance corpus's `tool/protocol-analysis` subject uses this public
+source-backed request route for FR-174 projection and FR-175 realizability.
+It maps the shared context of `proposals/protocol-analysis/vectors.json` as
+follows; this mapping adds no product request members:
+
+- `program.source` names the exact prelude followed by the row's
+  `protocol_source`, with source identity `pkg`.
+- `models` names the context's complete imported model;
+  `documents` names its initial snapshot.
+- `subject.initial_states` and `subject.universes` both select that snapshot
+  by its stated authority and identity. The snapshot's complete populations
+  provide the stated `cells/c` and empty `idles` universes.
+- `subject.protocol` selects `Flow`, its `over.reference` selects `cells/c`,
+  and `roles` maps each context role to its explicit model binding. The
+  context's empty capacity bindings, memory selections and proof bounds map
+  to `subject.protocol.capacities: {}`, `memory: []` and
+  `subject.proof_bounds: []`.
+- The sole item's `kind` is `local-projection` or `realizability`, `claim` is
+  `Flow`, and `assessed_root` is the row's explicit assessed root. Its
+  `temporal.profile` and `max_depth` retain the selected profile and bound;
+  realizability also supplies `max_history`. Projection supplies
+  `options.role: "Warehouse"`. Realizability supplies `role_knowledge` and
+  `environment` as JSON-encoded strings in `options`, preserving `null`
+  versus `[]`. The request's `require_certified: false` permits the authored
+  exhaustive, uncertified proof result.
+
+The corpus compares a projection of this route's public outcome item, not
+the separate native-result writer's bytes. The projection and independently
+derived expectations are defined by the
+[conformance-corpus bridge](../../../proposals/conformance-corpus-v1/README.md#protocol-analysis-and-cst-subjects).
+It retains the result label, counterexample kind, decisive element and
+trace position, and settlement cause. Absent optional members are `null`.
+Selecting `max_depth: 1` must retain a non-conclusive bounded result, and
+unstated realizability role knowledge must remain non-conclusive; neither
+may be promoted to `proved` by this mapping.
+
 ## Result schema
 
 The analyze result is a `filament-outcome/1` document, so its schema is the
