@@ -146,6 +146,7 @@ unmaterialized result.
 | each `frame.redefines-link` | no size-counter change; `work_units += 1` |
 | each `model.candidate` work charge | no size-counter change; `work_units += N`, `result_units += 0`, instead of the default one work unit, where `N` is the actual count of caller-owned candidate argument vectors, candidate states or evaluated result pairs, or the actual node/byte visits for canonical plan-policy key traversal, encoding, decoding, comparison or copying; charged before that work |
 | each `model.candidate` storage charge | no size-counter change; `work_units += 0`, `result_units += B`, instead of the default one work unit, before each canonical plan-policy key storage growth; `B` is the full new requested capacity in bytes for scratch storage, output storage or owned key copies, derived with checked arithmetic, not the capacity delta or typed value occurrence count |
+| `projection.retain` | `projection_bytes += B` for the exact requested retained field-map or snapshot-map reservation of `B` bytes; `work_units += 1` before reserving or copying |
 
 For each non-repeated row, `work_units += 1`; repeated identity, edge, rational,
 normalization-output, equality-pair, function-call, collection-element,
