@@ -625,7 +625,18 @@ ordered ascending by the package's `name` (its identity), each identity once;
 a second package under one identity is a duplicate definition and refuses `invalid_package`/`conflicting-definition`.
 `request.provision` is the byte provision
 FR-364 and FR-368 read: each document located by its `{authority, identity}` or
-domain-package identity, ordered by that key, each key once. `request.deadline_ms` is the provider deadline
+domain-package identity, ordered by that key, each key once. A document reference
+is exactly `{authority, identity}`, both nonempty strings, and its provision
+entry is exactly `{authority, identity, bytes}`. A domain-package entry retains
+the separate `{identity, bytes}` form, its identity the package's declared
+identity. Both arms carry original bytes in the existing unpadded base64url
+codec; neither introduces a discriminator. Equal document identities under
+different authorities are distinct keys. No authority is inferred, discarded
+or concatenated into identity. A reader checks full-key uniqueness, namespace
+and declared byte ownership: the schema cannot tell a document mislabeled as
+a domain package from a genuine domain package by inspecting opaque bytes.
+Such a mislabeled entry supplies no document authority.
+`request.deadline_ms` is the provider deadline
 in milliseconds (FR-462).
 
 ### Domain-free composition root
@@ -1722,6 +1733,8 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-88 | The Temporal schema admits optional `abstract_subject.protocol` with the existing closed protocol/over/roles/capacities selection and existing role provenance members, rejects unknown nested members and malformed instance or capacity fields, and preserves model-only requests without protocol. Schema admission does not establish declaration ownership or binding equality; the reader checks them under FR-368-AC-28. | Test |
 
 | FR-331-AC-89 | The request-item schema admits exactly the domain-free composition-root extent in its additive composition-only arm, preserves the existing domainful composition shape, and rejects the same empty-domain extent for every other kind and absent/null/unknown kinds. In the new arm it rejects a true or missing finite-bound flag, missing domains, bounds and extra members; the generic unbounded extent still requires at least one domain. Shape admission does not authorize borrowed domains on a declared FR-491 root. | Test |
+
+| FR-331-AC-90 | The schema admits closed document references only with nonempty `authority` and `identity`, and closed document entries with those fields plus canonical base64url `bytes`. Either missing/empty/wrong-kind label or an extra member is refused in the document arm. Equal identities with distinct authorities remain distinct references. The separate closed domain-package `{identity, bytes}` arm remains admitted with its existing package identity/byte codec; malformed bytes and extra members refuse. Full-key duplicate, declared-byte ownership and document/domain-package namespace checks belong to the strict reader, not shape admission. | Test |
 
 ## Dependencies
 

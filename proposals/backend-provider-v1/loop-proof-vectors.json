@@ -1579,7 +1579,7 @@
           "deadline_ms": 600000,
           "provision": [
             {
-              "identity": "initial-states-4",
+              "authority": "example", "identity": "initial-states-4",
               "bytes": "W10"
             }
           ],
@@ -1650,7 +1650,7 @@
                 "subject": {
                   "initial_states": [
                     {
-                      "identity": "initial-states-4"
+                      "authority": "example", "identity": "initial-states-4"
                     }
                   ],
                   "universes": [],
@@ -1718,7 +1718,7 @@
                 "subject": {
                   "initial_states": [
                     {
-                      "identity": "initial-states-4"
+                      "authority": "example", "identity": "initial-states-4"
                     }
                   ],
                   "universes": [],
@@ -1782,7 +1782,7 @@
                 "subject": {
                   "initial_states": [
                     {
-                      "identity": "initial-states-4"
+                      "authority": "example", "identity": "initial-states-4"
                     }
                   ],
                   "universes": [],
@@ -1846,7 +1846,7 @@
                 "subject": {
                   "initial_states": [
                     {
-                      "identity": "initial-states-4"
+                      "authority": "example", "identity": "initial-states-4"
                     }
                   ],
                   "universes": [],
@@ -1910,7 +1910,7 @@
                 "subject": {
                   "initial_states": [
                     {
-                      "identity": "initial-states-4"
+                      "authority": "example", "identity": "initial-states-4"
                     }
                   ],
                   "universes": [],

@@ -63,7 +63,8 @@ A `temporal-satisfaction` item over a model subject carries, in the FR-331
 request:
 
 - `subject` — `initial_states`, the ordered list of the subject's initial-state
-  snapshots as byte-provision references; `universes`, the universe of each
+  snapshots as byte-provision references `{authority, identity}`, retaining both
+  original labels; `universes`, the universe of each
   population the subject reads; and `proof_bounds`, any substituted proof
   bounds ([FR-361](FR-361-read-model-behaviours-as-temporal-traces.md));
 - `item_kind` — one of `formula`, `deadlock-freedom`, `time-lock-freedom`,
@@ -75,7 +76,9 @@ request:
   `dependencies`), and `initial_states`, the ordered list of the abstract
   subject's initial-state snapshots as byte-provision references, spelled as
   `subject.initial_states` is ([FR-377](../analysis/FR-377-decide-model-refinement.md)
-  "Inputs"). It may also carry `protocol`, the existing FR-520 protocol
+  "Inputs"). A reference under another authority names another document even
+  when its identity text is equal; it cannot reuse the first document's bytes
+  or result. It may also carry `protocol`, the existing FR-520 protocol
   selection `{protocol, over, roles, capacities}`, when the declaration's
   abstract subject is a protocol. Its universes are fixed by FR-377 and it
   has no proof bounds. The abstract package identity and protocol clause must

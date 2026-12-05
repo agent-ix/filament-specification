@@ -104,9 +104,10 @@ passes the `Result` schema. The complete component requests still fail shape
 validation: their original structural node keys contain nested
 `{ordinal, package, path}` objects inside `claim.node.path` and the trace domain's
 node path, whereas public NodeId path members are strings, node indices or
-operand slots. Their initial-state and universe references also carry
-`authority`, which the closed public document-reference shape rejects. The
-draft preserves these original request echoes rather than translating them or
+operand slots. Their initial-state and universe references retain both original
+`authority` and `identity` labels and pass the corrected closed public
+document-reference schema. The draft preserves these original request echoes
+rather than translating node identities or
 weakening the public schema. The representation bridge must be resolved before
 full pair schema admission or runtime qualification can be claimed. Actual
 contextual read/settle checks, package execution and independent review also

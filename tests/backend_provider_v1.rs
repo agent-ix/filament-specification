@@ -2538,6 +2538,87 @@ fn tc_431_abstract_subject_is_present_exactly_on_a_refinement_item() {
         "the abstract subject's states are its own, not the concrete subject's");
 }
 
+/// Document references preserve both labels; domain packages keep their
+/// separate existing namespace and byte codec. Content ownership is reader work.
+#[trace("FR-331-AC-90")]
+#[test]
+fn provision_document_pairs_are_closed_and_domain_packages_remain_distinct() {
+    let reference = definition("ProvisionRef");
+    let document_entry = definition("DocumentProvisionEntry");
+    let entry = definition("ProvisionEntry");
+    let first = json!({"authority": "example", "identity": "start"});
+    let second = json!({"authority": "other", "identity": "start"});
+    for named in [first.clone(), second] {
+        assert!(
+            reference.is_valid(&named),
+            "explicit authority is preserved"
+        );
+        let mut supplied = named.clone();
+        supplied["bytes"] = json!("e30");
+        assert!(document_entry.is_valid(&supplied));
+        assert!(entry.is_valid(&supplied));
+        for member in ["authority", "identity"] {
+            let mut missing = named.clone();
+            missing.as_object_mut().expect("reference").remove(member);
+            assert!(!reference.is_valid(&missing), "missing {member}");
+            let mut missing = supplied.clone();
+            missing.as_object_mut().expect("entry").remove(member);
+            assert!(
+                !document_entry.is_valid(&missing),
+                "document missing {member}"
+            );
+            for bad in [json!(""), json!(null), json!(7)] {
+                let mut malformed = supplied.clone();
+                malformed[member] = bad.clone();
+                assert!(!entry.is_valid(&malformed), "bad entry {member}");
+                let mut malformed = named.clone();
+                malformed[member] = bad;
+                assert!(!reference.is_valid(&malformed), "bad reference {member}");
+            }
+        }
+    }
+    let package = parsed(include_str!(
+        "../proposals/checked-package-v2/domain-package-acme-colors.json"
+    ));
+    let bytes = jcs_canonicalize(&package).expect("authored domain package");
+    let domain = json!({"identity": package["package"]["identity"], "bytes": encode(&bytes)});
+    assert!(
+        entry.is_valid(&domain),
+        "existing separate domain package arm"
+    );
+    assert!(
+        !document_entry.is_valid(&domain),
+        "no implicit document authority"
+    );
+    assert_eq!(
+        decode(domain["bytes"].as_str().expect("bytes")).expect("codec"),
+        bytes
+    );
+    for mut supplied in [
+        json!({"authority":"example","identity":"start","bytes":"e30"}),
+        domain,
+    ] {
+        for member in ["identity", "bytes"] {
+            let mut missing = supplied.clone();
+            missing.as_object_mut().expect("entry").remove(member);
+            assert!(!entry.is_valid(&missing), "missing entry {member}");
+        }
+        for bad in [json!("e30="), json!("a"), json!({})] {
+            let mut malformed = supplied.clone();
+            malformed["bytes"] = bad;
+            assert!(
+                !entry.is_valid(&malformed),
+                "existing byte codec remains closed"
+            );
+        }
+        supplied["type"] = json!("document");
+        assert!(!entry.is_valid(&supplied), "no invented discriminator");
+    }
+    let mut extra = first;
+    extra["extra"] = json!(false);
+    assert!(!reference.is_valid(&extra));
+}
+
 /// Only the composition root adds an exact empty-domain extent arm; ordinary
 /// extents and the existing domainful composition fixture retain their rules.
 #[trace("FR-331-AC-89")]
