@@ -26,8 +26,8 @@ fn missing_population_example_uses_an_identifier() {
         );
         assert!(row.contains("`missing_declaration`/`missing-name`"));
         assert!(!row.contains("`absent`"));
-        assert!(row.contains("`from workers`"));
-        assert!(row.contains("`from jobs`"));
+        assert!(row.contains("from workers"));
+        assert!(row.contains("from jobs"));
         assert!(row.contains("`ill_typed`/`type-mismatch`"));
     }
 }
