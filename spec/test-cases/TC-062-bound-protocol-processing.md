@@ -17,3 +17,5 @@ For every structural, role, message, branch, iteration, active-instance, observa
 ## Expected Results
 
 Every exact-boundary case remains eligible, every excess case returns a typed resource-incomplete result, both comparison mutants fail, and the action-capable double receives zero calls.
+
+For each of the six compensation algebra limits of FR-059-AC-11, run an exact-ceiling case and a case one over, and a request member above its default; the exact case is admitted, the excess settles `limit-reached` with its `conformance.*` setting, and the above-default member is refused with no clamp.

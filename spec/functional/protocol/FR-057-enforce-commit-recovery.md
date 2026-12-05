@@ -66,7 +66,8 @@ does not assert that the obligation or surrounding execution is closed forever.
 An established observation of the selected commit produces distinct
 after-commit violations. When a selected non-`never` boundary's required
 runtime commit evidence is unavailable, the check remains pending/incomplete
-and never grants permission by default.
+and never grants permission by default, while the history is open; a closed
+FR-737 recording states that no such commit was observed (FR-059).
 
 These tuples have only the mechanical lexicographic key order of FR-200. Commit
 ordering remains the authored causal order and SHALL NOT be inferred from a key,
@@ -86,7 +87,7 @@ identity rules.
 | FR-057-AC-6 | A commit observation without one exact authority-qualified `commit` identity and its matching boundary occurrence and binding requirement refuses; reusing that key for another boundary is an identity contradiction, and sorting valid keys changes no authored commit order. | Test (TC-057) |
 | FR-057-AC-7 | Two recovery relations compare equal only when their qualified protocol-definition, compensation handle and typed recovery-expression handle all compare equal; the admitted expression retains its selected semantic dependencies, while target and achieved operand values do not identify the relation. | Test (TC-057) |
 | FR-057-AC-8 | `commit Node` selects exactly one forbidding boundary for that compensation, while `commit never` selects no earlier cutoff and establishes no unbounded closure; a missing selected commit observation remains pending/incomplete. | Test (TC-057) |
-| FR-057-AC-9 | The three ordering violations and the selected-commit rule of AC-3 are published as the `violations` values `registration-after-commit`, `compensation-before-forward-effect` and `compensation-after-commit` of a `violated` `compensation` entry with `cause` `misordered`; a missing commit, state or compensation-effect input is published as `pending` with `awaiting` (`registration`, `forward-effect`, `compensation-effect`, `commit`), never as a violation (FR-059 "Recording obligation entries on the wire"). | Test (TC-057) |
+| FR-057-AC-9 | The three ordering violations of AC-3 are published as the `violations` values `registration-after-commit`, `compensation-before-forward-effect` and `compensation-after-commit` of a `violated` `compensation` entry with `cause` `misordered`. In an open recording a missing registration, forward-effect, compensation-effect or commit input is published as `pending` with `awaiting` naming those inputs (`registration`, `forward-effect`, `compensation-effect`, `commit`), never as a violation; a missing recovery state is AC-4's separate case and has no `awaiting` value. In a closed recording absence means no observation (FR-059 "Absence is decided by the closure record, once"). | Test (TC-057) |
 
 ## Dependencies
 

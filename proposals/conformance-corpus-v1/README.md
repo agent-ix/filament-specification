@@ -627,18 +627,20 @@ real checked package and `fsl render` is `unknown verb`. Key `QSL-4237`.
 
 STD-779 and STD-780 decided how the verdicts of V1-PROT-017, 019, 020, 021 and
 022 are serialized: FR-059 "Recording obligation entries on the wire"
-(FR-059-AC-8 to AC-11, FR-056-AC-6, FR-057-AC-9, FR-058-AC-11, AC-12). The
-entries extend the `obligations` of a recording-mode `global-conformance`
-item of `filament-outcome/1`; no diagnostic code is added. The corpus has no
-subject kind that submits a `filament.protocol-recording/1` document, so these
-rows have no vector, primary row or rollup entry, and no hand-derived value is
-published. Each README gap row above for these capabilities is superseded by
-the row below.
+(FR-059-AC-8 to AC-14, FR-056-AC-6, FR-057-AC-9, FR-058-AC-11, AC-12). The
+entries extend FSL FR-990's `obligations` of a recording-mode
+`global-conformance` item of `filament-outcome/1`; no diagnostic code is added.
+The corpus has no subject kind that submits a `filament.protocol-recording/1`
+document, so these rows have no vector, primary row or rollup entry, and no
+hand-derived value is published. For these five capabilities the row below is
+the current row: it replaces the earlier input-gap row of the same capability
+in the table above, including the "Missing:" wording of the gap rows (PR #1013
+rewrites those rows and its text yields to this section where they differ).
 
 | Capability | Decided wire (held, no vector) | Tracking |
 | --- | --- | --- |
-| V1-PROT-017 | `channel-premise` entry at the channel name: `pending`; `violated` with `duplicated` (witness: the receive indices of every delivery) or `misordered` (send indices, then receive indices of the first reversed pair). | `QSL-4282` (corpus subject and vectors; the candidate already emits kind, node, verdict and cause) |
+| V1-PROT-017 | `channel-premise` entry at the channel's checked identity: `pending` (open), `satisfied` (closed, premise held), or `violated` with `duplicated`, `misordered`, `unexpected`, `missing` or `wrongly-correlated` by FR-059's precedence, witness ordered `[receiving, sending]`. | `QSL-4282` (corpus subject and vectors; the candidate already emits kind, node, verdict and cause) |
 | V1-PROT-019 | `window` entry: inside the inclusive interval `satisfied`, outside `violated` with `unexpected`, witness the one observation index; no reading `pending` (open) or `violated`/`missing` (closed). | `QSL-4282` |
-| V1-PROT-020 | One `compensation` entry per registration key; replay adds no entry; no `created` flag. The `AlgebraResource::Definitions` refusal is `limit-reached` with `limit` `max_compensation_definitions`. | `QSL-4281` (compensation entries and limits), `QSL-4282` |
-| V1-PROT-021 | `violations` `retry-bound-exceeded` with `cause` `duplicated`; the six algebra limits as `limit-reached` with `options.compensation_limits`. | `QSL-4281`, `QSL-4282` |
-| V1-PROT-022 | `violations` `registration-after-commit`, `compensation-before-forward-effect`, `compensation-after-commit` with `cause` `misordered`; a missing commit is `pending` with `awaiting` `["commit"]`. | `QSL-4281`, `QSL-4282` |
+| V1-PROT-020 | One `compensation` entry per registration key; replay adds no entry; no `created` flag. The definitions-population refusal is `limit-reached` with `limit` `max_compensation_definitions`, setting `conformance.max_compensation_definitions`. | `QSL-4281` (compensation entries and limits), `QSL-4282` |
+| V1-PROT-021 | `violations` `retry-bound-exceeded` with `cause` `unexpected`; the six algebra limits as `limit-reached` over `temporal.limits.max_compensation_*`. | `QSL-4281`, `QSL-4282` |
+| V1-PROT-022 | `violations` `registration-after-commit`, `compensation-before-forward-effect`, `compensation-after-commit` with `cause` `misordered`; an open recording with a missing input is `pending` with `awaiting`, a closed one settles by absence. | `QSL-4281`, `QSL-4282` |

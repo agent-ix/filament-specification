@@ -40,6 +40,14 @@ Separately reorder the observation array, renumbering every local-order and
 correlation index consistently while retaining the same causal relation.
 Repeat the subject-inventory check for an attempt-to-effect edge.
 
+Assess channel-premise and window recordings: `at-least-once` with a second
+delivery open and closed, `exactly-once-premise` with the same, a reversed
+`fifo` pair, a closed shortfall, a channel both duplicated and misordered;
+a window reading at the bound, one past it and absent, open and closed;
+a registration observed twice, and an open and a closed failed saga with no
+commit observation; and readers' entries with an unlisted spelling
+(FR-059-AC-8 to AC-14).
+
 ## Expected Results
 
 Valid interleavings conform. Every adverse event names its obligation;
@@ -62,3 +70,9 @@ and violated with cause `unexpected` once closed; `Done` causally before
 complete success. The checked `effect` edge retains its causal-order row.
 Missing evidence cannot be repaired by dropping a control condition or fabricating a
 virtual observation.
+
+The channel and window entries settle as FR-059 tables state, with one cause by
+precedence and the stated witness order. A replayed registration adds no entry
+and no created flag appears. The open missing commit is `pending` with
+`awaiting`; the closed failed saga settles by the closed rule. Each unlisted
+spelling is refused `invalid_result`/`invalid-value` at its relative pointer.

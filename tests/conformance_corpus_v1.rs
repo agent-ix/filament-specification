@@ -1792,14 +1792,22 @@ fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
             }),
             "{id} names the misordered Placed to Got communication"
         );
+    }
+}
 
 /// V1-PROT-017, 019, 020, 021 and 022 have decided wires (FR-059, STD-779 and
-/// STD-780) but no consumer runs a recording, so they carry no vector, primary
-/// row or rollup entry and their held README rows name QSL-4282.
+/// STD-780) but no consumer runs a recording, so they carry no vector, no
+/// primary row and no criteria or consumer rollup entry, and the README row of
+/// the held section (the one after its heading) names QSL-4282.
 #[test]
 fn decided_recording_obligation_rows_are_held_for_their_consumer() {
     let corpus = parsed(FIXTURE);
     let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
+    let section = readme
+        .split("## Decided recording-obligation wires held for QSL-4282")
+        .nth(1)
+        .expect("held section exists");
+    let mentions = |value: &Value, capability: &str| value.to_string().contains(capability);
     for capability in [
         "V1-PROT-017",
         "V1-PROT-019",
@@ -1807,26 +1815,27 @@ fn decided_recording_obligation_rows_are_held_for_their_consumer() {
         "V1-PROT-021",
         "V1-PROT-022",
     ] {
-        assert!(
-            corpus["vectors"]
-                .as_array()
-                .expect("vectors")
-                .iter()
-                .all(|v| v["capability_id"] != capability),
-            "{capability} has no vector"
-        );
-        assert!(
-            corpus["coverage"]["primary"]
-                .as_array()
-                .expect("primary")
-                .iter()
-                .all(|r| r["capability_id"] != capability),
-            "{capability} has no primary row"
-        );
-        let held = readme
+        for list in ["vectors"] {
+            assert!(
+                corpus[list]
+                    .as_array()
+                    .expect("vectors")
+                    .iter()
+                    .all(|v| v["capability_id"] != capability),
+                "{capability} has no vector"
+            );
+        }
+        for list in ["primary", "criteria_rollups", "consumer_rollups"] {
+            assert!(
+                !mentions(&corpus["coverage"][list], capability),
+                "{capability} is in no {list}"
+            );
+        }
+        let rows: Vec<_> = section
             .lines()
             .filter(|line| line.starts_with(&format!("| {capability} |")))
-            .any(|line| line.contains("`QSL-4282`"));
-        assert!(held, "{capability} has a held row naming QSL-4282");
+            .collect();
+        assert_eq!(rows.len(), 1, "{capability} has one held row");
+        assert!(rows[0].contains("`QSL-4282`"), "{capability} names QSL-4282");
     }
 }
