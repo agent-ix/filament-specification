@@ -350,7 +350,7 @@ and for the positive `basis` (`bounded-complete`, depth 0) and `certification`
 (`certified`). FR-520 says a `finite-replay` item also carries its FR-352
 `disposition`; the candidate item has no such member and FR-352 states no value
 for it. The expected value omits it, and the difference is reported for a
-defect ticket.
+defect QSL-4292.
 
 V1-PROT-002, 025, 026 and 031 are grounded by their runtime analyze pairs. The inventory rows with a gap row below are explicit input gaps and have no primary
 coverage entry. The missing facts are:
