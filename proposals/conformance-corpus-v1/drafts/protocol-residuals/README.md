@@ -73,17 +73,35 @@ slot metadata `component_package` and `assumptions` remains outside the closed
 FR-331 temporal subject. Admission and discharge retain the same bound declaration,
 effective certification policy and original spent native accounting owner.
 
-Complete static FR-492 premise pairs and slot node/occurrence bytes remain
-pending. They must be authored from the original contextual request echoes and
-validated against the full request/result contracts. A source-derived key with
-empty initial-state/universe arrays is not a substitute. A structural encoder
-may expose those original keys; no settlement output supplies an expected value.
-The two refusal expectations are ready for the corresponding input mutations:
+The [static settlement request](inputs/composition-settlement.json) carries
+the complete original effective component request echoes, slot keys and claim
+occurrences. Its input identities come from structural encoding of this exact
+context's native admission, with the original declaration and accounting owner;
+that authoring path calls neither settlement nor a result producer. Source,
+model and snapshot bytes are unchanged. The two premise entries are independently
+authored `proved` with basis `exhaustive` and certification `uncertified`: the
+complete domain is `0..=3`, the initial value is zero, and every admitted increment
+preserves the bound. Backend `en-1` is the original effective request's candidate,
+not evidence that a backend produced either supplied entry. Pool entry 0 repeats
+the complete slot-0 pair, and the explicit discharge names rely slot 2 and pool 0.
 
-| Planned mutation | Expected candidate | Boundary |
+The original request echoes retain all six effective temporal limits and their
+original request indices 1 and 2. Dedicated component package and assumption
+metadata occurs only on the slot identities. A source-derived key with empty
+initial-state/universe arrays is not a substitute.
+
+These pairs remain unqualified draft input. In particular, the native echoes
+spell their extent as `unbounded` with `finite_bound_available: false`, without
+`domains`; the public FR-331 JSON schema's unbounded branch requires `domains`.
+That native-echo/schema discrepancy must be resolved before schema admission or
+runtime qualification can be claimed. The draft preserves the original echoes
+rather than inventing a domain declaration. Actual contextual read/settle checks,
+package handoffs and independent review also remain pending.
+
+| Input mutation | Expected candidate | Boundary |
 | --- | --- | --- |
-| Slot 1 assumptions `[0]` to `[]` | [wrong-assumptions](expected/composition-wrong-assumptions.json) | `/slots/1` |
-| Embedded pair subject differs | [wrong-subject](expected/composition-wrong-subject.json) | `/slots/1/result` |
+| [Slot 1 assumptions `[0]` to `[]`](inputs/composition-wrong-assumptions.json) | [wrong-assumptions](expected/composition-wrong-assumptions.json) | `/slots/1` |
+| [Embedded slot-1 pair names initial state `test/other`](inputs/composition-wrong-subject.json) | [wrong-subject](expected/composition-wrong-subject.json) | `/slots/1/result` |
 
 The [cycle request](inputs/composition-cycle-analyze.json) selects `SysCycleAG`
 and independent `Local`. Its [expected result](expected/composition-cycle.json)
