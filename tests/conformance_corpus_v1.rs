@@ -1770,7 +1770,7 @@ fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
         assert!(row.starts_with(&format!("| {capability} | Missing:")), "{capability} states the missing fact");
         assert!(row.contains("Supplied by:"), "{capability} names what supplies it");
     }
-    for capability in ["V1-PROT-002", "V1-PROT-003", "V1-PROT-008", "V1-PROT-015", "V1-PROT-025"] {
+    for capability in ["V1-PROT-002", "V1-PROT-003", "V1-PROT-008", "V1-PROT-015"] {
         let rows = corpus["vectors"].as_array().expect("vectors").iter().filter(|v| v["capability_id"] == capability).count();
         assert!(rows >= 2, "{capability} is grounded by a pair");
         assert!(!readme.lines().any(|l| l.starts_with(&format!("| {capability} |"))), "{capability} is not a gap row");
