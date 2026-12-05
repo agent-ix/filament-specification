@@ -63,3 +63,9 @@ FR-785-AC-1, FR-785-AC-2, FR-785-AC-3, FR-785-AC-4, FR-785-AC-5, FR-785-AC-6, FR
 - Step 7: at `"1"` the trace declines at the second send and the recording's
   channel obligation is violated; with no binding each returns
   `requires-bound`, never `unsupported`.
+
+For complete native conformance outcomes, apply
+[FR-336's protocol model-check comparison](../objects/interfaces/FR-336-conformance-corpus.md#protocol-model-check-comparison).
+The capacity binding, full initial and post-state protocol keys and replay
+status remain compared; only valid exploration counts are projected away.
+TC-969 defines the comparison mutations.

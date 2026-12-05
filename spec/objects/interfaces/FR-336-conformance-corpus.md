@@ -21,6 +21,14 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-spec-language/FR-567
     type: references
+  - target: ix://agent-ix/filament-specification/FR-520
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-425
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-433
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-368
+    type: references
 ---
 
 # FR-336: Independent complete-V1 conformance corpus
@@ -273,6 +281,82 @@ canonical JSON encoding. Input paths are relative to the corpus root. A
 syntactically valid input path whose file cannot be read is a per-vector
 execution failure, not a corpus preflight refusal.
 
+## Protocol model-check comparison
+
+When comparing a `runtime`/`analyze` vector's expected value with an
+[FR-520](../../functional/tooling/FR-520-carry-analyze-requests-and-results-as-documents.md)
+native analysis outcome, the consumer SHALL validate both complete outcomes
+before applying the comparison projection below. This projection applies
+only to result items whose admitted request has `kind` `temporal-satisfaction`
+and a `temporal.subject.protocol` binding. It applies to proved, refuted and
+incomplete explorations alike. It does not apply to simulation, finite replay,
+protocol projection, realizability or other model subjects.
+
+The only excluded values are these three exploration counts of each such
+item (`*` is its position in `items`, not a recursive name match):
+
+| Outcome path | Excluded value |
+| --- | --- |
+| `/items/*/exploration/states` | the explorer's state count |
+| `/items/*/exploration/transitions` | the explorer's transition count |
+| `/items/*/exploration/automaton_states` | the explorer's automaton-state count |
+
+These counts describe the exploration actually performed, not the number
+of source nodes, model valuations or steps of one witness. Product construction,
+reductions and the point at which a counterexample stops a search can change
+them without changing the result's meaning. There is no required traversal
+algorithm or fixed count for a proved or refuted protocol item.
+
+For comparison, the consumer SHALL replace just those three values with
+JSON `null` in temporary copies of both validated outcomes, then compare the
+complete copies as typed JSON values. Their original presence and shape
+remain subject to the native outcome contract: where exploration is reported,
+all three counts are canonical unsigned decimal strings of the existing
+[FR-331](FR-331-backend-provider-envelope.md) `U64String` type, from `"0"`
+through `"18446744073709551615"` inclusive. A missing, extra, mistyped,
+out-of-range or noncanonical count is a mismatch,
+not an excluded value. An item on which no exploration ran retains the native
+contract's absence of exploration; the projection creates no member.
+Independently authored expected outcomes may use `"0"` for each excluded
+count, as a comparison placeholder and not as a claim that no work ran.
+The public outcome, the stored oracle and qualification records are not
+rewritten. This rule grants no unsupported-result exemption.
+
+The consumer SHALL compare all other members unchanged, including item order,
+category, terminal record, outcome axes, obligation and request identities,
+proof basis, certification, limits and reached limits, capacity bindings,
+replay status, transitions, counterexamples and state keys. A changed bound,
+refusal cause, witness or claim anchor remains a mismatch even when the
+exploration counts are excluded.
+
+The compared state keys are the complete protocol-state keys of
+[FR-425](../../functional/protocol/FR-425-define-protocol-subjects-and-state-keys.md),
+serialized by [FR-181](../../functional/runtime/FR-181-simulate-finite-executions.md)
+and spelled as unpadded base64url by
+[FR-331](FR-331-backend-provider-envelope.md). The `initial_state` and every
+`prefix` and `loop` post-state of an
+[FR-433](../../functional/protocol/FR-433-replay-protocol-counterexamples.md)
+counterexample retain the semantic state and every protocol key component,
+including control rest points, binders, counters and queues. They are neither
+model-only keys nor search-discovery ordinals. Author them from those contracts
+and the fixture's transitions, not from a candidate's result. This comparison
+does not equate different replayable witnesses.
+
+For a loop item,
+[FR-368](../../functional/temporal/FR-368-negotiate-temporal-model-check-items.md#claim-and-anchor-of-a-derived-or-refinement-item)
+already fixes the claim anchor: `claim.node` is the checked `repeat` control
+node's complete id, including its path and node ordinal, and
+`claim.occurrence` has role `declaration` and ordinal 0. The occurrence ordinal
+is local to that node; it is not the repeat's position among the unit's
+declarations, the request-item index or the node id's own ordinal. The invariant
+and termination items of one repeat share this anchor; distinct repeats retain
+distinct node ids. Neither the anchor nor its occurrence is projected away.
+
+This comparison rule specifies the consuming adapter's obligation; it does
+not assert that an existing consumer implements it. A protocol vector remains
+unexecuted until that consumer applies this rule and executes its inputs.
+Publication checks of these written rules alone establish no compiler coverage.
+
 ## Required inventory and unsupported-vector policy
 
 The authoritative capability IDs and Required/Integrity classes are authored in
@@ -434,6 +518,8 @@ old expected unsupported result after a fix causes a mismatch deterministically.
 | FR-336-AC-16 | The official host's sole Driver operation-owner callback admits the genuine FR-522 unsupported/unserved expected command outcome through public binding preflight; an ordinary invalid-input refusal rejects, and absent or unknown owner classification fails closed before any bound vector executes. The path uses the supplied owner callback without a consumer whitelist/code map, FSL-to-Driver/Codegen dependency or subprocess fallback. | Test |
 | FR-336-AC-17 | A complete native envelope with a non-first known unserved item reports that Required item gap under either a success or refusal root, with the same result after item permutation or a null-root-result substitution. An unknown item category beside a known unsupported root or item fails closed while retaining known gaps. A mixed envelope receives no exemption even with an exact ticket binding; only an entirely classified whole-vector unsupported outcome remains eligible for the existing policy. | Test |
 | FR-336-AC-18 | A capability with a `coverage.primary` entry requires at least one authored `positive` and one authored `refusal` vector, counted from the corpus whether or not a subject executes them; a corpus copy without one of them for that capability is incomplete and reports the FR-311-AC-5 gap. | Test (TC-231) |
+| FR-336-AC-19 | Two otherwise equal complete native protocol exploration outcomes compare equal when only their three well-formed exploration counts differ. Missing, extra, mistyped, out-of-range or noncanonical counts are mismatches before projection; an item with no exploration gains no synthetic counts. Other subjects and operations retain their existing comparison. | Test |
+| FR-336-AC-20 | For the symbolic-capacity deadlock and loop-proof cases, comparison retains the full FR-425/FR-433 initial and post-state keys and the FR-368 repeat-node declaration occurrence at ordinal 0. Changing a key component, transition, capacity, request bound, reached limit, verdict, replay status, item order or anchor remains a mismatch; two repeats have distinct anchors while the invariant and termination items of one repeat share theirs. | Test |
 
 ## Dependencies
 

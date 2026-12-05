@@ -30,6 +30,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-368
     type: references
+  - target: ix://agent-ix/filament-specification/FR-425
+    type: references
   - target: ix://agent-ix/filament-specification/FR-439
     type: references
   - target: ix://agent-ix/filament-specification/FR-391
@@ -306,12 +308,17 @@ unchanged member enum. This preserves the shared-value exclusion of
 `ix://agent-ix/filament-contract-ir/FR-070` without requiring a new enum
 spelling or dependency revision.
 
-A model state's key is `{"key": <StateKey>}` in a State locus, as a product
+A model or protocol state's key is `{"key": <StateKey>}` in a State locus, as a product
 state's `model_state` and as an undefined evaluation's `state_key`, where
 `<StateKey>` is the unpadded base64url spelling of the state's canonical
 state-key octets. Only a State locus under rule `malformed` may carry a `key`
 that is not a valid state key; the reader SHALL refuse such a `key` under any
-other rule before consumption. A query part that names a step
+other rule before consumption. For a protocol subject, the canonical octets
+are the full [FR-425](../../functional/protocol/FR-425-define-protocol-subjects-and-state-keys.md#state-and-key)
+protocol-state key, including its protocol components, not the underlying
+model state alone. This same spelling applies to the initial and post-state
+loci of [FR-433](../../functional/protocol/FR-433-replay-protocol-counterexamples.md)
+counterexamples. A query part that names a step
 row is the text `step/`, then the row's `U64String`; `step/02`, `step/` and a
 row after `unrolling` or `base` are not query parts.
 

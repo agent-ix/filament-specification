@@ -53,3 +53,34 @@ The schema is valid, the fixture and every listed input-file kind are admitted,
 the four tagged input-value forms and positional call-file shape are admitted,
 and invalid mutations, including a named `{parameter, value}` call argument,
 are refused.
+
+## Protocol model-check comparison
+
+Scope: FR-336-AC-19 and FR-336-AC-20. This is a consumer comparison check,
+separate from the structural corpus-schema check above.
+
+1. Use complete, independently authored native analysis outcomes for the
+   FR-785 symbolic-capacity subject at capacities 1 and 2 and the FR-171
+   loop-invariant and loop-termination cases. Validate each complete outcome
+   before applying FR-336's comparison projection. Make copies that change
+   only the three exploration counts to other canonical in-range decimals.
+2. Independently remove a count, add a fourth exploration member, use a JSON
+   number instead of a decimal string, and use `"-1"`, `"01"` and an
+   out-of-range count. Also compare an unexecuted item with no exploration
+   against a copy that invents exploration.
+3. Independently change a full protocol key's control rest point, binder,
+   counter and queue; then change one transition, capacity binding, requested
+   bound, reached limit, verdict and replay status. Permute two unequal
+   result items. Change a loop's anchor to another repeat, and change its
+   declaration occurrence from ordinal 0 to ordinal 1.
+4. Compare otherwise equal invariant and termination request claims for one
+   repeat, and then claims for two distinct repeats. Repeat the count-only
+   mutation on a model-only analysis item and a simulation outcome.
+
+Step 1 compares equal after projection. Every mutation in steps 2 and 3 is
+a mismatch; malformed counts fail before projection. In step 4 the two
+claims of one repeat have equal anchors, while claims of distinct repeats
+have different node ids; count differences outside the protocol-model-check
+scope remain mismatches. Full keys are independently authored by FR-425 and
+FR-181 and encoded by FR-331, not copied from candidate output. These steps
+do not claim any unexecuted consumer or missing corpus vector is qualified.
