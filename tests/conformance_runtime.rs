@@ -87,21 +87,16 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
             primary[0]["applicability"]["consumer_types"],
             json!(["runtime"])
         );
-        let classes: &[&str] = match *capability {
-            "V1-RUN-014" => &["positive", "refusal"],
-            "V1-RUN-019" => &["positive"],
-            _ => &["positive", "refusal"],
-        };
-        for class in classes {
+        for class in ["positive", "refusal"] {
             let row = vector(&corpus, &format!("{capability}-{class}"));
             assert_eq!(row["subject"]["consumer_type"], "runtime");
             assert_eq!(row["expected"]["disposition"], "value");
-            if *class == "positive" && SPECIALIZED.contains(capability) {
+            if class == "positive" && SPECIALIZED.contains(capability) {
                 assert!(row["expected"]["value"].is_object());
                 continue;
             }
             assert_eq!(row["expected"]["value"]["format"], "filament-outcome/1");
-            if row["expected"]["value"]["operation"] == "execute" && *class == "positive" {
+            if row["expected"]["value"]["operation"] == "execute" && class == "positive" {
                 assert_eq!(row["expected"]["value"]["result"]["kind"], "completed");
                 assert!(row["expected"]["value"]["result"]["value"].is_object());
             } else {
@@ -786,6 +781,25 @@ fn synthesis_oracle_finds_the_only_square_root_of_49_in_digit() {
 }
 
 #[test]
+#[trace("FR-1037-AC-3")]
+fn synthesis_refusal_vector_matches_its_packet_and_reaches_s5() {
+    let corpus = corpus();
+    let vector = vector(&corpus, "V1-RUN-019-refusal");
+    let packet = input("run-019-expected.json");
+    assert_eq!(packet["refusal"]["expected_exit_code"], 20);
+    assert_eq!(
+        vector["expected"],
+        json!({"disposition": "value", "value": packet["refusal"]["value"]})
+    );
+    let value = &vector["expected"]["value"];
+    assert_eq!(value["last_stage"], "S5");
+    let diagnostic = &value["diagnostics"][0];
+    assert_eq!(diagnostic["code"], "missing_declaration");
+    assert_eq!(diagnostic["cause"], "missing-name");
+    assert_eq!(diagnostic["details"]["path"], "/request/synthesis/declaration");
+}
+
+#[test]
 fn held_runtime_vectors_are_not_published_and_each_held_row_carries_its_key() {
     let corpus = corpus();
     let readme = std::fs::read_to_string(root().join("../README.md")).expect("README");
@@ -795,7 +809,6 @@ fn held_runtime_vectors_are_not_published_and_each_held_row_carries_its_key() {
             &["V1-RUN-016-positive", "V1-RUN-016-refusal"],
             &["STD-774", "STD-772"],
         ),
-        ("RUN019", &["V1-RUN-019-refusal"], &["QSL-4232"]),
     ];
     for (row, vectors, keys) in held {
         for id in *vectors {
