@@ -25,6 +25,16 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-426
     type: references
+  - target: ix://agent-ix/filament-specification/FR-520
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-056
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-057
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-360
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-461
+    type: references
 ---
 ## Description
 
@@ -142,6 +152,158 @@ leaves the undecided obligations and closure pending, never proved. No case
 is repaired by adding a virtual join observation or omitting the join
 condition.
 
+### Recording obligation entries on the wire
+
+The per-obligation results of a recording assessment are the `obligations`
+array of a `global-conformance` result item of the `filament-outcome/1`
+document ([FR-520](../tooling/FR-520-carry-analyze-requests-and-results-as-documents.md),
+[FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md)). The
+entry shape is FSL FR-990's (`obligation {kind, node, instance[, role_instance]}`,
+`verdict`, `cause`, `basis`, `witness`) and the verdict rules are FSL FR-895's:
+an obligation whose deciding observation is absent is `pending` while the
+closure record is not `closed` and `violated` with cause `missing` once it is
+`closed`, a verdict is never `satisfied` by the absence of a violation, and a
+witness that names a receive and its send is `[receiving, sending]`. This
+section does not restate that shape. It fixes the rows below, which FR-990 and
+FR-895 leave open, and lists its deltas to that shape:
+
+- `cause` is one of FR-059's five causes in lower-case kebab spelling
+  (`unexpected`, `missing`, `misordered`, `duplicated`, `wrongly-correlated`).
+- A `window` entry and a `compensation` entry carry `witness` with every
+  verdict, not only `violated`: the observations the entry judges.
+- A `compensation` entry may carry `violations` and `awaiting` (below).
+- `node` is the obligation's checked identity spelled as FR-990 spells every
+  `node`, never a display name; for a channel it is the channel's checked
+  identity (the order fixture's channel `Order` is `Order`).
+
+The FSL amendment of FR-990 and FR-895 that adds these deltas is owned by
+QSL-4281, the consumer ticket, so the writer's and the reader's specifications
+agree; this section and that amendment change together. A reader SHALL refuse
+an entry whose `verdict`, `cause` or `obligation.kind` is outside its closed
+set with FR-272 `invalid_result`/`invalid-value`, and one whose `violations`
+or `awaiting` member holds a value outside its closed set the same way, each at
+its RFC 6901 pointer relative to the result entry that carries the array
+(`/obligations/<i>/verdict`, `/obligations/<i>/cause`,
+`/obligations/<i>/obligation/kind`, `/obligations/<i>/violations/<j>`,
+`/obligations/<i>/awaiting/<j>`); an absent required
+member is `missing-member` and an undefined member `unknown-member`. No code or
+cause is added to FR-271 or FR-272: a verdict is a result, not a refusal, and
+the refusals of a recording document stay FR-737's `invalid_runtime_input`.
+
+**Channel premise.** One entry per channel
+([FR-054](FR-054-bind-channel-premises.md)), `kind` `channel-premise`, no
+`instance`. Per channel, a send's delivery count `d` is the number of distinct
+delivery keys correlated to it. The assessment settles the first row that
+applies, in this precedence (a send or receive is chosen by the lowest
+observation index when several qualify), and the entry carries that row's cause
+and witness only:
+
+| Row | Applies when | `verdict` | `cause` | `witness` |
+| --- | --- | --- | --- | --- |
+| 1 | A receive's correlated send is on another channel or carries another message key (an identity fact of the recording, not of occupancy) | `violated` | `wrongly-correlated` | `[receive, send]` |
+| 2 | Some send has `d` above the delivery policy's upper bound (1 for `at-most-once` and `exactly-once-premise`, `hi` for an interval); the lowest such send | `violated` | `duplicated` | the receive indices of its deliveries, ascending, then the send index |
+| 3 | `fifo`: two sends of one channel and FIFO key value, the first before the second in their role's local order, whose receives are observed in the opposite order, each send's receive being its lowest-index receive. Pairs are ordered by the earlier send's index, then the later send's index; the least pair is cited | `violated` | `misordered` | the two receive indices in the order the receiver observed them, then the two send indices in the order the sender performed them |
+| 4 | Under `reject` overflow, the count of sends of the channel exceeds its literal capacity plus the count of its receives in the recording as a whole (a count-only witness); the lowest-index send beyond that count. Occupancy at a moment is not defined over a partial order, so no other capacity violation is decided. `block` and `loss` raise no row | `violated` | `unexpected` | `[send]` |
+| 5 | Some send has `d` below the lower bound (1 for `at-least-once` and `exactly-once-premise`, `lo` for an interval); the lowest such send; recording `closed` | `violated` | `missing` | `[send]` |
+| 6 | No row above applies and the recording is not `closed`, or the policy is `unknown`, or the capacity is symbolic with no binding, or the premise depends on queue occupancy (a `loss` or `reject` overflow policy on a channel whose count-only witness of row 4 does not apply): occupancy is not defined over a partial order | `pending` | absent | `[]` |
+| 7 | No row above applies, the recording is `closed` and every premise held | `satisfied` | absent | `[]` |
+
+Row 5 applies only to a `closed` recording; in an open one the shortfall is
+row 6. A second delivery under `at-least-once` is within the bound and
+violates nothing. A premise the protocol does not admit is refused before any
+verdict, as FR-054 requires.
+
+**Window.** The inclusive await-timeout or compensation-deadline obligation is
+the entry with `kind` `window`, `node` the await or effect node and its
+`instance`. Its `witness` is the one observation index whose clock reading it
+judges. A reading inside the inclusive interval is `satisfied`; a reading
+outside it is `violated` with `unexpected`; no reading is `pending` while the
+recording is not `closed`, and `violated` with `missing` and an empty `witness`
+once it is. The reading is the exact rational of the observation's `clocks`
+member (FR-737); no array position, key order or model timeout supplies it.
+
+**Compensation registration.** One registration
+([FR-056](FR-056-register-compensation.md)) is one entry with `kind`
+`compensation`, `node` the forward effect's node, and `instance`. The
+registration key is not a member: the entry count is its only public trace, so
+the registry's `created` flag has no wire member. The first observation of a
+key creates its entry, every replay of the same complete key adds no entry and
+no `witness` index, and a key paired with a second admitted definition has a
+second entry. A key reused with a different record is FR-737-AC-3's identity
+contradiction, refused before any entry. The `witness` is the index of the
+registering effect observation, then the indices of the registration's
+`compensation-attempt` and `recovery` observations in observation order, then
+the index of the selected commit observation when one was observed. It is the
+same whatever the verdict or violation, so an effect or a recovery with no
+attempt is still named.
+
+**Absence is decided by the closure record, once.** A missing input of a
+compensation entry (registration, forward effect, compensation effect or the
+selected commit) is not observed. While the recording is not `closed`, such an
+entry with no violation shown is `pending` and carries `awaiting`, a nonempty
+array of the closed spellings `registration`, `forward-effect`,
+`compensation-effect` and `commit` (the four `MissingOrderingInput` variants,
+in that order). Once the recording is `closed`, absence means the observation
+did not occur: a selected `commit Node` with no commit observation means no
+commit happened, so no after-commit violation arises and the entry settles by
+the ordinary closed rule (`violated` with `missing` where the recovery of a
+registered obligation is absent, `satisfied` when the compensation after the
+failure is complete and recovered), and an attempt with no forward effect
+observation violates `compensation-before-forward-effect`. A closed entry
+carries no `awaiting`. A closed recording with a forward effect and no
+activating failure, no commit and no compensation is untriggered (FR-055-AC-2,
+FR-736): the registration is inactive, nothing is owed, and the entry is
+`satisfied`, not `missing`; while the recording is open the activation is
+unknown (FR-055-AC-3) and the entry is `pending`. FR-057-AC-4 and AC-8's pending applies to the open
+recording and to a runtime check with no closure record.
+
+**Violations.** A `violated` compensation entry that breaks an ordering or
+retry rule carries `violations`, a nonempty array of the closed spellings
+below, in this order and without repeats; an entry violated for another
+reason omits it:
+
+| `violations` value | Rule |
+| --- | --- |
+| `registration-after-commit` | the registration follows the compensation's selected commit (FR-057-AC-3) |
+| `compensation-before-forward-effect` | a compensation attempt or effect precedes its forward effect, or the forward effect is absent from a closed recording (FR-056-AC-4, FR-057-AC-3) |
+| `compensation-after-commit` | a compensation attempt, effect or recovery follows the selected commit (FR-057-AC-3) |
+| `retry-bound-exceeded` | a registration has more distinct attempt keys than its authored finite maximum, the initial attempt counting (FR-058-AC-8) |
+
+The entry's `cause` is `misordered` when any of the first three is present and
+`unexpected` when only `retry-bound-exceeded` is: an over-bound attempt is an
+observed step the protocol does not permit, not a duplicate effect (FR-058,
+FR-236). A commit other than the compensation's selected one adds no
+violation, and `commit never` selects none.
+
+**Algebra resource refusal.** A compensation limit crossed during assessment
+is neither an entry nor an `invalid_runtime_input`. The item settles
+`incomplete` (FR-360 `failed`, execution `resource-incomplete`) with the
+FR-331 cause `limit-reached{limit, value, setting}`
+([FR-461](../foundation/FR-461-name-the-limit-value-and-setting.md)), adds or
+changes no compensation entry for the refused observation, and invokes no
+compensating operation. The six limits are members of the item's
+`temporal.limits` (FR-331, FSL FR-636), each a `PositiveCount`, with FR-461
+setting name `conformance.<member>` and published default:
+
+| `limit` (`value` names it) | Counts, per scope | Default |
+| --- | --- | --- |
+| `max_compensation_definitions` | the compensation definitions inspected for one established effect | 10000 |
+| `max_compensation_registrations` | the derived registrations held by one registry | 10000 |
+| `max_compensation_order_nodes` | the nodes in one authored causal order | 40000 |
+| `max_compensation_order_edges` | the edges in one authored causal order | 100000 |
+| `max_compensation_attempts` | the attempt facts of one registration | 10000 |
+| `max_compensation_identity_bytes` | the bytes in any one offered protocol identity | 65536 |
+
+An absent member takes its default, which is the owner maximum. A member above
+its default is refused before assessment, as FR-636-AC-7 refuses an invalid
+limit: item `invalid-request`, `invalid_runtime_input`/`invalid-value` naming
+`/temporal/limits/<member>`; nothing is clamped. These settings only lower a limit: at the owner maximum no setting raises it,
+and the result's `setting` names the member that lowers it. They are request
+members only; the CLI `--limit` option (FR-461 Behavior 4) does not accept
+`conformance.*`. A candidate that would exceed the effective ceiling by one is
+refused and an exact-ceiling candidate is admitted. The FSL FR-636 amendment
+adding these members is owned by QSL-4281.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -153,6 +315,13 @@ condition.
 | FR-059-AC-5 | Complete global success is available only with a `closed` complete-global-conformance closure record carrying every exact required execution, branch and workflow premise; independently omitting, duplicating, cross-wiring or changing each premise prevents complete success or refuses the record without changing an independently settled per-obligation result. | Test (TC-059) |
 | FR-059-AC-6 | A recording of a protocol with a fan-out node, whose request states no activated replicated-role population and in which no obligation is violated, settles its global result `inconclusive` with cause `incomplete-closure-scope`, never `open-history` and never `proved`, with a `closed` closure record and with an open one; the same recording with the population stated and a `closed` record carrying every required premise settles `proved`, and with that population and an obligation pending settles `open-history`. | Test (TC-059) |
 | FR-059-AC-7 | The worked recording scope retains separate communication and checked `message`-edge causal-order obligations despite equal public projections, emits no separate causal-order obligations or fabricated observations for its sequence/branch/join ports, and enforces their meaning through enabledness/control: either branch interleaving conforms, `Done` without `Right` is pending while open and violated with cause `unexpected` once closed, `Done` causally before an observed `Right` violates immediately, and an open history without `Done`/finish never establishes complete success. An analogous checked `effect` edge remains a separate causal-order subject. | Test |
+| FR-059-AC-8 | Over a recording of one `at-least-once` channel with a second delivery of one send, the `channel-premise` entry is `pending` with no `cause` and `witness` `[]` while the closure record is `open` and `satisfied` when it is `closed` and every premise held; the same recording under `exactly-once-premise` is `violated`/`duplicated` with `witness` the receive indices of both deliveries then the send index. Each entry's `node` is the channel's checked identity with no `instance`, and changing only timestamps or clock readings changes none of them. | Test (TC-059) |
+| FR-059-AC-9 | A `window` entry whose observation reads a clock at an interval bound is `satisfied` with `witness` of that one index; read one past the bound it is `violated`/`unexpected` with the same `witness`; with no reading it is `pending` while the recording is not `closed` and `violated`/`missing` with an empty `witness` once it is. Changing only the array position of the observation changes no entry. | Test (TC-059) |
+| FR-059-AC-10 | Observing one successful effect twice with the same registration key yields one `compensation` entry whose `witness` is unchanged by the replay, and no member of the result names a created flag; a second admitted definition yields a second entry. In an open recording a selected `commit Node` with no commit observation gives `pending` with `awaiting` `["commit"]`; in a closed failed-saga recording (forward effect, failure, compensation attempt, recovery, no commit observation) the same entry has no `awaiting` and is `satisfied`, and with the recovery removed it is `violated`/`missing`; a closed recording with the forward effect and no failure, commit or compensation is `satisfied`, and the same open is `pending`. | Test (TC-059) |
+| FR-059-AC-11 | Over a `global-conformance` item in which the compensation definitions inspected for one established effect exceed `temporal.limits.max_compensation_definitions` by one, the item settles `incomplete` with `limit-reached` `{limit: max_compensation_definitions, value: <the effective ceiling>, setting: conformance.max_compensation_definitions}` and no compensation entry is added, while a count equal to the ceiling is admitted; each of the other five limits behaves the same at its own scope (registrations per registry, order nodes and edges per authored causal order, attempts per registration, bytes per offered identity) with its own spelling and default; a request member above its default is refused `invalid-request`, `invalid_runtime_input`/`invalid-value` at `/temporal/limits/<member>`, with no clamp. | Test (TC-062) |
+| FR-059-AC-12 | A reader refuses an entry with `verdict` `unknown`, with a `cause` of `Duplicated`, with `obligation.kind` `compensate`, and with a `violations` value `after-commit`, each `invalid_result`/`invalid-value` at its `/obligations/<i>/...` pointer, and an entry with an unlisted member `unknown-member` at `/obligations/<i>/<member>`. | Test (TC-059) |
+| FR-059-AC-13 | A `fifo` channel whose receives reverse their sends' order is `violated`/`misordered` with `witness` the two receive indices in the order observed then the two send indices in the order performed, citing the least reversed pair by earlier send index then later send index; a channel that is both duplicated and misordered reports `duplicated` only. | Test (TC-059) |
+| FR-059-AC-14 | In a closed recording an `at-least-once` send with no delivery makes the `channel-premise` entry `violated`/`missing` with `witness` `[send]`, and the same recording open gives `pending`; a receive correlated to a send of another channel is `violated`/`wrongly-correlated` with `witness` `[receive, send]`, and under a `loss` or `reject` policy whose count-only witness does not apply the entry is `pending`, because occupancy is not defined over a partial order. | Test (TC-059) |
 
 ## Dependencies
 

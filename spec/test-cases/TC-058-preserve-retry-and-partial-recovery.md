@@ -40,6 +40,9 @@ attempt identity for an effect identity, and replace an absent fact with
 successful attempt and a failed recovery-relation fact. Offer two different
 attempt labels for one exact attempt/admitted-observation pair.
 
+Publish an attempt beyond the finite maximum as a recording and exceed each
+compensation algebra limit by one (FR-058-AC-11, AC-12).
+
 ## Expected Results
 
 Attempt/effect outcomes and subject kinds remain distinct; replay mints no
@@ -58,3 +61,8 @@ and a duplicate-effect fact remains distinct from, and cannot overwrite, the
 coexisting attempt and recovery-relation facts. Absence is never accepted as
 `pending`; two labels for the same exact attempt/observation pair refuse rather
 than becoming competing facts.
+
+The over-bound attempt gives `violations` `retry-bound-exceeded` with `cause`
+`unexpected`; each limit one over gives `limit-reached` with its
+`max_compensation_*` name and `conformance.*` setting, and an exact-ceiling case
+is admitted.

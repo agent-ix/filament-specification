@@ -57,6 +57,7 @@ registration key with conflicting bindings refuses.
 | FR-056-AC-3 | Replaying the same effect identity does not create a second registration. | Test (TC-056) |
 | FR-056-AC-4 | Compensation observed before its forward effect produces an ordering violation and cannot retroactively validate registration. | Test (TC-056) |
 | FR-056-AC-5 | Registration equality uses exactly the qualified compensation-definition key and concrete forward-effect FR-287 key; a missing/wrong-kind component refuses, replay is idempotent, and conflicting relationship rebinding refuses. | Test (TC-056) |
+| FR-056-AC-6 | The public result of a registration is one `compensation` obligation entry per registration key in the `obligations` of a `global-conformance` item (FR-059 "Recording obligation entries on the wire"): replaying the same complete key adds no entry, a second admitted definition for one effect adds a second, and no `created` flag is published. | Test (TC-056) |
 
 ## Dependencies
 

@@ -20,6 +20,10 @@ registration key to conflicting role, eligibility, retry, commit and recovery
 facts. Replace the effect with failed attempts and duplicate deliveries. Present
 a refund before the forward effect.
 
+Publish the registration result of the replayed pair and of the
+second-definition pairing as the `obligations` of a recording-mode
+`global-conformance` item (FR-056-AC-6).
+
 ## Expected Results
 
 The exact pair creates one idempotent registration; two definitions paired with
@@ -27,3 +31,6 @@ one effect create two registrations. Missing/wrong-kind key members and
 conflicting rebinding refuse. Attempt/delivery-only cases create none; early
 compensation reports an ordering violation and cannot repair registration
 retrospectively.
+
+The replayed pair yields one `compensation` entry and no created flag; the
+second definition yields a second entry.
