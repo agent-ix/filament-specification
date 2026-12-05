@@ -277,9 +277,15 @@ substituted with attempt labels.
 the same exact effect occurrence, the assessment publishes one
 `duplicate-effect` obligation for each later distinct effect, with cause
 `duplicated` and `witness` `[first-effect-observation, duplicate-effect-observation]`
-in that order. Replaying either complete effect identity adds no duplicate
-obligation. A reused key with unequal binding facts is instead refused as an
-identity contradiction under FR-737; it is never reported as a duplicate.
+in that order. Select the observations by a deterministic causal linear
+extension: repeatedly choose a causally minimal remaining effect observation;
+when several are minimal, choose the one with the least FR-287 business-effect
+identity key. Each later observation is paired with the first observation in
+that extension. This makes the witness stable when effects are unordered and
+the recording array is permuted consistently with its causal relations.
+Replaying either complete effect identity adds no duplicate obligation. A
+reused key with unequal binding facts is instead refused as an identity
+contradiction under FR-737; it is never reported as a duplicate.
 
 **Absence is decided by the closure record, once.** A missing input of a
 compensation entry (registration, forward effect, compensation effect or the
@@ -367,7 +373,7 @@ adding these members is owned by QSL-4281.
 | FR-059-AC-13 | A `fifo` channel whose receives reverse their sends' order is `violated`/`misordered` with `witness` the two receive indices in the order observed then the two send indices in the order performed, citing the least reversed pair by earlier send index then later send index; a channel that is both duplicated and misordered reports `duplicated` only. | Test (TC-059) |
 | FR-059-AC-14 | In a closed recording an `at-least-once` send with no delivery makes the `channel-premise` entry `violated`/`missing` with `witness` `[send]`, and the same recording open gives `pending`; a receive correlated to a send of another channel is `violated`/`wrongly-correlated` with `witness` `[receive, send]`, and under a `loss` or `reject` policy whose count-only witness does not apply the entry is `pending`, because occupancy is not defined over a partial order. | Test (TC-059) |
 | FR-059-AC-15 | Each observed compensation attempt publishes one `{observation, outcome}` member in `attempt_outcomes`, ordered by its witness observation and labeled with its exact FR-236 outcome; later recovery does not change those labels. An instance with no activated registration is `untriggered`; an instance with a pending registration is `pending`; otherwise all-success is `recovered`, mixed success and failure or timeout is `partially-recovered`, and activated registrations with no success are `unrecovered`. The result carries this separately as one instance-keyed `instance_recovery` fact. | Test |
-| FR-059-AC-16 | The result for distinct business-effect keys establishing one exact effect occurrence contains one `duplicate-effect` obligation with cause `duplicated` and witness `[first-effect-observation, duplicate-effect-observation]`. Equal replay of either complete identity adds no obligation, and unequal facts for a reused key cause refusal as an identity contradiction. | Test |
+| FR-059-AC-16 | Each `duplicate-effect` obligation for one exact effect occurrence has cause `duplicated` and a witness pairing the first observation with one later observation in the deterministic causal linear extension; ties between unordered effects use the least FR-287 business-effect identity key. Equal replay adds no obligation, and unequal facts for a reused key cause refusal as an identity contradiction. | Test |
 
 ## Dependencies
 

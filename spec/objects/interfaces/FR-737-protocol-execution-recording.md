@@ -44,11 +44,13 @@ An observation is a closed object:
 | --- | --- |
 | `kind` | one of `send`, `receive`, `attempt`, `effect`, `event`, `commit`, `compensation-attempt`, `recovery`, `activate`, `spawn`, `retire`, `finish` |
 | `node` | the qualified name of the protocol node it occurs at |
-| `role` | the role name, and for a replicated role an `instance` object reference |
-| `instance` | the FR-287 workflow-instance reference |
+| `role` | the role name |
+| `instance` | the optional FR-287 workflow-instance reference |
+| `role_instance` | for an observation by a replicated role, the member reference `{authority, identity}`; absent for a static role |
 | `keys` | the FR-287 runtime references the kind requires: a message key and a delivery key for a send or a receive, an attempt key, a business-effect key, a compensation-attempt key and its registration |
 | `record` | the bound record, in the canonical value form of the node's record type |
 | `outcome` | for an attempt or a compensation attempt, an FR-236 per-attempt label |
+| `occurrence` | for an effect, its exact occurrence `{path, ordinal}` in the selected protocol instance |
 | `clocks` | an optional object mapping clock names to exact rational readings |
 
 ## Rules
