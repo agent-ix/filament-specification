@@ -1,0 +1,43 @@
+{
+  "format": "native-compile/1",
+  "request": {
+    "models": [
+      {
+        "format": "semantic-ir/2.0.0",
+        "source": {
+          "authority": "test",
+          "document": "PlantA",
+          "file": "linked-a-model.json",
+          "formal_revision": 1,
+          "identity": "plant-a-model"
+        }
+      },
+      {
+        "format": "semantic-ir/2.0.0",
+        "source": {
+          "authority": "test",
+          "document": "PlantB",
+          "file": "linked-b-model.json",
+          "formal_revision": 1,
+          "identity": "plant-b-model"
+        }
+      }
+    ],
+    "program": [
+      {
+        "authority": "test",
+        "document": "a",
+        "file": "linked-a-missing.native",
+        "formal_revision": 1,
+        "identity": "a"
+      },
+      {
+        "authority": "test",
+        "document": "b",
+        "file": "linked-b.native",
+        "formal_revision": 1,
+        "identity": "b"
+      }
+    ]
+  }
+}

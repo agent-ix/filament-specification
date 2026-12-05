@@ -1,0 +1,40 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile inf = "filament.temporal.infinite-trace/v1";
+profile p = "filament.protocol.finite-global/v1";
+model Spec = "example/counter-spec";
+model Impl = "example/counter-cas";
+model Third = "example/counter-third";
+pre BeginAPre using v on Impl::Counter::beginA { not self.busyA }
+post BeginAPost using v on Impl::Counter::beginA { self.busyA and self.tmpA = pre(self.value) }
+pre CommitAPre using v on Impl::Counter::commitA { self.busyA and self.tmpA = self.value and self.value < 2 }
+post CommitAPost using v on Impl::Counter::commitA { pre(self.tmpA) < 2 and self.value = pre(self.tmpA) + 1 and not self.busyA }
+pre RetryAPre using v on Impl::Counter::retryA { self.busyA and not (self.tmpA = self.value) }
+post RetryAPost using v on Impl::Counter::retryA { not self.busyA }
+pre BeginBPre using v on Impl::Counter::beginB { not self.busyB }
+post BeginBPost using v on Impl::Counter::beginB { self.busyB and self.tmpB = pre(self.value) }
+pre CommitBPre using v on Impl::Counter::commitB { self.busyB and self.tmpB = self.value and self.value < 2 }
+post CommitBPost using v on Impl::Counter::commitB { pre(self.tmpB) < 2 and self.value = pre(self.tmpB) + 1 and not self.busyB }
+pre RetryBPre using v on Impl::Counter::retryB { self.busyB and not (self.tmpB = self.value) }
+post RetryBPost using v on Impl::Counter::retryB { not self.busyB }
+pre CanInc using v on Spec::Counter::inc { self.value < 2 }
+post Inc using v on Spec::Counter::inc { pre(self.value) < 2 and self.value = pre(self.value) + 1 }
+terminal ImplDone using v on Impl when { self.value = 2 };
+protocol Twice using p over (c: Spec::Counter) on origin {
+role w on Spec::Counter; scheduling adversarial;
+run sequence Main {
+attempt a1 by w on Spec::Counter::inc contracts [] as (r1: Spec::Counter) { true };
+attempt a2 by w on Spec::Counter::inc contracts [] as (r2: Spec::Counter) { true };
+}
+finish Done as (d: Boolean) { true };
+}
+refinement CasTwice using inf abstract Spec::Twice concrete Impl {
+population Spec::counters from Impl::counters;
+object Spec::Counter from Impl::Counter { value = self.value; }
+step Impl::Counter::commitA -> Spec::Counter::inc(self);
+step Impl::Counter::commitB -> Spec::Counter::inc(self);
+step Impl::Counter::beginA -> stutter;
+step Impl::Counter::beginB -> stutter;
+step Impl::Counter::retryA -> stutter;
+step Impl::Counter::retryB -> stutter;
+}

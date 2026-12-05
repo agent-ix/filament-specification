@@ -9,6 +9,15 @@ schema-and-vector boundary. Each reader converts from this wire into its own
 types (FSL ADR-013 T-7): no shared Rust crate carries these types, and no
 consumer holds a copy of this schema.
 
+Document references retain the explicit `{authority, identity}` pair. Document
+provision entries add `bytes`; domain-package entries retain their separate
+`{identity, bytes}` form. Neither supplies an implicit authority. The schema
+checks shape and the existing byte codec; readers check declared byte ownership,
+full-key duplicates and namespace. The shape fixtures explicitly select authority
+`example` for `initial-states-1` and `initial-states-4`, consistently in references
+and entries. Those authored test labels establish no runtime default or snapshot
+admission evidence.
+
 ## Contents
 
 - `schema.json` is the closed Draft 2020-12 schema

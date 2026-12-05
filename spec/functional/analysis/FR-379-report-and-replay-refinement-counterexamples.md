@@ -242,6 +242,27 @@ refinement node's identity, and the replay result names the refinement
 failure it reproduced. Every other model-trace replay refusal applies
 unchanged.
 
+**Native replay result.** The native refinement result SHALL retain the actual
+typed settlement produced by replay of its counterexample. An absent replay
+is `null`. A present replay preserves its existing target and has `status`
+`reproduced-with-evaluated-witness`, `inconclusive` or `stopped`:
+
+- A reproduced settlement retains the failure it recomputed and its mapped
+  state sequence; its public status is `reproduced-with-evaluated-witness`.
+- A disagreement retains its actual typed disagreement cause and has status
+  `inconclusive`; a changed failure kind or position settles the item by
+  `replay-parity` as above.
+- A stopped replay retains the actual reached limit and configured value and
+  has status `stopped`. A budget stop is not replay disagreement.
+
+The native writer and strict result reader SHALL preserve these distinctions.
+If an existing replay envelope also carries `reproduced`, that Boolean is
+derived from this settlement, never a substitute for it. A protocol-refinement
+replay target retains the refinement owner and node; it cannot be relabelled
+as a state-clause target. Source and admitted-package execution use the same
+declared correspondence, abstract instance/capacity binding and original
+abstract initial states for checking, replay and reference-output generation.
+
 **Wire.** The [FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md)
 `counterexamples` entry of a refinement item is this counterexample, and its
 `results` entry is the label above with its basis and cause.
@@ -268,6 +289,7 @@ when its relation is defined.
 | FR-379-AC-12 | A failing step rule on the incoming step is reported instead of a protocol relation failure at its post-state, and where both relation kinds fail at one state `RefusalNotPermitted` is reported; a model abstract subject never yields either kind. | Test (TC-318, TC-431) |
 | FR-379-AC-13 | Replay of `RefusalNotPermitted` or `TerminalSuccessMismatch` recomputes the candidate set and the classifications at the prefix's last state and settles `reproduced-with-evaluated-witness` and the item `refuted` when the recorded failure holds; a recorded decimal-string `position` that differs from the prefix's step count, a label no stable member enables or the concrete state does not refuse, a `direction` that does not hold, or no recomputed failure settles `inconclusive`, cause `replay-parity`; a numeric position is malformed at admission, and a loop on these kinds is refused `invalid_runtime_input`/`invalid-value`. | Test (TC-318, TC-431) |
 | FR-379-AC-14 | The `RefinementFailure` wire definition admits exactly twelve kinds with their listed members: the seven base kinds; `RefusalNotPermitted` and `TerminalSuccessMismatch` only for a protocol abstract subject; `AbstractClockGuard` and `AbstractTimeInvariant` only for a timed abstract subject; and `HiddenUnfair` only for a hidden-candidate liveness failure. Every `initial` and `position` is a canonical unsigned 64-bit decimal string, including `"0"`, never a JSON number; `operation` and `model` are nonempty strings naming the mapped abstract operation and abstract timed model; `HiddenUnfair.constraint` uses the closed `Fairness` shape; and `ObservationLabel` is closed. The original nine kinds keep their member sets. | Test (TC-431) |
+| FR-379-AC-15 | A native protocol-refinement result preserves its actual replay settlement through writer and strict reader: reproduced with the evaluated failure and mapped states, inconclusive with its typed disagreement cause, or stopped with its actual limit and value; absent replay is null. A contradictory failure kind or position settles inconclusive/replay-parity, a budget stop remains stopped, and the replay target remains protocol-refinement on both source and admitted-package routes. | Test |
 
 ## Dependencies
 

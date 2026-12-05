@@ -90,18 +90,73 @@
       "additionalProperties": false
     },
     "ProvisionRef": {
-      "description": "FR-364, FR-368: a document held in the request's byte provision, located by its identity.",
+      "description": "FR-364, FR-368: a document held in the request's byte provision, located by its complete authority/identity pair.",
       "type": "object",
-      "required": ["identity"],
-      "properties": {"identity": {"$ref": "#/$defs/Nonempty"}},
+      "required": ["authority", "identity"],
+      "properties": {"authority": {"$ref": "#/$defs/Nonempty"}, "identity": {"$ref": "#/$defs/Nonempty"}},
+      "additionalProperties": false
+    },
+    "ProtocolSelection": {
+      "description": "FR-368/FR-520: the existing native protocol selection; declaration ownership and binding equality are reader obligations.",
+      "type": "object",
+      "required": ["protocol"],
+      "properties": {
+        "protocol": {"$ref": "#/$defs/Nonempty"},
+        "over": {"oneOf": [{"type": "null"}, {"type": "object", "required": ["reference"], "properties": {"reference": {"type": "object", "required": ["population", "key"], "properties": {"population": {"$ref": "#/$defs/Nonempty"}, "key": {"$ref": "#/$defs/Nonempty"}}, "additionalProperties": false}}, "additionalProperties": false}]},
+        "roles": {"type": "object", "additionalProperties": {"$ref": "#/$defs/ProtocolRoleSelection"}},
+        "capacities": {"type": "object", "additionalProperties": {"$ref": "#/$defs/U64String"}}
+      },
+      "additionalProperties": false
+    },
+    "ProtocolRoleSelection": {
+      "type": "object",
+      "required": ["type", "selection"],
+      "properties": {
+        "type": {"const": "model-binding"},
+        "selection": {"$ref": "#/$defs/Package"},
+        "expected_role_spec": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/QuireIdentity"}]},
+        "selected_scope": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/QuireIdentity"}]},
+        "quire_assignment": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/QuireRoleAssignmentSelection"}]}
+      },
+      "additionalProperties": false
+    },
+    "QuireIdentity": {
+      "type": "object", "required": ["authority", "identity"],
+      "properties": {"authority": {"$ref": "#/$defs/Nonempty"}, "identity": {"$ref": "#/$defs/Nonempty"}},
+      "additionalProperties": false
+    },
+    "QuireRoleAssignmentSelection": {
+      "type": "object",
+      "required": ["declaration", "principal", "role_spec", "assigned_principal", "assigned_role", "assignment", "applies_to_scope", "classification"],
+      "properties": {
+        "declaration": {"$ref": "#/$defs/QuireIdentity"},
+        "principal": {"$ref": "#/$defs/QuireIdentity"},
+        "role_spec": {"$ref": "#/$defs/QuireIdentity"},
+        "assigned_principal": {"$ref": "#/$defs/QuireIdentity"},
+        "assigned_role": {"$ref": "#/$defs/QuireIdentity"},
+        "assignment": {"$ref": "#/$defs/QuireIdentity"},
+        "applies_to_scope": {"type": "array", "items": {"$ref": "#/$defs/QuireIdentity"}},
+        "classification": {"enum": ["not_yet_effective", "effective", "expired", "out_of_scope"]}
+      },
+      "additionalProperties": false
+    },
+    "DocumentProvisionEntry": {
+      "description": "FR-331: a document's complete authority/identity pair and original bytes.",
+      "type": "object",
+      "required": ["authority", "identity", "bytes"],
+      "properties": {"authority": {"$ref": "#/$defs/Nonempty"}, "identity": {"$ref": "#/$defs/Nonempty"}, "bytes": {"$ref": "#/$defs/Base64Url"}},
+      "additionalProperties": false
+    },
+    "DomainPackageProvisionEntry": {
+      "description": "FR-331: the separate domain-package identity namespace and original package bytes; not a document with an implicit authority.",
+      "type": "object",
+      "required": ["identity", "bytes"],
+      "properties": {"identity": {"$ref": "#/$defs/Package"}, "bytes": {"$ref": "#/$defs/Base64Url"}},
       "additionalProperties": false
     },
     "ProvisionEntry": {
-      "description": "FR-331 (defined): one byte-provision document: its identity and its bytes.",
-      "type": "object",
-      "required": ["identity", "bytes"],
-      "properties": {"identity": {"$ref": "#/$defs/Nonempty"}, "bytes": {"$ref": "#/$defs/Base64Url"}},
-      "additionalProperties": false
+      "description": "FR-331: a document pair or a distinct domain-package identity. Readers verify byte ownership, full-key uniqueness and namespace; shape alone cannot identify the declared content of opaque bytes.",
+      "oneOf": [{"$ref": "#/$defs/DocumentProvisionEntry"}, {"$ref": "#/$defs/DomainPackageProvisionEntry"}]
     },
     "StringMap": {"description": "A nonempty map of string values; absence means no entries.", "type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}},
     "CountMap": {"description": "A nonempty map of counts keyed by limit name.", "type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/LimitName"}, "additionalProperties": {"$ref": "#/$defs/Count"}},
@@ -313,7 +368,7 @@
       "properties": {
         "package": {"description": "FR-331, FR-462: the RFC 8785 bytes of the filament.checked-package/v2 document, unpadded base64url.", "$ref": "#/$defs/Base64Url"},
         "dependencies": {"description": "FR-331 (defined): the v2 bytes of each package in the proved package's recursively derived dependency closure, including transitive-only packages, ordered by identity bytes.", "type": "array", "minItems": 1, "items": {"type": "object", "required": ["identity", "package"], "properties": {"identity": {"$ref": "#/$defs/Package"}, "package": {"$ref": "#/$defs/Base64Url"}}, "additionalProperties": false}},
-        "provision": {"description": "FR-364, FR-368: the byte provision; entries ordered by identity bytes, each identity once.", "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ProvisionEntry"}},
+        "provision": {"description": "FR-364, FR-368: the byte provision; documents keyed by authority/identity pairs and domain packages by their separate package identities, each full key once in its namespace. Readers verify ownership and canonical key order.", "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ProvisionEntry"}},
         "deadline_ms": {"description": "FR-462, FR-305: the provider deadline in milliseconds.", "$ref": "#/$defs/PositiveCount"},
         "diagnostics": {"description": "FR-331: explicit independent request-wide diagnostic grants; no implicit defaults.", "type": "object", "required": ["load_buffering"], "properties": {"load_buffering": {"$ref": "#/$defs/LoadBufferingDiagnosticGrant"}}, "additionalProperties": false},
         "memory": {"description": "FR-434: memory-model selections of outermost parallel controls.", "type": "array", "minItems": 1, "items": {"type": "object", "required": ["parallel", "model"], "properties": {"parallel": {"$ref": "#/$defs/Nonempty"}, "model": {"enum": ["sc", "tso", "ra"]}}, "additionalProperties": false}},
@@ -329,7 +384,7 @@
         "request_index": {"description": "FR-331 (defined), AD-016: the item's zero-based position; dispositions, results, counterexamples, artifacts and accounting join on it.", "$ref": "#/$defs/Count"},
         "kind": {"description": "FR-290: the item's one required kind; absent or null settles absent-kind, any other label unknown-kind.", "oneOf": [{"type": "string"}, {"type": "null"}]},
         "claim": {"description": "FR-331 (defined): the requested claim, by its checked-package node and occurrence.", "$ref": "#/$defs/Locus"},
-        "extent": {"description": "FR-290, ADR-014 (#222): the extent and its classification; absent settles absent-extent.", "$ref": "#/$defs/Extent"},
+        "extent": {"description": "FR-290, ADR-014 (#222): the extent and its classification; absent settles absent-extent. The item-kind conditional below adds the exact domain-free composition-root arm."},
         "backend": {"description": "FR-290: the backend the caller names.", "$ref": "#/$defs/BackendId"},
         "candidates": {"$ref": "#/$defs/Candidates"},
         "options": {"description": "FR-331, FR-196: backend options for this item.", "$ref": "#/$defs/StringMap"},
@@ -347,6 +402,7 @@
         "assessed_root": {"description": "FR-331 Items, FR-351 Assessed subject's root: the claim's assessed-subject root of a local-projection or realizability item, an FR-207 root with an object subject. Part of request identity. No member is required here: the provider declines an item whose root, observation, subject or FR-207 subject member is absent (invalid_runtime_input/missing-member), so the subject's FR-207 members are checked by the provider, not by this schema.", "type": "object", "properties": {"observation": {}, "subject": {"type": "object", "properties": {"tag": {"const": "object"}}}}, "additionalProperties": false}
       },
       "allOf": [
+        {"description": "FR-491, FR-331: only composition may add the exact domain-free root extent; generic domainful extents remain shape-admitted. Readers verify declaration ownership independently.", "if": {"required": ["kind"], "properties": {"kind": {"const": "composition"}}}, "then": {"properties": {"extent": {"anyOf": [{"$ref": "#/$defs/Extent"}, {"$ref": "#/$defs/CompositionRootExtent"}]}}}, "else": {"properties": {"extent": {"$ref": "#/$defs/Extent"}}}},
         {"description": "FR-331 Items: assessed_root belongs to a local-projection or realizability item only.", "if": {"required": ["assessed_root"]}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["local-projection", "realizability"]}}}},
         {"description": "FR-491: premises belongs to a composition item only.", "if": {"required": ["premises"]}, "then": {"required": ["kind"], "properties": {"kind": {"const": "composition"}}}},
         {"description": "FR-491: assumptions requires premises; the premises rule above confines both to a composition item.", "if": {"required": ["assumptions"]}, "then": {"required": ["premises"]}},
@@ -400,6 +456,17 @@
         {"if": {"required": ["kind"], "properties": {"kind": {"const": "recursive"}}}, "then": {"properties": {"bound": {"properties": {"type": {"const": "depth"}}}}}},
         {"if": {"required": ["kind"], "properties": {"kind": {"enum": ["quantity", "loop", "infinite-trace"]}}}, "then": false}
       ],
+      "additionalProperties": false
+    },
+    "CompositionRootExtent": {
+      "description": "FR-491: unrestricted premise-discharge rule with no independent quantified domain or B-4 substitution; not an exemption for ordinary domain-owning items.",
+      "type": "object",
+      "required": ["classification", "domains", "finite_bound_available"],
+      "properties": {
+        "classification": {"const": "unbounded"},
+        "domains": {"type": "array", "maxItems": 0},
+        "finite_bound_available": {"const": false}
+      },
       "additionalProperties": false
     },
     "Extent": {
@@ -514,7 +581,8 @@
           "required": ["identity", "initial_states"],
           "properties": {
             "identity": {"$ref": "#/$defs/Package"},
-            "initial_states": {"type": "array", "items": {"$ref": "#/$defs/ProvisionRef"}}
+            "initial_states": {"type": "array", "items": {"$ref": "#/$defs/ProvisionRef"}},
+            "protocol": {"$ref": "#/$defs/ProtocolSelection"}
           },
           "additionalProperties": false
         },

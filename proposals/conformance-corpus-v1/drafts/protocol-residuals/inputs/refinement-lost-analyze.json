@@ -1,0 +1,119 @@
+{
+  "format": "native-analyze/1",
+  "request": {
+    "documents": [
+      {
+        "file": "refinement-spec-start.json"
+      },
+      {
+        "file": "refinement-cas-start.json"
+      },
+      {
+        "file": "refinement-third-start.json"
+      }
+    ],
+    "items": [
+      {
+        "claim": "CasTwice",
+        "kind": "refinement",
+        "temporal": {
+          "abstract_subject": {
+            "identity": "example/counter-spec",
+            "initial_states": [
+              {
+                "authority": "test",
+                "identity": "example/counter-spec/start/{\"value\":{\"integer\":\"0\"}}/c"
+              }
+            ],
+            "protocol": {
+              "capacities": {},
+              "over": {
+                "reference": {
+                  "key": "c",
+                  "population": "ix://example/counter-spec/counters"
+                }
+              },
+              "protocol": "Twice",
+              "roles": {
+                "w": {
+                  "selection": "example/counter-spec",
+                  "type": "model-binding"
+                }
+              }
+            }
+          },
+          "item_kind": "refinement",
+          "limits": {
+            "max_states": 10000000,
+            "max_transitions": 100000000
+          }
+        }
+      }
+    ],
+    "models": [
+      {
+        "format": "semantic-ir/2.0.0",
+        "source": {
+          "authority": "test",
+          "document": "Spec",
+          "file": "refinement-spec-model.json",
+          "formal_revision": 1,
+          "identity": "spec-model"
+        }
+      },
+      {
+        "format": "semantic-ir/2.0.0",
+        "source": {
+          "authority": "test",
+          "document": "Impl",
+          "file": "refinement-lost-model.json",
+          "formal_revision": 1,
+          "identity": "cas-model"
+        }
+      },
+      {
+        "format": "semantic-ir/2.0.0",
+        "source": {
+          "authority": "test",
+          "document": "Third",
+          "file": "refinement-third-model.json",
+          "formal_revision": 1,
+          "identity": "third-model"
+        }
+      }
+    ],
+    "program": {
+      "source": {
+        "authority": "agent-ix",
+        "document": "refinement",
+        "file": "refinement-lost.native",
+        "formal_revision": 1,
+        "identity": "refinement"
+      }
+    },
+    "refinement_internals": [
+      {
+        "internal": [
+          "Spec::Twice::Done"
+        ],
+        "refinement": "CasTwice"
+      }
+    ],
+    "require_certified": false,
+    "subject": {
+      "initial_states": [
+        {
+          "authority": "test",
+          "identity": "example/counter-cas/start/{\"value\":{\"integer\":\"0\"},\"tmpA\":{\"integer\":\"0\"},\"busyA\":{\"boolean\":false},\"tmpB\":{\"integer\":\"0\"},\"busyB\":{\"boolean\":false}}/c"
+        }
+      ],
+      "proof_bounds": [],
+      "universes": [
+        {
+          "authority": "test",
+          "identity": "example/counter-cas/start/{\"value\":{\"integer\":\"0\"},\"tmpA\":{\"integer\":\"0\"},\"busyA\":{\"boolean\":false},\"tmpB\":{\"integer\":\"0\"},\"busyB\":{\"boolean\":false}}/c"
+        }
+      ]
+    }
+  }
+}

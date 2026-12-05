@@ -357,6 +357,13 @@ defines, together with that architecture's classification of the extent as
 the representation, the classification and the "finite bound is available"
 predicate.
 
+The premise-only root composition rule of FR-491 is the explicit exception to
+ADR-014 section 4's ordinary nonempty `ClaimExtent`/`UnboundedDomains`
+representation. Its extent is exactly `{classification: "unbounded",
+domains: [], finite_bound_available: false}`: it has no independent domain or
+B-4 substitution, and is not a new domain kind. Ordinary domain-owning claims
+retain the nonempty invariant. This is not a union of component domains.
+
 If an item carries no extent classification, then `negotiate_*` SHALL settle it
 `invalid-request` with `invalid_capability`/`absent-extent`.
 
@@ -382,6 +389,13 @@ At the single candidate's arm, `negotiate_*` SHALL run these steps in order:
    `unsupported_projection`/`unsupported-requested-capability`, naming the
    domain kind and the candidate, whatever its `finite_bound_available` says.
 3. The advertised-mode table below settles every other item.
+
+For the FR-491 root there are no domain kinds to compare, so step 2 passes
+vacuously. A candidate advertising unbounded composition reaches its own
+form/assumption arm. A bounded-only composition candidate settles `unsupported`
+with `unsupported_projection`/`unbounded-extent`, never `requires-bound`.
+Component bounds, finite populations and planner work limits supply no root
+finite bound. Backend registration's nonempty domain rules remain unchanged.
 
 `negotiate_*` SHALL settle an item with exactly one candidate that passes the
 domain-kind check from the item's extent classification and that candidate's
@@ -582,6 +596,8 @@ backend identity.
 | FR-290-AC-16 | For each FR-390 form, an EN-1 registration whose FR-331 `state_graph_forms` contains that form is a candidate and a temporal backend whose member omits it is not; an omitted member matches no state-graph form. Naming the backend that omits the form gives an empty candidate set and settles `unsupported`, `unsupported-requested-capability`, naming the state-graph form. An empty, duplicate or unknown form list, or a form list on a registration that does not advertise `temporal-satisfaction`, is refused `invalid_capability`/`invalid-state-graph-forms`, keyed by backend identity. Membership filtering is exact and does not change candidate sets for temporal formulas, hyperproperty items or step-relation items. | Test (TC-968) |
 | FR-290-AC-17 | An item whose admitted kind is not listed for its claim's declaration family settles `invalid-request` with `invalid_capability`/`inapplicable-kind` and payload `request_index`, `capability` (its kind label) and `family` (the declaration family label). The family is read from the item's `item_kind` when it is not `formula`, and otherwise from its claim node's tag, `semantic_form` and occurrence role by the tables of "Reading the family from a request item". An item whose claim node is in no row has no `family` member and is refused for every kind. No negotiation arm or engine runs the item, whatever its extent, evidence kind, statistical method, candidates or named backend, so it never settles `absent-evidence-kind`, `unknown-evidence-kind`, `not-statistical`, `absent-extent` or a candidate-table cause. An item with an absent or unknown kind settles `absent-kind` or `unknown-kind` instead. The item keeps its request position, its disposition is its terminal record with no result entry, and the request's other items settle independently. For every claim-form row whose family is not "none", the request item of that row's kind on such a claim is never refused this way. This includes both claims of one `relation` clause with an implementation binding, and the derived deadlock-freedom and race-freedom items anchored on a protocol clause node. | Test (TC-271) |
 | FR-290-AC-18 | The declaration-family vocabulary has exactly seven labels: `value`, `state-model`, `temporal-trace`, `relation-claim`, `protocol`, `probabilistic` and `real-time`. For each label, the kinds the family table lists are exactly the kinds the claim-form assignment table assigns to the rows whose "Declaration family" cell names it; `state-model` lists `operation-contract` only, and `finite-replay` is listed for `protocol` only. Every node row and `item_kind` row of "Reading the family from a request item" names a label of that vocabulary, and the rows whose family is "none" request no item. | Inspection |
+
+| FR-290-AC-19 | A domain-free FR-491 root composition item passes the domain-kind check vacuously; an unbounded composition candidate reaches its own form/assumption arm, while a bounded-only candidate settles `unsupported`/`unbounded-extent`, never `requires-bound`. Component bounds and planner limits cannot change the root's false finite-bound flag; ordinary claim and backend registration domain rules remain unchanged. | Test |
 
 ## Dependencies
 

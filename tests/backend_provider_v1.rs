@@ -2501,7 +2501,8 @@ fn tc_431_loop_items_without_a_protocol_profile_have_no_wire_request() {
 }
 
 /// FR-368-AC-19, FR-377-AC-17 and FR-331-AC-47: `abstract_subject` is present
-/// exactly on a refinement item and has exactly its two members.
+/// exactly on a refinement item, with its original members and optional
+/// protocol selection.
 #[trace("TC-431", "FR-368-AC-19")]
 #[trace("TC-431", "FR-377-AC-17")]
 #[trace("TC-431", "FR-331-AC-47")]
@@ -2537,6 +2538,263 @@ fn tc_431_abstract_subject_is_present_exactly_on_a_refinement_item() {
         "the abstract subject's states are its own, not the concrete subject's");
 }
 
+/// Document references preserve both labels; domain packages keep their
+/// separate existing namespace and byte codec. Content ownership is reader work.
+#[trace("FR-331-AC-90")]
+#[test]
+fn provision_document_pairs_are_closed_and_domain_packages_remain_distinct() {
+    let reference = definition("ProvisionRef");
+    let document_entry = definition("DocumentProvisionEntry");
+    let entry = definition("ProvisionEntry");
+    let first = json!({"authority": "example", "identity": "start"});
+    let second = json!({"authority": "other", "identity": "start"});
+    for named in [first.clone(), second] {
+        assert!(
+            reference.is_valid(&named),
+            "explicit authority is preserved"
+        );
+        let mut supplied = named.clone();
+        supplied["bytes"] = json!("e30");
+        assert!(document_entry.is_valid(&supplied));
+        assert!(entry.is_valid(&supplied));
+        for member in ["authority", "identity"] {
+            let mut missing = named.clone();
+            missing.as_object_mut().expect("reference").remove(member);
+            assert!(!reference.is_valid(&missing), "missing {member}");
+            let mut missing = supplied.clone();
+            missing.as_object_mut().expect("entry").remove(member);
+            assert!(
+                !document_entry.is_valid(&missing),
+                "document missing {member}"
+            );
+            for bad in [json!(""), json!(null), json!(7)] {
+                let mut malformed = supplied.clone();
+                malformed[member] = bad.clone();
+                assert!(!entry.is_valid(&malformed), "bad entry {member}");
+                let mut malformed = named.clone();
+                malformed[member] = bad;
+                assert!(!reference.is_valid(&malformed), "bad reference {member}");
+            }
+        }
+    }
+    let package = parsed(include_str!(
+        "../proposals/checked-package-v2/domain-package-acme-colors.json"
+    ));
+    let bytes = jcs_canonicalize(&package).expect("authored domain package");
+    let domain = json!({"identity": package["package"]["identity"], "bytes": encode(&bytes)});
+    assert!(
+        entry.is_valid(&domain),
+        "existing separate domain package arm"
+    );
+    assert!(
+        !document_entry.is_valid(&domain),
+        "no implicit document authority"
+    );
+    assert_eq!(
+        decode(domain["bytes"].as_str().expect("bytes")).expect("codec"),
+        bytes
+    );
+    for mut supplied in [
+        json!({"authority":"example","identity":"start","bytes":"e30"}),
+        domain,
+    ] {
+        for member in ["identity", "bytes"] {
+            let mut missing = supplied.clone();
+            missing.as_object_mut().expect("entry").remove(member);
+            assert!(!entry.is_valid(&missing), "missing entry {member}");
+        }
+        for bad in [json!("e30="), json!("a"), json!({})] {
+            let mut malformed = supplied.clone();
+            malformed["bytes"] = bad;
+            assert!(
+                !entry.is_valid(&malformed),
+                "existing byte codec remains closed"
+            );
+        }
+        supplied["type"] = json!("document");
+        assert!(!entry.is_valid(&supplied), "no invented discriminator");
+    }
+    let mut extra = first;
+    extra["extra"] = json!(false);
+    assert!(!reference.is_valid(&extra));
+}
+
+/// Only the composition root adds an exact empty-domain extent arm; ordinary
+/// extents and the existing domainful composition fixture retain their rules.
+#[trace("FR-331-AC-89")]
+#[test]
+fn composition_root_extent_is_additive_and_kind_scoped() {
+    let item_schema = definition("RequestItem");
+    let extent_schema = definition("Extent");
+    let existing = composed(&positive("composition-premises-assumptions-request"));
+    let domainful = &existing["request"]["items"][0];
+    assert!(item_schema.is_valid(domainful), "existing domainful shape");
+    assert!(extent_schema.is_valid(&domainful["extent"]));
+
+    let mut root = domainful.clone();
+    root["extent"] =
+        json!({"classification": "unbounded", "domains": [], "finite_bound_available": false});
+    assert!(item_schema.is_valid(&root), "exact domain-free root");
+    assert!(
+        !extent_schema.is_valid(&root["extent"]),
+        "generic extent remains nonempty"
+    );
+
+    for kind in [
+        "value-validity",
+        "operation-contract",
+        "finite-replay",
+        "temporal-satisfaction",
+        "global-conformance",
+        "monitorability",
+        "local-projection",
+        "refinement",
+        "realizability",
+        "probabilistic-satisfaction",
+        "schedulability",
+        "unknown-kind",
+    ] {
+        let mut other = root.clone();
+        other.as_object_mut().expect("item").remove("premises");
+        other.as_object_mut().expect("item").remove("assumptions");
+        other["kind"] = json!(kind);
+        assert!(
+            !item_schema.is_valid(&other),
+            "empty domains forbidden for {kind}"
+        );
+        if matches!(
+            kind,
+            "value-validity" | "operation-contract" | "temporal-satisfaction"
+        ) {
+            other["extent"] = domainful["extent"].clone();
+            assert!(
+                item_schema.is_valid(&other),
+                "ordinary domainful {kind} remains admitted"
+            );
+        }
+    }
+    let mut absent = root.clone();
+    absent.as_object_mut().expect("item").remove("premises");
+    absent.as_object_mut().expect("item").remove("assumptions");
+    absent.as_object_mut().expect("item").remove("kind");
+    assert!(
+        !item_schema.is_valid(&absent),
+        "absent kind cannot select root arm"
+    );
+    absent["kind"] = Value::Null;
+    assert!(
+        !item_schema.is_valid(&absent),
+        "null kind cannot select root arm"
+    );
+
+    for member in ["classification", "domains", "finite_bound_available"] {
+        let mut missing = root.clone();
+        missing["extent"]
+            .as_object_mut()
+            .expect("extent")
+            .remove(member);
+        assert!(
+            !item_schema.is_valid(&missing),
+            "required root member {member}"
+        );
+    }
+    for (member, value) in [
+        ("classification", json!("bounded")),
+        ("domains", json!({})),
+        ("finite_bound_available", json!(true)),
+        ("finite_bound_available", json!(0)),
+        ("bounds", json!([])),
+        ("extra", json!(false)),
+    ] {
+        let mut malformed = root.clone();
+        malformed["extent"][member] = value;
+        assert!(
+            !item_schema.is_valid(&malformed),
+            "malformed root member {member}"
+        );
+    }
+    root.as_object_mut().expect("item").remove("extent");
+    assert!(
+        item_schema.is_valid(&root),
+        "absent extent remains a negotiation obligation"
+    );
+}
+
+/// The optional abstract protocol reuses the existing strict native carrier;
+/// schema shape is separate from declaration ownership and instance admission.
+#[trace("FR-331-AC-88")]
+#[test]
+fn abstract_protocol_selection_is_optional_and_closed() {
+    let temporal = definition("Temporal");
+    let document = composed(&positive("derived-items-request"));
+    let model = &document["request"]["items"][2]["temporal"];
+    assert!(
+        temporal.is_valid(model),
+        "model-only refinement remains admitted"
+    );
+    let mut protocol = model.clone();
+    protocol["abstract_subject"]["protocol"] = json!({
+        "protocol": "Twice",
+        "over": {"reference": {"population": "ix://example/counter-spec/counters", "key": "c"}},
+        "roles": {"w": {"type": "model-binding", "selection": "example/counter-spec"}},
+        "capacities": {"mailbox": "2"},
+    });
+    assert!(
+        temporal.is_valid(&protocol),
+        "protocol binding follows the existing carrier"
+    );
+
+    for pointer in [
+        "/abstract_subject/protocol/extra",
+        "/abstract_subject/protocol/over/extra",
+        "/abstract_subject/protocol/over/reference/extra",
+        "/abstract_subject/protocol/roles/w/extra",
+    ] {
+        let mut extra = protocol.clone();
+        let (parent, member) = pointer.rsplit_once('/').expect("member pointer");
+        extra.pointer_mut(parent).expect("existing parent")[member] = json!(true);
+        assert!(!temporal.is_valid(&extra), "unknown member {pointer}");
+    }
+    for (pointer, value) in [
+        ("/abstract_subject/protocol/protocol", json!(false)),
+        ("/abstract_subject/protocol/over/reference/key", json!(5)),
+        ("/abstract_subject/protocol/capacities/mailbox", json!(2)),
+        ("/abstract_subject/protocol/capacities/mailbox", json!("02")),
+        ("/abstract_subject/protocol/roles/w/type", json!("port")),
+    ] {
+        let mut malformed = protocol.clone();
+        *malformed.pointer_mut(pointer).expect("existing member") = value;
+        assert!(!temporal.is_valid(&malformed), "malformed member {pointer}");
+    }
+    let mut no_name = protocol.clone();
+    no_name["abstract_subject"]["protocol"]
+        .as_object_mut()
+        .expect("selection")
+        .remove("protocol");
+    assert!(
+        !temporal.is_valid(&no_name),
+        "a selection names its protocol"
+    );
+
+    let identity = json!({"authority": "test", "identity": "role"});
+    protocol["abstract_subject"]["protocol"]["roles"]["w"]["expected_role_spec"] = identity.clone();
+    protocol["abstract_subject"]["protocol"]["roles"]["w"]["selected_scope"] = identity.clone();
+    protocol["abstract_subject"]["protocol"]["roles"]["w"]["quire_assignment"] = json!({
+        "declaration": identity, "principal": identity, "role_spec": identity,
+        "assigned_principal": identity, "assigned_role": identity, "assignment": identity,
+        "applies_to_scope": [identity], "classification": "effective",
+    });
+    assert!(
+        temporal.is_valid(&protocol),
+        "existing role provenance remains representable"
+    );
+    protocol["abstract_subject"]["protocol"]["roles"]["w"]["quire_assignment"]["extra"] =
+        json!(true);
+    assert!(
+        !temporal.is_valid(&protocol),
+        "role provenance is closed too"
+    );
+}
 /// FR-368-AC-19 and FR-331-AC-47: the abstract subject's `identity` names a
 /// package of `request.dependencies`. The schema cannot say so (it relates two
 /// members), so this is the reader obligation, checked against the positive
