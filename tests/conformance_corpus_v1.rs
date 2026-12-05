@@ -1744,3 +1744,35 @@ fn decided_evidence_rows_are_held_for_their_consumer() {
         }
     }
 }
+
+/// V1-PROT-003, 006, 007, 008, 015 and 018 have no vector or primary row
+/// (their expected values are not defined by the owning criteria) and each
+/// README gap row begins with "Missing:". V1-PROT-002 is grounded and is not
+/// a gap row.
+#[test]
+#[trace("FR-336-AC-1")]
+fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
+    let corpus = parsed(FIXTURE);
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for capability in ["V1-PROT-003", "V1-PROT-006", "V1-PROT-007", "V1-PROT-008", "V1-PROT-015", "V1-PROT-018"] {
+        assert!(
+            corpus["vectors"].as_array().expect("vectors").iter().all(|v| v["capability_id"] != capability),
+            "{capability} has no guessed vector"
+        );
+        assert!(
+            corpus["coverage"]["primary"].as_array().expect("primary").iter().all(|r| r["capability_id"] != capability),
+            "{capability} has no primary row"
+        );
+        let row = readme
+            .lines()
+            .find(|line| line.starts_with(&format!("| {capability} |")))
+            .unwrap_or_else(|| panic!("{capability} has a README gap row"));
+        assert!(row.starts_with(&format!("| {capability} | Missing:")), "{capability} states the missing fact");
+        assert!(row.contains("Supplied by:"), "{capability} names what supplies it");
+    }
+    assert!(
+        corpus["vectors"].as_array().expect("vectors").iter().any(|v| v["capability_id"] == "V1-PROT-002"),
+        "V1-PROT-002 is grounded"
+    );
+    assert!(!readme.lines().any(|l| l.starts_with("| V1-PROT-002 |")), "V1-PROT-002 is not a gap row");
+}
