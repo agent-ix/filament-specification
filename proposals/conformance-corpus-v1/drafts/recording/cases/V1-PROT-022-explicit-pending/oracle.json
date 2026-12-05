@@ -1,10 +1,10 @@
 {
   "status": "independently-authored-unexecuted",
   "unresolved": {
-    "goal": "An independently derived, owner-evaluated pending recovery aggregate on both source and genuine package routes.",
+    "goal": "An independently derived pending-recovery fact on both source and genuine package routes, using the independently disposed original-owner authority mechanism.",
     "reason": "The current r.bal = 0 relation reads only the supplied bal:0 record and is decidably true. An unrelated incomplete snapshot cannot make that predicate pending. Existing recovery evaluation has no grounded explicit evaluated-Pending result path.",
     "current_input": "Retained as a true-relation placeholder with offered successful outcome; no instance summary is asserted.",
-    "qualification": "Blocked until a genuine relation/authority path and independent pending derivation are authored and proved in this same block."
+    "qualification": "Blocked until this same block resolves the authority mechanism against existing Boolean recovery and Activated lifecycle semantics, then authors and proves the source/package pending fixtures. No new multivalued recovery algebra is assumed."
   },
   "criteria": [
     "FR-059-AC-15",
@@ -22,7 +22,7 @@
     }
   ],
   "remaining": [
-    "Author a genuine pending relation and exact admitted authority path before asserting any pending aggregate; this placeholder provides none.",
+    "Obtain the independently disposed exact pending authority mechanism before asserting any pending recovery fact; this placeholder provides none.",
     "Genuine source/package compilation and contextual reading remain pending."
   ]
 }

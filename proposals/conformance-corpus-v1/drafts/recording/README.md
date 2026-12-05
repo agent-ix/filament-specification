@@ -52,8 +52,11 @@ achieved snapshots. The two pending-recovery goals remain unresolved: this
 record-only predicate with `bal:0` is true and cannot become pending merely
 because an unrelated snapshot has incomplete populations. Their recordings
 retain true-relation placeholders and their oracles assert no pending summary.
-The same block must author and independently prove a genuine admitted pending
-relation and mixed-set precedence case on both source and package routes.
+The affected authority contract remains pending a narrow design correction
+against the existing Boolean recovery and Activated lifecycle semantics.
+The same block must independently dispose that exact mechanism before authoring
+and proving pending and mixed-set precedence cases on both source and package
+routes. These drafts assume no new multivalued recovery algebra.
 An absent aggregate has a separate incomplete-input assertion and never
 receives a fabricated pending summary.
 

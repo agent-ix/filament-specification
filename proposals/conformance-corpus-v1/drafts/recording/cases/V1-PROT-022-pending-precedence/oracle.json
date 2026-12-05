@@ -4,7 +4,7 @@
     "goal": "Independently prove pending precedence over mixed successful/failed recovery aggregates on both source and genuine package routes.",
     "reason": "Refund3 currently reads only r.bal = 0 with supplied bal:0, so it cannot provide the required evaluated pending aggregate. Partial snapshot completeness does not affect this record-only predicate.",
     "current_input": "Retained as a mixed true/false/true relation placeholder with offered successful outcome for Refund3; no instance summary or precedence result is asserted.",
-    "qualification": "Blocked until the same block authors and proves a genuinely admitted pending aggregate, then derives the mixed-set summary independently."
+    "qualification": "Blocked until the same block independently disposes the exact pending authority mechanism under existing Boolean recovery and Activated lifecycle semantics, then proves the source/package mixed-set summary. No new multivalued recovery algebra is assumed."
   },
   "criteria": [
     "FR-059-AC-15",
@@ -12,7 +12,7 @@
   ],
   "assertions": [],
   "remaining": [
-    "Author and independently prove a genuine pending relation and admitted authority path; this placeholder proves no pending aggregate or precedence.",
+    "Resolve the exact pending authority mechanism, then independently prove the source/package pending and mixed-set precedence fixtures; this placeholder proves neither.",
     "Original native source and package admission and read-back remain pending.",
     "Compile actual public handoff and validate structural definition keys before promotion.",
     "These assertions do not stand in for a full observed publication-order projection."
