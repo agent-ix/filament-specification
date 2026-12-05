@@ -105,6 +105,8 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
             "V1-EVID-007",
             "V1-EVID-008",
             "V1-EVID-009",
+            "V1-PROT-027",
+            "V1-PROT-028",
             "V1-TOOL-001",
             "V1-TOOL-002",
             "V1-TOOL-003",
@@ -1445,12 +1447,11 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
 
 /// Section 8 rows with no grounded vector; each has primary coverage and is
 /// recorded with its reason and tracking key instead of a guessed pair.
-fn section_8_gaps() -> [&'static str; 8] {
+fn section_8_gaps() -> [&'static str; 7] {
     [
         "V1-EVID-001",
         "V1-EVID-006",
         "V1-TOOL-001",
-        "V1-TOOL-003",
         "V1-TOOL-005",
         "V1-TOOL-006",
         "V1-TOOL-007",
@@ -1458,8 +1459,158 @@ fn section_8_gaps() -> [&'static str; 8] {
     ]
 }
 
+/// The published protocol questions use the public request route and only
+/// compare the semantic members whose values the authored cases derive.
+#[test]
+#[trace("FR-336-AC-1")]
+fn protocol_analysis_vectors_use_public_requests_and_semantic_oracles() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors");
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    for (number, kind) in [("027", "local-projection"), ("028", "realizability")] {
+        let capability = format!("V1-PROT-{number}");
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability)
+            .collect();
+        assert_eq!(
+            cases.len(),
+            3,
+            "{capability} has no unsupported-construct oracle"
+        );
+        for (class, label) in [
+            ("positive", "proved"),
+            ("refusal", "refuted"),
+            ("incomplete", "inconclusive"),
+        ] {
+            let vector = cases.iter().find(|v| v["class"] == class).expect(class);
+            assert_eq!(
+                vector["subject"],
+                json!({"consumer_type": "tool", "operation": "protocol-analysis"})
+            );
+            assert_eq!(vector["expected"]["disposition"], "value");
+            let value = &vector["expected"]["value"];
+            assert_eq!(value["label"], label);
+            assert_eq!(value.as_object().expect("projection").len(), 5);
+            let files = vector["input"]["files"].as_array().expect("files");
+            for file in files {
+                assert!(root.join(file["path"].as_str().expect("path")).is_file());
+            }
+            let input = files
+                .iter()
+                .find(|file| file["kind"] == "input")
+                .expect("request");
+            let request: Value = serde_json::from_slice(
+                &std::fs::read(root.join(input["path"].as_str().expect("request path")))
+                    .expect("request bytes"),
+            )
+            .expect("request JSON");
+            assert_eq!(request["format"], "native-analyze/1");
+            let request = &request["request"];
+            assert_eq!(request["program"]["source"]["identity"], "pkg");
+            assert_eq!(request["require_certified"], false);
+            assert_eq!(request["items"].as_array().expect("one item").len(), 1);
+            let item = &request["items"][0];
+            assert_eq!(item["kind"], kind);
+            assert_eq!(item["temporal"]["profile"], "bounded-static");
+            if number == "028" {
+                assert_eq!(item["options"]["environment"], "[]");
+                assert_eq!(
+                    item["options"]["role_knowledge"],
+                    if class == "incomplete" { "null" } else { "[]" }
+                );
+            } else {
+                assert_eq!(item["options"], json!({"role": "Warehouse"}));
+            }
+            match (number, class) {
+                ("027", "refusal") => {
+                    assert_eq!(value["counterexample_kind"], "projection");
+                    let node: Value = serde_json::from_str(
+                        value["deciding_element"].as_str().expect("node text"),
+                    )
+                    .expect("node identity");
+                    assert_eq!(
+                        node["path"],
+                        json!(["Flow", "run", "Main", "Decide", "Ship", "PickedUp"])
+                    );
+                    assert_eq!(value["trace_position"], "1");
+                    assert!(value["cause"].is_null());
+                }
+                ("028", "refusal") => {
+                    assert_eq!(value["counterexample_kind"], "indistinguishable-histories");
+                    let node: Value = serde_json::from_str(
+                        value["deciding_element"].as_str().expect("node text"),
+                    )
+                    .expect("node identity");
+                    assert_eq!(node["path"], json!(["Flow", "finish", "Done"]));
+                    assert_eq!(value["trace_position"], "2");
+                    assert!(value["cause"].is_null());
+                }
+                (_, _) => {
+                    for member in ["counterexample_kind", "deciding_element", "trace_position"] {
+                        assert!(
+                            value[member].is_null(),
+                            "{capability} {class} has no {member}"
+                        );
+                    }
+                    if class == "incomplete" {
+                        let expected = if number == "027" {
+                            assert_eq!(item["temporal"]["max_depth"], 1);
+                            json!({"kind": "bound-reached", "depth": 1})
+                        } else {
+                            json!({"kind": "premise-not-stated"})
+                        };
+                        assert_eq!(value["cause"], expected);
+                    } else {
+                        assert!(value["cause"].is_null());
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// The CST pair requires explicit source-owned recoveries without fixing a
+/// parser's insertion or deletion strategy.
+#[test]
+#[trace("FR-336-AC-1")]
+fn cst_vectors_require_recovery_without_prescribing_an_edit_strategy() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors");
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    let mut sources = Vec::new();
+    for class in ["positive", "refusal"] {
+        let vector = vectors
+            .iter()
+            .find(|vector| vector["id"] == format!("V1-TOOL-003-{class}"))
+            .expect(class);
+        assert_eq!(
+            vector["subject"],
+            json!({"consumer_type": "tool", "operation": "parse-cst"})
+        );
+        assert_eq!(vector["expected"]["disposition"], "value");
+        let value = &vector["expected"]["value"];
+        assert_eq!(value.as_object().expect("CST projection").len(), 3);
+        assert_eq!(value["round_trip_identical"], true);
+        assert_eq!(value["recovered"], class == "refusal");
+        assert_eq!(value["recovery_loci_valid"], true);
+        let files = vector["input"]["files"].as_array().expect("files");
+        assert_eq!(files.len(), 1);
+        assert_eq!(files[0]["kind"], "source");
+        let source = std::fs::read_to_string(root.join(files[0]["path"].as_str().expect("path")))
+            .expect("source bytes");
+        if class == "positive" {
+            assert!(source.starts_with("// retained comment\n"));
+        }
+        sources.push(source);
+    }
+    assert_eq!(sources[0], format!("{}}}\n", sources[1]));
+}
+
 /// Every section-8 id has a primary row; grounded ids have positive and
-/// refusal vectors, and the remaining eight have a reason and tracking key.
+/// refusal vectors, and the remaining seven have a reason and tracking key.
 #[test]
 #[trace("FR-336-AC-1")]
 fn section_8_capabilities_are_grounded_or_recorded_gaps() {
@@ -1518,8 +1669,8 @@ fn section_8_capabilities_are_grounded_or_recorded_gaps() {
             .iter()
             .filter(|id| !gaps.contains(&id.as_str()))
             .count(),
-        10,
-        "only TOOL-002, TOOL-004, TOOL-010, TOOL-011, TOOL-012 and EVID-003, 004, 007, 008, 009 are grounded in section 8"
+        11,
+        "TOOL-003 joins the ten previously grounded section-8 capabilities"
     );
 }
 

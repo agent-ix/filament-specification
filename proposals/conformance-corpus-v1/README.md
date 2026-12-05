@@ -11,8 +11,9 @@ monitor/source pairs with five gaps listed below.
 Grounded backend/tool pairs cover V1-BACK-015, V1-BACK-016,
 V1-BACK-025, V1-EVID-003, V1-EVID-004, V1-EVID-007, V1-EVID-008 (collection
 and protocol), V1-EVID-009, V1-TOOL-002, V1-TOOL-004, V1-TOOL-011 and
-V1-TOOL-012. All 18 section-8 capabilities have a primary coverage row; eight
-remain recorded gaps without vectors. V1-TOOL-010 has its analysis positive
+V1-TOOL-012. All 18 section-8 capabilities have a primary coverage row; seven
+remain recorded gaps without vectors. V1-TOOL-003 has a CST pair.
+V1-TOOL-010 has its analysis positive
 and a refusal vector for an empty `generate` item list; its generate positive
 remains a recorded gap. The Protocol section lists the seven grounded pairs.
 
@@ -183,7 +184,7 @@ Gap left by this regrounding. It is documented, not a guessed value:
 | --- | --- | --- |
 | `V1-TOOL-010` generate positive | FR-834-AC-1 requires FR-331 artifact bytes and source map for a supported target; no AC fixes those bytes for a corpus source. | `STD-707`; `QSL-4219` |
 
-The following eight section-8 rows have primary coverage but no vectors. Each
+The following seven section-8 rows have primary coverage but no vectors. Each
 remains a recorded gap, not a guessed pair. Every recipe in the inventory
 states that it claims no execution, and no corpus consumer operation exists for
 the subject named below (the corpus has `language` compile/export, `runtime`
@@ -195,7 +196,6 @@ register is absent, so no register row is cited.
 | V1-EVID-001 | Decided in FR-310 (STD-778, FR-310-AC-4 to AC-6): `evidence-attachment/1`. No verb reads it (`unknown verb`, exit 20 on driver 5472f909), so no vector; the decided-contract fixtures are held below. | `QSL-4237` (consumer); `VER-4` owns the ledger breadth (`OBS-6` is not a direct flip) |
 | V1-EVID-006 | Decided in FR-312 (STD-778, FR-312-AC-4 to AC-6): `counterexample-lineage/1`. No verb reads it, so no vector; `replay-request.json` stays a closed-shape example. Fixtures held below. | `QSL-4237` (consumer); `VER-4`, `IR-92` |
 | V1-TOOL-001 | Rust library API (typed predecessors, compile-fail wrong-artifact case); not a corpus consumer. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `QSL-4095` is prove routing only |
-| V1-TOOL-003 | The outcomes are assigned by FR-302-AC-1/2 (byte-identical CST; recovery edits and located spans, no package); the corpus has no CST parse subject or adapter. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
 | V1-TOOL-005 | Decided in FR-304 (STD-778): `view-request/1` selects an FR-298 view kind and form. No consumer runs it: `fsl render` and `fsl query` return `unknown verb` (exit 20, no outcome document) on driver 5472f909, and `render` is a library operation of `fsl-inspect` with no request wire. A vector would need a corpus `view` operation and adapter; the positive result needs a real package render, so none is hand-derived. | `QSL-4219` (open: subject kinds and adapters) plus `QSL-4237` (consumer for `view-request/1`); recipe source STD-758 (Done) |
 | V1-TOOL-006 | Needs the driver's third-party process provider executable and its frame protocol; the corpus has no provider-configuration input kind. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
 | V1-TOOL-007 | FR-306-AC-4 assigns the outcomes (unknown argument exit 20, unsupported backend exit 21); the corpus has no `tool` run-with-engine subject or adapter, and its refusal form needs a code and cause the recipe does not spell. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
@@ -314,6 +314,72 @@ positive and adverse or boundary vectors where applicable. The FSL runner
 selects a scope from primary rows, then runs only vectors whose applicability
 includes the selected FSL consumer, as specified by FSL FR-350/351.
 
+## Protocol analysis and CST subjects
+
+`tool/protocol-analysis` runs one listed source-backed `native-analyze/1`
+request with exactly one `local-projection` or `realizability` item. The
+public-request mapping is specified in
+[FR-520](../../spec/functional/tooling/FR-520-carry-analyze-requests-and-results-as-documents.md#protocol-analysis-conformance-bridge).
+The six V1-PROT-027/028 inputs combine the shared
+[`protocol-analysis` prelude](../protocol-analysis/context/prelude.native)
+with that corpus's corresponding `protocol_source`. They select the model
+and initial snapshot unchanged, with source namespace `pkg`, protocol `Flow`,
+roles Buyer, Seller and Warehouse, and the complete `cells/c` and empty
+`idles` universes. Bounds are explicit. Realizability's JSON-encoded string
+options distinguish unstated `"null"` from explicitly empty `"[]"` premises.
+
+The compared value is a harness projection of the public outcome's sole
+item, with every member required and absent optional data represented by JSON
+`null`:
+
+| Member | Public outcome member |
+| --- | --- |
+| `label` | `items[0].record.result` |
+| `counterexample_kind` | `items[0].counterexample.kind` |
+| `deciding_element` | `items[0].counterexample.separating_witness.deciding_element` (canonical node-identity JSON text) |
+| `trace_position` | `items[0].counterexample.separating_witness.trace_position` (decimal string) |
+| `cause` | `items[0].record.cause` |
+
+This projection contains no producer version, artifact key, exploration count
+or diagnostic prose. It compares the existing public outcome rather than the
+separate `ProtocolAnalysisArtifact::record()` writer document. The full
+`protocol-analysis/vectors.json` documents remain separate strict-reader
+fixtures; this corpus does not equate their complete bytes with native
+analysis output.
+
+The oracles follow FR-174 and FR-175 and the independent derivation in the
+[protocol-analysis README](../protocol-analysis/README.md):
+
+| Capability and class | Required projection |
+| --- | --- |
+| PROT-027 positive | `proved`; no counterexample or cause. Warehouse can distinguish compatible next visible actions in the repaired exactly-once protocol. |
+| PROT-027 refusal | `refuted`, counterexample kind `projection`; the hidden choice requires incompatible Warehouse actions. The decisive receive is `Flow::run::Main::Decide::Ship::PickedUp`; the path is `PickIt`, then `PickedUp`, so its zero-based position is `"1"`. |
+| PROT-027 incomplete | `inconclusive` with `{kind: "bound-reached", depth: 1}` at the explicit depth bound, without a substitute graph (FR-174-AC-3). |
+| PROT-028 positive | `proved`; the repaired protocol has a winning strategy under explicitly empty, stated premises. No counterexample or cause. |
+| PROT-028 refusal | `refuted`, kind `indistinguishable-histories`; the hidden choice prevents a strategy satisfying `Flow::finish::Done`. Its two-step play reaches the finish obligation at `"2"`. |
+| PROT-028 incomplete | `inconclusive` with `{kind: "premise-not-stated"}` when role knowledge is unstated, while the environment remains explicitly empty (FR-175-AC-3). |
+
+Here `refusal` is the corpus's adverse class, and `expected.disposition` is
+`value`: a semantic refutation is a successful analysis result, not a request
+admission refusal. The `incomplete` class likewise expects a value. No row
+expects `unsupported_projection` for on-each activation; FR-174-AC-3 requires
+projection rules for checked dynamic constructs.
+
+`tool/parse-cst` takes exactly one `source` file and calls the parser's bytes
+entry point. Its compared value is
+`{round_trip_identical, recovered, recovery_loci_valid}`, where
+`round_trip_identical` compares rendered CST bytes to the input and
+`recovered` reports whether explicit recovery edits exist. Each recovery
+retains the input's source identity and path; `recovery_loci_valid` requires
+that ownership and ordered spans with `0 <= start <= end <= input length`. The
+positive source retains a comment and whitespace and round-trips with no
+recoveries (FR-302-AC-1). The adverse source removes only the final brace and
+its trailing newline: the retained bytes round-trip and expose recoveries
+with valid owned loci (FR-302-AC-2). The oracle does not prescribe an insertion
+or deletion algorithm or a predetermined edit range. Its class is
+`refusal` with disposition `value`. The projection does not claim the
+checked-package part of FR-302-AC-2; that remains a compiler-route check.
+
 ## Protocol vectors
 
 The corpus includes seven grounded declaration pairs: V1-PROT-001, 004, 005,
@@ -354,8 +420,6 @@ coverage entry. The missing facts are:
 | V1-PROT-023 | Since #1017 the untriggered (FR-059-AC-10: `satisfied` closed, `pending` open), failed-saga (recovered `satisfied`; recovery removed `violated`/`missing`) and over-bound retry (FR-056-AC-6, FR-058-AC-11: `retry-bound-exceeded`/`unexpected`) results are defined. Missing: the compensation entry carries no FR-236 attempt label and no FR-736-AC-3 instance summary, so a timed-out attempt cannot be told from a failed one and a partially recovered instance from a recovered one; key STD-785 (spec). FR-737 gives `outcome` only to `attempt` and `compensation-attempt`, not to `recovery` or `commit`. No case is a pair today: the candidate does not emit compensation entries (QSL-4281) and the corpus has no subject that submits a recording (QSL-4282), so a hand-authored oracle cannot be confirmed. |
 | V1-PROT-024 | FR-737 `keys` already carries the attempt key and the business-effect key, and FR-737-AC-3 and FR-051-AC-6 define repeated-key replay, so those wires are not missing. Missing: the obligation kind and cause under which the duplicate-effect fact is spelled (FR-059-AC-2 says only that it identifies its violated obligation); key STD-786. The refusal half (a key reused with a different record) has no AC-fixed cause or pointer; key STD-781. |
 | V1-PROT-025 | Defined and candidate-observed: the FR-520 `finite-replay` request wire and the refusal of a stale first step (item `declined`, cause `invalid-input`, `invalid_runtime_input`/`invalid-value` at position 0, exit 20; FR-433-AC-2, FR-520, FSL FR-636-AC-3). Missing: a spec-defined trace input form (`filament.protocol-trace/v1` is spelled nowhere in the spec; FR-433 spells only the counterexample with `kind`, `initial_state`, `prefix`, `loop` and `subject`) and the FR-181 post-state key spellings. Without them the AC positive (FR-636-AC-3: Placed, Got, Ship settles `proved`) cannot be authored, and the refusal alone is not a pair. Key STD-783. The candidate's finite-replay item also lacks the FR-352 `disposition` member FR-520 requires: defect QSL-4292. |
-| V1-PROT-027 | Blocked on an explicit public-request bridge. A native `local-projection` item with `assessed_root` is admitted (FR-290, FR-331-AC-52), but the published projection vectors are typed requests, and no spec text maps their context (prelude, model, snapshot, `pkg` namespace, bounds) onto `program`, `models`, `documents` and `subject.protocol` members, or states that their `expected` documents are the native result. Key QSL-4273. |
-| V1-PROT-028 | The same bridge for `realizability`, with `role_knowledge`, `environment` and bounds. FR-331-AC-53 defines the missing-`assessed_root` refusal (`invalid_runtime_input`/`missing-member`), but a refusal alone is not a pair and the positive result is only published as a typed vector. Key QSL-4273. |
 | V1-PROT-029 | The native `composition` item is spelled (FR-290, FR-331; FR-491-AC-1, AC-5, AC-9 derive it from a native compose declaration), FR-491-AC-4 fixes the selected-cycle adverse (`unsupported`, `unsupported-requested-capability`, form `fixed-point`, naming both guarantees), FR-491-AC-2 and AC-3 give compile refusals, and FR-492 defines `planner-settlement/v1` and `planner-result/v1`. The adverse half is AC-groundable. Missing for a pair: a corpus subject operation that submits the planner-settlement premise records (or a registered composition provider) for the proved discharge record; without a provider FR-348-AC-4 gives `unsupported`. Key QSL-4273 for that route. |
 | V1-PROT-030 | A `refinement` item over a declared refinement is in the FR-520 item table (`temporal.item_kind` `refinement`, FR-290), and FR-177-AC-8 gives the labels. Missing: authored source and correspondence bytes for the recipe's two-increment and lost-update systems (the recipe's `World` and `Variant` are Rust values) and the proof-record wire for the exhaustive uncertified result and the paired counterexample. Key QSL-4273. |
 
