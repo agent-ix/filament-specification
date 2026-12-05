@@ -496,6 +496,42 @@ unavailable behavior, authors update the oracle and remove or replace its
 binding together. Ticket closure alone never changes gate behavior; keeping an
 old expected unsupported result after a fix causes a mismatch deterministically.
 
+## Recording comparison
+
+The `tool/recording-analysis` subject stages exactly one listed
+`native-analyze/1` request and its complete file closure through the existing
+native analysis operation. It SHALL compare
+`{items:[{request_index, claim_name, recording, obligations, instance_recovery}]}`
+after the original admitted operation validates its actual recording result.
+`recording` is the selected document identity. Items retain native request
+order. `obligations` is the actual publication-order subsequence with kinds
+`channel-premise`, `window` and `compensation`; complete rows, including equal
+public projections, remain distinct. `instance_recovery` is copied once from
+the actual result. Optional members retain actual presence/absence. No omitted
+fact is repaired with null, an empty array, label or generated key.
+
+The explicit FR-059 recording incomplete-input disposition instead compares
+`{request_index, claim_name, recording, obligations, record}`. `record` is the
+original native disposition with its actual cause/details, and there is no
+instance recovery or global result. This branch cannot qualify a successful
+five-family primary. Other refusals preserve their original typed code, cause,
+member locus and limit/value/setting. Protocol deviations remain acquired
+violated results; comparison mismatches fail both vector and capability.
+
+The existing corpus schema's `RecordingProjection` definition checks the fixed
+comparison structure and closed selected rows. Original outcome admission and
+recording-context checks remain the result owner's obligations, including
+ordering/ownership rules that a shape schema cannot establish. This projection
+is not a new recording-result document or alternate admission path.
+
+Every recording family requires independently authored positive and substantive
+adverse inputs over both source and genuine compiler-produced package handoffs.
+Source-only execution cannot discharge the package-backed requirement.
+Candidate files remain outside active complete-v1, primary and rollups until
+both routes qualify. Package handoff identities/equality/dependency files are
+actual public compiler output, never invented or reconstructed from a candidate
+assessment; the oracle derives from authored observations and normative rules.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -520,6 +556,8 @@ old expected unsupported result after a fix causes a mismatch deterministically.
 | FR-336-AC-18 | A capability with a `coverage.primary` entry requires at least one authored `positive` and one authored `refusal` vector, counted from the corpus whether or not a subject executes them; a corpus copy without one of them for that capability is incomplete and reports the FR-311-AC-5 gap. | Test (TC-231) |
 | FR-336-AC-19 | Two otherwise equal complete native protocol exploration outcomes compare equal when only their three well-formed exploration counts differ. Missing, extra, mistyped, out-of-range or noncanonical counts are mismatches before projection; an item with no exploration gains no synthetic counts. Other subjects and operations retain their existing comparison. | Test |
 | FR-336-AC-20 | For the symbolic-capacity deadlock and loop-proof cases, comparison retains the full FR-425/FR-433 initial and post-state keys and the FR-368 repeat-node declaration occurrence at ordinal 0. Changing a key component, transition, capacity, request bound, reached limit, verdict, replay status, item order or anchor remains a mismatch; two repeats have distinct anchors while the invariant and termination items of one repeat share theirs. | Test |
+| FR-336-AC-21 | RecordingProjection admits complete selected rows with mandatory empty witnesses, compensation attempts and separately keyed summaries, and the explicit incomplete disposition retaining known rows. It refuses missing required fields, extra projection/row/child members, invalid closed labels, textual instances, attempts on noncompensation rows, complete results without summaries and incomplete dispositions carrying summaries. This is structure evidence, not original-recording reference validity. | Test |
+| FR-336-AC-22 | The recording subject retains actual request/publication order, duplicate-looking rows and optional-member presence after original-owner validation. Independent witness, cause, count, attempt outcome, violation order or summary mutations fail vector and capability. Both source and genuine package positives/adverses must qualify before any five-family primary/rollup is published; uncompiled candidate handoffs remain pending. | Test |
 
 ## Dependencies
 

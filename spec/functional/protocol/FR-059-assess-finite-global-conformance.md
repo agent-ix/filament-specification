@@ -187,9 +187,8 @@ FR-895 leave open, and lists its deltas to that shape:
   `node`, never a display name; for a channel it is the channel's checked
   identity (the order fixture's channel `Order` is `Order`).
 
-The FSL amendment of FR-990 and FR-895 that adds these deltas is owned by
-QSL-4281, the consumer ticket, so the writer's and the reader's specifications
-agree; this section and that amendment change together. A reader SHALL refuse
+The corresponding FSL FR-990 and FR-895 writer and reader contracts change
+together with these deltas. A reader SHALL refuse
 an entry whose `verdict`, `cause` or `obligation.kind` is outside its closed
 set with FR-272 `invalid_result`/`invalid-value`, and one whose `violations`
 or `awaiting` member holds a value outside its closed set the same way, each at
@@ -256,9 +255,18 @@ FR-236 per-attempt label (`failed`, `timed-out`, `pending` or `successful`).
 An attempt replayed with the same complete identity and equal facts contributes
 one member; two labels for one exact attempt/observation pair are an identity
 contradiction and refuse under FR-737. Recovery-relation aggregate outcomes
-remain separate facts and never replace an attempt label.
+remain separate facts and never replace an attempt label. `attempt_outcomes`
+is required on every compensation row, including `[]` when no attempt occurred,
+and forbidden on other kinds. Equal complete-key replays collapse before both
+witness and attempt publication; distinct subject kinds never collapse merely
+because their public fields are equal. The middle witness segment merges
+distinct admitted attempt and recovery representatives by numeric observation
+index, retaining the registering effect first and the selected commit last
+even when those indices are numerically out of order. Thus effect 0, attempt 1,
+recovery 2, attempt 3 yields `[0,1,2,3]` and attempt observations `[1,3]`.
+This presentation order establishes no causal relation.
 
-The result also carries `instance_recovery`, one `{instance, outcome}` fact for
+Each complete recording result also carries `instance_recovery`, one `{instance, outcome}` fact for
 each protocol instance in the assessed scope. `instance` is that instance's
 FR-287 key; `outcome` is FR-736's exact summary (`untriggered`, `pending`,
 `recovered`, `partially-recovered` or `unrecovered`). The fact is sorted by
@@ -272,6 +280,82 @@ coexist with a failed or timed-out registration, and `unrecovered` when an
 activated registration exists but none succeeded. These facts derive only
 from registration aggregate recovery facts; absent aggregate facts are not
 substituted with attempt labels.
+
+### Recovery authority and incomplete publication
+
+The evaluator SHALL establish activation and aggregate recovery from
+[FR-737](../../objects/interfaces/FR-737-protocol-execution-recording.md)'s
+admitted checked evidence before applying FR-736's unchanged five-state
+partition. A decoded activation or supplied recovery label is not authority.
+
+| Admitted evidence | Registration state | Publication |
+| --- | --- | --- |
+| Complete closed trigger scope, no matching true trigger, including all guards checked false | Inactive, no aggregate | Excluded from activated set; all inactive yields `untriggered` |
+| Open trigger scope, unavailable trigger, or undecided guard/captures | Activation unknown, no aggregate | Declined `incomplete-input`; no five-way fact |
+| True trigger with exact captures/anchor, evaluated explicit pending relation | Activated, pending aggregate | `pending` takes precedence over successes/failures |
+| True trigger, complete relation true/false or admitted declared timeout | Activated, successful/failed/timed-out aggregate | Apply FR-736 partition |
+| True trigger, no admitted aggregate, open or closed recording | Activated, aggregate absent | Declined `incomplete-input`; never inferred pending/failure |
+
+If any in-scope summary is unavailable, the evaluator SHALL retain independently
+computed obligations, their attempt outcomes and the selected recording identity
+on the existing recording-mode disposition result. It SHALL omit the entire
+`instance_recovery` member and any global proof or complete-success result.
+The existing native declined cause is `incomplete-input`; typed diagnostic
+details identify `activation-authority-unavailable` or
+`recovery-authority-unavailable`, the exact registration and typed instance,
+and actual activation/completeness/execution facts. These detail discriminators
+are not new catalog causes. No sixth recovery summary is admitted.
+
+A closed missing-recovery compensation row remains `violated`/`missing` in
+that disposition. It supplies no absent aggregate or summary. Missing snapshots
+alone are not explicit pending evidence. A false observed guard in an open
+trigger scope establishes no inactivity. Complete results still require one
+fact per admitted instance, including the genuinely bound empty origin
+execution; this exact incomplete-input disposition is the only exception.
+Its retained rows establish neither a successful capability primary nor global
+success. Other independently assessed items retain their ordinary results.
+
+### Strict recording result admission
+
+The public byte reader SHALL validate closed recording rows and child members
+before accounting/identity consistency: required witness first, then contents,
+required compensation `attempt_outcomes`, and required complete-result
+`instance_recovery`. Canonical JSON and duplicate-member rejection precede
+these checks. Preserve the enclosing document/item locus separately from the
+entry-relative RFC 6901 pointer. Shape/schema validation must not replace the
+typed `invalid_result`/{`invalid-value`, `missing-member`, `unknown-member`}
+diagnostic with a generic schema error.
+
+The reader SHALL reject unknown row/child members, invalid closed values,
+noninteger or negative indices, duplicate attempt references, conflicting
+labels, attempt indices outside the witness or in a different order,
+duplicate/unsorted instance keys and invalid typed instance carriers.
+`violations` and `awaiting` are compensation-only, nonempty, ordered and unique
+when applicable; `awaiting` is pending-only and absent once closed. Nonviolated
+rows omit cause; violated rows require their applicable cause. Recording and
+exploration cause vocabularies retain their distinct discriminators. The
+heterogeneous containing outcome item is not closed by these subtree rules.
+
+Byte-only admission cannot establish original recording index bounds or the
+truth of an otherwise valid outcome label. The original admitted native
+operation SHALL perform the additional recording-reference validation while
+its selected checked package, documents, runtime binding and original ledgers
+remain live. It resolves the exact original recording; checks row ownership,
+definition/registration/instance, bounds against its observation count, kind,
+complete keys, exact original labels, replay representatives, merged witness
+order and selected commit; and validates summaries from admitted evidence.
+It executes assessment once and never re-executes compensation operations.
+Source/package and mixed-item paths use the same owner. A large index or
+wrong-but-valid label refuses `invalid_result`/`invalid-value` at the offending
+witness/attempt observation or outcome pointer. Absent original authority
+reports unsupported context; no caller-built JSON context replaces it.
+
+Admission and every subsequent read consume the same original cumulative
+native-join/identity allowance and retained recording read-work ledger.
+Additional reader ceilings cannot replenish spent work. Cancellation and
+poisoned/denied ledgers retain their typed classification; reached limits
+retain limit, value and setting. The original source chain, catalog cause,
+outer locus and result-relative pointer survive native error publication.
 
 **Duplicate business effects.** When distinct business-effect keys establish
 the same exact effect occurrence, the assessment publishes one
@@ -374,6 +458,10 @@ adding these members is owned by QSL-4281.
 | FR-059-AC-14 | In a closed recording an `at-least-once` send with no delivery makes the `channel-premise` entry `violated`/`missing` with `witness` `[send]`, and the same recording open gives `pending`; a receive correlated to a send of another channel is `violated`/`wrongly-correlated` with `witness` `[receive, send]`, and under a `loss` or `reject` policy whose count-only witness does not apply the entry is `pending`, because occupancy is not defined over a partial order. | Test (TC-059) |
 | FR-059-AC-15 | Each observed compensation attempt publishes one `{observation, outcome}` member in `attempt_outcomes`, ordered by its witness observation and labeled with its exact FR-236 outcome; later recovery does not change those labels. An instance with no activated registration is `untriggered`; an instance with a pending registration is `pending`; otherwise all-success is `recovered`, mixed success and failure or timeout is `partially-recovered`, and activated registrations with no success are `unrecovered`. The result carries this separately as one instance-keyed `instance_recovery` fact. | Test |
 | FR-059-AC-16 | Each `duplicate-effect` obligation for one exact effect occurrence has cause `duplicated` and a witness pairing the first observation with one later observation in the deterministic causal linear extension; ties between unordered effects use the least FR-287 business-effect identity key. Equal replay adds no obligation, and unequal facts for a reused key cause refusal as an identity contradiction. | Test |
+| FR-059-AC-17 | Activation unknown or a triggered registration with no admitted aggregate, in either an open or closed recording, yields the existing declined/incomplete-input disposition retaining known rows and recording identity, omitting global proof and the whole instance_recovery member. Closed missing recovery retains its violated/missing row. Explicit evaluated pending yields pending; complete inactive scope yields untriggered; neither is inferred from absence. | Test |
+| FR-059-AC-18 | Source and package witnesses for effect0, attempt1, recovery2, attempt3 merge as `[0,1,2,3]`, with attempt outcomes `[1,3]`; equal replay adds nothing, effect remains first, selected commit remains last, and consistently remapped arrays preserve these presentation rules without inventing causal edges. | Test |
+| FR-059-AC-19 | The byte reader refuses missing mandatory empty witness, missing compensation attempts, attempts on another kind, unknown child members, duplicate/conflicting references, invalid violation/awaiting order, invalid summary/key and complete-result missing summaries with exact catalog cause and entry-relative pointer. The explicit incomplete-input disposition alone omits summaries and global proof. | Test |
+| FR-059-AC-20 | Under the same original admitted source/package operation, an in-range JSON integer outside the recording count and a wrong-but-valid attempt label refuse at their observation/outcome pointer, even when byte-only vocabulary checks pass. Wrong recording identity, registration or selected instance refuses; repeated reads consume remaining original joins/read work, cancellation and reached-limit details remain typed, and a byte-only external caller cannot claim recording-reference validity. | Test |
 
 ## Dependencies
 

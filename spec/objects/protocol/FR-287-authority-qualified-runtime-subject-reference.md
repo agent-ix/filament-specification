@@ -74,6 +74,22 @@ position and transport status are not members. Reusing one complete key with
 incompatible typed relationship facts is an identity contradiction rather than
 a second subject.
 
+## Recording wire carrier
+
+The recording workflow-instance carrier is the closed object
+`{authority, kind, identity}`. `authority` is nonempty text, `kind` is
+`workflow-instance`, and `identity` is a nonempty array of integers from 0
+through 255. The array retains the authority-supplied bytes exactly; it is
+not text, a UUID or an encoded string. Empty, missing, mistyped and additional
+members refuse. No text/object compatibility arm is admitted.
+
+This carrier is shared by the selected native recording item's
+`execution_instance`, the recording header, observation `instance` and result
+`instance`, including `instance_recovery`. Their authority and kind must match
+the original selected runtime binding. The carrier establishes no relationship
+to a protocol merely by being well formed; that relationship is admitted
+separately under [FR-737](../interfaces/FR-737-protocol-execution-recording.md).
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -83,6 +99,7 @@ a second subject.
 | FR-287-AC-3 | Display, locus, payload, trace, timestamp, arrival position and transport status changes alone do not change the reference. | Test (TC-035) |
 | FR-287-AC-4 | Reusing one complete key with incompatible binding relationships refuses as an identity contradiction. | Test (TC-035) |
 | FR-287-AC-5 | Permuting a collection preserves lexicographic key order without adding a causal, delivery or retry relation. | Test (TC-035) |
+| FR-287-AC-6 | The recording carrier retains non-UTF-8 bytes such as `[0, 255, 128]` unchanged. It rejects textual identities, empty byte arrays, out-of-range or noninteger bytes, missing or extra members, wrong authority and a kind other than `workflow-instance`; no default instance is constructed. | Test |
 
 ## Dependencies
 
