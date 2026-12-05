@@ -55,6 +55,21 @@ exact encoding whose correspondence is recorded. Harness identity derives from
 claim identity rather than source spelling. The evidence names the Kani version
 it ran, its target, solver, unwind/loop bounds and command options.
 
+A `value-validity` item whose claim is a Boolean value clause (FR-484 "Forms":
+the `clause` or `case-clause` form, including the body root of a Boolean
+function, whose parameters are the clause's variables) generates one proof
+harness. Each parameter is an unconstrained value of its declared type with its
+inclusive bounds assumed, the clause's Boolean node is asserted, and the one
+non-vacuity cover is the last statement ([FR-484](FR-484-check-value-validity-items.md)
+"Kani mapping"). The harness asserts the clause, not oracle agreement with a
+native result. The harness and artifact source map identify the claim by the
+checked node and occurrence the request selected: harness identity derives from
+that node's structural key and occurrence role and ordinal, as the claim route
+resolved them, and from no source spelling; the claim route issues no separate
+obligation record for it, and the generator carries the node and occurrence
+unchanged. Until a Kani generator implements this paragraph, an item of this form
+settles `unsupported` by FR-834-AC-6 and reaches no generator.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
