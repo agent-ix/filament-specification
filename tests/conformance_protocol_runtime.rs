@@ -25,7 +25,7 @@ const GROUNDED: &[&str] = &[
     "V1-PROT-011",
     "V1-PROT-016",
 ];
-const NATIVE: &[&str] = &["V1-PROT-002", "V1-PROT-026", "V1-PROT-031"];
+const NATIVE: &[&str] = &["V1-PROT-002", "V1-PROT-025", "V1-PROT-026", "V1-PROT-031"];
 /// Recording pairs whose adverse member is a refuted (violation) outcome, not a refused input.
 const RECORDED: &[&str] = &["V1-PROT-008", "V1-PROT-015"];
 
