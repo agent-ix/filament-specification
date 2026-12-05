@@ -476,7 +476,9 @@ hex-digit     = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7'
 collection-value = 'sequence', '[', [ expr, { ',', expr } ], ']'
                  | 'set', '[', [ expr, { ',', expr } ], ']'
                  | 'bag', '[', [ expr, { ',', expr } ], ']'
-                 | 'orderedSet', '[', [ expr, { ',', expr } ], ']' ;
+                 | 'orderedSet', '[', [ expr, { ',', expr } ], ']'
+                 | 'map', '[', [ map-entry, { ',', map-entry } ], ']' ;
+map-entry      = expr, '->', expr ;
 record-value  = qualified-name, '{', field-value, { ',', field-value }, '}' ;
 field-value   = ident, ':', expr ;
 
