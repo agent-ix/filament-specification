@@ -1,0 +1,35 @@
+{
+  "status": "independently-authored-unexecuted",
+  "criteria": [
+    "FR-059-AC-15",
+    "FR-059-AC-17"
+  ],
+  "assertions": [
+    {
+      "kind": "instance-recovery",
+      "value": [
+        {
+          "instance": {
+            "authority": "test/workflow",
+            "kind": "workflow-instance",
+            "identity": [
+              119,
+              45,
+              49
+            ]
+          },
+          "outcome": "pending"
+        }
+      ]
+    },
+    {
+      "kind": "explicit-relation-authority",
+      "required": "The partial completeness authority must produce an explicit evaluated pending fact, not an absent aggregate."
+    }
+  ],
+  "remaining": [
+    "Original native source and package admission and read-back remain pending.",
+    "Compile actual public handoff and validate structural definition keys before promotion.",
+    "These assertions do not stand in for a full observed publication-order projection."
+  ]
+}

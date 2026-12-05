@@ -1,0 +1,82 @@
+{
+  "status": "independently-authored-unexecuted",
+  "criteria": [
+    "FR-059-AC-15",
+    "FR-737-AC-8"
+  ],
+  "assertions": [
+    {
+      "kind": "instance-recovery",
+      "value": [
+        {
+          "instance": {
+            "authority": "test/workflow",
+            "kind": "workflow-instance",
+            "identity": [
+              119,
+              45,
+              49
+            ]
+          },
+          "outcome": "partially-recovered"
+        }
+      ]
+    },
+    {
+      "kind": "compensation-rows",
+      "count": 2,
+      "rows": [
+        {
+          "obligation": {
+            "kind": "compensation",
+            "node": "Pay::Main::Paid",
+            "instance": {
+              "authority": "test/workflow",
+              "kind": "workflow-instance",
+              "identity": [
+                119,
+                45,
+                49
+              ]
+            }
+          },
+          "verdict": "satisfied",
+          "basis": "observed",
+          "witness": [
+            0,
+            1
+          ],
+          "attempt_outcomes": []
+        },
+        {
+          "obligation": {
+            "kind": "compensation",
+            "node": "Pay::Main::Paid",
+            "instance": {
+              "authority": "test/workflow",
+              "kind": "workflow-instance",
+              "identity": [
+                119,
+                45,
+                49
+              ]
+            }
+          },
+          "verdict": "violated",
+          "cause": "missing",
+          "basis": "observed",
+          "witness": [
+            0,
+            4
+          ],
+          "attempt_outcomes": []
+        }
+      ]
+    }
+  ],
+  "remaining": [
+    "Original native source and package admission and read-back remain pending.",
+    "Compile actual public handoff and validate structural definition keys before promotion.",
+    "These assertions do not stand in for a full observed publication-order projection."
+  ]
+}

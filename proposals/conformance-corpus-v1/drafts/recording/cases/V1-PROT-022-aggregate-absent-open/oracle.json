@@ -1,0 +1,50 @@
+{
+  "status": "independently-authored-unexecuted",
+  "criteria": [
+    "FR-059-AC-17"
+  ],
+  "assertions": [
+    {
+      "kind": "incomplete-disposition",
+      "result": "declined",
+      "cause": "incomplete-input",
+      "detail": "recovery-authority-unavailable",
+      "retained_compensation": {
+        "obligation": {
+          "kind": "compensation",
+          "node": "Pay::Main::Paid",
+          "instance": {
+            "authority": "test/workflow",
+            "kind": "workflow-instance",
+            "identity": [
+              119,
+              45,
+              49
+            ]
+          }
+        },
+        "verdict": "pending",
+        "basis": "observed",
+        "witness": [
+          0,
+          1
+        ],
+        "attempt_outcomes": [
+          {
+            "observation": 1,
+            "outcome": "successful"
+          }
+        ]
+      },
+      "omitted": [
+        "instance_recovery",
+        "global"
+      ]
+    }
+  ],
+  "remaining": [
+    "Compile the complete source/model through the real public compiler.",
+    "Admit recording evidence and read actual source/package results through the same original owner.",
+    "Confirm full selected publication order and every retained row before promotion."
+  ]
+}

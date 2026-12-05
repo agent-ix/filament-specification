@@ -1,0 +1,40 @@
+{
+  "status": "independently-authored-unexecuted",
+  "criteria": [
+    "FR-059-AC-15",
+    "FR-737-AC-8"
+  ],
+  "assertions": [
+    {
+      "kind": "instance-recovery",
+      "value": [
+        {
+          "instance": {
+            "authority": "test/workflow",
+            "kind": "workflow-instance",
+            "identity": [
+              119,
+              45,
+              49
+            ]
+          },
+          "outcome": "recovered"
+        }
+      ]
+    },
+    {
+      "kind": "attempt-outcomes",
+      "value": [
+        {
+          "observation": 1,
+          "outcome": "successful"
+        }
+      ]
+    }
+  ],
+  "remaining": [
+    "Compile the complete source/model through the real public compiler.",
+    "Admit recording evidence and read actual source/package results through the same original owner.",
+    "Confirm full selected publication order and every retained row before promotion."
+  ]
+}

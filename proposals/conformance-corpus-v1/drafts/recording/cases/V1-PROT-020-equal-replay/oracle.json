@@ -1,0 +1,45 @@
+{
+  "status": "independently-authored-unexecuted",
+  "criteria": [
+    "FR-059-AC-10",
+    "FR-056-AC-6"
+  ],
+  "assertions": [
+    {
+      "kind": "compensation-rows",
+      "count": 1,
+      "rows": [
+        {
+          "obligation": {
+            "kind": "compensation",
+            "node": "Pay::Main::Paid",
+            "instance": {
+              "authority": "test/workflow",
+              "kind": "workflow-instance",
+              "identity": [
+                119,
+                45,
+                49
+              ]
+            }
+          },
+          "verdict": "satisfied",
+          "basis": "observed",
+          "witness": [
+            0
+          ],
+          "attempt_outcomes": []
+        }
+      ]
+    },
+    {
+      "kind": "forbidden-result-member",
+      "member": "created"
+    }
+  ],
+  "remaining": [
+    "Compile the complete source/model through the real public compiler.",
+    "Admit recording evidence and read actual source/package results through the same original owner.",
+    "Confirm full selected publication order and every retained row before promotion."
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "items": [
+    {
+      "request_index": 0,
+      "claim_name": "P",
+      "recording": {
+        "authority": "test",
+        "identity": "recording"
+      },
+      "obligations": [
+        {
+          "obligation": {
+            "kind": "window",
+            "node": "P::Main::W1",
+            "instance": {
+              "authority": "test/workflow",
+              "kind": "workflow-instance",
+              "identity": [
+                119,
+                45,
+                49
+              ]
+            }
+          },
+          "verdict": "violated",
+          "cause": "unexpected",
+          "basis": "observed",
+          "witness": [
+            1
+          ]
+        }
+      ],
+      "instance_recovery": [
+        {
+          "instance": {
+            "authority": "test/workflow",
+            "kind": "workflow-instance",
+            "identity": [
+              119,
+              45,
+              49
+            ]
+          },
+          "outcome": "untriggered"
+        }
+      ]
+    }
+  ]
+}

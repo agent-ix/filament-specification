@@ -477,6 +477,10 @@
       },
       "allOf": [
         {
+          "if": {"properties": {"subject": {"properties": {"consumer_type": {"const": "tool"}, "operation": {"const": "recording-analysis"}}, "required": ["consumer_type", "operation"]}, "expected": {"properties": {"disposition": {"const": "value"}}, "required": ["disposition"]}}, "required": ["subject", "expected"]},
+          "then": {"properties": {"expected": {"properties": {"value": {"$ref": "#/$defs/RecordingProjection"}}}}}
+        },
+        {
           "if": {
             "properties": {
               "class": {

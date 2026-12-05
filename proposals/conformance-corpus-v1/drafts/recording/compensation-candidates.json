@@ -1,0 +1,1760 @@
+{
+  "status": "candidate-static-inputs-unexecuted",
+  "subject": {
+    "consumer_type": "tool",
+    "operation": "recording-analysis"
+  },
+  "families": [
+    "V1-PROT-020",
+    "V1-PROT-021",
+    "V1-PROT-022"
+  ],
+  "cases": [
+    {
+      "capability_id": "V1-PROT-020",
+      "name": "equal-replay",
+      "classification": "positive",
+      "source_request": "V1-PROT-020-equal-replay-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-020-equal-replay/recording.json",
+      "oracle": "cases/V1-PROT-020-equal-replay/oracle.json",
+      "package_request": "V1-PROT-020-equal-replay-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-020-equal-replay/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-020-equal-replay-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-020-equal-replay/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-020",
+      "name": "two-definitions",
+      "classification": "refusal",
+      "source_request": "V1-PROT-020-two-definitions-source-analyze.json",
+      "source": "pay-two.native",
+      "recording": "cases/V1-PROT-020-two-definitions/recording.json",
+      "oracle": "cases/V1-PROT-020-two-definitions/oracle.json",
+      "package_request": "V1-PROT-020-two-definitions-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-020-two-definitions/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-020-two-definitions-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay-two.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-020-two-definitions/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-020",
+      "name": "identity-contradiction",
+      "classification": "refusal",
+      "source_request": "V1-PROT-020-identity-contradiction-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-020-identity-contradiction/recording.json",
+      "oracle": "cases/V1-PROT-020-identity-contradiction/oracle.json",
+      "package_request": "V1-PROT-020-identity-contradiction-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-020-identity-contradiction/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-020-identity-contradiction-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-020-identity-contradiction/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-020",
+      "name": "definitions-one-over",
+      "classification": "incomplete",
+      "source_request": "V1-PROT-020-definitions-one-over-source-analyze.json",
+      "source": "pay-two.native",
+      "recording": "cases/V1-PROT-020-definitions-one-over/recording.json",
+      "oracle": "cases/V1-PROT-020-definitions-one-over/oracle.json",
+      "package_request": "V1-PROT-020-definitions-one-over-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-020-definitions-one-over/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-020-definitions-one-over-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay-two.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-020-definitions-one-over/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-021",
+      "name": "retained-retry-labels",
+      "classification": "positive",
+      "source_request": "V1-PROT-021-retained-retry-labels-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-021-retained-retry-labels/recording.json",
+      "oracle": "cases/V1-PROT-021-retained-retry-labels/oracle.json",
+      "package_request": "V1-PROT-021-retained-retry-labels-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-021-retained-retry-labels/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-021-retained-retry-labels-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-021-retained-retry-labels/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-021",
+      "name": "third-distinct-attempt",
+      "classification": "refusal",
+      "source_request": "V1-PROT-021-third-distinct-attempt-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-021-third-distinct-attempt/recording.json",
+      "oracle": "cases/V1-PROT-021-third-distinct-attempt/oracle.json",
+      "package_request": "V1-PROT-021-third-distinct-attempt-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-021-third-distinct-attempt/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-021-third-distinct-attempt-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-021-third-distinct-attempt/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-021",
+      "name": "interleaving",
+      "classification": "positive",
+      "source_request": "V1-PROT-021-interleaving-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-021-interleaving/recording.json",
+      "oracle": "cases/V1-PROT-021-interleaving/oracle.json",
+      "package_request": "V1-PROT-021-interleaving-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-021-interleaving/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-021-interleaving-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-021-interleaving/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-021",
+      "name": "conflicting-attempt-label",
+      "classification": "refusal",
+      "source_request": "V1-PROT-021-conflicting-attempt-label-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-021-conflicting-attempt-label/recording.json",
+      "oracle": "cases/V1-PROT-021-conflicting-attempt-label/oracle.json",
+      "package_request": "V1-PROT-021-conflicting-attempt-label-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-021-conflicting-attempt-label/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-021-conflicting-attempt-label-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-021-conflicting-attempt-label/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "registration-after-commit",
+      "classification": "refusal",
+      "source_request": "V1-PROT-022-registration-after-commit-source-analyze.json",
+      "source": "pay-commit.native",
+      "recording": "cases/V1-PROT-022-registration-after-commit/recording.json",
+      "oracle": "cases/V1-PROT-022-registration-after-commit/oracle.json",
+      "package_request": "V1-PROT-022-registration-after-commit-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-registration-after-commit/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-registration-after-commit-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay-commit.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-registration-after-commit/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "attempt-before-forward",
+      "classification": "refusal",
+      "source_request": "V1-PROT-022-attempt-before-forward-source-analyze.json",
+      "source": "pay-commit.native",
+      "recording": "cases/V1-PROT-022-attempt-before-forward/recording.json",
+      "oracle": "cases/V1-PROT-022-attempt-before-forward/oracle.json",
+      "package_request": "V1-PROT-022-attempt-before-forward-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-attempt-before-forward/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-attempt-before-forward-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay-commit.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-attempt-before-forward/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "recovery-after-commit",
+      "classification": "refusal",
+      "source_request": "V1-PROT-022-recovery-after-commit-source-analyze.json",
+      "source": "pay-commit.native",
+      "recording": "cases/V1-PROT-022-recovery-after-commit/recording.json",
+      "oracle": "cases/V1-PROT-022-recovery-after-commit/oracle.json",
+      "package_request": "V1-PROT-022-recovery-after-commit-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-recovery-after-commit/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-recovery-after-commit-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay-commit.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-recovery-after-commit/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "aggregate-absent-open",
+      "classification": "incomplete",
+      "source_request": "V1-PROT-022-aggregate-absent-open-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-022-aggregate-absent-open/recording.json",
+      "oracle": "cases/V1-PROT-022-aggregate-absent-open/oracle.json",
+      "package_request": "V1-PROT-022-aggregate-absent-open-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-aggregate-absent-open/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-aggregate-absent-open-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-aggregate-absent-open/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "aggregate-absent-closed",
+      "classification": "incomplete",
+      "source_request": "V1-PROT-022-aggregate-absent-closed-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-022-aggregate-absent-closed/recording.json",
+      "oracle": "cases/V1-PROT-022-aggregate-absent-closed/oracle.json",
+      "package_request": "V1-PROT-022-aggregate-absent-closed-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-aggregate-absent-closed/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-aggregate-absent-closed-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-aggregate-absent-closed/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "recovered",
+      "classification": "positive",
+      "source_request": "V1-PROT-022-recovered-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-022-recovered/recording.json",
+      "oracle": "cases/V1-PROT-022-recovered/oracle.json",
+      "package_request": "V1-PROT-022-recovered-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-recovered/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-recovered-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-recovered/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "unrecovered",
+      "classification": "refusal",
+      "source_request": "V1-PROT-022-unrecovered-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-022-unrecovered/recording.json",
+      "oracle": "cases/V1-PROT-022-unrecovered/oracle.json",
+      "package_request": "V1-PROT-022-unrecovered-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-unrecovered/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-unrecovered-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-unrecovered/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "explicit-pending",
+      "classification": "refusal",
+      "source_request": "V1-PROT-022-explicit-pending-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-022-explicit-pending/recording.json",
+      "oracle": "cases/V1-PROT-022-explicit-pending/oracle.json",
+      "package_request": "V1-PROT-022-explicit-pending-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-explicit-pending/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-explicit-pending-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-explicit-pending/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "activation-unknown",
+      "classification": "incomplete",
+      "source_request": "V1-PROT-022-activation-unknown-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-022-activation-unknown/recording.json",
+      "oracle": "cases/V1-PROT-022-activation-unknown/oracle.json",
+      "package_request": "V1-PROT-022-activation-unknown-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-activation-unknown/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-activation-unknown-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-activation-unknown/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "origin-empty",
+      "classification": "positive",
+      "source_request": "V1-PROT-022-origin-empty-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-022-origin-empty/recording.json",
+      "oracle": "cases/V1-PROT-022-origin-empty/oracle.json",
+      "package_request": "V1-PROT-022-origin-empty-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-origin-empty/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-origin-empty-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-origin-empty/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "partially-recovered",
+      "classification": "refusal",
+      "source_request": "V1-PROT-022-partially-recovered-source-analyze.json",
+      "source": "pay-two.native",
+      "recording": "cases/V1-PROT-022-partially-recovered/recording.json",
+      "oracle": "cases/V1-PROT-022-partially-recovered/oracle.json",
+      "package_request": "V1-PROT-022-partially-recovered-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-partially-recovered/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-partially-recovered-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay-two.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-partially-recovered/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "pending-precedence",
+      "classification": "refusal",
+      "source_request": "V1-PROT-022-pending-precedence-source-analyze.json",
+      "source": "pay-three.native",
+      "recording": "cases/V1-PROT-022-pending-precedence/recording.json",
+      "oracle": "cases/V1-PROT-022-pending-precedence/oracle.json",
+      "package_request": "V1-PROT-022-pending-precedence-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-pending-precedence/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-pending-precedence-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay-three.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-pending-precedence/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "selected-commit-open-missing",
+      "classification": "incomplete",
+      "source_request": "V1-PROT-022-selected-commit-open-missing-source-analyze.json",
+      "source": "pay-commit.native",
+      "recording": "cases/V1-PROT-022-selected-commit-open-missing/recording.json",
+      "oracle": "cases/V1-PROT-022-selected-commit-open-missing/oracle.json",
+      "package_request": "V1-PROT-022-selected-commit-open-missing-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-selected-commit-open-missing/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-selected-commit-open-missing-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay-commit.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-selected-commit-open-missing/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "selected-commit-closed-absent",
+      "classification": "positive",
+      "source_request": "V1-PROT-022-selected-commit-closed-absent-source-analyze.json",
+      "source": "pay-commit.native",
+      "recording": "cases/V1-PROT-022-selected-commit-closed-absent/recording.json",
+      "oracle": "cases/V1-PROT-022-selected-commit-closed-absent/oracle.json",
+      "package_request": "V1-PROT-022-selected-commit-closed-absent-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-selected-commit-closed-absent/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-selected-commit-closed-absent-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay-commit.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-selected-commit-closed-absent/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "offered-label-mismatch",
+      "classification": "refusal",
+      "source_request": "V1-PROT-022-offered-label-mismatch-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-022-offered-label-mismatch/recording.json",
+      "oracle": "cases/V1-PROT-022-offered-label-mismatch/oracle.json",
+      "package_request": "V1-PROT-022-offered-label-mismatch-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-offered-label-mismatch/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-offered-label-mismatch-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-offered-label-mismatch/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "missing-target-evidence",
+      "classification": "refusal",
+      "source_request": "V1-PROT-022-missing-target-evidence-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-022-missing-target-evidence/recording.json",
+      "oracle": "cases/V1-PROT-022-missing-target-evidence/oracle.json",
+      "package_request": "V1-PROT-022-missing-target-evidence-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-missing-target-evidence/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-missing-target-evidence-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-missing-target-evidence/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "forged-trigger",
+      "classification": "refusal",
+      "source_request": "V1-PROT-022-forged-trigger-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-022-forged-trigger/recording.json",
+      "oracle": "cases/V1-PROT-022-forged-trigger/oracle.json",
+      "package_request": "V1-PROT-022-forged-trigger-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-forged-trigger/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-forged-trigger-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-forged-trigger/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "origin-empty-missing-header",
+      "classification": "refusal",
+      "source_request": "V1-PROT-022-origin-empty-missing-header-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-022-origin-empty-missing-header/recording.json",
+      "oracle": "cases/V1-PROT-022-origin-empty-missing-header/oracle.json",
+      "package_request": "V1-PROT-022-origin-empty-missing-header-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-origin-empty-missing-header/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-origin-empty-missing-header-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-origin-empty-missing-header/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "origin-empty-key-substitution",
+      "classification": "refusal",
+      "source_request": "V1-PROT-022-origin-empty-key-substitution-source-analyze.json",
+      "source": "pay.native",
+      "recording": "cases/V1-PROT-022-origin-empty-key-substitution/recording.json",
+      "oracle": "cases/V1-PROT-022-origin-empty-key-substitution/oracle.json",
+      "package_request": "V1-PROT-022-origin-empty-key-substitution-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-origin-empty-key-substitution/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-origin-empty-key-substitution-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-origin-empty-key-substitution/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "interleaving-commit-last",
+      "classification": "positive",
+      "source_request": "V1-PROT-022-interleaving-commit-last-source-analyze.json",
+      "source": "pay-commit.native",
+      "recording": "cases/V1-PROT-022-interleaving-commit-last/recording.json",
+      "oracle": "cases/V1-PROT-022-interleaving-commit-last/oracle.json",
+      "package_request": "V1-PROT-022-interleaving-commit-last-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-interleaving-commit-last/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-interleaving-commit-last-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay-commit.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-interleaving-commit-last/recording.json"
+        }
+      ]
+    },
+    {
+      "capability_id": "V1-PROT-022",
+      "name": "interleaving-remapped",
+      "classification": "positive",
+      "source_request": "V1-PROT-022-interleaving-remapped-source-analyze.json",
+      "source": "pay-commit.native",
+      "recording": "cases/V1-PROT-022-interleaving-remapped/recording.json",
+      "oracle": "cases/V1-PROT-022-interleaving-remapped/oracle.json",
+      "package_request": "V1-PROT-022-interleaving-remapped-package-analyze.json",
+      "package_status": "pending-genuine-public-compiler-handoff",
+      "required_handoff": {
+        "directory": "cases/V1-PROT-022-interleaving-remapped/handoff",
+        "required": [
+          "checked-package.json",
+          "identities.json"
+        ],
+        "conditional": [
+          "equality.json when emitted or required",
+          "all dependency handoff artifacts actually required by compiled package"
+        ]
+      },
+      "source_files": [
+        {
+          "kind": "input",
+          "path": "V1-PROT-022-interleaving-remapped-source-analyze.json"
+        },
+        {
+          "kind": "source",
+          "path": "pay-commit.native"
+        },
+        {
+          "kind": "model",
+          "path": "fill-model.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-start.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-target.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-partial.json"
+        },
+        {
+          "kind": "object-context",
+          "path": "pay-achieved-open.json"
+        },
+        {
+          "kind": "input",
+          "path": "cases/V1-PROT-022-interleaving-remapped/recording.json"
+        }
+      ]
+    }
+  ],
+  "qualification": {
+    "source": "pending-owner-implementation-and-execution",
+    "package": "pending-public-compiler-handoff-and-owner-execution",
+    "active_primary": false,
+    "active_rollups": false
+  }
+}

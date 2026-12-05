@@ -1,0 +1,20 @@
+{
+  "status": "independently-authored-unexecuted",
+  "criteria": [
+    "FR-737-AC-4"
+  ],
+  "assertions": [
+    {
+      "kind": "refusal",
+      "code": "invalid_runtime_input",
+      "cause": "invalid-value",
+      "pointer": "/observations/1/occurrence/ordinal",
+      "no_obligations": true
+    }
+  ],
+  "remaining": [
+    "Compile the complete source/model through the real public compiler.",
+    "Admit recording evidence and read actual source/package results through the same original owner.",
+    "Confirm full selected publication order and every retained row before promotion."
+  ]
+}

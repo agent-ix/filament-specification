@@ -1,0 +1,47 @@
+{
+  "status": "independently-authored-unexecuted",
+  "criteria": [
+    "FR-059-AC-10"
+  ],
+  "assertions": [
+    {
+      "kind": "compensation-rows",
+      "count": 1,
+      "rows": [
+        {
+          "obligation": {
+            "kind": "compensation",
+            "node": "Pay::Main::Paid",
+            "instance": {
+              "authority": "test/workflow",
+              "kind": "workflow-instance",
+              "identity": [
+                119,
+                45,
+                49
+              ]
+            }
+          },
+          "verdict": "satisfied",
+          "basis": "observed",
+          "witness": [
+            0,
+            1,
+            2
+          ],
+          "attempt_outcomes": [
+            {
+              "observation": 1,
+              "outcome": "successful"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "remaining": [
+    "Original native source and package admission and read-back remain pending.",
+    "Compile actual public handoff and validate structural definition keys before promotion.",
+    "These assertions do not stand in for a full observed publication-order projection."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "status": "independently-authored-unexecuted",
+  "criteria": [
+    "FR-059-AC-11"
+  ],
+  "assertions": [
+    {
+      "kind": "resource-result",
+      "label": "incomplete",
+      "cause": {
+        "kind": "limit-reached",
+        "limit": "max_compensation_definitions",
+        "value": 1,
+        "setting": "conformance.max_compensation_definitions"
+      },
+      "compensation_rows": 0
+    }
+  ],
+  "remaining": [
+    "Compile the complete source/model through the real public compiler.",
+    "Admit recording evidence and read actual source/package results through the same original owner.",
+    "Confirm full selected publication order and every retained row before promotion."
+  ]
+}

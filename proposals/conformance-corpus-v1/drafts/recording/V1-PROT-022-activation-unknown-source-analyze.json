@@ -1,0 +1,90 @@
+{
+  "format": "native-analyze/1",
+  "request": {
+    "program": {
+      "source": {
+        "file": "pay.native",
+        "authority": "test",
+        "identity": "analysis-unit",
+        "document": "RecordingCandidate",
+        "formal_revision": 1
+      }
+    },
+    "models": [
+      {
+        "format": "semantic-ir/2.0.0",
+        "source": {
+          "file": "fill-model.json",
+          "authority": "test",
+          "identity": "fill-model",
+          "document": "Fill",
+          "formal_revision": 1
+        }
+      }
+    ],
+    "documents": [
+      {
+        "file": "pay-start.json"
+      },
+      {
+        "file": "pay-target.json"
+      },
+      {
+        "file": "pay-achieved.json"
+      },
+      {
+        "file": "pay-achieved-partial.json"
+      },
+      {
+        "file": "pay-achieved-open.json"
+      },
+      {
+        "file": "cases/V1-PROT-022-activation-unknown/recording.json",
+        "identity": {
+          "authority": "test",
+          "identity": "recording"
+        }
+      }
+    ],
+    "subject": {
+      "initial_states": [
+        {
+          "authority": "test",
+          "identity": "pay-start"
+        }
+      ],
+      "universes": [
+        {
+          "authority": "test",
+          "identity": "pay-start"
+        }
+      ],
+      "proof_bounds": {}
+    },
+    "items": [
+      {
+        "claim": "Pay",
+        "kind": "global-conformance",
+        "recording": {
+          "authority": "test",
+          "identity": "recording"
+        },
+        "execution_instance": {
+          "authority": "test/workflow",
+          "kind": "workflow-instance",
+          "identity": [
+            119,
+            45,
+            49
+          ]
+        }
+      }
+    ],
+    "clocks": {
+      "c": {
+        "kind": "timed",
+        "unit": "s"
+      }
+    }
+  }
+}

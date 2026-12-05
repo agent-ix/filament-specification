@@ -1,0 +1,351 @@
+{
+  "format": "filament.protocol-recording/1",
+  "protocol": "Pay",
+  "identity": {
+    "authority": "test",
+    "identity": "recording"
+  },
+  "execution_instance": {
+    "authority": "test/workflow",
+    "kind": "workflow-instance",
+    "identity": [
+      119,
+      45,
+      49
+    ]
+  },
+  "observations": [
+    {
+      "kind": "effect",
+      "node": "Pay::Main::Paid",
+      "role": "w",
+      "instance": {
+        "authority": "test/workflow",
+        "kind": "workflow-instance",
+        "identity": [
+          119,
+          45,
+          49
+        ]
+      },
+      "keys": {
+        "business_effect": "effect-1",
+        "attempt": "charge-1",
+        "registration": "registration-1"
+      },
+      "record": {
+        "reference": {
+          "population": "ix://test/fill/cells",
+          "key": "c"
+        }
+      },
+      "occurrence": {
+        "path": [],
+        "ordinal": 0
+      }
+    },
+    {
+      "kind": "recovery",
+      "node": "Pay::Main::Paid",
+      "role": "w",
+      "instance": {
+        "authority": "test/workflow",
+        "kind": "workflow-instance",
+        "identity": [
+          119,
+          45,
+          49
+        ]
+      },
+      "keys": {
+        "registration": "registration-1"
+      },
+      "record": {
+        "bal": 0
+      },
+      "outcome": "successful",
+      "clocks": {
+        "c": "1"
+      },
+      "evidence": {
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund"
+          ],
+          "ordinal": 0
+        },
+        "target": {
+          "authority": "test",
+          "identity": "pay-target"
+        },
+        "achieved": {
+          "authority": "test",
+          "identity": "pay-achieved"
+        },
+        "population": {
+          "initial_states": [
+            {
+              "authority": "test",
+              "identity": "pay-start"
+            }
+          ],
+          "universes": [
+            {
+              "authority": "test",
+              "identity": "pay-start"
+            }
+          ],
+          "proof_bounds": {}
+        }
+      }
+    },
+    {
+      "kind": "event",
+      "node": "Pay::Main::Fail",
+      "role": "w",
+      "instance": {
+        "authority": "test/workflow",
+        "kind": "workflow-instance",
+        "identity": [
+          119,
+          45,
+          49
+        ]
+      },
+      "keys": {},
+      "record": true
+    },
+    {
+      "kind": "activate",
+      "node": "Pay::Main::Paid",
+      "role": "w",
+      "instance": {
+        "authority": "test/workflow",
+        "kind": "workflow-instance",
+        "identity": [
+          119,
+          45,
+          49
+        ]
+      },
+      "keys": {
+        "registration": "registration-1"
+      },
+      "evidence": {
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund"
+          ],
+          "ordinal": 0
+        },
+        "trigger": 2
+      }
+    },
+    {
+      "kind": "recovery",
+      "node": "Pay::Main::Paid",
+      "role": "w",
+      "instance": {
+        "authority": "test/workflow",
+        "kind": "workflow-instance",
+        "identity": [
+          119,
+          45,
+          49
+        ]
+      },
+      "keys": {
+        "registration": "registration-1"
+      },
+      "record": {
+        "bal": 1
+      },
+      "outcome": "failed",
+      "clocks": {
+        "c": "1"
+      },
+      "evidence": {
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund2"
+          ],
+          "ordinal": 0
+        },
+        "target": {
+          "authority": "test",
+          "identity": "pay-target"
+        },
+        "achieved": {
+          "authority": "test",
+          "identity": "pay-achieved-partial"
+        },
+        "population": {
+          "initial_states": [
+            {
+              "authority": "test",
+              "identity": "pay-start"
+            }
+          ],
+          "universes": [
+            {
+              "authority": "test",
+              "identity": "pay-start"
+            }
+          ],
+          "proof_bounds": {}
+        }
+      }
+    },
+    {
+      "kind": "activate",
+      "node": "Pay::Main::Paid",
+      "role": "w",
+      "instance": {
+        "authority": "test/workflow",
+        "kind": "workflow-instance",
+        "identity": [
+          119,
+          45,
+          49
+        ]
+      },
+      "keys": {
+        "registration": "registration-1"
+      },
+      "evidence": {
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund2"
+          ],
+          "ordinal": 0
+        },
+        "trigger": 2
+      }
+    },
+    {
+      "kind": "recovery",
+      "node": "Pay::Main::Paid",
+      "role": "w",
+      "instance": {
+        "authority": "test/workflow",
+        "kind": "workflow-instance",
+        "identity": [
+          119,
+          45,
+          49
+        ]
+      },
+      "keys": {
+        "registration": "registration-1"
+      },
+      "record": {
+        "bal": 0
+      },
+      "outcome": "pending",
+      "clocks": {
+        "c": "1"
+      },
+      "evidence": {
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund3"
+          ],
+          "ordinal": 0
+        },
+        "target": {
+          "authority": "test",
+          "identity": "pay-target"
+        },
+        "achieved": {
+          "authority": "test",
+          "identity": "pay-achieved-open"
+        },
+        "population": {
+          "initial_states": [
+            {
+              "authority": "test",
+              "identity": "pay-start"
+            }
+          ],
+          "universes": [
+            {
+              "authority": "test",
+              "identity": "pay-start"
+            }
+          ],
+          "proof_bounds": {}
+        }
+      }
+    },
+    {
+      "kind": "activate",
+      "node": "Pay::Main::Paid",
+      "role": "w",
+      "instance": {
+        "authority": "test/workflow",
+        "kind": "workflow-instance",
+        "identity": [
+          119,
+          45,
+          49
+        ]
+      },
+      "keys": {
+        "registration": "registration-1"
+      },
+      "evidence": {
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund3"
+          ],
+          "ordinal": 0
+        },
+        "trigger": 2
+      }
+    }
+  ],
+  "local_order": {
+    "w": [
+      0,
+      2,
+      3,
+      5,
+      7,
+      1,
+      4,
+      6
+    ]
+  },
+  "correlations": [],
+  "closure": {
+    "state": "closed",
+    "premises": [
+      {
+        "kind": "execution",
+        "node": "Pay::Done"
+      },
+      {
+        "kind": "workflow",
+        "node": "Pay::Main::Paid"
+      }
+    ]
+  }
+}

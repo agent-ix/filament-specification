@@ -1,0 +1,34 @@
+{
+  "status": "independently-authored-unexecuted",
+  "criteria": [
+    "FR-737-AC-6"
+  ],
+  "assertions": [
+    {
+      "kind": "instance-recovery",
+      "value": [
+        {
+          "instance": {
+            "authority": "test/workflow",
+            "kind": "workflow-instance",
+            "identity": [
+              119,
+              45,
+              49
+            ]
+          },
+          "outcome": "untriggered"
+        }
+      ]
+    },
+    {
+      "kind": "compensation-rows",
+      "count": 0
+    }
+  ],
+  "remaining": [
+    "Compile the complete source/model through the real public compiler.",
+    "Admit recording evidence and read actual source/package results through the same original owner.",
+    "Confirm full selected publication order and every retained row before promotion."
+  ]
+}

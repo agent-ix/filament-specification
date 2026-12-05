@@ -1,0 +1,63 @@
+{
+  "format": "native-analyze/1",
+  "request": {
+    "documents": [
+      {
+        "file": "start.json"
+      },
+      {
+        "file": "unread-closed-recording.json",
+        "identity": {
+          "authority": "test",
+          "identity": "recording"
+        }
+      }
+    ],
+    "items": [
+      {
+        "claim": "P",
+        "kind": "global-conformance",
+        "recording": {
+          "authority": "test",
+          "identity": "recording"
+        },
+        "execution_instance": {
+          "authority": "test/workflow",
+          "kind": "workflow-instance",
+          "identity": [
+            119,
+            45,
+            49
+          ]
+        }
+      }
+    ],
+    "models": [
+      {
+        "format": "semantic-ir/2.0.0",
+        "source": {
+          "authority": "test",
+          "document": "Fill",
+          "file": "model.json",
+          "formal_revision": 1,
+          "identity": "fill-model"
+        }
+      }
+    ],
+    "program": {
+      "source": {
+        "authority": "test",
+        "document": "AnalyzeUnit",
+        "file": "program.native",
+        "formal_revision": 1,
+        "identity": "analysis-unit"
+      }
+    },
+    "clocks": {
+      "c": {
+        "kind": "timed",
+        "unit": "s"
+      }
+    }
+  }
+}

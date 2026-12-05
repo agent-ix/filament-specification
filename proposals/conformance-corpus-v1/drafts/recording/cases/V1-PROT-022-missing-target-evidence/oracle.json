@@ -1,0 +1,19 @@
+{
+  "status": "independently-authored-unexecuted",
+  "criteria": [
+    "FR-737-AC-8"
+  ],
+  "assertions": [
+    {
+      "kind": "refusal",
+      "code": "invalid_runtime_input",
+      "cause": "missing-member",
+      "pointer": "/observations/2/evidence/target"
+    }
+  ],
+  "remaining": [
+    "Original native source and package admission and read-back remain pending.",
+    "Compile actual public handoff and validate structural definition keys before promotion.",
+    "These assertions do not stand in for a full observed publication-order projection."
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "format": "native-analyze/1",
+  "request": {
+    "models": [
+      {
+        "format": "semantic-ir/2.0.0",
+        "source": {
+          "file": "fill-model.json",
+          "authority": "test",
+          "identity": "fill-model",
+          "document": "Fill",
+          "formal_revision": 1
+        }
+      }
+    ],
+    "documents": [
+      {
+        "file": "pay-start.json"
+      },
+      {
+        "file": "pay-target.json"
+      },
+      {
+        "file": "pay-achieved.json"
+      },
+      {
+        "file": "pay-achieved-partial.json"
+      },
+      {
+        "file": "pay-achieved-open.json"
+      },
+      {
+        "file": "cases/V1-PROT-022-aggregate-absent-open/recording.json",
+        "identity": {
+          "authority": "test",
+          "identity": "recording"
+        }
+      }
+    ],
+    "subject": {
+      "initial_states": [
+        {
+          "authority": "test",
+          "identity": "pay-start"
+        }
+      ],
+      "universes": [
+        {
+          "authority": "test",
+          "identity": "pay-start"
+        }
+      ],
+      "proof_bounds": {}
+    },
+    "items": [
+      {
+        "claim": "Pay",
+        "kind": "global-conformance",
+        "recording": {
+          "authority": "test",
+          "identity": "recording"
+        },
+        "execution_instance": {
+          "authority": "test/workflow",
+          "kind": "workflow-instance",
+          "identity": [
+            119,
+            45,
+            49
+          ]
+        }
+      }
+    ],
+    "package": {
+      "directory": "cases/V1-PROT-022-aggregate-absent-open/handoff"
+    }
+  }
+}
