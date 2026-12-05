@@ -1949,6 +1949,56 @@ fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
     }
 }
 
+/// Every protocol capability is either a published positive/refusal pair or
+/// an explicit README gap, never silently omitted or claimed both ways.
+#[test]
+#[trace("FR-336-AC-1")]
+fn every_protocol_capability_has_vectors_or_a_documented_gap() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let primary = corpus["coverage"]["primary"]
+        .as_array()
+        .expect("primary coverage is an array");
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
+    let capabilities = v1_capabilities("V1-PROT-");
+    assert_eq!(capabilities.len(), 31, "protocol inventory count");
+
+    for capability in capabilities {
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability)
+            .collect();
+        let primary_count = primary
+            .iter()
+            .filter(|entry| entry["capability_id"] == capability)
+            .count();
+        let gap = readme
+            .lines()
+            .find(|line| line.starts_with(&format!("| {capability} |")));
+
+        if let Some(row) = gap {
+            assert!(cases.is_empty(), "{capability} gap has no guessed vectors");
+            assert_eq!(primary_count, 0, "{capability} gap has no primary row");
+            assert!(row.len() > capability.len() + 20, "{capability} gap explains its reason");
+            assert!(
+                ["FR-", "QSL-", "STD-", "IR-", "VER-"]
+                    .iter()
+                    .any(|marker| row.contains(marker)),
+                "{capability} gap names its owning criterion or blocker"
+            );
+        } else {
+            assert_eq!(primary_count, 1, "{capability} pair has one primary row");
+            for class in ["positive", "refusal"] {
+                assert_eq!(
+                    cases.iter().filter(|vector| vector["class"] == class).count(),
+                    1,
+                    "{capability} has one {class} vector"
+                );
+            }
+        }
+    }
+}
+
 /// V1-PROT-017, 019, 020, 021 and 022 have decided wires (FR-059, STD-779 and
 /// STD-780) but no consumer runs a recording, so they carry no vector, no
 /// primary row and no criteria or consumer rollup entry, and the README row of
