@@ -1286,10 +1286,11 @@ contract; broader disclosure requires a separately versioned specification.
 `request.diagnostics.load_buffering`, when present, is the caller's explicit
 grant for the `memory.load-buffering-shape` producer. It contains exactly
 `retained_bytes`, `scalar_limits` and `expansion_limits`. `scalar_limits`
-contains all ten `ScalarLimitsV1` counters from
+contains all eleven `ScalarLimitsV1` counters from
 `filament.value.accounting/v1`: `integer_bits`, `decimal_digits`,
 `scale_expansion`, `text_input_bytes`, `text_scalars`, `normalized_scalars`,
-`unit_edges`, `value_occurrences`, `work_units` and `result_units`.
+`unit_edges`, `value_occurrences`, `work_units`, `result_units` and
+`projection_bytes`.
 `expansion_limits` contains exactly `max_candidates`. Every grant member is
 a canonical unsigned 64-bit decimal string (`U64String`); zero is a valid
 allowance. There is no omitted-member default or private diagnostic grant.
@@ -1341,10 +1342,10 @@ The diagnostic cause is exactly one of:
   for native accounting denial: the scalar counter, configured cap and
   consumed amount as `U64String`, exact denied amount as `Decimal`, and the
   published accounting charge-point spelling. `setting` is exactly
-  `accounting.<limit>` for the ten scalar counters. A native evaluation
+  `accounting.<limit>` for the eleven scalar counters. A native evaluation
   session's `live_occurrences` denial instead names
   `evaluation.live_occurrences`, preserving that session's actual configured
-  cap (the setting already owned by FR-352). It is not an eleventh scalar
+  cap (the setting already owned by FR-352). It is not an additional scalar
   grant member or an `accounting.live_occurrences` default; the caller must
   supply the existing evaluation-session policy through its owning API.
   Native cancellation is represented by the next case,
@@ -1665,7 +1666,7 @@ and never yields a decisive refutation from unchecked evidence.
 | FR-331-AC-75 | A temporal-satisfaction request and an EN-1-routed operation-contract state-model invariant admit `fingerprint` exactly `{bits: 64 or 128, seed: 64 lowercase hex}` and a positive `spill_memory_ceiling_bytes`; those fields affect request identity. An unknown kind, malformed or partial fingerprint, zero ceiling, or either option on a value-validity or unrelated item is refused before dispatch. An ordinary operation-contract item carrying either option is refused by route validation. | Test (TC-431) |
 | FR-331-AC-76 | A completed fingerprint search without a counterexample admits `inconclusive` cause `fingerprint-collision-bound{bits, seed, key_inputs}` and matching accounting echo, with no basis, certification or certificate; malformed or missing cause fields and use on another kind are refused. A replayed counterexample remains ordinary `refuted`. | Test (TC-431) |
 | FR-331-AC-77 | A spill-ceiling stop admits `incomplete` cause `limit-reached{limit: spill_memory_bytes, value, setting: model_check.spill_memory_ceiling_bytes}` only on a scoped state-search result. A frontier or seen-set I/O failure admits `failed` cause `spill-storage-failed{store, operation, category, segment?}` with the closed enums and no platform path/message; missing/extra fields, unknown enum values, malformed segment, or use on an unrelated result are refused. | Test (TC-431) |
-| FR-331-AC-78 | The request schema admits an explicit `diagnostics.load_buffering` grant with all ten scalar counters, retained bytes and per-expansion candidates as canonical u64 strings, including zero and u64::MAX; missing, extra, numeric, negative, leading-zero and overflowing members refuse. One request-wide diagnostic owner shares cumulative work/retention across all invocations without resetting per context; expansion candidates alone reset per expansion. | Test (TC-431) |
+| FR-331-AC-78 | The request schema admits an explicit `diagnostics.load_buffering` grant with all eleven scalar counters, retained bytes and per-expansion candidates as canonical u64 strings, including zero and u64::MAX; missing, extra, numeric, negative, leading-zero and overflowing members refuse. One request-wide diagnostic owner shares cumulative work/retention across all invocations without resetting per context; expansion candidates alone reset per expansion. | Test (TC-431) |
 | FR-331-AC-79 | The accounting schema admits complete and incomplete load-buffering streams with empty and nonempty warning arrays; every stream requires its exact producer owner, status and actual cumulative work/retained usage. Incomplete requires its cause; complete refuses a cause. Missing, unknown, extra or malformed members refuse, as do unrelated warning kinds inside this stream and a stream on disposition-settled accounting. | Test (TC-431) |
 | FR-331-AC-80 | Diagnostic candidate/retention denials preserve the actual limit, configured cap, setting and attempted total; accounting denials preserve scalar kind, configured cap, consumed amount, exact next charge and published charge point with the matching setting; cancellation preserves requested/deadline; refusals, undefined evaluations and unavailable contexts preserve their structured native causes. Native admission incomplete/fault and catalog-only stops preserve their actual outcome class and original diagnostic code, cause and structured data in native-stopped; a native NotBoolean remains distinct as non-boolean. The schema admits these owned forms and refuses malformed, missing and extra members, unknown native outcome classes, mismatched scalar settings, unknown charge points and use of a bare DiagnosticCause as completion. Ordinary verdict LimitReached remains unchanged, including exact_prob.max_product_working_bytes admission. | Test (TC-431) |
 | FR-331-AC-81 | A missing grant or a nonapplicable/disposition-settled item has no completion stream and establishes no no-warning fact. With a grant, every applicable result-settled item carries its stream, including an unavailable-context incomplete stream. Complete means the required frontier is exhausted; insufficient allowance retains validated pairs and reports incomplete, while zero allowance completes only if no charge is owed. Cumulative usage snapshots stay within the grant and are not summed as per-item deltas. | Test (TC-431) |

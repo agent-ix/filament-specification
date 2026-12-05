@@ -42,7 +42,7 @@
         "manifest": [{"backend": "fsl-model-check", "tool": {"name": "fsl-analyze", "version": "0.1.0"}, "advertises": [{"kind": "temporal-satisfaction", "mode": "unbounded"}], "fairness_kinds": []}],
         "request": {
           "deadline_ms": 600000,
-          "diagnostics": {"load_buffering": {"retained_bytes": "18446744073709551615", "scalar_limits": {"integer_bits": "0", "decimal_digits": "0", "scale_expansion": "0", "text_input_bytes": "0", "text_scalars": "0", "normalized_scalars": "0", "unit_edges": "0", "value_occurrences": "0", "work_units": "18446744073709551615", "result_units": "0"}, "expansion_limits": {"max_candidates": "0"}}},
+          "diagnostics": {"load_buffering": {"retained_bytes": "18446744073709551615", "scalar_limits": {"integer_bits": "0", "decimal_digits": "0", "scale_expansion": "0", "text_input_bytes": "0", "text_scalars": "0", "normalized_scalars": "0", "unit_edges": "0", "value_occurrences": "0", "work_units": "18446744073709551615", "result_units": "0", "projection_bytes": "0"}, "expansion_limits": {"max_candidates": "0"}}},
           "items": [{"request_index": 0, "kind": "temporal-satisfaction", "claim": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "Tank"]}, "occurrence": {"role": "claim", "ordinal": 0}}, "candidates": {"type": "set", "backends": ["fsl-model-check"]}}]
         }
       }

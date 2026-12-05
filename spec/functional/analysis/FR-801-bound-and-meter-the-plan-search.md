@@ -102,7 +102,7 @@ The settings are distinct from the verification planner's
 - Every expression evaluation the search or the checker performs (the
   model's operations, clauses and invariants, the policy clauses, the goal
   and the objective) SHALL charge the evaluation meter, whose limits are the
-  ten `ScalarLimitsV1` counters with the settings `accounting.<counter>`
+  eleven `ScalarLimitsV1` counters with the settings `accounting.<counter>`
   (FR-461 Behavior 6). A meter is built fresh for each request.
 - A denied charge SHALL stop the search. The stop is `incomplete` with
   cause `limit-reached{limit, value, setting}` naming the member or counter,
