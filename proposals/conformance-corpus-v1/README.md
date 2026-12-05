@@ -377,12 +377,12 @@ runner, remains outstanding.
 
 The corpus now authors ten runtime pairs: RUN001, RUN005, RUN008,
 RUN009, RUN010, RUN012, RUN013, RUN015, RUN017 and RUN018, with two extra RUN010 boundary rows,
-plus the RUN014 pair and the RUN019 positive (its refusal is held, see the table).
-All 25 runtime vectors select the existing `run` or `analyze` operation and compare the
+plus the RUN014 pair and the RUN019 pair.
+All 26 runtime vectors select the existing `run` or `analyze` operation and compare the
 native value under `expected.value`: the `filament-outcome/1` envelope, or for the
 specialized RUN017 and RUN019 positives the public native result record
 (the verification-plan record, the synthesis outcome).
-The packet exit codes (RUN017 22 and 20, RUN019 0 and 20, RUN014 refusal 20) are not vector members; they follow from the category
+The packet exit codes (RUN017 22 and 20, RUN019 0 and 20, RUN014 positive 10 and refusal 20) are not vector members; they follow from the category
 (FR-301, FR-824-AC-1: the highest severity wins, so refuted alone is 10 and refuted with a blocked step is 22). The root `result` is
 present, including `null` when the operation has no value. Clause refusals and item dispositions carry their own causes;
 a native request-reader diagnostic may have null cause and locus.
@@ -415,7 +415,7 @@ qualification of every criterion in that capability family.
 | RUN016 | FR-191-AC-7, FR-739: three canonical finite traces, all nine ordered tuples satisfy determinism (exhaustive, uncertified); a fourth trace with duplicate identity `a` is refused at `/traces/3/identity`. | Both vectors are held, not published. A real run of candidate fsl QSL-2855-main-5472f909 refuses both inputs identically with the legacy population reader (`invalid_runtime_input` / `invalid-value`, detail trace `a`, aggregate incomplete): no exhaustive basis, no uncertified certification, no accounting, no item `diagnostics[]` carrier. Keys STD-774 (exhaustive/uncertified mapping) and STD-772 (item-diagnostic carrier), both Done; the producer owner is QSL-4166. The input and oracle packet stays in `fixtures/inputs/run-016*`. |
 | RUN017 | FR-192, FR-824-AC-1, AC-3, AC-6, AC-7; guide fixes Release and its exact missing/wrong-member diagnostic. | Published as a pair, both matching a real run of candidate fsl QSL-2855-main-5472f909 (positive: `safe` refuted, `tested` tested, `timely` blocked, exit 22; refusal: string `seed`, `invalid_runtime_input` / `wrong-value-kind` at `/request/verification_plan/seed`, exit 20). The shared AC26 guard rejects the `verification_plan` selector; it needs its own public result/closure mapping. The FR-753-AC-5 negotiation control is a separate case. |
 | RUN018 | FR-193-AC-7, AC-23 and FR-652; the actual linked reference provider's first lower-corner candidate has v=0,a=1 at time0, refuting TooSlow by exact replay. | Authored full native refutation and all-rate-one Timer admission refusal. The older S4/use_locations receipt remains an observed frontend deviation; it does not qualify hybrid analysis. Official producer qualification remains pending. |
-| RUN019 | FR-194-AC-6: candidate7 validated by the independent checker is published as the positive vector (real run matches, exit 0). | The refusal vector (`missing_declaration` / `missing-name` at `/request/synthesis/declaration`, exit 20, `last_stage` S5) is held, not published. A real run of candidate fsl QSL-2855-main-5472f909 writes `last_stage` null, not S5 (FR-286). Key QSL-4232. Bounded synthesis at S2 (G-145), objective, plan and exhausted-search cases remain separate; QSL-4169 owns the shared specialized-result mapping. |
+| RUN019 | FR-194-AC-6: candidate7 validated by the independent checker is published as the positive vector (exit 0). FR-823-AC-3: selecting the undeclared synthesis `Nope` is published as the refusal vector (`missing_declaration` / `missing-name` at `/request/synthesis/declaration`, exit 20; the `last_stage` S5 member is FSL's FR-1037-AC-3). | Both vectors match a real run of the Driver at `1688649` (FSL `eb8212a9`, which contains QSL-4232's fix #4815/#5021): positive exit 0, refusal exit 20 with `last_stage` S5. The earlier candidate 5472f909 wrote `null` (QSL-4232, Done). Bounded synthesis at S2 (G-145), objective, plan and exhausted-search cases remain separate; QSL-4169 owns the shared specialized-result mapping. |
 | RUN020 | FR-182-AC-1 through AC-5, FR-329-AC-1 through AC-3; accepted fixture-only I11 adapter policy is complete in the guide. | No implemented external-effect consumer for that fixture boundary. No external effect was attempted or qualified. |
 
 Function-call rows use the native `execute` result: a completed value or a
