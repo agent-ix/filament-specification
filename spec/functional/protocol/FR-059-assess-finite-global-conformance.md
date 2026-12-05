@@ -13,6 +13,10 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-058
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-236
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-736
+    type: depends_on
   - target: ix://agent-ix/filament-specification/FR-240
     type: references
   - target: ix://agent-ix/filament-specification/FR-247
@@ -172,6 +176,13 @@ FR-895 leave open, and lists its deltas to that shape:
 - A `window` entry and a `compensation` entry carry `witness` with every
   verdict, not only `violated`: the observations the entry judges.
 - A `compensation` entry may carry `violations` and `awaiting` (below).
+- A `compensation` entry carries the distinct FR-236 outcome of each observed
+  compensation attempt as `attempt_outcomes`, paired with that observation's
+  index; an instance recovery summary is a separate result fact, never an
+  attempt or registration label.
+- A duplicate business effect is a `duplicate-effect` obligation with cause
+  `duplicated`, distinct from delivery duplication and from an identity
+  contradiction refusal.
 - `node` is the obligation's checked identity spelled as FR-990 spells every
   `node`, never a display name; for a channel it is the channel's checked
   identity (the order fixture's channel `Order` is `Order`).
@@ -236,6 +247,45 @@ registering effect observation, then the indices of the registration's
 the index of the selected commit observation when one was observed. It is the
 same whatever the verdict or violation, so an effect or a recovery with no
 attempt is still named.
+
+Each compensation entry also carries `attempt_outcomes`, an array in the order
+of the distinct `compensation-attempt` observations named by its `witness`.
+Each member is `{observation, outcome}`, where `observation` is the zero-based
+index into FR-737's `observations` and `outcome` is that observation's exact
+FR-236 per-attempt label (`failed`, `timed-out`, `pending` or `successful`).
+An attempt replayed with the same complete identity and equal facts contributes
+one member; two labels for one exact attempt/observation pair are an identity
+contradiction and refuse under FR-737. Recovery-relation aggregate outcomes
+remain separate facts and never replace an attempt label.
+
+The result also carries `instance_recovery`, one `{instance, outcome}` fact for
+each protocol instance in the assessed scope. `instance` is that instance's
+FR-287 key; `outcome` is FR-736's exact summary (`untriggered`, `pending`,
+`recovered`, `partially-recovered` or `unrecovered`). The fact is sorted by
+FR-287 instance-key order and is distinct from every compensation entry,
+attempt outcome and recovery-relation fact. A protocol without `on each` has
+one instance fact for its single execution. Apply FR-736's partition exactly:
+`untriggered` when none of the instance's registrations activated; `pending`
+when any activated registration is pending; otherwise `recovered` when all
+activated registrations succeeded, `partially-recovered` when successes
+coexist with a failed or timed-out registration, and `unrecovered` when an
+activated registration exists but none succeeded. These facts derive only
+from registration aggregate recovery facts; absent aggregate facts are not
+substituted with attempt labels.
+
+**Duplicate business effects.** When distinct business-effect keys establish
+the same exact effect occurrence, the assessment publishes one
+`duplicate-effect` obligation for each later distinct effect, with cause
+`duplicated` and `witness` `[first-effect-observation, duplicate-effect-observation]`
+in that order. Select the observations by a deterministic causal linear
+extension: repeatedly choose a causally minimal remaining effect observation;
+when several are minimal, choose the one with the least FR-287 business-effect
+identity key. Each later observation is paired with the first observation in
+that extension. This makes the selected key order independent of array
+position; witness indices still refer to the supplied recording array.
+Replaying either complete effect identity adds no duplicate obligation. A
+reused key with unequal binding facts is instead refused as an identity
+contradiction under FR-737; it is never reported as a duplicate.
 
 **Absence is decided by the closure record, once.** A missing input of a
 compensation entry (registration, forward effect, compensation effect or the
@@ -322,6 +372,8 @@ adding these members is owned by QSL-4281.
 | FR-059-AC-12 | A reader refuses an entry with `verdict` `unknown`, with a `cause` of `Duplicated`, with `obligation.kind` `compensate`, and with a `violations` value `after-commit`, each `invalid_result`/`invalid-value` at its `/obligations/<i>/...` pointer, and an entry with an unlisted member `unknown-member` at `/obligations/<i>/<member>`. | Test (TC-059) |
 | FR-059-AC-13 | A `fifo` channel whose receives reverse their sends' order is `violated`/`misordered` with `witness` the two receive indices in the order observed then the two send indices in the order performed, citing the least reversed pair by earlier send index then later send index; a channel that is both duplicated and misordered reports `duplicated` only. | Test (TC-059) |
 | FR-059-AC-14 | In a closed recording an `at-least-once` send with no delivery makes the `channel-premise` entry `violated`/`missing` with `witness` `[send]`, and the same recording open gives `pending`; a receive correlated to a send of another channel is `violated`/`wrongly-correlated` with `witness` `[receive, send]`, and under a `loss` or `reject` policy whose count-only witness does not apply the entry is `pending`, because occupancy is not defined over a partial order. | Test (TC-059) |
+| FR-059-AC-15 | Each observed compensation attempt publishes one `{observation, outcome}` member in `attempt_outcomes`, ordered by its witness observation and labeled with its exact FR-236 outcome; later recovery does not change those labels. An instance with no activated registration is `untriggered`; an instance with a pending registration is `pending`; otherwise all-success is `recovered`, mixed success and failure or timeout is `partially-recovered`, and activated registrations with no success are `unrecovered`. The result carries this separately as one instance-keyed `instance_recovery` fact. | Test |
+| FR-059-AC-16 | Each `duplicate-effect` obligation for one exact effect occurrence has cause `duplicated` and a witness pairing the first observation with one later observation in the deterministic causal linear extension; ties between unordered effects use the least FR-287 business-effect identity key. Equal replay adds no obligation, and unequal facts for a reused key cause refusal as an identity contradiction. | Test |
 
 ## Dependencies
 
