@@ -781,7 +781,8 @@ fn synthesis_oracle_finds_the_only_square_root_of_49_in_digit() {
 }
 
 #[test]
-#[trace("FR-1037-AC-3")]
+// FSL FR-1037-AC-3 owns the S5 `last_stage` member.
+#[trace("FR-823-AC-3")]
 fn synthesis_refusal_vector_matches_its_packet_and_reaches_s5() {
     let corpus = corpus();
     let vector = vector(&corpus, "V1-RUN-019-refusal");
