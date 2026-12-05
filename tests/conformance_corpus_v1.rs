@@ -60,12 +60,16 @@ fn v1_capabilities(prefix: &str) -> Vec<String> {
         .collect()
 }
 
+const WRONG_WIRE_ID: &str = "V1-TOOL-002-refusal-prove-wrong-wire";
+
 fn v1_evidenced_tool_capabilities() -> [&'static str; 3] {
     ["V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"]
 }
 
 /// Each tool vector currently backed by a runnable CLI path has one positive
-/// execution and one refusal with either a source or invocation locus.
+/// execution and, except V1-TOOL-010 (a recorded README gap), one refusal with
+/// a source or invocation locus. `V1-TOOL-002-refusal-prove-wrong-wire` has no
+/// locus: FR-833-AC-21 defines none.
 #[test]
 #[trace("FR-336-AC-1")]
 fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
@@ -161,6 +165,10 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
             if vector["class"] == "refusal" {
                 assert!(vector["expected"]["code"].as_str().is_some());
                 assert!(vector["expected"]["cause"].as_str().is_some());
+                if vector["id"] == WRONG_WIRE_ID {
+                    assert!(vector["expected"]["details"]["locus"].is_null());
+                    continue;
+                }
                 let locus = &vector["expected"]["details"]["locus"];
                 assert!(locus.is_object(), "{} has a vector locus", vector["id"]);
                 assert!(matches!(
@@ -1336,7 +1344,10 @@ const BACK_GAP_IDS: &[&str] = &[
 /// document member the reader refuses in `details.member` instead.
 fn is_located(vector: &Value) -> bool {
     let details = &vector["expected"]["details"];
-    if vector["subject"]["operation"] == "read-result" {
+    if vector["id"] == WRONG_WIRE_ID {
+        // FR-833-AC-21 defines no locus for the wrong-format refusal.
+        details["locus"].is_null()
+    } else if vector["subject"]["operation"] == "read-result" {
         details["member"].as_str().is_some_and(|member| !member.is_empty())
     } else {
         details["locus"].is_object()
@@ -1444,7 +1455,8 @@ fn section_8_gaps() -> [&'static str; 8] {
 }
 
 /// Every section-8 id is either grounded (a primary row with a positive and a
-/// refusal vector) or a recorded gap with a reason and tracking key.
+/// refusal vector, except V1-TOOL-010, whose refusal is a recorded gap) or a
+/// recorded gap with a reason and tracking key.
 #[test]
 #[trace("FR-336-AC-1")]
 fn section_8_capabilities_are_grounded_or_recorded_gaps() {

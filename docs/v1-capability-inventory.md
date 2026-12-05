@@ -280,10 +280,16 @@ registry, subject, domain and checked claim when adapting it; caller-supplied
 `request_index`, `extent` and `candidates` are forbidden by [FR-833-AC-5](../spec/functional/tooling/FR-833-carry-prove-requests-and-results-as-documents.md#acceptance-criteria).
 
 These recipes define normative observations at their named boundaries.
-Current execution is claimed only for the retained route snapshot. Verified
+No current execution is claimed: the former route snapshots were removed. Verified
 implementation ownership and completed source slices are listed below; tracker
 status alone is never a staged runtime refusal. QSL-4095 removes only the
 `prove` route refusal. Missing selected runs/adapters remain execution work.
+
+V1-BACK-005 has no recipe here. It is a recorded gap in the
+[corpus README](../proposals/conformance-corpus-v1/README.md) (STD-706): its
+routed forms are `generate` with target `proof-harness` (FR-834-AC-19/20) or a
+`prove` `operation-contract` invariant request (FR-833), and no AC fixes an
+observable positive or refusal value for a corpus source.
 
 #### V1-BACK-001 — independent capability selection
 
