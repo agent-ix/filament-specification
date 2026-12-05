@@ -8,10 +8,11 @@ refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
 section-2 V1-TYPE capabilities. Section 3 has pairs for 27 grounded V1-EXPR
 capabilities and records two missing public routes below. Section 4 has 21
 monitor/source pairs with five gaps listed below.
-Grounded backend/tool pairs cover V1-BACK-005, V1-BACK-015, V1-BACK-016,
+Grounded backend/tool pairs cover V1-BACK-015, V1-BACK-016,
 V1-BACK-025, V1-EVID-003, V1-EVID-004, V1-EVID-007, V1-EVID-008 (collection
-and protocol), V1-EVID-009, V1-TOOL-002, V1-TOOL-004, V1-TOOL-010,
-V1-TOOL-011 and V1-TOOL-012. The Protocol section
+and protocol), V1-EVID-009, V1-TOOL-002, V1-TOOL-004, V1-TOOL-011 and
+V1-TOOL-012. V1-TOOL-010 has its analysis positive only; its refusal is a
+recorded gap. The Protocol section
 lists the seven grounded protocol pairs.
 
 The corpus has four top-level members:
@@ -88,12 +89,11 @@ Compile refusals use `native-run-result/2`. Native locations contain
 `locus`. `expected.details.details` selects the command-error details member;
 `expected.details.locus` selects a top-level locus.
 
-The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-005 and
-V1-BACK-025 have primary rows and vectors here. The BACK-005 vectors are a
-historical route snapshot of the pre-read `prove` refusal; the Section-8
-snapshot table below records its flip key and the follow-up that regrounds it.
-BACK-025 records the TLA+ export pair. Every other row of 001 to 024 is a
-recorded gap in the Backend gaps section.
+The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-025 has a
+primary row and vectors in the language-consumer section. BACK-025 records the
+TLA+ export pair. Every other row of 001 to 024 except the result-reader pairs
+BACK-015 and 016 is a recorded gap in the Backend gaps section, including
+V1-BACK-005.
 
 ## Expressions, queries and contracts
 
@@ -158,20 +158,30 @@ invocation as vector metadata; it is not presented as an output source locus.
 The expected code and cause remain the CLI's emitted values. A CLI `--example`
 request is only scaffolding and is not recorded as an execution result.
 
-These three rows are historical route snapshots, taken when `prove` and
-`generate` returned `unsupported_operation` / `operation-not-routed`. They are
-not the current driver behavior: driver main routes both verbs (an
-unrequested `fsl prove` or `fsl generate` now returns `invalid-request`, exit
-20). The route keys have flipped, so the expected outcomes of these vectors no
-longer match driver main. A follow-up under STD-707 (and STD-706 for BACK-005)
-regrounds them from the `native-prove/1` and `native-generate/1` contracts;
-this change does not assert their replacement outcomes.
+`prove` and `generate` were once unrouted and returned
+`unsupported_operation` / `operation-not-routed` (FR-522). Both are now routed
+on the driver (`QSL-4095` `native-prove/1`, `QSL-4100` `native-generate/1`), so
+FR-522's refusal no longer applies to them, and the corpus carries no vector
+for it. The unrouted-route snapshots were replaced under STD-706 and STD-707.
+Expected values below come from the owning requirements, not from running the
+driver.
 
-| Vector | Historical snapshot | Flipped by |
+| Vector | Expected | Owning criterion |
 | --- | --- | --- |
-| `V1-BACK-005-positive`, `V1-BACK-005-refusal` | `unsupported_operation` / `operation-not-routed` (`prove`) | `QSL-4095` (Done) |
-| `V1-TOOL-002-refusal-prove-unrouted` | `unsupported_operation` / `operation-not-routed` (`prove`) | `QSL-4095` (Done); `QSL-66` is only the umbrella |
-| `V1-TOOL-010-refusal-generate-unrouted` | `unsupported_operation` / `operation-not-routed` (`generate`) | `QSL-4100` (spec `STD-759`) |
+| `V1-TOOL-002-refusal-prove-wrong-wire` | Refusal `unknown_wire` / `unsupported-wire`, exit `20`, for `fsl prove` given the `native-analyze/1` request document in `inputs/tool-analyze-request.json`. | `FR-833-AC-21` (FR-833 "Inputs": another `format` refuses `unknown_wire`/`unsupported-wire`, exit `20`) |
+
+The refusal is written after the request is read, so its `details.locus`
+records the CLI invocation as vector metadata (the request path is supplied by
+the input file and is not part of the recorded argv); it is not presented as an
+output source locus. The spec does not fix the payload member that names the
+received format, so the vector asserts none (`details.exit_code` only).
+
+Gaps left by this regrounding. Each is a documented gap, not a guessed value:
+
+| Capability or vector | Why no value is grounded | Key |
+| --- | --- | --- |
+| `V1-TOOL-010-refusal` (a `fsl generate` refusal) | FR-834-AC-4 and "Inputs" refuse a bad request document with category `invalid-request`, exit `20`, but name no code or cause (FR-272 has no `invalid-request` code family), and the typed item refusals (FR-834-AC-6/7) need a registry and a checked-node source locus the spec does not give for a corpus source. | `STD-707`; owner of the code and cause is the FSL catalog (FR-272) and FR-834 |
+| `V1-TOOL-010` generate positive | FR-834-AC-1 requires FR-331 artifact bytes and source map for a supported target; no AC fixes those bytes for a corpus source. | `STD-707`; `QSL-4219` |
 
 The remaining section-8 rows have no vectors and no primary coverage. Each is a
 recorded gap, not a guessed pair. Every recipe in the inventory states that it
@@ -248,8 +258,9 @@ vector, kept as a tracked row:
 
 ## Backend gaps V1-BACK-001 to 024
 
-The Section 7 inventory has 25 V1-BACK rows. V1-BACK-005 and V1-BACK-025 have
-pairs. The 23 rows below (BACK-001 to 024 except 005) have no vector because
+The Section 7 inventory has 25 V1-BACK rows. V1-BACK-025 has a pair, and
+V1-BACK-015 and 016 have result-reader pairs. The 22 rows below (BACK-001 to
+024 except 015 and 016) have no vector because
 each recipe lacks an executable input, a corpus adapter or a measured outcome;
 none is represented by a guessed vector. Each row names its own key. `prove`
 is routed (QSL-4095, Done); where a row needs a prove request, the gap is the
@@ -262,6 +273,7 @@ selected capability runs does not establish that capability's negative case.
 | V1-BACK-002 | Needs the BACK-001 source, a two-item ordered prove request with an unknown-backend sibling (FR-833-AC-9) and, for exhaustion, an independently enumerated charge fixture. Key QSL-4219 (native-prove/1 request authoring). |
 | V1-BACK-003 | The recipe is a contract-ir library reader/lowerer pair over `positive-all-families.json` with `CompleteLoweringProfileV2`; the corpus has no lowering subject, and the `invalid_semantic_graph` refusal has no authored locus. IR-172 and IR-173 are Done; no flip key is inferred. Tracked by STD-706. |
 | V1-BACK-004 | Engine selection (`--engine`) is not a corpus input, the unlinked `aot`/`jit` refusal has no authored code, and the recipe states that no universal CLI refusal spelling exists. IR-94 and IR-95 are Done. Tracked by STD-706. |
+| V1-BACK-005 | Kani contract and harness generation from model domains. The two earlier vectors were `prove` route snapshots of FR-522's pre-read refusal, which no longer applies, and a refusal before the capability runs does not establish its negative case. The routed forms are `generate` with target `proof-harness` (FR-834-AC-19/20, `TC-2119`) or `prove` selecting `BoundedCounter` as an `operation-contract` invariant (FR-833, "Conformance-vector applicability"). The ACs fix the request shape and the context passed to the Kani generator, not the generated bytes or a proved/bounded settlement for a corpus source, and the only typed refusal they define (FR-834-AC-24/25, `unsupported_projection`/`unsupported-requested-capability`) needs a test registry advertising Kani and a declaration locus the spec does not give for a corpus source. Tracked by STD-706; request authoring `QSL-4219`. |
 | V1-BACK-006 | Needs the generated frame harness, installed Kani retained playback and the Twin model; no receipt is captured. Key IR-92. |
 | V1-BACK-007 | Needs the OCL mapper's measured output regions and the typed unrepresented disposition at the mapper; no mapper adapter or measured refusal exists. Keys IR-99 and IR-91. |
 | V1-BACK-008 | Needs the SysML/KerML mapper's measured output and the typed `unrepresented` mapping result; no adapter exists. Keys IR-98 (its project is halted, so the gap may not flip) and IR-91. |

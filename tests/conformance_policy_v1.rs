@@ -325,14 +325,15 @@ fn operation_owned_preflight_rejects_real_ordinary_and_unknown_refusals() {
     // replacement Code-to-category decoder or product execution. TYPE-002's
     // `1 and true` is ordinary ill-typed input. FR-522 explicitly assigns
     // unsupported to an accepted but unrouted command's operation-not-routed
-    // outcome, including the real TOOL-002 prove vector below.
+    // outcome. `prove` is routed, so the real TOOL-002 prove vector below is an
+    // ordinary refusal (`unknown_wire`, exit 20) and fails closed.
     for (id, code, cause, owner_classification) in [
         ("V1-TYPE-002-refusal", "ill_typed", "type-mismatch", false),
         (
-            "V1-TOOL-002-refusal-prove-unrouted",
-            "unsupported_operation",
-            "operation-not-routed",
-            true,
+            "V1-TOOL-002-refusal-prove-wrong-wire",
+            "unknown_wire",
+            "unsupported-wire",
+            false,
         ),
     ] {
         let vector = corpus["vectors"]

@@ -92,7 +92,6 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
     assert_eq!(
         rollup_ids,
         [
-            "V1-BACK-005",
             "V1-BACK-015",
             "V1-BACK-016",
             "V1-EVID-003",
@@ -109,7 +108,20 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
         "tool rollup lists only grounded tool-facing capabilities"
     );
 
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
     for capability in v1_evidenced_tool_capabilities() {
+        // TOOL-010's generate refusal has no spec-defined code or cause; it is
+        // a recorded README gap, not a vector.
+        let classes: &[&str] = if capability == "V1-TOOL-010" {
+            assert!(
+                readme.lines().any(|line| line.starts_with("| `V1-TOOL-010-refusal`")
+                    && line.contains("STD-707")),
+                "V1-TOOL-010's refusal gap is recorded with its key"
+            );
+            &["positive"]
+        } else {
+            &["positive", "refusal"]
+        };
         assert_eq!(
             primary
                 .iter()
@@ -130,8 +142,8 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
                     .iter()
                     .filter(|vector| vector["class"] == class)
                     .count(),
-                1,
-                "{capability} has one {class} vector"
+                usize::from(classes.contains(&class)),
+                "{capability} vector count for {class}"
             );
         }
 
@@ -171,7 +183,7 @@ fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
         .expect("primary coverage is an array");
     let fixture_root =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
-    let capabilities = ["V1-BACK-005", "V1-BACK-025"];
+    let capabilities = ["V1-BACK-025"];
 
     let primary_back: Vec<_> = primary
         .iter()
@@ -216,12 +228,7 @@ fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
             );
         }
         for vector in cases {
-            let expected_consumer = if capability == "V1-BACK-005" {
-                "tool"
-            } else {
-                "language"
-            };
-            assert_eq!(vector["subject"]["consumer_type"], expected_consumer);
+            assert_eq!(vector["subject"]["consumer_type"], "language");
             for file in vector["input"]["files"]
                 .as_array()
                 .expect("vector files are an array")
@@ -240,17 +247,6 @@ fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
                     );
                 }
                 assert!(vector["expected"]["details"]["locus"].is_object());
-            }
-            if capability == "V1-BACK-005" {
-                assert_eq!(vector["subject"]["operation"], "prove");
-                assert_eq!(vector["expected"]["disposition"], "refusal");
-                assert_eq!(vector["expected"]["code"], "unsupported_operation");
-                assert_eq!(vector["expected"]["cause"], "operation-not-routed");
-                assert_eq!(vector["expected"]["details"]["locus"]["kind"], "invocation");
-                assert_eq!(
-                    vector["expected"]["details"]["locus"]["argv"],
-                    json!(["fsl", "prove", "--format", "json"])
-                );
             }
             if capability == "V1-BACK-025" && vector["class"] == "positive" {
                 assert_eq!(vector["expected"]["disposition"], "value");
@@ -1305,14 +1301,16 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
     );
 }
 
-/// V1-BACK capabilities 001 to 024 other than 005 have no vector. Each is
-/// recorded in the README's backend gap tables with a reason and an open key.
-/// BACK-005 is the only pair in the range; BACK-025 is outside it.
+/// V1-BACK capabilities 001 to 024 other than 015 and 016 have no vector. Each
+/// is recorded in the README's backend gap tables with a reason and an open
+/// key. BACK-005's former route-snapshot pair was removed and is a gap.
+/// BACK-025 is outside the range.
 const BACK_GAP_IDS: &[&str] = &[
     "V1-BACK-001",
     "V1-BACK-002",
     "V1-BACK-003",
     "V1-BACK-004",
+    "V1-BACK-005",
     "V1-BACK-006",
     "V1-BACK-007",
     "V1-BACK-008",
@@ -1345,7 +1343,7 @@ fn is_located(vector: &Value) -> bool {
     }
 }
 
-const BACK_PAIR_IDS: &[&str] = &["V1-BACK-005", "V1-BACK-015", "V1-BACK-016"];
+const BACK_PAIR_IDS: &[&str] = &["V1-BACK-015", "V1-BACK-016"];
 
 #[test]
 #[trace("FR-336-AC-1")]
@@ -1423,10 +1421,10 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
         assert!(row.len() > 60, "{gap} states a reason");
     }
 
-    // The BACK-005 vectors are a historical route snapshot, labelled so.
+    // No vector may claim the removed unrouted-verb refusal.
     assert!(
-        readme.contains("historical route snapshot"),
-        "the BACK-005 vectors are labelled a historical route snapshot"
+        !vectors.iter().any(|vector| vector["expected"]["cause"] == "operation-not-routed"),
+        "prove and generate are routed; no vector expects operation-not-routed"
     );
 }
 
@@ -1493,6 +1491,10 @@ fn section_8_capabilities_are_grounded_or_recorded_gaps() {
                 "{capability} is in coverage.primary"
             );
             for class in ["positive", "refusal"] {
+                // TOOL-010's refusal is a recorded README gap (STD-707).
+                if capability == "V1-TOOL-010" && class == "refusal" {
+                    continue;
+                }
                 assert!(
                     cases.iter().any(|vector| vector["class"] == class),
                     "{capability} has a {class} vector"
@@ -1510,7 +1512,7 @@ fn section_8_capabilities_are_grounded_or_recorded_gaps() {
     );
 }
 
-/// A refusal in a V1-TOOL, V1-EVID or V1-BACK-005 vector names a nonempty
+/// A refusal in a V1-TOOL or V1-EVID vector names a nonempty
 /// code, cause and locus; an `unsupported_operation` refusal also names its
 /// flip key. This is a STD-707 corpus rule, not a per-capability FR-336-AC-1
 /// criterion, so it carries no trace tag.
@@ -1520,9 +1522,7 @@ fn tool_refusals_name_code_cause_locus_and_flip_key() {
     let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
     for vector in corpus["vectors"].as_array().expect("vectors") {
         let capability = vector["capability_id"].as_str().expect("capability id");
-        if !(capability.starts_with("V1-TOOL-")
-            || capability.starts_with("V1-EVID-")
-            || capability == "V1-BACK-005")
+        if !(capability.starts_with("V1-TOOL-") || capability.starts_with("V1-EVID-"))
         {
             continue;
         }
