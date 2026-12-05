@@ -339,7 +339,6 @@ fn operation_owned_preflight_rejects_real_ordinary_and_unknown_refusals() {
             "unsupported-wire",
             false,
         ),
-
     ] {
         let vector = corpus["vectors"]
             .as_array()

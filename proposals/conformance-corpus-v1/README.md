@@ -153,7 +153,7 @@ CLI pairs for V1-TOOL-002 (the analyzer's successful result and the `prove`
 wrong-wire refusal), V1-TOOL-004 (format success and its syntax refusal), and
 the analysis positive for V1-TOOL-010, whose `generate` refusal is a recorded
 gap (below). The expected code and cause come from the owning requirements.
-A CLI `--example'
+A CLI `--example`
 request is only scaffolding and is not recorded as an execution result.
 
 `prove` and `generate` were once unrouted and returned
