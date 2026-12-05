@@ -48,6 +48,8 @@ fn protocol_comparison_excludes_only_valid_exploration_counts() {
     for retained in [
         "validate both complete outcomes",
         "canonical unsigned decimal strings",
+        "`U64String`",
+        "18446744073709551615",
         "before applying the comparison projection",
         "all other members",
         "state keys",
@@ -64,4 +66,22 @@ fn protocol_comparison_excludes_only_valid_exploration_counts() {
     assert!(section.contains("FR-425"));
     assert!(section.contains("FR-433"));
     assert!(section.contains("FR-368"));
+}
+
+#[test]
+#[trace("FR-336-AC-19", "FR-336-AC-20")]
+fn comparison_criteria_belong_to_the_acceptance_table() {
+    let (_, acceptance) = CORPUS
+        .split_once("## Acceptance Criteria\n")
+        .expect("acceptance section");
+    let mut lines = acceptance.lines().skip_while(|line| line.is_empty());
+    assert_eq!(lines.next(), Some("| ID | Criteria | Verification |"));
+    let rows: Vec<_> = lines.take_while(|line| line.starts_with('|')).collect();
+    for criterion in ["FR-336-AC-19", "FR-336-AC-20"] {
+        assert!(
+            rows.iter()
+                .any(|line| line.starts_with(&format!("| {criterion} |"))),
+            "{criterion} must be a row in the canonical table"
+        );
+    }
 }

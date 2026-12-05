@@ -311,8 +311,10 @@ For comparison, the consumer SHALL replace just those three values with
 JSON `null` in temporary copies of both validated outcomes, then compare the
 complete copies as typed JSON values. Their original presence and shape
 remain subject to the native outcome contract: where exploration is reported,
-all three counts are canonical unsigned decimal strings within the wire
-count's range. A missing, extra, mistyped or noncanonical count is a mismatch,
+all three counts are canonical unsigned decimal strings of the existing
+[FR-331](FR-331-backend-provider-envelope.md) `U64String` type, from `"0"`
+through `"18446744073709551615"` inclusive. A missing, extra, mistyped,
+out-of-range or noncanonical count is a mismatch,
 not an excluded value. An item on which no exploration ran retains the native
 contract's absence of exploration; the projection creates no member.
 Independently authored expected outcomes may use `"0"` for each excluded
@@ -516,7 +518,6 @@ old expected unsupported result after a fix causes a mismatch deterministically.
 | FR-336-AC-16 | The official host's sole Driver operation-owner callback admits the genuine FR-522 unsupported/unserved expected command outcome through public binding preflight; an ordinary invalid-input refusal rejects, and absent or unknown owner classification fails closed before any bound vector executes. The path uses the supplied owner callback without a consumer whitelist/code map, FSL-to-Driver/Codegen dependency or subprocess fallback. | Test |
 | FR-336-AC-17 | A complete native envelope with a non-first known unserved item reports that Required item gap under either a success or refusal root, with the same result after item permutation or a null-root-result substitution. An unknown item category beside a known unsupported root or item fails closed while retaining known gaps. A mixed envelope receives no exemption even with an exact ticket binding; only an entirely classified whole-vector unsupported outcome remains eligible for the existing policy. | Test |
 | FR-336-AC-18 | A capability with a `coverage.primary` entry requires at least one authored `positive` and one authored `refusal` vector, counted from the corpus whether or not a subject executes them; a corpus copy without one of them for that capability is incomplete and reports the FR-311-AC-5 gap. | Test (TC-231) |
-
 | FR-336-AC-19 | Two otherwise equal complete native protocol exploration outcomes compare equal when only their three well-formed exploration counts differ. Missing, extra, mistyped, out-of-range or noncanonical counts are mismatches before projection; an item with no exploration gains no synthetic counts. Other subjects and operations retain their existing comparison. | Test |
 | FR-336-AC-20 | For the symbolic-capacity deadlock and loop-proof cases, comparison retains the full FR-425/FR-433 initial and post-state keys and the FR-368 repeat-node declaration occurrence at ordinal 0. Changing a key component, transition, capacity, request bound, reached limit, verdict, replay status, item order or anchor remains a mismatch; two repeats have distinct anchors while the invariant and termination items of one repeat share theirs. | Test |
 
