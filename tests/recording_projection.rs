@@ -19,7 +19,18 @@ fn definition_validator(schema: &Value, name: &str) -> jsonschema::Validator {
         "$defs": schema["$defs"],
         "$ref": format!("#/$defs/{name}"),
     });
-    jsonschema::validator_for(&wrapper).expect("recording comparison schema compiles")
+    let registry = jsonschema::Registry::new()
+        .add(
+            "urn:filament:checked-package:v2",
+            parsed(include_str!("../proposals/checked-package-v2/schema.json")),
+        )
+        .expect("existing checked-package schema registers")
+        .prepare()
+        .expect("schema registry prepares");
+    jsonschema::options()
+        .with_registry(&registry)
+        .build(&wrapper)
+        .expect("recording comparison schema compiles")
 }
 
 /// These are schema admission checks on authored comparison values, not
