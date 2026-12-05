@@ -2538,6 +2538,107 @@ fn tc_431_abstract_subject_is_present_exactly_on_a_refinement_item() {
         "the abstract subject's states are its own, not the concrete subject's");
 }
 
+/// Only the composition root adds an exact empty-domain extent arm; ordinary
+/// extents and the existing domainful composition fixture retain their rules.
+#[trace("FR-331-AC-89")]
+#[test]
+fn composition_root_extent_is_additive_and_kind_scoped() {
+    let item_schema = definition("RequestItem");
+    let extent_schema = definition("Extent");
+    let existing = composed(&positive("composition-premises-assumptions-request"));
+    let domainful = &existing["request"]["items"][0];
+    assert!(item_schema.is_valid(domainful), "existing domainful shape");
+    assert!(extent_schema.is_valid(&domainful["extent"]));
+
+    let mut root = domainful.clone();
+    root["extent"] =
+        json!({"classification": "unbounded", "domains": [], "finite_bound_available": false});
+    assert!(item_schema.is_valid(&root), "exact domain-free root");
+    assert!(
+        !extent_schema.is_valid(&root["extent"]),
+        "generic extent remains nonempty"
+    );
+
+    for kind in [
+        "value-validity",
+        "operation-contract",
+        "finite-replay",
+        "temporal-satisfaction",
+        "global-conformance",
+        "monitorability",
+        "local-projection",
+        "refinement",
+        "realizability",
+        "probabilistic-satisfaction",
+        "schedulability",
+        "unknown-kind",
+    ] {
+        let mut other = root.clone();
+        other.as_object_mut().expect("item").remove("premises");
+        other.as_object_mut().expect("item").remove("assumptions");
+        other["kind"] = json!(kind);
+        assert!(
+            !item_schema.is_valid(&other),
+            "empty domains forbidden for {kind}"
+        );
+        if matches!(
+            kind,
+            "value-validity" | "operation-contract" | "temporal-satisfaction"
+        ) {
+            other["extent"] = domainful["extent"].clone();
+            assert!(
+                item_schema.is_valid(&other),
+                "ordinary domainful {kind} remains admitted"
+            );
+        }
+    }
+    let mut absent = root.clone();
+    absent.as_object_mut().expect("item").remove("premises");
+    absent.as_object_mut().expect("item").remove("assumptions");
+    absent.as_object_mut().expect("item").remove("kind");
+    assert!(
+        !item_schema.is_valid(&absent),
+        "absent kind cannot select root arm"
+    );
+    absent["kind"] = Value::Null;
+    assert!(
+        !item_schema.is_valid(&absent),
+        "null kind cannot select root arm"
+    );
+
+    for member in ["classification", "domains", "finite_bound_available"] {
+        let mut missing = root.clone();
+        missing["extent"]
+            .as_object_mut()
+            .expect("extent")
+            .remove(member);
+        assert!(
+            !item_schema.is_valid(&missing),
+            "required root member {member}"
+        );
+    }
+    for (member, value) in [
+        ("classification", json!("bounded")),
+        ("domains", json!({})),
+        ("finite_bound_available", json!(true)),
+        ("finite_bound_available", json!(0)),
+        ("bounds", json!([])),
+        ("extra", json!(false)),
+    ] {
+        let mut malformed = root.clone();
+        malformed["extent"][member] = value;
+        assert!(
+            !item_schema.is_valid(&malformed),
+            "malformed root member {member}"
+        );
+    }
+    root.as_object_mut().expect("item").remove("extent");
+    assert!(
+        item_schema.is_valid(&root),
+        "absent extent remains a negotiation obligation"
+    );
+}
+
 /// The optional abstract protocol reuses the existing strict native carrier;
 /// schema shape is separate from declaration ownership and instance admission.
 #[trace("FR-331-AC-88")]

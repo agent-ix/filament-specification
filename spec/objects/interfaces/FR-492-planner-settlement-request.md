@@ -157,6 +157,12 @@ equal request (FR-488-AC-12).
 
 ### Context-bound composition
 
+The root declaration retains FR-491's domain-free unbounded rule extent,
+without an independent proof-bound substitution. Each component retains its
+own complete request extent; neither the planner work budget nor the root's
+empty domain list removes a component domain or permits finite-prefix evidence
+for an unbounded premise.
+
 When settlement is requested for a composition of an admitted native analyze
 operation, the planner SHALL bind each component slot to that operation's
 original effective component request. The checked declaration owns the

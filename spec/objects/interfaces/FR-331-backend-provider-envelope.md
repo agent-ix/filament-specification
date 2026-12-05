@@ -628,6 +628,19 @@ FR-364 and FR-368 read: each document located by its `{authority, identity}` or
 domain-package identity, ordered by that key, each key once. `request.deadline_ms` is the provider deadline
 in milliseconds (FR-462).
 
+### Domain-free composition root
+
+FR-491's root premise-discharge rule has exactly the extent
+`{classification: "unbounded", domains: [], finite_bound_available: false}`,
+without `bounds` or extra members. Only a request item whose `kind` is
+`composition` may use this additive wire arm. The generic extent arm retains
+its nonempty unbounded domains and remains shape-admitted for composition
+items with independent domains; schema admission does not establish that such
+domains belong to the declared operation. A semantic reader of an actual
+FR-491 root SHALL reject borrowed or invented domains. Component requests keep
+their own full nonempty domains. Missing extent retains FR-290's absent-extent
+handling; absent, null and unknown kinds cannot select the new arm.
+
 ### Items
 
 - `request_index` is the item's zero-based position. Dispositions, results,
@@ -1707,6 +1720,8 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-86 | FR-739's worked direct finite-population proof uses the existing `exhaustive` basis with `uncertified`, never `bounded-proof{checks}` or `certified` without a positive core check. Requiring certification gives `inconclusive` with `proof-not-certified{basis, certification}` and no certification member on the record. This supplied-data mapping does not admit an unchecked closed explored-model-graph proof or replace its `certificate-unchecked` settlement. | Test |
 | FR-331-AC-87 | When a load-buffering diagnostic frontier encounters FR-145-AC-15's semantic-incomplete source result, its incomplete stream carries a distinct `semantic-incomplete` cause containing exactly FR-323-AC-52's `code`, `cause`, `fields`, `location` and full FR-207 `value_path`; the path preserves the selected observation, root subject and every typed step, and ends in the index of the unavailable occurrence. It is never represented as `native-stopped` or as an admission-path subset. Missing/extra members, an empty path, a path without its FR-207 root or index, and another code/cause pair are refused; the strict reader verifies that the root/path identify `q` and `u` as FR-145-AC-15 requires. Source `usize` indices and ordinals round-trip through a JSON integer at or below `9007199254740991` and a canonical `U64String` above it; unsafe numbers and safe-range string aliases refuse. The verdict and verdict accounting are unchanged. | Test (TC-431) |
 | FR-331-AC-88 | The Temporal schema admits optional `abstract_subject.protocol` with the existing closed protocol/over/roles/capacities selection and existing role provenance members, rejects unknown nested members and malformed instance or capacity fields, and preserves model-only requests without protocol. Schema admission does not establish declaration ownership or binding equality; the reader checks them under FR-368-AC-28. | Test |
+
+| FR-331-AC-89 | The request-item schema admits exactly the domain-free composition-root extent in its additive composition-only arm, preserves the existing domainful composition shape, and rejects the same empty-domain extent for every other kind and absent/null/unknown kinds. In the new arm it rejects a true or missing finite-bound flag, missing domains, bounds and extra members; the generic unbounded extent still requires at least one domain. Shape admission does not authorize borrowed domains on a declared FR-491 root. | Test |
 
 ## Dependencies
 

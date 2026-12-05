@@ -373,7 +373,7 @@
         "request_index": {"description": "FR-331 (defined), AD-016: the item's zero-based position; dispositions, results, counterexamples, artifacts and accounting join on it.", "$ref": "#/$defs/Count"},
         "kind": {"description": "FR-290: the item's one required kind; absent or null settles absent-kind, any other label unknown-kind.", "oneOf": [{"type": "string"}, {"type": "null"}]},
         "claim": {"description": "FR-331 (defined): the requested claim, by its checked-package node and occurrence.", "$ref": "#/$defs/Locus"},
-        "extent": {"description": "FR-290, ADR-014 (#222): the extent and its classification; absent settles absent-extent.", "$ref": "#/$defs/Extent"},
+        "extent": {"description": "FR-290, ADR-014 (#222): the extent and its classification; absent settles absent-extent. The item-kind conditional below adds the exact domain-free composition-root arm."},
         "backend": {"description": "FR-290: the backend the caller names.", "$ref": "#/$defs/BackendId"},
         "candidates": {"$ref": "#/$defs/Candidates"},
         "options": {"description": "FR-331, FR-196: backend options for this item.", "$ref": "#/$defs/StringMap"},
@@ -391,6 +391,7 @@
         "assessed_root": {"description": "FR-331 Items, FR-351 Assessed subject's root: the claim's assessed-subject root of a local-projection or realizability item, an FR-207 root with an object subject. Part of request identity. No member is required here: the provider declines an item whose root, observation, subject or FR-207 subject member is absent (invalid_runtime_input/missing-member), so the subject's FR-207 members are checked by the provider, not by this schema.", "type": "object", "properties": {"observation": {}, "subject": {"type": "object", "properties": {"tag": {"const": "object"}}}}, "additionalProperties": false}
       },
       "allOf": [
+        {"description": "FR-491, FR-331: only composition may add the exact domain-free root extent; generic domainful extents remain shape-admitted. Readers verify declaration ownership independently.", "if": {"required": ["kind"], "properties": {"kind": {"const": "composition"}}}, "then": {"properties": {"extent": {"anyOf": [{"$ref": "#/$defs/Extent"}, {"$ref": "#/$defs/CompositionRootExtent"}]}}}, "else": {"properties": {"extent": {"$ref": "#/$defs/Extent"}}}},
         {"description": "FR-331 Items: assessed_root belongs to a local-projection or realizability item only.", "if": {"required": ["assessed_root"]}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["local-projection", "realizability"]}}}},
         {"description": "FR-491: premises belongs to a composition item only.", "if": {"required": ["premises"]}, "then": {"required": ["kind"], "properties": {"kind": {"const": "composition"}}}},
         {"description": "FR-491: assumptions requires premises; the premises rule above confines both to a composition item.", "if": {"required": ["assumptions"]}, "then": {"required": ["premises"]}},
@@ -444,6 +445,17 @@
         {"if": {"required": ["kind"], "properties": {"kind": {"const": "recursive"}}}, "then": {"properties": {"bound": {"properties": {"type": {"const": "depth"}}}}}},
         {"if": {"required": ["kind"], "properties": {"kind": {"enum": ["quantity", "loop", "infinite-trace"]}}}, "then": false}
       ],
+      "additionalProperties": false
+    },
+    "CompositionRootExtent": {
+      "description": "FR-491: unrestricted premise-discharge rule with no independent quantified domain or B-4 substitution; not an exemption for ordinary domain-owning items.",
+      "type": "object",
+      "required": ["classification", "domains", "finite_bound_available"],
+      "properties": {
+        "classification": {"const": "unbounded"},
+        "domains": {"type": "array", "maxItems": 0},
+        "finite_bound_available": {"const": false}
+      },
       "additionalProperties": false
     },
     "Extent": {
