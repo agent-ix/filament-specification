@@ -90,13 +90,27 @@ original request indices 1 and 2. Dedicated component package and assumption
 metadata occurs only on the slot identities. A source-derived key with empty
 initial-state/universe arrays is not a substitute.
 
-These pairs remain unqualified draft input. In particular, the native echoes
-spell their extent as `unbounded` with `finite_bound_available: false`, without
-`domains`; the public FR-331 JSON schema's unbounded branch requires `domains`.
-That native-echo/schema discrepancy must be resolved before schema admission or
-runtime qualification can be claimed. The draft preserves the original echoes
-rather than inventing a domain declaration. Actual contextual read/settle checks,
-package handoffs and independent review also remain pending.
+The refreshed original component echoes retain both actual unbounded domains:
+the clause's `infinite-trace` domain and the original Counter `population`
+domain, with `finite_bound_available: false`. The root retains its separately
+specified empty-domain composition-rule extent. Genuine source admission and
+native compilation with a package handoff produced identical structural keys
+and effective requests; neither authoring path called settlement or produced
+the supplied result entries. Slot keys are unchanged by this metadata refresh.
+
+These pairs remain unqualified draft input. Checking the original root against
+the public FR-331 `RequestItem` schema admits it, and every supplied result entry
+passes the `Result` schema. The complete component requests still fail shape
+validation: their original structural node keys contain nested
+`{ordinal, package, path}` objects inside `claim.node.path` and the trace domain's
+node path, whereas public NodeId path members are strings, node indices or
+operand slots. Their initial-state and universe references also carry
+`authority`, which the closed public document-reference shape rejects. The
+draft preserves these original request echoes rather than translating them or
+weakening the public schema. The representation bridge must be resolved before
+full pair schema admission or runtime qualification can be claimed. Actual
+contextual read/settle checks, package execution and independent review also
+remain pending; structural handoff parity alone supplies no settlement result.
 
 | Input mutation | Expected candidate | Boundary |
 | --- | --- | --- |
