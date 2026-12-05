@@ -1,0 +1,1 @@
+{"items":[{"claim_name":"SysCycleAG","label":"unsupported","settled_by":"disposition","backend":null,"basis":null,"diagnostic":{"code":"unsupported_projection","cause":"unsupported-requested-capability","detail":{"kind":"composition","form":"fixed-point","cycles":[["PB::Capped","PA::Bounded"]]}}},{"claim_name":"Local","label":"proved"}]}

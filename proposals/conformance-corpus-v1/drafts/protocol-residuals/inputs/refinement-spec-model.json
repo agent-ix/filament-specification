@@ -1,0 +1,216 @@
+{
+  "canonicalization": {
+    "algorithm": "rfc8785-v1"
+  },
+  "constructs": [
+    {
+      "construct": {
+        "identity": "none",
+        "meaning": "filament.meaning.model.object-type/v1",
+        "members": {},
+        "shape": "record"
+      },
+      "kind": {
+        "module": "example/counter-spec",
+        "name": "object_type"
+      },
+      "moduleVersion": "1.0.0"
+    },
+    {
+      "construct": {
+        "identity": "none",
+        "meaning": "filament.meaning.model.population/v1",
+        "members": {},
+        "shape": "record"
+      },
+      "kind": {
+        "module": "example/counter-spec",
+        "name": "population"
+      },
+      "moduleVersion": "1.0.0"
+    },
+    {
+      "construct": {
+        "identity": "none",
+        "meaning": "filament.meaning.model.value-type/v1",
+        "members": {},
+        "shape": "record"
+      },
+      "kind": {
+        "module": "example/counter-spec",
+        "name": "value_type"
+      },
+      "moduleVersion": "1.0.0"
+    }
+  ],
+  "contractVersion": "2.0.0",
+  "extensions": [],
+  "occurrences": [],
+  "package": {
+    "identity": "example/counter-spec",
+    "mappingVersions": [],
+    "profileVersions": [],
+    "version": "1.0.0"
+  },
+  "populations": [
+    {
+      "displayName": "ix://example/counter-spec/counters",
+      "extent": "closed",
+      "identity": "ix://example/counter-spec/counters",
+      "kind": {
+        "module": "example/counter-spec",
+        "name": "population"
+      },
+      "members": [
+        "ix://example/counter-spec/Counter"
+      ],
+      "origin": {
+        "generated": {
+          "generatorIdentity": "ix://example/counter-spec/counters",
+          "generatorVersion": "1.0.0",
+          "inputIdentities": [
+            "ix://example/counter-spec/counters"
+          ]
+        }
+      }
+    }
+  ],
+  "source": {
+    "dialect": "spec-bundle",
+    "identity": "ix://example/counter-spec/spec",
+    "version": "1.0.0"
+  },
+  "types": [
+    {
+      "constraints": [
+        {
+          "appliesTo": "ix://filament/native/Integer",
+          "diagnosticCode": "bound.min",
+          "identity": "ix://example/counter-spec/Level/constraints/min",
+          "keyword": "min",
+          "operands": {
+            "value": "0"
+          },
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://example/counter-spec/Level",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://example/counter-spec/Level"
+              ]
+            }
+          }
+        },
+        {
+          "appliesTo": "ix://filament/native/Integer",
+          "diagnosticCode": "bound.max",
+          "identity": "ix://example/counter-spec/Level/constraints/max",
+          "keyword": "max",
+          "operands": {
+            "value": "2"
+          },
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://example/counter-spec/Level",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://example/counter-spec/Level"
+              ]
+            }
+          }
+        }
+      ],
+      "displayName": "ix://example/counter-spec/Level",
+      "extensions": [],
+      "identity": "ix://example/counter-spec/Level",
+      "kind": {
+        "module": "example/counter-spec",
+        "name": "value_type"
+      },
+      "origin": {
+        "generated": {
+          "generatorIdentity": "ix://example/counter-spec/Level",
+          "generatorVersion": "1.0.0",
+          "inputIdentities": [
+            "ix://example/counter-spec/Level"
+          ]
+        }
+      },
+      "roles": [],
+      "scalar": "integer",
+      "unknownPolicy": "reject"
+    },
+    {
+      "constraints": [],
+      "displayName": "ix://example/counter-spec/Counter",
+      "extensions": [],
+      "fields": [
+        {
+          "defaultKind": "none",
+          "identity": "ix://example/counter-spec/Counter/value",
+          "multiplicity": {
+            "lower": 1,
+            "ordered": false,
+            "unique": true,
+            "upper": 1
+          },
+          "name": "value",
+          "nullable": false,
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://example/counter-spec/Counter/value",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://example/counter-spec/Counter/value"
+              ]
+            }
+          },
+          "presence": "required",
+          "typeRef": "ix://example/counter-spec/Level"
+        }
+      ],
+      "identity": "ix://example/counter-spec/Counter",
+      "kind": {
+        "module": "example/counter-spec",
+        "name": "object_type"
+      },
+      "operations": [
+        {
+          "frame": {
+            "creates": [],
+            "deletes": [],
+            "modifies": [
+              "ix://example/counter-spec/Counter/value"
+            ]
+          },
+          "identity": "ix://example/counter-spec/Counter/inc",
+          "name": "inc",
+          "origin": {
+            "source": {
+              "path": "spec.fspec",
+              "sourceIdentity": "ix://example/counter-spec/spec",
+              "startColumn": 1,
+              "startLine": 1
+            }
+          },
+          "params": [],
+          "post": [],
+          "pre": []
+        }
+      ],
+      "origin": {
+        "generated": {
+          "generatorIdentity": "ix://example/counter-spec/Counter",
+          "generatorVersion": "1.0.0",
+          "inputIdentities": [
+            "ix://example/counter-spec/Counter"
+          ]
+        }
+      },
+      "relationships": [],
+      "roles": [],
+      "supertypes": [],
+      "unknownPolicy": "reject"
+    }
+  ]
+}

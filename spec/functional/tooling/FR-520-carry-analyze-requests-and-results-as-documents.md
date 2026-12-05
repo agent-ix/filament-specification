@@ -302,6 +302,47 @@ Selecting `max_depth: 1` must retain a non-conclusive bounded result, and
 unstated realizability role knowledge must remain non-conclusive; neither
 may be promoted to `proved` by this mapping.
 
+### Context-bound planner settlement
+
+An admitted native analyze operation may settle a selected composition from
+an FR-492 settlement document. The selected request index names an existing
+effective composition request, including its original component requests;
+it does not authorize a caller-created item. Source and admitted-package
+routes retain their original package, dependency and document owners, the
+effective profile/override certification policy and the original cumulative
+native accounting owner throughout binding, admission and settlement.
+FR-492 "Context-bound composition" defines full pair/key matching and the
+separate planner work bound.
+
+Canonical request meaning SHALL preserve the authored selections and all
+effective request echoes as distinct ordered sets, with their original
+resolver provenance. Derived component requests do not make a request invalid
+merely because their count differs from the authored selection count.
+Required-item status comes from that same derivation provenance, not an
+unrelated authored item's array position. The native persisted-result reader
+checks actual retained package and document bytes: an older result is refused
+at `/meaning` after the bytes of a snapshot or universe change under its
+unchanged document label.
+
+### Abstract protocol selection and replay
+
+A native refinement item's `temporal.abstract_subject` may carry `protocol`
+in the existing strict protocol-selection spelling `{protocol, over, roles,
+capacities}`. The declaration owns the abstract package, protocol clause and
+role bindings. Its actual abstract models and documents own admission of the
+selected object instance and capacities. The producer SHALL retain the
+admitted selection and binding in its request echo, canonical identity,
+checking and replay, including after checked-package admission. It SHALL
+refuse an unresolved owner, changed declaration role binding or unsupported
+override before execution; it cannot substitute the concrete/root model.
+Model-only refinement keeps its existing shape when `protocol` is absent.
+
+The native refinement result retains the actual typed replay settlement
+according to FR-379 "Native replay result". The public outcome schema and
+its strict reader admit the three statuses with their actual cause or limit,
+and retain a protocol-refinement target. A synthetic success Boolean is not
+replay evidence.
+
 ## Result schema
 
 The analyze result is a `filament-outcome/1` document, so its schema is the
@@ -360,6 +401,8 @@ a character from U+E000 to U+FFFF.
 | FR-520-AC-15 | The worked population refusal has exactly one native diagnostic at `items[0].diagnostics[0]`, retaining the stated code, cause, original message, selected document identity, caller path and population-relative pointer. No copy appears in root diagnostics and no locus is injected into the closed terminal diagnostic. Independently changing document identity, pointer, known path or message, omitting a required Document-locus member, or duplicating the native entry fails the contract; supplying the same document without a path retains the identity and pointer with `path:null`. A well-formed population adds no admission diagnostic, and an existing unusable-provider-counterexample diagnostic retains its separate `{code,cause,reason}` spelling. | Test |
 | FR-520-AC-16 | A `native-analyze/1` source request carrying `clocks` `{"events":{"kind":"event_position","sequence_authority":"events"}}` over `temporal Unused using ep over (s: Sample) clock "events" on origin {...}` compiles the clause with an `event_position` binding named `events` and settles the item; the same request without `clocks` refuses `invalid-request`, exit `20`, `details.cause` `missing-clock-selection`; `clocks` beside `package` refuses the whole request `invalid-request`, exit `20`, naming `clocks`. | Test (TC-2120) |
 | FR-520-AC-17 | A request whose `extensions` member supplies one valid FSL FR-660 entry is admitted on the source route, where the unit that selects it compiles, and on the package route, where the entry is the definition catalog the package is read against. Over the checked package of FSL FR-660-AC-1's `retention` unit extended with `function Small using v(n: Int[0, 9]): Boolean pure { n <= 9 }` (which selects `agent-ix`/`ext.retention`), the package request carrying FR-467-AC-1's `retention` entry and the item `{claim: "Small", kind: "value-validity"}` is admitted and settles that item, and the same request without the entry, or with only `agent-ix`/`ext.other`, refuses at the catalog link. An entry missing `file` (FSL FR-660-AC-4) refuses `invalid-request` at stage `request`, naming the member `file` of that entry, on both routes before any file other than the request is read. | Test (TC-2120) |
+| FR-520-AC-18 | A selected `SysAGRely` source or admitted-package invocation binds settlement to its original effective component requests, document provision, effective certification policy and spent native accounting owner. Its canonical request includes authored selections and all effective derived echoes despite unequal counts, with required status from resolver provenance. Changing only same-label snapshot/universe bytes causes the native persisted-result reader to refuse the earlier result at `/meaning`; arbitrary uncertified FR-492 premise pairs establish no historical byte provenance. | Test |
+| FR-520-AC-19 | A source or admitted-package protocol refinement retains `temporal.abstract_subject.protocol`, its declared owner/clause, exact role bindings, admitted object/capacities and abstract initial states through echo, canonical identity, checking, replay and output generation. Changed owner/clause/role selections refuse before execution, an unsupported package execution path is not replaced with root-model execution, and model-only requests remain valid with no protocol member. | Test |
 
 ## Dependencies
 

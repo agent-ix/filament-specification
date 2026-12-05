@@ -2501,7 +2501,8 @@ fn tc_431_loop_items_without_a_protocol_profile_have_no_wire_request() {
 }
 
 /// FR-368-AC-19, FR-377-AC-17 and FR-331-AC-47: `abstract_subject` is present
-/// exactly on a refinement item and has exactly its two members.
+/// exactly on a refinement item, with its original members and optional
+/// protocol selection.
 #[trace("TC-431", "FR-368-AC-19")]
 #[trace("TC-431", "FR-377-AC-17")]
 #[trace("TC-431", "FR-331-AC-47")]
@@ -2537,6 +2538,81 @@ fn tc_431_abstract_subject_is_present_exactly_on_a_refinement_item() {
         "the abstract subject's states are its own, not the concrete subject's");
 }
 
+/// The optional abstract protocol reuses the existing strict native carrier;
+/// schema shape is separate from declaration ownership and instance admission.
+#[trace("FR-331-AC-88")]
+#[test]
+fn abstract_protocol_selection_is_optional_and_closed() {
+    let temporal = definition("Temporal");
+    let document = composed(&positive("derived-items-request"));
+    let model = &document["request"]["items"][2]["temporal"];
+    assert!(
+        temporal.is_valid(model),
+        "model-only refinement remains admitted"
+    );
+    let mut protocol = model.clone();
+    protocol["abstract_subject"]["protocol"] = json!({
+        "protocol": "Twice",
+        "over": {"reference": {"population": "ix://example/counter-spec/counters", "key": "c"}},
+        "roles": {"w": {"type": "model-binding", "selection": "example/counter-spec"}},
+        "capacities": {"mailbox": "2"},
+    });
+    assert!(
+        temporal.is_valid(&protocol),
+        "protocol binding follows the existing carrier"
+    );
+
+    for pointer in [
+        "/abstract_subject/protocol/extra",
+        "/abstract_subject/protocol/over/extra",
+        "/abstract_subject/protocol/over/reference/extra",
+        "/abstract_subject/protocol/roles/w/extra",
+    ] {
+        let mut extra = protocol.clone();
+        let (parent, member) = pointer.rsplit_once('/').expect("member pointer");
+        extra.pointer_mut(parent).expect("existing parent")[member] = json!(true);
+        assert!(!temporal.is_valid(&extra), "unknown member {pointer}");
+    }
+    for (pointer, value) in [
+        ("/abstract_subject/protocol/protocol", json!(false)),
+        ("/abstract_subject/protocol/over/reference/key", json!(5)),
+        ("/abstract_subject/protocol/capacities/mailbox", json!(2)),
+        ("/abstract_subject/protocol/capacities/mailbox", json!("02")),
+        ("/abstract_subject/protocol/roles/w/type", json!("port")),
+    ] {
+        let mut malformed = protocol.clone();
+        *malformed.pointer_mut(pointer).expect("existing member") = value;
+        assert!(!temporal.is_valid(&malformed), "malformed member {pointer}");
+    }
+    let mut no_name = protocol.clone();
+    no_name["abstract_subject"]["protocol"]
+        .as_object_mut()
+        .expect("selection")
+        .remove("protocol");
+    assert!(
+        !temporal.is_valid(&no_name),
+        "a selection names its protocol"
+    );
+
+    let identity = json!({"authority": "test", "identity": "role"});
+    protocol["abstract_subject"]["protocol"]["roles"]["w"]["expected_role_spec"] = identity.clone();
+    protocol["abstract_subject"]["protocol"]["roles"]["w"]["selected_scope"] = identity.clone();
+    protocol["abstract_subject"]["protocol"]["roles"]["w"]["quire_assignment"] = json!({
+        "declaration": identity, "principal": identity, "role_spec": identity,
+        "assigned_principal": identity, "assigned_role": identity, "assignment": identity,
+        "applies_to_scope": [identity], "classification": "effective",
+    });
+    assert!(
+        temporal.is_valid(&protocol),
+        "existing role provenance remains representable"
+    );
+    protocol["abstract_subject"]["protocol"]["roles"]["w"]["quire_assignment"]["extra"] =
+        json!(true);
+    assert!(
+        !temporal.is_valid(&protocol),
+        "role provenance is closed too"
+    );
+}
 /// FR-368-AC-19 and FR-331-AC-47: the abstract subject's `identity` names a
 /// package of `request.dependencies`. The schema cannot say so (it relates two
 /// members), so this is the reader obligation, checked against the positive

@@ -181,11 +181,15 @@ supplies no other assumptions:
 - **FR-492 route.** A planner-local item has no FR-331 `composition` item, and
   `G`'s own item carries no assumptions. The `component-guarantee` slot key
   therefore carries the set itself: FR-492 "Request" adds to that slot's key the
-  member `assumptions`, the strictly ascending array of the `slots` indices of
+  members `component_package` and `assumptions`: the original owning component
+  package identity and the strictly ascending array of the `slots` indices of
   the peer `component-guarantee` slots (the same indices as `premises`, since
   `slots` and `premises` follow the one derived order). In a fixed-point round
   it is the exact intersection of that declared set with the previous round's
   proved set. A result for `G` checked under another subset is another key.
+  These are dedicated slot-key members, not additions to the closed temporal
+  subject. An operation-bound key retains its original effective subject and
+  settings under FR-492 "Context-bound composition".
 
 No assumption is a proof: it names the peer guarantee whose own settlement the
 composition still needs (FR-489 "Discharge").

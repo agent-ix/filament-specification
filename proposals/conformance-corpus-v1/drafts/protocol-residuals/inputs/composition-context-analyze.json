@@ -1,0 +1,81 @@
+{
+  "format": "native-analyze/1",
+  "request": {
+    "documents": [
+      {
+        "file": "composition-start.json"
+      }
+    ],
+    "invocation": {
+      "authority": "test",
+      "identity": "analyze",
+      "revision": "1",
+      "revision_namespace": "test"
+    },
+    "items": [
+      {
+        "claim": "SysAGRely",
+        "kind": "composition"
+      }
+    ],
+    "libraries": [
+      {
+        "identity": "test/part-a",
+        "source": {
+          "authority": "test",
+          "document": "Component",
+          "file": "composition-part-a.native",
+          "formal_revision": 1,
+          "identity": "part-a.fsl"
+        }
+      },
+      {
+        "identity": "test/part-b",
+        "source": {
+          "authority": "test",
+          "document": "Component",
+          "file": "composition-part-b.native",
+          "formal_revision": 1,
+          "identity": "part-b.fsl"
+        }
+      }
+    ],
+    "models": [
+      {
+        "format": "semantic-ir/2.0.0",
+        "source": {
+          "authority": "test",
+          "document": "Counter",
+          "file": "composition-model.json",
+          "formal_revision": 1,
+          "identity": "counter-model"
+        }
+      }
+    ],
+    "program": {
+      "source": {
+        "authority": "test",
+        "document": "AnalyzeUnit",
+        "file": "composition-system.native",
+        "formal_revision": 1,
+        "identity": "analyze-unit"
+      }
+    },
+    "require_certified": false,
+    "subject": {
+      "initial_states": [
+        {
+          "authority": "test",
+          "identity": "start"
+        }
+      ],
+      "universes": [
+        {
+          "authority": "test",
+          "identity": "start"
+        }
+      ],
+      "proof_bounds": []
+    }
+  }
+}

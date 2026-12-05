@@ -1599,6 +1599,16 @@ configured replay/evaluation work limits apply before allocation and during
 validation; exhausting them follows the existing incomplete/failure contract
 and never yields a decisive refutation from unchecked evidence.
 
+### Protocol refinement and composition slot metadata
+
+A refinement item's `temporal.abstract_subject` may carry the existing strict
+FR-520 protocol selection as `protocol`. It retains the declared abstract
+owner and clause, selected instance, capacities and role bindings as
+FR-368-AC-28 requires. The closed temporal subject gains no component-owner
+or assumption members: FR-492 slot identities carry `component_package` and
+`assumptions` separately, while complete premise request items retain their
+original temporal subjects and settings unchanged.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -1689,6 +1699,7 @@ and never yields a decisive refutation from unchecked evidence.
 | FR-331-AC-85 | For an EN-5 item using `exact_prob.max_automaton_states` 17 and invoking an independently defaulted EN-6 auxiliary pass with `zone_check.max_automaton_states` 1048576, `accounting.limits.max_automaton_states` is the JSON number 17; auxiliary completion or an auxiliary stop does not replace it with 1048576 or alone add `max_automaton_states` to `reached`. The map retains other consumed item-owned limits and their defaults, including a task-automaton item's explicitly assigned `max_check_work`, but excludes independent auxiliary limits, host compilation/provision budgets and computed ceilings. Existing governing-setting attribution and stage-specific stop routing remain unchanged. | Analysis |
 | FR-331-AC-86 | FR-739's worked direct finite-population proof uses the existing `exhaustive` basis with `uncertified`, never `bounded-proof{checks}` or `certified` without a positive core check. Requiring certification gives `inconclusive` with `proof-not-certified{basis, certification}` and no certification member on the record. This supplied-data mapping does not admit an unchecked closed explored-model-graph proof or replace its `certificate-unchecked` settlement. | Test |
 | FR-331-AC-87 | When a load-buffering diagnostic frontier encounters FR-145-AC-15's semantic-incomplete source result, its incomplete stream carries a distinct `semantic-incomplete` cause containing exactly FR-323-AC-52's `code`, `cause`, `fields`, `location` and full FR-207 `value_path`; the path preserves the selected observation, root subject and every typed step, and ends in the index of the unavailable occurrence. It is never represented as `native-stopped` or as an admission-path subset. Missing/extra members, an empty path, a path without its FR-207 root or index, and another code/cause pair are refused; the strict reader verifies that the root/path identify `q` and `u` as FR-145-AC-15 requires. Source `usize` indices and ordinals round-trip through a JSON integer at or below `9007199254740991` and a canonical `U64String` above it; unsafe numbers and safe-range string aliases refuse. The verdict and verdict accounting are unchanged. | Test (TC-431) |
+| FR-331-AC-88 | The Temporal schema admits optional `abstract_subject.protocol` with the existing closed protocol/over/roles/capacities selection and existing role provenance members, rejects unknown nested members and malformed instance or capacity fields, and preserves model-only requests without protocol. Schema admission does not establish declaration ownership or binding equality; the reader checks them under FR-368-AC-28. | Test |
 
 ## Dependencies
 

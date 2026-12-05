@@ -96,6 +96,50 @@
       "properties": {"identity": {"$ref": "#/$defs/Nonempty"}},
       "additionalProperties": false
     },
+    "ProtocolSelection": {
+      "description": "FR-368/FR-520: the existing native protocol selection; declaration ownership and binding equality are reader obligations.",
+      "type": "object",
+      "required": ["protocol"],
+      "properties": {
+        "protocol": {"$ref": "#/$defs/Nonempty"},
+        "over": {"oneOf": [{"type": "null"}, {"type": "object", "required": ["reference"], "properties": {"reference": {"type": "object", "required": ["population", "key"], "properties": {"population": {"$ref": "#/$defs/Nonempty"}, "key": {"$ref": "#/$defs/Nonempty"}}, "additionalProperties": false}}, "additionalProperties": false}]},
+        "roles": {"type": "object", "additionalProperties": {"$ref": "#/$defs/ProtocolRoleSelection"}},
+        "capacities": {"type": "object", "additionalProperties": {"$ref": "#/$defs/U64String"}}
+      },
+      "additionalProperties": false
+    },
+    "ProtocolRoleSelection": {
+      "type": "object",
+      "required": ["type", "selection"],
+      "properties": {
+        "type": {"const": "model-binding"},
+        "selection": {"$ref": "#/$defs/Package"},
+        "expected_role_spec": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/QuireIdentity"}]},
+        "selected_scope": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/QuireIdentity"}]},
+        "quire_assignment": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/QuireRoleAssignmentSelection"}]}
+      },
+      "additionalProperties": false
+    },
+    "QuireIdentity": {
+      "type": "object", "required": ["authority", "identity"],
+      "properties": {"authority": {"$ref": "#/$defs/Nonempty"}, "identity": {"$ref": "#/$defs/Nonempty"}},
+      "additionalProperties": false
+    },
+    "QuireRoleAssignmentSelection": {
+      "type": "object",
+      "required": ["declaration", "principal", "role_spec", "assigned_principal", "assigned_role", "assignment", "applies_to_scope", "classification"],
+      "properties": {
+        "declaration": {"$ref": "#/$defs/QuireIdentity"},
+        "principal": {"$ref": "#/$defs/QuireIdentity"},
+        "role_spec": {"$ref": "#/$defs/QuireIdentity"},
+        "assigned_principal": {"$ref": "#/$defs/QuireIdentity"},
+        "assigned_role": {"$ref": "#/$defs/QuireIdentity"},
+        "assignment": {"$ref": "#/$defs/QuireIdentity"},
+        "applies_to_scope": {"type": "array", "items": {"$ref": "#/$defs/QuireIdentity"}},
+        "classification": {"enum": ["not_yet_effective", "effective", "expired", "out_of_scope"]}
+      },
+      "additionalProperties": false
+    },
     "ProvisionEntry": {
       "description": "FR-331 (defined): one byte-provision document: its identity and its bytes.",
       "type": "object",
@@ -514,7 +558,8 @@
           "required": ["identity", "initial_states"],
           "properties": {
             "identity": {"$ref": "#/$defs/Package"},
-            "initial_states": {"type": "array", "items": {"$ref": "#/$defs/ProvisionRef"}}
+            "initial_states": {"type": "array", "items": {"$ref": "#/$defs/ProvisionRef"}},
+            "protocol": {"$ref": "#/$defs/ProtocolSelection"}
           },
           "additionalProperties": false
         },

@@ -92,7 +92,9 @@ first defect's member by its RFC 6901 pointer.
   its FR-201 obligation identity together with its subject, claim node,
   FR-290 kind, `item_kind`, fairness set, `stutter_closure`,
   `correspondence`, `premises` and extent classification; and, for a
-  `component-guarantee` slot only, the `assumptions` member: the strictly
+  `component-guarantee` slot only, two dedicated key members:
+  `component_package`, the original checked component package identity, and
+  `assumptions`, the strictly
   ascending array of the `slots` indices of the peer `component-guarantee`
   slots the declaration derives for that guarantee ([FR-491](../../functional/analysis/FR-491-spell-and-check-a-component-composition-declaration.md)
   "Assumption binding"). The guarantee's own item carries no assumptions, so
@@ -152,6 +154,47 @@ The request identity covers every member, so a changed relation revision
 (package identity), implementation source, premise result or environment
 record is a different request, and a planner result is reused only for an
 equal request (FR-488-AC-12).
+
+### Context-bound composition
+
+When settlement is requested for a composition of an admitted native analyze
+operation, the planner SHALL bind each component slot to that operation's
+original effective component request. The checked declaration owns the
+component package, clause occurrence, role and authorized peer assumptions.
+The effective request owns its complete temporal subject, initial snapshots,
+universes, proof bounds and settings. A result supplied for another component
+or clause cannot replace that request, even when its local name is equal.
+
+The two component-only metadata members, `component_package` and
+`assumptions`, are members of the slot identity. They are not members of the
+closed FR-331 `temporal.subject` or of the component's own premise request.
+The planner SHALL compute the premise result's comparison key using the
+declaration's exact component metadata and the full supplied request, and
+compare it with the retained bound slot key. It SHALL retain that bound
+declaration through admission and discharge; settlement cannot rederive an
+empty-context declaration in its place.
+
+The original operation's effective certification policy applies to settlement:
+an explicit override wins, otherwise the checked assurance-profile selection
+sets the policy. An absent override does not permit uncertified proof when
+the profile requires certification. All bounded binding, admission and
+settlement work uses the operation's original cumulative native accounting
+owner, preserving spent usage and unpaid or poisoned state. The independent
+planner work budget keeps its existing explicit-request/fallback precedence
+and the same value is used for admission and settlement.
+
+The source-only planner entry retains its source-derived context. It cannot
+authorize an arbitrary finite invocation. A route lacking the selected
+operation's original package, document or accounting authority SHALL refuse
+contextual settlement rather than construct replacement authority.
+
+The operation retains the actual bytes of its document provision. Persisted
+native results are content-bound by their native result reader: changing a
+snapshot's bytes under the same label changes canonical meaning and refuses
+an older result. A separately authored uncertified FR-492 premise pair names
+its exact request references and settings, but carries no historical document
+bytes or retained-operation receipt. It establishes no historical byte
+provenance beyond equality with the current operation's admitted references.
 
 ### Admission
 
@@ -465,6 +508,9 @@ carries them (FR-331 "Result entries").
 | FR-492-AC-14 | A composition whose peer interface is declared and not weaker, with the peer guarantee's result absent, `tested`, `inconclusive` or over another subject, or supplied by a stronger but different clause, settles `inconclusive`, `premise-unproved` and never `refuted`; no other planner item kind is ever `refuted`. | Test (TC-986) |
 | FR-492-AC-15 | A selected-profile composition with two cyclic SCCs, the second depending on the first, and one downstream acyclic guarantee writes one group per SCC in dependency-first order; the acyclic guarantee is a singleton group. Each group marker, kind, slot vector and local round sequence is exact. A cyclic round records only its SCC-local prior proved set, while every component request key retains the exact already-proved predecessor-SCC peer indices; the acyclic singleton uses its complete source-derived key in its sole round. For independent SCCs, the lexicographic slot-vector tie-break gives deterministic group markers and order regardless of guarantee-pool order. | Test (TC-986) |
 | FR-492-AC-16 | In a profiled composition, all member evidence in a cyclic round is validated before settlement; any valid refutation wins over other valid outcomes and the lowest refuted slot supplies the counterexample. Without a refutation, the first `unsupported` or `incomplete` member by slot index supplies its typed outcome and cause, including a cancellation cause; planner cancellation preserves its typed incomplete outcome and cause. A non-proved acyclic singleton preserves `unsupported`, `incomplete` or planner cancellation, and otherwise settles `inconclusive`/`premise-unproved` at its slot; each terminal outcome stops later SCC groups. | Test (TC-986) |
+| FR-492-AC-17 | Over a selected `SysAGRely` invocation with nonempty initial-state and universe references, the component slots retain their original package, clause occurrence, complete subjects and source-authorized assumptions `[[],[0]]`; matching complete premise pairs settle three proved slots and discharge rely slot 2 from guarantee pool 0 using the retained bound declaration. Removing slot 1's assumption refuses `invalid_runtime_input`/`invalid-value` at `/slots/1`; changing only its embedded pair's subject refuses at `/slots/1/result`. | Test |
+| FR-492-AC-18 | Component slot identities carry `component_package` and `assumptions` separately from the closed FR-331 temporal subject. Foreign component packages, same-named foreign clause occurrences and unauthorized peer sets refuse before settlement; source and admitted-package routes preserve the same original identities and discharge links. | Test |
+| FR-492-AC-19 | Contextual settlement inherits the original operation's effective profile/override certification policy and shares its already-spent native accounting owner through binding, admission and settlement. An exhausted or unpaid original owner is not replenished; missing authority refuses. Independent planner limits keep their explicit-request precedence, and admission and settlement use one planner budget. | Test |
 
 ## Dependencies
 

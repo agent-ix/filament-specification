@@ -1,0 +1,1 @@
+{"status":"admitted","roles":[{"protocol":"Pa","role":"r","model_member":{"package":"test/plant-a","node":"ix://test/plant-a/PumpOut"}},{"protocol":"Pb","role":"r","model_member":{"package":"test/plant-b","node":"ix://test/plant-b/PumpOut"}}]}
