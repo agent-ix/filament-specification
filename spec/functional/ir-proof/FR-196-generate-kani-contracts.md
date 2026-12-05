@@ -55,20 +55,24 @@ exact encoding whose correspondence is recorded. Harness identity derives from
 claim identity rather than source spelling. The evidence names the Kani version
 it ran, its target, solver, unwind/loop bounds and command options.
 
-A `value-validity` item whose claim is a Boolean value clause (FR-484 "Forms":
-the `clause` or `case-clause` form, including the body root of a Boolean
-function, whose parameters are the clause's variables) generates one proof
-harness. Each parameter is an unconstrained value of its declared type with its
-inclusive bounds assumed, the clause's Boolean node is asserted, and the one
-non-vacuity cover is the last statement ([FR-484](FR-484-check-value-validity-items.md)
-"Kani mapping"). The harness asserts the clause, not oracle agreement with a
-native result. The harness and artifact source map identify the claim by the
-checked node and occurrence the request selected: harness identity derives from
-that node's structural key and occurrence role and ordinal, as the claim route
-resolved them, and from no source spelling; the claim route issues no separate
-obligation record for it, and the generator carries the node and occurrence
-unchanged. Until a Kani generator implements this paragraph, an item of this form
-settles `unsupported` by FR-834-AC-6 and reaches no generator.
+A `value-validity` item whose claim is a Boolean value clause ([FR-484](FR-484-check-value-validity-items.md)
+"Forms": the `clause` or `case-clause` form, including the body root of a Boolean
+function, whose parameters are the clause's variables) generates one Rust item,
+the generated function of the clause, and one proof harness, as every lowered
+claim does. Each parameter is an unconstrained value of its declared type with its
+inclusive bounds assumed, and the clause's Boolean node, with its definedness
+checks, is asserted (FR-484 "Kani mapping"; an undefined subexpression is a
+violation). The harness carries one non-vacuity cover as its last statement
+(Codegen AD-004). It asserts the clause, not oracle agreement with a native
+result. The item's obligation identity is the FR-201 triple: the claim's body-root
+`node_id`, the identity of the model that owns it (absent for a free function),
+and the ordinal of the selected `claim` or `declaration` occurrence; this is the
+`obligation_identity` ([FR-336](../../objects/interfaces/FR-336-conformance-corpus.md) replay)
+the harness records. The occurrence role is recorded beside the triple, so a
+clause and a scalar-operation claim of one node never share an identity. The
+claim route issues no separate obligation record for a clause, and the generator
+carries the node and occurrence unchanged into the harness and the artifact
+source map.
 
 ## Acceptance Criteria
 

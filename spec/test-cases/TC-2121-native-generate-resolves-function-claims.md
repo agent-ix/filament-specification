@@ -20,7 +20,9 @@ same rule analyze uses.
 
 ## Test Procedure
 
-1. Over `function Small using v(n: Int[0, 9]): Boolean pure { n <= 9 }`,
+1. PLANNED/UNRUN (QSL-4266: until the clause harness lands `Small` settles
+   `unsupported` by FR-834-AC-6 and the generator is not called; the
+   unresolved-name repeat is active). Over `function Small using v(n: Int[0, 9]): Boolean pure { n <= 9 }`,
    submit the item `{claim: "Small", kind: "value-validity", target:
    "proof-harness"}` with a valid `kani` context and a registry advertising
    Kani `value-validity` `bounded`. Verify the Kani generator is called once
@@ -29,7 +31,9 @@ same rule analyze uses.
    occurrence. Verify an analyze item over the same name echoes the same
    occurrence. Repeat with a claim name no declaration carries and verify that
    item settles `invalid-request` with its request index.
-2. Add a non-`Boolean` function `negate` and submit
+2. PLANNED/UNRUN for the `Small` clause only (QSL-4266: `Small` generates once
+   the clause harness lands; the `negate` and `ambiguous-backend` checks are
+   active). Add a non-`Boolean` function `negate` and submit
    `{claim: "negate", kind: "value-validity", backend: "kani", target:
    "proof-harness"}` beside the supported `Small` item. Verify `negate` is not
    `invalid-request` and settles `unsupported` with
