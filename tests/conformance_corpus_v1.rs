@@ -1745,16 +1745,16 @@ fn decided_evidence_rows_are_held_for_their_consumer() {
     }
 }
 
-/// V1-PROT-003, 006, 007, 008, 015 and 018 have no vector or primary row
-/// (their expected values are not defined by the owning criteria) and each
-/// README gap row begins with "Missing:". V1-PROT-002 is grounded and is not
-/// a gap row.
+/// V1-PROT-006, 007 and 018 have no vector or primary row (their expected
+/// values are not defined by the owning criteria or need an open wire
+/// decision) and each README gap row begins with "Missing:". V1-PROT-002,
+/// 003, 008 and 015 are grounded and are not gap rows.
 #[test]
 #[trace("FR-336-AC-1")]
 fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
     let corpus = parsed(FIXTURE);
     let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
-    for capability in ["V1-PROT-003", "V1-PROT-006", "V1-PROT-007", "V1-PROT-008", "V1-PROT-015", "V1-PROT-018"] {
+    for capability in ["V1-PROT-006", "V1-PROT-007", "V1-PROT-018"] {
         assert!(
             corpus["vectors"].as_array().expect("vectors").iter().all(|v| v["capability_id"] != capability),
             "{capability} has no guessed vector"
@@ -1770,9 +1770,27 @@ fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
         assert!(row.starts_with(&format!("| {capability} | Missing:")), "{capability} states the missing fact");
         assert!(row.contains("Supplied by:"), "{capability} names what supplies it");
     }
-    assert!(
-        corpus["vectors"].as_array().expect("vectors").iter().any(|v| v["capability_id"] == "V1-PROT-002"),
-        "V1-PROT-002 is grounded"
-    );
-    assert!(!readme.lines().any(|l| l.starts_with("| V1-PROT-002 |")), "V1-PROT-002 is not a gap row");
+    for capability in ["V1-PROT-002", "V1-PROT-003", "V1-PROT-008", "V1-PROT-015"] {
+        let rows = corpus["vectors"].as_array().expect("vectors").iter().filter(|v| v["capability_id"] == capability).count();
+        assert!(rows >= 2, "{capability} is grounded by a pair");
+        assert!(!readme.lines().any(|l| l.starts_with(&format!("| {capability} |"))), "{capability} is not a gap row");
+    }
+    // The recipe's receive-before-send recording refutes with the Placed to Got
+    // communication misordered at positions [0,3]; reversing the observation array
+    // remaps those positions to [3,0] (FR-059-AC-2, FR-737-AC-2).
+    for (id, witness) in [("V1-PROT-008-refusal", json!([0, 3])), ("V1-PROT-015-refusal", json!([3, 0]))] {
+        let vector = corpus["vectors"].as_array().expect("vectors").iter().find(|v| v["id"] == id).expect(id);
+        let item = &vector["expected"]["value"]["items"][0];
+        assert_eq!(item["global"]["label"], "refuted", "{id}");
+        assert!(
+            item["obligations"].as_array().expect("obligations").iter().any(|o| {
+                o["obligation"]["kind"] == "causal-order"
+                    && o["obligation"]["node"] == "Flow::Main::Placed -> Flow::Main::Got"
+                    && o["verdict"] == "violated"
+                    && o["cause"] == "misordered"
+                    && o["witness"] == witness
+            }),
+            "{id} names the misordered Placed to Got communication"
+        );
+    }
 }
