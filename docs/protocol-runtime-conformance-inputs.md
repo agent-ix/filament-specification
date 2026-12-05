@@ -201,8 +201,10 @@ For symbolic admission select
 `a_supplied_trace_over_a_symbolic_capacity_requires_a_bound`. It changes
 `capacity 4` to `capacity symbolic(Bound)` in the complete Order world,
 supplies the explicitly identified empty trace and leaves the binding absent.
-Expect `unsupported_projection`/`unbounded-extent` naming the unbound extent,
-not an execution result for a fabricated capacity. The positive construction
+Expect FR-785: the unbound capacity returns `requires-bound` naming the
+capacity and each channel whose queue names it, before any expansion; a
+symbolic capacity is never `unsupported` (not `unsupported_projection`/
+`unbounded-extent`), and no fabricated capacity is executed. The positive construction
 in `it/protocol_realizability.rs::a_symbolic_capacity_is_decided_at_its_bound_value_under_bounded`
 supplies the exact binding and bounds; use its two bound values unchanged.
 The oracle is occupancy at the selected bound, never a default capacity.
