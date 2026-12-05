@@ -98,20 +98,22 @@ native compilation with a package handoff produced identical structural keys
 and effective requests; neither authoring path called settlement or produced
 the supplied result entries. Slot keys are unchanged by this metadata refresh.
 
-These pairs remain unqualified draft input. Checking the original root against
-the public FR-331 `RequestItem` schema admits it, and every supplied result entry
-passes the `Result` schema. The complete component requests still fail shape
-validation: their original structural node keys contain nested
-`{ordinal, package, path}` objects inside `claim.node.path` and the trace domain's
-node path, whereas public NodeId path members are strings, node indices or
-operand slots. Their initial-state and universe references retain both original
-`authority` and `identity` labels and pass the corrected closed public
-document-reference schema. The draft preserves these original request echoes
-rather than translating node identities or
-weakening the public schema. The representation bridge must be resolved before
-full pair schema admission or runtime qualification can be claimed. Actual
-contextual read/settle checks, package execution and independent review also
-remain pending; structural handoff parity alone supplies no settlement result.
+The embedded full requests now use the public projection retained by the same
+original operation. Its original component WireGraphs encode the claim and
+domain NodeIds under the same accounting owner; structural slot keys remain
+private identity data and are unchanged. The source and genuinely compiled
+handoff routes produce identical public requests, round-tripped to the original
+typed records. No node path is translated by fixture authoring, and no root or
+package-label fallback supplies a component graph. Both original document
+reference labels and all full request settings remain present.
+
+The original root and both public component requests pass the closed FR-331
+`RequestItem` schema. Every embedded slot/pool request and every supplied result
+in all three static inputs passes its `RequestItem` or `Result` schema, including
+the schema-valid subject mutation that semantic admission must reject. These
+checks establish shape only. Actual contextual read/settle checks, package
+execution, independent review and runtime qualification remain pending;
+structural handoff parity supplies no settlement result.
 
 | Input mutation | Expected candidate | Boundary |
 | --- | --- | --- |
