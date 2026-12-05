@@ -1386,6 +1386,29 @@ The diagnostic cause is exactly one of:
   stage, invariant and any named or kernel payload under the catalog-owned
   diagnostic detail. Consumers reuse one declared typed conversion for
   these native records; they do not reconstruct the data from display text.
+- `semantic-incomplete{code, cause, fields, location, value_path}` for a
+  source semantic-incomplete result admitted under another requirement, when
+  the diagnostic evaluator encounters that result while visiting its frontier.
+  This is distinct from `native-stopped`: it preserves the original semantic
+  result, not the diagnostic evaluator's stop. The payload is exactly
+  FR-323-AC-52's closed `semantic_incomplete` record: `code`, `cause`, `fields`,
+  `location` and the complete FR-207 `value_path`, retaining their original
+  typed values. `location` is FR-323's `ExpressionLocation` (`declaration` plus
+  ordered child-index `path`), not FR-331's source-map `Locus`; optional `where`
+  remains the independent diagnostic-evaluation point. The value path includes the selected observation identity, typed root
+  subject, and ordered typed steps; it is not reduced to the native admission
+  path subset or a rendered pointer. The diagnostic stream remains
+  `incomplete`; the enclosing verdict and its accounting remain unchanged.
+  The strict wire reader checks the FR-207 shape and the FR-145 identity
+  (`unavailable_observation` / `missing-required-valuation`), including that
+  the path is rooted at `q` and ends in the index of the unavailable occurrence;
+  it does not reinterpret the value as a native admission stop.
+  Because these provider frames are RFC 8785 canonical JSON, every source
+  `usize` in the path or expression location is written as a JSON integer
+  through `9007199254740991`, and as a canonical `U64String` above that bound
+  through u64::MAX. The strict reader rejects an unsafe JSON number and a
+  decimal string for a value in the safe-integer range, then reconstructs the
+  original source integer exactly.
 - `non-boolean{where?}` for the distinct, payload-free native `NotBoolean`
   outcome when a diagnostic clause produces a value that is not Boolean.
   The optional existing evaluation-point envelope retains a known locus.
@@ -1664,6 +1687,7 @@ and never yields a decisive refutation from unchecked evidence.
 | FR-331-AC-73 | The schema admits `proof-not-certified` carrying a proof basis and `certification` `uncertified` or `trusted`, and refuses it without `basis`, with `certification` `certified` and with another member. | Test (TC-431) |
 | FR-331-AC-85 | For an EN-5 item using `exact_prob.max_automaton_states` 17 and invoking an independently defaulted EN-6 auxiliary pass with `zone_check.max_automaton_states` 1048576, `accounting.limits.max_automaton_states` is the JSON number 17; auxiliary completion or an auxiliary stop does not replace it with 1048576 or alone add `max_automaton_states` to `reached`. The map retains other consumed item-owned limits and their defaults, including a task-automaton item's explicitly assigned `max_check_work`, but excludes independent auxiliary limits, host compilation/provision budgets and computed ceilings. Existing governing-setting attribution and stage-specific stop routing remain unchanged. | Analysis |
 | FR-331-AC-86 | FR-739's worked direct finite-population proof uses the existing `exhaustive` basis with `uncertified`, never `bounded-proof{checks}` or `certified` without a positive core check. Requiring certification gives `inconclusive` with `proof-not-certified{basis, certification}` and no certification member on the record. This supplied-data mapping does not admit an unchecked closed explored-model-graph proof or replace its `certificate-unchecked` settlement. | Test |
+| FR-331-AC-87 | When a load-buffering diagnostic frontier encounters FR-145-AC-15's semantic-incomplete source result, its incomplete stream carries a distinct `semantic-incomplete` cause containing exactly FR-323-AC-52's `code`, `cause`, `fields`, `location` and full FR-207 `value_path`; the path preserves the selected observation, root subject and every typed step, and ends in the index of the unavailable occurrence. It is never represented as `native-stopped` or as an admission-path subset. Missing/extra members, an empty path, a path without its FR-207 root or index, and another code/cause pair are refused; the strict reader verifies that the root/path identify `q` and `u` as FR-145-AC-15 requires. Source `usize` indices and ordinals round-trip through a JSON integer at or below `9007199254740991` and a canonical `U64String` above it; unsafe numbers and safe-range string aliases refuse. The verdict and verdict accounting are unchanged. | Test (TC-431) |
 
 ## Dependencies
 

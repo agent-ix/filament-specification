@@ -38,7 +38,7 @@ relationships:
 ## Description
 
 The independent load-buffering grant and stream controls qualify
-FR-331-AC-78 through FR-331-AC-83 at the schema boundary: explicit zero and
+FR-331-AC-78 through FR-331-AC-83 and FR-331-AC-87 at the schema boundary: explicit zero and
 u64 grants; complete/incomplete empty/nonempty streams; native-owned limit,
 accounting, cancellation, refusal, undefined and context causes; malformed
 members and ownership; legacy warning preservation; and exact published
@@ -135,6 +135,8 @@ bytes against the checked package they carry. Runs as
 | BP-80 | `temporal-request` with fingerprint and spill fields; `operation-contract-invariant-request` for an EN-1-routed reachable-state invariant; `ordinary-operation-contract-check-request` with its FR-483 `check` arm; `fingerprint-clean-inconclusive`; `fingerprint-invariant-clean-inconclusive`; `spill-memory-ceiling-reached`; `spill-storage-failed`; `invariant-spill-memory-ceiling-reached`; `invariant-spill-storage-failed`; then the adverse vectors `fingerprint-request-missing-seed`, `fingerprint-request-unknown-width`, `fingerprint-request-on-value-validity`, `spill-request-zero-ceiling`, `fingerprint-cause-missing-key-inputs`, `fingerprint-cause-extra-member`, `spill-storage-unknown-category`, `spill-storage-missing-store` and `spill-limit-wrong-setting`; finally the reader-refusal cases `FR331-R1-fingerprint-on-ordinary-operation-contract-check` and `FR331-R2-spill-ceiling-on-ordinary-operation-contract-check` | The temporal and EN-1-routed invariant requests admit both options; the ordinary operation-contract check rejects each option during route validation. Clean fingerprint outcomes and spill ceiling/storage outcomes are admitted for temporal searches and the scoped EN-1 invariant; malformed fields, unrelated request kind, unknown categories and wrong limit setting are refused | FR-331-AC-75, FR-331-AC-76, FR-331-AC-77 |
 
 | BP-84 | `model_transition_refusals_preserve_closed_native_sites` and `model_transition_refusals_remain_refusals_in_diagnostic_completion`: every original text site, explicit null receiver and site-free identity refusal; then unknown/cross-code causes, missing/extra site or detail members and malformed argument indices | Admit only FR-272-AC-35's exact original variants/payloads as refused incomplete diagnostic streams; reject malformed or relabelled native-stopped forms; retain ordinary refusal, input-byte and allocation schema forms | FR-271-AC-9, FR-272-AC-35, FR-331-AC-84 |
+| BP-85 | `diagnostic-semantic-incomplete-outcome` and `diagnostic-semantic-incomplete-built-root`; then adverse vectors for missing path/root, wrong code, wrong field type, malformed `where`, extra step members, an empty path, no index step and an unsafe numeric index | Admit the FR-145 cause with full FR-207 object/member/reference and built roots; preserve the source `fields: null`, FR-323 `ExpressionLocation`, independent `where`, and typed terminal index; refuse malformed schema shapes | FR-145-AC-15, FR-207-AC-7, FR-323-AC-52, FR-331-AC-87 |
+| BP-86 | The built-root positive's high source `usize` path index, ordinal and expression-location index; reader refusals for a path that continues after the unavailable index and a safe-range string alias | Preserve high indices as canonical decimal strings through JCS and reconstruct exact source integers; the strict reader refuses a nonterminal unavailable index and a string alias for a safe numeric index | FR-331-AC-87 |
 
 ## Expected Results
 
