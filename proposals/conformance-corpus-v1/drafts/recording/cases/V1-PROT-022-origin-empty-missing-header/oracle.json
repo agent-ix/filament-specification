@@ -1,0 +1,31 @@
+{
+  "status": "independently-authored-unexecuted",
+  "criteria": [
+    "FR-737-AC-6"
+  ],
+  "assertions": [
+    {
+      "kind": "refusal",
+      "code": "invalid_runtime_input",
+      "cause": "missing-member",
+      "pointer": "/execution_instance"
+    }
+  ],
+  "remaining": [
+    "Materialize and verify the genuine original source/package lifecycle prefix, complete bidirectional bindings and final horizon before running this template or asserting any lifecycle-dependent result.",
+    "Original native source and package admission and read-back remain pending.",
+    "Compile actual public handoff and validate structural definition keys before promotion.",
+    "These assertions do not stand in for a full observed publication-order projection."
+  ],
+  "input_status": "template-awaiting-genuine-lifecycle-prefix",
+  "pending_lifecycle": {
+    "required": "Original native source AND admitted-package prefixes with numeric authentic initial selector, existing full native step wrappers, exact bindings and final N/L horizon; no prefix/checkpoint/state key is supplied or inferred here.",
+    "authored_links": [],
+    "missing": [
+      "genuine original-owner initial-state selector",
+      "genuine raw transition/post_state/required-send_record wrappers",
+      "bidirectional complete original-scope observation/delta bindings and causal joins",
+      "verified checkpoints k+1 and exact final N/L horizon"
+    ]
+  }
+}

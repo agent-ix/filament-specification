@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "request_index": 0,
+      "claim_name": "Flow",
+      "recording": {
+        "authority": "test",
+        "identity": "recording"
+      },
+      "obligations": [
+        {
+          "obligation": {
+            "kind": "channel-premise",
+            "node": "Order"
+          },
+          "verdict": "violated",
+          "cause": "misordered",
+          "basis": "observed",
+          "witness": [
+            2,
+            3,
+            0,
+            1
+          ]
+        }
+      ],
+      "instance_recovery": [
+        {
+          "instance": {
+            "authority": "test/workflow",
+            "kind": "workflow-instance",
+            "identity": [
+              119,
+              45,
+              49
+            ]
+          },
+          "outcome": "untriggered"
+        }
+      ]
+    }
+  ]
+}

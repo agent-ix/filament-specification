@@ -1,0 +1,114 @@
+{
+  "status": "independently-authored-unexecuted",
+  "capability": "V1-PROT-019",
+  "oracle_authority": [
+    "FR-059-AC-9",
+    "FR-737-AC-2",
+    "FSL-FR-990"
+  ],
+  "basis": "observed",
+  "qualification": {
+    "source": "pending-native-execution-and-readback",
+    "package": "pending-producer-support-and-genuine-handoff"
+  },
+  "package_handoff": "pending-genuine-public-compiler-handoff",
+  "scope": "Recording windows only; capture-order and exploration-count remainder under STD-783 is outside these fixtures.",
+  "cases": [
+    {
+      "name": "positive",
+      "source_inputs": [
+        "positive-analyze.json",
+        "program.native",
+        "model.json",
+        "start.json",
+        "positive-recording.json"
+      ],
+      "expected": "positive-expected.json",
+      "package_request_template": "positive-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "FR-059-AC-9 inclusive interval [0,1]: exact rational reading 1 equals upper bound; W1 witness is observed match index 1."
+    },
+    {
+      "name": "adverse",
+      "source_inputs": [
+        "adverse-analyze.json",
+        "program.native",
+        "model.json",
+        "start.json",
+        "adverse-recording.json"
+      ],
+      "expected": "adverse-expected.json",
+      "package_request_template": "adverse-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "Reading 2 is outside inclusive [0,1]; only clock changed from positive, same witness index 1 and causal edges."
+    },
+    {
+      "name": "unread-open",
+      "source_inputs": [
+        "unread-open-analyze.json",
+        "program.native",
+        "model.json",
+        "start.json",
+        "unread-open-recording.json"
+      ],
+      "expected": "unread-open-expected.json",
+      "package_request_template": "unread-open-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "Observed match has no clocks.c; no reading exists; open window pending with required empty witness, never [1]."
+    },
+    {
+      "name": "unread-closed",
+      "source_inputs": [
+        "unread-closed-analyze.json",
+        "program.native",
+        "model.json",
+        "start.json",
+        "unread-closed-recording.json"
+      ],
+      "expected": "unread-closed-expected.json",
+      "package_request_template": "unread-closed-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "Observed match has no clocks.c; closed missing reading is violated/missing with required empty witness."
+    },
+    {
+      "name": "absent-match-open",
+      "source_inputs": [
+        "absent-match-open-analyze.json",
+        "program.native",
+        "model.json",
+        "start.json",
+        "absent-match-open-recording.json"
+      ],
+      "expected": "absent-match-open-expected.json",
+      "package_request_template": "absent-match-open-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "No matching Seen1 observation exists; open absence is pending with empty witness, distinct input from observed match without clock."
+    },
+    {
+      "name": "absent-match-closed",
+      "source_inputs": [
+        "absent-match-closed-analyze.json",
+        "program.native",
+        "model.json",
+        "start.json",
+        "absent-match-closed-recording.json"
+      ],
+      "expected": "absent-match-closed-expected.json",
+      "package_request_template": "absent-match-closed-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "No matching Seen1 observation exists; closed absence is violated/missing with empty witness."
+    }
+  ]
+}

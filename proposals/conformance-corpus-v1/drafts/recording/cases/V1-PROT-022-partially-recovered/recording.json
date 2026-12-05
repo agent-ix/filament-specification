@@ -1,0 +1,170 @@
+{
+  "format": "filament.protocol-recording/1",
+  "protocol": "Pay",
+  "identity": {
+    "authority": "test",
+    "identity": "recording"
+  },
+  "execution_instance": {
+    "authority": "test/workflow",
+    "kind": "workflow-instance",
+    "identity": [
+      119,
+      45,
+      49
+    ]
+  },
+  "observations": [
+    {
+      "kind": "effect",
+      "node": "Pay::Main::Paid",
+      "role": "w",
+      "instance": {
+        "authority": "test/workflow",
+        "kind": "workflow-instance",
+        "identity": [
+          119,
+          45,
+          49
+        ]
+      },
+      "keys": {
+        "business_effect": "effect-1",
+        "attempt": "charge-1",
+        "registration": "registration-1"
+      },
+      "record": {
+        "reference": {
+          "population": "ix://test/fill/cells",
+          "key": "c"
+        }
+      },
+      "occurrence": {
+        "path": [],
+        "ordinal": 0
+      }
+    },
+    {
+      "kind": "recovery",
+      "node": "Pay::Main::Paid",
+      "role": "w",
+      "instance": {
+        "authority": "test/workflow",
+        "kind": "workflow-instance",
+        "identity": [
+          119,
+          45,
+          49
+        ]
+      },
+      "keys": {
+        "registration": "registration-1"
+      },
+      "record": {
+        "bal": 0
+      },
+      "outcome": "successful",
+      "clocks": {
+        "c": "1"
+      }
+    },
+    {
+      "kind": "event",
+      "node": "Pay::Main::Fail",
+      "role": "w",
+      "instance": {
+        "authority": "test/workflow",
+        "kind": "workflow-instance",
+        "identity": [
+          119,
+          45,
+          49
+        ]
+      },
+      "keys": {},
+      "record": true
+    },
+    {
+      "kind": "activate",
+      "node": "Pay::Main::Paid",
+      "role": "w",
+      "instance": {
+        "authority": "test/workflow",
+        "kind": "workflow-instance",
+        "identity": [
+          119,
+          45,
+          49
+        ]
+      },
+      "keys": {
+        "registration": "registration-1"
+      }
+    },
+    {
+      "kind": "recovery",
+      "node": "Pay::Main::Paid",
+      "role": "w",
+      "instance": {
+        "authority": "test/workflow",
+        "kind": "workflow-instance",
+        "identity": [
+          119,
+          45,
+          49
+        ]
+      },
+      "keys": {
+        "registration": "registration-1"
+      },
+      "record": {
+        "bal": 1
+      },
+      "outcome": "failed",
+      "clocks": {
+        "c": "1"
+      }
+    },
+    {
+      "kind": "activate",
+      "node": "Pay::Main::Paid",
+      "role": "w",
+      "instance": {
+        "authority": "test/workflow",
+        "kind": "workflow-instance",
+        "identity": [
+          119,
+          45,
+          49
+        ]
+      },
+      "keys": {
+        "registration": "registration-1"
+      }
+    }
+  ],
+  "local_order": {
+    "w": [
+      0,
+      2,
+      3,
+      5,
+      1,
+      4
+    ]
+  },
+  "correlations": [],
+  "closure": {
+    "state": "closed",
+    "premises": [
+      {
+        "kind": "execution",
+        "node": "Pay::Done"
+      },
+      {
+        "kind": "workflow",
+        "node": "Pay::Main::Paid"
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format": "filament.protocol-recording/1",
+  "protocol": "Pay",
+  "identity": {
+    "authority": "test",
+    "identity": "recording"
+  },
+  "observations": [],
+  "local_order": {
+    "w": []
+  },
+  "correlations": [],
+  "closure": {
+    "state": "closed",
+    "premises": [
+      {
+        "kind": "execution",
+        "node": "Pay::Done"
+      },
+      {
+        "kind": "workflow",
+        "node": "Pay::Main::Paid"
+      }
+    ]
+  }
+}

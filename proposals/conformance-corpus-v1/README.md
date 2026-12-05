@@ -706,9 +706,12 @@ STD-779 and STD-780 decided how the verdicts of V1-PROT-017, 019, 020, 021 and
 (FR-059-AC-8 to AC-14, FR-056-AC-6, FR-057-AC-9, FR-058-AC-11, AC-12). The
 entries extend FSL FR-990's `obligations` of a recording-mode
 `global-conformance` item of `filament-outcome/1`; no diagnostic code is added.
-The corpus has no subject kind that submits a `filament.protocol-recording/1`
-document, so these rows have no vector, primary row or rollup entry, and no
-hand-derived value is published. For these five capabilities the row below is
+The existing `tool/analyze` path submits recordings, but no qualified subject
+compares the selected recording-result facts for these five families. These
+rows therefore have no active vector, primary row or rollup entry. Independent
+[candidate inputs and oracles](drafts/recording/README.md) remain outside the
+active corpus while source execution, genuine package handoffs and original-owner
+result read-back are pending. For these five capabilities the row below is
 the current row: it replaces the earlier input-gap row of the same capability
 in the table above, including the "Missing:" wording of the gap rows (PR #1013
 rewrites those rows and its text yields to this section where they differ).
