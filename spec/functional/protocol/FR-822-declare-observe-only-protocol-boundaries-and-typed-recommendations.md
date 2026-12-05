@@ -23,6 +23,10 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-181
     type: references
+  - target: ix://agent-ix/filament-specification/FR-051
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-831
+    type: references
 ---
 
 # FR-822: Declare observe-only protocol boundaries and typed recommendations
@@ -134,12 +138,36 @@ with no result refuses. A recommend binder is never a decision fact.
 A `recommend` step is enabled for one application of the operation (receiver
 and argument vector from the finite domains, as FR-426's `attempt`) whose
 effective precondition over the contract clauses the control selects is true
-over the thread's observation, where the gate holds and the record satisfies
-the constraint. Its effect binds the binder and settles the thread; it
+over the thread's observation, where the gate holds, the record satisfies
+the constraint and every `related by` annotation holds. Its effect binds the binder and settles the thread; it
 computes no post-state, checks no frame, writes no model field, registers no
 compensation and changes no queue. One step per application. A precondition
 that evaluates undecided gives FR-426's `ContractUndetermined` finding at the
 control, as for an `attempt`.
+
+When a `recommend` control carries `related by` annotations, the protocol
+engine SHALL apply [FR-051](FR-051-preserve-communication-identities.md)'s
+correlation premise to each annotation, in exploration, simulation and replay,
+whether or not the control is behind an observe-only boundary. Each end is
+checked over the binders readable at the control, including protocol captures,
+and its protocol `over` input; the recommend binder remains unreadable under
+the rule above. The two ends are evaluated in the same thread observation
+and binder valuation as the constraint. An annotation holds only for an
+instance of its relationship declaration key with those ordered typed ends;
+equal scalar identifiers or equal payloads establish no relationship.
+All annotations are conjoined. If none of an operation's applications
+satisfies them, the control has no step and its thread waits. An undefined
+end follows [FR-426](FR-426-apply-protocol-steps.md)'s undefined-expression
+rule, rather than being read as a false premise.
+
+Replay SHALL refuse an alleged recommendation step whose correlation
+annotations do not hold with `invalid_runtime_input`/`invalid-value` at that
+step, naming the control and the first failing annotation in source order,
+as FR-051 requires. Package consumers obtain that source order from
+[FR-831](../../objects/interfaces/FR-831-carry-the-authored-correlation-clauses-of-protocol-controls.md);
+an unavailable required provenance table follows its refusal rule and never
+becomes empty premises. Correlation adds no model write, operation result or
+recommend-binder read.
 
 The **recommendation record** is the typed canonical object
 
@@ -199,6 +227,7 @@ result.
 | FR-822-AC-3 | Exploring the AC-1 clause from an order with `total = 5` gives `recommend` steps whose transition identity has `step` `recommend` and a `recommendation` record with `type` `protocol-recommendation`, the control's `node`, `role` `Auditor`, `operation` `Orders::Order::refund`, the receiver and the arguments, one step per application whose selected precondition holds; every successor of a `recommend` step has the predecessor's `semantic` key member and compensation registrations; a counterexample through it carries the record in its step, and a replay of that counterexample with the record's `arguments` altered refuses. A read of the recommend binder `r` refuses `ill_typed`/`type-mismatch` at the read. | Test (TC-2017) |
 | FR-822-AC-4 | The checked package of the AC-1 clauses carries, on the `Auditor` role node and on the `Review` control node, the trailing argument `boundary` with the text `observe-only`, and on no other role or control node; the role and control nodes of the same clauses without `observe` have no `boundary` argument, so a clause written without `observe` has the same node bodies and node ids as one checked by a reader that knows no boundary; the `recommend` control is a `protocol`/`control` node of operator `recommend` with the FR-466 layout. A reader given that package with an `attempt` control added as a child of `Review` refuses `ill_typed`/`operator-ineligible` at the attempt node, and one given a `boundary` text other than `observe-only` refuses `malformed_wire`. | Test (TC-2018) |
 | FR-822-AC-5 | A run of the AC-1 clause takes no step behind `Auditor` or `Review`, and no `recommend` step, whose successor differs from its predecessor in the model state or the compensation registrations, while the same run's `attempt` outside the boundary changes the model field it writes. A run with `boundary` `observe-only` over a clause whose `run` holds an `attempt` refuses before the first step with the AC-2 refusal at the attempt; the same run over a clause with only `receive`, `check` and `recommend` controls runs and every step keeps the model state; the two modes have different request identities. | Test (TC-2019) |
+| FR-822-AC-6 | Over order `o1`, a `recommend Advise` with true precondition, constraint and gate and `related by settles (paid, input)`, where the readable capture `paid` names `p1` settling `o1`, has its recommendation step and unchanged replay; with `paid` naming `p2` settling only `o2` it has no step and waits, while removing the annotation restores the step. A second annotation that does not hold disables the step in either annotation order. Replaying an alleged step where both annotations fail refuses `invalid_runtime_input`/`invalid-value` at that step, naming `Advise` and the first failing annotation in source order. The same cases behind an observe-only boundary give the same enabled steps; every enabled successor keeps the model state and compensation registrations. A read of the recommend binder in an end refuses `ill_typed`/`type-mismatch` at the read, and a scalar identifier supplied as a relationship end refuses `ill_typed`/`type-mismatch` at the end. | Test |
 
 ## Dependencies
 
