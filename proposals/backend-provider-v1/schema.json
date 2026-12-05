@@ -1972,6 +1972,62 @@
         {"type": "object", "required": ["tag", "index"], "properties": {"tag": {"const": "index"}, "index": {"$ref": "#/$defs/U64String"}}, "additionalProperties": false}
       ]
     },
+    "SemanticIncompleteValuePathStep": {
+      "description": "FR-207: a complete typed runtime-value traversal step; unlike the native admission path subset, this includes member, map-key and object-reference steps.",
+      "oneOf": [
+        {"type": "object", "required": ["tag", "name"], "properties": {"tag": {"const": "field"}, "name": {"type": "string"}}, "additionalProperties": false},
+        {"type": "object", "required": ["tag"], "properties": {"tag": {"const": "option_value"}}, "additionalProperties": false},
+        {"type": "object", "required": ["tag", "name"], "properties": {"tag": {"const": "member"}, "name": {"type": "string"}}, "additionalProperties": false},
+        {"type": "object", "required": ["tag", "index"], "properties": {"tag": {"const": "index"}, "index": {"$ref": "#/$defs/RuntimeIndex"}}, "additionalProperties": false},
+        {"type": "object", "required": ["tag", "key"], "properties": {"tag": {"const": "map_key"}, "key": {"$ref": "#/$defs/TypedValue"}}, "additionalProperties": false},
+        {"type": "object", "required": ["tag", "object"], "properties": {"tag": {"const": "reference"}, "object": {"$ref": "#/$defs/RuntimeObjectIdentity"}}, "additionalProperties": false}
+      ]
+    },
+    "RuntimeObjectIdentity": {
+      "description": "FR-204 object identity as embedded in an FR-207 object subject or reference step.",
+      "type": "object", "required": ["universe", "type", "object_identity"],
+      "properties": {"universe": {"$ref": "#/$defs/Nonempty"}, "type": {"$ref": "#/$defs/Nonempty"}, "object_identity": {"$ref": "#/$defs/Nonempty"}}, "additionalProperties": false
+    },
+    "RuntimeIndex": {"description":"FR-207/FR-323 usize index wire spelling: JSON integer through 9007199254740991; above that, canonical U64String through u64::MAX. The strict reader rejects unsafe numeric values and decimal strings in the safe-integer range, then reconstructs the exact source usize.","oneOf":[{"type":"integer","minimum":0,"maximum":9007199254740991},{"$ref":"#/$defs/U64String"}]},
+    "RuntimeValuePathSubject": {
+      "description": "FR-207: one closed typed root subject.",
+      "oneOf": [
+        {"type": "object", "required": ["tag", "universe", "type", "object_identity"], "properties": {"tag": {"const": "object"}, "universe": {"$ref": "#/$defs/Nonempty"}, "type": {"$ref": "#/$defs/Nonempty"}, "object_identity": {"$ref": "#/$defs/Nonempty"}}, "additionalProperties": false},
+        {"type": "object", "required": ["tag", "invocation", "binding"], "properties": {"tag": {"const": "invocation"}, "invocation": {"oneOf": [{"type": "object", "required": ["authority", "identity"], "properties": {"authority": {"$ref": "#/$defs/Nonempty"}, "identity": {"$ref": "#/$defs/Nonempty"}}, "additionalProperties": false}, {"type": "object", "required": ["authority", "identity", "revision_namespace", "revision"], "properties": {"authority": {"$ref": "#/$defs/Nonempty"}, "identity": {"$ref": "#/$defs/Nonempty"}, "revision_namespace": {"$ref": "#/$defs/Nonempty"}, "revision": {"$ref": "#/$defs/Nonempty"}}, "additionalProperties": false}]}, "binding": {"enum": ["parameter", "result", "receiver"]}, "parameter": {"type": "string"}}, "allOf": [{"if": {"properties": {"binding": {"const": "parameter"}}, "required": ["binding"]}, "then": {"required": ["parameter"]}, "else": {"properties": {"parameter": false}}}], "additionalProperties": false},
+        {"type": "object", "required": ["tag", "universe"], "properties": {"tag": {"const": "population"}, "universe": {"$ref": "#/$defs/Nonempty"}}, "additionalProperties": false},
+        {"type": "object", "required": ["tag", "occurrence"], "properties": {"tag": {"const": "built"}, "occurrence": {"type": "object", "required": ["node_id", "role", "ordinal"], "properties": {"node_id": {"$ref": "#/$defs/Nonempty"}, "role": {"enum":["declaration","type","expression","anchor","claim","generated"]}, "ordinal": {"$ref": "#/$defs/RuntimeIndex"}}, "additionalProperties": false}}, "additionalProperties": false}
+      ]
+    },
+    "RuntimeValuePath": {
+      "description": "FR-207 canonical runtime_value path, preserving the selected observation, typed subject and every ordered traversal step.",
+      "type": "object", "required": ["kind", "root", "steps"],
+      "properties": {"kind": {"const": "runtime_value"}, "root": {"type": "object", "required": ["observation", "subject"], "properties": {"observation": {"type": "object", "required": ["authority", "identity"], "properties": {"authority": {"$ref": "#/$defs/Nonempty"}, "identity": {"$ref": "#/$defs/Nonempty"}}, "additionalProperties": false}, "subject": {"$ref": "#/$defs/RuntimeValuePathSubject"}}, "additionalProperties": false}, "steps": {"type": "array", "minItems": 1, "contains": {"type": "object", "required": ["tag"], "properties": {"tag": {"const": "index"}}}, "items": {"$ref": "#/$defs/SemanticIncompleteValuePathStep"}}},
+      "additionalProperties": false
+    },
+    "ExpressionOwner": {
+      "description": "FR-323 semantic-incomplete source location owner, matching filament_semantic_value::ExpressionOwner.",
+      "oneOf": [
+        {"type":"object","required":["kind","function","index"],"properties":{"kind":{"const":"body"},"function":{"type":"string"},"index":{"$ref":"#/$defs/RuntimeIndex"}},"additionalProperties":false},
+        {"type":"object","required":["kind","function","index"],"properties":{"kind":{"const":"measure"},"function":{"type":"string"},"index":{"$ref":"#/$defs/RuntimeIndex"}},"additionalProperties":false},
+        {"type":"object","required":["kind"],"properties":{"kind":{"const":"expression"}},"additionalProperties":false},
+        {"type":"object","required":["kind","name"],"properties":{"kind":{"const":"type-declaration"},"name":{"type":"string"}},"additionalProperties":false},
+        {"type":"object","required":["kind","clause","index"],"properties":{"kind":{"const":"state-clause"},"clause":{"type":"string"},"index":{"$ref":"#/$defs/RuntimeIndex"}},"additionalProperties":false},
+        {"type":"object","required":["kind","protocol","attempt"],"properties":{"kind":{"const":"protocol-attempt"},"protocol":{"$ref":"#/$defs/RuntimeIndex"},"attempt":{"$ref":"#/$defs/RuntimeIndex"}},"additionalProperties":false},
+        {"type":"object","required":["kind","operation","clause","position"],"properties":{"kind":{"const":"model-operation-clause"},"operation":{"type":"string"},"clause":{"enum":["requires","ensures"]},"position":{"$ref":"#/$defs/RuntimeIndex"}},"additionalProperties":false}
+      ]
+    },
+    "ExpressionLocation": {
+      "description": "The FR-323 source location wire form: an ExpressionOwner and its ordered child-index path.",
+      "type":"object","required":["declaration","path"],
+      "properties":{"declaration":{"$ref":"#/$defs/ExpressionOwner"},"path":{"type":"array","items":{"$ref":"#/$defs/RuntimeIndex"}}},
+      "additionalProperties":false
+    },
+    "DiagnosticSemanticIncomplete": {
+      "description": "FR-145/FR-323/FR-331: the original semantic-incomplete source result, distinct from native diagnostic admission stops.",
+      "type": "object", "required": ["type", "code", "cause", "fields", "location", "value_path"],
+      "properties": {"type": {"const": "semantic-incomplete"}, "code": {"const": "unavailable_observation"}, "cause": {"const": "missing-required-valuation"}, "fields": {"oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": {"type": "string"}}]}, "location": {"$ref": "#/$defs/ExpressionLocation"}, "value_path": {"$ref": "#/$defs/RuntimeValuePath"}, "where": {"$ref": "#/$defs/Where"}},
+      "additionalProperties": false
+    },
     "DiagnosticNativeStopped": {
       "description": "FR-331: exact native admission incomplete/fault or catalog-only stop class. Admission incomplete retains structured native fields and its ordered typed path, even if empty.",
       "type": "object", "required": ["type", "outcome", "diagnostic"],
@@ -1987,6 +2043,7 @@
         {"type": "object", "required": ["type", "source"], "properties": {"type": {"const": "cancelled"}, "source": {"enum": ["requested", "deadline"]}}, "additionalProperties": false},
         {"type": "object", "required": ["type", "diagnostic"], "properties": {"type": {"const": "refused"}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}}, "additionalProperties": false},
         {"$ref": "#/$defs/DiagnosticNativeStopped"},
+        {"$ref": "#/$defs/DiagnosticSemanticIncomplete"},
         {"type": "object", "required": ["type"], "properties": {"type": {"const": "non-boolean"}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false},
         {"$ref": "#/$defs/DiagnosticUndefinedEvaluation"},
         {"type": "object", "required": ["type", "reason"], "properties": {"type": {"const": "context-unavailable"}, "reason": {"enum": ["dependency-unvisited", "required-producer-context-unavailable"]}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false}
