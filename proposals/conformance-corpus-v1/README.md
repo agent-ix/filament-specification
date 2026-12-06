@@ -15,7 +15,9 @@ V1-TOOL-012. All 18 section-8 capabilities have a primary coverage row; seven
 remain recorded gaps without vectors. V1-TOOL-003 has a CST pair.
 V1-TOOL-010 has its analysis positive
 and a refusal vector for an empty `generate` item list; its generate positive
-remains a recorded gap. The Protocol section lists the seven grounded pairs.
+remains a recorded gap. The Protocol section lists the grounded pairs;
+V1-PROT-003 includes its language compile pair and distinct-package
+linked-assembly tool pair.
 
 The corpus has four top-level members:
 
@@ -408,11 +410,13 @@ They establish declaration admission and rejection, not execution of runtime
 bindings, delivery premises or recovery. No protocol capability is represented
 by a generic unsupported operation or by an empty protocol.
 
-Three further pairs were authored for STD-704 against the same candidate. V1-PROT-003 is a native-compile pair: a role on an object type is admitted (two roles may bind one type and stay distinct slots, FR-050-AC-5), and a role on a record type refuses `invalid_model_binding`/`malformed-declaration` at the role's target name (FR-465-AC-1). V1-PROT-008 and V1-PROT-015 are native analyze pairs over a request/response sequence with a return channel: the in-order closed recording settles `proved`, and the recipe's receive-before-send recording settles `refuted` with `causal-order` obligations `violated`/`misordered`, the `Placed` to `Got` communication at witness positions `[0,3]` (FR-059-AC-2). V1-PROT-015 reverses the observation array and remaps `local_order` and `correlations` (FR-737-AC-2): it settles the same outcomes, and the refuted witness positions are the same two observations under the remap, `[3,0]`. The obligation list and `basis` spelling in these results follow the V1-PROT-026 candidate form and inherit the owner-held obligation basis ruling listed under RUN003; STD-779 decides the recording-obligation verdict wire. The analyze results also carry no FR-331 per-item accounting, as V1-PROT-026 omits it; the two analyze pairs (008 and 015) inherit that omission and fall under the same correction PR as 026, and no accounting is authored here. The V1-PROT-008 positive is a closed in-order recording, not the recipe's FR-052-AC-1/AC-6 linear-extension oracle, which no corpus operation returns. V1-PROT-003 covers only which kind of type a role may bind (FR-465-AC-1, FR-050-AC-5); the linked port and endpoint oracle (FR-050-AC-2, AC-4) is held on QSL-4273.
+Three further pairs were authored for STD-704 against the same candidate. V1-PROT-003 is a native-compile pair: a role on an object type is admitted (two roles may bind one type and stay distinct slots, FR-050-AC-5), and a role on a record type refuses `invalid_model_binding`/`malformed-declaration` at the role's target name (FR-465-AC-1). V1-PROT-008 and V1-PROT-015 are native analyze pairs over a request/response sequence with a return channel: the in-order closed recording settles `proved`, and the recipe's receive-before-send recording settles `refuted` with `causal-order` obligations `violated`/`misordered`, the `Placed` to `Got` communication at witness positions `[0,3]` (FR-059-AC-2). V1-PROT-015 reverses the observation array and remaps `local_order` and `correlations` (FR-737-AC-2): it settles the same outcomes, and the refuted witness positions are the same two observations under the remap, `[3,0]`. The obligation list and `basis` spelling in these results follow the V1-PROT-026 candidate form and inherit the owner-held obligation basis ruling listed under RUN003; STD-779 decides the recording-obligation verdict wire. The analyze results also carry no FR-331 per-item accounting, as V1-PROT-026 omits it; the two analyze pairs (008 and 015) inherit that omission and fall under the same correction PR as 026, and no accounting is authored here. The V1-PROT-008 positive is a closed in-order recording, not the recipe's FR-052-AC-1/AC-6 linear-extension oracle, which no corpus operation returns. V1-PROT-003 covers the compile-time role type rule (FR-465-AC-1, FR-050-AC-5) and now has an additional tool pair for linked semantic assembly: distinct package-owned ports are preserved in the admitted result, and an unresolved port refuses with its owning source and span (FR-050-AC-2, AC-4). The linked pair is available to the `tool/linked-assembly` subject; the original language pair remains unchanged.
 
 Draft native linked-role inputs and typed ownership/refusal expectations are
 listed with the [protocol residual candidates](drafts/protocol-residuals/README.md).
-They add no qualified linked-assembly claim to the existing PROT-003 pair.
+The `tool/linked-assembly` pair is promoted into `fixtures/complete-v1.json`
+with materialized inputs under `fixtures/inputs/`; the draft expectations remain
+its independent source record.
 
 V1-PROT-002, 026 and 031 are grounded by their runtime analyze pairs. The inventory rows with a gap row below are explicit input gaps and have no primary
 coverage entry. The missing facts are:

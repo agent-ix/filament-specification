@@ -28,6 +28,8 @@ const GROUNDED: &[&str] = &[
 const NATIVE: &[&str] = &["V1-PROT-002", "V1-PROT-026", "V1-PROT-031"];
 /// Recording pairs whose adverse member is a refuted (violation) outcome, not a refused input.
 const RECORDED: &[&str] = &["V1-PROT-008", "V1-PROT-015"];
+/// Tool-only protocol capabilities with public adapters.
+const TOOL: &[&str] = &["V1-PROT-027", "V1-PROT-028"];
 
 #[test]
 #[trace("FR-336-AC-1", "FR-336-AC-4")]
@@ -69,7 +71,12 @@ fn grounded_protocol_pairs_have_valid_inputs_and_located_refusals() {
         );
         let rows: Vec<_> = vectors
             .iter()
-            .filter(|row| row["capability_id"] == *capability)
+            .filter(|row| {
+                row["capability_id"] == *capability
+                    && row["applicability"]["consumer_types"]
+                        .as_array()
+                        .is_some_and(|types| types.iter().any(|kind| kind == "language"))
+            })
             .collect();
         assert_eq!(rows.len(), 2, "{capability}: one positive and one refusal");
         for class in ["positive", "refusal"] {
@@ -99,20 +106,68 @@ fn grounded_protocol_pairs_have_valid_inputs_and_located_refusals() {
             }
         }
     }
-    let listed: Vec<_> = primary
+    let mut listed: Vec<_> = primary
         .iter()
         .filter_map(|row| row["capability_id"].as_str())
         .filter(|id| id.starts_with("V1-PROT-"))
         .collect();
+    listed.sort_unstable();
     assert_eq!(
         listed,
         {
-            let mut all: Vec<_> = GROUNDED.iter().chain(NATIVE).chain(RECORDED).copied().collect();
+            let mut all: Vec<_> = GROUNDED
+                .iter()
+                .chain(NATIVE)
+                .chain(RECORDED)
+                .chain(TOOL)
+                .copied()
+                .collect();
             all.sort_unstable();
             all
         },
         "unresolved protocol capabilities are not claimed"
     );
+}
+
+#[test]
+#[trace("FR-336-AC-1", "FR-336-AC-4")]
+fn linked_assembly_is_a_tool_pair_on_the_existing_protocol_capability() {
+    let corpus: Value = serde_json::from_str(CORPUS).expect("corpus JSON");
+    let vectors = corpus["vectors"].as_array().expect("vectors");
+    let primary = corpus["coverage"]["primary"]
+        .as_array()
+        .expect("primary rows")
+        .iter()
+        .find(|row| row["capability_id"] == "V1-PROT-003")
+        .expect("existing primary row");
+    assert_eq!(
+        primary["applicability"]["consumer_types"],
+        serde_json::json!(["language", "tool"])
+    );
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    let rows: Vec<_> = vectors
+        .iter()
+        .filter(|row| {
+            row["capability_id"] == "V1-PROT-003"
+                && row["subject"]["consumer_type"] == "tool"
+                && row["subject"]["operation"] == "linked-assembly"
+        })
+        .collect();
+    assert_eq!(rows.len(), 2, "one linked assembly value and refusal");
+    for (id, class, status) in [
+        ("V1-PROT-003-linked-assembly-positive", "positive", "admitted"),
+        ("V1-PROT-003-linked-assembly-refusal", "refusal", "refused"),
+    ] {
+        let row = rows.iter().find(|row| row["id"] == id).expect(id);
+        assert_eq!(row["class"], class);
+        assert_eq!(row["expected"]["disposition"], "value");
+        assert_eq!(row["expected"]["value"]["status"], status);
+        for file in row["input"]["files"].as_array().expect("listed files") {
+            let path = file["path"].as_str().expect("path");
+            assert!(root.join(path).is_file(), "{id}: {path}");
+        }
+    }
 }
 
 #[test]

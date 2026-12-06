@@ -112,6 +112,16 @@ FR-050 assigns the refusal and locus; it does not assign a universal serialized
 code to every model-intake API, so compare the typed unresolved member and
 source region at this boundary.
 
+The corpus bridge is `tool/linked-assembly`. Its one `native-compile/1`
+request lists both source units and both model documents; the adapter invokes
+the public compiler and model-intake admission used by callers, then compares
+the ordered protocol/role-to-model-member projection. It does not derive an
+assembly from display names or inspect an unlisted sibling file. The positive
+and adverse expectations use the materialized inputs
+`drafts/protocol-residuals/inputs/linked-compile.json` and
+`linked-missing-compile.json` with their existing independent results. A
+source/model row permutation must retain the same package-owned member keys.
+
 ### V1-PROT-006 — communication identities
 
 Owner: FR-051-AC-1, AC-2, AC-5, AC-6 and AC-8.

@@ -105,6 +105,7 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
             "V1-EVID-007",
             "V1-EVID-008",
             "V1-EVID-009",
+            "V1-PROT-003",
             "V1-PROT-027",
             "V1-PROT-028",
             "V1-TOOL-001",
