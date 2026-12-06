@@ -134,20 +134,27 @@ Lineage and runtime binding-refusal projection remain gaps. Completeness uses re
 uncertainty controls cover bounded points, half-open counter covers and interval
 overrides.
 
-Five pairs have no primary coverage:
+Four pairs have no primary coverage; the other 22 capabilities have published
+positive and refusal vectors:
 
 - `V1-TEMP-017`: the CLI omits the repair ledger and predecessor
-  identity. Register rows `G-086` to `G-090`. Vector owner `STD-703`.
+  identity needed by FR-160-AC-3. The counterexample `lineage` consumer does
+  not expose observation repair or its affected result region. Register rows
+  `G-086` to `G-090`. Vector owner `STD-703`.
 - `V1-TEMP-019`: the corpus consumer does not admit the public TL-lowering
-  result family. Register rows `G-086` to `G-090`; `QSL-4219` (open) adds
-  consumer subject kinds. Vector owner `STD-703`.
+  result family and FR-259 correspondence record. Register rows `G-086` to
+  `G-090`; `QSL-4219` is Done, but its consumer operations include no temporal
+  lowering subject. Vector owner `STD-703`.
 - `V1-TEMP-023`: a normative model-proof envelope and package-consumer pair
   remain unserved; public analysis exists. Register row `G-158`; `QSL-1976` (Done) is
-  the analyze verb; `QSL-4097` (open) is related runner work, not a flip key.
+  the analyze verb; `QSL-4097` is Done and supplies native-run request
+  consumption, not this model-proof oracle.
   Vector owner `STD-703`.
 - `V1-TEMP-025`: controlled inputs and independent oracles for every analysis
-  result label remain unserved. No flip key yet; `QSL-4097` (open) is related runner work.
+  result label remain unserved. No flip key yet; the completed `QSL-4097`
+  native-run request adapter does not supply these analysis oracles.
   Vector owner `STD-703`.
+
 `V1-TEMP-026-positive` selects `engine_set: "empty"` through the public
 `native-analyze/1` request. Its full outcome retains Driver's default hybrid registry row,
 contains no ordinary liveness candidate, and has one
