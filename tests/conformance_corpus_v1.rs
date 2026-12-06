@@ -1949,6 +1949,77 @@ fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
     }
 }
 
+/// Native protocol-analysis vectors retain full outcomes and only project
+/// FR-336's three non-normative exploration counts to zero placeholders.
+#[test]
+#[trace("FR-336-AC-1")]
+fn protocol_lifecycle_and_capacity_vectors_have_complete_oracles() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors");
+    let cases = [
+        ("V1-PROT-012-positive", "proved"),
+        ("V1-PROT-012-refusal", "refuted"),
+        ("V1-PROT-013-positive", "proved"),
+        ("V1-PROT-013-refusal", "refuted"),
+    ];
+    for (id, result) in cases {
+        let vector = vectors
+            .iter()
+            .find(|vector| vector["id"] == id)
+            .unwrap_or_else(|| panic!("{id} exists"));
+        assert_eq!(vector["expected"]["disposition"], "value", "{id}");
+        let outcome = &vector["expected"]["value"];
+        assert_eq!(outcome["format"], "filament-outcome/1", "{id}");
+        assert_eq!(outcome["operation"], "analyze", "{id}");
+        assert_eq!(outcome.as_object().expect("whole outcome").len(), 10, "{id}");
+        let items = outcome["items"].as_array().expect("one item");
+        assert_eq!(items.len(), 1, "{id}");
+        let item = &items[0];
+        assert_eq!(item["record"]["result"], result, "{id}");
+        let exploration = item["exploration"].as_object().expect("exploration");
+        for count in ["states", "transitions", "automaton_states"] {
+            assert_eq!(exploration[count], "0", "{id} comparison placeholder for {count}");
+        }
+        assert!(item["request"]["temporal"]["subject"]["protocol"].is_object(), "{id}");
+        if result == "refuted" && id == "V1-PROT-012-refusal" {
+            let counterexample = &item["counterexample"];
+            assert_eq!(counterexample["kind"], "deadlock", "{id}");
+            assert_eq!(counterexample["blocked"][0]["cause"]["type"], "no-role-instance", "{id}");
+            assert_eq!(counterexample["blocked"][0]["cause"]["role"], "w", "{id}");
+            assert_eq!(counterexample["blocked"][0]["rest"]["node"], "Main/Tx", "{id}");
+            assert_eq!(item["replay"]["reproduced"], true, "{id}");
+        }
+        if result == "refuted" && id == "V1-PROT-013-refusal" {
+            let counterexample = &item["counterexample"];
+            assert_eq!(counterexample["kind"], "deadlock", "{id}");
+            assert_eq!(counterexample["blocked"][0]["cause"]["type"], "full-queue", "{id}");
+            assert_eq!(counterexample["blocked"][0]["cause"]["channel"], "P::ch", "{id}");
+            assert_eq!(counterexample["blocked"][0]["rest"]["node"], "Main/B", "{id}");
+            assert_eq!(counterexample["prefix"][0]["transition"]["node"], "Main/A", "{id}");
+            assert_eq!(item["replay"]["reproduced"], true, "{id}");
+        }
+    }
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for capability in ["V1-PROT-012", "V1-PROT-013"] {
+        assert!(
+            !readme.lines().any(|line| line.starts_with(&format!("| {capability} |"))),
+            "{capability} is no longer listed as a gap"
+        );
+    }
+}
+
+fn names_tracking_ticket(row: &str) -> bool {
+    row.split(|character: char| !character.is_ascii_alphanumeric() && character != '-')
+        .any(|token| {
+            let Some((prefix, number)) = token.split_once('-') else {
+                return false;
+            };
+            matches!(prefix, "QSL" | "STD")
+                && !number.is_empty()
+                && number.chars().all(|character| character.is_ascii_digit())
+        })
+}
+
 /// Every protocol capability is either a published positive/refusal pair or
 /// an explicit README gap, never silently omitted or claimed both ways.
 #[test]
@@ -1984,10 +2055,8 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
                 "{capability} gap explains its reason"
             );
             assert!(
-                ["FR-", "QSL-", "STD-", "IR-", "VER-"]
-                    .iter()
-                    .any(|marker| row.contains(marker)),
-                "{capability} gap names its owning criterion or blocker"
+                names_tracking_ticket(row),
+                "{capability} gap names a concrete QSL or STD tracking ticket"
             );
         } else {
             assert_eq!(primary_count, 1, "{capability} pair has one primary row");

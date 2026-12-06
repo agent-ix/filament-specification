@@ -406,15 +406,27 @@ Draft native linked-role inputs and typed ownership/refusal expectations are
 listed with the [protocol residual candidates](drafts/protocol-residuals/README.md).
 They add no qualified linked-assembly claim to the existing PROT-003 pair.
 
-V1-PROT-002, 026 and 031 are grounded by their runtime analyze pairs. The inventory rows with a gap row below are explicit input gaps and have no primary
+V1-PROT-002, 026 and 031 are grounded by their runtime analyze pairs.
+V1-PROT-012 is now an executed public `fsl analyze` pair. Its positive
+`test/fill` request uses a replicated `Cell` role with `max 1 lifetime
+workflow` and an incrementing attempt; complete deadlock freedom is proved.
+Its adverse request gives the replicated role an empty `idles` population and
+blocks its send at `Main/Tx` with `no-role-instance` for role `w`; the outcome
+includes a replayable deadlock and full protocol-state key.
+
+V1-PROT-013 is an executed public `fsl analyze` capacity pair. The fixed
+`test/fill` model sends two messages without a receive: capacity 1 refutes
+deadlock freedom with a `full-queue` deadlock at `P::ch` after the first send,
+while capacity 2 proves deadlock freedom. Both full outcomes are stored; only
+the three FR-336 exploration counts use comparison placeholders.
+
+The inventory rows with a gap row below are explicit input gaps and have no primary
 coverage entry. The missing facts are:
 
 | Capability | Inputs and oracle still needed |
 | --- | --- |
 | V1-PROT-006 | Missing: a corpus subject for the recording and a qualified recording result. The message/delivery identity and `channel-premise` wires are specified. The identity-contradiction refusal now has its deterministic RFC 6901 pointer under STD-781; the earlier duplicate-receive producer defect was absorbed into QSL-4281. Supplied by: STD-704 vector and subject work. |
 | V1-PROT-007 | Missing: the model input. The recipe's `test/fill` model document (`Cell` with the `owns` relationship, the `PeerAttempt` record and a snapshot carrying the relationship rows) exists only as Rust fixture code (`fill.rs` `document()` with `related_by_support::add_owns_relationship`); no corpus model file materializes it, so the native analyze request cannot name it. FR-051-AC-9 does fix the refusal (`invalid_runtime_input`/`invalid-value`, naming the node and annotation) but not its detail text. Supplied by: materializing that model and snapshot as corpus inputs (no spec decision) and an FR-051-AC-9 detail form; the remaining vector gap is recorded in STD-704. |
-| V1-PROT-012 | Owners FR-171-AC-3, AC-5, FR-428-AC-4, AC-8, AC-11, AC-12, FR-429-AC-14. FR-428-AC-11 and TC-382 use the non-keyword population name `missing` for the missing-declaration case. A compile-only pair does not cover spawn and lifetime execution. The spawn, retirement and `no-role-instance` deadlock outcomes still need independently authored complete oracles and execution; apply the protocol model-check comparison below. This vector gap is recorded in STD-704. |
-| V1-PROT-013 | Owners FR-170-AC-3, AC-6, AC-7 and FR-785. The symbolic binding and `requires-bound` refusal are fixed by FR-785, including the unbound-capacity answer. Complete deadlock-freedom oracles at capacities 1 and 2 remain to be independently authored and executed using the comparison below; candidate exploration counts are not normative oracle values. This vector gap is recorded in STD-704. |
 | V1-PROT-014 | Owners FR-171-AC-2, AC-6, FR-368 and FR-331. The loop grammar, verdicts and invariant/termination meanings are fixed. FR-368 fixes the repeat control node and its declaration occurrence at ordinal 0; FR-425/FR-181/FR-331 fix the full protocol-state key. Complete loop oracles still need independent authoring and execution using the comparison below. This vector gap is recorded in STD-704. |
 | V1-PROT-017 | The verdict wire is decided: see "Decided recording-obligation wires" below (`channel-premise` entry, FR-059-AC-8 to AC-14). Not published: the corpus has no qualified recording result on main. QSL-4282's five-family work is Done; vector promotion remains with STD-704. |
 | V1-PROT-018 | Missing: a producer-owned path from authored files through the admitted activation relation, selected trigger and genuine immutable capture result to the selected/offered assessment inputs. A legacy Binding JSON, capture identifier or Boolean activation carries no such authority. Inactive versus recovered recording scope remains distinct. Supplied by: QSL-4273 (producer path and activation subject); STD-785 decided the recording facts. |
