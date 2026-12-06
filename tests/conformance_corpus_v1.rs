@@ -2047,10 +2047,17 @@ fn protocol_loop_vectors_have_complete_oracles() {
     assert_eq!(outcome["operation"], "analyze");
     let items = outcome["items"].as_array().expect("two loop items");
     assert_eq!(items.len(), 2);
+    let assert_loop_anchor = |item: &Value| {
+        assert_eq!(
+            item["request"]["claim"]["occurrence"]["role"],
+            "declaration"
+        );
+        assert_eq!(item["request"]["claim"]["occurrence"]["ordinal"], 0);
+    };
     for (item, kind) in items.iter().zip(["loop-invariant", "loop-termination"]) {
         assert_eq!(item["record"]["result"], "proved");
         assert_eq!(item["request"]["temporal"]["item_kind"], kind);
-        assert_eq!(item["request"]["claim"]["occurrence"]["role"], "repeat");
+        assert_loop_anchor(item);
         for count in ["states", "transitions", "automaton_states"] {
             assert!(item["exploration"][count].as_str().is_some(), "{kind}/{count}");
         }
@@ -2065,6 +2072,7 @@ fn protocol_loop_vectors_have_complete_oracles() {
         let item = &outcome["items"][0];
         assert_eq!(item["record"]["result"], "refuted", "{id}");
         assert_eq!(item["request"]["temporal"]["item_kind"], item_kind, "{id}");
+        assert_loop_anchor(item);
         assert_eq!(item["counterexample"]["loop_proof"]["failure"], failure, "{id}");
         assert_eq!(item["replay"]["reproduced"], true, "{id}");
     }
@@ -2075,6 +2083,7 @@ fn protocol_loop_vectors_have_complete_oracles() {
         assert_eq!(item["record"]["result"], "incomplete");
         assert_eq!(item["record"]["cause"]["limit"], "max_states");
         assert_eq!(item["request"]["temporal"]["limits"]["max_states"], 1);
+        assert_loop_anchor(item);
     }
 
     let ill_typed = &vector("V1-PROT-014-ill-typed")["expected"]["value"];
