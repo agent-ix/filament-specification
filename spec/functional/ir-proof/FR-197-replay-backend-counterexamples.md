@@ -23,6 +23,10 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-322
     type: references
+  - target: ix://agent-ix/filament-specification/FR-004
+    type: references
+  - target: ix://agent-ix/filament-spec-language/FR-106
+    type: references
 ---
 
 # FR-197: Replay proof counterexamples through native execution
@@ -158,6 +162,86 @@ agreement shows that native execution matches the recorded disposition, and a
 backend-evidence verdict rests only on a `Witness` replay. Type structure
 enforces this.
 
+## Function-source observation selection
+
+For a function-target `Witness` or `Input` replay, the replay boundary SHALL
+resolve the source's observation through its existing `source.invocation`
+reference, independently of the request's `observation`. The authoritative
+observation-bearing artifact is the `filament.state.snapshot/v1` document
+named by the `pre.identity` reference of the selected
+`filament.state.invocation/v1` document. These are the existing document
+forms of [FSL FR-106](ix://agent-ix/filament-spec-language/FR-106); this rule
+adds no document or replay-source member.
+
+The boundary SHALL select the invocation document using its artifact kind
+and the exact `authority` and `identity` labels of `source.invocation`.
+The immutable artifact binding is
+[FR-004](../foundation/FR-004-separate-artifact-identities.md)'s
+`(kind, authority, identity)` key. Its bytes come from the existing replay
+document provision or from the existing identity-keyed `byte_provision`.
+For the latter, the provision key SHALL equal the document's own declared
+identity pair. A filename, provision order, request observation, package,
+function target, transcript or assignments SHALL NOT select or relabel the
+invocation or snapshot.
+
+The boundary SHALL resolve the invocation's existing `pre.identity` pair
+to a snapshot of exactly that declared identity. It SHALL require the
+snapshot's existing `observation` member to equal `pre`. If that snapshot
+carries its optional `invocation` member, the pair SHALL equal the selected
+invocation's declared pair; absence keeps the snapshot unbound as FR-106
+specifies. The invocation's explicit `pre.identity` reference remains the
+source-to-snapshot binding in either case. The resolved snapshot's own
+`identity` pair is the FR-207 `ObservationIdentity` that SHALL be compared
+with the separately supplied request `observation` before recompilation or
+evaluation. Both labels SHALL match exactly.
+
+Resolution SHALL inspect both provision sources with no precedence between
+them. Repeated occurrences of one artifact key with identical raw bytes
+denote one binding. Different bytes under one key SHALL refuse as an
+`identity_content_conflict` under FR-004; the boundary SHALL NOT retain an
+arbitrary first or last occurrence. An unavailable binding, wrong artifact
+kind, malformed document or reference, declared-identity mismatch,
+wrong observation role, conflicting snapshot invocation binding or
+request-observation mismatch SHALL refuse with
+`invalid_runtime_input`/`invalid-value` at `/replay/observation` before
+recompilation or evaluation. A conflict likewise refuses before either
+step and retains its identity-content-conflict diagnosis. Neither refusal
+constructs an observation identity or a value path from the request echo.
+Existing missing or malformed request-member refusals in FR-323 still
+apply before source resolution. Existing resource and cancellation limits
+bound these document reads and retain their typed stops; a stop is never an
+accepted binding.
+
+The state-v1 documents declare only the two identity labels, and this
+resolution SHALL NOT claim that they authenticate revision labels. The
+four-label `source.invocation` and request `invocation` SHALL still compare
+exactly under FR-197-AC-23; their unchanged revision labels remain part of
+the FR-207 invocation path root. The boundary SHALL NOT synthesize revision
+labels, infer a revision from bytes, or replace either invocation reference
+with the snapshot identity.
+
+This document resolution selects provenance. It SHALL NOT supply function
+arguments, replace the source transcript or assignments, or change the
+Witness/Input result distinction. It admits the existing document forms,
+identity bindings and observation role; it does not run the invocation's
+operation, its frame or its pre/postconditions as part of function replay.
+The same rule applies to source-recompiled and strict checked-package
+routes, including functions that read no state or return no value path.
+
+For example, take source invocation `{authority: "calls", identity:
+"call-7", revision_namespace: "commits", revision: "r1"}` and the equal
+request invocation. The invocation artifact declares the pair
+`{authority: "calls", identity: "call-7"}` and its `pre.identity` is
+`{authority: "captures", identity: "before-7"}`. The snapshot declares
+that exact second pair and role `pre`. The request observation must be
+`{authority: "captures", identity: "before-7"}`, not `calls/call-7`.
+Replacing only the invocation's pre selection with `captures/before-8`
+while retaining the old request observation refuses; supplying a second,
+different invocation document under `calls/call-7` is a content conflict,
+not another revision selected by provision order. The labels `commits/r1`
+remain opaque invocation-root metadata and are not read from either
+state-v1 document.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -185,6 +269,12 @@ enforces this.
 | FR-197-AC-21 | The counterexample packet and the obligation identity carry the failing node's occurrence key, `(node_id, role, ordinal)`, and arrow 7 resolves the replayed span by that key rather than by node id alone. | Test (TC-272) |
 | FR-197-AC-22 | The FSL #231 replay request carries the S1–S4 stage limits recorded for the package's proving run, and the replay recompile runs under exactly those limits. | Test (TC-272) |
 | FR-197-AC-23 | For a function replay, each `Witness` or `Input` source carries the four-label invocation identity represented by that source, independently of its transcript or assignments; the request's product invocation identity equals it before evaluation. The reference does not supply or replace arguments or change whether the replay is witness-backed. Frame-operation and state-clause sources carry no invocation identity. | Test (TC-970) |
+| FR-197-AC-24 | Given either a Witness or Input function source whose invocation pair resolves to one invocation document and whose pre reference resolves to a snapshot with role pre, the resolved snapshot's declared identity is compared with the separate request observation before recompilation or evaluation. Equal labels admit this provenance on both the source-recompiled and strict checked-package routes; original source values and the arm's result type are preserved. | Test |
+| FR-197-AC-25 | Removing the invocation document or the referenced pre snapshot refuses invalid_runtime_input/invalid-value at /replay/observation before recompilation or evaluation, even if the request observation and invocation are present and well-shaped. No request echo constructs an observation identity or path. | Test |
+| FR-197-AC-26 | Supplying different bytes under the selected invocation or snapshot key, within one provision or across document and byte provisions, refuses with identity_content_conflict before recompilation or evaluation regardless of order. Repeating identical raw bytes under that key has the same selection as one occurrence. | Test |
+| FR-197-AC-27 | A selected artifact of the wrong kind, a malformed selected document or pre reference, a provision/header authority or identity mismatch, a snapshot with role current or post, or a snapshot whose present invocation pair differs from the selected invocation refuses invalid_runtime_input/invalid-value at /replay/observation before recompilation or evaluation. An absent optional snapshot invocation member is accepted when the invocation's explicit pre reference resolves correctly. | Test |
+| FR-197-AC-28 | Changing only the request observation's authority or identity to differ from the resolved pre snapshot refuses invalid_runtime_input/invalid-value at /replay/observation before recompilation or evaluation. Changing only the invocation's pre reference to a different admitted snapshot makes the original request observation mismatch; neither the request observation, function target, package nor source assignments selects the old snapshot instead. | Test |
+| FR-197-AC-29 | The function-source provenance selection reads only existing replay/document members. State-v1 document identity checks compare their two declared labels; request/source invocation equality still compares all four labels, and changing one request revision label refuses under AC-23. The selected snapshot identity never replaces the invocation path root or its revision labels. All controls in AC-24 through AC-28 give the same admission or refusal on source-recompiled and strict checked-package routes, including a function reading no state. | Test |
 
 ## Dependencies
 

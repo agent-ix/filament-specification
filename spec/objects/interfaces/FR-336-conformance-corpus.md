@@ -270,6 +270,25 @@ nonempty, relative and contain no parent traversal. The adapter reads raw
 bytes and supplies those bytes for the row's `{authority, identity}` key. The path is not
 added to the typed product request.
 
+For a function-target Witness/Input replay, the adapter SHALL supply the
+invocation and pre-snapshot artifacts used by
+[FR-197's source-observation resolution](../../functional/ir-proof/FR-197-replay-backend-counterexamples.md#function-source-observation-selection)
+through these same `byte_provision` rows and listed `kind: bytes` files.
+Each row's authority/identity pair SHALL equal the document's own declared
+pair. The invocation document's existing `pre.identity` reference selects
+the snapshot independently of top-level `observation`; neither file order
+nor `bytes_path` supplies identity. These are the existing
+`filament.state.invocation/v1` and `filament.state.snapshot/v1` forms;
+no corpus input kind, source-arm member, request member or document field
+is added. Their identities have two labels and authenticate no revision
+labels; the adapter still compares the four-label invocation references
+unchanged. The native boundary SHALL apply the same binding and conflict
+checks to direct document provisions and corpus byte provisions. Source
+resolution failures at product pointer `/replay/observation` map to
+`/observation` in the corpus adapter, with the same code/cause; identity
+content conflicts retain the FR-004 diagnosis. The corpus adapter SHALL NOT
+construct a source observation from the request's `observation` member.
+
 ## Identity and validation
 
 Vector identity covers its complete input bytes and expected oracle; corpus
@@ -580,8 +599,9 @@ assessment; the oracle derives from authored observations and normative rules.
 | FR-336-AC-18 | A capability with a `coverage.primary` entry requires at least one authored `positive` and one authored `refusal` vector, counted from the corpus whether or not a subject executes them; a corpus copy without one of them for that capability is incomplete and reports the FR-311-AC-5 gap. | Test (TC-231) |
 | FR-336-AC-19 | Two otherwise equal complete native protocol exploration outcomes compare equal when only their three well-formed exploration counts differ. Missing, extra, mistyped, out-of-range or noncanonical counts are mismatches before projection; an item with no exploration gains no synthetic counts. Other subjects and operations retain their existing comparison. | Test |
 | FR-336-AC-20 | For the symbolic-capacity deadlock and loop-proof cases, comparison retains the full FR-425/FR-433 initial and post-state keys and the FR-368 repeat-node declaration occurrence at ordinal 0. Changing a key component, transition, capacity, request bound, reached limit, verdict, replay status, item order or anchor remains a mismatch; two repeats have distinct anchors while the invariant and termination items of one repeat share theirs. | Test |
-| FR-336-AC-21 | RecordingProjection admits complete selected rows with mandatory empty witnesses, compensation attempts and separately keyed summaries, and explicit incomplete-input retaining known rows. It refuses missing/extra fields, invalid closed labels, textual instances, attempts on another kind, complete results without summaries and incomplete dispositions with summaries. The precisely typed post-admission lifecycle-evidence refusal uses the original declined InvalidRuntimeInput record with a closed three-cause pointer diagnostic and no summaries; original shared admission must establish its exact typed document/diagnostic correlation before projection. Generic invalid-input gains no retained-row exception. Ordinary pre-row refusals instead compare the unchanged native analyze outcome after full original shared-reader admission; projection/normal-envelope hybrids are refused. | Test |
+| FR-336-AC-21 | A function Witness/Input corpus replay supplies the invocation document and its referenced pre snapshot through ordinary byte_provision rows and listed bytes files, without new fields or input kinds. It produces the same source-observation selection as the direct document provision under FR-197-AC-24 through AC-29. Missing, conflicting, wrongly bound or wrong-role source artifacts and a mismatched request observation refuse before evaluation; failures at the product /replay/observation pointer map to adapter /observation without constructing a request echo as source provenance. | Test |
 | FR-336-AC-22 | The recording subject retains actual request/publication order, duplicate-looking rows and optional-member presence after original-owner validation. Independent witness, cause, count, attempt outcome, violation order or summary mutations fail vector and capability. Both source and genuine package positives/adverses must qualify before any five-family primary/rollup is published; uncompiled candidate handoffs remain pending. | Test |
+| FR-336-AC-23 | RecordingProjection admits complete selected rows with mandatory empty witnesses, compensation attempts and separately keyed summaries, and explicit incomplete-input retaining known rows. It refuses missing/extra fields, invalid closed labels, textual instances, attempts on another kind, complete results without summaries and incomplete dispositions with summaries. The precisely typed post-admission lifecycle-evidence refusal uses the original declined InvalidRuntimeInput record with a closed three-cause pointer diagnostic and no summaries; original shared admission must establish its exact typed document/diagnostic correlation before projection. Generic invalid-input gains no retained-row exception. Ordinary pre-row refusals instead compare the unchanged native analyze outcome after full original shared-reader admission; projection/normal-envelope hybrids are refused. | Test |
 
 ## Dependencies
 
