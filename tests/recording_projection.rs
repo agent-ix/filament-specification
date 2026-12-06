@@ -36,7 +36,7 @@ fn definition_validator(schema: &Value, name: &str) -> jsonschema::Validator {
 /// These are schema admission checks on authored comparison values, not
 /// evidence that a native recording producer or contextual reader ran.
 #[test]
-#[trace("FR-336-AC-21")]
+#[trace("FR-336-AC-23")]
 fn recording_projection_preserves_required_empty_fields_and_closed_rows() {
     let validator = definition_validator(&parsed(SCHEMA), "RecordingProjection");
     let key =
@@ -128,7 +128,7 @@ fn recording_projection_preserves_required_empty_fields_and_closed_rows() {
 }
 
 #[test]
-#[trace("FR-336-AC-21", "FR-287-AC-6")]
+#[trace("FR-336-AC-23", "FR-287-AC-6")]
 fn recording_projection_rejects_malformed_workflow_bytes() {
     let validator = definition_validator(&parsed(SCHEMA), "RecordingWorkflowInstance");
     let key =
@@ -165,7 +165,7 @@ fn recording_projection_rejects_malformed_workflow_bytes() {
 }
 
 #[test]
-#[trace("FR-336-AC-21")]
+#[trace("FR-336-AC-23")]
 fn recording_projection_retains_incomplete_input_and_rejects_unattributed_invalid_input() {
     let validator = definition_validator(&parsed(SCHEMA), "RecordingProjection");
     let value = json!({"items":[{
@@ -453,7 +453,7 @@ fn recording_draft_proof_bounds_use_the_existing_subject_array_codec() {
 /// This admits comparison data only. Exact document/diagnostic correlation and
 /// genuine retained ownership remain the original shared reader's obligations.
 #[test]
-#[trace("FR-336-AC-21")]
+#[trace("FR-336-AC-23")]
 fn recording_projection_accepts_only_the_closed_typed_evidence_refusal_shape() {
     let validator = definition_validator(&parsed(SCHEMA), "RecordingProjection");
     for cause in ["invalid-value", "missing-member", "unknown-member"] {
@@ -508,7 +508,7 @@ fn recording_projection_accepts_only_the_closed_typed_evidence_refusal_shape() {
 /// Whole original outcomes are comparison data, admitted by the production
 /// native reader before the Driver gets here. This is no replacement decoder.
 #[test]
-#[trace("FR-336-AC-21")]
+#[trace("FR-336-AC-23")]
 fn recording_expected_value_distinguishes_original_outcomes_from_recording_projections() {
     let mut schema = parsed(SCHEMA);
     schema["$defs"]["RecordingExpectedBranch"] = schema["$defs"]["Vector"]["allOf"][0].clone();
@@ -557,7 +557,7 @@ fn recording_expected_value_distinguishes_original_outcomes_from_recording_proje
 /// Static schema/input closure evidence only: the independently authored native
 /// outcomes still need the actual Driver and original shared reader on the 88 core and two supplemental routes.
 #[test]
-#[trace("FR-336-AC-21", "FR-336-AC-22")]
+#[trace("FR-336-AC-23", "FR-336-AC-22")]
 fn prepared_recording_corpus_keeps_core_88_and_supplemental_routes_closed_and_unqualified() {
     use std::collections::{BTreeMap, BTreeSet};
     use std::path::{Component, Path};
