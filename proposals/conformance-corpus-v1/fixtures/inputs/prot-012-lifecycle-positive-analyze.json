@@ -1,0 +1,70 @@
+{
+  "format": "native-analyze/1",
+  "request": {
+    "documents": [
+      {
+        "file": "run-012-start.json"
+      }
+    ],
+    "invocation": {
+      "authority": "test",
+      "identity": "prot-012-lifecycle-positive",
+      "revision": "1",
+      "revision_namespace": "corpus"
+    },
+    "items": [
+      {
+        "claim": "P",
+        "kind": "temporal-satisfaction",
+        "temporal": {
+          "item_kind": "deadlock-freedom"
+        }
+      }
+    ],
+    "models": [
+      {
+        "format": "semantic-ir/2.0.0",
+        "source": {
+          "authority": "test",
+          "document": "Fill",
+          "file": "run-012-model.json",
+          "formal_revision": 1,
+          "identity": "fill-model"
+        }
+      }
+    ],
+    "program": {
+      "source": {
+        "authority": "test",
+        "document": "RoleLifetime",
+        "file": "prot-012-lifecycle-positive.native",
+        "formal_revision": 1,
+        "identity": "prot-012-lifecycle-positive"
+      }
+    },
+    "subject": {
+      "initial_states": [
+        {
+          "authority": "test",
+          "identity": "s0"
+        }
+      ],
+      "protocol": {
+        "over": {
+          "reference": {
+            "key": "c",
+            "population": "ix://test/fill/cells"
+          }
+        },
+        "protocol": "P",
+        "roles": {}
+      },
+      "universes": [
+        {
+          "authority": "test",
+          "identity": "s0"
+        }
+      ]
+    }
+  }
+}
