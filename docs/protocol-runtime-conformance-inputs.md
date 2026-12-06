@@ -117,10 +117,12 @@ request lists both source units and both model documents; the adapter invokes
 the public compiler and model-intake admission used by callers, then compares
 the ordered protocol/role-to-model-member projection. It does not derive an
 assembly from display names or inspect an unlisted sibling file. The positive
-and adverse expectations use the materialized inputs
-`drafts/protocol-residuals/inputs/linked-compile.json` and
-`linked-missing-compile.json` with their existing independent results. A
-source/model row permutation must retain the same package-owned member keys.
+and adverse requests are materialized as
+`proposals/conformance-corpus-v1/fixtures/inputs/linked-compile.json` and
+`linked-missing-compile.json`; the independent expected projections remain in
+`drafts/protocol-residuals/expected/linked-positive.json` and
+`linked-missing.json`. A source/model row permutation must retain the same
+package-owned member keys.
 
 ### V1-PROT-006 — communication identities
 
