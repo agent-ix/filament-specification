@@ -1,0 +1,6 @@
+language "ix:native" edition "1-draft";
+profile paths = "filament.temporal.infinite-trace/v1";
+model Queue = "test/counter";
+temporal WithinCapacity using paths over (q: Queue::Counter) clock "model-steps" on origin {
+  always holds(q.value <= 2)
+}

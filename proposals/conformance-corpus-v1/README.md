@@ -15,7 +15,9 @@ V1-TOOL-012. All 18 section-8 capabilities have a primary coverage row; seven
 remain recorded gaps without vectors. V1-TOOL-003 has a CST pair.
 V1-TOOL-010 has its analysis positive
 and a refusal vector for an empty `generate` item list; its generate positive
-remains a recorded gap. The Protocol section lists the seven grounded pairs.
+remains a recorded gap. The Protocol section lists the grounded pairs;
+V1-PROT-003 includes its language compile pair and distinct-package
+linked-assembly tool pair.
 
 The corpus has four top-level members:
 
@@ -111,10 +113,14 @@ full outcomes nest code/cause in diagnostics. Stage cases cover `source`,
 `check` and `S6a`.
 
 `V1-EXPR-027` evaluates concrete supplied collections without proving the
-unbounded domain. Two pairs have no primary coverage:
+unbounded domain. `V1-EXPR-028-positive` uses the public `native-compile/1`
+request and compares its complete package, including the typed induction
+property/base/step/order references and declaration region. The refusal case
+omits the order member and checks `invalid_model_binding` /
+`malformed-declaration` at the induction name. QSL-4289 supplies the carrier;
+these compile vectors make no induction-proof claim. One pair has no primary
+coverage:
 
-- `V1-EXPR-028`: no grounded native carrier for general induction's base,
-  step and order. Vector owner `STD-702`; flip key `QSL-4223`.
 - `V1-EXPR-029`: no production composition provider for the required success
   and interface-mismatch pair. Register row `G-043`. Vector owner `STD-702`.
 
@@ -130,22 +136,34 @@ Lineage and runtime binding-refusal projection remain gaps. Completeness uses re
 uncertainty controls cover bounded points, half-open counter covers and interval
 overrides.
 
-Five pairs have no primary coverage:
+Four pairs have no primary coverage; the other 22 capabilities have published
+positive and refusal vectors:
 
 - `V1-TEMP-017`: the CLI omits the repair ledger and predecessor
-  identity. Register rows `G-086` to `G-090`. Vector owner `STD-703`.
+  identity needed by FR-160-AC-3. The counterexample `lineage` consumer does
+  not expose observation repair or its affected result region. Register rows
+  `G-086` to `G-090`. Vector owner `STD-703`.
 - `V1-TEMP-019`: the corpus consumer does not admit the public TL-lowering
-  result family. Register rows `G-086` to `G-090`; `QSL-4219` (open) adds
-  consumer subject kinds. Vector owner `STD-703`.
+  result family and FR-259 correspondence record. Register rows `G-086` to
+  `G-090`; `QSL-4219` is Done, but its consumer operations include no temporal
+  lowering subject. Vector owner `STD-703`.
 - `V1-TEMP-023`: a normative model-proof envelope and package-consumer pair
   remain unserved; public analysis exists. Register row `G-158`; `QSL-1976` (Done) is
-  the analyze verb; `QSL-4097` (open) is related runner work, not a flip key.
+  the analyze verb; `QSL-4097` is Done and supplies native-run request
+  consumption, not this model-proof oracle.
   Vector owner `STD-703`.
 - `V1-TEMP-025`: controlled inputs and independent oracles for every analysis
-  result label remain unserved. No flip key yet; `QSL-4097` (open) is related runner work.
+  result label remain unserved. No flip key yet; the completed `QSL-4097`
+  native-run request adapter does not supply these analysis oracles.
   Vector owner `STD-703`.
-- `V1-TEMP-026`: no public configuration for the conditional empty liveness
-  registry is grounded. Vector owner `STD-703`; flip key `QSL-4224`.
+
+`V1-TEMP-026-positive` selects `engine_set: "empty"` through the public
+`native-analyze/1` request. Its full outcome retains Driver's default hybrid registry row,
+contains no ordinary liveness candidate, and has one
+`unsupported-requested-capability` disposition and an incomplete aggregate.
+`V1-TEMP-026-refusal` supplies an unknown selector and checks the complete
+`invalid-request` outcome before analysis. QSL-4289 supplies this route; neither
+vector claims the temporal assertion was proved.
 
 ## Section-8 evidence-backed vectors
 
@@ -400,11 +418,13 @@ They establish declaration admission and rejection, not execution of runtime
 bindings, delivery premises or recovery. No protocol capability is represented
 by a generic unsupported operation or by an empty protocol.
 
-Three further pairs were authored for STD-704 against the same candidate. V1-PROT-003 is a native-compile pair: a role on an object type is admitted (two roles may bind one type and stay distinct slots, FR-050-AC-5), and a role on a record type refuses `invalid_model_binding`/`malformed-declaration` at the role's target name (FR-465-AC-1). V1-PROT-008 and V1-PROT-015 are native analyze pairs over a request/response sequence with a return channel: the in-order closed recording settles `proved`, and the recipe's receive-before-send recording settles `refuted` with `causal-order` obligations `violated`/`misordered`, the `Placed` to `Got` communication at witness positions `[0,3]` (FR-059-AC-2). V1-PROT-015 reverses the observation array and remaps `local_order` and `correlations` (FR-737-AC-2): it settles the same outcomes, and the refuted witness positions are the same two observations under the remap, `[3,0]`. The obligation list and `basis` spelling in these results follow the V1-PROT-026 candidate form and inherit the owner-held obligation basis ruling listed under RUN003; STD-779 decides the recording-obligation verdict wire. The analyze results also carry no FR-331 per-item accounting, as V1-PROT-026 omits it; the two analyze pairs (008 and 015) inherit that omission and fall under the same correction PR as 026, and no accounting is authored here. The V1-PROT-008 positive is a closed in-order recording, not the recipe's FR-052-AC-1/AC-6 linear-extension oracle, which no corpus operation returns. V1-PROT-003 covers only which kind of type a role may bind (FR-465-AC-1, FR-050-AC-5); the linked port and endpoint oracle (FR-050-AC-2, AC-4) is held on QSL-4273.
+Three further pairs were authored for STD-704 against the same candidate. V1-PROT-003 is a native-compile pair: a role on an object type is admitted (two roles may bind one type and stay distinct slots, FR-050-AC-5), and a role on a record type refuses `invalid_model_binding`/`malformed-declaration` at the role's target name (FR-465-AC-1). V1-PROT-008 and V1-PROT-015 are native analyze pairs over a request/response sequence with a return channel: the in-order closed recording settles `proved`, and the recipe's receive-before-send recording settles `refuted` with `causal-order` obligations `violated`/`misordered`, the `Placed` to `Got` communication at witness positions `[0,3]` (FR-059-AC-2). V1-PROT-015 reverses the observation array and remaps `local_order` and `correlations` (FR-737-AC-2): it settles the same outcomes, and the refuted witness positions are the same two observations under the remap, `[3,0]`. The obligation list and `basis` spelling in these results follow the V1-PROT-026 candidate form and inherit the owner-held obligation basis ruling listed under RUN003; STD-779 decides the recording-obligation verdict wire. The analyze results also carry no FR-331 per-item accounting, as V1-PROT-026 omits it; the two analyze pairs (008 and 015) inherit that omission and fall under the same correction PR as 026, and no accounting is authored here. The V1-PROT-008 positive is a closed in-order recording, not the recipe's FR-052-AC-1/AC-6 linear-extension oracle, which no corpus operation returns. V1-PROT-003 covers the compile-time role type rule (FR-465-AC-1, FR-050-AC-5) and now has an additional tool pair for linked semantic assembly: distinct package-owned ports are preserved in the admitted result, and an unresolved port refuses with its owning source and span (FR-050-AC-2, AC-4). The linked pair is available to the `tool/linked-assembly` subject; the original language pair remains unchanged.
 
 Draft native linked-role inputs and typed ownership/refusal expectations are
 listed with the [protocol residual candidates](drafts/protocol-residuals/README.md).
-They add no qualified linked-assembly claim to the existing PROT-003 pair.
+The `tool/linked-assembly` pair is promoted into `fixtures/complete-v1.json`
+with materialized inputs under `fixtures/inputs/`; the draft expectations remain
+its independent source record.
 
 V1-PROT-002, 026 and 031 are grounded by their runtime analyze pairs.
 V1-PROT-012 is now an executed public `fsl analyze` pair. Its positive

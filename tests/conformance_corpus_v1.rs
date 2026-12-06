@@ -105,6 +105,7 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
             "V1-EVID-007",
             "V1-EVID-008",
             "V1-EVID-009",
+            "V1-PROT-003",
             "V1-PROT-027",
             "V1-PROT-028",
             "V1-TOOL-001",
@@ -538,7 +539,7 @@ fn type_capability_vectors_cover_each_v1_type_capability() {
 #[test]
 #[trace("FR-336-AC-1")]
 fn expression_vectors_cover_grounded_inventory_and_record_missing_routes() {
-    let gaps = ["V1-EXPR-028", "V1-EXPR-029"];
+    let gaps = ["V1-EXPR-029"];
     assert_capability_vectors_cover_inventory("V1-EXPR-", 29, &gaps);
     let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
     for gap in gaps {
@@ -558,7 +559,6 @@ fn temporal_vectors_cover_grounded_inventory_and_record_observation_gaps() {
         "V1-TEMP-019",
         "V1-TEMP-023",
         "V1-TEMP-025",
-        "V1-TEMP-026",
     ];
     assert_capability_vectors_cover_inventory("V1-TEMP-", 26, &gaps);
     let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
@@ -629,7 +629,7 @@ fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize, gaps: &
             assert!(
                 matches!(
                     (consumer, operation),
-                    ("language", "compile") | ("runtime", "run")
+                    ("language", "compile") | ("runtime", "run" | "analyze")
                 ),
                 "{id} uses an existing public corpus adapter"
             );
@@ -667,7 +667,17 @@ fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize, gaps: &
                 }
             }
             let expected = &vector["expected"];
-            if vector["class"] == "refusal" {
+            if operation == "analyze" {
+                assert_eq!(expected["disposition"], "value", "{id}");
+                let outcome = &expected["value"];
+                assert_eq!(outcome["format"], "filament-outcome/1", "{id}");
+                assert_eq!(outcome["operation"], "analyze", "{id}");
+                if vector["class"] == "refusal" {
+                    assert_eq!(outcome["category"], "refusal", "{id}");
+                    assert_eq!(outcome["items"], json!([]), "{id}");
+                    assert_eq!(outcome["diagnostics"][0]["code"], "invalid-request", "{id}");
+                }
+            } else if vector["class"] == "refusal" {
                 assert_eq!(expected["disposition"], "refusal", "{id}");
             }
             if expected["disposition"] == "refusal" {
@@ -2113,4 +2123,68 @@ fn decided_recording_obligation_rows_are_held_for_their_consumer() {
         assert!(rows[0].contains("STD-704"), "{capability} names STD-704");
         assert!(rows[0].contains("PR #1029"), "{capability} identifies its draft source");
     }
+}
+
+#[test]
+#[trace("FR-336-AC-1", "FR-322-AC-667", "FR-520-AC-21")]
+fn induction_and_empty_registry_vectors_assert_the_public_wire_contracts() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().unwrap();
+    let vector = |id: &str| vectors.iter().find(|vector| vector["id"] == id).unwrap();
+    let positive = vector("V1-EXPR-028-positive");
+    assert_eq!(
+        positive["subject"],
+        json!({"consumer_type":"language","operation":"compile"})
+    );
+    let package = &positive["expected"]["value"];
+    assert_eq!(package["contract_version"], "filament.checked-package/v2");
+    let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
+    let induction = nodes
+        .iter()
+        .find(|node| node["semantic_form"] == "induction")
+        .unwrap();
+    assert_eq!(induction["declaration"]["qualified_name"], json!(["I"]));
+    assert_eq!(induction["semantic_type"], induction["node_id"]);
+    let roles = induction["body"]["members"].as_array().unwrap();
+    assert_eq!(roles.len(), 4);
+    for ((binding, role), name) in roles
+        .iter()
+        .zip(["property", "base", "step", "order"])
+        .zip(["Holds", "IsBase", "Extends", "Measure"])
+    {
+        assert_eq!(binding["name"], role);
+        let function = nodes
+            .iter()
+            .find(|node| node["node_id"] == binding["value"]["target"])
+            .unwrap();
+        assert_eq!(function["declaration"]["qualified_name"], json!([name]));
+    }
+    let refusal = vector("V1-EXPR-028-refusal");
+    assert_eq!(refusal["expected"]["code"], "invalid_model_binding");
+    assert_eq!(refusal["expected"]["cause"], "malformed-declaration");
+    let source =
+        include_str!("../proposals/conformance-corpus-v1/fixtures/inputs/expr-028-refusal.native");
+    let span = &refusal["expected"]["details"]["details"]["span"];
+    let start = usize::try_from(span["start"]["byte"].as_u64().unwrap()).unwrap();
+    let end = usize::try_from(span["end"]["byte"].as_u64().unwrap()).unwrap();
+    assert_eq!(&source[start..end], "I");
+    let empty = &vector("V1-TEMP-026-positive")["expected"]["value"];
+    assert_eq!(
+        empty["registry"],
+        json!([{ "backend":"fsl-hybrid-reference", "tool":{"name":"fsl-analyze","version":"0.3.0"} }])
+    );
+    assert_eq!(empty["category"], "unsupported");
+    assert_eq!(
+        empty["items"][0]["record"]["diagnostic"]["cause"],
+        "unsupported-requested-capability"
+    );
+    assert_eq!(
+        empty["items"][0]["request"]["candidates"]["backends"],
+        json!([])
+    );
+    let invalid = &vector("V1-TEMP-026-refusal")["expected"]["value"];
+    assert_eq!(invalid["category"], "refusal");
+    assert_eq!(invalid["diagnostics"][0]["code"], "invalid-request");
+    assert_eq!(invalid["items"], json!([]));
+    assert!(invalid["last_stage"].is_null());
 }

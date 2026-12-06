@@ -1,0 +1,9 @@
+language "ix:native" edition "1-draft";
+profile s = "filament.model.complete/v1";
+profile p = "filament.protocol.finite-global/v1";
+model N = "test/plant-a";
+protocol Pa using p over (c: N::Sys) on origin {
+role r on N::MissingPort;
+run sequence Main { }
+finish Done as (d: Boolean) { true };
+}

@@ -27267,3 +27267,55 @@ fn tc_2114_operation_step_target_requires_target_type() {
     assert_eq!(valid_targets.len(), 2);
     assert_ne!(valid_targets[0], valid_targets[1]);
 }
+
+#[test]
+#[trace("FR-322-AC-667")]
+fn induction_body_schema_requires_each_ordered_reference_role() {
+    let schema = parsed_fixture(SCHEMA);
+    let validator = schema_for_def(&schema, "InductionBody");
+    let body = json!({"term":"aggregate","members": (["property","base","step","order"].map(|name|
+        json!({"term":"binding","name":name,"value":{"term":"reference","target":{"package":"test/induction","path":["P"],"ordinal":0}}})))});
+    assert!(validator.is_valid(&body));
+    for defect in 0..6 {
+        let mut wrong = body.clone();
+        match defect {
+            0 => wrong["members"].as_array_mut().unwrap().swap(0, 1),
+            1 => {
+                wrong["members"].as_array_mut().unwrap().pop();
+            }
+            2 => wrong["members"][0]["binder"] = json!(0),
+            3 => wrong["members"][0]["value"]["unknown"] = json!(true),
+            4 => wrong["members"][0]["value"]["term"] = json!("aggregate"),
+            _ => wrong["temporal_profile"] = json!("filament.temporal.infinite-trace/v1"),
+        }
+        assert!(!validator.is_valid(&wrong), "defect {defect}");
+    }
+}
+
+#[test]
+#[trace("FR-322-AC-667")]
+fn induction_node_schema_requires_one_named_declaration_occurrence() {
+    let schema = parsed_fixture(SCHEMA);
+    let validator = schema_for_def(&schema, "RelationNode");
+    let target = json!({"package":"test/induction","path":["P"],"ordinal":0});
+    let body = json!({"term":"aggregate","members": (["property","base","step","order"].map(|name|
+        json!({"term":"binding","name":name,"value":{"term":"reference","target":target}})))});
+    let id = json!({"package":"test/induction","path":["relation","induction","I",{"node":0},{"node":0},{"node":0},{"node":0}],"ordinal":0});
+    let node = json!({"node_id":id,"schema_version":"filament.checked-semantic-graph/v2",
+        "node_tag":"relation","semantic_form":"induction","semantic_type":id,
+        "dependencies":[target],"occurrences":[{"role":"declaration","ordinal":0}],
+        "declaration":{"qualified_name":["I"]},"owner":{"kind":"source","authority":"agent-ix","identity":"induction"},"body":body});
+    assert!(validator.is_valid(&node));
+    for defect in 0..4 {
+        let mut wrong = node.clone();
+        match defect {
+            0 => {
+                wrong.as_object_mut().unwrap().remove("declaration");
+            }
+            1 => wrong["declaration"]["qualified_name"] = json!(["I", "J"]),
+            2 => wrong["occurrences"][0]["role"] = json!("expression"),
+            _ => wrong["occurrences"][0]["ordinal"] = json!(1),
+        }
+        assert!(!validator.is_valid(&wrong), "defect {defect}");
+    }
+}

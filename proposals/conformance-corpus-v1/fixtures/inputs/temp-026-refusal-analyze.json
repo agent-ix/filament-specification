@@ -1,0 +1,10 @@
+{
+  "format": "native-analyze/1",
+  "request": {
+    "engine_set": "unknown",
+    "program": {"source": {"file": "temp-026-positive.native", "authority": "agent-ix", "identity": "conformance/liveness-registry", "document": "LivenessRegistry", "formal_revision": 1}},
+    "models": [{"format": "semantic-ir/2.0.0", "source": {"file": "prot-031-model.json", "authority": "agent-ix", "identity": "counter-model", "document": "Counter", "formal_revision": 1}}],
+    "documents": [{"file": "temp-026-start.json"}],
+    "items": [{"claim": "WithinCapacity"}]
+  }
+}
