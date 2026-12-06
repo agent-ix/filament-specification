@@ -2008,16 +2008,9 @@ fn protocol_lifecycle_and_capacity_vectors_have_complete_oracles() {
     }
 }
 
-fn names_tracking_ticket(row: &str) -> bool {
+fn names_known_blocker(row: &str) -> bool {
     row.split(|character: char| !character.is_ascii_alphanumeric() && character != '-')
-        .any(|token| {
-            let Some((prefix, number)) = token.split_once('-') else {
-                return false;
-            };
-            matches!(prefix, "QSL" | "STD")
-                && !number.is_empty()
-                && number.chars().all(|character| character.is_ascii_digit())
-        })
+        .any(|token| matches!(token, "STD-704" | "QSL-4273" | "QSL-4292"))
 }
 
 /// Every protocol capability is either a published positive/refusal pair or
@@ -2033,6 +2026,11 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
     let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
     let capabilities = v1_capabilities("V1-PROT-");
     assert_eq!(capabilities.len(), 31, "protocol inventory count");
+    assert!(names_known_blocker("| V1-PROT-006 | tracked by STD-704 |"));
+    assert!(names_known_blocker("| V1-PROT-029 | key QSL-4273 |"));
+    assert!(names_known_blocker("| V1-PROT-025 | blocked by QSL-4292 |"));
+    assert!(!names_known_blocker("| V1-PROT-006 | tracked by STD-999999 |"));
+    assert!(!names_known_blocker("| V1-PROT-006 | see FR-171 and STD-786 |"));
 
     for capability in capabilities {
         let cases: Vec<_> = vectors
@@ -2055,8 +2053,8 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
                 "{capability} gap explains its reason"
             );
             assert!(
-                names_tracking_ticket(row),
-                "{capability} gap names a concrete QSL or STD tracking ticket"
+                names_known_blocker(row),
+                "{capability} gap names a known tracking blocker"
             );
         } else {
             assert_eq!(primary_count, 1, "{capability} pair has one primary row");
