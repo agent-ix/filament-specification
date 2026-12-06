@@ -779,8 +779,11 @@ handling; absent, null and unknown kinds cannot select the new arm.
   `composition` items that differ only in a valid `assumptions` (a peer added to
   or dropped from one guarantee's entry, or bound to another guarantee) are
   different items on the wire.
-- `assessed_root` is carried by a `local-projection` or `realizability` item
-  and by no other kind. It is the claim's assessed-subject root
+- `assessed_root` is carried by a `local-projection`, `realizability` or
+  recording-mode `global-conformance` item and by no other kind or mode.
+  A global-conformance item selects recording mode with its `recording` member;
+  every-behaviour global conformance does not carry `assessed_root`.
+  It is the claim's assessed-subject root
   ([FR-351](../protocol/FR-351-separating-witness-record.md) "Assessed
   subject's root"): an [FR-207](../foundation/FR-207-runtime-value-path.md)
   `root` object with exactly `observation` and a `subject` whose tag is
@@ -788,11 +791,14 @@ handling; absent, null and unknown kinds cannot select the new arm.
   carries it refuses before consumption, as does an `assessed_root` with
   another member or a `subject` with another tag. The schema requires no
   member of `assessed_root` and does not restate FR-207's `object` subject
-  members. The provider checks them: it refuses an item of either kind
+  members. The provider checks them: it refuses an item of these kinds/mode
   whose `assessed_root`, `observation`, `subject` or FR-207 subject member
   is absent, `invalid_runtime_input`/`missing-member` naming the absent
   member, and settles that item `declined` `invalid-input`. An in-process
-  request (no frame) is refused the same way.
+  request (no frame) is refused the same way. Source and admitted-package
+  producers resolve the root in the actual selected graph and retain it in the
+  admitted request and canonical operation identity. A workflow-instance key,
+  protocol definition or recording reference never derives either component.
 - `requirements` is the nonempty, repeat-free set of the item's routing requirements, from the closed vocabulary {`hybrid-dynamics`}, carried only by a `temporal-satisfaction` item and by every item that carries `hybrid` (FR-193 "Routing a hybrid item"); an item that breaks either rule refuses before consumption.
 - An item with an absent `kind`, a `kind` outside the vocabulary, an absent
   `extent`, or an absent or unknown probabilistic evidence kind is admitted on
@@ -1694,8 +1700,8 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-49 | Withdrawn: the `stale-dependency` cause is removed; replay recompiles the supplied inputs and compares nothing against a supplied package. | Withdrawn |
 | FR-331-AC-50 | A domain rooted at a field, an operation parameter or an operation result of a selected domain package is a `node` key under the model declaration node of the member's declaring type, with path `[0, f, ...]`, `[1, o, p, ...]` or `[2, o, ...]` as "Model member domain keys" defines; over the published `acme/orders` document, `Order.total` is `[0, 17]`, `Order.scaled`'s parameter `n` is `[1, 1, 0]`, its result is `[2, 1]`, `Order.size`'s result is `[2, 2]` and `Sub.size`'s result is `[2, 1]` under `Sub`'s node, and no two roots of the document share a key. | Analysis |
 | FR-331-AC-51 | An `inconclusive` result entry of a `realizability` item carrying each of `premise-not-stated`, `replay-disagreed`, `unforced-refutation`, `strategy-replay-failed`, `cut-count` and `undecided-evaluation` as a bare `type`, and `bound-reached{depth}`, is admitted, as is an entry of a `local-projection` item carrying `replay-disagreed` or `bound-reached{depth}`. Independently, refused before consumption: `cut-count` on a `local-projection` entry; `premise-not-stated` on a `temporal-satisfaction` entry; `no-instance` on a `realizability` entry; `replay-disagreed` with a payload member; and the spelling `replay-disagreement`. | Test (TC-220) |
-| FR-331-AC-52 | A `local-projection` and a `realizability` request item carrying `assessed_root` `{observation, subject}` with an `object` subject are admitted; `assessed_root` on a `temporal-satisfaction` item, an `assessed_root` with an extra member, and one whose `subject` tag is `population` are each refused before consumption. | Test (TC-220) |
-| FR-331-AC-53 | A `realizability` item without `assessed_root`, and one whose `assessed_root` lacks `observation`, lacks `subject` or has an `object` subject that lacks an FR-207 member, each settle `declined` `invalid-input` with `invalid_runtime_input`/`missing-member` naming the absent member, in a request frame and in an in-process request. | Test (TC-220) |
+| FR-331-AC-52 | A `local-projection`, `realizability` and recording-mode `global-conformance` request item carrying `assessed_root` `{observation, subject}` with an `object` subject are admitted; `assessed_root` on a `temporal-satisfaction` or every-behaviour `global-conformance` item, an `assessed_root` with an extra member, and one whose `subject` tag is `population` are each refused before consumption. Source and admitted-package recording requests retain the actual graph-resolved root in request/canonical operation identity and copy it exactly into the separating witness; workflow, definition and recording identities cannot replace it. | Test (TC-220) |
+| FR-331-AC-53 | A `local-projection`, `realizability` or recording-mode `global-conformance` item without `assessed_root`, and one whose `assessed_root` lacks `observation`, lacks `subject` or has an `object` subject that lacks an FR-207 member, each settle `declined` `invalid-input` with `invalid_runtime_input`/`missing-member` naming the absent member, in a request frame and in an in-process request. | Test (TC-220) |
 | FR-331-AC-54 | A hybrid item's `unsupported` entry carrying the diagnostic `unsupported_construct`/`expression-form` with its `detail` (`form`, `declaration`, `mode`, `variable` for a flow, `backend`, and `locus`, the construct's FR-331 `Locus`) and no `cause` is admitted and recorded `unsupported` with that diagnostic; the same entry carrying a `cause` `{"type": "expression-form"}` is refused `invalid_result`/`unknown-cause` at `/cause/type`; a hybrid `counterexamples` entry whose `undefined-evaluation` `where` lacks `time`, or carries `state_key`, fails the schema. | Test (TC-2049) |
 | FR-331-AC-55 | The cause `no-evaluated-case` and the `tool-failure` defects `oracle-disagreement` and `invalid-shrink` are closed spellings of the FR-190 model-based test record only: a provider result entry carrying any of them, as a temporal `inconclusive` cause or a Kani `failed` defect, is refused by the schema before consumption; an in-process provider's entry, and any entry given to the reader directly, is refused by the reader `invalid_result`/`unknown-cause` at `/cause/type` for `no-evaluated-case` and at `/cause/defect` for either defect; a plugin `result` frame carrying any of them fails its FR-331 stage schema before the reader runs, so FR-462 settles each affected item `failed` with `{"type": "tool-failure", "defect": "malformed-body"}`; an FR-190 record whose every generated case was discarded settles `inconclusive` with the bare `{"type": "no-evaluated-case"}` and no basis or counterexample, and one whose refusal case native admission accepted settles `failed` with `{"type": "tool-failure", "defect": "oracle-disagreement"}`. | Test (TC-431, TC-1600) |
 | FR-331-AC-56 | The positive vectors `global-conformance-open-history-outcome` and `global-conformance-incomplete-closure-scope-outcome`, each a `global-conformance` entry settled `inconclusive` with that bare cause, are admitted; the adverse vectors `open-history-on-realizability` and `incomplete-closure-scope-on-local-projection` (the cause on another kind's entry) and `open-history-with-payload` (a payload member on the bare cause) are each refused by the schema. | Test (TC-431) |

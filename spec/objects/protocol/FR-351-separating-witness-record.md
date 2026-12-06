@@ -39,7 +39,7 @@ When a truth result settles on a `decisive-witness` or `decisive-counterexample`
 | deciding_element | String | 1..1 |  |
 | index | Integer | 0..1 |  |
 | value_path | RuntimeValuePath | 1..1 |  |
-| trace_position | String | 1..1 |  |
+| trace_position | String | 0..1 |  |
 | deciding_comparison | JsonObject | 0..1 |  |
 | operands | String | 0..* |  |
 | decision_path | JsonObject | 0..* |  |
@@ -62,7 +62,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | deciding element | The exact value that decided the result: the witness or counterexample value at the point evaluation stopped (FR-041-AC-4; FR-061; FR-094; FR-243). |
 | index | The exact position of the deciding element within its enclosing bounded collection, where the family assigns a positional index (collection `forall`/`exists`, FR-041-AC-4). Absent for a family that assigns no positional index. |
 | value path | The exact [FR-207](../foundation/FR-207-runtime-value-path.md) runtime value path from the assessed subject's root to the deciding element's location, including into a nested record, collection or model reference. For a collection quantifier it ends at the quantifier's domain collection, and the index names the element. For a computed domain it names the stored source collection, and for a collection built inside the claim it is rooted at the building expression's occurrence key (FR-207 "Computed collections"). |
-| trace position | The exact position within the retained execution or observation trace at which the deciding element was produced or observed, where the family retains a trace (temporal, FR-094; protocol, FR-243). Absent for a family that retains no trace. |
+| trace position | The exact position within the retained execution or observation trace at which the deciding element was produced or observed, where the family retains a trace (temporal, FR-094; protocol, FR-243). Absent for a family that retains no trace and for exactly the closed-recording absence decision below, which has no deciding observation position. |
 | deciding comparison | The occurrence key (`node_id`, `role`, `ordinal`, the FR-322 `source_map` key) of the authored comparison (`=`, `!=`, `<`, `<=`, `>`, `>=`) whose result decided a state clause, where the decision path ends at that comparison. Absent otherwise. Present exactly when `operands` and `decision_path` are present, and never together with a deciding quantifier. |
 | operands | The comparison's two operand values, exactly two, left then right, each an exact runtime value in the deciding element's encoding. Present exactly when the deciding comparison is. |
 | decision path | The occurrence keys of the claim nodes the decision walk visited, from the claim root to the deciding comparison, root first and the comparison's own key last; non-empty. Present exactly when the deciding comparison is. |
@@ -89,22 +89,66 @@ The root is not derived from the checked package. A checked protocol
 definition names no observation, and no FR-207 subject kind names a protocol
 definition, so the analysis cannot compute the root. The caller that binds
 the claim to its subject carries the root on the request. For a
-`local-projection` or `realizability` item the carrier is the item's
+`local-projection`, `realizability` or recording-mode `global-conformance`
+item the carrier is the item's
 `assessed_root` member ([FR-331](../interfaces/FR-331-backend-provider-envelope.md)
 "Items"), an FR-207 `root` object with exactly `observation` and an `object`
 subject. The producer copies `root.observation` and `root.subject` of the
 record's value path verbatim from `assessed_root`, and never invents,
-derives or defaults either. A request of either kind with the root, or
+derives or defaults either. A request of these kinds/mode with the root, or
 either part of it, absent is refused `invalid_runtime_input`/`missing-member`
 naming the absent member. The root is request-scoped settlement data: it is
 not a member of the FR-174 or FR-175 derived-artifact key, so two results of
-one key under different roots differ only in this record.
+one key under different roots differ only in this record. Recording-mode root
+changes likewise leave the checked protocol definition key unchanged while
+remaining part of request and canonical operation identity. Every-behaviour
+global conformance does not acquire this request member. No workflow-instance
+key, recording reference or protocol definition substitutes for a caller root.
 
 For a decisive protocol-analysis counterexample, `value_path` has an empty
 `steps` array. FR-207 defines an empty `steps` array as the subject itself,
 never as an absent path. No FR-207 step kind selects a node of a checked
 protocol graph, so the path introduces no step: `deciding_element` names the
 node.
+
+## Closed-recording absence decisions
+
+When the protocol recording's decisive violation is missing evidence with no
+deciding observation, the producer SHALL retain the actual violated obligation,
+its `missing` cause, empty observation witness and the actual closing evidence
+required by that obligation. Missing Finish requires its declared Finish and
+complete closure scope. Missing await/compensation window-clock evidence follows
+its own closed-recording rule without acquiring that Finish prerequisite; an
+actual evaluated reading retains its observation position. Open absence remains
+pending and supplies no absence counterexample.
+
+For exactly this closed-absence decision, the separating record SHALL omit
+`trace_position`, since no observation produced the missing evidence. The
+deciding element SHALL name the actual checked obligated node: the declared
+Finish or actual await/compensation subject as applicable, not an assertion that
+it was observed. The producer retains the checked decisive-subject association
+before publication sorting, including the real declared binding for an aggregate
+row. No rendered obligation label, protocol definition, arbitrary node, other
+observation, zero or trace-length sentinel supplies an absent component. If the
+actual checked binding is unavailable, the producer retains its typed unavailable
+boundary rather than inventing a witness. The value path copies the caller's
+assessed root with empty `steps`; quantifier, collection index and comparison
+components stay absent where inapplicable.
+
+The retained counterexample SHALL contain the closed causal scope that actually
+establishes the absence, with its actual closure and premises. A final batch
+observation prefix can be that scope; an unexamined full recording wrapper is
+not a fallback for an absent position. An observation-decided counterexample
+keeps its actual deciding position and causal prefix. Existing recording fields
+may be re-encoded from admitted typed values while preserving semantic values,
+identities, local-order/correlation relations and original index associations;
+input token spelling is not witness identity. Strict original-byte admission
+still refuses duplicate members, header and identity defects before retention.
+No sparse array, new index wire or fabricated closure observation is introduced.
+Replay SHALL verify the exact checked decisive subject, actual closure/absence
+prerequisites, causal scope and optional position, not only refutation plus an
+absent position. Native coverage of observed history does not require every
+declared step to have occurred and does not suppress a missing-Finish finding.
 
 ## Witness-free dispositions
 
@@ -136,16 +180,17 @@ A separating witness accompanies only a `decisive-witness` or `decisive-countere
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-351-AC-1 | Every retained separating witness carries its exact deciding-element identity, plus a deciding quantifier occurrence key where the decision is a collection quantifier's, an index where the family assigns one, an FR-207 value path from the assessed subject's root, and a trace position where the family retains one. | Test (TC-254) |
+| FR-351-AC-1 | Every retained separating witness carries its exact deciding-element identity, plus a deciding quantifier occurrence key where the decision is a collection quantifier's, an index where the family assigns one, an FR-207 value path from the assessed subject's root, and a trace position where the family retains one, except exactly AC-11's closed-absence decision with no deciding observation. | Test (TC-254) |
 | FR-351-AC-2 | The identical record shape backs a decisive bounded collection occurrence (FR-041), a decisive temporal witness or counterexample (FR-094, FR-061), and a decisive protocol witness or counterexample (FR-243, FR-061); no family defines a distinct witness shape. | Test (TC-254) |
 | FR-351-AC-3 | A result with an exhausted or cancelled assessment execution carries no witness. | Test (TC-254) |
 | FR-351-AC-4 | A result settling with an unsupported requested backend capability retains the checked subject and emits no substitute witness. | Test (TC-254) |
 | FR-351-AC-5 | A strict reader accepts a witness only as the exact record above or as its absence; a record missing a required component, carrying a foreign shape, or substituting a default for absence on any one component is refused. | Test (TC-254) |
 | FR-351-AC-6 | No ordering over separating witness records is asserted by this artifact or inferred from presentation text. | Inspection |
 | FR-351-AC-7 | A collection `forall` refuted at its third element records the refuting quantifier's occurrence key, that element, index 2 and the value path to the stored collection; two otherwise-equal records naming different occurrences of one quantifier node compare unequal; a `filter` or `map` domain records the stored source collection and source index; and an element of a collection built inside the claim records a value path rooted at the building expression's occurrence key. | Test (TC-254) |
-| FR-351-AC-8 | A decisive protocol-analysis counterexample's record has a `value_path` whose `root.observation` and `root.subject` equal the request item's `assessed_root` exactly, an `object` root subject and an empty `steps` array; a request with `assessed_root`, its `observation` or its `subject` absent is refused `invalid_runtime_input`/`missing-member` naming the absent member; two requests that differ only in `assessed_root` yield the same FR-174 or FR-175 key and records that differ only in `value_path.root`. | Test (TC-254) |
+| FR-351-AC-8 | A decisive local-projection, realizability or recording-mode global-conformance counterexample's record has a `value_path` whose `root.observation` and `root.subject` equal the request item's `assessed_root` exactly, an `object` root subject and an empty `steps` array; a request with `assessed_root`, its `observation`, its `subject` or a required object-subject member absent is refused `invalid_runtime_input`/`missing-member` naming the absent member. Two requests that differ only in `assessed_root` yield the same FR-174/FR-175 derived-artifact key where applicable or the same checked protocol definition key for recordings, and records that differ only in `value_path.root`; request/canonical operation identity retains the differing root. Every-behaviour global conformance does not acquire this carrier. | Test (TC-254) |
 | FR-351-AC-9 | A state clause `present(self.parent) implies self.version = value(self.parent).version`, refuted over an observation where `self.version` is 600 and its parent's is 0, retains one record whose `deciding_comparison` is the `=`'s occurrence key, `operands` `[600, 0]`, `decision_path` the `implies`'s key then the `=`'s, `deciding_element` `false`, a `value_path` rooted at `self`'s binding with empty `steps`, and no `deciding_quantifier`, `index` or `trace_position`; two records equal except in one operand compare unequal. | Test (TC-2014) |
 | FR-351-AC-10 | A strict reader refuses a record carrying `deciding_comparison` without `operands` or without `decision_path`, `operands` holding one or three values, an empty `decision_path`, a `decision_path` whose last key is not the `deciding_comparison`, or `deciding_comparison` together with `deciding_quantifier`, and admits AC-9's record. | Test (TC-2014) |
+| FR-351-AC-11 | Source and admitted-package closed-recording missing-Finish refutations with complete closure scope retain the actual checked Finish node, violated/missing obligation, empty observation witness, exact caller root and no trace position, including when native coverage of the observed live-instance prefix is complete. Closed missing await/compensation clock evidence retains its actual checked subject and absent position under its own window rule without the Finish complete-scope prerequisite; open counterparts remain pending and evaluated readings retain their actual indices. Readers and replay reject invented nodes/positions, other observations' indices, absent actual root components, wrong closed scope and refuted-plus-None substitutions; actual observation-decided counterexamples keep their real causal prefixes. Admitted semantic re-encoding changes no evidence identity and does not bypass original duplicate/header/identity refusal. | Test |
 
 ## Dependencies
 
