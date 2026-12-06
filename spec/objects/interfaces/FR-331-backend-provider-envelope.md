@@ -625,8 +625,32 @@ ordered ascending by the package's `name` (its identity), each identity once;
 a second package under one identity is a duplicate definition and refuses `invalid_package`/`conflicting-definition`.
 `request.provision` is the byte provision
 FR-364 and FR-368 read: each document located by its `{authority, identity}` or
-domain-package identity, ordered by that key, each key once. `request.deadline_ms` is the provider deadline
+domain-package identity, ordered by that key, each key once. A document reference
+is exactly `{authority, identity}`, both nonempty strings, and its provision
+entry is exactly `{authority, identity, bytes}`. A domain-package entry retains
+the separate `{identity, bytes}` form, its identity the package's declared
+identity. Both arms carry original bytes in the existing unpadded base64url
+codec; neither introduces a discriminator. Equal document identities under
+different authorities are distinct keys. No authority is inferred, discarded
+or concatenated into identity. A reader checks full-key uniqueness, namespace
+and declared byte ownership: the schema cannot tell a document mislabeled as
+a domain package from a genuine domain package by inspecting opaque bytes.
+Such a mislabeled entry supplies no document authority.
+`request.deadline_ms` is the provider deadline
 in milliseconds (FR-462).
+
+### Domain-free composition root
+
+FR-491's root premise-discharge rule has exactly the extent
+`{classification: "unbounded", domains: [], finite_bound_available: false}`,
+without `bounds` or extra members. Only a request item whose `kind` is
+`composition` may use this additive wire arm. The generic extent arm retains
+its nonempty unbounded domains and remains shape-admitted for composition
+items with independent domains; schema admission does not establish that such
+domains belong to the declared operation. A semantic reader of an actual
+FR-491 root SHALL reject borrowed or invented domains. Component requests keep
+their own full nonempty domains. Missing extent retains FR-290's absent-extent
+handling; absent, null and unknown kinds cannot select the new arm.
 
 ### Items
 
@@ -1606,6 +1630,16 @@ configured replay/evaluation work limits apply before allocation and during
 validation; exhausting them follows the existing incomplete/failure contract
 and never yields a decisive refutation from unchecked evidence.
 
+### Protocol refinement and composition slot metadata
+
+A refinement item's `temporal.abstract_subject` may carry the existing strict
+FR-520 protocol selection as `protocol`. It retains the declared abstract
+owner and clause, selected instance, capacities and role bindings as
+FR-368-AC-28 requires. The closed temporal subject gains no component-owner
+or assumption members: FR-492 slot identities carry `component_package` and
+`assumptions` separately, while complete premise request items retain their
+original temporal subjects and settings unchanged.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -1696,6 +1730,11 @@ and never yields a decisive refutation from unchecked evidence.
 | FR-331-AC-85 | For an EN-5 item using `exact_prob.max_automaton_states` 17 and invoking an independently defaulted EN-6 auxiliary pass with `zone_check.max_automaton_states` 1048576, `accounting.limits.max_automaton_states` is the JSON number 17; auxiliary completion or an auxiliary stop does not replace it with 1048576 or alone add `max_automaton_states` to `reached`. The map retains other consumed item-owned limits and their defaults, including a task-automaton item's explicitly assigned `max_check_work`, but excludes independent auxiliary limits, host compilation/provision budgets and computed ceilings. Existing governing-setting attribution and stage-specific stop routing remain unchanged. | Analysis |
 | FR-331-AC-86 | FR-739's worked direct finite-population proof uses the existing `exhaustive` basis with `uncertified`, never `bounded-proof{checks}` or `certified` without a positive core check. Requiring certification gives `inconclusive` with `proof-not-certified{basis, certification}` and no certification member on the record. This supplied-data mapping does not admit an unchecked closed explored-model-graph proof or replace its `certificate-unchecked` settlement. | Test |
 | FR-331-AC-87 | When a load-buffering diagnostic frontier encounters FR-145-AC-15's semantic-incomplete source result, its incomplete stream carries a distinct `semantic-incomplete` cause containing exactly FR-323-AC-52's `code`, `cause`, `fields`, `location` and full FR-207 `value_path`; the path preserves the selected observation, root subject and every typed step, and ends in the index of the unavailable occurrence. It is never represented as `native-stopped` or as an admission-path subset. Missing/extra members, an empty path, a path without its FR-207 root or index, and another code/cause pair are refused; the strict reader verifies that the root/path identify `q` and `u` as FR-145-AC-15 requires. Source `usize` indices and ordinals round-trip through a JSON integer at or below `9007199254740991` and a canonical `U64String` above it; unsafe numbers and safe-range string aliases refuse. The verdict and verdict accounting are unchanged. | Test (TC-431) |
+| FR-331-AC-88 | The Temporal schema admits optional `abstract_subject.protocol` with the existing closed protocol/over/roles/capacities selection and existing role provenance members, rejects unknown nested members and malformed instance or capacity fields, and preserves model-only requests without protocol. Schema admission does not establish declaration ownership or binding equality; the reader checks them under FR-368-AC-28. | Test |
+
+| FR-331-AC-89 | The request-item schema admits exactly the domain-free composition-root extent in its additive composition-only arm, preserves the existing domainful composition shape, and rejects the same empty-domain extent for every other kind and absent/null/unknown kinds. In the new arm it rejects a true or missing finite-bound flag, missing domains, bounds and extra members; the generic unbounded extent still requires at least one domain. Shape admission does not authorize borrowed domains on a declared FR-491 root. | Test |
+
+| FR-331-AC-90 | The schema admits closed document references only with nonempty `authority` and `identity`, and closed document entries with those fields plus canonical base64url `bytes`. Either missing/empty/wrong-kind label or an extra member is refused in the document arm. Equal identities with distinct authorities remain distinct references. The separate closed domain-package `{identity, bytes}` arm remains admitted with its existing package identity/byte codec; malformed bytes and extra members refuse. Full-key duplicate, declared-byte ownership and document/domain-package namespace checks belong to the strict reader, not shape admission. | Test |
 
 ## Dependencies
 

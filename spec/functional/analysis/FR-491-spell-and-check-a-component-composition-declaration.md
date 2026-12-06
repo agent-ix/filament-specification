@@ -134,6 +134,17 @@ A checked declaration `S` derives:
 | `assume-guarantee` | one planner-local composition item (FR-368 "Item kinds"), whose obligation identity binds `S`'s node id, the package identity, every component subject identity and the exact `composition_profile` DefinitionRef or null | the planner, from [FR-492](../../objects/interfaces/FR-492-planner-settlement-request.md)'s settlement request; when the declaration is selected by name as an item of an analyze request, the same item is also written as one FR-331 `composition` request item whose `premises` and `assumptions` ("Assumption binding") answer to the registered assume-guarantee route, no new verb or request family |
 | `protocol-refinement`, `refinement-transfer`, `interface` | one FR-331 `composition` request item over the component subjects, negotiated as [FR-348](FR-348-admit-compositional-verification.md) states; FR-489's four lists are its `premises` member, spelled as FR-492's `slots` | the routed composition-capable provider; with none registered, `unsupported` (FR-348-AC-4) |
 
+The root composition item checks the declared interface and premise-discharge
+rule without re-proving the composed whole (FR-348). It has no independent
+quantified value or trace domain and no independent B-4 substitution. Its
+extent SHALL be exactly `{classification: "unbounded", domains: [],
+finite_bound_available: false}`, without `bounds` or extra members, in both
+native echoes and provider requests. A semantic reader of this declared root
+SHALL reject invented or borrowed domains. This does not replace any component's
+own domains, subject, extent, fairness, certification or complete request.
+Neither a finite premise list nor a planner work limit makes the root bounded
+or supplies a finite bound. Request order and slot identities are unchanged.
+
 The premise slots are, in this order: one `component-guarantee` slot per
 declared guarantee, one `rely` slot per `rely`, one `liveness-dependency`
 slot per `depends`, one `fairness` slot per derived fairness premise and one
@@ -181,11 +192,15 @@ supplies no other assumptions:
 - **FR-492 route.** A planner-local item has no FR-331 `composition` item, and
   `G`'s own item carries no assumptions. The `component-guarantee` slot key
   therefore carries the set itself: FR-492 "Request" adds to that slot's key the
-  member `assumptions`, the strictly ascending array of the `slots` indices of
+  members `component_package` and `assumptions`: the original owning component
+  package identity and the strictly ascending array of the `slots` indices of
   the peer `component-guarantee` slots (the same indices as `premises`, since
   `slots` and `premises` follow the one derived order). In a fixed-point round
   it is the exact intersection of that declared set with the previous round's
   proved set. A result for `G` checked under another subset is another key.
+  These are dedicated slot-key members, not additions to the closed temporal
+  subject. An operation-bound key retains its original effective subject and
+  settings under FR-492 "Context-bound composition".
 
 No assumption is a proof: it names the peer guarantee whose own settlement the
 composition still needs (FR-489 "Discharge").
@@ -308,6 +323,8 @@ separate lists and the same slots with the same identities.
 | FR-491-AC-8 | Independently mutate AC-7's otherwise valid package, retaining V2-schema and generic source-map validity: remove a member's occurrence and matching entry together; change both to an ordinal equal to the member count; change a member region to another locked source, outside the declaration interval, equal to the declaration interval, overlapping an earlier member's region, or two nonoverlapping regions; and replace the member's role in both its occurrence and entry with `expression`. The missing pair refuses `invalid_package`/`invalid-value` at `/source_map`; each other mutation refuses the same code and cause at that entry's `/source_map/{i}`. Separately, a region whose `start >= end` fails the preceding generic source-map check as `invalid_source_map` at `/source_map/{i}/regions/{j}`, before any composition member-coordinate check. No member inherits the declaration's region, and no source text is recompiled. | Test |
 | FR-491-AC-9 | Two ordinary `assume-guarantee` composition request items equal except that one component guarantee is checked under one more peer guarantee have different request identities, and the FR-492 slot keys differ in `assumptions` the same way; an unauthorized `assumptions` array is refused `invalid_runtime_input`/`invalid-value` (FR-331-AC-64). In a selected fixed-point round, the only accepted subset is exactly the source-authorized peers proved in the previous round. | Test (TC-985) |
 | FR-491-AC-10 | A `compose` using a selected alias for `filament.composition.guarantee-powerset/v1` emits that exact DefinitionRef in `composition_profile`; an alias with another role refuses `unknown_profile`/`wrong-selection-role`, the body reference must join one lock selection of role `composition_profile`, and a cycle without the matching selection settles `unsupported` before provider calls. | Test (TC-985) |
+
+| FR-491-AC-11 | Each declared root composition item has exactly the unbounded empty-domain extent with `finite_bound_available: false`, no `bounds` and no independent B-4 substitution; source and admitted-package readers reject borrowed or invented root domains. Component request extents and exact slot identities remain unchanged, and finite planner limits never relabel the root bounded. | Test |
 
 ## Dependencies
 

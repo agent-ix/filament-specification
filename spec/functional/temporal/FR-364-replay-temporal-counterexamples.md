@@ -47,7 +47,9 @@ kind and member of that wire form.
 
 A temporal counterexample; the checked package; the item's clause, resolved
 fairness set and `stutter_closure` member ([FR-368](FR-368-negotiate-temporal-model-check-items.md), part of the item's obligation identity, never read from the counterexample); for the model arm, the model subject's initial states and
-universes, re-admitted from the request's byte provision; for the observed
+universes, re-admitted from the request's byte provision by their full
+`{authority, identity}` document references (FR-331), never by identity alone;
+for the observed
 arm, each observed document the counterexample names, held in the request's
 byte provision by its zero-based position in `request.provision`.
 

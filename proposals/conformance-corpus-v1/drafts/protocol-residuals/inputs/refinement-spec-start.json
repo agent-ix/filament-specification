@@ -1,0 +1,32 @@
+{
+  "anchor": {
+    "kind": "initialization",
+    "name": "start"
+  },
+  "format": "filament.state.snapshot/v1",
+  "identity": {
+    "authority": "test",
+    "identity": "example/counter-spec/start/{\"value\":{\"integer\":\"0\"}}/c"
+  },
+  "model": {
+    "identity": "example/counter-spec"
+  },
+  "observation": "current",
+  "populations": [
+    {
+      "complete": true,
+      "objects": [
+        {
+          "fields": {
+            "value": {
+              "integer": "0"
+            }
+          },
+          "key": "c",
+          "type": "ix://example/counter-spec/Counter"
+        }
+      ],
+      "population": "ix://example/counter-spec/counters"
+    }
+  ]
+}

@@ -1,0 +1,422 @@
+{
+  "canonicalization": {
+    "algorithm": "rfc8785-v1"
+  },
+  "constructs": [
+    {
+      "construct": {
+        "identity": "none",
+        "meaning": "filament.meaning.model.object-type/v1",
+        "members": {},
+        "shape": "record"
+      },
+      "kind": {
+        "module": "example/counter-cas",
+        "name": "object_type"
+      },
+      "moduleVersion": "1.0.0"
+    },
+    {
+      "construct": {
+        "identity": "none",
+        "meaning": "filament.meaning.model.population/v1",
+        "members": {},
+        "shape": "record"
+      },
+      "kind": {
+        "module": "example/counter-cas",
+        "name": "population"
+      },
+      "moduleVersion": "1.0.0"
+    },
+    {
+      "construct": {
+        "identity": "none",
+        "meaning": "filament.meaning.model.value-type/v1",
+        "members": {},
+        "shape": "record"
+      },
+      "kind": {
+        "module": "example/counter-cas",
+        "name": "value_type"
+      },
+      "moduleVersion": "1.0.0"
+    }
+  ],
+  "contractVersion": "2.0.0",
+  "extensions": [],
+  "occurrences": [],
+  "package": {
+    "identity": "example/counter-cas",
+    "mappingVersions": [],
+    "profileVersions": [],
+    "version": "1.0.0"
+  },
+  "populations": [
+    {
+      "displayName": "ix://example/counter-cas/counters",
+      "extent": "closed",
+      "identity": "ix://example/counter-cas/counters",
+      "kind": {
+        "module": "example/counter-cas",
+        "name": "population"
+      },
+      "members": [
+        "ix://example/counter-cas/Counter"
+      ],
+      "origin": {
+        "generated": {
+          "generatorIdentity": "ix://example/counter-cas/counters",
+          "generatorVersion": "1.0.0",
+          "inputIdentities": [
+            "ix://example/counter-cas/counters"
+          ]
+        }
+      }
+    }
+  ],
+  "source": {
+    "dialect": "spec-bundle",
+    "identity": "ix://example/counter-cas/spec",
+    "version": "1.0.0"
+  },
+  "types": [
+    {
+      "constraints": [
+        {
+          "appliesTo": "ix://filament/native/Integer",
+          "diagnosticCode": "bound.min",
+          "identity": "ix://example/counter-cas/Level/constraints/min",
+          "keyword": "min",
+          "operands": {
+            "value": "0"
+          },
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://example/counter-cas/Level",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://example/counter-cas/Level"
+              ]
+            }
+          }
+        },
+        {
+          "appliesTo": "ix://filament/native/Integer",
+          "diagnosticCode": "bound.max",
+          "identity": "ix://example/counter-cas/Level/constraints/max",
+          "keyword": "max",
+          "operands": {
+            "value": "2"
+          },
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://example/counter-cas/Level",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://example/counter-cas/Level"
+              ]
+            }
+          }
+        }
+      ],
+      "displayName": "ix://example/counter-cas/Level",
+      "extensions": [],
+      "identity": "ix://example/counter-cas/Level",
+      "kind": {
+        "module": "example/counter-cas",
+        "name": "value_type"
+      },
+      "origin": {
+        "generated": {
+          "generatorIdentity": "ix://example/counter-cas/Level",
+          "generatorVersion": "1.0.0",
+          "inputIdentities": [
+            "ix://example/counter-cas/Level"
+          ]
+        }
+      },
+      "roles": [],
+      "scalar": "integer",
+      "unknownPolicy": "reject"
+    },
+    {
+      "constraints": [],
+      "displayName": "ix://example/counter-cas/Counter",
+      "extensions": [],
+      "fields": [
+        {
+          "defaultKind": "none",
+          "identity": "ix://example/counter-cas/Counter/value",
+          "multiplicity": {
+            "lower": 1,
+            "ordered": false,
+            "unique": true,
+            "upper": 1
+          },
+          "name": "value",
+          "nullable": false,
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://example/counter-cas/Counter/value",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://example/counter-cas/Counter/value"
+              ]
+            }
+          },
+          "presence": "required",
+          "typeRef": "ix://example/counter-cas/Level"
+        },
+        {
+          "defaultKind": "none",
+          "identity": "ix://example/counter-cas/Counter/tmpA",
+          "multiplicity": {
+            "lower": 1,
+            "ordered": false,
+            "unique": true,
+            "upper": 1
+          },
+          "name": "tmpA",
+          "nullable": false,
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://example/counter-cas/Counter/tmpA",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://example/counter-cas/Counter/tmpA"
+              ]
+            }
+          },
+          "presence": "required",
+          "typeRef": "ix://example/counter-cas/Level"
+        },
+        {
+          "defaultKind": "none",
+          "identity": "ix://example/counter-cas/Counter/busyA",
+          "multiplicity": {
+            "lower": 1,
+            "ordered": false,
+            "unique": true,
+            "upper": 1
+          },
+          "name": "busyA",
+          "nullable": false,
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://example/counter-cas/Counter/busyA",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://example/counter-cas/Counter/busyA"
+              ]
+            }
+          },
+          "presence": "required",
+          "typeRef": "ix://filament/native/Boolean"
+        },
+        {
+          "defaultKind": "none",
+          "identity": "ix://example/counter-cas/Counter/tmpB",
+          "multiplicity": {
+            "lower": 1,
+            "ordered": false,
+            "unique": true,
+            "upper": 1
+          },
+          "name": "tmpB",
+          "nullable": false,
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://example/counter-cas/Counter/tmpB",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://example/counter-cas/Counter/tmpB"
+              ]
+            }
+          },
+          "presence": "required",
+          "typeRef": "ix://example/counter-cas/Level"
+        },
+        {
+          "defaultKind": "none",
+          "identity": "ix://example/counter-cas/Counter/busyB",
+          "multiplicity": {
+            "lower": 1,
+            "ordered": false,
+            "unique": true,
+            "upper": 1
+          },
+          "name": "busyB",
+          "nullable": false,
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://example/counter-cas/Counter/busyB",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://example/counter-cas/Counter/busyB"
+              ]
+            }
+          },
+          "presence": "required",
+          "typeRef": "ix://filament/native/Boolean"
+        }
+      ],
+      "identity": "ix://example/counter-cas/Counter",
+      "kind": {
+        "module": "example/counter-cas",
+        "name": "object_type"
+      },
+      "operations": [
+        {
+          "frame": {
+            "creates": [],
+            "deletes": [],
+            "modifies": [
+              "ix://example/counter-cas/Counter/tmpA",
+              "ix://example/counter-cas/Counter/busyA"
+            ]
+          },
+          "identity": "ix://example/counter-cas/Counter/beginA",
+          "name": "beginA",
+          "origin": {
+            "source": {
+              "path": "spec.fspec",
+              "sourceIdentity": "ix://example/counter-cas/spec",
+              "startColumn": 1,
+              "startLine": 1
+            }
+          },
+          "params": [],
+          "post": [],
+          "pre": []
+        },
+        {
+          "frame": {
+            "creates": [],
+            "deletes": [],
+            "modifies": [
+              "ix://example/counter-cas/Counter/value",
+              "ix://example/counter-cas/Counter/busyA"
+            ]
+          },
+          "identity": "ix://example/counter-cas/Counter/commitA",
+          "name": "commitA",
+          "origin": {
+            "source": {
+              "path": "spec.fspec",
+              "sourceIdentity": "ix://example/counter-cas/spec",
+              "startColumn": 1,
+              "startLine": 1
+            }
+          },
+          "params": [],
+          "post": [],
+          "pre": []
+        },
+        {
+          "frame": {
+            "creates": [],
+            "deletes": [],
+            "modifies": [
+              "ix://example/counter-cas/Counter/tmpB",
+              "ix://example/counter-cas/Counter/busyB"
+            ]
+          },
+          "identity": "ix://example/counter-cas/Counter/beginB",
+          "name": "beginB",
+          "origin": {
+            "source": {
+              "path": "spec.fspec",
+              "sourceIdentity": "ix://example/counter-cas/spec",
+              "startColumn": 1,
+              "startLine": 1
+            }
+          },
+          "params": [],
+          "post": [],
+          "pre": []
+        },
+        {
+          "frame": {
+            "creates": [],
+            "deletes": [],
+            "modifies": [
+              "ix://example/counter-cas/Counter/value",
+              "ix://example/counter-cas/Counter/busyB"
+            ]
+          },
+          "identity": "ix://example/counter-cas/Counter/commitB",
+          "name": "commitB",
+          "origin": {
+            "source": {
+              "path": "spec.fspec",
+              "sourceIdentity": "ix://example/counter-cas/spec",
+              "startColumn": 1,
+              "startLine": 1
+            }
+          },
+          "params": [],
+          "post": [],
+          "pre": []
+        },
+        {
+          "frame": {
+            "creates": [],
+            "deletes": [],
+            "modifies": [
+              "ix://example/counter-cas/Counter/busyA"
+            ]
+          },
+          "identity": "ix://example/counter-cas/Counter/retryA",
+          "name": "retryA",
+          "origin": {
+            "source": {
+              "path": "spec.fspec",
+              "sourceIdentity": "ix://example/counter-cas/spec",
+              "startColumn": 1,
+              "startLine": 1
+            }
+          },
+          "params": [],
+          "post": [],
+          "pre": []
+        },
+        {
+          "frame": {
+            "creates": [],
+            "deletes": [],
+            "modifies": [
+              "ix://example/counter-cas/Counter/busyB"
+            ]
+          },
+          "identity": "ix://example/counter-cas/Counter/retryB",
+          "name": "retryB",
+          "origin": {
+            "source": {
+              "path": "spec.fspec",
+              "sourceIdentity": "ix://example/counter-cas/spec",
+              "startColumn": 1,
+              "startLine": 1
+            }
+          },
+          "params": [],
+          "post": [],
+          "pre": []
+        }
+      ],
+      "origin": {
+        "generated": {
+          "generatorIdentity": "ix://example/counter-cas/Counter",
+          "generatorVersion": "1.0.0",
+          "inputIdentities": [
+            "ix://example/counter-cas/Counter"
+          ]
+        }
+      },
+      "relationships": [],
+      "roles": [],
+      "supertypes": [],
+      "unknownPolicy": "reject"
+    }
+  ]
+}

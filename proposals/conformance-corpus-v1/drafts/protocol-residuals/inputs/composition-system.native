@@ -1,0 +1,23 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile m0 = "filament.model.complete/v1";
+profile t0 = "filament.temporal.infinite-trace/v1";
+import "test/part-a" as A;
+import "test/part-b" as B;
+model M = "test/counter";
+function Noop using v(): Boolean pure { true }
+temporal Local using t0 over (c: M::Counter) clock "model-steps" on origin {  always holds(c.value <= 3) }
+compose Sys rule interface { component PA from A using M; component PB from B using M; guarantee PA::Bounded; guarantee PB::Capped; }
+compose SysPR rule protocol-refinement { component PA from A using M; component PB from B using M; guarantee PA::Bounded; guarantee PB::Capped; }
+compose SysRT rule refinement-transfer { component PA from A using M; component PB from B using M; guarantee PA::Bounded; guarantee PB::Capped; }
+compose SysAG rule assume-guarantee { component PA from A using M; component PB from B using M; guarantee PA::Bounded; guarantee PB::Capped; }
+compose SysRely rule interface { component PA from A using M; component PB from B using M; guarantee PA::Bounded; guarantee PB::Capped; rely PB::Capped on PA::Bounded;}
+compose SysAGRely rule assume-guarantee { component PA from A using M; component PB from B using M; guarantee PA::Bounded; guarantee PB::Capped; rely PB::Capped on PA::Bounded;}
+compose SysCycle rule interface { component PA from A using M; component PB from B using M; guarantee PA::Bounded; guarantee PB::Capped; rely PB::Capped on PA::Bounded; rely PA::Bounded on PB::Capped;}
+compose SysCyclePR rule protocol-refinement { component PA from A using M; component PB from B using M; guarantee PA::Bounded; guarantee PB::Capped; rely PB::Capped on PA::Bounded; rely PA::Bounded on PB::Capped;}
+compose SysCycleRT rule refinement-transfer { component PA from A using M; component PB from B using M; guarantee PA::Bounded; guarantee PB::Capped; rely PB::Capped on PA::Bounded; rely PA::Bounded on PB::Capped;}
+compose SysCycleAG rule assume-guarantee { component PA from A using M; component PB from B using M; guarantee PA::Bounded; guarantee PB::Capped; rely PB::Capped on PA::Bounded; rely PA::Bounded on PB::Capped;}
+compose SysAbsent rule assume-guarantee { component PA from A using M; component PB from B using M; guarantee PB::Capped; rely PB::Capped on PA::Bounded; }
+compose SysMixed rule assume-guarantee { component PA from A using M; component PB from B using M; guarantee PB::Done; guarantee PA::Bounded; guarantee PA::Fenced; rely PB::Done on PA::Fenced; depends PB::Done on PA::Pings; }
+compose SysPeers rule interface { component PA from A using M; component PB from B using M; guarantee PA::Fenced; guarantee PA::Pings; }
+compose SysNone rule interface { component PA from A using M; component PB from B using M; }

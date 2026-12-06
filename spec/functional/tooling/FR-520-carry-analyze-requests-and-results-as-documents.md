@@ -87,6 +87,7 @@ members:
 | `items` | 0..* | The analysis items below. |
 | `limits` | 0..1 | `{accounting, observation, normalization}`, each optional: `accounting` is any subset of the ten `filament.value.accounting/v1` counters, each a JSON integer from 0 to 2^53 - 1, an omitted counter taking its published default (FR-461); `observation` and `normalization` are the observation and model-normalization limits FR-461 names, each with its published default. The `native-generate/1` request reuses these members and additionally admits its two operation-specific dotted setting names as direct members of this object, as specified by FR-834; those names are not members of a `native-analyze/1` request. |
 | `deadline_ms` | 0..1 | The run's deadline in milliseconds, a JSON integer from 0 to 2^53 - 1 (9007199254740991), the largest integer every JSON reader holds exactly. Absent means no deadline. |
+| `engine_set` | 0..1 | Analyze-only starting registry selector: `linked` selects the linked engines; `empty` starts with no linked engines. The external providers supplied by the caller register beside the selected starting set. Absent preserves the entry caller's starting registry, with `linked` as the public CLI default. The selector does not change provider limits and is not a shared prove or generate request member. A present null, non-string or unknown value refuses `invalid-request` naming `engine_set`, exit 20. |
 | `invocation` | 0..1 | The caller-selected four-label invocation `DocumentRef` (FR-012) carried by any analyzer-generated function replay. When an item can produce a function-target replay, FSL FR-620 requires this member. It is provenance only: it does not supply or replace arguments, and FSL does not derive it from the package, source identity, request id, snapshot or transcript. |
 | `require_certified` | 0..1 | Boolean. When absent, the default is `true` if the selected program or checked package lock contains the `assurance_profile` selection for `filament.assurance.certified/v1` (FR-001, FR-322), and `false` otherwise. An explicit `true` or `false` overrides that default. When true, a proof whose `certification` would be `uncertified` or `trusted` settles `inconclusive`, `proof-not-certified{basis, certification}` (FR-331 "Certification", FSL FR-1052). Any other JSON value refuses the whole request `invalid-request`, exit `20`, naming `require_certified`. The member is part of the request identity. |
 
@@ -303,6 +304,47 @@ Selecting `max_depth: 1` must retain a non-conclusive bounded result, and
 unstated realizability role knowledge must remain non-conclusive; neither
 may be promoted to `proved` by this mapping.
 
+### Context-bound planner settlement
+
+An admitted native analyze operation may settle a selected composition from
+an FR-492 settlement document. The selected request index names an existing
+effective composition request, including its original component requests;
+it does not authorize a caller-created item. Source and admitted-package
+routes retain their original package, dependency and document owners, the
+effective profile/override certification policy and the original cumulative
+native accounting owner throughout binding, admission and settlement.
+FR-492 "Context-bound composition" defines full pair/key matching and the
+separate planner work bound.
+
+Canonical request meaning SHALL preserve the authored selections and all
+effective request echoes as distinct ordered sets, with their original
+resolver provenance. Derived component requests do not make a request invalid
+merely because their count differs from the authored selection count.
+Required-item status comes from that same derivation provenance, not an
+unrelated authored item's array position. The native persisted-result reader
+checks actual retained package and document bytes: an older result is refused
+at `/meaning` after the bytes of a snapshot or universe change under its
+unchanged document label.
+
+### Abstract protocol selection and replay
+
+A native refinement item's `temporal.abstract_subject` may carry `protocol`
+in the existing strict protocol-selection spelling `{protocol, over, roles,
+capacities}`. The declaration owns the abstract package, protocol clause and
+role bindings. Its actual abstract models and documents own admission of the
+selected object instance and capacities. The producer SHALL retain the
+admitted selection and binding in its request echo, canonical identity,
+checking and replay, including after checked-package admission. It SHALL
+refuse an unresolved owner, changed declaration role binding or unsupported
+override before execution; it cannot substitute the concrete/root model.
+Model-only refinement keeps its existing shape when `protocol` is absent.
+
+The native refinement result retains the actual typed replay settlement
+according to FR-379 "Native replay result". The public outcome schema and
+its strict reader admit the three statuses with their actual cause or limit,
+and retain a protocol-refinement target. A synthetic success Boolean is not
+replay evidence.
+
 ## Result schema
 
 The analyze result is a `filament-outcome/1` document, so its schema is the
@@ -340,6 +382,44 @@ them. The key order is UTF-16 code-unit order, which differs from UTF-8
 byte order for a key holding a supplementary character against one holding
 a character from U+E000 to U+FFFF.
 
+## Finite-replay disposition
+
+When an admitted `finite-replay` item reports a supplied-trace decision, the
+writer SHALL include `disposition`, composed from the existing
+[FR-352](../foundation/FR-352-mint-native-run-result-witness-wire.md) stage,
+category and payload members and the analysis settlement `basis` below.
+The item's FR-331 terminal record, trace identity, step count, diagnostic,
+counterexample and replay status remain unchanged. The disposition describes
+this supplied trace only; it claims neither exhaustive protocol exploration
+nor satisfaction of an unevaluated temporal formula.
+
+| Supplied-trace decision | `stage` | `category` | Payload | `basis` |
+| --- | --- | --- | --- | --- |
+| Bare protocol claim: every supplied step replays and no protocol expression is undefined; no required temporal clause was evaluated | `evaluate` | `success` | `truth: true`; `outcome: {"kind":"completed","value":{"kind":"boolean","value":true}}` | `closed-scope` |
+| Trace read or replay declines as invalid input | `admit` | `refusal` | `refusal` with the actual diagnostic `code` and `cause`; its `fields.position`, when present, is the step index as a canonical unsigned decimal string and `fields.path`, when present, is the original trace-document JSON Pointer | `unavailable` |
+| A protocol expression is undefined at a replayed state | `evaluate` | `violation` | `truth: false`; `outcome: {"kind":"undefined","reason": <actual FR-100 reason>}` | `decisive-counterexample` |
+| A required temporal clause was evaluated and decides the item | the existing evaluated-clause stage | the deciding clause's category | the complete existing FR-352 temporal disposition, including its actual `temporal` row and applicable `truth`, `outcome` or fault | the deciding clause's basis |
+
+The bare-success row applies to the empty trace and to a valid prefix that
+ends before the protocol finishes. Its completed Boolean is the result of
+checking the supplied prefix, not a temporal evaluator reading. For each of
+the first three rows, `temporal` is absent: a writer SHALL NOT synthesize a
+`holds`, `violated` or `undefined` temporal row when no temporal clause was
+evaluated. `refusal` is absent in the two evaluated non-formula rows;
+`truth` and `outcome` are absent in the declined row. Omitted `position` or
+`path` stays omitted; no position, pointer or reason is inferred. An undefined
+protocol expression retains its actual `where` and complete counterexample
+in the terminal record and item respectively.
+
+The existing FR-352 member vocabularies and typed writer remain the wire
+authority; this table introduces no new disposition kind or trace format.
+Pre-execution document-admission and negotiation failures retain their
+existing FR-331 records and diagnostics; the table does not assert that a
+trace ran on those paths. A backend fault retains its original typed fault,
+never a completed Boolean or invented temporal result. Source and admitted
+package routes SHALL use the same rows. The corresponding FSL requirement
+is [FR-941](ix://agent-ix/filament-spec-language/FR-941).
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -361,9 +441,14 @@ a character from U+E000 to U+FFFF.
 | FR-520-AC-15 | The worked population refusal has exactly one native diagnostic at `items[0].diagnostics[0]`, retaining the stated code, cause, original message, selected document identity, caller path and population-relative pointer. No copy appears in root diagnostics and no locus is injected into the closed terminal diagnostic. Independently changing document identity, pointer, known path or message, omitting a required Document-locus member, or duplicating the native entry fails the contract; supplying the same document without a path retains the identity and pointer with `path:null`. A well-formed population adds no admission diagnostic, and an existing unusable-provider-counterexample diagnostic retains its separate `{code,cause,reason}` spelling. | Test |
 | FR-520-AC-16 | A `native-analyze/1` source request carrying `clocks` `{"events":{"kind":"event_position","sequence_authority":"events"}}` over `temporal Unused using ep over (s: Sample) clock "events" on origin {...}` compiles the clause with an `event_position` binding named `events` and settles the item; the same request without `clocks` refuses `invalid-request`, exit `20`, `details.cause` `missing-clock-selection`; `clocks` beside `package` refuses the whole request `invalid-request`, exit `20`, naming `clocks`. | Test (TC-2120) |
 | FR-520-AC-17 | A request whose `extensions` member supplies one valid FSL FR-660 entry is admitted on the source route, where the unit that selects it compiles, and on the package route, where the entry is the definition catalog the package is read against. Over the checked package of FSL FR-660-AC-1's `retention` unit extended with `function Small using v(n: Int[0, 9]): Boolean pure { n <= 9 }` (which selects `agent-ix`/`ext.retention`), the package request carrying FR-467-AC-1's `retention` entry and the item `{claim: "Small", kind: "value-validity"}` is admitted and settles that item, and the same request without the entry, or with only `agent-ix`/`ext.other`, refuses at the catalog link. An entry missing `file` (FSL FR-660-AC-4) refuses `invalid-request` at stage `request`, naming the member `file` of that entry, on both routes before any file other than the request is read. | Test (TC-2120) |
-| FR-520-AC-20 | An origin recording item carries the selected typed execution_instance in request identity/echo and admits only the equal FR-737 header key. Missing binding, wrong authority/kind, opaque-byte substitution and a textual instance refuse at their member; source/package and empty-observation routes never derive an instance from recording identity or closure. | Test |
+| FR-520-AC-18 | A selected `SysAGRely` source or admitted-package invocation binds settlement to its original effective component requests, document provision, effective certification policy and spent native accounting owner. Its canonical request includes authored selections and all effective derived echoes despite unequal counts, with required status from resolver provenance. Changing only same-label snapshot/universe bytes causes the native persisted-result reader to refuse the earlier result at `/meaning`; arbitrary uncertified FR-492 premise pairs establish no historical byte provenance. | Test |
+| FR-520-AC-19 | A source or admitted-package protocol refinement retains `temporal.abstract_subject.protocol`, its declared owner/clause, exact role bindings, admitted object/capacities and abstract initial states through echo, canonical identity, checking, replay and output generation. Changed owner/clause/role selections refuse before execution, an unsupported package execution path is not replaced with root-model execution, and model-only requests remain valid with no protocol member. | Test |
+| FR-520-AC-20 | Source and admitted-package finite replay of an empty or valid nonterminal bare trace publishes the exact bare-success disposition row, without `temporal`. A malformed or stale trace publishes the declined row with its actual code, cause and present position/path fields; an undefined protocol expression publishes the generic violation row with its actual reason, where and counterexample. A deciding temporal clause retains its existing complete disposition. No row fabricates a temporal evaluation or changes the terminal result, replay status, trace or step count. | Test |
+| FR-520-AC-21 | The public analyze route over an infinite-trace claim and no external provider, selected with `engine_set: "empty"`, settles `unsupported` and names the missing `temporal-satisfaction` capability. `engine_set: "linked"` retains the linked registry, and an absent selector preserves existing caller options. Invalid selectors refuse `invalid-request` before stage execution. Prove and generate retain their closed shared-member sets and refuse this analyze-only member. | Test |
+| FR-520-AC-22 | An origin recording item carries the selected typed execution_instance in request identity/echo and admits only the equal FR-737 header key. Missing binding, wrong authority/kind, opaque-byte substitution and a textual instance refuse at their member; source/package and empty-observation routes never derive an instance from recording identity or closure. | Test |
 
 ## Dependencies
+
 
 - FR-331 owns the item, record, counterexample and accounting spellings;
   FR-352 owns the kind registry; FR-382 owns `reductions`.

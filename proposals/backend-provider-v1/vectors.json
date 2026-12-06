@@ -1159,7 +1159,7 @@
           "deadline_ms": 600000,
           "provision": [
             {
-              "identity": "initial-states-1",
+              "authority": "example", "identity": "initial-states-1",
               "bytes": "e30"
             }
           ],
@@ -1223,7 +1223,7 @@
                 "subject": {
                   "initial_states": [
                     {
-                      "identity": "initial-states-1"
+                      "authority": "example", "identity": "initial-states-1"
                     }
                   ],
                   "universes": [],
@@ -4688,7 +4688,7 @@
           "deadline_ms": 600000,
           "provision": [
             {
-              "identity": "initial-states-1",
+              "authority": "example", "identity": "initial-states-1",
               "bytes": "e30"
             }
           ],
@@ -4750,7 +4750,7 @@
                 "subject": {
                   "initial_states": [
                     {
-                      "identity": "initial-states-1"
+                      "authority": "example", "identity": "initial-states-1"
                     }
                   ],
                   "universes": [],
@@ -6375,11 +6375,11 @@
           "deadline_ms": 600000,
           "provision": [
             {
-              "identity": "initial-states-1",
+              "authority": "example", "identity": "initial-states-1",
               "bytes": "e30"
             },
             {
-              "identity": "initial-states-4",
+              "authority": "example", "identity": "initial-states-4",
               "bytes": "W10"
             }
           ],
@@ -6448,7 +6448,7 @@
                 "subject": {
                   "initial_states": [
                     {
-                      "identity": "initial-states-1"
+                      "authority": "example", "identity": "initial-states-1"
                     }
                   ],
                   "universes": [],
@@ -6534,7 +6534,7 @@
                 "subject": {
                   "initial_states": [
                     {
-                      "identity": "initial-states-4"
+                      "authority": "example", "identity": "initial-states-4"
                     }
                   ],
                   "universes": [],
@@ -6596,7 +6596,7 @@
                 "subject": {
                   "initial_states": [
                     {
-                      "identity": "initial-states-1"
+                      "authority": "example", "identity": "initial-states-1"
                     }
                   ],
                   "universes": [],
@@ -6618,7 +6618,7 @@
                   "identity": "test/predicates",
                   "initial_states": [
                     {
-                      "identity": "initial-states-4"
+                      "authority": "example", "identity": "initial-states-4"
                     }
                   ]
                 }
@@ -6672,7 +6672,7 @@
                 "subject": {
                   "initial_states": [
                     {
-                      "identity": "initial-states-1"
+                      "authority": "example", "identity": "initial-states-1"
                     }
                   ],
                   "universes": [],
@@ -6730,7 +6730,7 @@
                 "subject": {
                   "initial_states": [
                     {
-                      "identity": "initial-states-1"
+                      "authority": "example", "identity": "initial-states-1"
                     }
                   ],
                   "universes": [],
@@ -6798,7 +6798,7 @@
                 "subject": {
                   "initial_states": [
                     {
-                      "identity": "initial-states-4"
+                      "authority": "example", "identity": "initial-states-4"
                     }
                   ],
                   "universes": [],
@@ -6862,7 +6862,7 @@
                 "subject": {
                   "initial_states": [
                     {
-                      "identity": "initial-states-4"
+                      "authority": "example", "identity": "initial-states-4"
                     }
                   ],
                   "universes": [],
@@ -10390,8 +10390,8 @@
         "accounting": [{"request_index": 0, "settled_by": "result", "spill_memory_ceiling_bytes": 1048576}]
       }
     },
-    {"name":"operation-contract-invariant-request","stage":"request","owners":{"/manifest/0/fairness_kinds":"FR-368","/manifest/0/reductions":"FR-382","/request/provision":"FR-364","/request/items/0/temporal/subject":"FR-368","/request/items/0/temporal/item_kind":"FR-368","/request/items/0/temporal/fairness":"FR-368","/request/items/0/temporal/max_depth":"FR-368","/request/items/0/temporal/limits/max_states":"FR-368","/request/items/0/temporal/limits/max_clocks":"FR-415","/request/items/0/temporal/limits/max_walk_steps":"FR-392","/request/items/0/temporal/limits/max_solver_steps":"FR-368","/request/items/0/temporal/limits/max_solver_time":"FR-368","/request/items/0/temporal/smt_encoding/max_constants":"FR-368","/request/items/0/temporal/witness_samples":"FR-392","/request/items/0/temporal/seed":"FR-392","/request/items/0/reductions":"FR-382","/request/items/0/temporal/subject/proof_bounds/0/kind":"FR-331","/request/items/0/temporal/limits/max_task_product_work":"FR-415","/request/items/0/fingerprint":"FR-331","/request/items/0/spill_memory_ceiling_bytes":"FR-331"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","manifest":[{"backend":"fsl-model-check","tool":{"name":"fsl-analyze","version":"0.1.0"},"advertises":[{"kind":"temporal-satisfaction","mode":"bounded"},{"kind":"temporal-satisfaction","mode":"unbounded"}],"fairness_kinds":["strong","weak"],"reductions":["constraint","partial-order","symmetry"],"bounds":{"max_automaton_states":100000,"max_states":1000000,"max_transitions":10000000},"domains":["collection","integer","population","recursive"]}],"request":{"deadline_ms":600000,"provision":[{"identity":"initial-states-1","bytes":"e30"}],"items":[{"request_index":0,"kind":"operation-contract","claim":{"node":{"ordinal":0,"package":"example","path":["Example","Tank"]},"occurrence":{"role":"claim","ordinal":0}},"extent":{"classification":"unbounded","domains":[{"domain":{"type":"node","node":{"ordinal":0,"package":"example","path":["Example","Tank"]},"path":[]},"kind":"infinite-trace"}],"finite_bound_available":false},"candidates":{"type":"set","backends":["fsl-model-check"]},"reductions":{"symmetry":[],"partial_order":{"proviso":"breadth-first-revisit"}},"fingerprint":{"bits":128,"seed":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"},"spill_memory_ceiling_bytes":1048576,"temporal":{"subject":{"initial_states":[{"identity":"initial-states-1"}],"universes":[],"proof_bounds":[{"domain":{"type":"population","member_type":{"ordinal":0,"package":"example","path":["Example","Account"]},"ordinal":0},"kind":"population","bound":{"type":"cardinality","maximum":3}}]},"item_kind":"formula","fairness":[{"kind":"weak","operation":"Example::Session::step","granularity":"whole"}],"max_depth":40,"limits":{"max_states":250000,"max_clocks":1024,"max_walk_steps":64,"max_solver_steps":1000,"max_solver_time":5,"max_task_product_work":1048576},"smt_encoding":{"max_constants":1048576},"witness_samples":4,"seed":"42"}}]}},"description":"FR-625 reachable-state operation-contract invariant routed to EN-1; fingerprint and spill options apply to its state-key search."},
-    {"name":"ordinary-operation-contract-check-request","stage":"request","owners":{"/request/items/0/check/limits/max_cases":"FR-483"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","manifest":[{"backend":"fsl-model-check","tool":{"name":"fsl-analyze","version":"0.1.0"},"advertises":[{"kind":"temporal-satisfaction","mode":"bounded"},{"kind":"temporal-satisfaction","mode":"unbounded"}],"fairness_kinds":["strong","weak"],"reductions":["constraint","partial-order","symmetry"],"bounds":{"max_automaton_states":100000,"max_states":1000000,"max_transitions":10000000},"domains":["collection","integer","population","recursive"]}],"request":{"deadline_ms":600000,"provision":[{"identity":"initial-states-1","bytes":"e30"}],"items":[{"request_index":0,"kind":"operation-contract","claim":{"node":{"ordinal":0,"package":"example","path":["Example","Tank"]},"occurrence":{"role":"claim","ordinal":0}},"candidates":{"type":"set","backends":["fsl-model-check"]},"check":{"limits":{"max_cases":100}}}]}},"description":"FR-483 ordinary operation-contract check arm; not an EN-1 state-model invariant."},
+    {"name":"operation-contract-invariant-request","stage":"request","owners":{"/manifest/0/fairness_kinds":"FR-368","/manifest/0/reductions":"FR-382","/request/provision":"FR-364","/request/items/0/temporal/subject":"FR-368","/request/items/0/temporal/item_kind":"FR-368","/request/items/0/temporal/fairness":"FR-368","/request/items/0/temporal/max_depth":"FR-368","/request/items/0/temporal/limits/max_states":"FR-368","/request/items/0/temporal/limits/max_clocks":"FR-415","/request/items/0/temporal/limits/max_walk_steps":"FR-392","/request/items/0/temporal/limits/max_solver_steps":"FR-368","/request/items/0/temporal/limits/max_solver_time":"FR-368","/request/items/0/temporal/smt_encoding/max_constants":"FR-368","/request/items/0/temporal/witness_samples":"FR-392","/request/items/0/temporal/seed":"FR-392","/request/items/0/reductions":"FR-382","/request/items/0/temporal/subject/proof_bounds/0/kind":"FR-331","/request/items/0/temporal/limits/max_task_product_work":"FR-415","/request/items/0/fingerprint":"FR-331","/request/items/0/spill_memory_ceiling_bytes":"FR-331"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","manifest":[{"backend":"fsl-model-check","tool":{"name":"fsl-analyze","version":"0.1.0"},"advertises":[{"kind":"temporal-satisfaction","mode":"bounded"},{"kind":"temporal-satisfaction","mode":"unbounded"}],"fairness_kinds":["strong","weak"],"reductions":["constraint","partial-order","symmetry"],"bounds":{"max_automaton_states":100000,"max_states":1000000,"max_transitions":10000000},"domains":["collection","integer","population","recursive"]}],"request":{"deadline_ms":600000,"provision":[{"authority":"example","identity":"initial-states-1","bytes":"e30"}],"items":[{"request_index":0,"kind":"operation-contract","claim":{"node":{"ordinal":0,"package":"example","path":["Example","Tank"]},"occurrence":{"role":"claim","ordinal":0}},"extent":{"classification":"unbounded","domains":[{"domain":{"type":"node","node":{"ordinal":0,"package":"example","path":["Example","Tank"]},"path":[]},"kind":"infinite-trace"}],"finite_bound_available":false},"candidates":{"type":"set","backends":["fsl-model-check"]},"reductions":{"symmetry":[],"partial_order":{"proviso":"breadth-first-revisit"}},"fingerprint":{"bits":128,"seed":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"},"spill_memory_ceiling_bytes":1048576,"temporal":{"subject":{"initial_states":[{"authority":"example","identity":"initial-states-1"}],"universes":[],"proof_bounds":[{"domain":{"type":"population","member_type":{"ordinal":0,"package":"example","path":["Example","Account"]},"ordinal":0},"kind":"population","bound":{"type":"cardinality","maximum":3}}]},"item_kind":"formula","fairness":[{"kind":"weak","operation":"Example::Session::step","granularity":"whole"}],"max_depth":40,"limits":{"max_states":250000,"max_clocks":1024,"max_walk_steps":64,"max_solver_steps":1000,"max_solver_time":5,"max_task_product_work":1048576},"smt_encoding":{"max_constants":1048576},"witness_samples":4,"seed":"42"}}]}},"description":"FR-625 reachable-state operation-contract invariant routed to EN-1; fingerprint and spill options apply to its state-key search."},
+    {"name":"ordinary-operation-contract-check-request","stage":"request","owners":{"/request/items/0/check/limits/max_cases":"FR-483"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","manifest":[{"backend":"fsl-model-check","tool":{"name":"fsl-analyze","version":"0.1.0"},"advertises":[{"kind":"temporal-satisfaction","mode":"bounded"},{"kind":"temporal-satisfaction","mode":"unbounded"}],"fairness_kinds":["strong","weak"],"reductions":["constraint","partial-order","symmetry"],"bounds":{"max_automaton_states":100000,"max_states":1000000,"max_transitions":10000000},"domains":["collection","integer","population","recursive"]}],"request":{"deadline_ms":600000,"provision":[{"authority":"example","identity":"initial-states-1","bytes":"e30"}],"items":[{"request_index":0,"kind":"operation-contract","claim":{"node":{"ordinal":0,"package":"example","path":["Example","Tank"]},"occurrence":{"role":"claim","ordinal":0}},"candidates":{"type":"set","backends":["fsl-model-check"]},"check":{"limits":{"max_cases":100}}}]}},"description":"FR-483 ordinary operation-contract check arm; not an EN-1 state-model invariant."},
     {"name":"invariant-spill-memory-ceiling-reached","stage":"outcome","owners":{"/results/0/cause":"FR-331","/accounting/0/spill_memory_ceiling_bytes":"FR-331"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"fsl-model-check","kind":"operation-contract","result":"incomplete","cause":{"type":"limit-reached","limit":"spill_memory_bytes","value":1048576,"setting":"model_check.spill_memory_ceiling_bytes"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","spill_memory_ceiling_bytes":1048576}]},"description":"FR-625 EN-1-routed reachable-state operation-contract invariant, stopped at its spill-memory ceiling."},
     {"name":"invariant-spill-storage-failed","stage":"outcome","owners":{"/results/0/cause":"FR-331","/accounting/0/spill_memory_ceiling_bytes":"FR-331"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"fsl-model-check","kind":"operation-contract","result":"failed","cause":{"type":"spill-storage-failed","store":"frontier","operation":"write","category":"no-space","segment":"3"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","spill_memory_ceiling_bytes":1048576}]},"description":"FR-625 EN-1-routed reachable-state operation-contract invariant, failed on spill-store I/O."},
     {"name":"diagnostic-semantic-incomplete-outcome","stage":"outcome","owners":{"/accounting/0/load_buffering_diagnostics":"FR-331"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"fsl-model-check","kind":"temporal-satisfaction","result":"proved","certification":"certified","basis":{"type":"bounded-complete","depth":3}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","load_buffering_diagnostics":{"owner":"memory.load-buffering-shape","status":"incomplete","warnings":[],"usage":{"work_units":"17","retained_bytes":"128"},"cause":{"type":"semantic-incomplete","code":"unavailable_observation","cause":"missing-required-valuation","fields":null,"location":{"declaration":{"kind":"expression"},"path":[]},"where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Example","read"]},"occurrence":{"role":"expression","ordinal":0}},"position":1},"value_path":{"kind":"runtime_value","root":{"observation":{"authority":"agent-ix","identity":"obs-1"},"subject":{"tag":"object","universe":"{\"ordinal\":0,\"package\":\"example\",\"path\":[\"Example\",\"Universe\"]}","type":"[{\"node\":\"[101]\",\"package\":\"example\"}]","object_identity":"17"}},"steps":[{"tag":"member","name":"owner"},{"tag":"reference","object":{"universe":"{\"ordinal\":0,\"package\":\"fixture\",\"path\":[\"[117]\"]}","type":"[{\"node\":\"[101]\",\"package\":\"example\"}]","object_identity":"object-2"}},{"tag":"member","name":"items"},{"tag":"index","index":1}]}}}}]}},
@@ -14158,7 +14158,7 @@
             "identity": "test/predicates",
             "initial_states": [
               {
-                "identity": "initial-states-4"
+                "authority": "example", "identity": "initial-states-4"
               }
             ]
           }
@@ -14177,7 +14177,7 @@
             "identity": "test/predicates",
             "initial_states": [
               {
-                "identity": "initial-states-4"
+                "authority": "example", "identity": "initial-states-4"
               }
             ]
           }

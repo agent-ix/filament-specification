@@ -1983,6 +1983,120 @@
       },
       "additionalProperties": false
     },
+    "InductionBinding": {
+      "type": "object",
+      "required": [
+        "term",
+        "name",
+        "value"
+      ],
+      "properties": {
+        "term": {
+          "const": "binding"
+        },
+        "name": {
+          "enum": [
+            "property",
+            "base",
+            "step",
+            "order"
+          ]
+        },
+        "value": {
+          "type": "object",
+          "required": [
+            "term",
+            "target"
+          ],
+          "properties": {
+            "term": {
+              "const": "reference"
+            },
+            "target": {
+              "$ref": "#/$defs/NodeRef"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "InductionBody": {
+      "type": "object",
+      "required": [
+        "term",
+        "members"
+      ],
+      "properties": {
+        "term": {
+          "const": "aggregate"
+        },
+        "members": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "prefixItems": [
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/InductionBinding"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "const": "property"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/InductionBinding"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "const": "base"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/InductionBinding"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "const": "step"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "#/$defs/InductionBinding"
+                },
+                {
+                  "properties": {
+                    "name": {
+                      "const": "order"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "AbstractionRelationBody": {
       "type": "object",
       "required": [
@@ -4404,7 +4518,7 @@
               },
               "semantic_form": {
                 "not": {
-                  "const": "population"
+                  "enum": ["population", "induction"]
                 }
               }
             },
@@ -6881,8 +6995,53 @@
                 "relationship",
                 "population",
                 "causal_relation",
+                "induction",
                 "refinement"
               ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "semantic_form": {
+                "const": "induction"
+              }
+            },
+            "required": [
+              "semantic_form"
+            ]
+          },
+          "then": {
+            "required": [
+              "declaration"
+            ],
+            "properties": {
+              "body": {
+                "$ref": "#/$defs/InductionBody"
+              },
+              "declaration": {
+                "properties": {
+                  "qualified_name": {
+                    "minItems": 1,
+                    "maxItems": 1
+                  }
+                }
+              },
+              "occurrences": {
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "properties": {
+                    "role": {
+                      "const": "declaration"
+                    },
+                    "ordinal": {
+                      "const": 0
+                    }
+                  }
+                }
+              }
             }
           }
         },
