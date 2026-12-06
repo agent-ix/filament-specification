@@ -1977,6 +1977,11 @@ fn protocol_lifecycle_and_capacity_vectors_have_complete_oracles() {
             .iter()
             .find(|vector| vector["id"] == id)
             .unwrap_or_else(|| panic!("{id} exists"));
+        assert_eq!(
+            vector["applicability"]["consumer_types"],
+            json!(["tool"]),
+            "{id} is consumed by the tool protocol-analysis route"
+        );
         assert_eq!(vector["expected"]["disposition"], "value", "{id}");
         let outcome = &vector["expected"]["value"];
         assert_eq!(outcome["format"], "filament-outcome/1", "{id}");
