@@ -237,6 +237,17 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   `request_id`, the package, or a function target. A missing or source-mismatched
   identity refuses the request before evaluation.
 
+  For a function `Witness` or `Input` source, the independent observation
+  selection is the invocation-document-to-pre-snapshot resolution specified
+  by [FR-197](../../functional/ir-proof/FR-197-replay-backend-counterexamples.md#function-source-observation-selection).
+  The source invocation's authority/identity pair selects its immutable
+  invocation artifact, whose existing `pre.identity` reference selects the
+  snapshot; the snapshot's declared pair is compared with
+  `replay.observation`. This adds no source or request member. The document
+  forms declare two labels and do not authenticate the invocation reference's
+  revision labels; the existing four-label source/request equality and
+  invocation path-root identity remain unchanged.
+
   For a function target, the selected `Witness` or `Input` source arm also
   carries its own `invocation` `DocumentRef`, the identity of the invocation
   represented by that transcript or assignment set. The request's
