@@ -555,10 +555,10 @@ fn recording_expected_value_distinguishes_original_outcomes_from_recording_proje
 }
 
 /// Static schema/input closure evidence only: the independently authored native
-/// outcomes still need the actual Driver and original shared reader on 88 routes.
+/// outcomes still need the actual Driver and original shared reader on the 88 core and two supplemental routes.
 #[test]
 #[trace("FR-336-AC-21", "FR-336-AC-22")]
-fn prepared_recording_corpus_keeps_all_88_route_inputs_closed_and_unqualified() {
+fn prepared_recording_corpus_keeps_core_88_and_supplemental_routes_closed_and_unqualified() {
     use std::collections::{BTreeMap, BTreeSet};
     use std::path::{Component, Path};
 
@@ -638,7 +638,46 @@ fn prepared_recording_corpus_keeps_all_88_route_inputs_closed_and_unqualified() 
         .map(|case| case["case_id"].as_str().unwrap())
         .collect::<BTreeSet<_>>();
     assert_eq!(case_ids.len(), 44);
+    let mut original_case_ids = BTreeSet::new();
+    for family in ["prot-017", "prot-019"] {
+        let manifest = draft_json(&draft.join(family), "cases.json");
+        for case in manifest["cases"].as_array().unwrap() {
+            assert!(original_case_ids.insert(format!(
+                "{}-{}",
+                manifest["capability"].as_str().unwrap(),
+                case["name"].as_str().unwrap()
+            )));
+        }
+    }
     let originals = original["cases"].as_array().unwrap();
+    for case in originals {
+        assert!(original_case_ids.insert(format!(
+            "{}-{}",
+            case["capability_id"].as_str().unwrap(),
+            case["name"].as_str().unwrap()
+        )));
+    }
+    assert_eq!(original_case_ids.len(), 44);
+    assert_eq!(
+        case_ids,
+        original_case_ids
+            .iter()
+            .map(String::as_str)
+            .collect::<BTreeSet<_>>(),
+        "all original case identities remain exact"
+    );
+    let original_route_ids = original_case_ids
+        .iter()
+        .flat_map(|id| [format!("{id}-source"), format!("{id}-package")])
+        .collect::<BTreeSet<_>>();
+    assert_eq!(
+        by_id.keys().copied().collect::<BTreeSet<_>>(),
+        original_route_ids
+            .iter()
+            .map(String::as_str)
+            .collect::<BTreeSet<_>>(),
+        "all original route identities remain exact"
+    );
     assert_eq!(originals.len(), 29);
     for authored in originals {
         let id = format!(
@@ -689,75 +728,184 @@ fn prepared_recording_corpus_keeps_all_88_route_inputs_closed_and_unqualified() 
             ("V1-PROT-022", 42)
         ])
     );
-    for case in cases {
-        let case_id = case["case_id"].as_str().unwrap();
-        assert_eq!(case["output_qualification"], "UNEXECUTED", "{case_id}");
-        for route in ["source", "package"] {
-            let id = format!("{case_id}-{route}");
-            let vector = by_id[id.as_str()];
-            let route_owner = &case["routes"][route];
-            let request_path = route_owner["request"].as_str().unwrap();
-            let route_directory = Path::new(request_path).parent().unwrap();
-            let route_root = root.join(route_directory);
-            let files = vector["input"]["files"].as_array().unwrap();
-            let mut listed = BTreeSet::new();
-            for file in files {
-                let path = file["path"].as_str().unwrap();
-                assert!(
-                    Path::new(path)
-                        .components()
-                        .all(|part| matches!(part, Component::Normal(_))),
-                    "{id}: contained published file {path}"
-                );
-                assert!(
-                    root.join(path).is_file(),
-                    "{id}: published file exists {path}"
-                );
-                let relative = Path::new(path)
-                    .strip_prefix(route_directory)
-                    .expect("files belong to the actual route");
-                assert!(
-                    listed.insert(relative.to_str().unwrap().to_owned()),
-                    "{id}: no duplicate listed input"
-                );
-            }
-            assert!(listed.contains("analyze.json"));
-            assert!(listed.contains("recording.json"));
-            assert_eq!(
-                draft_json(&root, route_owner["independent_oracle"].as_str().unwrap()),
-                vector["expected"],
-                "{id}: authored oracle is unchanged"
+    let supplemental_root = draft.join("supplemental-019");
+    let supplemental = draft_json(&supplemental_root, "corpus.json");
+    let supplemental_index = draft_json(&supplemental_root, "index.json");
+    assert!(
+        full.is_valid(&supplemental),
+        "{}",
+        full.iter_errors(&supplemental)
+            .map(|error| error.to_string())
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
+    let supplemental_vectors = supplemental["vectors"].as_array().unwrap();
+    let supplemental_by_id = supplemental_vectors
+        .iter()
+        .map(|vector| (vector["id"].as_str().unwrap(), vector))
+        .collect::<BTreeMap<_, _>>();
+    assert_eq!(supplemental_vectors.len(), 2);
+    assert_eq!(supplemental_by_id.len(), 2);
+    assert_eq!(vectors.len() + supplemental_vectors.len(), 90);
+    assert!(
+        supplemental_by_id.keys().all(|id| !by_id.contains_key(id)),
+        "supplemental routes cannot replace the immutable core"
+    );
+    assert_eq!(supplemental["results"], json!([]));
+    for rollup in ["criteria_rollups", "consumer_rollups"] {
+        assert_eq!(supplemental["coverage"][rollup], json!([]));
+    }
+    assert_eq!(supplemental_index["core"]["case_count"], 44);
+    assert_eq!(supplemental_index["core"]["vector_count"], 88);
+    assert_eq!(
+        supplemental_index["core"]["corpus_sha256"],
+        "f213cd4af9bb0f16607e43551de518cc3e7d03c76b183b487b226bf8034b315c"
+    );
+    assert_eq!(
+        supplemental_index["status"],
+        "HELD-NO-OUTPUT-QUALIFICATION-NO-ACTIVATION"
+    );
+    assert_eq!(supplemental_index["results"], json!([]));
+    assert_eq!(supplemental_index["supplemental_case_count"], 1);
+    assert_eq!(supplemental_index["supplemental_vector_count"], 2);
+    assert_eq!(supplemental_index["composed_case_count"], 45);
+    assert_eq!(supplemental_index["composed_vector_count"], 90);
+    assert_eq!(supplemental_index["family_019_composed_vector_count"], 14);
+    let supplemental_cases = supplemental_index["supplemental_cases"].as_array().unwrap();
+    assert_eq!(supplemental_cases.len(), 1);
+    assert_eq!(
+        supplemental_cases[0]["case_id"],
+        "V1-PROT-019-origin-authority-mismatch"
+    );
+    assert_eq!(supplemental_cases[0]["classification"], "refusal");
+    assert_eq!(supplemental_cases[0]["capability_id"], "V1-PROT-019");
+    assert_eq!(
+        supplemental_cases[0]["criteria"],
+        json!(["FR-737-AC-6", "FR-336-AC-18"])
+    );
+    for route in ["source", "package"] {
+        let id = format!("V1-PROT-019-origin-authority-mismatch-{route}");
+        let vector = supplemental_by_id[id.as_str()];
+        assert!(whole.is_valid(vector), "{id}");
+        assert_eq!(vector["capability_id"], "V1-PROT-019");
+        assert_eq!(vector["class"], "refusal");
+        let expected = &vector["expected"]["value"];
+        assert_eq!(expected["format"], "filament-outcome/1");
+        assert_eq!(expected["operation"], "analyze");
+        assert_eq!(expected["category"], "refusal");
+        let items = expected["items"].as_array().unwrap();
+        assert_eq!(items.len(), 1);
+        let item = &items[0];
+        for field in [
+            "recording",
+            "obligations",
+            "closure",
+            "instance_recovery",
+            "global",
+        ] {
+            assert!(
+                item.get(field).is_none(),
+                "{id}: pre-row refusal grants no {field}"
             );
-            let request = draft_json(&root, request_path);
-            let members = &request["request"];
-            if route == "source" {
-                let relative = listed.iter().map(|path| json!(path)).collect::<Vec<_>>();
-                assert_source_closure(&route_root, "analyze.json", &relative);
-            } else {
-                assert_eq!(route_owner["source_deleted"], true);
-                assert!(members.get("program").is_none(), "{id}: no source fallback");
-                assert!(!route_root.join("program.fsl").exists());
-                assert!(!route_root.join("handoff/sources").exists());
-                assert!(files.iter().all(|file| file["kind"] != "source"));
-                let handoff = members["package"]["directory"].as_str().unwrap();
-                for member in [
-                    "checked-package.json",
-                    "identities.json",
-                    "equality.json",
-                    "dependencies.json",
-                    "selection.json",
-                    "inventory.json",
-                ] {
+        }
+        assert_eq!(item["record"]["result"], "declined");
+        assert_eq!(
+            item["record"]["cause"],
+            json!({"kind":"invalid-input", "code":"invalid_runtime_input"})
+        );
+        assert_eq!(
+            item["record"]["diagnostic"]["code"],
+            "invalid_runtime_input"
+        );
+        assert_eq!(item["record"]["diagnostic"]["cause"], "invalid-value");
+        assert_eq!(
+            item["record"]["diagnostic"]["detail"],
+            json!({"pointer":"/execution_instance/authority"})
+        );
+        assert_eq!(
+            item["request"]["recording"],
+            json!({"authority":"test", "identity":"recording"})
+        );
+        assert!(
+            item.get("diagnostics").is_none(),
+            "normal pre-row owner does not manufacture retained-evidence diagnostics"
+        );
+    }
+    assert_eq!(counts["V1-PROT-019"] + supplemental_vectors.len(), 14);
+    for (root, cases, by_id) in [
+        (&root, cases, &by_id),
+        (&supplemental_root, supplemental_cases, &supplemental_by_id),
+    ] {
+        for case in cases {
+            let case_id = case["case_id"].as_str().unwrap();
+            assert_eq!(case["output_qualification"], "UNEXECUTED", "{case_id}");
+            for route in ["source", "package"] {
+                let id = format!("{case_id}-{route}");
+                let vector = by_id[id.as_str()];
+                let route_owner = &case["routes"][route];
+                let request_path = route_owner["request"].as_str().unwrap();
+                let route_directory = Path::new(request_path).parent().unwrap();
+                let route_root = root.join(route_directory);
+                let files = vector["input"]["files"].as_array().unwrap();
+                let mut listed = BTreeSet::new();
+                for file in files {
+                    let path = file["path"].as_str().unwrap();
                     assert!(
-                        listed.contains(&format!("{handoff}/{member}")),
-                        "{id}: original handoff {member} is published"
+                        Path::new(path)
+                            .components()
+                            .all(|part| matches!(part, Component::Normal(_))),
+                        "{id}: contained published file {path}"
+                    );
+                    assert!(
+                        root.join(path).is_file(),
+                        "{id}: published file exists {path}"
+                    );
+                    let relative = Path::new(path)
+                        .strip_prefix(route_directory)
+                        .expect("files belong to the actual route");
+                    assert!(
+                        listed.insert(relative.to_str().unwrap().to_owned()),
+                        "{id}: no duplicate listed input"
                     );
                 }
-                for model in members["models"].as_array().unwrap() {
-                    assert!(listed.contains(model["source"]["file"].as_str().unwrap()));
-                }
-                for document in members["documents"].as_array().unwrap() {
-                    assert!(listed.contains(document["file"].as_str().unwrap()));
+                assert!(listed.contains("analyze.json"));
+                assert!(listed.contains("recording.json"));
+                assert_eq!(
+                    draft_json(&root, route_owner["independent_oracle"].as_str().unwrap()),
+                    vector["expected"],
+                    "{id}: authored oracle is unchanged"
+                );
+                let request = draft_json(&root, request_path);
+                let members = &request["request"];
+                if route == "source" {
+                    let relative = listed.iter().map(|path| json!(path)).collect::<Vec<_>>();
+                    assert_source_closure(&route_root, "analyze.json", &relative);
+                } else {
+                    assert_eq!(route_owner["source_deleted"], true);
+                    assert!(members.get("program").is_none(), "{id}: no source fallback");
+                    assert!(!route_root.join("program.fsl").exists());
+                    assert!(!route_root.join("handoff/sources").exists());
+                    assert!(files.iter().all(|file| file["kind"] != "source"));
+                    let handoff = members["package"]["directory"].as_str().unwrap();
+                    for member in [
+                        "checked-package.json",
+                        "identities.json",
+                        "equality.json",
+                        "dependencies.json",
+                        "selection.json",
+                        "inventory.json",
+                    ] {
+                        assert!(
+                            listed.contains(&format!("{handoff}/{member}")),
+                            "{id}: original handoff {member} is published"
+                        );
+                    }
+                    for model in members["models"].as_array().unwrap() {
+                        assert!(listed.contains(model["source"]["file"].as_str().unwrap()));
+                    }
+                    for document in members["documents"].as_array().unwrap() {
+                        assert!(listed.contains(document["file"].as_str().unwrap()));
+                    }
                 }
             }
         }

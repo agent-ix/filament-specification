@@ -1,0 +1,44 @@
+{
+  "status": "HELD-NO-OUTPUT-QUALIFICATION-NO-ACTIVATION",
+  "core": {
+    "index": "../prepared/index.json",
+    "case_count": 44,
+    "vector_count": 88,
+    "corpus_sha256": "f213cd4af9bb0f16607e43551de518cc3e7d03c76b183b487b226bf8034b315c"
+  },
+  "supplemental_case_count": 1,
+  "supplemental_vector_count": 2,
+  "composed_case_count": 45,
+  "composed_vector_count": 90,
+  "family_019_composed_vector_count": 14,
+  "results": [],
+  "supplemental_cases": [
+    {
+      "case_id": "V1-PROT-019-origin-authority-mismatch",
+      "capability_id": "V1-PROT-019",
+      "name": "origin-authority-mismatch",
+      "classification": "refusal",
+      "criteria": [
+        "FR-737-AC-6",
+        "FR-336-AC-18"
+      ],
+      "input_preparation": "passed both original native fixture routes (parent-owned r2892)",
+      "output_qualification": "UNEXECUTED",
+      "derivation": "An exact native window observation belongs only to the selected Origin invocation. Keep genuine positive Await prefix, exact clock reading1, original checked root and selected key; change only raw execution_instance.authority. FR737AC6 refuses invalid_runtime_input/invalid-value at the first typed authority member before rows. This is a genuine input-scope refusal, not a relabeled Value violation or malformed-clock policy change.",
+      "independent_oracle": "Full normal native envelope uses literal refusal/category/axes/pointer/aggregate; original pre-execute checked request/public tool registry metadata only, never assessed output.",
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-019-origin-authority-mismatch/source/analyze.json",
+          "recording": "inputs/V1-PROT-019-origin-authority-mismatch/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-019-origin-authority-mismatch/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-019-origin-authority-mismatch/package/analyze.json",
+          "recording": "inputs/V1-PROT-019-origin-authority-mismatch/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-019-origin-authority-mismatch/package/oracle.json",
+          "source_deleted": true
+        }
+      }
+    }
+  ]
+}
