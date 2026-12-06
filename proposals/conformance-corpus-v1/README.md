@@ -93,6 +93,44 @@ Compile refusals use `native-run-result/2`. Native locations contain
 `locus`. `expected.details.details` selects the command-error details member;
 `expected.details.locus` selects a top-level locus.
 
+### TYPE-027 and TYPE-029 public-route checks
+
+The published `filament-driver` v0.2.0 Linux x86-64 archive supplies FSL
+revision `3243b38f6a5eaab3d05705817a9a3b4d1ce34109`. Its released
+`SHA256SUMS.txt` verifies the archive. The four sibling requests below clear
+the two remaining producer mismatches without changing the authored vectors
+or their expected code, cause, value or location.
+
+Run these commands from `proposals/conformance-corpus-v1/fixtures/inputs`:
+
+```sh
+fsl run type-027-positive-request.json --format json
+fsl compile type-027-refusal-request.json --format json
+fsl run type-029-positive-request.json --format json
+fsl run type-029-refusal-request.json --format json
+```
+
+The released public route returns these outcomes:
+
+| Vector | Exit | Required observation |
+| --- | --- | --- |
+| TYPE-027 positive | 0 | Completed Boolean `true`. |
+| TYPE-027 refusal | 20 | `ill_typed` / `subsetting-type`; imported model location 4:29. |
+| TYPE-029 positive | 0 | Completed Boolean `true`. |
+| TYPE-029 refusal | 20 | `invalid_model_binding` / `wrong-export`; selecting model region 132..165. |
+
+The TYPE-027 diagnostic identifies `type-027-refusal-model.native` and
+`ix://agent-ix/conformance/inheritance-model`, with both span endpoints at
+line 4, column 29. TYPE-029 identifies the `agent-ix` source
+`inputs/type-029-refusal.native`. Its first diagnostic rejects the outlet's
+non-Interface export; a second diagnostic rejects the invalid connection end.
+
+These are public CLI producer checks. The CLI writes `filament-outcome/1`,
+whereas the compile corpus adapter writes `native-run-result/2`. These
+receipts do not claim a new whole-corpus or linked `xtask qualify` verdict.
+The corpus keeps its existing qualification results separate from these
+released-driver observations.
+
 The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-025 has a
 primary row and vectors in the language-consumer section. BACK-025 records the
 TLA+ export pair. Every other row of 001 to 024 except the result-reader pairs
