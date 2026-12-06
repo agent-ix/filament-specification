@@ -2256,6 +2256,22 @@ fn induction_and_empty_registry_vectors_assert_the_public_wire_contracts() {
         empty["items"][0]["request"]["candidates"]["backends"],
         json!([])
     );
+    let request = &empty["items"][0]["request"];
+    let extent = &request["extent"];
+    assert_eq!(extent["classification"], "unbounded");
+    assert_eq!(extent["finite_bound_available"], false);
+    let domains = extent["domains"].as_array().unwrap();
+    assert_eq!(domains.len(), 2);
+    assert_eq!(domains[0]["kind"], "infinite-trace");
+    assert_eq!(domains[0]["domain"]["node"], request["claim"]["node"]);
+    assert_eq!(domains[0]["domain"]["path"], json!([]));
+    assert_eq!(domains[0]["domain"]["type"], "node");
+    assert_eq!(domains[1]["kind"], "population");
+    assert_eq!(domains[1]["domain"]["member_type"]["package"], "test/counter");
+    assert_eq!(
+        domains[1]["domain"]["member_type"]["path"],
+        json!(["model", "object_type", "ix://test/counter/Counter"])
+    );
     let invalid = &vector("V1-TEMP-026-refusal")["expected"]["value"];
     assert_eq!(invalid["category"], "refusal");
     assert_eq!(invalid["diagnostics"][0]["code"], "invalid-request");
