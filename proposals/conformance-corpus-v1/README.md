@@ -149,8 +149,9 @@ Five pairs have no primary coverage:
   result label remain unserved. No flip key yet; `QSL-4097` (open) is related runner work.
   Vector owner `STD-703`.
 `V1-TEMP-026-positive` selects `engine_set: "empty"` through the public
-`native-analyze/1` request. Its full outcome has no registry rows, one
-`unsupported-requested-capability` disposition, and an incomplete aggregate.
+`native-analyze/1` request. Its full outcome retains Driver's default hybrid registry row,
+contains no ordinary liveness candidate, and has one
+`unsupported-requested-capability` disposition and an incomplete aggregate.
 `V1-TEMP-026-refusal` supplies an unknown selector and checks the complete
 `invalid-request` outcome before analysis. QSL-4289 supplies this route; neither
 vector claims the temporal assertion was proved.

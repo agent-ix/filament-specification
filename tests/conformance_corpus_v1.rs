@@ -2047,7 +2047,10 @@ fn induction_and_empty_registry_vectors_assert_the_public_wire_contracts() {
     let end = usize::try_from(span["end"]["byte"].as_u64().unwrap()).unwrap();
     assert_eq!(&source[start..end], "I");
     let empty = &vector("V1-TEMP-026-positive")["expected"]["value"];
-    assert_eq!(empty["registry"], json!([]));
+    assert_eq!(
+        empty["registry"],
+        json!([{ "backend":"fsl-hybrid-reference", "tool":{"name":"fsl-analyze","version":"0.3.0"} }])
+    );
     assert_eq!(empty["category"], "unsupported");
     assert_eq!(
         empty["items"][0]["record"]["diagnostic"]["cause"],
