@@ -144,6 +144,21 @@ fn linked_assembly_is_a_tool_pair_on_the_existing_protocol_capability() {
         primary["applicability"]["consumer_types"],
         serde_json::json!(["language", "tool"])
     );
+    for criterion in ["FR-050-AC-2", "FR-050-AC-4"] {
+        assert!(
+            corpus["coverage"]["criteria_rollups"]
+                .as_array()
+                .expect("criteria rollups")
+                .iter()
+                .any(|row| {
+                    row["criterion_id"] == criterion
+                        && row["capability_ids"]
+                            .as_array()
+                            .is_some_and(|ids| ids.iter().any(|id| id == "V1-PROT-003"))
+                }),
+            "{criterion} rolls up linked assembly coverage"
+        );
+    }
     let root =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
     let rows: Vec<_> = vectors
