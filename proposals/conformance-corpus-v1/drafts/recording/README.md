@@ -45,6 +45,17 @@ Recording headers and annotated observations retain the same value. Deliberate
 missing-header and key-substitution controls change only their named input.
 Recording document identity remains `{authority:"test",identity:"recording"}`.
 
+Origin uses the selected execution key and equal header. The on-each selected
+carrier separately supplies expected authority and per-observation keys bound
+to genuine original-prefix activation occurrences and their lifetimes.
+Its entries establish identity relationships only; they are not raw recording
+facts covering native workflow Activate. No admitted workflow-start observation
+arm is yet identified. Unchanged bidirectional coverage therefore keeps actual
+on-each summaries unavailable until genuine original-owner workflow-start
+evidence is supported. No carrier, ordinal, equal trigger record or population
+row creates a coverage exception. These 44 held candidates gain no promotion
+or invented binding/prefix from this amendment.
+
 Compensation oracle metadata retains proposed structural definition/trigger
 links outside the recording wire. Actual `lifecycle` evidence must come from
 the original native source/package owner: a numeric authentic initial-state

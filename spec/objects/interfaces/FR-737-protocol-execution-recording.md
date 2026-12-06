@@ -60,22 +60,64 @@ An observation is a closed object:
 
 ### Execution binding
 
-The original native recording item supplies its selected `execution_instance`
+The original native recording item supplies conditional selected bindings
 under [FR-520](../../functional/tooling/FR-520-carry-analyze-requests-and-results-as-documents.md).
-The evaluator SHALL admit the recording header against that selection and the
-selected checked protocol/package relationship before constructing results.
-For origin activation, an annotated observation's instance must equal it.
-On-each observations retain their own admitted workflow keys in the same
-carrier. Document identity, closure premises and array positions supply no
-workflow key. Origin closure premises continue to omit `instance`.
+Origin requires selected `execution_instance` and the equal recording header;
+an omitted origin observation instance inherits that admitted key, and an
+explicit annotation must equal it. Origin forbids `workflow_bindings`.
+On-each instead forbids the origin selection/header and requires each
+observation's own typed key, compared with its explicit selected
+`workflow_bindings:{authority,entries:[{observation,instance,activation}]}`
+entry. There is exactly one entry per original observation index, including
+each equal replay index. Missing on-each carrier/entry leaves relationship
+authority unavailable, not a default binding. An empty explicit entry set
+with no observations binds no workflow and mints no per-instance summary.
+
+The runtime producer separately selects the expected authority and opaque keys.
+The original source/package owner admits the checked protocol/subject and each
+key's relationship to a genuine workflow activation occurrence/lifetime in
+this original invocation. The carrier supplies no credential/signature claim.
+Document identity, closure, role population, equal payload, native ordinal,
+array position or sorted key order supplies neither that selection nor its
+lifetime relationship. Origin closure premises continue to omit `instance`.
 
 A missing selected binding or required header refuses
 `invalid_runtime_input`/`missing-member` at `/execution_instance` in its own
 input. A missing/empty identity, wrong authority or wrong kind refuses
 `invalid-value` at the child member. Two admitted keys that differ refuse at
-`/execution_instance/identity`. Direct library assessment requires the same
-original selected binding; a convenience entry without it refuses rather than
-generating a key. Empty origin recordings obey these same rules.
+`/execution_instance/identity`. These missing-key/header refusals apply to the
+origin arm, including empty origin recordings; they do not require an origin
+key on on-each. Direct batch/population/incremental entry points carry an
+optional selected origin key and optional selected workflow carrier with the
+same conditional legality. Wrong arms refuse. Without original native
+subject/prefix authority, direct callers can check shapes, identities and raw
+obligations but cannot authenticate on-each lifetimes or publish summaries.
+No convenience entry generates a key. Incremental reads retain the original
+full recording/carrier and await not-yet-read entries without rebinding them.
+
+For selected entry `{observation:i,instance:K,activation:a}`, step `a` must be
+the uniquely matched native workflow `StepKind::Activate` in the original
+admitted full prefix. Its owner-provided started-instance coordinate follows
+the actual created lifetime, never supplies identity bytes. That lifetime
+starts at the genuine post-activation state and includes the actual removing
+or finish transition, or reaches the exact final horizon while live; it
+excludes every later action at a reused ordinal. Immediate removal cannot
+authorize later reuse. Observation `i`'s lifecycle-bound action/delta must belong
+to that lifetime and actual workflow. One complete external key names one
+lifetime, and one selected lifetime has one complete key; several observation
+entries/replays may share that pair. Equal trigger records/native coordinates
+do not merge distinct activation occurrences.
+
+Compare each selected key with the observed key exactly under the separately
+selected authority. Wrong authority/kind or unequal identity, duplicate entry,
+out-of-range selector, non-Activate claim, wrong-lifetime action, same key
+rebound after removal or unequal keys for one occurrence is the precisely
+typed evidence refusal at its selected member under
+`/request/items/<item>/workflow_bindings/...`, retaining known raw rows.
+Recording-side identity contradictions keep their recording-relative locus.
+Missing authentic prefix/successor/action coverage leaves authority incomplete.
+Preserve admitted occurrence/lifetime relationships under the original operation
+for read-back; no replay or candidate-result-derived relationship is admitted.
 
 ### Activation and recovery evidence
 
@@ -160,12 +202,24 @@ classes may take a consistent interleaving, but differing possible summary
 facts under insufficient evidence leave authority unavailable. Prefix order
 never adds edges to the raw recording's causal relation.
 
-The original FR-287 workflow key must join the genuine runtime instance.
+The origin FR-287 workflow key joins its admitted original execution. On-each
+joins each explicit selected opaque key to its admitted original activation
+occurrence/lifetime through FR-520's carrier, then follows that genuine lifetime
+in native states. It never joins by bare ordinal, matching label or payload.
 Exact business-effect identity and checked node/thread-path/occurrence ordinal
 must join the genuine BusinessEffectOccurrence; checked template plus effect
 must join the actual RegistrationKey and lifecycle delta. Cross-definition,
 cross-workflow and same-text foreign joins refuse. Internal instance/thread
 ordinals remain coordinates and never become an external workflow key.
+
+The selected workflow carrier establishes that identity relationship only.
+It is not a raw recording fact covering native workflow Activate, and no
+admitted workflow-start observation arm has yet been identified. It therefore
+cannot discharge the reverse lifecycle-delta coverage above. Compensation
+`activate.evidence` remains a folded compensation delta, not workflow-start
+evidence. Actual on-each summaries remain unavailable until genuine
+original-owner workflow-start evidence is supported under unchanged coverage;
+there is no inferred exception, new observation arm or partial promotion.
 
 Each summary comes only from the authentic state at final checkpoint `L`,
 covering all original scoped observations and lifecycle changes. Intermediate
@@ -242,7 +296,7 @@ thread supplies Pending; missing lifecycle/completion evidence alone does not.
 | FR-737-AC-8 | Native cend evaluates the admitted Boolean recovery record and frozen captures on source and package routes: true yields recovered, false unrecovered, actual timeout timed-out, and undecided supplies no successor. Offered labels must match. Pending comes only from an authentic final Activated registration and live compensation thread, never an evaluated-Pending predicate or absent completion. | Test |
 | FR-737-AC-9 | A numeric initial-state selector and existing raw full native step wrappers match genuine bounded successors, required send_record and full concrete post keys. Negative/string/out-of-range selectors, forged post keys, wrong records and checkpoint other than k+1 refuse at their evidence member; no standalone ProtocolTransition decoder or supplied state authority is accepted. | Test |
 | FR-737-AC-10 | Every relevant observation and every lifecycle/capture/thread/summary-changing native step/delta in all original workflow/definition/registration scope has coverage in the other direction. Appended unobserved cend/expiry/registration or truncation before observed completion leaves authority unavailable, retaining raw findings on incomplete-input; a valid prefix alone proves no summary. | Test |
-| FR-737-AC-11 | Exact workflow/effect-occurrence/template/RegistrationKey joins and every mapped local-order/correlation edge hold after legitimate replay/atomic contraction. Foreign joins, inverse edges or collapsing distinct physical actions refuse as typed evidence; equal replay adds no transition. Only final exact N/L horizon supplies summaries, and an intermediate horizon refuses even if its checkpoint is native-valid. | Test |
+| FR-737-AC-11 | Exact workflow/effect-occurrence/template/RegistrationKey joins and mapped local-order/correlation edges hold after legitimate replay/atomic contraction. On-each keys are admitted against separately selected authority and genuine original activation lifetimes; same-key rebinding after ordinal reuse, unequal keys for one lifetime, wrong-lifetime actions and non-Activate selectors refuse at the selected member. Missing relationships/native authority remain incomplete. Foreign joins, inverse edges or collapsed distinct actions refuse; equal replay adds no transition and only final exact N/L supplies summaries. Selected carrier entries do not cover workflow Activate as raw facts: without a genuine admitted workflow-start observation arm, unchanged bidirectional coverage keeps actual on-each summaries unavailable. | Test |
 | FR-737-AC-12 | A raw compensation-before-effect or over-bound attempt remains its exact violated row when no native-valid covering prefix exists. Missing coverage yields incomplete-input; explicit contradictory lifecycle metadata yields its exact typed evidence refusal and locus, both retaining known rows without summaries/global proof. Ordinary recording admission gains no partial-row exception. | Test |
 
 ## Dependencies

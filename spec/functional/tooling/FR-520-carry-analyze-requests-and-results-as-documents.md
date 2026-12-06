@@ -102,7 +102,8 @@ An analysis item has these members:
 | `temporal`, `probabilistic`, `hybrid`, `check`, `options`, `reductions`, `correspondence`, `premises`, `assessed_root` | 0..1 each | FR-331's members, with its spellings and its rule for which kinds carry each. `temporal.item_kind` is `formula` (the default), `deadlock-freedom`, `time-lock-freedom`, `race-freedom`, `loop-invariant`, `loop-termination` or `refinement`, as FR-331 places it. `temporal.subject` is optional and defaults to the request's `subject`. `reductions` names a constraint by its declared name, which the reader writes as FR-382's node key. |
 | `trace` | 0..1 | For a `finite-replay` item only, the `{authority, identity}` of a provisioned document holding a finite protocol trace in the protocol counterexample's trace spelling (FR-433). The trace is replayed step by step through the protocol system and the clause is evaluated on it; a step that is stale or not enabled declines the item `invalid-input` naming the step's position. An item of another kind that carries `trace`, or a `trace` naming no provisioned document, refuses `invalid-request`. |
 | `recording` | 0..1 | For a `global-conformance` item only, the `{authority, identity}` of a provisioned FR-737 protocol recording, assessed in replay mode (FR-059); its binding and refusals are FR-821's. |
-| `execution_instance` | 0..1 | For a recording-mode `global-conformance` item only, the FR-287 typed workflow key `{authority, kind: "workflow-instance", identity: [byte, ...]}` selected by the original runtime binding. Required for origin activation, retained in request identity and echo, and compared with the FR-737 recording header before assessment. This is a supplied subject binding, never inferred from document identity. |
+| `execution_instance` | 0..1 | For an origin recording-mode `global-conformance` item only, the FR-287 typed workflow key `{authority, kind: "workflow-instance", identity: [byte, ...]}` selected by the original runtime binding. Required for origin activation, forbidden on on-each, retained in request identity and echo, and compared with the FR-737 origin header before assessment. This is a supplied subject binding, never inferred from document identity. |
+| `workflow_bindings` | 0..1 | For an on-each recording-mode `global-conformance` item only, the closed selected carrier `{authority, entries:[{observation, instance, activation}]}` admitting external workflow keys to original-prefix activation occurrences/lifetimes, as below. Forbidden on origin and every nonrecording route. It supplies identity relationships only, never raw workflow-start fact coverage. |
 | `simulation` | 0..1 | For a `simulation` item only: `{mode, seed, samples, max_steps, max_states, max_state_key_bytes}`. `mode` is `enumerate` or `sample`; `seed` (a 64-bit unsigned integer) and `samples` (a positive count) belong to `sample` only; each bound is a positive count with FR-181's published default. A simulation item settles no claim and is not negotiated; its result carries traces, coverage and the unexplored frontier in FR-181's exploration contract. |
 
 ## Behavior
@@ -197,6 +198,114 @@ An analysis item has these members:
   of `filament-outcome/1`, `$id` `urn:filament:outcome:1`.
 - **Canonical bytes.** The tool SHALL write the result in its RFC 8785 (JCS)
   canonical encoding.
+
+### Selected on-each workflow relationships
+
+The original runtime binding producer supplies `workflow_bindings` separately
+from the recording document. Its `authority` is nonempty exact text identifying
+the expected workflow-binding authority, not a value collected or inferred from
+observation keys. `entries` is a required array. The carrier and every entry
+are closed and reject duplicate JSON members. Each entry has exactly:
+
+| Member | Value |
+| --- | --- |
+| `observation` | Nonnegative JSON integer indexing the original selected recording's observations before replay folding |
+| `instance` | Existing FR-287 `{authority, kind:"workflow-instance", identity:[byte,...]}`; authority equals the independently selected carrier authority and identity is exact nonempty opaque bytes |
+| `activation` | Nonnegative JSON integer indexing the same original `lifecycle.prefix`, naming the genuine matched native workflow `StepKind::Activate` occurrence that started this lifetime |
+
+Indices must be exactly representable and fit the existing observation/prefix
+indexing and invocation limits. No native ordinal, generation, supplied state,
+expected result or extra identity component is admitted. Entry order is retained
+in request echo and canonical meaning, but gives no native instance order or
+causal edge. Resolve entries by explicit `observation`, never by zipping arrays,
+sorting keys or aligning role populations with instances.
+
+`workflow_bindings` is legal only on an on-each recording-mode
+`global-conformance` item. Origin requires `execution_instance` and the equal
+recording header, and forbids this carrier. On-each forbids selected
+`execution_instance` and the origin header. Model-only/global enumeration,
+finite replay and other item kinds forbid `workflow_bindings`. Wrong-route or
+activation-form placement refuses `invalid-request` at the item member before
+execution. Supplied null is malformed, never an absent selection.
+
+Each admitted on-each observation requires its own typed `instance` and exactly
+one selected entry, including every original array index of an equal full-key
+replay. An empty recording may select `{authority, entries:[]}`; it binds no
+workflow and mints no per-instance result. Missing carrier or required entry
+leaves relationship authority unavailable: preserve independently decidable raw
+rows on incomplete-input with no instance summaries/global proof. It neither
+defaults a key nor supplies Pending, and waives no coverage/closure rule.
+
+The expected authority and opaque keys are the original runtime producer's
+explicit trusted selection, under the existing runtime-input boundary. This
+adds no credential/signature mechanism. Parsing a recording or matching an
+activation does not certify who issued its bytes. Neither recording/document
+identity, closure, role population, payload, display name nor native ordinal
+may fill in or override the selection. Preserve the selected authority and
+exact three-field key separately from its validated lifetime relationship.
+
+For `{observation:i, instance:K, activation:a}`, compare the selected and
+observed keys exactly, then admit the relationship under the original selected
+protocol/model or admitted-package subject, bindings, memory, spent budgets and
+cancellation. Uniquely match the existing raw full native steps and computed
+concrete state keys; step `a` must be genuine on-each workflow Activate. Its
+owner-provided `started_instance()` follows the newly created instance only as
+an internal coordinate. The lifetime is that specific activation occurrence,
+from its genuine post-state through its removing/finish transition, inclusive,
+or through the exact final horizon while live. Exclude every later transition,
+even a new activation reusing the ordinal and equal trigger record. Immediate
+normalization/removal authorizes no later reused-ordinal action.
+
+Observation `i`'s original lifecycle-bound action/delta must belong to that
+lifetime and actual workflow. One complete external key names one lifetime in
+this invocation; one lifetime has one complete key. Multiple observations and
+replays may select that same pair. Rebinding the key after removal or supplying
+two unequal keys for one activation occurrence is contradictory evidence.
+Different activations with equal payloads/reused coordinates require their
+separately supplied distinct external identities. FR-287 equality is unchanged;
+the observation and activation indices are relationships, not key components.
+
+Unavailable prefix, missing/nonunique authentic successor or missing action
+coverage leaves authority incomplete. Explicit out-of-range selectors,
+non-Activate claims, duplicate entries for one observation, wrong-lifetime
+actions or contradictory key/lifetime bindings produce the existing precisely
+typed evidence refusal at `/request/items/<item>/workflow_bindings/...`,
+retaining independently known rows. Wrong authority/kind points to that key
+component; unequal opaque bytes point to the selected entry's
+`/instance/identity`. Shape errors use existing `missing-member`, `invalid-value`
+or `unknown-member` as applicable. Recording-side contradictions retain their
+recording-relative locus and ordinary recording admission rules.
+
+Retain the exact typed selection in the existing item selection/options,
+admitted recording request, source/package construction, request echo and
+DeclaredMeaning/canonical invocation. Mutating expected authority, opaque key
+or either selector changes invocation meaning and prevents reuse of an earlier
+persisted result. Preserve original document bytes/provenance: equal index or
+payload in a replaced prefix cannot reuse the relationship. The admitted
+package route uses its own original package/evaluator/dependency borrows and
+bounded matcher, with no source recompilation or facade.
+
+Direct batch, population and incremental recording entry points carry the same
+two conditional selections: optional selected origin key and optional selected
+workflow carrier. Origin requires the key and no carrier; on-each requires no
+origin key and admits its explicit carrier when available. Wrong arms refuse.
+Missing on-each selection is not inferred from bytes/population. Direct inputs
+without the original native subject/prefix authority can check shapes, key
+comparisons and raw obligations but cannot authenticate lifetimes or publish
+lifecycle summaries. Incremental assessment retains the original full recording
+and binding carrier; not-yet-read entries await evidence rather than rebinding
+indices or deriving keys from a shorter prefix. Retain admitted relationships
+under the original operation for read-back without rerunning the engine.
+
+**Coverage limit.** This carrier establishes identity-to-lifetime relationships
+only. It is not a raw recording fact covering native workflow Activate. No
+admitted workflow-start observation arm has yet been identified by this
+contract. Compensation `activate.evidence` remains a folded compensation delta
+and is not that arm. Unchanged bidirectional coverage therefore keeps actual
+on-each summaries unavailable until genuine original-owner workflow-start
+evidence is supported. No inferred coverage exception or partial promotion is
+introduced; all original effect/template/registration, causal and final-horizon
+checks remain required.
 
 ### Document admission refusal on a native item
 
@@ -446,6 +555,7 @@ is [FR-941](ix://agent-ix/filament-spec-language/FR-941).
 | FR-520-AC-20 | Source and admitted-package finite replay of an empty or valid nonterminal bare trace publishes the exact bare-success disposition row, without `temporal`. A malformed or stale trace publishes the declined row with its actual code, cause and present position/path fields; an undefined protocol expression publishes the generic violation row with its actual reason, where and counterexample. A deciding temporal clause retains its existing complete disposition. No row fabricates a temporal evaluation or changes the terminal result, replay status, trace or step count. | Test |
 | FR-520-AC-21 | The public analyze route over an infinite-trace claim and no external provider, selected with `engine_set: "empty"`, settles `unsupported` and names the missing `temporal-satisfaction` capability. `engine_set: "linked"` retains the linked registry, and an absent selector preserves existing caller options. Invalid selectors refuse `invalid-request` before stage execution. Prove and generate retain their closed shared-member sets and refuse this analyze-only member. | Test |
 | FR-520-AC-22 | An origin recording item carries the selected typed execution_instance in request identity/echo and admits only the equal FR-737 header key. Missing binding, wrong authority/kind, opaque-byte substitution and a textual instance refuse at their member; source/package and empty-observation routes never derive an instance from recording identity or closure. | Test |
+| FR-520-AC-23 | Source and admitted-package on-each recording items retain selected authority and per-observation opaque keys bound to genuine original-prefix activation occurrences/lifetimes in request echo and canonical meaning. Equal trigger records and reused native ordinals do not merge lifetimes; authority/key/selector mutations prevent reuse of earlier results. Missing selection or native authority retains known rows on incomplete-input, while contradictory selected identity/lifetime evidence refuses at its exact member and wrong-route placement refuses invalid-request. No identity is derived from recording, population, payload, index or ordinal. This relationship carrier does not cover workflow Activate as a raw fact: summaries remain unavailable pending genuine workflow-start evidence under unchanged bidirectional coverage. | Test |
 
 ## Dependencies
 
