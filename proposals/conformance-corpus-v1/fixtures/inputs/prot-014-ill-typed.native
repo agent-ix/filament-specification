@@ -1,0 +1,19 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile pp = "filament.protocol.finite-global/v1";
+model M = "test/fill";
+pre DecPre using v on M::Cell::dec { self.v >= 1 }
+post DecPost using v on M::Cell::dec { pre(self.v) - self.v = 1 }
+record Left { left: Int[0, 3]; }
+protocol P using pp over (k: M::Cell) on origin {
+    role w on M::Cell;
+    run sequence Main {
+        repeat Retry by w visible (got.left)
+            invariant { true } variant { true } while { got.left > 0 }
+            sequence Body {
+                attempt T by w on M::Cell::dec contracts [DecPre, DecPost] as (t: Boolean) { true };
+                event Seen by w as (got: Left) { got.left = k.v };
+            }
+    }
+    finish Done as (d: Boolean) { d };
+}

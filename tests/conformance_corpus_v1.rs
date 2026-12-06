@@ -106,6 +106,7 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
             "V1-EVID-008",
             "V1-EVID-009",
             "V1-PROT-003",
+            "V1-PROT-014",
             "V1-PROT-027",
             "V1-PROT-028",
             "V1-TOOL-001",
@@ -730,7 +731,14 @@ fn conformance_corpus_v1_fixture_is_admitted_and_invalid_shapes_are_refused() {
         "authored fixture bytes use canonical JSON"
     );
     let fixture = parsed(FIXTURE);
-    assert!(validator.is_valid(&fixture), "fixture follows the schema");
+    assert!(
+        validator.is_valid(&fixture),
+        "fixture follows the schema: {:?}",
+        validator
+            .iter_errors(&fixture)
+            .map(|error| format!("{} at {}", error, error.instance_path()))
+            .collect::<Vec<_>>()
+    );
 
     let mut missing_member = fixture.clone();
     missing_member["vectors"][0]
@@ -2016,6 +2024,73 @@ fn protocol_lifecycle_and_capacity_vectors_have_complete_oracles() {
             "{capability} is no longer listed as a gap"
         );
     }
+}
+
+/// The loop proof vectors cover both obligations, both counterexample causes,
+/// a bounded incomplete exploration and the ill-typed variant refusal.
+#[test]
+#[trace("FR-171-AC-6")]
+fn protocol_loop_vectors_have_complete_oracles() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors");
+    let vector = |id: &str| {
+        vectors
+            .iter()
+            .find(|vector| vector["id"] == id)
+            .unwrap_or_else(|| panic!("{id} exists"))
+    };
+
+    let positive = vector("V1-PROT-014-positive");
+    let outcome = &positive["expected"]["value"];
+    assert_eq!(positive["subject"]["operation"], "analyze");
+    assert_eq!(outcome["format"], "filament-outcome/1");
+    assert_eq!(outcome["operation"], "analyze");
+    let items = outcome["items"].as_array().expect("two loop items");
+    assert_eq!(items.len(), 2);
+    let assert_loop_anchor = |item: &Value| {
+        assert_eq!(
+            item["request"]["claim"]["occurrence"]["role"],
+            "declaration"
+        );
+        assert_eq!(item["request"]["claim"]["occurrence"]["ordinal"], 0);
+    };
+    for (item, kind) in items.iter().zip(["loop-invariant", "loop-termination"]) {
+        assert_eq!(item["record"]["result"], "proved");
+        assert_eq!(item["request"]["temporal"]["item_kind"], kind);
+        assert_loop_anchor(item);
+        for count in ["states", "transitions", "automaton_states"] {
+            assert!(item["exploration"][count].as_str().is_some(), "{kind}/{count}");
+        }
+    }
+
+    for (id, item_kind, failure) in [
+        ("V1-PROT-014-termination-refuted", "loop-termination", "variant-did-not-decrease"),
+        ("V1-PROT-014-invariant-refuted", "loop-invariant", "invariant-false"),
+    ] {
+        let outcome = &vector(id)["expected"]["value"];
+        assert_eq!(outcome["category"], "violation", "{id}");
+        let item = &outcome["items"][0];
+        assert_eq!(item["record"]["result"], "refuted", "{id}");
+        assert_eq!(item["request"]["temporal"]["item_kind"], item_kind, "{id}");
+        assert_loop_anchor(item);
+        assert_eq!(item["counterexample"]["loop_proof"]["failure"], failure, "{id}");
+        assert_eq!(item["replay"]["reproduced"], true, "{id}");
+    }
+
+    let incomplete = &vector("V1-PROT-014-incomplete")["expected"]["value"];
+    assert_eq!(incomplete["category"], "incomplete");
+    for item in incomplete["items"].as_array().expect("both loop obligations") {
+        assert_eq!(item["record"]["result"], "incomplete");
+        assert_eq!(item["record"]["cause"]["limit"], "max_states");
+        assert_eq!(item["request"]["temporal"]["limits"]["max_states"], 1);
+        assert_loop_anchor(item);
+    }
+
+    let ill_typed = &vector("V1-PROT-014-ill-typed")["expected"]["value"];
+    assert_eq!(ill_typed["category"], "refusal");
+    assert_eq!(ill_typed["diagnostics"][0]["code"], "ill_typed");
+    assert_eq!(ill_typed["diagnostics"][0]["cause"], "type-mismatch");
+    assert_eq!(ill_typed["diagnostics"][0]["locus"]["kind"], "region");
 }
 
 fn names_known_blocker(row: &str) -> bool {

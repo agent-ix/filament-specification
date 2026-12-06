@@ -447,7 +447,6 @@ coverage entry. The missing facts are:
 | --- | --- |
 | V1-PROT-006 | Missing: a corpus subject for the recording and a qualified recording result. The message/delivery identity and `channel-premise` wires are specified. The identity-contradiction refusal now has its deterministic RFC 6901 pointer under STD-781; the earlier duplicate-receive producer defect was absorbed into QSL-4281. Supplied by: STD-704 vector and subject work. |
 | V1-PROT-007 | Missing: the model input. The recipe's `test/fill` model document (`Cell` with the `owns` relationship, the `PeerAttempt` record and a snapshot carrying the relationship rows) exists only as Rust fixture code (`fill.rs` `document()` with `related_by_support::add_owns_relationship`); no corpus model file materializes it, so the native analyze request cannot name it. FR-051-AC-9 does fix the refusal (`invalid_runtime_input`/`invalid-value`, naming the node and annotation) but not its detail text. Supplied by: materializing that model and snapshot as corpus inputs (no spec decision) and an FR-051-AC-9 detail form; the remaining vector gap is recorded in STD-704. |
-| V1-PROT-014 | Owners FR-171-AC-2, AC-6, FR-368 and FR-331. The loop grammar, verdicts and invariant/termination meanings are fixed. FR-368 fixes the repeat control node and its declaration occurrence at ordinal 0; FR-425/FR-181/FR-331 fix the full protocol-state key. Complete loop oracles still need independent authoring and execution using the comparison below. This vector gap is recorded in STD-704. |
 | V1-PROT-017 | The verdict wire is decided: see "Decided recording-obligation wires" below (`channel-premise` entry, FR-059-AC-8 to AC-14). Not published: the corpus has no qualified recording result on main. QSL-4282's five-family work is Done; vector promotion remains with STD-704. |
 | V1-PROT-018 | Missing: a producer-owned path from authored files through the admitted activation relation, selected trigger and genuine immutable capture result to the selected/offered assessment inputs. A legacy Binding JSON, capture identifier or Boolean activation carries no such authority. Inactive versus recovered recording scope remains distinct. Supplied by: QSL-4273 (producer path and activation subject); STD-785 decided the recording facts. |
 | V1-PROT-019 | The `window` entry wire is decided: see "Decided recording-obligation wires" below. Per-observation `clocks` are FR-737. Native protocol capture-order and await exploration outcomes use FR-336's comparison rule below. Recording-mode vectors still need a qualified result on main; QSL-4282's five-family work is Done and vector promotion remains with STD-704. |
@@ -460,13 +459,18 @@ coverage entry. The missing facts are:
 | V1-PROT-029 | Draft source/model/snapshot inputs, original-context full premise pairs using the genuine public request projection and independent discharge/cycle oracles are authored in [the residual candidates](drafts/protocol-residuals/README.md). Full public request/result shapes pass schema checks. Pending: actual contextual key admission/discharge, including effective policy and original cumulative native accounting, package execution and runtime qualification. Source-derived empty finite context is not a substitute. No primary promotion or execution result is claimed. Key QSL-4273. |
 | V1-PROT-030 | Draft CAS/lost-update sources, models, snapshots, existing refinement_internals selections and independent semantic oracles are authored in [the residual candidates](drafts/protocol-residuals/README.md). Missing: native abstract-protocol binding propagation, real source/admitted-package protocol execution and actual typed replay-result writer/reader propagation. No primary promotion or execution result is claimed. Key QSL-4273. |
 
+V1-PROT-014 has primary coverage with five public analyze vectors: proved
+invariant and termination, each refuted obligation, a state-limited incomplete
+pair and a Boolean variant refusal. TC-1520 exercises each outcome through the
+public route.
+
 For native protocol model-check outcomes, follow
 [FR-336's comparison rule](../../spec/objects/interfaces/FR-336-conformance-corpus.md#protocol-model-check-comparison):
 validate the complete outcomes, then exclude only the values of the three
 exploration counts. Keep the verdict, bounds, capacity bindings, full protocol
 state keys, witness steps and claim anchors in the compared value. The standard
-fixes that rule; it does not claim an existing consumer applies it. This change
-publishes no new active vectors or coverage. TC-969 supplies the comparison
+fixes that rule; the FSL qualifier applies it to protocol analyze outcomes. This
+change publishes five active vectors and coverage. TC-969 supplies the comparison
 mutation cases for consumers.
 
 The projection and realizability vectors already publish full normative
