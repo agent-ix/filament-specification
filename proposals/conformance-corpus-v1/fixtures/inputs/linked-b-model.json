@@ -1,0 +1,250 @@
+{
+  "canonicalization": {
+    "algorithm": "rfc8785-v1"
+  },
+  "constructs": [
+    {
+      "construct": {
+        "identity": "none",
+        "meaning": "filament.meaning.model.object-type/v1",
+        "members": {},
+        "shape": "record"
+      },
+      "kind": {
+        "module": "test/plant-b",
+        "name": "object_type"
+      },
+      "moduleVersion": "1.0.0"
+    },
+    {
+      "construct": {
+        "identity": "none",
+        "meaning": "filament.meaning.systems.interface/v1",
+        "members": {
+          "featureOrder": "required",
+          "fields": "optional",
+          "operations": "optional",
+          "supertypes": "optional"
+        },
+        "shape": "record"
+      },
+      "kind": {
+        "module": "test/plant-b",
+        "name": "interface"
+      },
+      "moduleVersion": "1.0.0"
+    },
+    {
+      "construct": {
+        "identity": "none",
+        "meaning": "filament.meaning.systems.part/v1",
+        "members": {
+          "declaredType": "required",
+          "fields": "forbidden",
+          "multiplicity": "required",
+          "operations": "forbidden",
+          "owner": "required"
+        },
+        "shape": "record"
+      },
+      "kind": {
+        "module": "test/plant-b",
+        "name": "part"
+      },
+      "moduleVersion": "1.0.0"
+    },
+    {
+      "construct": {
+        "identity": "none",
+        "meaning": "filament.meaning.systems.port/v1",
+        "members": {
+          "direction": "required",
+          "fields": "forbidden",
+          "interfaceType": "required",
+          "multiplicity": "required",
+          "operations": "forbidden",
+          "owner": "required"
+        },
+        "shape": "record"
+      },
+      "kind": {
+        "module": "test/plant-b",
+        "name": "port"
+      },
+      "moduleVersion": "1.0.0"
+    }
+  ],
+  "contractVersion": "2.0.0",
+  "extensions": [],
+  "occurrences": [],
+  "package": {
+    "identity": "test/plant-b",
+    "mappingVersions": [],
+    "profileVersions": [],
+    "version": "1.0.0"
+  },
+  "source": {
+    "dialect": "spec-bundle",
+    "identity": "ix://test/plant-b/spec",
+    "version": "1.0.0"
+  },
+  "types": [
+    {
+      "constraints": [],
+      "displayName": "ix://test/plant-b/Flow",
+      "extensions": [],
+      "featureOrder": [
+        "ix://test/plant-b/Flow/rate"
+      ],
+      "fields": [
+        {
+          "defaultKind": "none",
+          "identity": "ix://test/plant-b/Flow/rate",
+          "multiplicity": {
+            "lower": 0,
+            "ordered": false,
+            "unique": true
+          },
+          "name": "rate",
+          "nullable": false,
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://test/plant-b/Flow/rate",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://test/plant-b/Flow/rate"
+              ]
+            }
+          },
+          "presence": "optional",
+          "typeRef": "ix://test/plant-b/Sys"
+        }
+      ],
+      "identity": "ix://test/plant-b/Flow",
+      "kind": {
+        "module": "test/plant-b",
+        "name": "interface"
+      },
+      "operations": [],
+      "origin": {
+        "generated": {
+          "generatorIdentity": "ix://test/plant-b/Flow",
+          "generatorVersion": "1.0.0",
+          "inputIdentities": [
+            "ix://test/plant-b/Flow"
+          ]
+        }
+      },
+      "roles": [],
+      "supertypes": [],
+      "unknownPolicy": "reject"
+    },
+    {
+      "constraints": [],
+      "displayName": "ix://test/plant-b/Sys",
+      "extensions": [],
+      "fields": [],
+      "identity": "ix://test/plant-b/Sys",
+      "kind": {
+        "module": "test/plant-b",
+        "name": "object_type"
+      },
+      "operations": [],
+      "origin": {
+        "generated": {
+          "generatorIdentity": "ix://test/plant-b/Sys",
+          "generatorVersion": "1.0.0",
+          "inputIdentities": [
+            "ix://test/plant-b/Sys"
+          ]
+        }
+      },
+      "roles": [],
+      "supertypes": [],
+      "unknownPolicy": "reject"
+    },
+    {
+      "constraints": [],
+      "displayName": "ix://test/plant-b/Pump",
+      "extensions": [],
+      "fields": [],
+      "identity": "ix://test/plant-b/Pump",
+      "kind": {
+        "module": "test/plant-b",
+        "name": "object_type"
+      },
+      "operations": [],
+      "origin": {
+        "generated": {
+          "generatorIdentity": "ix://test/plant-b/Pump",
+          "generatorVersion": "1.0.0",
+          "inputIdentities": [
+            "ix://test/plant-b/Pump"
+          ]
+        }
+      },
+      "roles": [],
+      "supertypes": [],
+      "unknownPolicy": "reject"
+    },
+    {
+      "constraints": [],
+      "declaredType": "ix://test/plant-b/Pump",
+      "displayName": "ix://test/plant-b/SysPump",
+      "extensions": [],
+      "identity": "ix://test/plant-b/SysPump",
+      "kind": {
+        "module": "test/plant-b",
+        "name": "part"
+      },
+      "multiplicity": {
+        "lower": 1,
+        "ordered": false,
+        "unique": true,
+        "upper": 1
+      },
+      "origin": {
+        "generated": {
+          "generatorIdentity": "ix://test/plant-b/SysPump",
+          "generatorVersion": "1.0.0",
+          "inputIdentities": [
+            "ix://test/plant-b/SysPump"
+          ]
+        }
+      },
+      "owner": "ix://test/plant-b/Sys",
+      "roles": [],
+      "unknownPolicy": "reject"
+    },
+    {
+      "constraints": [],
+      "direction": "out",
+      "displayName": "ix://test/plant-b/PumpOut",
+      "extensions": [],
+      "identity": "ix://test/plant-b/PumpOut",
+      "interfaceType": "ix://test/plant-b/Flow",
+      "kind": {
+        "module": "test/plant-b",
+        "name": "port"
+      },
+      "multiplicity": {
+        "lower": 1,
+        "ordered": false,
+        "unique": true,
+        "upper": 1
+      },
+      "origin": {
+        "generated": {
+          "generatorIdentity": "ix://test/plant-b/PumpOut",
+          "generatorVersion": "1.0.0",
+          "inputIdentities": [
+            "ix://test/plant-b/PumpOut"
+          ]
+        }
+      },
+      "owner": "ix://test/plant-b/SysPump",
+      "roles": [],
+      "unknownPolicy": "reject"
+    }
+  ]
+}
