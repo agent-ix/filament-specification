@@ -1,0 +1,583 @@
+{
+  "contract_version": "filament.conformance-corpus/v1",
+  "vectors": [
+    {
+      "id": "V1-PROT-019-origin-authority-mismatch-source",
+      "capability_id": "V1-PROT-019",
+      "class": "refusal",
+      "subject": {
+        "consumer_type": "tool",
+        "operation": "recording-analysis"
+      },
+      "applicability": {
+        "consumer_types": [
+          "tool"
+        ]
+      },
+      "input": {
+        "files": [
+          {
+            "kind": "input",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/source/analyze.json"
+          },
+          {
+            "kind": "model",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/source/model.json"
+          },
+          {
+            "kind": "source",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/source/program.fsl"
+          },
+          {
+            "kind": "bytes",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/source/recording.json"
+          },
+          {
+            "kind": "bytes",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/source/snapshot-0.json"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "value",
+        "value": {
+          "aggregate": {
+            "gaps": [
+              {
+                "reason": "not-proved",
+                "request_index": 0,
+                "result": "declined"
+              }
+            ],
+            "status": "incomplete"
+          },
+          "artifacts": [],
+          "category": "refusal",
+          "diagnostics": [],
+          "format": "filament-outcome/1",
+          "items": [
+            {
+              "accounting": {
+                "request_index": 0,
+                "settled_by": "result",
+                "tool": {
+                  "name": "fsl-analyze",
+                  "version": "0.3.0"
+                }
+              },
+              "axes": {
+                "activation": "unavailable",
+                "execution": null,
+                "settlement": "unavailable",
+                "truth": null
+              },
+              "category": "refusal",
+              "claim_name": "P",
+              "record": {
+                "backend": "protocol-analysis",
+                "cause": {
+                  "code": "invalid_runtime_input",
+                  "kind": "invalid-input"
+                },
+                "diagnostic": {
+                  "cause": "invalid-value",
+                  "code": "invalid_runtime_input",
+                  "detail": {
+                    "pointer": "/execution_instance/authority"
+                  }
+                },
+                "result": "declined",
+                "settled_by": "result"
+              },
+              "request": {
+                "assessed_root": {
+                  "observation": {
+                    "authority": "test/recording-claim",
+                    "identity": "V1-PROT-019-origin-authority-mismatch"
+                  },
+                  "subject": {
+                    "object_identity": "c",
+                    "tag": "object",
+                    "type": "[{\"node\":\"ix://test/fill/Cell\",\"package\":\"test/fill\"}]",
+                    "universe": "{\"ordinal\":0,\"package\":\"test/fill\",\"path\":[\"model\",\"object_type\",\"ix://test/fill/Cell\"]}"
+                  }
+                },
+                "candidates": {
+                  "backends": [
+                    "protocol-analysis"
+                  ],
+                  "type": "set"
+                },
+                "claim": {
+                  "node": {
+                    "ordinal": 0,
+                    "package": "analyze-unit",
+                    "path": [
+                      "P",
+                      {
+                        "ordinal": 0,
+                        "package": "test/fill",
+                        "path": [
+                          "model",
+                          "object_type",
+                          "ix://test/fill/Cell"
+                        ]
+                      }
+                    ]
+                  },
+                  "occurrence": {
+                    "ordinal": 0,
+                    "role": "declaration"
+                  }
+                },
+                "execution_instance": {
+                  "authority": "test/workflow",
+                  "identity": [
+                    119,
+                    45,
+                    49
+                  ],
+                  "kind": "workflow-instance"
+                },
+                "extent": {
+                  "bounds": [],
+                  "classification": "bounded"
+                },
+                "kind": "global-conformance",
+                "memory": [],
+                "recording": {
+                  "authority": "test",
+                  "identity": "recording"
+                },
+                "request_index": 0,
+                "temporal": {
+                  "fairness": [],
+                  "item_kind": "formula",
+                  "limits": {
+                    "max_automaton_states": 1048576,
+                    "max_relation_tuples": 16777216,
+                    "max_states": 10000000,
+                    "max_transitions": 100000000,
+                    "max_walk_steps": 4096,
+                    "max_witness_set": 65536
+                  },
+                  "subject": {
+                    "initial_states": [
+                      {
+                        "authority": "test",
+                        "identity": "pay-start"
+                      }
+                    ],
+                    "proof_bounds": [],
+                    "protocol": {
+                      "capacities": {},
+                      "over": {
+                        "reference": {
+                          "key": "c",
+                          "population": "ix://test/fill/cells"
+                        }
+                      },
+                      "protocol": "P",
+                      "roles": {
+                        "w": {
+                          "selection": "test/fill",
+                          "type": "model-binding"
+                        }
+                      }
+                    },
+                    "universes": [
+                      {
+                        "authority": "test",
+                        "identity": "pay-start"
+                      }
+                    ]
+                  }
+                }
+              },
+              "request_index": 0
+            }
+          ],
+          "last_stage": "S6c",
+          "operation": "analyze",
+          "registry": [
+            {
+              "backend": "contract-checker",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "en-1",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "en-4",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "en-5",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "en-6",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "en-7",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "fsl-hybrid-reference",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "protocol-analysis",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "value-checker",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            }
+          ],
+          "result": null
+        }
+      }
+    },
+    {
+      "id": "V1-PROT-019-origin-authority-mismatch-package",
+      "capability_id": "V1-PROT-019",
+      "class": "refusal",
+      "subject": {
+        "consumer_type": "tool",
+        "operation": "recording-analysis"
+      },
+      "applicability": {
+        "consumer_types": [
+          "tool"
+        ]
+      },
+      "input": {
+        "files": [
+          {
+            "kind": "input",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/package/analyze.json"
+          },
+          {
+            "kind": "bytes",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/package/handoff/checked-package.json"
+          },
+          {
+            "kind": "bytes",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/package/handoff/dependencies.json"
+          },
+          {
+            "kind": "bytes",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/package/handoff/equality.json"
+          },
+          {
+            "kind": "bytes",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/package/handoff/identities.json"
+          },
+          {
+            "kind": "bytes",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/package/handoff/inventory.json"
+          },
+          {
+            "kind": "bytes",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/package/handoff/models/0.json"
+          },
+          {
+            "kind": "bytes",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/package/handoff/selection.json"
+          },
+          {
+            "kind": "model",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/package/model.json"
+          },
+          {
+            "kind": "bytes",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/package/recording.json"
+          },
+          {
+            "kind": "bytes",
+            "path": "inputs/V1-PROT-019-origin-authority-mismatch/package/snapshot-0.json"
+          }
+        ]
+      },
+      "expected": {
+        "disposition": "value",
+        "value": {
+          "aggregate": {
+            "gaps": [
+              {
+                "reason": "not-proved",
+                "request_index": 0,
+                "result": "declined"
+              }
+            ],
+            "status": "incomplete"
+          },
+          "artifacts": [],
+          "category": "refusal",
+          "diagnostics": [],
+          "format": "filament-outcome/1",
+          "items": [
+            {
+              "accounting": {
+                "request_index": 0,
+                "settled_by": "result",
+                "tool": {
+                  "name": "fsl-analyze",
+                  "version": "0.3.0"
+                }
+              },
+              "axes": {
+                "activation": "unavailable",
+                "execution": null,
+                "settlement": "unavailable",
+                "truth": null
+              },
+              "category": "refusal",
+              "claim_name": "P",
+              "record": {
+                "backend": "protocol-analysis",
+                "cause": {
+                  "code": "invalid_runtime_input",
+                  "kind": "invalid-input"
+                },
+                "diagnostic": {
+                  "cause": "invalid-value",
+                  "code": "invalid_runtime_input",
+                  "detail": {
+                    "pointer": "/execution_instance/authority"
+                  }
+                },
+                "result": "declined",
+                "settled_by": "result"
+              },
+              "request": {
+                "assessed_root": {
+                  "observation": {
+                    "authority": "test/recording-claim",
+                    "identity": "V1-PROT-019-origin-authority-mismatch"
+                  },
+                  "subject": {
+                    "object_identity": "c",
+                    "tag": "object",
+                    "type": "[{\"node\":\"ix://test/fill/Cell\",\"package\":\"test/fill\"}]",
+                    "universe": "{\"ordinal\":0,\"package\":\"test/fill\",\"path\":[\"model\",\"object_type\",\"ix://test/fill/Cell\"]}"
+                  }
+                },
+                "candidates": {
+                  "backends": [
+                    "protocol-analysis"
+                  ],
+                  "type": "set"
+                },
+                "claim": {
+                  "node": {
+                    "ordinal": 0,
+                    "package": "analyze-unit",
+                    "path": [
+                      "P",
+                      {
+                        "ordinal": 0,
+                        "package": "test/fill",
+                        "path": [
+                          "model",
+                          "object_type",
+                          "ix://test/fill/Cell"
+                        ]
+                      }
+                    ]
+                  },
+                  "occurrence": {
+                    "ordinal": 0,
+                    "role": "declaration"
+                  }
+                },
+                "execution_instance": {
+                  "authority": "test/workflow",
+                  "identity": [
+                    119,
+                    45,
+                    49
+                  ],
+                  "kind": "workflow-instance"
+                },
+                "extent": {
+                  "bounds": [],
+                  "classification": "bounded"
+                },
+                "kind": "global-conformance",
+                "memory": [],
+                "recording": {
+                  "authority": "test",
+                  "identity": "recording"
+                },
+                "request_index": 0,
+                "temporal": {
+                  "fairness": [],
+                  "item_kind": "formula",
+                  "limits": {
+                    "max_automaton_states": 1048576,
+                    "max_relation_tuples": 16777216,
+                    "max_states": 10000000,
+                    "max_transitions": 100000000,
+                    "max_walk_steps": 4096,
+                    "max_witness_set": 65536
+                  },
+                  "subject": {
+                    "initial_states": [
+                      {
+                        "authority": "test",
+                        "identity": "pay-start"
+                      }
+                    ],
+                    "proof_bounds": [],
+                    "protocol": {
+                      "capacities": {},
+                      "over": {
+                        "reference": {
+                          "key": "c",
+                          "population": "ix://test/fill/cells"
+                        }
+                      },
+                      "protocol": "P",
+                      "roles": {
+                        "w": {
+                          "selection": "test/fill",
+                          "type": "model-binding"
+                        }
+                      }
+                    },
+                    "universes": [
+                      {
+                        "authority": "test",
+                        "identity": "pay-start"
+                      }
+                    ]
+                  }
+                }
+              },
+              "request_index": 0
+            }
+          ],
+          "last_stage": "S6c",
+          "operation": "analyze",
+          "registry": [
+            {
+              "backend": "contract-checker",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "en-1",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "en-4",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "en-5",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "en-6",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "en-7",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "fsl-hybrid-reference",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "protocol-analysis",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            },
+            {
+              "backend": "value-checker",
+              "tool": {
+                "name": "fsl-analyze",
+                "version": "0.3.0"
+              }
+            }
+          ],
+          "result": null
+        }
+      }
+    }
+  ],
+  "results": [],
+  "coverage": {
+    "primary": [
+      {
+        "capability_id": "V1-PROT-019",
+        "applicability": {
+          "consumer_types": [
+            "tool"
+          ],
+          "semantic_profiles": [
+            "filament.value.complete/v1",
+            "filament.protocol.finite-global/v1",
+            "filament.temporal.timed/v1"
+          ]
+        }
+      }
+    ],
+    "criteria_rollups": [],
+    "consumer_rollups": []
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "status": "independently-authored-unexecuted",
+  "criteria": [
+    "FR-059-AC-10",
+    "FR-056-AC-6"
+  ],
+  "assertions": [
+    {
+      "kind": "compensation-rows",
+      "count": 1,
+      "rows": [
+        {
+          "obligation": {
+            "kind": "compensation",
+            "node": "Pay::Main::Paid",
+            "instance": {
+              "authority": "test/workflow",
+              "kind": "workflow-instance",
+              "identity": [
+                119,
+                45,
+                49
+              ]
+            }
+          },
+          "verdict": "satisfied",
+          "basis": "observed",
+          "witness": [
+            0
+          ],
+          "attempt_outcomes": []
+        }
+      ]
+    },
+    {
+      "kind": "forbidden-result-member",
+      "member": "created"
+    }
+  ],
+  "remaining": [
+    "Materialize and verify the genuine original source/package lifecycle prefix, complete bidirectional bindings and final horizon before running this template or asserting any lifecycle-dependent result.",
+    "Compile the complete source/model through the real public compiler.",
+    "Admit recording evidence and read actual source/package results through the same original owner.",
+    "Confirm full selected publication order and every retained row before promotion."
+  ],
+  "input_status": "template-awaiting-genuine-lifecycle-prefix",
+  "pending_lifecycle": {
+    "required": "Original native source AND admitted-package prefixes with numeric authentic initial selector, existing full native step wrappers, exact bindings and final N/L horizon; no prefix/checkpoint/state key is supplied or inferred here.",
+    "authored_links": [],
+    "missing": [
+      "genuine original-owner initial-state selector",
+      "genuine raw transition/post_state/required-send_record wrappers",
+      "bidirectional complete original-scope observation/delta bindings and causal joins",
+      "verified checkpoints k+1 and exact final N/L horizon"
+    ]
+  }
+}

@@ -1,0 +1,431 @@
+{
+  "status": "EXPLICIT-PROPOSED-NATIVE-ADVERSE-RECONCILIATION-PENDING-INDEPENDENT-REVIEW-NOT-ACCEPTED",
+  "oracle_source": "Existing independently authored criterion oracles and raw input facts only. No candidate engine outputs were consumed.",
+  "native_record_status": "Independently literal original declined invalid-input evidence records predicted from actual baseline binding map and original preserve_causality/communication criteria. Must pass focused preparation and public full output qualification before any acceptance/publication.",
+  "cases": [
+    {
+      "id": "V1-PROT-021-third-distinct-attempt",
+      "status": "PROPOSED-INDEPENDENT-RAW-RETENTION-UNRUN",
+      "criteria": [
+        "FR-058-AC-11",
+        "FR-059-AC-18"
+      ],
+      "raw_assertion_preserved": {
+        "obligation": {
+          "kind": "compensation",
+          "node": "Pay::Main::Paid",
+          "instance": {
+            "authority": "test/workflow",
+            "kind": "workflow-instance",
+            "identity": [
+              119,
+              45,
+              49
+            ]
+          }
+        },
+        "verdict": "violated",
+        "cause": "unexpected",
+        "basis": "observed",
+        "witness": [
+          0,
+          1,
+          2,
+          4,
+          7
+        ],
+        "attempt_outcomes": [
+          {
+            "observation": 1,
+            "outcome": "failed"
+          },
+          {
+            "observation": 2,
+            "outcome": "successful"
+          },
+          {
+            "observation": 7,
+            "outcome": "successful"
+          }
+        ],
+        "violations": [
+          "retry-bound-exceeded"
+        ]
+      },
+      "native_class_proposed": "NativeAdverse/RawRetention",
+      "native_reason": "Authentic original baseline prefix and exact actual action bindings retain the authored contradictory raw order/count. Actual shared preserve_causality rejects its first inverted/distinct-equal-step binding; no fabricated native invalid step, no generic missing-lifecycle substitution.",
+      "old_conditional_summary": [
+        {
+          "requires": "genuine admitted source/package lifecycle evidence and exact original-owner final coverage before applying this controlled expectation",
+          "assertion": {
+            "kind": "instance-recovery",
+            "value": [
+              {
+                "instance": {
+                  "authority": "test/workflow",
+                  "kind": "workflow-instance",
+                  "identity": [
+                    119,
+                    45,
+                    49
+                  ]
+                },
+                "outcome": "recovered"
+              }
+            ]
+          }
+        }
+      ],
+      "next": "Run prepared raw_retention.rs source/package input tests through parent-owned lease; require the independently specified exact post-raw guard pointer and preserved original rows before full public qualification. Explicitly reconcile NativeAdverse metadata; no Recovered claim.",
+      "first_guard_pointer": "/lifecycle/bindings/7/transition",
+      "original_classification": "refusal",
+      "data_acceptance": "PENDING independent review of this exact raw/native expectation; no output qualification or promotion"
+    },
+    {
+      "id": "V1-PROT-021-interleaving",
+      "status": "PROPOSED-INDEPENDENT-RAW-RETENTION-UNRUN",
+      "criteria": [
+        "FR-059-AC-18"
+      ],
+      "raw_assertion_preserved": {
+        "obligation": {
+          "kind": "compensation",
+          "node": "Pay::Main::Paid",
+          "instance": {
+            "authority": "test/workflow",
+            "kind": "workflow-instance",
+            "identity": [
+              119,
+              45,
+              49
+            ]
+          }
+        },
+        "verdict": "satisfied",
+        "basis": "observed",
+        "witness": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "attempt_outcomes": [
+          {
+            "observation": 1,
+            "outcome": "failed"
+          },
+          {
+            "observation": 3,
+            "outcome": "successful"
+          }
+        ]
+      },
+      "native_class_proposed": "NativeAdverse/RawRetention",
+      "native_reason": "Authentic original baseline prefix and exact actual action bindings retain the authored contradictory raw order/count. Actual shared preserve_causality rejects its first inverted/distinct-equal-step binding; no fabricated native invalid step, no generic missing-lifecycle substitution.",
+      "old_conditional_summary": [
+        {
+          "requires": "genuine admitted source/package lifecycle evidence and exact original-owner final coverage before applying this controlled expectation",
+          "assertion": {
+            "kind": "instance-recovery",
+            "value": [
+              {
+                "instance": {
+                  "authority": "test/workflow",
+                  "kind": "workflow-instance",
+                  "identity": [
+                    119,
+                    45,
+                    49
+                  ]
+                },
+                "outcome": "recovered"
+              }
+            ]
+          }
+        }
+      ],
+      "next": "Run prepared raw_retention.rs source/package input tests through parent-owned lease; require the independently specified exact post-raw guard pointer and preserved original rows before full public qualification. Explicitly reconcile NativeAdverse metadata; no Recovered claim.",
+      "first_guard_pointer": "/lifecycle/bindings/3/transition",
+      "original_classification": "positive",
+      "data_acceptance": "PENDING independent review of this exact raw/native expectation; no output qualification or promotion"
+    },
+    {
+      "id": "V1-PROT-022-registration-after-commit",
+      "status": "PROPOSED-INDEPENDENT-RAW-RETENTION-UNRUN",
+      "criteria": [
+        "FR-057-AC-9",
+        "FR-059-AC-18"
+      ],
+      "raw_assertion_preserved": {
+        "obligation": {
+          "kind": "compensation",
+          "node": "Pay::Main::Paid",
+          "instance": {
+            "authority": "test/workflow",
+            "kind": "workflow-instance",
+            "identity": [
+              119,
+              45,
+              49
+            ]
+          }
+        },
+        "verdict": "violated",
+        "cause": "misordered",
+        "basis": "observed",
+        "witness": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "attempt_outcomes": [
+          {
+            "observation": 1,
+            "outcome": "successful"
+          }
+        ],
+        "violations": [
+          "registration-after-commit",
+          "compensation-after-commit"
+        ]
+      },
+      "native_class_proposed": "NativeAdverse/RawRetention",
+      "native_reason": "Authentic original baseline prefix and exact actual action bindings retain the authored contradictory raw order/count. Actual shared preserve_causality rejects its first inverted/distinct-equal-step binding; no fabricated native invalid step, no generic missing-lifecycle substitution.",
+      "old_conditional_summary": null,
+      "next": "Run prepared raw_retention.rs source/package input tests through parent-owned lease; require the independently specified exact post-raw guard pointer and preserved original rows before full public qualification. Explicitly reconcile NativeAdverse metadata; no Recovered claim.",
+      "first_guard_pointer": "/lifecycle/bindings/0/transition",
+      "original_classification": "refusal",
+      "data_acceptance": "PENDING independent review of this exact raw/native expectation; no output qualification or promotion"
+    },
+    {
+      "id": "V1-PROT-022-attempt-before-forward",
+      "status": "PROPOSED-INDEPENDENT-RAW-RETENTION-UNRUN",
+      "criteria": [
+        "FR-057-AC-9",
+        "FR-059-AC-18"
+      ],
+      "raw_assertion_preserved": {
+        "obligation": {
+          "kind": "compensation",
+          "node": "Pay::Main::Paid",
+          "instance": {
+            "authority": "test/workflow",
+            "kind": "workflow-instance",
+            "identity": [
+              119,
+              45,
+              49
+            ]
+          }
+        },
+        "verdict": "violated",
+        "cause": "misordered",
+        "basis": "observed",
+        "witness": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "attempt_outcomes": [
+          {
+            "observation": 1,
+            "outcome": "successful"
+          }
+        ],
+        "violations": [
+          "compensation-before-forward-effect"
+        ]
+      },
+      "native_class_proposed": "NativeAdverse/RawRetention",
+      "native_reason": "Authentic original baseline prefix and exact actual action bindings retain the authored contradictory raw order/count. Actual shared preserve_causality rejects its first inverted/distinct-equal-step binding; no fabricated native invalid step, no generic missing-lifecycle substitution.",
+      "old_conditional_summary": null,
+      "next": "Run prepared raw_retention.rs source/package input tests through parent-owned lease; require the independently specified exact post-raw guard pointer and preserved original rows before full public qualification. Explicitly reconcile NativeAdverse metadata; no Recovered claim.",
+      "first_guard_pointer": "/lifecycle/bindings/0/transition",
+      "original_classification": "refusal",
+      "data_acceptance": "PENDING independent review of this exact raw/native expectation; no output qualification or promotion"
+    },
+    {
+      "id": "V1-PROT-022-recovery-after-commit",
+      "status": "PROPOSED-INDEPENDENT-RAW-RETENTION-UNRUN",
+      "criteria": [
+        "FR-057-AC-9",
+        "FR-059-AC-18"
+      ],
+      "raw_assertion_preserved": {
+        "obligation": {
+          "kind": "compensation",
+          "node": "Pay::Main::Paid",
+          "instance": {
+            "authority": "test/workflow",
+            "kind": "workflow-instance",
+            "identity": [
+              119,
+              45,
+              49
+            ]
+          }
+        },
+        "verdict": "violated",
+        "cause": "misordered",
+        "basis": "observed",
+        "witness": [
+          0,
+          1,
+          2,
+          4
+        ],
+        "attempt_outcomes": [
+          {
+            "observation": 1,
+            "outcome": "successful"
+          }
+        ],
+        "violations": [
+          "compensation-after-commit"
+        ]
+      },
+      "native_class_proposed": "NativeAdverse/RawRetention",
+      "native_reason": "Authentic original baseline prefix and exact actual action bindings retain the authored contradictory raw order/count. Actual shared preserve_causality rejects its first inverted/distinct-equal-step binding; no fabricated native invalid step, no generic missing-lifecycle substitution.",
+      "old_conditional_summary": null,
+      "next": "Run prepared raw_retention.rs source/package input tests through parent-owned lease; require the independently specified exact post-raw guard pointer and preserved original rows before full public qualification. Explicitly reconcile NativeAdverse metadata; no Recovered claim.",
+      "first_guard_pointer": "/lifecycle/bindings/2/transition",
+      "original_classification": "refusal",
+      "data_acceptance": "PENDING independent review of this exact raw/native expectation; no output qualification or promotion"
+    },
+    {
+      "id": "V1-PROT-022-interleaving-commit-last",
+      "status": "PROPOSED-INDEPENDENT-RAW-RETENTION-UNRUN",
+      "criteria": [
+        "FR-059-AC-18"
+      ],
+      "raw_assertion_preserved": {
+        "obligation": {
+          "kind": "compensation",
+          "node": "Pay::Main::Paid",
+          "instance": {
+            "authority": "test/workflow",
+            "kind": "workflow-instance",
+            "identity": [
+              119,
+              45,
+              49
+            ]
+          }
+        },
+        "verdict": "satisfied",
+        "basis": "observed",
+        "witness": [
+          0,
+          1,
+          2,
+          3,
+          7
+        ],
+        "attempt_outcomes": [
+          {
+            "observation": 1,
+            "outcome": "failed"
+          },
+          {
+            "observation": 3,
+            "outcome": "successful"
+          }
+        ]
+      },
+      "native_class_proposed": "NativeAdverse/RawRetention",
+      "native_reason": "Authentic original baseline prefix and exact actual action bindings retain the authored contradictory raw order/count. Actual shared preserve_causality rejects its first inverted/distinct-equal-step binding; no fabricated native invalid step, no generic missing-lifecycle substitution.",
+      "old_conditional_summary": null,
+      "next": "Run prepared raw_retention.rs source/package input tests through parent-owned lease; require the independently specified exact post-raw guard pointer and preserved original rows before full public qualification. Explicitly reconcile NativeAdverse metadata; no Recovered claim.",
+      "first_guard_pointer": "/lifecycle/bindings/3/transition",
+      "original_classification": "positive",
+      "data_acceptance": "PENDING independent review of this exact raw/native expectation; no output qualification or promotion"
+    },
+    {
+      "id": "V1-PROT-022-interleaving-remapped",
+      "status": "PROPOSED-INDEPENDENT-RAW-RETENTION-UNRUN",
+      "criteria": [
+        "FR-059-AC-18"
+      ],
+      "raw_assertion_preserved": {
+        "obligation": {
+          "kind": "compensation",
+          "node": "Pay::Main::Paid",
+          "instance": {
+            "authority": "test/workflow",
+            "kind": "workflow-instance",
+            "identity": [
+              119,
+              45,
+              49
+            ]
+          }
+        },
+        "verdict": "satisfied",
+        "basis": "observed",
+        "witness": [
+          5,
+          1,
+          3,
+          7,
+          0
+        ],
+        "attempt_outcomes": [
+          {
+            "observation": 1,
+            "outcome": "successful"
+          },
+          {
+            "observation": 3,
+            "outcome": "failed"
+          }
+        ]
+      },
+      "native_class_proposed": "NativeAdverse/RawRetention",
+      "native_reason": "Authentic original baseline prefix and exact actual action bindings retain the authored contradictory raw order/count. Actual shared preserve_causality rejects its first inverted/distinct-equal-step binding; no fabricated native invalid step, no generic missing-lifecycle substitution.",
+      "old_conditional_summary": null,
+      "next": "Run prepared raw_retention.rs source/package input tests through parent-owned lease; require the independently specified exact post-raw guard pointer and preserved original rows before full public qualification. Explicitly reconcile NativeAdverse metadata; no Recovered claim.",
+      "first_guard_pointer": "/lifecycle/bindings/1/transition",
+      "original_classification": "positive",
+      "data_acceptance": "PENDING independent review of this exact raw/native expectation; no output qualification or promotion"
+    },
+    {
+      "id": "V1-PROT-017-adverse",
+      "status": "PROPOSED-INDEPENDENT-RAW-RETENTION-UNRUN",
+      "native_class_proposed": "NativeAdverse/RawRetention",
+      "native_reason": "Original real initial selector and actual legal ExactlyOnce Send/Receive baseline prefix retained; every raw action binds an actual native step. Original raw duplicate/reverse/correlation facts stay unchanged, exercising exact causal/delivery guard. No fabricated native Duplicate/FIFO reversal and no missing-lifecycle substitution.",
+      "next": "Run actual source/package prep test requiring the independently predicted exact guard pointer and original channel row. Metadata remains only proposed NativeAdverse/RawRetention; no silent positive-goal acceptance or activation.",
+      "first_guard_pointer": "/lifecycle/bindings/2/transition",
+      "data_acceptance": "PENDING independent review of this exact raw/native expectation; no output qualification or promotion"
+    },
+    {
+      "id": "V1-PROT-017-fifo",
+      "status": "PROPOSED-INDEPENDENT-RAW-RETENTION-UNRUN",
+      "native_class_proposed": "NativeAdverse/RawRetention",
+      "native_reason": "Original real initial selector and actual legal ExactlyOnce Send/Receive baseline prefix retained; every raw action binds an actual native step. Original raw duplicate/reverse/correlation facts stay unchanged, exercising exact causal/delivery guard. No fabricated native Duplicate/FIFO reversal and no missing-lifecycle substitution.",
+      "next": "Run actual source/package prep test requiring the independently predicted exact guard pointer and original channel row. Metadata remains only proposed NativeAdverse/RawRetention; no silent positive-goal acceptance or activation.",
+      "first_guard_pointer": "/lifecycle/bindings/3/transition",
+      "data_acceptance": "PENDING independent review of this exact raw/native expectation; no output qualification or promotion"
+    },
+    {
+      "id": "V1-PROT-017-duplicate-precedence",
+      "status": "PROPOSED-INDEPENDENT-RAW-RETENTION-UNRUN",
+      "native_class_proposed": "NativeAdverse/RawRetention",
+      "native_reason": "Original real initial selector and actual legal ExactlyOnce Send/Receive baseline prefix retained; every raw action binds an actual native step. Original raw duplicate/reverse/correlation facts stay unchanged, exercising exact causal/delivery guard. No fabricated native Duplicate/FIFO reversal and no missing-lifecycle substitution.",
+      "next": "Run actual source/package prep test requiring the independently predicted exact guard pointer and original channel row. Metadata remains only proposed NativeAdverse/RawRetention; no silent positive-goal acceptance or activation.",
+      "first_guard_pointer": "/lifecycle/bindings/3/transition",
+      "data_acceptance": "PENDING independent review of this exact raw/native expectation; no output qualification or promotion"
+    },
+    {
+      "id": "V1-PROT-017-wrongly-correlated",
+      "status": "PROPOSED-INDEPENDENT-RAW-RETENTION-UNRUN",
+      "native_class_proposed": "NativeAdverse/RawRetention",
+      "native_reason": "Original real initial selector and actual legal ExactlyOnce Send/Receive baseline prefix retained; every raw action binds an actual native step. Original raw duplicate/reverse/correlation facts stay unchanged, exercising exact causal/delivery guard. No fabricated native Duplicate/FIFO reversal and no missing-lifecycle substitution.",
+      "next": "Run actual source/package prep test requiring the independently predicted exact guard pointer and original channel row. Metadata remains only proposed NativeAdverse/RawRetention; no silent positive-goal acceptance or activation.",
+      "first_guard_pointer": "/observations/1/keys/message",
+      "data_acceptance": "PENDING independent review of this exact raw/native expectation; no output qualification or promotion"
+    }
+  ],
+  "case_classifications": "Original29 compensation classification values preserved exactly, including positive interleaving/commit-last/remapped; no positive class or conditional Recovered goal silently relabeled."
+}

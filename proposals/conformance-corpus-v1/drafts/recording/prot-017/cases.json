@@ -1,0 +1,164 @@
+{
+  "status": "independently-authored-unexecuted",
+  "capability": "V1-PROT-017",
+  "oracle_authority": [
+    "FR-059-AC-8",
+    "FR-059-AC-14",
+    "FR-054-AC-1",
+    "FR-054-AC-2",
+    "FR-737-AC-2",
+    "FSL-FR-990"
+  ],
+  "basis": "observed",
+  "package_handoff": "pending-genuine-public-compiler-handoff",
+  "qualification": {
+    "source": "pending-native-execution-and-readback",
+    "package": "pending-producer-support-and-genuine-handoff"
+  },
+  "cases": [
+    {
+      "name": "positive",
+      "source_inputs": [
+        "positive-analyze.json",
+        "at-least-once.native",
+        "model.json",
+        "start.json",
+        "positive-recording.json"
+      ],
+      "expected": "positive-expected.json",
+      "package_request_template": "positive-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "FR-059 channel row 7: delivery count 2 meets at-least-once lower bound 1; no finite upper bound; block adds no occupancy-only pending premise; closed."
+    },
+    {
+      "name": "open-allowed-duplicate",
+      "source_inputs": [
+        "open-allowed-duplicate-analyze.json",
+        "at-least-once.native",
+        "model.json",
+        "start.json",
+        "open-allowed-duplicate-recording.json"
+      ],
+      "expected": "open-allowed-duplicate-expected.json",
+      "package_request_template": "open-allowed-duplicate-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "Row 6: two deliveries are permitted by at-least-once, but open history cannot settle channel premise."
+    },
+    {
+      "name": "adverse",
+      "source_inputs": [
+        "adverse-analyze.json",
+        "exactly-once.native",
+        "model.json",
+        "start.json",
+        "adverse-recording.json"
+      ],
+      "expected": "adverse-expected.json",
+      "package_request_template": "adverse-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "Row 2: send index 0 has two distinct deliveries above upper bound 1; receive indices ascending, send last."
+    },
+    {
+      "name": "fifo",
+      "source_inputs": [
+        "fifo-analyze.json",
+        "fifo.native",
+        "model.json",
+        "start.json",
+        "fifo-recording.json"
+      ],
+      "expected": "fifo-expected.json",
+      "package_request_template": "fifo-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "Row 3: both Ack.ok FIFO keys equal true; sender order 0,1 and receiver order 2,3 reverse the messages; receive order then send order."
+    },
+    {
+      "name": "duplicate-precedence",
+      "source_inputs": [
+        "duplicate-precedence-analyze.json",
+        "fifo.native",
+        "model.json",
+        "start.json",
+        "duplicate-precedence-recording.json"
+      ],
+      "expected": "duplicate-precedence-expected.json",
+      "package_request_template": "duplicate-precedence-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "Row 2 precedes row 3: send 0 has two deliveries (indices 3,4); FIFO is also inverted, but contributes neither cause nor witness."
+    },
+    {
+      "name": "wrongly-correlated",
+      "source_inputs": [
+        "wrongly-correlated-analyze.json",
+        "exactly-once.native",
+        "model.json",
+        "start.json",
+        "wrongly-correlated-recording.json"
+      ],
+      "expected": "wrongly-correlated-expected.json",
+      "package_request_template": "wrongly-correlated-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "Row 1: receive message key differs from correlated send; receive then send witness."
+    },
+    {
+      "name": "closed-missing",
+      "source_inputs": [
+        "closed-missing-analyze.json",
+        "exactly-once.native",
+        "model.json",
+        "start.json",
+        "closed-missing-recording.json"
+      ],
+      "expected": "closed-missing-expected.json",
+      "package_request_template": "closed-missing-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "Row 5: send 0 delivery count 0 is below lower bound 1 and closure is closed."
+    },
+    {
+      "name": "open-missing",
+      "source_inputs": [
+        "open-missing-analyze.json",
+        "exactly-once.native",
+        "model.json",
+        "start.json",
+        "open-missing-recording.json"
+      ],
+      "expected": "open-missing-expected.json",
+      "package_request_template": "open-missing-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "Row 5 requires closed; open shortfall falls to row 6, required empty witness."
+    },
+    {
+      "name": "reject-occupancy",
+      "source_inputs": [
+        "reject-occupancy-analyze.json",
+        "reject.native",
+        "model.json",
+        "start.json",
+        "reject-occupancy-recording.json"
+      ],
+      "expected": "reject-occupancy-expected.json",
+      "package_request_template": "reject-occupancy-package-analyze.template.json",
+      "package_missing": [
+        "handoff: complete genuine checked-package, identity, equality and actual dependency artifacts"
+      ],
+      "derivation": "Row 6: send count 1 does not exceed capacity 4 plus receive count 1; reject occupancy premise remains undecided over partial order."
+    }
+  ]
+}

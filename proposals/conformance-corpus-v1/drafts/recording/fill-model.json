@@ -1,0 +1,263 @@
+{
+  "contractVersion": "2.0.0",
+  "canonicalization": {
+    "algorithm": "rfc8785-v1"
+  },
+  "source": {
+    "identity": "ix://test/fill/spec",
+    "version": "1.0.0",
+    "dialect": "spec-bundle"
+  },
+  "package": {
+    "identity": "test/fill",
+    "version": "1.0.0",
+    "mappingVersions": [],
+    "profileVersions": []
+  },
+  "occurrences": [],
+  "extensions": [],
+  "constructs": [
+    {
+      "kind": {
+        "module": "test/fill",
+        "name": "object_type"
+      },
+      "moduleVersion": "1.0.0",
+      "construct": {
+        "shape": "record",
+        "members": {},
+        "identity": "none",
+        "meaning": "filament.meaning.model.object-type/v1"
+      }
+    },
+    {
+      "kind": {
+        "module": "test/fill",
+        "name": "population"
+      },
+      "moduleVersion": "1.0.0",
+      "construct": {
+        "shape": "record",
+        "members": {},
+        "identity": "none",
+        "meaning": "filament.meaning.model.population/v1"
+      }
+    },
+    {
+      "kind": {
+        "module": "test/fill",
+        "name": "value_type"
+      },
+      "moduleVersion": "1.0.0",
+      "construct": {
+        "shape": "record",
+        "members": {},
+        "identity": "none",
+        "meaning": "filament.meaning.model.value-type/v1"
+      }
+    }
+  ],
+  "types": [
+    {
+      "identity": "ix://test/fill/Level",
+      "displayName": "ix://test/fill/Level",
+      "kind": {
+        "module": "test/fill",
+        "name": "value_type"
+      },
+      "origin": {
+        "generated": {
+          "generatorIdentity": "ix://test/fill/Level",
+          "generatorVersion": "1.0.0",
+          "inputIdentities": [
+            "ix://test/fill/Level"
+          ]
+        }
+      },
+      "roles": [],
+      "extensions": [],
+      "unknownPolicy": "reject",
+      "scalar": "integer",
+      "constraints": [
+        {
+          "identity": "ix://test/fill/Level/constraints/min",
+          "keyword": "min",
+          "operands": {
+            "value": "0"
+          },
+          "appliesTo": "ix://filament/native/Integer",
+          "diagnosticCode": "bound.min",
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://test/fill/Level",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://test/fill/Level"
+              ]
+            }
+          }
+        },
+        {
+          "identity": "ix://test/fill/Level/constraints/max",
+          "keyword": "max",
+          "operands": {
+            "value": "3"
+          },
+          "appliesTo": "ix://filament/native/Integer",
+          "diagnosticCode": "bound.max",
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://test/fill/Level",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://test/fill/Level"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "identity": "ix://test/fill/Cell",
+      "displayName": "ix://test/fill/Cell",
+      "kind": {
+        "module": "test/fill",
+        "name": "object_type"
+      },
+      "origin": {
+        "generated": {
+          "generatorIdentity": "ix://test/fill/Cell",
+          "generatorVersion": "1.0.0",
+          "inputIdentities": [
+            "ix://test/fill/Cell"
+          ]
+        }
+      },
+      "roles": [],
+      "constraints": [],
+      "extensions": [],
+      "unknownPolicy": "reject",
+      "supertypes": [],
+      "fields": [
+        {
+          "identity": "ix://test/fill/Cell/v",
+          "name": "v",
+          "typeRef": "ix://test/fill/Level",
+          "presence": "required",
+          "nullable": false,
+          "defaultKind": "none",
+          "multiplicity": {
+            "lower": 1,
+            "upper": 1,
+            "ordered": false,
+            "unique": true
+          },
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://test/fill/Cell/v",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://test/fill/Cell/v"
+              ]
+            }
+          }
+        },
+        {
+          "identity": "ix://test/fill/Cell/w",
+          "name": "w",
+          "typeRef": "ix://test/fill/Level",
+          "presence": "required",
+          "nullable": false,
+          "defaultKind": "none",
+          "multiplicity": {
+            "lower": 1,
+            "upper": 1,
+            "ordered": false,
+            "unique": true
+          },
+          "origin": {
+            "generated": {
+              "generatorIdentity": "ix://test/fill/Cell/w",
+              "generatorVersion": "1.0.0",
+              "inputIdentities": [
+                "ix://test/fill/Cell/w"
+              ]
+            }
+          }
+        }
+      ],
+      "operations": [
+        {
+          "identity": "ix://test/fill/Cell/inc",
+          "name": "inc",
+          "params": [],
+          "pre": [],
+          "post": [],
+          "origin": {
+            "source": {
+              "sourceIdentity": "ix://test/fill/spec",
+              "path": "spec.fspec",
+              "startLine": 1,
+              "startColumn": 1
+            }
+          },
+          "frame": {
+            "modifies": [],
+            "modifies_receiver": [
+              "ix://test/fill/Cell/v"
+            ],
+            "creates": [],
+            "deletes": []
+          }
+        },
+        {
+          "identity": "ix://test/fill/Cell/dec",
+          "name": "dec",
+          "params": [],
+          "pre": [],
+          "post": [],
+          "origin": {
+            "source": {
+              "sourceIdentity": "ix://test/fill/spec",
+              "path": "spec.fspec",
+              "startLine": 1,
+              "startColumn": 1
+            }
+          },
+          "frame": {
+            "modifies": [],
+            "modifies_receiver": [
+              "ix://test/fill/Cell/v"
+            ],
+            "creates": [],
+            "deletes": []
+          }
+        }
+      ],
+      "relationships": []
+    }
+  ],
+  "populations": [
+    {
+      "identity": "ix://test/fill/cells",
+      "displayName": "ix://test/fill/cells",
+      "kind": {
+        "module": "test/fill",
+        "name": "population"
+      },
+      "members": [
+        "ix://test/fill/Cell"
+      ],
+      "extent": "closed",
+      "origin": {
+        "generated": {
+          "generatorIdentity": "ix://test/fill/cells",
+          "generatorVersion": "1.0.0",
+          "inputIdentities": [
+            "ix://test/fill/cells"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -787,13 +787,13 @@ entries extend FSL FR-990's `obligations` of a recording-mode
 `global-conformance` item of `filament-outcome/1`; no diagnostic code is added.
 No qualified vectors for these five capabilities are published on main. The
 completed QSL-4282 scope covered these five families, and draft PR #1029 holds
-candidate inputs outside `complete-v1.json`; this section records the remaining
-STD-704 vector work without promoting or duplicating that draft. These rows
-have no primary row or rollup entry. For these five capabilities the row below
-is the current row: it replaces the earlier input-gap row of the same
-capability in the table above, including the "Missing:" wording of the gap
-rows (PR #1013 rewrites those rows and its text yields to this section where
-they differ).
+[candidate inputs and oracles](drafts/recording/README.md) outside
+`complete-v1.json`; this section records the remaining STD-704 vector work
+without promoting or duplicating that draft. These rows have no primary row
+or rollup entry. For these five capabilities the row below is the current row:
+it replaces the earlier input-gap row of the same capability in the table
+above, including the "Missing:" wording of the gap rows (PR #1013 rewrites
+those rows and its text yields to this section where they differ).
 
 | Capability | Decided wire (held, no vector) | Tracking |
 | --- | --- | --- |

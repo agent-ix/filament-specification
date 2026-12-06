@@ -1,0 +1,46 @@
+{
+  "disposition": "value",
+  "value": {
+    "items": [
+      {
+        "claim_name": "Flow",
+        "obligations": [
+          {
+            "basis": "observed",
+            "cause": "wrongly-correlated",
+            "obligation": {
+              "kind": "channel-premise",
+              "node": "Order"
+            },
+            "verdict": "violated",
+            "witness": [
+              1,
+              0
+            ]
+          }
+        ],
+        "record": {
+          "backend": "protocol-analysis",
+          "cause": {
+            "code": "invalid_runtime_input",
+            "kind": "invalid-input"
+          },
+          "diagnostic": {
+            "cause": "invalid-value",
+            "code": "invalid_runtime_input",
+            "detail": {
+              "pointer": "/observations/1/keys/message"
+            }
+          },
+          "result": "declined",
+          "settled_by": "result"
+        },
+        "recording": {
+          "authority": "test",
+          "identity": "recording"
+        },
+        "request_index": 0
+      }
+    ]
+  }
+}

@@ -1,0 +1,16 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile t0 = "filament.temporal.timed/v1";
+profile pp = "filament.protocol.finite-global/v1";
+model M = "test/fill";
+protocol P using pp over (k: M::Cell) on origin {
+role w on M::Cell;
+run sequence Main {
+event Start by w as (st: Boolean) { true };
+await W1 after Start using t0 clock "c" within [0,1]
+match event Seen1 by w as (s1: Boolean) { true };
+then sequence TW1 { } timeout sequence OW1 { }
+event End by w as (en: Boolean) { true };
+}
+finish Done as (d: Boolean) { d };
+}

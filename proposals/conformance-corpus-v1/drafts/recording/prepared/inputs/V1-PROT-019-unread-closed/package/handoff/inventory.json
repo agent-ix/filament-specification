@@ -1,0 +1,12 @@
+{
+  "format": "filament.checked-handoff.inventory/1",
+  "owner": "fsl",
+  "scope": "fsl_checked_requirements_and_pending_obligations",
+  "source": {
+    "document": "AnalyzeUnit",
+    "revision": 1
+  },
+  "completeness": "complete",
+  "observed_count": 0,
+  "rows": []
+}

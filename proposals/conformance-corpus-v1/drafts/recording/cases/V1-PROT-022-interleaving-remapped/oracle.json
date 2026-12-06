@@ -1,0 +1,96 @@
+{
+  "status": "independently-authored-unexecuted",
+  "criteria": [
+    "FR-059-AC-18"
+  ],
+  "assertions": [
+    {
+      "kind": "compensation-rows",
+      "count": 1,
+      "rows": [
+        {
+          "obligation": {
+            "kind": "compensation",
+            "node": "Pay::Main::Paid",
+            "instance": {
+              "authority": "test/workflow",
+              "kind": "workflow-instance",
+              "identity": [
+                119,
+                45,
+                49
+              ]
+            }
+          },
+          "verdict": "satisfied",
+          "basis": "observed",
+          "witness": [
+            5,
+            1,
+            3,
+            7,
+            0
+          ],
+          "attempt_outcomes": [
+            {
+              "observation": 1,
+              "outcome": "successful"
+            },
+            {
+              "observation": 3,
+              "outcome": "failed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "effect-first-commit-last",
+      "effect": 5,
+      "commit": 0
+    }
+  ],
+  "remaining": [
+    "Materialize and verify the genuine original source/package lifecycle prefix, complete bidirectional bindings and final horizon before running this template or asserting any lifecycle-dependent result.",
+    "Original native source and package admission and read-back remain pending.",
+    "Compile actual public handoff and validate structural definition keys before promotion.",
+    "These assertions do not stand in for a full observed publication-order projection."
+  ],
+  "input_status": "template-awaiting-genuine-lifecycle-prefix",
+  "pending_lifecycle": {
+    "required": "Original native source AND admitted-package prefixes with numeric authentic initial selector, existing full native step wrappers, exact bindings and final N/L horizon; no prefix/checkpoint/state key is supplied or inferred here.",
+    "authored_links": [
+      {
+        "observation": 2,
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund"
+          ],
+          "ordinal": 0
+        },
+        "trigger": 4
+      },
+      {
+        "observation": 7,
+        "definition": {
+          "package": "analysis-unit",
+          "path": [
+            "Pay",
+            "compensate",
+            "Refund"
+          ],
+          "ordinal": 0
+        }
+      }
+    ],
+    "missing": [
+      "genuine original-owner initial-state selector",
+      "genuine raw transition/post_state/required-send_record wrappers",
+      "bidirectional complete original-scope observation/delta bindings and causal joins",
+      "verified checkpoints k+1 and exact final N/L horizon"
+    ]
+  }
+}

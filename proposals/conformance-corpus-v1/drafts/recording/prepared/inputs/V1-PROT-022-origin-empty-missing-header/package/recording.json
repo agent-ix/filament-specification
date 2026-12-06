@@ -1,0 +1,31 @@
+{
+  "closure": {
+    "premises": [
+      {
+        "kind": "execution",
+        "node": "Pay::Done"
+      }
+    ],
+    "state": "closed"
+  },
+  "correlations": [],
+  "format": "filament.protocol-recording/1",
+  "identity": {
+    "authority": "test",
+    "identity": "recording"
+  },
+  "lifecycle": {
+    "bindings": [],
+    "horizon": {
+      "checkpoint": 0,
+      "observations": 0
+    },
+    "initial_state": 0,
+    "prefix": []
+  },
+  "local_order": {
+    "w": []
+  },
+  "observations": [],
+  "protocol": "Pay"
+}
