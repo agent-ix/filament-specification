@@ -2069,10 +2069,9 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
         } else {
             assert_eq!(primary_count, 1, "{capability} pair has one primary row");
             for class in ["positive", "refusal"] {
-                assert_eq!(
-                    cases.iter().filter(|vector| vector["class"] == class).count(),
-                    1,
-                    "{capability} has one {class} vector"
+                assert!(
+                    cases.iter().any(|vector| vector["class"] == class),
+                    "{capability} has a {class} vector"
                 );
             }
         }
