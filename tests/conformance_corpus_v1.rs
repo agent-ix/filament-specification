@@ -105,6 +105,8 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
             "V1-EVID-007",
             "V1-EVID-008",
             "V1-EVID-009",
+            "V1-PROT-003",
+            "V1-PROT-014",
             "V1-PROT-027",
             "V1-PROT-028",
             "V1-TOOL-001",
@@ -729,7 +731,14 @@ fn conformance_corpus_v1_fixture_is_admitted_and_invalid_shapes_are_refused() {
         "authored fixture bytes use canonical JSON"
     );
     let fixture = parsed(FIXTURE);
-    assert!(validator.is_valid(&fixture), "fixture follows the schema");
+    assert!(
+        validator.is_valid(&fixture),
+        "fixture follows the schema: {:?}",
+        validator
+            .iter_errors(&fixture)
+            .map(|error| format!("{} at {}", error, error.instance_path()))
+            .collect::<Vec<_>>()
+    );
 
     let mut missing_member = fixture.clone();
     missing_member["vectors"][0]
@@ -1958,16 +1967,202 @@ fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
     }
 }
 
+/// Native protocol-analysis vectors retain full outcomes and only project
+/// FR-336's three non-normative exploration counts to zero placeholders.
+#[test]
+#[trace("FR-336-AC-1")]
+fn protocol_lifecycle_and_capacity_vectors_have_complete_oracles() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors");
+    let cases = [
+        ("V1-PROT-012-positive", "proved"),
+        ("V1-PROT-012-refusal", "refuted"),
+        ("V1-PROT-013-positive", "proved"),
+        ("V1-PROT-013-refusal", "refuted"),
+    ];
+    for (id, result) in cases {
+        let vector = vectors
+            .iter()
+            .find(|vector| vector["id"] == id)
+            .unwrap_or_else(|| panic!("{id} exists"));
+        assert_eq!(vector["expected"]["disposition"], "value", "{id}");
+        let outcome = &vector["expected"]["value"];
+        assert_eq!(outcome["format"], "filament-outcome/1", "{id}");
+        assert_eq!(outcome["operation"], "analyze", "{id}");
+        assert_eq!(outcome.as_object().expect("whole outcome").len(), 10, "{id}");
+        let items = outcome["items"].as_array().expect("one item");
+        assert_eq!(items.len(), 1, "{id}");
+        let item = &items[0];
+        assert_eq!(item["record"]["result"], result, "{id}");
+        let exploration = item["exploration"].as_object().expect("exploration");
+        for count in ["states", "transitions", "automaton_states"] {
+            assert_eq!(exploration[count], "0", "{id} comparison placeholder for {count}");
+        }
+        assert!(item["request"]["temporal"]["subject"]["protocol"].is_object(), "{id}");
+        if result == "refuted" && id == "V1-PROT-012-refusal" {
+            let counterexample = &item["counterexample"];
+            assert_eq!(counterexample["kind"], "deadlock", "{id}");
+            assert_eq!(counterexample["blocked"][0]["cause"]["type"], "no-role-instance", "{id}");
+            assert_eq!(counterexample["blocked"][0]["cause"]["role"], "w", "{id}");
+            assert_eq!(counterexample["blocked"][0]["rest"]["node"], "Main/Tx", "{id}");
+            assert_eq!(item["replay"]["reproduced"], true, "{id}");
+        }
+        if result == "refuted" && id == "V1-PROT-013-refusal" {
+            let counterexample = &item["counterexample"];
+            assert_eq!(counterexample["kind"], "deadlock", "{id}");
+            assert_eq!(counterexample["blocked"][0]["cause"]["type"], "full-queue", "{id}");
+            assert_eq!(counterexample["blocked"][0]["cause"]["channel"], "P::ch", "{id}");
+            assert_eq!(counterexample["blocked"][0]["rest"]["node"], "Main/B", "{id}");
+            assert_eq!(counterexample["prefix"][0]["transition"]["node"], "Main/A", "{id}");
+            assert_eq!(item["replay"]["reproduced"], true, "{id}");
+        }
+    }
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
+    for capability in ["V1-PROT-012", "V1-PROT-013"] {
+        assert!(
+            !readme.lines().any(|line| line.starts_with(&format!("| {capability} |"))),
+            "{capability} is no longer listed as a gap"
+        );
+    }
+}
+
+/// The loop proof vectors cover both obligations, both counterexample causes,
+/// a bounded incomplete exploration and the ill-typed variant refusal.
+#[test]
+#[trace("FR-171-AC-6")]
+fn protocol_loop_vectors_have_complete_oracles() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors");
+    let vector = |id: &str| {
+        vectors
+            .iter()
+            .find(|vector| vector["id"] == id)
+            .unwrap_or_else(|| panic!("{id} exists"))
+    };
+
+    let positive = vector("V1-PROT-014-positive");
+    let outcome = &positive["expected"]["value"];
+    assert_eq!(positive["subject"]["operation"], "analyze");
+    assert_eq!(outcome["format"], "filament-outcome/1");
+    assert_eq!(outcome["operation"], "analyze");
+    let items = outcome["items"].as_array().expect("two loop items");
+    assert_eq!(items.len(), 2);
+    let assert_loop_anchor = |item: &Value| {
+        assert_eq!(
+            item["request"]["claim"]["occurrence"]["role"],
+            "declaration"
+        );
+        assert_eq!(item["request"]["claim"]["occurrence"]["ordinal"], 0);
+    };
+    for (item, kind) in items.iter().zip(["loop-invariant", "loop-termination"]) {
+        assert_eq!(item["record"]["result"], "proved");
+        assert_eq!(item["request"]["temporal"]["item_kind"], kind);
+        assert_loop_anchor(item);
+        for count in ["states", "transitions", "automaton_states"] {
+            assert!(item["exploration"][count].as_str().is_some(), "{kind}/{count}");
+        }
+    }
+
+    for (id, item_kind, failure) in [
+        ("V1-PROT-014-termination-refuted", "loop-termination", "variant-did-not-decrease"),
+        ("V1-PROT-014-invariant-refuted", "loop-invariant", "invariant-false"),
+    ] {
+        let outcome = &vector(id)["expected"]["value"];
+        assert_eq!(outcome["category"], "violation", "{id}");
+        let item = &outcome["items"][0];
+        assert_eq!(item["record"]["result"], "refuted", "{id}");
+        assert_eq!(item["request"]["temporal"]["item_kind"], item_kind, "{id}");
+        assert_loop_anchor(item);
+        assert_eq!(item["counterexample"]["loop_proof"]["failure"], failure, "{id}");
+        assert_eq!(item["replay"]["reproduced"], true, "{id}");
+    }
+
+    let incomplete = &vector("V1-PROT-014-incomplete")["expected"]["value"];
+    assert_eq!(incomplete["category"], "incomplete");
+    for item in incomplete["items"].as_array().expect("both loop obligations") {
+        assert_eq!(item["record"]["result"], "incomplete");
+        assert_eq!(item["record"]["cause"]["limit"], "max_states");
+        assert_eq!(item["request"]["temporal"]["limits"]["max_states"], 1);
+        assert_loop_anchor(item);
+    }
+
+    let ill_typed = &vector("V1-PROT-014-ill-typed")["expected"]["value"];
+    assert_eq!(ill_typed["category"], "refusal");
+    assert_eq!(ill_typed["diagnostics"][0]["code"], "ill_typed");
+    assert_eq!(ill_typed["diagnostics"][0]["cause"], "type-mismatch");
+    assert_eq!(ill_typed["diagnostics"][0]["locus"]["kind"], "region");
+}
+
+fn names_known_blocker(row: &str) -> bool {
+    row.split(|character: char| !character.is_ascii_alphanumeric() && character != '-')
+        .any(|token| matches!(token, "STD-704" | "QSL-4273" | "QSL-4292"))
+}
+
+/// Every protocol capability is either a published positive/refusal pair or
+/// an explicit README gap, never silently omitted or claimed both ways.
+#[test]
+#[trace("FR-336-AC-1")]
+fn every_protocol_capability_has_vectors_or_a_documented_gap() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let primary = corpus["coverage"]["primary"]
+        .as_array()
+        .expect("primary coverage is an array");
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
+    let capabilities = v1_capabilities("V1-PROT-");
+    assert_eq!(capabilities.len(), 31, "protocol inventory count");
+    assert!(names_known_blocker("| V1-PROT-006 | tracked by STD-704 |"));
+    assert!(names_known_blocker("| V1-PROT-029 | key QSL-4273 |"));
+    assert!(names_known_blocker("| V1-PROT-025 | blocked by QSL-4292 |"));
+    assert!(!names_known_blocker("| V1-PROT-006 | tracked by STD-999999 |"));
+    assert!(!names_known_blocker("| V1-PROT-006 | see FR-171 and STD-786 |"));
+
+    for capability in capabilities {
+        let cases: Vec<_> = vectors
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability)
+            .collect();
+        let primary_count = primary
+            .iter()
+            .filter(|entry| entry["capability_id"] == capability)
+            .count();
+        let gap = readme
+            .lines()
+            .find(|line| line.starts_with(&format!("| {capability} |")));
+
+        if let Some(row) = gap {
+            assert!(cases.is_empty(), "{capability} gap has no guessed vectors");
+            assert_eq!(primary_count, 0, "{capability} gap has no primary row");
+            assert!(
+                row.len() > capability.len() + 20,
+                "{capability} gap explains its reason"
+            );
+            assert!(
+                names_known_blocker(row),
+                "{capability} gap names a known tracking blocker"
+            );
+        } else {
+            assert_eq!(primary_count, 1, "{capability} pair has one primary row");
+            for class in ["positive", "refusal"] {
+                assert!(
+                    cases.iter().any(|vector| vector["class"] == class),
+                    "{capability} has a {class} vector"
+                );
+            }
+        }
+    }
+}
+
 /// V1-PROT-017, 019, 020, 021 and 022 have decided wires (FR-059, STD-779 and
-/// STD-780) but no consumer runs a recording, so they carry no vector, no
-/// primary row and no criteria or consumer rollup entry, and the README row of
-/// the held section (the one after its heading) names QSL-4282.
+/// STD-780) but no qualified vector on main, so they carry no primary row and
+/// no criteria or consumer rollup entry. The README records their remaining
+/// vector work under STD-704 and preserves the draft candidates in PR #1029.
 #[test]
 fn decided_recording_obligation_rows_are_held_for_their_consumer() {
     let corpus = parsed(FIXTURE);
     let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
     let section = readme
-        .split("## Decided recording-obligation wires held for QSL-4282")
+        .split("## Decided recording-obligation wires held for STD-704")
         .nth(1)
         .expect("held section exists");
     let mentions = |value: &Value, capability: &str| value.to_string().contains(capability);
@@ -1999,7 +2194,8 @@ fn decided_recording_obligation_rows_are_held_for_their_consumer() {
             .filter(|line| line.starts_with(&format!("| {capability} |")))
             .collect();
         assert_eq!(rows.len(), 1, "{capability} has one held row");
-        assert!(rows[0].contains("`QSL-4282`"), "{capability} names QSL-4282");
+        assert!(rows[0].contains("STD-704"), "{capability} names STD-704");
+        assert!(rows[0].contains("PR #1029"), "{capability} identifies its draft source");
     }
 }
 
@@ -2059,6 +2255,22 @@ fn induction_and_empty_registry_vectors_assert_the_public_wire_contracts() {
     assert_eq!(
         empty["items"][0]["request"]["candidates"]["backends"],
         json!([])
+    );
+    let request = &empty["items"][0]["request"];
+    let extent = &request["extent"];
+    assert_eq!(extent["classification"], "unbounded");
+    assert_eq!(extent["finite_bound_available"], false);
+    let domains = extent["domains"].as_array().unwrap();
+    assert_eq!(domains.len(), 2);
+    assert_eq!(domains[0]["kind"], "infinite-trace");
+    assert_eq!(domains[0]["domain"]["node"], request["claim"]["node"]);
+    assert_eq!(domains[0]["domain"]["path"], json!([]));
+    assert_eq!(domains[0]["domain"]["type"], "node");
+    assert_eq!(domains[1]["kind"], "population");
+    assert_eq!(domains[1]["domain"]["member_type"]["package"], "test/counter");
+    assert_eq!(
+        domains[1]["domain"]["member_type"]["path"],
+        json!(["model", "object_type", "ix://test/counter/Counter"])
     );
     let invalid = &vector("V1-TEMP-026-refusal")["expected"]["value"];
     assert_eq!(invalid["category"], "refusal");
