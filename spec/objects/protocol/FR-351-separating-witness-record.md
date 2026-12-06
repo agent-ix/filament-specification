@@ -111,6 +111,22 @@ never as an absent path. No FR-207 step kind selects a node of a checked
 protocol graph, so the path introduces no step: `deciding_element` names the
 node.
 
+For an observation-decided recording counterexample that retains a compact
+causal prefix, `trace_position` SHALL be the deciding observation's exact index
+in the retained recording's `observations` array, not its causal rank. The
+original assessment's position and its original obligation witness and
+compensation-attempt indices remain in the original assessed recording's array
+scope. The producer SHALL privately retain the actual ordered kept-original-index
+association and explicitly translate the published counterexample position and
+all projected observation references, including local-order, correlation,
+lifecycle and any supplied existing selection/workflow binding indices, to the
+compact array scope. Checked and native transition identities remain unchanged.
+Original-context validation SHALL check that association against its actual
+admitted assessment/prefix; public raw replay SHALL assess the supplied compact
+recording in its own index scope without acquiring original-source authority
+from supplied metadata. No new wire index, sparse array, full-recording fallback,
+default position or implicit renumbering replaces the private association.
+
 ## Closed-recording absence decisions
 
 When the protocol recording's decisive violation is missing evidence with no
@@ -191,6 +207,7 @@ A separating witness accompanies only a `decisive-witness` or `decisive-countere
 | FR-351-AC-9 | A state clause `present(self.parent) implies self.version = value(self.parent).version`, refuted over an observation where `self.version` is 600 and its parent's is 0, retains one record whose `deciding_comparison` is the `=`'s occurrence key, `operands` `[600, 0]`, `decision_path` the `implies`'s key then the `=`'s, `deciding_element` `false`, a `value_path` rooted at `self`'s binding with empty `steps`, and no `deciding_quantifier`, `index` or `trace_position`; two records equal except in one operand compare unequal. | Test (TC-2014) |
 | FR-351-AC-10 | A strict reader refuses a record carrying `deciding_comparison` without `operands` or without `decision_path`, `operands` holding one or three values, an empty `decision_path`, a `decision_path` whose last key is not the `deciding_comparison`, or `deciding_comparison` together with `deciding_quantifier`, and admits AC-9's record. | Test (TC-2014) |
 | FR-351-AC-11 | Source and admitted-package closed-recording missing-Finish refutations with complete closure scope retain the actual checked Finish node, violated/missing obligation, empty observation witness, exact caller root and no trace position, including when native coverage of the observed live-instance prefix is complete. Closed missing await/compensation clock evidence retains its actual checked subject and absent position under its own window rule without the Finish complete-scope prerequisite; open counterparts remain pending and evaluated readings retain their actual indices. Readers and replay reject invented nodes/positions, other observations' indices, absent actual root components, wrong closed scope and refuted-plus-None substitutions; actual observation-decided counterexamples keep their real causal prefixes. Admitted semantic re-encoding changes no evidence identity and does not bypass original duplicate/header/identity refusal. | Test |
+| FR-351-AC-12 | Source and admitted-package observation-decided recording controls with original observations `[A,B,P,D]`, actual causal order `[2,3,0,1]` and D at original index 3 retain kept-original indices `[2,3]` as compact `[P,D]` and publish counterexample/FR-351 position 1 while original assessment/witness/attempt references to D remain 3. Permuting the same facts to `[D,A,P,B]` with remapped causal order `[2,0,1,3]` retains kept `[0,2]` as compact `[D,P]` and local order `[1,0]`, publishing D position 0 rather than its causal rank 1. Public raw replay reproduces at the supplied compact recording's array index and rejects incorrect original-index/causal-rank substitutions. Original-context validation checks the actual private kept association and refuses foreign mappings; every projected observation-indexed relationship and supplied selection/workflow binding shares compact scope, original rows stay original-scoped and checked/native transition identities stay unchanged. | Test |
 
 ## Dependencies
 
