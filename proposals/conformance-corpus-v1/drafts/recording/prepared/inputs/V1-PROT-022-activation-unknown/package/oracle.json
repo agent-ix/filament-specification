@@ -1,0 +1,55 @@
+{
+  "disposition": "value",
+  "value": {
+    "items": [
+      {
+        "claim_name": "Pay",
+        "obligations": [
+          {
+            "attempt_outcomes": [],
+            "awaiting": [
+              "compensation-effect"
+            ],
+            "basis": "observed",
+            "obligation": {
+              "instance": {
+                "authority": "test/workflow",
+                "identity": [
+                  119,
+                  45,
+                  49
+                ],
+                "kind": "workflow-instance"
+              },
+              "kind": "compensation",
+              "node": "Pay::Main::Paid"
+            },
+            "verdict": "pending",
+            "witness": [
+              0
+            ]
+          }
+        ],
+        "record": {
+          "backend": "protocol-analysis",
+          "cause": {
+            "code": "invalid_runtime_input",
+            "kind": "incomplete-input"
+          },
+          "diagnostic": {
+            "cause": "missing-member",
+            "code": "invalid_runtime_input",
+            "detail": {}
+          },
+          "result": "declined",
+          "settled_by": "result"
+        },
+        "recording": {
+          "authority": "test",
+          "identity": "recording"
+        },
+        "request_index": 0
+      }
+    ]
+  }
+}

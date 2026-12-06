@@ -1,0 +1,17 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+profile t0 = "filament.temporal.infinite-trace/v1";
+profile pp = "filament.protocol.finite-global/v1";
+model M = "test/litmus";
+record Ack { ok: Boolean; }
+protocol Flow using pp over (k: M::Core) on origin {
+role Buyer on M::Cell;
+role Seller on M::Cell;
+channel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow block;
+run sequence Main { repeat Loop by Buyer visible () max 2 while { true } sequence Body {
+send Placed via Order as (placed: Ack) { placed.ok };
+receive Got via Order of Main::Loop::Body::Placed as (got: Ack) { true };
+
+} exhausted sequence Out { } }
+finish Done as (d: Boolean) { d };
+}

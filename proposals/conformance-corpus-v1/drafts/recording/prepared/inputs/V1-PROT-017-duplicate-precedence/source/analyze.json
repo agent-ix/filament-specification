@@ -1,0 +1,96 @@
+{
+  "format": "native-analyze/1",
+  "request": {
+    "documents": [
+      {
+        "file": "snapshot-0.json"
+      },
+      {
+        "file": "recording.json",
+        "identity": {
+          "authority": "test",
+          "identity": "recording"
+        }
+      }
+    ],
+    "invocation": {
+      "authority": "agent-ix",
+      "identity": "ix://test/analyze-invocation",
+      "revision": "0123456789abcdef0123456789abcdef01234567",
+      "revision_namespace": "git"
+    },
+    "items": [
+      {
+        "assessed_root": {
+          "observation": {
+            "authority": "test/recording-claim",
+            "identity": "V1-PROT-017-duplicate-precedence"
+          },
+          "subject": {
+            "object_identity": "core",
+            "tag": "object",
+            "type": "[{\"node\":\"ix://test/litmus/Core\",\"package\":\"test/litmus\"}]",
+            "universe": "{\"ordinal\":0,\"package\":\"test/litmus\",\"path\":[\"model\",\"object_type\",\"ix://test/litmus/Core\"]}"
+          }
+        },
+        "claim": "Flow",
+        "execution_instance": {
+          "authority": "test/workflow",
+          "identity": [
+            119,
+            45,
+            49
+          ],
+          "kind": "workflow-instance"
+        },
+        "kind": "global-conformance",
+        "recording": {
+          "authority": "test",
+          "identity": "recording"
+        }
+      }
+    ],
+    "models": [
+      {
+        "format": "semantic-ir/2.0.0",
+        "source": {
+          "authority": "test",
+          "document": "Counter",
+          "file": "model.json",
+          "formal_revision": 1,
+          "identity": "counter-model"
+        }
+      }
+    ],
+    "program": {
+      "source": {
+        "authority": "test",
+        "document": "AnalyzeUnit",
+        "file": "program.fsl",
+        "formal_revision": 1,
+        "identity": "analyze-unit"
+      }
+    },
+    "subject": {
+      "protocol": {
+        "over": {
+          "reference": {
+            "key": "core",
+            "population": "ix://test/litmus/cores"
+          }
+        },
+        "protocol": "Flow",
+        "roles": {
+          "Buyer": {
+            "selection": "test/litmus",
+            "type": "model-binding"
+          },
+          "Seller": {
+            "selection": "test/litmus",
+            "type": "model-binding"
+          }
+        }
+      }
+    }
+  }
+}

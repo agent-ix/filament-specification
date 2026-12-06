@@ -1,0 +1,134 @@
+{
+  "format": "filament.checked-handoff.identities/7",
+  "declarations": [
+    {
+      "structural_node": {
+        "package": "test/litmus",
+        "path": [
+          "model",
+          "object_type",
+          "ix://test/litmus/Cell"
+        ],
+        "ordinal": 0
+      },
+      "selected_document": "test/litmus",
+      "form": "object_type",
+      "original_identity": "ix://test/litmus/Cell",
+      "exact_identity": {
+        "kind": "object",
+        "value": {
+          "chain": [
+            {
+              "node": "ix://test/litmus/Cell",
+              "package": "test/litmus"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "structural_node": {
+        "package": "test/litmus",
+        "path": [
+          "model",
+          "object_type",
+          "ix://test/litmus/Core"
+        ],
+        "ordinal": 0
+      },
+      "selected_document": "test/litmus",
+      "form": "object_type",
+      "original_identity": "ix://test/litmus/Core",
+      "exact_identity": {
+        "kind": "object",
+        "value": {
+          "chain": [
+            {
+              "node": "ix://test/litmus/Core",
+              "package": "test/litmus"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "structural_node": {
+        "package": "test/litmus",
+        "path": [
+          "model",
+          "object_type",
+          "ix://test/litmus/Spare"
+        ],
+        "ordinal": 0
+      },
+      "selected_document": "test/litmus",
+      "form": "object_type",
+      "original_identity": "ix://test/litmus/Spare",
+      "exact_identity": {
+        "kind": "object",
+        "value": {
+          "chain": [
+            {
+              "node": "ix://test/litmus/Spare",
+              "package": "test/litmus"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "fields": [],
+  "source_records": [
+    {
+      "structural_node": {
+        "package": "analyze-unit",
+        "path": [
+          "Ack"
+        ],
+        "ordinal": 0
+      },
+      "source_authority": "test",
+      "source_identity": "analyze-unit",
+      "qualified_declaration": [
+        "Ack"
+      ],
+      "record_key": {
+        "ordinal": 0,
+        "package": "analyze-unit",
+        "path": [
+          "Ack"
+        ]
+      },
+      "members": [
+        {
+          "original_member_identity": "ok",
+          "admitted_name": "ok",
+          "presence": "required",
+          "type_node": {
+            "package": "analyze-unit",
+            "path": [
+              "scalar_type",
+              "boolean"
+            ],
+            "ordinal": 0
+          },
+          "value_type": {
+            "kind": "boolean"
+          },
+          "member_type": null,
+          "collections": []
+        }
+      ]
+    }
+  ],
+  "source_tuples": [],
+  "source_unions": [],
+  "source_enums": [],
+  "source_objects": [],
+  "source_operations": [],
+  "model_enum_declarations": [],
+  "model_enum_members": [],
+  "model_enum_shapes": [],
+  "model_tuples": [],
+  "model_unions": []
+}

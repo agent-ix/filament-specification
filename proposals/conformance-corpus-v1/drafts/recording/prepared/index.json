@@ -1,0 +1,2648 @@
+{
+  "status": "HELD-SCRATCH-NOT-PUBLISHED-NOT-QUALIFIED",
+  "required_vectors": 88,
+  "currently_materialized_vectors": 88,
+  "results": [],
+  "native_adverse_reconciliation": "NOT ACCEPTED: see sidecar; original raw criteria preserved. No active/sourceprimary/release claim.",
+  "required_class_gap": "PROT019 has no authored refusal vector. Existing adverse is acquired violation, class just-outside; no refusal relabel.",
+  "inventory": [
+    {
+      "id": "V1-PROT-017-positive-source",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-positive",
+      "route": "source",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-positive-package",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-positive",
+      "route": "package",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-open-allowed-duplicate-source",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-open-allowed-duplicate",
+      "route": "source",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-open-allowed-duplicate-package",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-open-allowed-duplicate",
+      "route": "package",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-adverse-source",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-adverse",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-adverse-package",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-adverse",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-fifo-source",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-fifo",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-fifo-package",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-fifo",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-duplicate-precedence-source",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-duplicate-precedence",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-duplicate-precedence-package",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-duplicate-precedence",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-wrongly-correlated-source",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-wrongly-correlated",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-wrongly-correlated-package",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-wrongly-correlated",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-closed-missing-source",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-closed-missing",
+      "route": "source",
+      "proposed_class": "just-outside",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-closed-missing-package",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-closed-missing",
+      "route": "package",
+      "proposed_class": "just-outside",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-open-missing-source",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-open-missing",
+      "route": "source",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-open-missing-package",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-open-missing",
+      "route": "package",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-reject-occupancy-source",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-reject-occupancy",
+      "route": "source",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-017-reject-occupancy-package",
+      "capability_id": "V1-PROT-017",
+      "case": "V1-PROT-017-reject-occupancy",
+      "route": "package",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-019-positive-source",
+      "capability_id": "V1-PROT-019",
+      "case": "V1-PROT-019-positive",
+      "route": "source",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-019-positive-package",
+      "capability_id": "V1-PROT-019",
+      "case": "V1-PROT-019-positive",
+      "route": "package",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-019-adverse-source",
+      "capability_id": "V1-PROT-019",
+      "case": "V1-PROT-019-adverse",
+      "route": "source",
+      "proposed_class": "just-outside",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-019-adverse-package",
+      "capability_id": "V1-PROT-019",
+      "case": "V1-PROT-019-adverse",
+      "route": "package",
+      "proposed_class": "just-outside",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-019-unread-open-source",
+      "capability_id": "V1-PROT-019",
+      "case": "V1-PROT-019-unread-open",
+      "route": "source",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-019-unread-open-package",
+      "capability_id": "V1-PROT-019",
+      "case": "V1-PROT-019-unread-open",
+      "route": "package",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-019-unread-closed-source",
+      "capability_id": "V1-PROT-019",
+      "case": "V1-PROT-019-unread-closed",
+      "route": "source",
+      "proposed_class": "just-outside",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-019-unread-closed-package",
+      "capability_id": "V1-PROT-019",
+      "case": "V1-PROT-019-unread-closed",
+      "route": "package",
+      "proposed_class": "just-outside",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-019-absent-match-open-source",
+      "capability_id": "V1-PROT-019",
+      "case": "V1-PROT-019-absent-match-open",
+      "route": "source",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-019-absent-match-open-package",
+      "capability_id": "V1-PROT-019",
+      "case": "V1-PROT-019-absent-match-open",
+      "route": "package",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-019-absent-match-closed-source",
+      "capability_id": "V1-PROT-019",
+      "case": "V1-PROT-019-absent-match-closed",
+      "route": "source",
+      "proposed_class": "just-outside",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-019-absent-match-closed-package",
+      "capability_id": "V1-PROT-019",
+      "case": "V1-PROT-019-absent-match-closed",
+      "route": "package",
+      "proposed_class": "just-outside",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+    },
+    {
+      "id": "V1-PROT-020-equal-replay-source",
+      "capability_id": "V1-PROT-020",
+      "case": "V1-PROT-020-equal-replay",
+      "route": "source",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-020-equal-replay-package",
+      "capability_id": "V1-PROT-020",
+      "case": "V1-PROT-020-equal-replay",
+      "route": "package",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-020-two-definitions-source",
+      "capability_id": "V1-PROT-020",
+      "case": "V1-PROT-020-two-definitions",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-020-two-definitions-package",
+      "capability_id": "V1-PROT-020",
+      "case": "V1-PROT-020-two-definitions",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-020-identity-contradiction-source",
+      "capability_id": "V1-PROT-020",
+      "case": "V1-PROT-020-identity-contradiction",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-020-identity-contradiction-package",
+      "capability_id": "V1-PROT-020",
+      "case": "V1-PROT-020-identity-contradiction",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-020-definitions-one-over-source",
+      "capability_id": "V1-PROT-020",
+      "case": "V1-PROT-020-definitions-one-over",
+      "route": "source",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-020-definitions-one-over-package",
+      "capability_id": "V1-PROT-020",
+      "case": "V1-PROT-020-definitions-one-over",
+      "route": "package",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-021-retained-retry-labels-source",
+      "capability_id": "V1-PROT-021",
+      "case": "V1-PROT-021-retained-retry-labels",
+      "route": "source",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-021-retained-retry-labels-package",
+      "capability_id": "V1-PROT-021",
+      "case": "V1-PROT-021-retained-retry-labels",
+      "route": "package",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-021-third-distinct-attempt-source",
+      "capability_id": "V1-PROT-021",
+      "case": "V1-PROT-021-third-distinct-attempt",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-021-third-distinct-attempt-package",
+      "capability_id": "V1-PROT-021",
+      "case": "V1-PROT-021-third-distinct-attempt",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-021-interleaving-source",
+      "capability_id": "V1-PROT-021",
+      "case": "V1-PROT-021-interleaving",
+      "route": "source",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-021-interleaving-package",
+      "capability_id": "V1-PROT-021",
+      "case": "V1-PROT-021-interleaving",
+      "route": "package",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-021-conflicting-attempt-label-source",
+      "capability_id": "V1-PROT-021",
+      "case": "V1-PROT-021-conflicting-attempt-label",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-021-conflicting-attempt-label-package",
+      "capability_id": "V1-PROT-021",
+      "case": "V1-PROT-021-conflicting-attempt-label",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-registration-after-commit-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-registration-after-commit",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-registration-after-commit-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-registration-after-commit",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-attempt-before-forward-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-attempt-before-forward",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-attempt-before-forward-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-attempt-before-forward",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-recovery-after-commit-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-recovery-after-commit",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-recovery-after-commit-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-recovery-after-commit",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-aggregate-absent-open-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-aggregate-absent-open",
+      "route": "source",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-aggregate-absent-open-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-aggregate-absent-open",
+      "route": "package",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-aggregate-absent-closed-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-aggregate-absent-closed",
+      "route": "source",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-aggregate-absent-closed-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-aggregate-absent-closed",
+      "route": "package",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-recovered-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-recovered",
+      "route": "source",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-recovered-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-recovered",
+      "route": "package",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-unrecovered-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-unrecovered",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-unrecovered-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-unrecovered",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-explicit-pending-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-explicit-pending",
+      "route": "source",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-explicit-pending-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-explicit-pending",
+      "route": "package",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-activation-unknown-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-activation-unknown",
+      "route": "source",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-activation-unknown-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-activation-unknown",
+      "route": "package",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-origin-empty-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-origin-empty",
+      "route": "source",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-origin-empty-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-origin-empty",
+      "route": "package",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-partially-recovered-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-partially-recovered",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-partially-recovered-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-partially-recovered",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-pending-precedence-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-pending-precedence",
+      "route": "source",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-pending-precedence-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-pending-precedence",
+      "route": "package",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-selected-commit-open-missing-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-selected-commit-open-missing",
+      "route": "source",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-selected-commit-open-missing-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-selected-commit-open-missing",
+      "route": "package",
+      "proposed_class": "incomplete",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-selected-commit-closed-absent-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-selected-commit-closed-absent",
+      "route": "source",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-selected-commit-closed-absent-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-selected-commit-closed-absent",
+      "route": "package",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-offered-label-mismatch-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-offered-label-mismatch",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-offered-label-mismatch-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-offered-label-mismatch",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-missing-checkpoint-evidence-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-missing-checkpoint-evidence",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-missing-checkpoint-evidence-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-missing-checkpoint-evidence",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-forged-trigger-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-forged-trigger",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-forged-trigger-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-forged-trigger",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-origin-empty-missing-header-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-origin-empty-missing-header",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-origin-empty-missing-header-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-origin-empty-missing-header",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-origin-empty-key-substitution-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-origin-empty-key-substitution",
+      "route": "source",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-origin-empty-key-substitution-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-origin-empty-key-substitution",
+      "route": "package",
+      "proposed_class": "refusal",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-interleaving-commit-last-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-interleaving-commit-last",
+      "route": "source",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-interleaving-commit-last-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-interleaving-commit-last",
+      "route": "package",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-interleaving-remapped-source",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-interleaving-remapped",
+      "route": "source",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    },
+    {
+      "id": "V1-PROT-022-interleaving-remapped-package",
+      "capability_id": "V1-PROT-022",
+      "case": "V1-PROT-022-interleaving-remapped",
+      "route": "package",
+      "proposed_class": "positive",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "class_authority": "unchanged compensation-candidates.json classification"
+    }
+  ],
+  "publication_status": "HELD: candidate input preparation only, no active primary/complete-v1/release promotion",
+  "dataset": "corpus.json",
+  "data_root": "proposals/conformance-corpus-v1/drafts/recording/prepared/",
+  "loader_inventory": "coverage.primary in corpus.json is inactive query selection DATA only; active fixtures/complete-v1.json and active primary inventory are unchanged",
+  "oracles": "Full independent Expected::Value from criterion/input facts. Normal request/registry metadata uses original pre-execute checked selection/public tool descriptors only; no assessed output copied.",
+  "cases": [
+    {
+      "case_id": "V1-PROT-017-positive",
+      "capability_id": "V1-PROT-017",
+      "name": "positive",
+      "classification": "positive",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-017/cases.json",
+        "criteria": [
+          "FR-059-AC-8",
+          "FR-059-AC-14",
+          "FR-054-AC-1",
+          "FR-054-AC-2",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "FR-059 channel row 7: delivery count 2 meets at-least-once lower bound 1; no finite upper bound; block adds no occupancy-only pending premise; closed.",
+        "original_expected": "prot-017/positive-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-017-positive/source/analyze.json",
+          "recording": "inputs/V1-PROT-017-positive/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-positive/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-017-positive/package/analyze.json",
+          "recording": "inputs/V1-PROT-017-positive/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-positive/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-017-open-allowed-duplicate",
+      "capability_id": "V1-PROT-017",
+      "name": "open-allowed-duplicate",
+      "classification": "positive",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-017/cases.json",
+        "criteria": [
+          "FR-059-AC-8",
+          "FR-059-AC-14",
+          "FR-054-AC-1",
+          "FR-054-AC-2",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "Row 6: two deliveries are permitted by at-least-once, but open history cannot settle channel premise.",
+        "original_expected": "prot-017/open-allowed-duplicate-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-017-open-allowed-duplicate/source/analyze.json",
+          "recording": "inputs/V1-PROT-017-open-allowed-duplicate/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-open-allowed-duplicate/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-017-open-allowed-duplicate/package/analyze.json",
+          "recording": "inputs/V1-PROT-017-open-allowed-duplicate/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-open-allowed-duplicate/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-017-adverse",
+      "capability_id": "V1-PROT-017",
+      "name": "adverse",
+      "classification": "refusal",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-017/cases.json",
+        "criteria": [
+          "FR-059-AC-8",
+          "FR-059-AC-14",
+          "FR-054-AC-1",
+          "FR-054-AC-2",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "Row 2: send index 0 has two distinct deliveries above upper bound 1; receive indices ascending, send last.",
+        "original_expected": "prot-017/adverse-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-017-adverse/source/analyze.json",
+          "recording": "inputs/V1-PROT-017-adverse/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-adverse/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-017-adverse/package/analyze.json",
+          "recording": "inputs/V1-PROT-017-adverse/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-adverse/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION"
+    },
+    {
+      "case_id": "V1-PROT-017-fifo",
+      "capability_id": "V1-PROT-017",
+      "name": "fifo",
+      "classification": "refusal",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-017/cases.json",
+        "criteria": [
+          "FR-059-AC-8",
+          "FR-059-AC-14",
+          "FR-054-AC-1",
+          "FR-054-AC-2",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "Row 3: both Ack.ok FIFO keys equal true; sender order 0,1 and receiver order 2,3 reverse the messages; receive order then send order.",
+        "original_expected": "prot-017/fifo-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-017-fifo/source/analyze.json",
+          "recording": "inputs/V1-PROT-017-fifo/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-fifo/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-017-fifo/package/analyze.json",
+          "recording": "inputs/V1-PROT-017-fifo/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-fifo/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION"
+    },
+    {
+      "case_id": "V1-PROT-017-duplicate-precedence",
+      "capability_id": "V1-PROT-017",
+      "name": "duplicate-precedence",
+      "classification": "refusal",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-017/cases.json",
+        "criteria": [
+          "FR-059-AC-8",
+          "FR-059-AC-14",
+          "FR-054-AC-1",
+          "FR-054-AC-2",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "Row 2 precedes row 3: send 0 has two deliveries (indices 3,4); FIFO is also inverted, but contributes neither cause nor witness.",
+        "original_expected": "prot-017/duplicate-precedence-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-017-duplicate-precedence/source/analyze.json",
+          "recording": "inputs/V1-PROT-017-duplicate-precedence/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-duplicate-precedence/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-017-duplicate-precedence/package/analyze.json",
+          "recording": "inputs/V1-PROT-017-duplicate-precedence/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-duplicate-precedence/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION"
+    },
+    {
+      "case_id": "V1-PROT-017-wrongly-correlated",
+      "capability_id": "V1-PROT-017",
+      "name": "wrongly-correlated",
+      "classification": "refusal",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-017/cases.json",
+        "criteria": [
+          "FR-059-AC-8",
+          "FR-059-AC-14",
+          "FR-054-AC-1",
+          "FR-054-AC-2",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "Row 1: receive message key differs from correlated send; receive then send witness.",
+        "original_expected": "prot-017/wrongly-correlated-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-017-wrongly-correlated/source/analyze.json",
+          "recording": "inputs/V1-PROT-017-wrongly-correlated/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-wrongly-correlated/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-017-wrongly-correlated/package/analyze.json",
+          "recording": "inputs/V1-PROT-017-wrongly-correlated/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-wrongly-correlated/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION"
+    },
+    {
+      "case_id": "V1-PROT-017-closed-missing",
+      "capability_id": "V1-PROT-017",
+      "name": "closed-missing",
+      "classification": "just-outside",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-017/cases.json",
+        "criteria": [
+          "FR-059-AC-8",
+          "FR-059-AC-14",
+          "FR-054-AC-1",
+          "FR-054-AC-2",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "Row 5: send 0 delivery count 0 is below lower bound 1 and closure is closed.",
+        "original_expected": "prot-017/closed-missing-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-017-closed-missing/source/analyze.json",
+          "recording": "inputs/V1-PROT-017-closed-missing/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-closed-missing/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-017-closed-missing/package/analyze.json",
+          "recording": "inputs/V1-PROT-017-closed-missing/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-closed-missing/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-017-open-missing",
+      "capability_id": "V1-PROT-017",
+      "name": "open-missing",
+      "classification": "incomplete",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-017/cases.json",
+        "criteria": [
+          "FR-059-AC-8",
+          "FR-059-AC-14",
+          "FR-054-AC-1",
+          "FR-054-AC-2",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "Row 5 requires closed; open shortfall falls to row 6, required empty witness.",
+        "original_expected": "prot-017/open-missing-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-017-open-missing/source/analyze.json",
+          "recording": "inputs/V1-PROT-017-open-missing/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-open-missing/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-017-open-missing/package/analyze.json",
+          "recording": "inputs/V1-PROT-017-open-missing/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-open-missing/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-017-reject-occupancy",
+      "capability_id": "V1-PROT-017",
+      "name": "reject-occupancy",
+      "classification": "incomplete",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-017/cases.json",
+        "criteria": [
+          "FR-059-AC-8",
+          "FR-059-AC-14",
+          "FR-054-AC-1",
+          "FR-054-AC-2",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "Row 6: send count 1 does not exceed capacity 4 plus receive count 1; reject occupancy premise remains undecided over partial order.",
+        "original_expected": "prot-017/reject-occupancy-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-017-reject-occupancy/source/analyze.json",
+          "recording": "inputs/V1-PROT-017-reject-occupancy/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-reject-occupancy/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-017-reject-occupancy/package/analyze.json",
+          "recording": "inputs/V1-PROT-017-reject-occupancy/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-017-reject-occupancy/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-019-positive",
+      "capability_id": "V1-PROT-019",
+      "name": "positive",
+      "classification": "positive",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-019/cases.json",
+        "criteria": [
+          "FR-059-AC-9",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "FR-059-AC-9 inclusive interval [0,1]: exact rational reading 1 equals upper bound; W1 witness is observed match index 1.",
+        "original_expected": "prot-019/positive-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-019-positive/source/analyze.json",
+          "recording": "inputs/V1-PROT-019-positive/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-019-positive/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-019-positive/package/analyze.json",
+          "recording": "inputs/V1-PROT-019-positive/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-019-positive/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-019-adverse",
+      "capability_id": "V1-PROT-019",
+      "name": "adverse",
+      "classification": "just-outside",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-019/cases.json",
+        "criteria": [
+          "FR-059-AC-9",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "Reading 2 is outside inclusive [0,1]; only clock changed from positive, same witness index 1 and causal edges.",
+        "original_expected": "prot-019/adverse-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-019-adverse/source/analyze.json",
+          "recording": "inputs/V1-PROT-019-adverse/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-019-adverse/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-019-adverse/package/analyze.json",
+          "recording": "inputs/V1-PROT-019-adverse/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-019-adverse/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-019-unread-open",
+      "capability_id": "V1-PROT-019",
+      "name": "unread-open",
+      "classification": "incomplete",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-019/cases.json",
+        "criteria": [
+          "FR-059-AC-9",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "Observed match has no clocks.c; no reading exists; open window pending with required empty witness, never [1].",
+        "original_expected": "prot-019/unread-open-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-019-unread-open/source/analyze.json",
+          "recording": "inputs/V1-PROT-019-unread-open/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-019-unread-open/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-019-unread-open/package/analyze.json",
+          "recording": "inputs/V1-PROT-019-unread-open/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-019-unread-open/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-019-unread-closed",
+      "capability_id": "V1-PROT-019",
+      "name": "unread-closed",
+      "classification": "just-outside",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-019/cases.json",
+        "criteria": [
+          "FR-059-AC-9",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "Observed match has no clocks.c; closed missing reading is violated/missing with required empty witness.",
+        "original_expected": "prot-019/unread-closed-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-019-unread-closed/source/analyze.json",
+          "recording": "inputs/V1-PROT-019-unread-closed/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-019-unread-closed/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-019-unread-closed/package/analyze.json",
+          "recording": "inputs/V1-PROT-019-unread-closed/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-019-unread-closed/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-019-absent-match-open",
+      "capability_id": "V1-PROT-019",
+      "name": "absent-match-open",
+      "classification": "incomplete",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-019/cases.json",
+        "criteria": [
+          "FR-059-AC-9",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "No matching Seen1 observation exists; open absence is pending with empty witness, distinct input from observed match without clock.",
+        "original_expected": "prot-019/absent-match-open-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-019-absent-match-open/source/analyze.json",
+          "recording": "inputs/V1-PROT-019-absent-match-open/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-019-absent-match-open/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-019-absent-match-open/package/analyze.json",
+          "recording": "inputs/V1-PROT-019-absent-match-open/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-019-absent-match-open/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-019-absent-match-closed",
+      "capability_id": "V1-PROT-019",
+      "name": "absent-match-closed",
+      "classification": "just-outside",
+      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "authored": {
+        "manifest": "prot-019/cases.json",
+        "criteria": [
+          "FR-059-AC-9",
+          "FR-737-AC-2",
+          "FSL-FR-990"
+        ],
+        "derivation": "No matching Seen1 observation exists; closed absence is violated/missing with empty witness.",
+        "original_expected": "prot-019/absent-match-closed-expected.json"
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-019-absent-match-closed/source/analyze.json",
+          "recording": "inputs/V1-PROT-019-absent-match-closed/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-019-absent-match-closed/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-019-absent-match-closed/package/analyze.json",
+          "recording": "inputs/V1-PROT-019-absent-match-closed/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-019-absent-match-closed/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-020-equal-replay",
+      "capability_id": "V1-PROT-020",
+      "name": "equal-replay",
+      "classification": "positive",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-10",
+          "FR-056-AC-6"
+        ],
+        "original_oracle": "cases/V1-PROT-020-equal-replay/oracle.json",
+        "original_classification": "positive",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-020-equal-replay/source/analyze.json",
+          "recording": "inputs/V1-PROT-020-equal-replay/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-020-equal-replay/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-020-equal-replay/package/analyze.json",
+          "recording": "inputs/V1-PROT-020-equal-replay/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-020-equal-replay/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-020-two-definitions",
+      "capability_id": "V1-PROT-020",
+      "name": "two-definitions",
+      "classification": "refusal",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-10",
+          "FR-056-AC-6"
+        ],
+        "original_oracle": "cases/V1-PROT-020-two-definitions/oracle.json",
+        "original_classification": "refusal",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-020-two-definitions/source/analyze.json",
+          "recording": "inputs/V1-PROT-020-two-definitions/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-020-two-definitions/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-020-two-definitions/package/analyze.json",
+          "recording": "inputs/V1-PROT-020-two-definitions/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-020-two-definitions/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-020-identity-contradiction",
+      "capability_id": "V1-PROT-020",
+      "name": "identity-contradiction",
+      "classification": "refusal",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-737-AC-4"
+        ],
+        "original_oracle": "cases/V1-PROT-020-identity-contradiction/oracle.json",
+        "original_classification": "refusal",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-020-identity-contradiction/source/analyze.json",
+          "recording": "inputs/V1-PROT-020-identity-contradiction/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-020-identity-contradiction/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-020-identity-contradiction/package/analyze.json",
+          "recording": "inputs/V1-PROT-020-identity-contradiction/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-020-identity-contradiction/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-020-definitions-one-over",
+      "capability_id": "V1-PROT-020",
+      "name": "definitions-one-over",
+      "classification": "incomplete",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-11"
+        ],
+        "original_oracle": "cases/V1-PROT-020-definitions-one-over/oracle.json",
+        "original_classification": "incomplete",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-020-definitions-one-over/source/analyze.json",
+          "recording": "inputs/V1-PROT-020-definitions-one-over/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-020-definitions-one-over/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-020-definitions-one-over/package/analyze.json",
+          "recording": "inputs/V1-PROT-020-definitions-one-over/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-020-definitions-one-over/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-021-retained-retry-labels",
+      "capability_id": "V1-PROT-021",
+      "name": "retained-retry-labels",
+      "classification": "positive",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-058-AC-11",
+          "FR-059-AC-15"
+        ],
+        "original_oracle": "cases/V1-PROT-021-retained-retry-labels/oracle.json",
+        "original_classification": "positive",
+        "original_conditional_goals": [
+          {
+            "requires": "genuine admitted source/package lifecycle evidence and exact original-owner final coverage before applying this controlled expectation",
+            "assertion": {
+              "kind": "instance-recovery",
+              "value": [
+                {
+                  "instance": {
+                    "authority": "test/workflow",
+                    "kind": "workflow-instance",
+                    "identity": [
+                      119,
+                      45,
+                      49
+                    ]
+                  },
+                  "outcome": "recovered"
+                }
+              ]
+            }
+          }
+        ],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-021-retained-retry-labels/source/analyze.json",
+          "recording": "inputs/V1-PROT-021-retained-retry-labels/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-021-retained-retry-labels/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-021-retained-retry-labels/package/analyze.json",
+          "recording": "inputs/V1-PROT-021-retained-retry-labels/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-021-retained-retry-labels/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-021-third-distinct-attempt",
+      "capability_id": "V1-PROT-021",
+      "name": "third-distinct-attempt",
+      "classification": "refusal",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-058-AC-11",
+          "FR-059-AC-18"
+        ],
+        "original_oracle": "cases/V1-PROT-021-third-distinct-attempt/oracle.json",
+        "original_classification": "refusal",
+        "original_conditional_goals": [
+          {
+            "requires": "genuine admitted source/package lifecycle evidence and exact original-owner final coverage before applying this controlled expectation",
+            "assertion": {
+              "kind": "instance-recovery",
+              "value": [
+                {
+                  "instance": {
+                    "authority": "test/workflow",
+                    "kind": "workflow-instance",
+                    "identity": [
+                      119,
+                      45,
+                      49
+                    ]
+                  },
+                  "outcome": "recovered"
+                }
+              ]
+            }
+          }
+        ],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-021-third-distinct-attempt/source/analyze.json",
+          "recording": "inputs/V1-PROT-021-third-distinct-attempt/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-021-third-distinct-attempt/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-021-third-distinct-attempt/package/analyze.json",
+          "recording": "inputs/V1-PROT-021-third-distinct-attempt/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-021-third-distinct-attempt/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION"
+    },
+    {
+      "case_id": "V1-PROT-021-interleaving",
+      "capability_id": "V1-PROT-021",
+      "name": "interleaving",
+      "classification": "positive",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-18"
+        ],
+        "original_oracle": "cases/V1-PROT-021-interleaving/oracle.json",
+        "original_classification": "positive",
+        "original_conditional_goals": [
+          {
+            "requires": "genuine admitted source/package lifecycle evidence and exact original-owner final coverage before applying this controlled expectation",
+            "assertion": {
+              "kind": "instance-recovery",
+              "value": [
+                {
+                  "instance": {
+                    "authority": "test/workflow",
+                    "kind": "workflow-instance",
+                    "identity": [
+                      119,
+                      45,
+                      49
+                    ]
+                  },
+                  "outcome": "recovered"
+                }
+              ]
+            }
+          }
+        ],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-021-interleaving/source/analyze.json",
+          "recording": "inputs/V1-PROT-021-interleaving/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-021-interleaving/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-021-interleaving/package/analyze.json",
+          "recording": "inputs/V1-PROT-021-interleaving/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-021-interleaving/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION"
+    },
+    {
+      "case_id": "V1-PROT-021-conflicting-attempt-label",
+      "capability_id": "V1-PROT-021",
+      "name": "conflicting-attempt-label",
+      "classification": "refusal",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-737-AC-5"
+        ],
+        "original_oracle": "cases/V1-PROT-021-conflicting-attempt-label/oracle.json",
+        "original_classification": "refusal",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-021-conflicting-attempt-label/source/analyze.json",
+          "recording": "inputs/V1-PROT-021-conflicting-attempt-label/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-021-conflicting-attempt-label/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-021-conflicting-attempt-label/package/analyze.json",
+          "recording": "inputs/V1-PROT-021-conflicting-attempt-label/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-021-conflicting-attempt-label/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-registration-after-commit",
+      "capability_id": "V1-PROT-022",
+      "name": "registration-after-commit",
+      "classification": "refusal",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-057-AC-9",
+          "FR-059-AC-18"
+        ],
+        "original_oracle": "cases/V1-PROT-022-registration-after-commit/oracle.json",
+        "original_classification": "refusal",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-registration-after-commit/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-registration-after-commit/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-registration-after-commit/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-registration-after-commit/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-registration-after-commit/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-registration-after-commit/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION"
+    },
+    {
+      "case_id": "V1-PROT-022-attempt-before-forward",
+      "capability_id": "V1-PROT-022",
+      "name": "attempt-before-forward",
+      "classification": "refusal",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-057-AC-9",
+          "FR-059-AC-18"
+        ],
+        "original_oracle": "cases/V1-PROT-022-attempt-before-forward/oracle.json",
+        "original_classification": "refusal",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-attempt-before-forward/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-attempt-before-forward/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-attempt-before-forward/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-attempt-before-forward/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-attempt-before-forward/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-attempt-before-forward/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION"
+    },
+    {
+      "case_id": "V1-PROT-022-recovery-after-commit",
+      "capability_id": "V1-PROT-022",
+      "name": "recovery-after-commit",
+      "classification": "refusal",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-057-AC-9",
+          "FR-059-AC-18"
+        ],
+        "original_oracle": "cases/V1-PROT-022-recovery-after-commit/oracle.json",
+        "original_classification": "refusal",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-recovery-after-commit/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-recovery-after-commit/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-recovery-after-commit/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-recovery-after-commit/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-recovery-after-commit/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-recovery-after-commit/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION"
+    },
+    {
+      "case_id": "V1-PROT-022-aggregate-absent-open",
+      "capability_id": "V1-PROT-022",
+      "name": "aggregate-absent-open",
+      "classification": "incomplete",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-17"
+        ],
+        "original_oracle": "cases/V1-PROT-022-aggregate-absent-open/oracle.json",
+        "original_classification": "incomplete",
+        "original_conditional_goals": [
+          {
+            "requires": "genuine admitted source/package lifecycle evidence and exact original-owner final coverage before applying this controlled expectation",
+            "assertion": {
+              "kind": "incomplete-disposition",
+              "result": "declined",
+              "cause": "incomplete-input",
+              "detail": "recovery-authority-unavailable",
+              "retained_compensation": {
+                "obligation": {
+                  "kind": "compensation",
+                  "node": "Pay::Main::Paid",
+                  "instance": {
+                    "authority": "test/workflow",
+                    "kind": "workflow-instance",
+                    "identity": [
+                      119,
+                      45,
+                      49
+                    ]
+                  }
+                },
+                "verdict": "pending",
+                "basis": "observed",
+                "witness": [
+                  0,
+                  1
+                ],
+                "attempt_outcomes": [
+                  {
+                    "observation": 1,
+                    "outcome": "successful"
+                  }
+                ]
+              },
+              "omitted": [
+                "instance_recovery",
+                "global"
+              ]
+            }
+          }
+        ],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-aggregate-absent-open/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-aggregate-absent-open/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-aggregate-absent-open/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-aggregate-absent-open/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-aggregate-absent-open/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-aggregate-absent-open/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-aggregate-absent-closed",
+      "capability_id": "V1-PROT-022",
+      "name": "aggregate-absent-closed",
+      "classification": "incomplete",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-17"
+        ],
+        "original_oracle": "cases/V1-PROT-022-aggregate-absent-closed/oracle.json",
+        "original_classification": "incomplete",
+        "original_conditional_goals": [
+          {
+            "requires": "genuine admitted source/package lifecycle evidence and exact original-owner final coverage before applying this controlled expectation",
+            "assertion": {
+              "kind": "incomplete-disposition",
+              "result": "declined",
+              "cause": "incomplete-input",
+              "detail": "recovery-authority-unavailable",
+              "retained_compensation": {
+                "obligation": {
+                  "kind": "compensation",
+                  "node": "Pay::Main::Paid",
+                  "instance": {
+                    "authority": "test/workflow",
+                    "kind": "workflow-instance",
+                    "identity": [
+                      119,
+                      45,
+                      49
+                    ]
+                  }
+                },
+                "verdict": "violated",
+                "cause": "missing",
+                "basis": "observed",
+                "witness": [
+                  0,
+                  1
+                ],
+                "attempt_outcomes": [
+                  {
+                    "observation": 1,
+                    "outcome": "successful"
+                  }
+                ]
+              },
+              "omitted": [
+                "instance_recovery",
+                "global"
+              ]
+            }
+          }
+        ],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-aggregate-absent-closed/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-aggregate-absent-closed/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-aggregate-absent-closed/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-aggregate-absent-closed/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-aggregate-absent-closed/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-aggregate-absent-closed/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-recovered",
+      "capability_id": "V1-PROT-022",
+      "name": "recovered",
+      "classification": "positive",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-15",
+          "FR-737-AC-8"
+        ],
+        "original_oracle": "cases/V1-PROT-022-recovered/oracle.json",
+        "original_classification": "positive",
+        "original_conditional_goals": [
+          {
+            "requires": "genuine admitted source/package lifecycle evidence and exact original-owner final coverage before applying this controlled expectation",
+            "assertion": {
+              "kind": "instance-recovery",
+              "value": [
+                {
+                  "instance": {
+                    "authority": "test/workflow",
+                    "kind": "workflow-instance",
+                    "identity": [
+                      119,
+                      45,
+                      49
+                    ]
+                  },
+                  "outcome": "recovered"
+                }
+              ]
+            }
+          }
+        ],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-recovered/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-recovered/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-recovered/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-recovered/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-recovered/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-recovered/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-unrecovered",
+      "capability_id": "V1-PROT-022",
+      "name": "unrecovered",
+      "classification": "refusal",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-15",
+          "FR-737-AC-8"
+        ],
+        "original_oracle": "cases/V1-PROT-022-unrecovered/oracle.json",
+        "original_classification": "refusal",
+        "original_conditional_goals": [
+          {
+            "requires": "genuine admitted source/package lifecycle evidence and exact original-owner final coverage before applying this controlled expectation",
+            "assertion": {
+              "kind": "instance-recovery",
+              "value": [
+                {
+                  "instance": {
+                    "authority": "test/workflow",
+                    "kind": "workflow-instance",
+                    "identity": [
+                      119,
+                      45,
+                      49
+                    ]
+                  },
+                  "outcome": "unrecovered"
+                }
+              ]
+            }
+          }
+        ],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-unrecovered/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-unrecovered/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-unrecovered/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-unrecovered/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-unrecovered/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-unrecovered/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-explicit-pending",
+      "capability_id": "V1-PROT-022",
+      "name": "explicit-pending",
+      "classification": "incomplete",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-15",
+          "FR-737-AC-8"
+        ],
+        "original_oracle": "cases/V1-PROT-022-explicit-pending/oracle.json",
+        "original_classification": "incomplete",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-explicit-pending/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-explicit-pending/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-explicit-pending/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-explicit-pending/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-explicit-pending/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-explicit-pending/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-activation-unknown",
+      "capability_id": "V1-PROT-022",
+      "name": "activation-unknown",
+      "classification": "incomplete",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-17",
+          "FR-737-AC-7"
+        ],
+        "original_oracle": "cases/V1-PROT-022-activation-unknown/oracle.json",
+        "original_classification": "incomplete",
+        "original_conditional_goals": [
+          {
+            "requires": "genuine admitted source/package lifecycle evidence and exact original-owner final coverage before applying this controlled expectation",
+            "assertion": {
+              "kind": "incomplete-disposition",
+              "result": "declined",
+              "cause": "incomplete-input",
+              "detail": "activation-authority-unavailable",
+              "omitted": [
+                "instance_recovery",
+                "global"
+              ]
+            }
+          }
+        ],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-activation-unknown/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-activation-unknown/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-activation-unknown/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-activation-unknown/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-activation-unknown/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-activation-unknown/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-origin-empty",
+      "capability_id": "V1-PROT-022",
+      "name": "origin-empty",
+      "classification": "positive",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-737-AC-6"
+        ],
+        "original_oracle": "cases/V1-PROT-022-origin-empty/oracle.json",
+        "original_classification": "positive",
+        "original_conditional_goals": [
+          {
+            "requires": "genuine admitted source/package lifecycle evidence and exact original-owner final coverage before applying this controlled expectation",
+            "assertion": {
+              "kind": "instance-recovery",
+              "value": [
+                {
+                  "instance": {
+                    "authority": "test/workflow",
+                    "kind": "workflow-instance",
+                    "identity": [
+                      119,
+                      45,
+                      49
+                    ]
+                  },
+                  "outcome": "untriggered"
+                }
+              ]
+            }
+          }
+        ],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-origin-empty/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-origin-empty/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-origin-empty/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-origin-empty/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-origin-empty/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-origin-empty/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-partially-recovered",
+      "capability_id": "V1-PROT-022",
+      "name": "partially-recovered",
+      "classification": "refusal",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-15",
+          "FR-737-AC-8"
+        ],
+        "original_oracle": "cases/V1-PROT-022-partially-recovered/oracle.json",
+        "original_classification": "refusal",
+        "original_conditional_goals": [
+          {
+            "requires": "genuine admitted source/package lifecycle evidence and exact original-owner final coverage before applying this controlled expectation",
+            "assertion": {
+              "kind": "instance-recovery",
+              "value": [
+                {
+                  "instance": {
+                    "authority": "test/workflow",
+                    "kind": "workflow-instance",
+                    "identity": [
+                      119,
+                      45,
+                      49
+                    ]
+                  },
+                  "outcome": "partially-recovered"
+                }
+              ]
+            }
+          }
+        ],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-partially-recovered/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-partially-recovered/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-partially-recovered/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-partially-recovered/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-partially-recovered/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-partially-recovered/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-pending-precedence",
+      "capability_id": "V1-PROT-022",
+      "name": "pending-precedence",
+      "classification": "incomplete",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-15",
+          "FR-059-AC-17"
+        ],
+        "original_oracle": "cases/V1-PROT-022-pending-precedence/oracle.json",
+        "original_classification": "incomplete",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-pending-precedence/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-pending-precedence/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-pending-precedence/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-pending-precedence/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-pending-precedence/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-pending-precedence/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-selected-commit-open-missing",
+      "capability_id": "V1-PROT-022",
+      "name": "selected-commit-open-missing",
+      "classification": "incomplete",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-057-AC-9",
+          "FR-059-AC-10"
+        ],
+        "original_oracle": "cases/V1-PROT-022-selected-commit-open-missing/oracle.json",
+        "original_classification": "incomplete",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-selected-commit-open-missing/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-selected-commit-open-missing/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-selected-commit-open-missing/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-selected-commit-open-missing/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-selected-commit-open-missing/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-selected-commit-open-missing/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-selected-commit-closed-absent",
+      "capability_id": "V1-PROT-022",
+      "name": "selected-commit-closed-absent",
+      "classification": "positive",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-10"
+        ],
+        "original_oracle": "cases/V1-PROT-022-selected-commit-closed-absent/oracle.json",
+        "original_classification": "positive",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-selected-commit-closed-absent/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-selected-commit-closed-absent/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-selected-commit-closed-absent/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-selected-commit-closed-absent/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-selected-commit-closed-absent/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-selected-commit-closed-absent/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-offered-label-mismatch",
+      "capability_id": "V1-PROT-022",
+      "name": "offered-label-mismatch",
+      "classification": "refusal",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-737-AC-8"
+        ],
+        "original_oracle": "cases/V1-PROT-022-offered-label-mismatch/oracle.json",
+        "original_classification": "refusal",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-offered-label-mismatch/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-offered-label-mismatch/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-offered-label-mismatch/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-offered-label-mismatch/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-offered-label-mismatch/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-offered-label-mismatch/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-missing-checkpoint-evidence",
+      "capability_id": "V1-PROT-022",
+      "name": "missing-checkpoint-evidence",
+      "classification": "refusal",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-737-AC-9",
+          "FR-737-AC-12"
+        ],
+        "original_oracle": "cases/V1-PROT-022-missing-checkpoint-evidence/oracle.json",
+        "original_classification": "refusal",
+        "original_conditional_goals": [],
+        "original_pending_control": {
+          "kind": "missing-checkpoint-evidence",
+          "required": "After a genuine fully covered source/package baseline is available, remove the required observation evidence checkpoint and assert invalid_runtime_input/missing-member at that exact checkpoint member. No baseline or checkpoint is fabricated here."
+        }
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-missing-checkpoint-evidence/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-missing-checkpoint-evidence/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-missing-checkpoint-evidence/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-missing-checkpoint-evidence/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-missing-checkpoint-evidence/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-missing-checkpoint-evidence/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-forged-trigger",
+      "capability_id": "V1-PROT-022",
+      "name": "forged-trigger",
+      "classification": "refusal",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-737-AC-7"
+        ],
+        "original_oracle": "cases/V1-PROT-022-forged-trigger/oracle.json",
+        "original_classification": "refusal",
+        "original_conditional_goals": [
+          {
+            "requires": "genuine admitted source/package lifecycle evidence and exact original-owner final coverage before applying this controlled expectation",
+            "assertion": {
+              "kind": "refusal",
+              "code": "invalid_runtime_input",
+              "cause": "invalid-value",
+              "pointer": "/observations/4/evidence/trigger"
+            }
+          }
+        ],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-forged-trigger/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-forged-trigger/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-forged-trigger/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-forged-trigger/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-forged-trigger/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-forged-trigger/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-origin-empty-missing-header",
+      "capability_id": "V1-PROT-022",
+      "name": "origin-empty-missing-header",
+      "classification": "refusal",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-737-AC-6"
+        ],
+        "original_oracle": "cases/V1-PROT-022-origin-empty-missing-header/oracle.json",
+        "original_classification": "refusal",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-origin-empty-missing-header/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-origin-empty-missing-header/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-origin-empty-missing-header/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-origin-empty-missing-header/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-origin-empty-missing-header/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-origin-empty-missing-header/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-origin-empty-key-substitution",
+      "capability_id": "V1-PROT-022",
+      "name": "origin-empty-key-substitution",
+      "classification": "refusal",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-737-AC-6"
+        ],
+        "original_oracle": "cases/V1-PROT-022-origin-empty-key-substitution/oracle.json",
+        "original_classification": "refusal",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-origin-empty-key-substitution/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-origin-empty-key-substitution/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-origin-empty-key-substitution/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-origin-empty-key-substitution/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-origin-empty-key-substitution/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-origin-empty-key-substitution/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
+    },
+    {
+      "case_id": "V1-PROT-022-interleaving-commit-last",
+      "capability_id": "V1-PROT-022",
+      "name": "interleaving-commit-last",
+      "classification": "positive",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-18"
+        ],
+        "original_oracle": "cases/V1-PROT-022-interleaving-commit-last/oracle.json",
+        "original_classification": "positive",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-interleaving-commit-last/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-interleaving-commit-last/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-interleaving-commit-last/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-interleaving-commit-last/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-interleaving-commit-last/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-interleaving-commit-last/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION"
+    },
+    {
+      "case_id": "V1-PROT-022-interleaving-remapped",
+      "capability_id": "V1-PROT-022",
+      "name": "interleaving-remapped",
+      "classification": "positive",
+      "class_authority": "unchanged compensation-candidates.json classification",
+      "authored": {
+        "manifest": "compensation-candidates.json",
+        "criteria": [
+          "FR-059-AC-18"
+        ],
+        "original_oracle": "cases/V1-PROT-022-interleaving-remapped/oracle.json",
+        "original_classification": "positive",
+        "original_conditional_goals": [],
+        "original_pending_control": null
+      },
+      "routes": {
+        "source": {
+          "request": "inputs/V1-PROT-022-interleaving-remapped/source/analyze.json",
+          "recording": "inputs/V1-PROT-022-interleaving-remapped/source/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-interleaving-remapped/source/oracle.json"
+        },
+        "package": {
+          "request": "inputs/V1-PROT-022-interleaving-remapped/package/analyze.json",
+          "recording": "inputs/V1-PROT-022-interleaving-remapped/package/recording.json",
+          "independent_oracle": "inputs/V1-PROT-022-interleaving-remapped/package/oracle.json",
+          "source_deleted": true
+        }
+      },
+      "input_preparation": "passed both original native fixture routes",
+      "output_qualification": "UNEXECUTED",
+      "native_goal_reconciliation": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION"
+    }
+  ]
+}

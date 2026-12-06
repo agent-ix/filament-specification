@@ -1,0 +1,40 @@
+{
+  "disposition": "value",
+  "value": {
+    "items": [
+      {
+        "claim_name": "Flow",
+        "instance_recovery": [
+          {
+            "instance": {
+              "authority": "test/workflow",
+              "identity": [
+                119,
+                45,
+                49
+              ],
+              "kind": "workflow-instance"
+            },
+            "outcome": "untriggered"
+          }
+        ],
+        "obligations": [
+          {
+            "basis": "observed",
+            "obligation": {
+              "kind": "channel-premise",
+              "node": "Order"
+            },
+            "verdict": "satisfied",
+            "witness": []
+          }
+        ],
+        "recording": {
+          "authority": "test",
+          "identity": "recording"
+        },
+        "request_index": 0
+      }
+    ]
+  }
+}

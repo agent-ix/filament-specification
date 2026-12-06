@@ -166,7 +166,7 @@ fn recording_projection_rejects_malformed_workflow_bytes() {
 
 #[test]
 #[trace("FR-336-AC-21")]
-fn recording_projection_limits_summary_omission_to_incomplete_input() {
+fn recording_projection_retains_incomplete_input_and_rejects_unattributed_invalid_input() {
     let validator = definition_validator(&parsed(SCHEMA), "RecordingProjection");
     let value = json!({"items":[{
         "request_index":0,"claim_name":"Pay","recording":{"authority":"test","identity":"recording"},
@@ -201,7 +201,7 @@ fn recording_projection_limits_summary_omission_to_incomplete_input() {
     });
     assert!(
         !validator.is_valid(&changed),
-        "generic invalid-input cannot stand in for pending typed lifecycle provenance"
+        "generic invalid-input cannot establish typed lifecycle provenance"
     );
 }
 
@@ -448,4 +448,338 @@ fn recording_draft_proof_bounds_use_the_existing_subject_array_codec() {
         !bounds.is_valid(&json!([{}])),
         "array elements retain the existing ProofBound contract"
     );
+}
+
+/// This admits comparison data only. Exact document/diagnostic correlation and
+/// genuine retained ownership remain the original shared reader's obligations.
+#[test]
+#[trace("FR-336-AC-21")]
+fn recording_projection_accepts_only_the_closed_typed_evidence_refusal_shape() {
+    let validator = definition_validator(&parsed(SCHEMA), "RecordingProjection");
+    for cause in ["invalid-value", "missing-member", "unknown-member"] {
+        let value = json!({"items":[{
+            "request_index":0,"claim_name":"Pay",
+            "recording":{"authority":"test","identity":"recording"},"obligations":[],
+            "record":{"settled_by":"result","backend":"fsl-analyze","result":"declined",
+                "cause":{"kind":"invalid-input","code":"invalid_runtime_input"},
+                "diagnostic":{"code":"invalid_runtime_input","cause":cause,
+                    "detail":{"pointer":"/observations/3/evidence/trigger"}}}
+        }]});
+        assert!(validator.is_valid(&value), "{cause}");
+        for pointer in ["observations/3", "/observations/~2", "/observations/~"] {
+            let mut changed = value.clone();
+            changed["items"][0]["record"]["diagnostic"]["detail"]["pointer"] = json!(pointer);
+            assert!(
+                !validator.is_valid(&changed),
+                "invalid RFC6901 pointer {pointer}"
+            );
+        }
+        for (path, replacement) in [
+            ("/items/0/record/cause/code", json!("invalid_result")),
+            ("/items/0/record/diagnostic/code", json!("invalid_result")),
+            ("/items/0/record/diagnostic/cause", json!("unexpected")),
+            ("/items/0/record/settled_by", json!("disposition")),
+            ("/items/0/record/diagnostic/detail", json!({})),
+        ] {
+            let mut changed = value.clone();
+            *changed.pointer_mut(path).unwrap() = replacement;
+            assert!(
+                !validator.is_valid(&changed),
+                "wrong original member {path}"
+            );
+        }
+        for (member, extra) in [
+            ("global", json!({"label":"proved"})),
+            ("instance_recovery", json!([])),
+        ] {
+            let mut changed = value.clone();
+            changed["items"][0][member] = extra;
+            assert!(!validator.is_valid(&changed), "refusal grants no {member}");
+        }
+        let mut changed = value;
+        changed["items"][0]["record"]["diagnostic"]["detail"]["guessed"] = json!(true);
+        assert!(
+            !validator.is_valid(&changed),
+            "pointer detail remains closed"
+        );
+    }
+}
+
+/// Whole original outcomes are comparison data, admitted by the production
+/// native reader before the Driver gets here. This is no replacement decoder.
+#[test]
+#[trace("FR-336-AC-21")]
+fn recording_expected_value_distinguishes_original_outcomes_from_recording_projections() {
+    let mut schema = parsed(SCHEMA);
+    schema["$defs"]["RecordingExpectedBranch"] = schema["$defs"]["Vector"]["allOf"][0].clone();
+    let validator = definition_validator(&schema, "RecordingExpectedBranch");
+    for category in ["refusal", "incomplete"] {
+        let original = json!({"format":"filament-outcome/1","operation":"analyze",
+            "last_stage":"S6c","category":category,"items":[],"diagnostics":[],
+            "artifacts":[],"result":null});
+        let mut vector = json!({"subject":{"consumer_type":"tool","operation":"recording-analysis"},
+            "expected":{"disposition":"value","value":original}});
+        assert!(
+            validator.is_valid(&vector),
+            "unchanged {category} envelope remains comparison data"
+        );
+        vector["expected"]["value"]["items"] = json!([{
+            "request_index":0,"claim_name":"Pay","recording":{"authority":"test","identity":"recording"},
+            "obligations":[],"instance_recovery":[]
+        }]);
+        assert!(
+            !validator.is_valid(&vector),
+            "normal/projection hybrid gains no native row exception"
+        );
+        for member in ["recording", "obligations", "instance_recovery"] {
+            let mut item = serde_json::Map::new();
+            item.insert(member.to_owned(), json!([]));
+            vector["expected"]["value"]["items"] = json!([item]);
+            assert!(
+                !validator.is_valid(&vector),
+                "ordinary fallback cannot carry {member}"
+            );
+        }
+        vector["expected"]["value"] = json!({"items":[]});
+        assert!(
+            validator.is_valid(&vector),
+            "original projection arm remains available"
+        );
+        vector["expected"]["value"] =
+            json!({"format":"filament-outcome/1","operation":"execute","items":[]});
+        assert!(
+            !validator.is_valid(&vector),
+            "an unrelated envelope is not a recording-analysis result"
+        );
+    }
+}
+
+/// Static schema/input closure evidence only: the independently authored native
+/// outcomes still need the actual Driver and original shared reader on 88 routes.
+#[test]
+#[trace("FR-336-AC-21", "FR-336-AC-22")]
+fn prepared_recording_corpus_keeps_all_88_route_inputs_closed_and_unqualified() {
+    use std::collections::{BTreeMap, BTreeSet};
+    use std::path::{Component, Path};
+
+    let draft = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("proposals/conformance-corpus-v1/drafts/recording");
+    let root = draft.join("prepared");
+    let corpus = draft_json(&root, "corpus.json");
+    let index = draft_json(&root, "index.json");
+    let reconciliation = draft_json(&root, "reconciliation.json");
+    let original = draft_json(&draft, "compensation-candidates.json");
+    let schema = parsed(SCHEMA);
+    let whole = definition_validator(&schema, "Vector");
+    let mut full_schema = schema.clone();
+    let mut corpus_root = schema.clone();
+    corpus_root.as_object_mut().unwrap().remove("$id");
+    corpus_root.as_object_mut().unwrap().remove("$defs");
+    full_schema["$defs"]["PreparedCorpus"] = corpus_root;
+    let full = definition_validator(&full_schema, "PreparedCorpus");
+    assert!(
+        full.is_valid(&corpus),
+        "{}",
+        full.iter_errors(&corpus)
+            .map(|error| error.to_string())
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
+    let vectors = corpus["vectors"].as_array().unwrap();
+    let by_id = vectors
+        .iter()
+        .map(|vector| (vector["id"].as_str().unwrap(), vector))
+        .collect::<BTreeMap<_, _>>();
+    assert_eq!(vectors.len(), 88);
+    assert_eq!(by_id.len(), 88, "route ids are unique");
+    assert_eq!(corpus["results"], json!([]));
+    assert_eq!(index["results"], json!([]));
+    for rollup in ["criteria_rollups", "consumer_rollups"] {
+        assert_eq!(corpus["coverage"][rollup], json!([]));
+    }
+    assert_eq!(index["status"], "HELD-SCRATCH-NOT-PUBLISHED-NOT-QUALIFIED");
+    assert_eq!(index["required_vectors"], 88);
+    assert_eq!(index["currently_materialized_vectors"], 88);
+    assert_eq!(
+        reconciliation["status"],
+        "EXPLICIT-PROPOSED-NATIVE-ADVERSE-RECONCILIATION-PENDING-INDEPENDENT-REVIEW-NOT-ACCEPTED"
+    );
+    let inventory = index["inventory"].as_array().unwrap();
+    assert_eq!(inventory.len(), 88);
+    let pending = inventory
+        .iter()
+        .filter(|entry| {
+            entry["metadata_acceptance"] == "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION"
+        })
+        .map(|entry| entry["id"].as_str().unwrap())
+        .collect::<BTreeSet<_>>();
+    let pending_cases = reconciliation["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|case| case["id"].as_str().unwrap())
+        .collect::<BTreeSet<_>>();
+    assert_eq!(pending.len(), 22);
+    assert_eq!(pending_cases.len(), 11);
+    for id in &pending {
+        let case = id
+            .strip_suffix("-source")
+            .or_else(|| id.strip_suffix("-package"))
+            .expect("an actual route suffix");
+        assert!(
+            pending_cases.contains(case),
+            "{id} retains explicit reconciliation"
+        );
+    }
+    let cases = index["cases"].as_array().unwrap();
+    assert_eq!(cases.len(), 44);
+    let case_ids = cases
+        .iter()
+        .map(|case| case["case_id"].as_str().unwrap())
+        .collect::<BTreeSet<_>>();
+    assert_eq!(case_ids.len(), 44);
+    let originals = original["cases"].as_array().unwrap();
+    assert_eq!(originals.len(), 29);
+    for authored in originals {
+        let id = format!(
+            "{}-{}",
+            authored["capability_id"].as_str().unwrap(),
+            authored["name"].as_str().unwrap()
+        );
+        let case = cases
+            .iter()
+            .find(|case| case["case_id"] == id)
+            .expect("original compensation case retained");
+        assert_eq!(case["classification"], authored["classification"], "{id}");
+        assert_eq!(
+            case["authored"]["original_classification"], authored["classification"],
+            "{id}"
+        );
+        for route in ["source", "package"] {
+            assert_eq!(
+                by_id[format!("{id}-{route}").as_str()]["class"],
+                authored["classification"],
+                "{id}-{route}"
+            );
+        }
+    }
+    let mut counts = BTreeMap::<&str, usize>::new();
+    for vector in vectors {
+        assert!(
+            whole.is_valid(vector),
+            "{}: {}",
+            vector["id"],
+            whole
+                .iter_errors(vector)
+                .map(|error| error.to_string())
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+        *counts
+            .entry(vector["capability_id"].as_str().unwrap())
+            .or_default() += 1;
+    }
+    assert_eq!(
+        counts,
+        BTreeMap::from([
+            ("V1-PROT-017", 18),
+            ("V1-PROT-019", 12),
+            ("V1-PROT-020", 8),
+            ("V1-PROT-021", 8),
+            ("V1-PROT-022", 42)
+        ])
+    );
+    for case in cases {
+        let case_id = case["case_id"].as_str().unwrap();
+        assert_eq!(case["output_qualification"], "UNEXECUTED", "{case_id}");
+        for route in ["source", "package"] {
+            let id = format!("{case_id}-{route}");
+            let vector = by_id[id.as_str()];
+            let route_owner = &case["routes"][route];
+            let request_path = route_owner["request"].as_str().unwrap();
+            let route_directory = Path::new(request_path).parent().unwrap();
+            let route_root = root.join(route_directory);
+            let files = vector["input"]["files"].as_array().unwrap();
+            let mut listed = BTreeSet::new();
+            for file in files {
+                let path = file["path"].as_str().unwrap();
+                assert!(
+                    Path::new(path)
+                        .components()
+                        .all(|part| matches!(part, Component::Normal(_))),
+                    "{id}: contained published file {path}"
+                );
+                assert!(
+                    root.join(path).is_file(),
+                    "{id}: published file exists {path}"
+                );
+                let relative = Path::new(path)
+                    .strip_prefix(route_directory)
+                    .expect("files belong to the actual route");
+                assert!(
+                    listed.insert(relative.to_str().unwrap().to_owned()),
+                    "{id}: no duplicate listed input"
+                );
+            }
+            assert!(listed.contains("analyze.json"));
+            assert!(listed.contains("recording.json"));
+            assert_eq!(
+                draft_json(&root, route_owner["independent_oracle"].as_str().unwrap()),
+                vector["expected"],
+                "{id}: authored oracle is unchanged"
+            );
+            let request = draft_json(&root, request_path);
+            let members = &request["request"];
+            if route == "source" {
+                let relative = listed.iter().map(|path| json!(path)).collect::<Vec<_>>();
+                assert_source_closure(&route_root, "analyze.json", &relative);
+            } else {
+                assert_eq!(route_owner["source_deleted"], true);
+                assert!(members.get("program").is_none(), "{id}: no source fallback");
+                assert!(!route_root.join("program.fsl").exists());
+                assert!(!route_root.join("handoff/sources").exists());
+                assert!(files.iter().all(|file| file["kind"] != "source"));
+                let handoff = members["package"]["directory"].as_str().unwrap();
+                for member in [
+                    "checked-package.json",
+                    "identities.json",
+                    "equality.json",
+                    "dependencies.json",
+                    "selection.json",
+                    "inventory.json",
+                ] {
+                    assert!(
+                        listed.contains(&format!("{handoff}/{member}")),
+                        "{id}: original handoff {member} is published"
+                    );
+                }
+                for model in members["models"].as_array().unwrap() {
+                    assert!(listed.contains(model["source"]["file"].as_str().unwrap()));
+                }
+                for document in members["documents"].as_array().unwrap() {
+                    assert!(listed.contains(document["file"].as_str().unwrap()));
+                }
+            }
+        }
+    }
+    let active = parsed(include_str!(
+        "../proposals/conformance-corpus-v1/fixtures/complete-v1.json"
+    ));
+    for capability in counts.keys() {
+        assert!(
+            active["vectors"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|vector| vector["capability_id"] != *capability)
+        );
+        for collection in ["primary", "criteria_rollups", "consumer_rollups"] {
+            assert!(
+                !active["coverage"][collection]
+                    .to_string()
+                    .contains(capability),
+                "{capability} remains outside active {collection}"
+            );
+        }
+    }
 }

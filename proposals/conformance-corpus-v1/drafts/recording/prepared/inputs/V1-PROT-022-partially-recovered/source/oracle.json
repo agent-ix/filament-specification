@@ -1,0 +1,127 @@
+{
+  "disposition": "value",
+  "value": {
+    "items": [
+      {
+        "claim_name": "Pay",
+        "instance_recovery": [
+          {
+            "instance": {
+              "authority": "test/workflow",
+              "identity": [
+                119,
+                45,
+                49
+              ],
+              "kind": "workflow-instance"
+            },
+            "outcome": "partially-recovered"
+          }
+        ],
+        "obligations": [
+          {
+            "basis": "observed",
+            "obligation": {
+              "instance": {
+                "authority": "test/workflow",
+                "identity": [
+                  119,
+                  45,
+                  49
+                ],
+                "kind": "workflow-instance"
+              },
+              "kind": "window",
+              "node": "Pay::Main::Paid"
+            },
+            "verdict": "satisfied",
+            "witness": [
+              7
+            ]
+          },
+          {
+            "basis": "observed",
+            "obligation": {
+              "instance": {
+                "authority": "test/workflow",
+                "identity": [
+                  119,
+                  45,
+                  49
+                ],
+                "kind": "workflow-instance"
+              },
+              "kind": "window",
+              "node": "Pay::Main::Paid"
+            },
+            "verdict": "satisfied",
+            "witness": [
+              8
+            ]
+          },
+          {
+            "attempt_outcomes": [
+              {
+                "observation": 7,
+                "outcome": "failed"
+              }
+            ],
+            "basis": "observed",
+            "obligation": {
+              "instance": {
+                "authority": "test/workflow",
+                "identity": [
+                  119,
+                  45,
+                  49
+                ],
+                "kind": "workflow-instance"
+              },
+              "kind": "compensation",
+              "node": "Pay::Main::Paid"
+            },
+            "verdict": "satisfied",
+            "witness": [
+              0,
+              1,
+              7
+            ]
+          },
+          {
+            "attempt_outcomes": [
+              {
+                "observation": 8,
+                "outcome": "failed"
+              }
+            ],
+            "basis": "observed",
+            "obligation": {
+              "instance": {
+                "authority": "test/workflow",
+                "identity": [
+                  119,
+                  45,
+                  49
+                ],
+                "kind": "workflow-instance"
+              },
+              "kind": "compensation",
+              "node": "Pay::Main::Paid"
+            },
+            "verdict": "satisfied",
+            "witness": [
+              0,
+              4,
+              8
+            ]
+          }
+        ],
+        "recording": {
+          "authority": "test",
+          "identity": "recording"
+        },
+        "request_index": 0
+      }
+    ]
+  }
+}

@@ -114,10 +114,118 @@
               }
             },
             "record": {
-              "type": "object", "required": ["result", "cause"],
-              "properties": {"result": {"const": "declined"}, "cause": {"type": "object", "required": ["kind"], "properties": {"kind": {"const": "incomplete-input"}}}},
-              "not": {"anyOf": [{"required": ["global"]}, {"required": ["instance_recovery"]}]},
-              "description": "The unchanged native declined/incomplete-input record. The reserved lifecycle-evidence refusal needs actual typed native/item diagnostic provenance and original-owner context; that producer integration is pending and no generic invalid-input arm is admitted here. Remaining native fields are validated by the existing native outcome owner."
+              "description": "The unchanged original incomplete-input record, or the precisely typed lifecycle-evidence refusal after ordinary raw admission. Evidence provenance, terminal/item diagnostic equality, exact recording DocumentRef and RFC6901 pointer correlation are admitted by the original native owner/shared reader before projection; this shape alone grants no retained-row exception. Ordinary pre-row refusals use the unchanged whole native outcome.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "result",
+                    "cause"
+                  ],
+                  "properties": {
+                    "result": {
+                      "const": "declined"
+                    },
+                    "cause": {
+                      "type": "object",
+                      "required": [
+                        "kind"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "incomplete-input"
+                        }
+                      }
+                    }
+                  },
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "global"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "instance_recovery"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "settled_by",
+                    "backend",
+                    "result",
+                    "cause",
+                    "diagnostic"
+                  ],
+                  "properties": {
+                    "settled_by": {
+                      "const": "result"
+                    },
+                    "backend": {
+                      "$ref": "#/$defs/Nonempty"
+                    },
+                    "result": {
+                      "const": "declined"
+                    },
+                    "cause": {
+                      "type": "object",
+                      "required": [
+                        "kind",
+                        "code"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "invalid-input"
+                        },
+                        "code": {
+                          "const": "invalid_runtime_input"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "diagnostic": {
+                      "type": "object",
+                      "required": [
+                        "code",
+                        "cause",
+                        "detail"
+                      ],
+                      "properties": {
+                        "code": {
+                          "const": "invalid_runtime_input"
+                        },
+                        "cause": {
+                          "enum": [
+                            "invalid-value",
+                            "missing-member",
+                            "unknown-member"
+                          ]
+                        },
+                        "detail": {
+                          "type": "object",
+                          "required": [
+                            "pointer"
+                          ],
+                          "properties": {
+                            "pointer": {
+                              "type": "string",
+                              "pattern": "^(|/([^~/]|~[01])*)+$"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
             }
           },
           "additionalProperties": false,
@@ -127,6 +235,72 @@
           ]
         }
       }}
+    },
+    "RecordingOrdinaryOutcomeExpected": {
+      "description": "Expected-data discrimination only for the unchanged original native analyze outcome when no item has recording results. The production host MUST admit the complete original filament-outcome/1 contract with its shared reader before Driver comparison. This is not an alternate outcome schema, native authority, or a partial-row exception.",
+      "type": "object",
+      "required": [
+        "format",
+        "operation",
+        "last_stage",
+        "category",
+        "items",
+        "diagnostics",
+        "artifacts",
+        "result"
+      ],
+      "properties": {
+        "format": {
+          "const": "filament-outcome/1"
+        },
+        "operation": {
+          "const": "analyze"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "recording"
+                  ]
+                },
+                {
+                  "required": [
+                    "obligations"
+                  ]
+                },
+                {
+                  "required": [
+                    "instance_recovery"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "recording"
+            ]
+          },
+          {
+            "required": [
+              "obligations"
+            ]
+          },
+          {
+            "required": [
+              "instance_recovery"
+            ]
+          }
+        ]
+      }
     },
     "Nonempty": {
       "type": "string",
@@ -478,7 +652,7 @@
       "allOf": [
         {
           "if": {"properties": {"subject": {"properties": {"consumer_type": {"const": "tool"}, "operation": {"const": "recording-analysis"}}, "required": ["consumer_type", "operation"]}, "expected": {"properties": {"disposition": {"const": "value"}}, "required": ["disposition"]}}, "required": ["subject", "expected"]},
-          "then": {"properties": {"expected": {"properties": {"value": {"$ref": "#/$defs/RecordingProjection"}}}}}
+          "then": {"properties": {"expected": {"properties": {"value": {"oneOf": [{"$ref": "#/$defs/RecordingProjection"}, {"$ref": "#/$defs/RecordingOrdinaryOutcomeExpected"}]}}}}}
         },
         {
           "if": {

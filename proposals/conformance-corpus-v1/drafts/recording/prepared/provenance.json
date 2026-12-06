@@ -1,0 +1,24 @@
+{
+  "status": "input-preparation evidence only; output qualification unexecuted",
+  "source_owner": "Existing fsl-analyze/tests/it/protocol_recording_fixture_handoffs compiler/native fixture owner and actual emit/read source-deleted package route",
+  "case_pairs": 44,
+  "input_routes": 88,
+  "input_files": 704,
+  "independent_oracles": 88,
+  "recording_producer_file_sha256": "619ad1405841f93ed2f1116a92b85b859779e26cbbd04c281e43643acc2c7781",
+  "receipts": [
+    "Parent-owned r2830 corrected empty-Origin; first9 pairs prepared",
+    "Parent-owned r2856/r2858 passed ordinary/authority/window/selected-commit route preparation",
+    "Parent-owned r2866 passed all remaining3 cohort tests: delivery5, adverse_delivery4, raw_retention7; ALL44 preparation pairs passed",
+    "Parent-owned r2872 passed supplemental supported occupancy sibling/control boundary (outside44)"
+  ],
+  "caller_controls": [
+    "--limit i2.work_units=1000000000",
+    "--limit i2.native_join_storage=1000000000",
+    "--limit i2.read_storage_bytes=1000000000"
+  ],
+  "oracle_authority": "Original declared criteria + authored raw facts/order/witnesses + actual checked input/native keys. No assessed projection/outcome serialized into expected data. Pre-execute checked normalized request and public descriptor registry are metadata only.",
+  "package_inputs": "Actual public compiler handoffs, identities/equality/dependency closure copied byte-for-byte; program.fsl and handoff/sources absent from every package route. No invented root, full native key, prefix step, lifecycle summary or exception.",
+  "native_adverse_status": "22 routes remain explicit pending reconciliation, preserving original named raw violations and authored conditional goals/classes",
+  "primary_status": "No active complete-v1/primary/rollup/results/release promotion; PROT019 missing authored refusal gap remains."
+}

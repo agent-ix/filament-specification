@@ -1,0 +1,81 @@
+{
+  "closure": {
+    "premises": [],
+    "state": "open"
+  },
+  "correlations": [],
+  "execution_instance": {
+    "authority": "test/workflow",
+    "identity": [
+      119,
+      45,
+      49
+    ],
+    "kind": "workflow-instance"
+  },
+  "format": "filament.protocol-recording/1",
+  "identity": {
+    "authority": "test",
+    "identity": "recording"
+  },
+  "local_order": {
+    "w": [
+      1,
+      0
+    ]
+  },
+  "observations": [
+    {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "keys": {
+        "attempt": "charge-1",
+        "business_effect": "effect-1",
+        "registration": "registration-1"
+      },
+      "kind": "effect",
+      "node": "Pay::Main::Paid",
+      "occurrence": {
+        "ordinal": 0,
+        "path": {
+          "instance": "0",
+          "steps": [],
+          "type": "thread-path"
+        }
+      },
+      "record": {
+        "reference": {
+          "key": "c",
+          "population": "ix://test/fill/cells"
+        }
+      },
+      "role": "w"
+    },
+    {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "keys": {
+        "attempt": "charge-1"
+      },
+      "kind": "attempt",
+      "node": "Pay::Main::C",
+      "outcome": "successful",
+      "role": "w"
+    }
+  ],
+  "protocol": "Pay"
+}

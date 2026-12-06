@@ -1,0 +1,86 @@
+{
+  "disposition": "value",
+  "value": {
+    "items": [
+      {
+        "claim_name": "Pay",
+        "obligations": [
+          {
+            "basis": "observed",
+            "obligation": {
+              "instance": {
+                "authority": "test/workflow",
+                "identity": [
+                  119,
+                  45,
+                  49
+                ],
+                "kind": "workflow-instance"
+              },
+              "kind": "window",
+              "node": "Pay::Main::Paid"
+            },
+            "verdict": "satisfied",
+            "witness": [
+              1
+            ]
+          },
+          {
+            "attempt_outcomes": [
+              {
+                "observation": 1,
+                "outcome": "successful"
+              }
+            ],
+            "basis": "observed",
+            "cause": "misordered",
+            "obligation": {
+              "instance": {
+                "authority": "test/workflow",
+                "identity": [
+                  119,
+                  45,
+                  49
+                ],
+                "kind": "workflow-instance"
+              },
+              "kind": "compensation",
+              "node": "Pay::Main::Paid"
+            },
+            "verdict": "violated",
+            "violations": [
+              "compensation-before-forward-effect"
+            ],
+            "witness": [
+              0,
+              1,
+              2,
+              4
+            ]
+          }
+        ],
+        "record": {
+          "backend": "protocol-analysis",
+          "cause": {
+            "code": "invalid_runtime_input",
+            "kind": "invalid-input"
+          },
+          "diagnostic": {
+            "cause": "invalid-value",
+            "code": "invalid_runtime_input",
+            "detail": {
+              "pointer": "/lifecycle/bindings/0/transition"
+            }
+          },
+          "result": "declined",
+          "settled_by": "result"
+        },
+        "recording": {
+          "authority": "test",
+          "identity": "recording"
+        },
+        "request_index": 0
+      }
+    ]
+  }
+}
