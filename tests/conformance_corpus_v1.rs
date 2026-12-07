@@ -1456,6 +1456,23 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
         assert!(row.len() > 60, "{gap} states a reason");
     }
 
+    // The current FSL prove adapter accepts the request wire but excludes
+    // capability negotiation; these recipe rows must remain gaps until that
+    // consumer path can execute backend-selected claim items.
+    assert!(readme.contains("e1d29e4612a65d01c4d4846ec312b9c9aea4a34a"));
+    for capability in [
+        "V1-BACK-001",
+        "V1-BACK-002",
+        "V1-BACK-014",
+        "V1-BACK-019",
+    ] {
+        let row = readme
+            .lines()
+            .find(|line| line.starts_with(&format!("| {capability} |")))
+            .expect("prove capability has a recorded gap");
+        assert!(row.contains("claim-item negotiation"), "{capability}");
+    }
+
     // No vector may claim the removed unrouted-verb refusal.
     assert!(
         !vectors.iter().any(|vector| vector["expected"]["cause"] == "operation-not-routed"),
