@@ -1456,6 +1456,40 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
         assert!(row.len() > 60, "{gap} states a reason");
     }
 
+    // The current FSL prove adapter accepts the request wire but excludes
+    // capability negotiation; these recipe rows must remain gaps until that
+    // consumer path can execute backend-selected claim items.
+    for capability in [
+        "V1-BACK-001",
+        "V1-BACK-002",
+        "V1-BACK-014",
+        "V1-BACK-019",
+    ] {
+        let row = readme
+            .lines()
+            .find(|line| line.starts_with(&format!("| {capability} |")))
+            .expect("prove capability has a recorded gap");
+        assert!(row.contains("claim-item negotiation"), "{capability}");
+    }
+    let back_020 = readme
+        .lines()
+        .find(|line| line.starts_with("| V1-BACK-020 |"))
+        .expect("BACK-020 gap is recorded");
+    assert!(back_020.contains("filament.output.tla2/v1"));
+    assert!(back_020.contains("no public Verus export profile"));
+    let back_021 = readme
+        .lines()
+        .find(|line| line.starts_with("| V1-BACK-021 |"))
+        .expect("BACK-021 gap is recorded");
+    assert!(back_021.contains("language/compile` can consume"));
+    assert!(back_021.contains("FR-450 grounds the malformed `9lives` refusal"));
+    assert!(back_021.contains("complete checked-package value"));
+    let back_022 = readme
+        .lines()
+        .find(|line| line.starts_with("| V1-BACK-022 |"))
+        .expect("BACK-022 gap is recorded");
+    assert!(back_022.contains("item-local implementation-binding results"));
+
     // No vector may claim the removed unrouted-verb refusal.
     assert!(
         !vectors.iter().any(|vector| vector["expected"]["cause"] == "operation-not-routed"),
