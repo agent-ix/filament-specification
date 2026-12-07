@@ -1459,7 +1459,6 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
     // The current FSL prove adapter accepts the request wire but excludes
     // capability negotiation; these recipe rows must remain gaps until that
     // consumer path can execute backend-selected claim items.
-    assert!(readme.contains("e1d29e4612a65d01c4d4846ec312b9c9aea4a34a"));
     for capability in [
         "V1-BACK-001",
         "V1-BACK-002",
@@ -1482,6 +1481,8 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
         .lines()
         .find(|line| line.starts_with("| V1-BACK-021 |"))
         .expect("BACK-021 gap is recorded");
+    assert!(back_021.contains("language/compile` can consume"));
+    assert!(back_021.contains("FR-450 grounds the malformed `9lives` refusal"));
     assert!(back_021.contains("complete checked-package value"));
     let back_022 = readme
         .lines()

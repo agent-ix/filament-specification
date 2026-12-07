@@ -317,22 +317,21 @@ vector, kept as a tracked row:
 The Section 7 inventory has 25 V1-BACK rows. V1-BACK-025 has a pair, and
 V1-BACK-015 and 016 have result-reader pairs. All other 22 rows (BACK-001 to
 024 except 015 and 016) were assessed against their inventory recipes and the
-current FSL qualification adapters at `e1d29e4612a65d01c4d4846ec312b9c9aea4a34a`.
-No missing row has both an
-executable consumer route and a disposition grounded in normative behavior or
-a current typed result, so no vector is authored for them. Each row below
-records the concrete missing route, input or outcome and its owner. In
+current FSL qualification adapters. None yet has a complete positive/refusal
+pair with both an executable consumer route and expected outcomes grounded in
+normative behavior or current typed results. Each row below records the
+concrete missing route, input or outcome and its owner. In
 particular, the FSL `tool/prove` adapter accepts `native-prove/1` documents but
 rejects requests that negotiate claim items; its available route therefore
 does not execute the backend capability cases in BACK-001, BACK-002, BACK-014
 or BACK-019. The ordinary `language/export` adapter accepts only the TLA+
 output profile, so it cannot ground Verus emission in BACK-020 or the
-implementation-binding decision in BACK-022. BACK-021 has a `language/compile`
-route and a normative malformed-path refusal, but its positive expectation is
-the complete checked-package value and no exact output oracle is available in
-the corpus; inventing that value would not be a conformance vector. A refusal
-before the selected capability runs does not establish that capability's
-negative case.
+implementation-binding decision in BACK-022. BACK-021 has an executable
+`language/compile` route and FR-450 grounds its malformed-path refusal, but its
+positive expectation is the complete checked-package value and no exact output
+oracle is available in the corpus; inventing that value would not be a
+conformance vector. A refusal before the selected capability runs does not
+establish that capability's negative case.
 
 | Capability | Gap and key |
 | --- | --- |
