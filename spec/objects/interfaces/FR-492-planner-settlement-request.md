@@ -234,8 +234,9 @@ cause given, at the first defect in this order:
    the record.
 7. A `discharges` entry whose slot is not a `rely` or
    `liveness-dependency` slot, whose `guarantee` names no pool entry or a
-   pool entry whose request subject differs from the slot's premise
-   subject, or whose `environment` names no filled `environment` slot:
+   pool entry whose complete FR-331 request does not meet FR-489's discharge
+   rule for that premise, or whose `environment` names no filled
+   `environment` slot:
    `invalid-value` at the entry (FR-489-AC-10).
 
 A refusal settles no slot and writes no planner result.
@@ -356,6 +357,46 @@ preserves its typed outcome and cause; any other non-proved result, including
   "slots": [ {"slot": 0, "value": "proved", "certification": "certified", "extent": "unbounded"} ]
 }
 ```
+
+The illustrative planner-result object omits `request` for brevity. Every
+`filament.planner-result/v1` object SHALL carry the complete
+`filament.planner-settlement/v1` request that produced it, including all
+premise pairs, pool entries, discharge selections and effective limits. The
+request object is retained as structured data; no hash, digest or checksum is
+used as its identity. The result identity is the pair of that exact request
+and the complete planner result, compared by JSON value: object member order
+is immaterial and array order is significant. Consumers SHALL compare a
+result's `request` with the current request and SHALL validate the result's
+discharge record against that retained request before reuse. This comparison
+does not repeat provider checks or settle the item again.
+
+These identity and reuse rules govern the inner
+`filament.planner-result/v1` object. They do not define or replace the outer
+FSL `quire.planner-result/v1` request/result envelope, which has its own
+request/result pairing. Matching the outer envelope does not waive the inner
+FR-492 request and discharge checks.
+
+For each `rely` or `liveness-dependency` slot discharged by a guarantee, the
+planner result's discharge record SHALL name the exact `guarantees` pool index
+selected by the corresponding request `discharges` entry. A consumer SHALL
+check that the result's slot and guarantee indices equal that request entry,
+and that the selected pool entry's complete request satisfies FR-489's
+discharge rule for the premise. An in-range index alone is not a match. A result
+whose discharge record substitutes another pool index, even one that is
+in-range and names a valid result for the same subject, is rejected as
+an invalid result at the differing `by.guarantee` member; it
+does not settle or discharge that premise.
+
+When a result's retained request differs from the current request, the result
+is stale and SHALL be discarded with an `invalidated` disposition whose
+reason is `request-changed`. This disposition carries no FR-360 `value` or
+`basis` and writes no planner result. A stale result SHALL NOT be interpreted as `refuted`,
+`unsupported`, `incomplete`, `inconclusive` or as unavailable input. The
+consumer may settle the current request only through a separate settlement
+invocation. This stale-result disposition is distinct from a valid
+`refuted` result, which answers the same exact request with a checked
+counterexample, and from `unsupported`, which answers it with a typed missing
+capability.
 
 - `value` and `basis` — the FR-360 label and FR-243 basis of the item:
   `proved`/`decisive-witness`, `inconclusive`/`unsettled`,
@@ -517,6 +558,9 @@ carries them (FR-331 "Result entries").
 | FR-492-AC-17 | Over a selected `SysAGRely` invocation with nonempty initial-state and universe references, the component slots retain their original package, clause occurrence, complete subjects and source-authorized assumptions `[[],[0]]`; matching complete premise pairs settle three proved slots and discharge rely slot 2 from guarantee pool 0 using the retained bound declaration. Removing slot 1's assumption refuses `invalid_runtime_input`/`invalid-value` at `/slots/1`; changing only its embedded pair's subject refuses at `/slots/1/result`. | Test |
 | FR-492-AC-18 | Component slot identities carry `component_package` and `assumptions` separately from the closed FR-331 temporal subject. Foreign component packages, same-named foreign clause occurrences and unauthorized peer sets refuse before settlement; source and admitted-package routes preserve the same original identities and discharge links. | Test |
 | FR-492-AC-19 | Contextual settlement inherits the original operation's effective profile/override certification policy and shares its already-spent native accounting owner through binding, admission and settlement. An exhausted or unpaid original owner is not replenished; missing authority refuses. Independent planner limits keep their explicit-request precedence, and admission and settlement use one planner budget. | Test |
+| FR-492-AC-20 | Every inner `filament.planner-result/v1` retains the complete `filament.planner-settlement/v1` request that produced it. A consumer reuses it only when that request equals the current request and the result's discharge record matches the retained request; a changed request marks the answer invalidated without assigning an FR-360 outcome. | Test |
+| FR-492-AC-21 | With the original request unchanged, replacing a result discharge's `by.guarantee` index with another in-range pool index, including a valid result for the same subject, is rejected at that result member without re-settling; the original discharge is accepted. | Test |
+| FR-492-AC-22 | A changed premise pair, pool entry, discharge selection or effective limit makes the prior result stale and invalidated, never `refuted` or `unsupported`; a same-request checked counterexample remains `refuted`, and a same-request missing capability remains `unsupported`. | Test |
 
 ## Dependencies
 
