@@ -1,5 +1,5 @@
 ---
-id: TC-2002
+id: TC-2122
 title: "Planner result identity and staleness"
 type: TC
 relationships:
@@ -7,7 +7,7 @@ relationships:
     type: verifies
 ---
 
-# TC-2002: Planner result identity and staleness
+# TC-2122: Planner result identity and staleness
 
 ## Description
 
