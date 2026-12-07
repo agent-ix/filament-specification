@@ -1472,6 +1472,22 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
             .expect("prove capability has a recorded gap");
         assert!(row.contains("claim-item negotiation"), "{capability}");
     }
+    let back_020 = readme
+        .lines()
+        .find(|line| line.starts_with("| V1-BACK-020 |"))
+        .expect("BACK-020 gap is recorded");
+    assert!(back_020.contains("filament.output.tla2/v1"));
+    assert!(back_020.contains("no public Verus export profile"));
+    let back_021 = readme
+        .lines()
+        .find(|line| line.starts_with("| V1-BACK-021 |"))
+        .expect("BACK-021 gap is recorded");
+    assert!(back_021.contains("complete checked-package value"));
+    let back_022 = readme
+        .lines()
+        .find(|line| line.starts_with("| V1-BACK-022 |"))
+        .expect("BACK-022 gap is recorded");
+    assert!(back_022.contains("item-local implementation-binding results"));
 
     // No vector may claim the removed unrouted-verb refusal.
     assert!(

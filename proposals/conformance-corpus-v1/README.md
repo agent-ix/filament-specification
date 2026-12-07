@@ -325,8 +325,14 @@ records the concrete missing route, input or outcome and its owner. In
 particular, the FSL `tool/prove` adapter accepts `native-prove/1` documents but
 rejects requests that negotiate claim items; its available route therefore
 does not execute the backend capability cases in BACK-001, BACK-002, BACK-014
-or BACK-019. A refusal before the selected capability runs does not establish
-that capability's negative case.
+or BACK-019. The ordinary `language/export` adapter accepts only the TLA+
+output profile, so it cannot ground Verus emission in BACK-020 or the
+implementation-binding decision in BACK-022. BACK-021 has a `language/compile`
+route and a normative malformed-path refusal, but its positive expectation is
+the complete checked-package value and no exact output oracle is available in
+the corpus; inventing that value would not be a conformance vector. A refusal
+before the selected capability runs does not establish that capability's
+negative case.
 
 | Capability | Gap and key |
 | --- | --- |
@@ -347,9 +353,9 @@ that capability's negative case.
 | V1-BACK-017 | SPEC DECISION in the inventory: no owning decomposition declaration, executable encoding or FR-290 kind rule. Key VER-2 (implementation owner, Backlog). |
 | V1-BACK-018 | Registry-seam registration (provider vector `kani-hello`) has no corpus adapter or CLI route. Key QSL-46 (registry, Done; the adapter is the gap). |
 | V1-BACK-019 | The positive recipe is a `native-prove/1` request against an SMT backend registration (cvc5 with Z3 cross-check); the adapter rejects claim-item negotiation, no cvc5 backend is registered and no request document is authored. Key IR-34 (cvc5 backend, Backlog). |
-| V1-BACK-020 | Verus emission needs the ConfigVersion construction, a Verus run and the emitted bytes; the `missing-name` refusal has no authored locus. Key IR-32 (Verus breadth, Backlog). |
-| V1-BACK-021 | The binding result and `malformed-declaration` span are typed library outputs of the SHOP construction; no authored source bytes or adapter. Key QSL-36 (binding, Done; the adapter is the gap). |
-| V1-BACK-022 | `ExportRefusal::Unbound` is an export-seam library result with no corpus adapter. Key QSL-36 (Done; the adapter is the gap). |
+| V1-BACK-020 | The ordinary `language/export` adapter requires `filament.output.tla2/v1`; no public Verus export profile or request exists. The ConfigVersion Verus emission and missing-binding disposition therefore have no consumer route. Key IR-32 (Verus breadth, Backlog). |
+| V1-BACK-021 | `language/compile` can consume the SHOP construction, and FR-450 grounds the malformed `9lives` refusal, but the positive result is the complete checked-package value. No exact checked-package oracle is available in the corpus, so a positive value cannot be authored without guessing. Key STD-706; QSL-36 (binding, Done). |
+| V1-BACK-022 | The ordinary `language/export` adapter requires `filament.output.tla2/v1`; it does not expose item-local implementation-binding results or a Verus emission route. Thus it cannot return the FR-353 `ExportRefusal::Unbound` result for the ParentOrder implementation item. Key QSL-36 (Done; adapter route is the gap). |
 | V1-BACK-023 | The refinement certificate check is a Rust test construction (`World::new`, `certificate(request, 7)`); no adapter or input bytes. Key QSL-662 (core checking, Done; the adapter is the gap). |
 | V1-BACK-024 | The comparator's 256 recorded member verdicts have no corpus form or adapter; the `VV-01` model exists only as a provider vector. Key IR-33 (differential corpus, Backlog). |
 
