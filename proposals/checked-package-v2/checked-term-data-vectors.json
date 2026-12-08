@@ -4958,6 +4958,17 @@
     }
   },
   "body_locations": {
+    "producer_expectations": [
+      {
+        "id": "BL-PS01-nested-option-record-tuple",
+        "trace": ["FSpec-FR-322-AC-540", "FSpec-FR-322-AC-541"],
+        "source": "record Cell { left: Option<Integer>; right: Integer; }\ntuple Pair(Cell, Option<Integer>);\nfunction nested using v(x: Integer): Option<Pair> pure { Some(Pair(Cell { left: Some(x + 1), right: x + 1 }, Some(x + 2))) }\n",
+        "expected_rows": 3,
+        "expected_distinct_applications": 2,
+        "expected_application_visit_counts": [1, 2],
+        "excluded_value_forms": ["option_value", "record_value", "tuple_value"]
+      }
+    ],
     "packages": {
       "f": {
         "capability_report": [
