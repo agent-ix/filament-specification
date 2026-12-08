@@ -70,8 +70,9 @@ structures, but any external consumer receives only the contract.
   Positive and malformed cases exercise wire shapes, joins, and the unavailable
   versus empty-table distinction (FR-322-AC-288 to AC-292).
   The `body_locations.producer_expectations` entries name vectors whose
-  expected rows are checked against FSL's emitter output; these producer
-  expectations are separate from Contract IR's reader vectors.
+  expected rows, distinct application count, excluded value forms, and exact
+  occurrence/term-ordinal pairs are checked against FSL's emitter output; these
+  producer expectations are separate from Contract IR's reader vectors.
 - `schedulability-claim-vectors.json` publishes the closed
   `schedulability_claims` identity rows for FR-482's checked
   `claim`/`schedulability` body. Positive rows use the exact TC-372/CtlFp

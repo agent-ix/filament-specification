@@ -4966,6 +4966,10 @@
         "expected_rows": 3,
         "expected_distinct_applications": 2,
         "expected_application_visit_counts": [1, 2],
+        "expected_application_keys_by_visit_count": [
+          { "visits": 1, "occurrence_term_ordinals": [[0, 0]] },
+          { "visits": 2, "occurrence_term_ordinals": [[0, 0], [1, 0]] }
+        ],
         "excluded_value_forms": ["option_value", "record_value", "tuple_value"]
       }
     ],
