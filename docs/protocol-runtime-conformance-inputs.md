@@ -5,9 +5,8 @@ Protocol and runtime conformance inputs are complete constructions for the
 names the consumer boundary, its positive and adverse inputs, and observations
 required by the owning acceptance criteria.
 
-A construction selector names a complete existing function at a fixed source
-revision, including its transitive local helpers, imported fixtures, model
-resolvers, source identities, snapshot writers and explicit arguments. Preserve
+A construction selector names a complete existing function, including its
+transitive local helpers, imported fixtures, model resolvers, source identities, snapshot writers and explicit arguments. Preserve
 those inputs together. A function's assertions are evidence of the selected
 input, not the authority for its expected behavior: the acceptance criteria
 and the independent reasoning below supply that authority. Private machine
@@ -18,9 +17,9 @@ paths, temporary directory names and captured output are not oracle members.
 `FSL` means the
 [filament-spec-language](https://github.com/agent-ix/filament-spec-language)
 source tree. Paths beginning `it/` are relative to `fsl-analyze/tests/`.
-`Protocol` means the source tree at
-[`8b1dc4ef8d58f87039d41639c81654084706db20`](https://github.com/agent-ix/filament-protocol/tree/8b1dc4ef8d58f87039d41639c81654084706db20).
-These are immutable input-construction references, not dependency moves or
+`Protocol` means the
+[filament-protocol](https://github.com/agent-ix/filament-protocol) source tree.
+These are input-construction references, not dependency moves or
 claims that a different compiler binary executes them.
 
 For a Rust selector, retain the complete enclosing test module and use its
@@ -356,7 +355,7 @@ the bound; timestamp or byte sort cannot supply `retry_of`.
 Adverse: retain the same constructor's one-over retry candidate. Expect
 `AttemptAdmission::RetryBoundExceeded` with bound 2 before retention,
 with unchanged attempt count. Commit and recovery IDs remain different kinds;
-`tests/tc_002_identities.rs::tc_002_newtypes_are_not_interchangeable`
+[`tests/tc_002_identities.rs::tc_002_newtypes_are_not_interchangeable`](https://github.com/agent-ix/filament-protocol/blob/8b1dc4ef8d58f87039d41639c81654084706db20/tests/tc_002_identities.rs#L49)
 constructs all sixteen types for an additional type-boundary comparison.
 
 ### V1-PROT-022 — commit and recovery
@@ -588,10 +587,9 @@ its exact action by FR-822-AC-2 and AC-5; model-state simulation must not be
 mistaken for authority to invoke an external adapter.
 ## Runtime pairs
 
-Runtime paths are relative to the fixed FSL construction source unless another
-repository is named. Protocol paths use the fixed Protocol source above.
-Observation paths use
-[`filament-observation` at `7d8387fbab1a9559410b5a90fac5f9e94dd8aa6e`](https://github.com/agent-ix/filament-observation/tree/7d8387fbab1a9559410b5a90fac5f9e94dd8aa6e).
+Runtime paths are relative to the FSL source tree unless another repository is
+named. Protocol paths are in filament-protocol. Observation paths are in
+[`filament-observation`](https://github.com/agent-ix/filament-observation).
 
 - **V1-RUN-001.** FR-323, FR-550; FR-180-AC-5/TC-209. Copy the four exact
   `examples/model-identity/{run.json,model.fsl,program.fsl,current.json}` files
@@ -663,8 +661,8 @@ Observation paths use
   and refuted terminal records the normative projections are respectively
   (active,completed,"true",closed-scope) and
   (active,completed,"false",decisive-counterexample). For an independent scope
-  mutation use `filament-protocol/tests/tc_004_closure_axes.rs::tc_004_changing_one_axis_changes_no_other`
-  at clean HEAD `8b1dc4ef8d58f87039d41639c81654084706db20`: all_axes_admitting(),
+  mutation use [`filament-protocol/tests/tc_004_closure_axes.rs::tc_004_changing_one_axis_changes_no_other`](https://github.com/agent-ix/filament-protocol/blob/8b1dc4ef8d58f87039d41639c81654084706db20/tests/tc_004_closure_axes.rs#L263):
+  all_axes_admitting(),
   then open each one of Axis::ALL independently. Only the selected established
   fact becomes false; it cannot change another axis. Diagnostic partner:
   `tc_004_an_omitted_axis_refuses_and_is_never_defaulted`, specifically
@@ -699,8 +697,7 @@ Observation paths use
   do not collapse that to a generic unsupported result.
 
 - **V1-RUN-007.** FR-112-AC-1-7/TC-142, FR-113-AC-5,6/TC-143.
-  Use `filament-observation/tests/authority.rs` at clean HEAD
-  `7d8387fbab1a9559410b5a90fac5f9e94dd8aa6e`:
+  Use `filament-observation/tests/authority.rs`:
   `tc011_adjacent_windows_count_the_shared_boundary_exactly_once` and
   `tc011_closed_snapshot_uses_only_its_explicit_member_population` are complete
   constructor selectors (including all admitted authority dependencies).
@@ -741,9 +738,8 @@ Observation paths use
   REFUNDS and no value, as
   `source_relationship_members_distinguish_empty_and_incomplete_extents` fixes.
   Wrong-order/ambiguity input constructors and exact typed refusal cases are
-  `filament-observation/tests/admission.rs::tc005_relationship_correlation_has_four_exact_outcomes`
-  and `tc005_relationship_construction_refuses_unknown_reversed_and_foreign_inputs`
-  at the observation pin above. Missing is incomplete; conflicting and
+  `filament-observation/tests/admission.rs::tc005_relationship_correlation_has_exact_outcomes`
+  and `tc005_relationship_construction_refuses_unknown_reversed_and_foreign_inputs`. Missing is incomplete; conflicting and
   ambiguous refuse. Do not mislabel complete-empty optional navigation as
   missing required correlation. In `canonical_argument_reference(type_identity,key)`
   retain the constructor's `universe` and hex-encoded `identity`, replacing
@@ -1085,9 +1081,9 @@ Observation paths use
   so the corpus must not invent a product code/cause/locus for these outcomes.
 
   The effect observation is a separate admitted QObs input, never T1 relabelled.
-  Use the complete pinned constructor
-  `filament-observation/tests/authority.rs::qualified_with_window_and_closure("window:O1","closure-definition:windows")`
-  at `7d8387fbab1a9559410b5a90fac5f9e94dd8aa6e`: it binds source:payments,
+  Use the complete constructor
+  `filament-observation/tests/authority.rs::qualified_with_window_and_closure("window:O1","closure-definition:windows")`:
+  it binds source:payments,
   schema:refund/v1, binding:refund, signal:refund, order:O1, USD12.00,
   event-time10, ingestion11, complete declared window and exact producer
   authority. Feed its actual admitted observation through that owner's

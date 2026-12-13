@@ -243,8 +243,7 @@ consumer, outcome and owning acceptance criterion when creating a vector.
 Section 7 contains 25 capabilities, including BACK-025. Section 8 contains
 seven EVID and eleven TOOL capabilities. The existing grounded pairs are
 BACK-025 and TOOL-002/004; TOOL-010 has its analysis positive and a recorded
-refusal gap. BACK-005's former pair was a route snapshot of the unrouted
-`prove` refusal and is now a recorded gap. The remaining set is 24 BACK plus
+refusal gap. BACK-005 is a recorded gap. The remaining set is 24 BACK plus
 15 EVID/TOOL pairs: **39 pairs**, with TOOL-010's refusal also open.
 The section-8 remainder is seven EVID plus eight TOOL pairs.
 
@@ -255,8 +254,7 @@ execution adapter or unverified flip dependency is an implementation evidence
 gap, kept separate from a missing rule. An absent implementation key is not
 supplied by guessing an audit-register row.
 
-The former BACK-005 pair was a tool/`prove` route snapshot and is removed. A
-later request uses `operation-contract` for the state-invariant clause under
+A BACK-005 `prove` request uses `operation-contract` for the state-invariant clause under
 [FR-833](../spec/functional/tooling/FR-833-carry-prove-requests-and-results-as-documents.md#conformance-vector-applicability).
 BACK-025 remains a language/`export` pair. Their corpus inputs and outcomes
 remain owned by their existing vectors.
@@ -280,7 +278,7 @@ completed source slices are listed below; tracker status alone is never a staged
 runtime refusal. Missing selected runs/adapters remain execution work.
 
 V1-BACK-005 has no recipe here. It is a recorded gap in the
-[corpus README](../proposals/conformance-corpus-v1/README.md) (STD-706): its
+[corpus README](../proposals/conformance-corpus-v1/README.md): its
 routed forms are `generate` with target `proof-harness` (FR-834-AC-19/20) or a
 `prove` `operation-contract` invariant request (FR-833), and no AC fixes an
 observable positive or refusal value for a corpus source.
@@ -328,8 +326,7 @@ maps and reachable dependencies are preserved, with no cycle or array-index
 reference. **Refusal:** reorder one application node's dependencies out of
 ascending node-ID order; the I04 reader refuses `invalid_semantic_graph`
 before lowering/target emission. This is the concrete reader/lowerer pair,
-not an invented unsupported node. IR-172/173 are Done; no future whole-row
-lowering flip is inferred.
+not an invented unsupported node.
 
 #### V1-BACK-004 — typed IR execution outcomes
 
@@ -345,8 +342,7 @@ separate family cases, not execution inferred from an all-node package.
 **Refusal:** select `--engine nonexistent`; reject unknown argument, exit 20.
 Selecting a named but unlinked `aot`/`jit` rejects unsupported before stages,
 exit 21, without fallback. Compare typed library outcomes at that boundary;
-no universal CLI refusal spelling is necessary. IR-94/95 are Done; extra
-family coverage and selected-build execution remain corpus work.
+no universal CLI refusal spelling is necessary.
 
 #### V1-BACK-006 — native counterexample replay
 
@@ -361,8 +357,7 @@ expect Witness Inconclusive, disagreement Violation versus Success, no found
 change. Input replay remains `reproduced-without-witness` and is not substituted.
 Provider `kani-outcome-refuted-transcript` is only a wire shape: its decoded
 literal COUNTEREXAMPLE and proof stub are not admitted replay input.
-IR-92 owns replay breadth/materializing the retained backend receipt; no
-constructor execution or captured receipt is claimed here.
+No constructor execution or captured receipt is claimed here.
 
 #### V1-BACK-007 — OCL output accounting
 
@@ -380,8 +375,7 @@ It remains a checked Boolean invariant; the profile marks denominator-2
 rationals unrepresented, with no generated region and source-bound cause.
 Do not create an ill-typed Integer/Rational mixed comparison.
 Assert the typed FR-298 disposition/no-region at the mapper, not an invented
-CLI refusal. IR-99 Backlog owns OCL breadth; IR-91 owns common packaging.
-No measured current mapper refusal is inferred from those statuses.
+CLI refusal.
 
 #### V1-BACK-008 — SysML/KerML output accounting
 
@@ -397,8 +391,7 @@ obligation identity. **Adverse:** append and select only
 under the complete source's existing header/domain selection. This explicit
 pre/post-anchored operation clause is outside the profile; report
 `unrepresented` and no replacement model/output region. Assert that typed
-mapping result; no CLI wrapper is required. IR-98 Backlog owns mapper breadth,
-IR-91 the common output obligations; no current refusal is fabricated.
+mapping result; no CLI wrapper is required.
 
 #### V1-BACK-009 — FRETish output accounting
 
@@ -414,7 +407,6 @@ all clock/period/trigger/completeness premises retained in its FR-298 record.
 is exactly `{unrepresented, refused}`, with no substitute sentence. The
 set is the profile's oracle; choosing one member as universal behavior
 would invent policy. A corpus adapter may assert that allowed set directly.
-IR-97 Backlog owns FRETish breadth; no observed staged refusal is asserted.
 
 #### V1-BACK-010 — immutable deterministic packages
 
@@ -431,7 +423,6 @@ region end to `target_text`'s UTF-8 byte length plus 1. Assembly refuses the
 out-of-range region and returns no partial package. Separately changing one
 semantic target byte cannot preserve package equality. These are direct
 FR-299 assembly/equality assertions, requiring no new CLI diagnostic.
-IR-91 Backlog is verified breadth ownership, not an observed missing result.
 
 #### V1-BACK-011 — complete obligation accounting
 
@@ -443,8 +434,7 @@ its two generated regions. **Positive:** exactly one ordered accounting
 record for Low, with no unrequested obligation. **Refusal:** replace only
 `records` by `[]` while retaining the Low request; refuse assembly with no
 partial package, never infer preservation. The existing typed assembler
-failure is the oracle; no universal CLI code is needed. IR-91 Backlog owns
-the common output breadth.
+failure is the oracle; no universal CLI code is needed.
 
 #### V1-BACK-012 — external text cannot gain native authority
 
@@ -457,8 +447,7 @@ owns the claim; a target parser's structural observation cannot promote it
 to native semantic authority. **Adverse:** the proposed generated-authority
 edge violates FR-122-AC-5/FR-124-AC-5 and is rejected by the authority-chain
 inspection. This is an integrity/audit verdict; it creates no generic
-external-import API or `.native` syntax. IR-91 Backlog owns breadth; no
-program-level refusal or future language-rule decision is required.
+external-import API or `.native` syntax.
 
 #### V1-BACK-013 — production and qualification runtime containment
 
@@ -472,7 +461,7 @@ Java/Node/Electron runtime to that manifest's owned semantic path; NFR-061
 containment inspection fails. Observer failure refuses only observation,
 leaving package bytes unchanged. This row's normative owner is NFR-061,
 not an absent program-level FR/AC; audit verdicts require no invented CLI
-code/locus. IR-91 Backlog owns common breadth.
+code/locus.
 
 #### V1-BACK-014 — exact unsupported capability refusal
 
@@ -497,8 +486,7 @@ output. Unlike FR-352-AC-23's locus alone, this supplies the entire envelope.
 exact quantifier/deciding element/index/path assigned below. The strict
 reader admits the complete record. **Refusal:** change only `format` to
 `native-run-result/1`; the direct reader returns `UnsupportedFormat` before
-shape consumption ([FR-352-AC-2](../spec/functional/foundation/FR-352-mint-native-run-result-witness-wire.md#acceptance-criteria)). No CLI wrapper is required. QSL-45's producer
-and strict-reader work is Done; the chosen vector still needs qualification.
+shape consumption ([FR-352-AC-2](../spec/functional/foundation/FR-352-mint-native-run-result-witness-wire.md#acceptance-criteria)). No CLI wrapper is required.
 
 #### V1-BACK-016 — no wire substitution
 
@@ -510,7 +498,6 @@ record unchanged. **Refusal:** change only its identifier to
 the same strict reader. Refuse `unsupported-version` before consumption;
 the existing library represents the changed identifier as `UnsupportedFormat`.
 A witness consumer regenerates against `/2`, never inferring it from payload.
-QSL-45 is Done; no future semantic flip follows from a missing corpus adapter.
 
 #### V1-BACK-017 — decomposition implication
 
@@ -521,8 +508,7 @@ explicitly adds no generic implication kind. [FR-485-AC-1](../spec/functional/ir
 belongs to a refinement simulation and does not assign other declarations a
 kind. First define that owner and mapping, then its concrete positive and
 refusal cases. The inventory's absent-backend `unsupported` warning cannot
-name an invented capability. VER-2 is its verified Backlog implementation owner, but its historical
-FR-177 reference now names protocol refinement and supplies no generic
+name an invented capability. Its FR-177 reference names protocol refinement and supplies no generic
 decomposition rule. No exact owning FR/AC or executable input is established.
 
 #### V1-BACK-018 — registration catalog
@@ -535,7 +521,6 @@ manifest at the registry seam. **Refusal:** change only `domains` to `[]`;
 return `invalid_capability` / `invalid-domains`, keyed by backend, admitting
 no descriptor. This row tests catalog registration/negotiation; it does not
 require inventing a selectable prove claim or an extra catalog wire.
-QSL-46 registry work is Done; selected-vector execution remains unclaimed.
 
 #### V1-BACK-019 — SMT registration and forms
 
@@ -562,8 +547,6 @@ rebuilds the query from that input rather than trusting caller query text. **Pos
 not the solver verdict. **Refusal:** request induction from a descriptor
 advertising only quantification (`SMT-04`); `unsupported_projection` /
 `unsupported-requested-capability`, warning naming induction, no artifact.
-IR-34 Backlog owns backend breadth; existing solver paths/QSL-3908 are Done.
-Neither status supplies a measured current row refusal.
 
 #### V1-BACK-020 — Verus emission with explicit bindings
 
@@ -581,8 +564,7 @@ implementation satisfies that contract. Record actual Verus version/options.
 generation. Keep an independently bound bump item to observe its unchanged
 export result. TC-267 `VER-01` is a separate absent-Verus-verification case:
 retain an already SMT-proved settlement/certification and warn, never erase
-that proof. IR-32 Backlog owns Verus breadth; binding/export itself has
-completed QSL-36/512/513/514 implementations.
+that proof.
 
 #### V1-BACK-021 — abstraction declaration checking
 
@@ -599,7 +581,6 @@ path to `9lives`; `invalid_model_binding` / `malformed-declaration` names
 that malformed segment and exact span, with no checked relation.
 TC-410 `AD-01` is related three-binding coverage, not a complete domain input.
 This pair exercises source compile/check; no proof kind is requested.
-QSL-36/512/513/514 are Done; no future binding flip is inferred.
 
 #### V1-BACK-022 — refuse an unbound referenced model element
 
@@ -615,7 +596,6 @@ object binding; ParentOrder returns `ExportRefusal::Unbound`, catalog
 owning package. The subset declaration itself checks; the referring item
 fails before generation, with no approximation. This instantiates TC-268
 `AB-01` at the actual export seam, independently of any future Verus engine.
-QSL-36/512/513/514 are Done; selected corpus execution remains unclaimed.
 
 #### V1-BACK-023 — core-checked certification
 
@@ -630,8 +610,7 @@ builders, rather than assuming TB-01 contains proof bytes.
 extraction proof fail `ProofStepInvalid` at `ProofStep {part: step_part(commit),
 index: 1}`; settlement is `Inconclusive(CertificateRejected {rule, at})`,
 never proved. A missing certificate is `uncertified`, not that rejection.
-Core checking is delivered in QSL-662/QSL-1231; a historical Carcara ticket
-is not a blanket future flip. No run of this selected construction is claimed.
+No run of this selected construction is claimed.
 
 #### V1-BACK-024 — independent SMT/native parity
 
@@ -647,7 +626,7 @@ corpus covers only that advertised form, removing its only member refuses
 coverage naming the missing form under FR-355-AC-6. A complete multi-form
 backend needs one member per additional advertised form; this one case
 cannot establish its broader coverage. Typed comparator assertions need no
-new CLI/report wire. IR-33 Backlog is the verified differential-corpus owner.
+new CLI/report wire.
 
 ## 8. Evidence, qualification, tooling and ecosystem
 
@@ -676,15 +655,9 @@ new CLI/report wire. IR-33 Backlog is the verified differential-corpus owner.
 
 The remaining set is exactly EVID-001/003/004/006/007/008/009 and
 TOOL-001/003/005/006/007/008/011/012. Preserve TOOL-004's existing corpus
-pair and TOOL-002's and TOOL-010's analysis positives. The unrouted
-`prove`/`generate` refusal snapshots are replaced (STD-706, STD-707); see the
-corpus README.
+pair and TOOL-002's and TOOL-010's analysis positives.
 
-As in section 7, these recipes do not claim new compiler executions.
-VER-4 is verified ownership for EVID-001/003/004/006, and IR-92 for replay
-breadth. OBS-6 primarily owns EVID-002/005 and is not a direct EVID-001 flip.
-EVID-007/008/009 have completed source-backed implementations; a missing
-selected corpus run or adapter is not a staged semantic refusal.
+As in section 7, these recipes do not claim new compiler executions. A missing selected corpus run or adapter is not a staged semantic refusal.
 
 #### V1-EVID-001 — typed evidence attachment
 
@@ -695,12 +668,11 @@ A discharge path starts at the claim, reaches independent evidence and ends
 at the decision, retaining scope and provenance. **Refusal:** replace only
 the attachment's subject identity with its run identity; refuse cross-kind
 substitution. A cycle without independent evidence remains unresolved.
-**DECIDED (STD-778):** FR-310 now defines the `evidence-attachment/1` document
+FR-310 defines the `evidence-attachment/1` document
 (typed identities, closed relations with an endpoint-kind table, scope and
 provenance) and its result, and refuses cross-kind attachment with
 `invalid_evidence_attachment` / `kind-mismatch` (FR-310-AC-4 to AC-6).
-Fixtures `evid-001-*` are hand-derived from that wire and held, with no vector, until a consumer
-(QSL-4237) confirms them. Execution remains unverified.
+Fixtures `evid-001-*` are hand-derived from that wire and held, with no vector, until a consumer reads that wire.
 
 #### V1-EVID-003 — complete independently authored vectors
 
@@ -713,9 +685,7 @@ rejects vector index 0 for its missing required class member. At the
 qualification boundary remove a required positive vector while retaining
 its primary row/scope: qualification retains a missing-vector gap.
 FR-311/336 already define both observations; assembling the full independent
-inventory corpus is evidence work, not a new schema-failure policy. VER-4
-Backlog owns independent intake/ledger breadth; QSL-603 qualification runner
-is Done, QSL-2049 CI coverage is separate.
+inventory corpus is evidence work, not a new schema-failure policy.
 
 #### V1-EVID-004 — independent qualification scopes
 
@@ -730,8 +700,7 @@ neither discharges the other or system qualification. **Adverse:** change
 the required language positive result to `unsupported`; its selected scope
 now retains that gap and cannot be complete. The report comparison consumes
 those typed statuses; it does not invent source execution or schema bytes.
-VER-4 Backlog owns the independent ledger; existing scoped runner work is
-Done under QSL-603. No missing universal CLI failure document blocks this pair.
+No missing universal CLI failure document blocks this pair.
 
 #### V1-EVID-006 — replayable counterexample lineage
 
@@ -747,12 +716,11 @@ is a closed-shape example, explicitly not an executable proof/lineage fixture.
 **Refusal:** remove one required parameter assignment; refuse before
 execution under FR-197-AC-20. A minimization changing domain validity or the
 scoped failure fails lineage preservation, never silently changing the claim.
-**DECIDED (STD-778):** FR-312 now defines the `counterexample-lineage/1`
+FR-312 defines the `counterexample-lineage/1`
 document (ordered revisions with parent, transformation, assignments,
 `domain_valid`, scoped `failure` and `redacted` fields) and its result
 (FR-312-AC-4 to AC-6). Fixtures `evid-006-*` are hand-derived
-from that wire and held, with no vector, for the consumer tracked by QSL-4237.
-VER-4 and IR-92 are verified Backlog owners for ledger/lineage and replay breadth. Runtime replay support alone
+from that wire and held, with no vector, until a consumer reads that wire. Runtime replay support alone
 does not establish this evidence boundary; no lineage run is verified.
 
 #### V1-EVID-007 — exact decisive witness components
@@ -770,9 +738,7 @@ its deciding integer is 600, index 1, and its quantifier/path are retained.
 reader refuses naming `trace_position`. Removing request
 `assessed_root.observation` instead gives `invalid_runtime_input` /
 `missing-member` naming observation ([FR-351-AC-8](../spec/objects/protocol/FR-351-separating-witness-record.md#acceptance-criteria)).
-QSL-45/519/1897/2428 are completed implementation history, not future flips.
-QSL-4097 is a clause-result qualification-adapter dependency, not an absent
-witness engine. The recipes do not claim a new qualification run.
+The recipes do not claim a new qualification run.
 
 #### V1-EVID-008 — family-neutral witness shape
 
@@ -791,8 +757,7 @@ top-level witness/decisive; its temporal counterexample stays in
 `disposition.temporal` (FR-352-AC-10).
 **Refusal:** add `index: 0` to the complete protocol record; the strict reader
 refuses naming `index` (FR-352-AC-15). This exact family-assignment assertion
-needs no new envelope/CLI policy. QSL-45/519/1897/1632 are Done; cross-family
-qualification and the QSL-4097 clause adapter remain separate execution work.
+needs no new envelope/CLI policy.
 
 #### V1-EVID-009 — witness-free incomplete outcomes
 
@@ -807,8 +772,7 @@ reader refuses basis/witness disagreement. Independently remove `value`
 from the incomplete outcome; refuse naming `value`. This is a direct reader
 pair, with no invented CLI wrapper. Cancellation and unsupported results are
 additional [FR-351-AC-3](../spec/objects/protocol/FR-351-separating-witness-record.md#acceptance-criteria)/4 witness-free cases, not inferred from this zero-work
-input. QSL-45/519/3543 are Done; QSL-4097 is the current clause qualification
-adapter dependency, not a semantic flip.
+input.
 
 #### V1-TOOL-001 — typed Rust lifecycle
 
@@ -847,7 +811,7 @@ versioned renderer profile. Repeated rendering has byte-equal output,
 source-region and loss records. **Adverse:** select an absent subject, or
 exhaust the explicit bound; refuse unknown/unsupported selection, or report
 incomplete with omitted frontier, never partial equivalence.
-**DECIDED (STD-778):** FR-304 now defines the `view-request/1` document: a view
+FR-304 defines the `view-request/1` document: a view
 kind of FR-298 (`package`, `node`, `outcome`, `counterexample`, `trace`,
 `state-graph`), a subject, a finite `bound` and a renderer form (`json`,
 `text`, `dot`) under the view's own profile (FR-304-AC-4 to AC-6). Renderer
@@ -855,8 +819,7 @@ identities are FR-298's forms; no other renderer is defined. The result
 `view-result/1` carries `complete`, `rendered`, `regions` and the omitted
 frontier. Existing routed handoff inspection is not
 general semantic-view support; `fsl render` and `fsl query` are `unknown verb`
-(exit 20) on driver 5472f909, so no semantic-view execution is verified and no
-vector is authored (QSL-4237).
+(exit 20) from the `fsl` CLI, so no vector is authored.
 
 #### V1-TOOL-006 — explicit plugin contract
 
@@ -1076,11 +1039,7 @@ explicit adverse replay check, never claimed as backend-found falsification.
 The separate `tc_035_a_playback_that_does_not_decode_is_refused_before_the_call_site`
 constructor covers malformed harness/count/width with its typed decode refusal.
 
-IR-92 owns materializing the backend receipt/replay vector for the corpus;
-if immutable retained bytes or an expanded stage-limit table are required,
-that existing owning-lane execution must capture them. The constructor is
-fully specified here; it does not assert that such artifacts were generated
-or checked during this PR. Input-only replay remains independent evidence.
+The constructor is fully specified here; it does not assert that a backend receipt or replay vector was generated or checked. Input-only replay remains independent evidence.
 
 #### Refinement certificate construction
 
@@ -1243,48 +1202,14 @@ main's `"L"` token. Independently insert `version "1.0.0"` after that token:
 refuse `invalid_syntax` / `unexpected-token` at `version`, before evaluation.
 Compute source regions from these exact bytes.
 
-### Verified implementation ownership
-
-Structured tracker reads on 2026-12-03 returned the following ownership and
-status. A Backlog owner is a breadth dependency, not proof a selected request
-currently refuses. Done is implementation history, not a run of these new
-recipes. Only the pre-read prove snapshot has a measured staged outcome here.
-
-| Capability slice | Verified owner/status | Meaning for these recipes |
-| --- | --- | --- |
-| BACK-003 | IR-172/173 Done | Existing lowering/reader slices. |
-| BACK-004/014 | IR-94/95 Done | Existing exact execution-oracle slices. |
-| BACK-006, EVID-006 | IR-92 Backlog | Complete counterexample replay/minimization breadth. |
-| BACK-007 | IR-99 Backlog | OCL mapper breadth. |
-| BACK-008 | IR-98 Backlog | SysML/KerML mapper breadth. |
-| BACK-009 | IR-97 Backlog | FRETish mapper breadth. |
-| BACK-007–013 | IR-91 Backlog | Common output/accounting/containment breadth. |
-| BACK-015/016 | QSL-45/3630/3666 Done | Existing result producer/reader slices. |
-| BACK-017 | VER-2 Backlog | Owner exists; generic kind rule still missing. |
-| BACK-018 | QSL-46 Done | Existing registry surface. |
-| BACK-019 | IR-34 Backlog; QSL-3908 Done | Backend breadth; existing solver settlement. |
-| BACK-020 | IR-32 Backlog | Verus emission breadth. |
-| BACK-021/022 | QSL-36/512/513/514 Done | Existing binding/export seam. |
-| BACK-023 | QSL-662/1231 Done | Existing core certificate checker. |
-| BACK-024 | IR-33 Backlog | Differential corpus breadth. |
-| EVID-001/003/004/006 | VER-4 Backlog | Evidence attachment/independent ledger breadth. |
-| EVID-003/004 | QSL-603 Done | Existing scoped qualification runner. |
-| EVID-007/008/009 | QSL-45/519/1897 Done | Existing state/protocol witness slices. |
-| EVID-007 comparisons | QSL-2428 Done | Existing comparison witness extension. |
-| EVID-008 temporal | QSL-1632 Done | Resolved temporal witness placement. |
-| EVID-009 limit payload | QSL-3543 Done | Existing bound/setting payload. |
-| Clause corpus execution | QSL-4097 In Progress | Adapter retains item/witness/provenance. |
-
 ### Remaining decisions and input dependencies
 
 **SPEC DECISION:** BACK-017 still lacks its generic decomposition declaration,
 subject/query and declaration-to-kind rule. Each row identifies that precise
-boundary. EVID-001, EVID-006 and TOOL-005 were decided by STD-778 (FR-310-AC-4
-to AC-6, FR-312-AC-4 to AC-6, FR-304-AC-4 to AC-6); their consumers are
-tracked by QSL-4237. Existing semantic rules are not
+boundary. EVID-001, EVID-006 and TOOL-005 are decided in FR-310-AC-4 to AC-6, FR-312-AC-4 to AC-6 and FR-304-AC-4 to AC-6. Existing semantic rules are not
 reopened merely because a fixture, CLI wrapper or qualification adapter is absent.
 
-**DECIDED (STD-779, STD-780):** the verdict wires of V1-PROT-017, 019, 020, 021
+The verdict wires of V1-PROT-017, 019, 020, 021
 and 022 are fixed in FR-059 "Recording obligation entries on the wire"
 (FR-059-AC-8 to AC-14, FR-056-AC-6, FR-057-AC-9, FR-058-AC-11 and AC-12).
 017 is the `channel-premise` entry (`pending`, `satisfied`, or `violated` with
@@ -1295,13 +1220,9 @@ and 022 are fixed in FR-059 "Recording obligation entries on the wire"
 022 adds the three ordering violations and, in an open recording, `pending`
 with `awaiting` for a missing input. They extend the
 FR-990 `obligations` entry of the `filament-outcome/1` result; no FR-271 code
-is added. The consumer work, including the FSL FR-990, FR-895 and FR-636
-amendment, is QSL-4281 (compensation entries) and QSL-4282
-(corpus subject and vectors). No vector exists for any of the five rows.
+is added. No vector exists for any of the five rows.
 
-BACK-006 now has a complete reproducible backend-origin constructor. IR-92
-owns materializing its real backend receipt and any expanded limit table
-required by the vector lane; no newly generated receipt or execution is claimed.
+BACK-006 has a complete reproducible backend-origin constructor; no generated receipt or execution is claimed.
 No placeholder or Input-only replay is promoted to backend Witness evidence.
 Missing runs and corpus adapters are execution work under these recipes, not
 specification decisions or evidence of semantic unavailability.
