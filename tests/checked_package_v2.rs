@@ -8025,11 +8025,11 @@ fn tc_233_state_clause_is_a_catalogued_operation_the_schemas_enumerate() {
     assert_eq!(read_package_semantics(&package, &catalog), Ok(()));
 }
 
-/// The node in `package` whose `node_tag` and `semantic_form` are given.
 #[trace("FR-341-AC-22")]
 #[test]
 fn imported_operation_clause_membership_has_a_closed_unsigned_position() {
     let schema = parsed_fixture(SCHEMA);
+    assert_eq!(schema["$defs"]["ImportedOperationClause"]["properties"]["position"]["maximum"].as_u64(), Some(u64::MAX));
     let member_schema = schema_for_def(&schema, "OperationMember");
     let body_schema = schema_for_def(&schema, "StateClauseBody");
     let package = parsed_fixture(POSITIVE_CLAUSE_OPERATIONS);
@@ -8046,6 +8046,7 @@ fn imported_operation_clause_membership_has_a_closed_unsigned_position() {
         json!({"position": -1}),
         json!({"position": 0.5}),
         json!({"position": "0"}),
+        json!({"position": 1000000000000000000000000000000_f64}),
         json!({"position": 0, "operation": "guessed"}),
         json!(null),
     ] {

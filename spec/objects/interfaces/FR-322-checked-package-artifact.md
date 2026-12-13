@@ -215,7 +215,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | refinement_step_rows | absent exactly when no relation/refinement node has a steps entry; else a nonempty array |
 | checked_term_data | optional closed carrier; absent means its arrays are empty, subject to required row coverage |
 | temporal_clause_names | absent exactly when the graph has no temporal/temporal_clause node; see Field sources |
-| claim_names | absent exactly when the graph has no state/state_clause, relation/refinement, correspondence/component_composition or claim node other than a claim/value_validity or claim/operation_contract record node; see Field sources |
+| claim_names | absent exactly when the graph has no name-eligible state/state_clause, relation/refinement, correspondence/component_composition or claim node other than a claim/value_validity or claim/operation_contract record node; imported-operation state clauses are not name-eligible (FR-341); see Field sources |
 | protocol_correlation_occurrences | optional array (FR-831); absent means the authored correlation provenance is unavailable, never empty; present is complete, and `[]` only when every eligible control occurrence has an empty `related`; outside every identity preimage |
 | type_invariant_forms | optional array ([FR-832](FR-832-carry-checked-type-invariant-facts.md)); absent means checked type-invariant facts are unavailable, not empty; present is complete for the selected model documents and lends the original clause, receiver, Boolean body and effective-type applicability |
 | schedulability_claims | optional; when present a non-empty array of closed rows with {declaration, occurrence, task_set, release_bindings, mode_switch_bindings}; the two binding arrays are present and may be empty |
@@ -1946,7 +1946,10 @@ term_ordinal, region, location}`. `root` is exactly `{declaration, occurrence,
 slot}`: `declaration` is a local claim-bearing node, `occurrence` is its
 zero-based `claim` occurrence ordinal, and `slot` selects one of its admitted
 body slots below. The root occurrence has its exact `claim_names` or
-`temporal_clause_names` row and `declaration_region`. A body wrapper is never
+`temporal_clause_names` row and `declaration_region`, except for FR-341's
+imported operation clause. That clause's single claim occurrence is directly
+eligible for its `state_condition` root and its genuine model `source_map`
+region supplies the enclosing region without a name row. A body wrapper is never
 an owning declaration. Each row's `application` is the local node reached by
 the explicit `visit` of that slot, `occurrence` is one of that node's existing
 `expression` occurrences, and `region` is the selected `SourceRegion` of that
@@ -5785,12 +5788,17 @@ the member is not a graph node, changes no `node_id`, no node and no
 holds no claim-bearing node is unchanged, and the member is added beside the
 existing rows.
 
-`claim_names` is absent when the graph has no `state`/`state_clause`,
+`claim_names` is absent when the graph has no name-eligible `state`/`state_clause`,
 `relation`/`refinement`, `correspondence`/`component_composition` or `claim` node other than a `claim`/`value_validity` or `claim`/`operation_contract`
 node (a compiler-derived requirement record that no source declaration
 introduces and no request names, FR-825), and otherwise is a non-empty array
 with one row for every `declaration` or `claim` occurrence through which a
-source declaration introduces such a node. Each row is exactly:
+source declaration introduces such a node. A state clause carrying FR-341's
+`imported_operation` is not name-eligible: it has no unit declaration, is
+excluded from name-row coverage and lookup, and a supplied `claim_names`
+row targeting it refuses `invalid_package`/`invalid-value` at that row's
+`declaration`. Its authenticated claim occurrence remains directly eligible
+for consuming-use coverage as defined above. Each ordinary name row is exactly:
 
 ```json
 {
@@ -5929,8 +5937,8 @@ visits rows in array order and checks each in full before the next:
    order. Rows with one declaration key are one declaration and never
    duplicates of each other.
 
-After every row has passed, a claim-bearing node occurrence with no row, or
-a missing member in a graph that holds a claim-bearing node, refuses
+After every row has passed, a name-eligible claim-bearing node occurrence with no row, or
+a missing member in a graph that holds a name-eligible claim-bearing node, refuses
 `invalid_package`/`invalid-value` at `/claim_names`. Then, for each
 `qualified_name` in order of its first row, a name whose rows name two or more
 nodes and that has no own node (no node's declaration set is strictly

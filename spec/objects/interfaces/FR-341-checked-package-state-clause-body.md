@@ -189,17 +189,53 @@ that names no operation is refused earlier by FR-342's operation join as
 a missing position, extra member, negative, fractional or out-of-range
 position, fails the published schema as `malformed_wire` at that member.
 
-For each distinct (resolved original operation, clause kind), positions
-SHALL be unique and exactly the integer interval `0..n`, excluding `n`,
-where `n` is that group's clause count. The reader SHALL first refuse a
-duplicate as `ambiguous_declaration`/`ambiguous-name` at the second clause
-in ascending node-id order claiming the position. After all duplicate
-checks pass, a group with a gap refuses
-`invalid_model_binding`/`malformed-declaration` at its first clause in
-ascending node-id order; groups are checked in that same first-clause order.
-An operation with no clauses has no imported nodes and an empty interval.
-Different kinds and operations each restart at zero. The reader SHALL
-return no admitted package on any of these failures.
+For each selected model's own operation and each kind, the reader SHALL
+derive the expected position set independently from that operation's
+original `pre` or `post` list. Each list entry resolves its clause id against
+the declaring type's `clauses[]`, as
+[FR-208](../foundation/FR-208-filament-meaning-vocabulary.md#operation-contracts)
+requires. An entry whose admitted language is `filament` contributes its
+original list index to the expected set; an admitted foreign-language entry
+contributes none. For example, `[OCL, filament]` expects only position 1,
+not position 0. The raw clause text is never parsed by this membership
+check. The index preserves authored association; evaluation order remains
+ascending clause id under FR-208, independently of list, graph and row order.
+
+The reader SHALL first refuse a duplicate (resolved original operation,
+kind, position) as `ambiguous_declaration`/`ambiguous-name` at the second
+clause in ascending node-id order claiming it. After all duplicate checks
+pass, a supplied position outside the expected set refuses
+`invalid_model_binding`/`malformed-declaration` at that supplied clause,
+checked in ascending node-id order. Then the reader SHALL compare the exact
+expected set with supplied membership for every selected own operation,
+including operations with no submitted row or anchor. A missing expected
+position refuses `invalid_model_binding`/`malformed-declaration` at
+`/lock/model_selections/{i}`, the selected model's row, without a node locus
+when no corresponding graph node exists. Missing checks run by ascending
+selected-model identity, original operation declaration identity, kind
+(`precondition` before `postcondition`) and numeric position. Thus a missing
+middle, final clause, whole kind or whole operation is refused. An operation
+with no Filament clauses expects no imported nodes. Skipped foreign entries
+never justify a missing Filament clause. No failure returns an admitted
+package or a partial membership set.
+
+Each imported clause SHALL carry exactly one `claim` occurrence at ordinal
+zero, sourced from the original selected model clause's expression region,
+with its genuine `source_map` entry. It introduces no unit declaration and
+has no `claim_names` row or requestable name. FR-322's consuming-use location
+rules admit this occurrence directly as an imported `state_condition` root:
+the root's `declaration` is this clause node and its `occurrence` is zero;
+its enclosing region is this claim occurrence's model source region. The
+producer SHALL capture every required application visit under that root
+using the existing `use_locations` rows, preserving the original expression
+occurrence, selected model source region and source-relative path deltas.
+An authenticated `ModelOperationClause` root is resolved by operation,
+kind and original position, never a synthetic unit name. Existing original
+source/embedding authority applies. The producer SHALL refuse emission if
+that authority or original capture is unavailable, rather than invent a
+unit claim, region or path. An imported-only package therefore needs no
+`claim_names`, while ordinary named clauses beside it retain their normal
+lookup and location coverage.
 
 The imported marker and position are part of the state-clause body and
 structural identity. After the clause-kind segment in the application path,
@@ -463,7 +499,8 @@ non-Boolean node each refuse `ill_typed`/`operator-ineligible`.
 | FR-341-AC-21 | An imported operation with two kept requires and one kept ensures emits precondition positions 0 and 1 and postcondition position 0 through the existing state-clause and no-point anchor shapes. The exact selected model, original own operation, checked Boolean condition, parameter types/order and result binder survive reading and writing; no raw source parsing supplies them. Equal conditions at requires positions 0 and 1 remain different structural nodes. | Test |
 | FR-341-AC-22 | The schema admits imported_operation exactly as the closed object {position: u64}. A missing position, additional member, negative, fractional or greater-than-u64 position is malformed_wire; no implicit position is admitted. An ordinary clause without this member retains its existing shape and means no imported membership. | Test |
 | FR-341-AC-23 | An imported clause naming no operation refuses missing_declaration/missing-name through the anchor join. Imported membership on an invariant or constraint, a source-declared context, or any point-bearing clause/anchor refuses invalid_model_binding/malformed-declaration at the clause node, after earlier joins. No failure returns an admitted package. | Test |
-| FR-341-AC-24 | Two imported clauses at one resolved operation/kind/position refuse ambiguous_declaration/ambiguous-name at the second by node-id order. After duplicate checks pass, positions [0,2] or [1] refuse invalid_model_binding/malformed-declaration at the first clause of that group by node-id order. Positions [0,1] and a separate kind or operation at [0] admit independent of graph order. Empty groups need no node. | Test |
+| FR-341-AC-24 | Two imported clauses at one resolved operation/kind/position refuse ambiguous_declaration/ambiguous-name at the second by node-id order. Exact membership is checked against selected-model own operations, original pre/post clause ids and admitted languages, including absent groups: [OCL, filament] expects [1], two Filament entries expect [0,1], and dropping the middle, tail, whole kind or operation refuses invalid_model_binding/malformed-declaration at the selected-model row. An extra or foreign-entry position refuses that code/cause at its supplied clause. Reversed clause ids preserve original list positions while retaining FR-208 evaluation order. Empty expected sets need no node. | Test |
+| FR-341-AC-25 | An imported-only package has one claim occurrence at ordinal zero per imported clause and genuine model source-map/StateCondition use-location rows, without a claim_names row or requestable unit claim. Adding an ordinary named clause preserves only that clause's lookup eligibility. Writer/reader round trip preserves the imported expression's original model source authority, region and source-relative path under its authenticated ModelOperationClause root. Missing capture or authority refuses emission; missing required imported use-location coverage refuses admission under FR-322. | Test |
 | FR-341-AC-1 | A `state`/`state_clause` node's body is a `filament.op.state.clause` application with operator class `state_clause`, a `{kind: "state_clause", clause}` member whose `clause` is `invariant`, `constraint`, `precondition` or `postcondition`, and three arguments: an `aggregate` of one or more `reference` terms, a `reference`, and the condition. A body that is another clause application, names another identity or operator class, carries another member kind or clause value, or whose first or second argument has another term shape fails the published schema. | Test (TC-233) |
 | FR-341-AC-2 | Every occurrence of a `state`/`state_clause` node has role `claim`; an occurrence of another role fails the published schema. | Test (TC-233) |
 | FR-341-AC-3 | The anchor of an invariant is a declared `model`/`object_type`, `model`/`process` or `model`/`state_machine` dependency and the anchor of a precondition or postcondition a declared `state`/`operation_anchor` dependency; an invariant anchored at an operation anchor and a precondition anchored at an object type refuse `invalid_model_binding`/`malformed-declaration` at the anchor's target. | Test (TC-233) |
