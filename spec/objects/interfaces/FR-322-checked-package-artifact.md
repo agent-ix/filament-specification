@@ -1949,7 +1949,12 @@ body slots below. The root occurrence has its exact `claim_names` or
 `temporal_clause_names` row and `declaration_region`, except for FR-341's
 imported operation clause. That clause's single claim occurrence is directly
 eligible for its `state_condition` root and its genuine model `source_map`
-region supplies the enclosing region without a name row. A body wrapper is never
+region supplies the enclosing region without a name row. That imported
+source is FR-341's exact selected-model clause-text document: authority is
+the model-root owner identity and source identity is the original clause
+declaration node. Its real parser byte offsets are bounded by the decoded
+UTF-8 clause text, never by an invented byte offset in an original artifact.
+A body wrapper is never
 an owning declaration. Each row's `application` is the local node reached by
 the explicit `visit` of that slot, `occurrence` is one of that node's existing
 `expression` occurrences, and `region` is the selected `SourceRegion` of that
