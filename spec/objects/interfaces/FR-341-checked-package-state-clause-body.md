@@ -232,10 +232,40 @@ producer SHALL capture every required application visit under that root
 using the existing `use_locations` rows, preserving the original expression
 occurrence, selected model source region and source-relative path deltas.
 An authenticated `ModelOperationClause` root is resolved by operation,
-kind and original position, never a synthetic unit name. Existing original
-source/embedding authority applies. The producer SHALL refuse emission if
-that authority or original capture is unavailable, rather than invent a
-unit claim, region or path. An imported-only package therefore needs no
+kind and original position, never a synthetic unit name. Its source document
+is the exact UTF-8 bytes of the resolved selected-model clause's `text`,
+after JSON string decoding and without a parser wrapper. Its `SourceRef` is
+`{authority: M, identity: C}`, where `M` is the selected model's
+`model_root.owner.identity` and `C` is the original clause declaration's
+node key (the declaring type's original node identity followed by `/` and
+the resolved `clauseId`, as FR-208's original member declarations define).
+Thus the complete original clause `DeclarationKey` supplies the two source
+coordinates without a new wire member. These source refs are included in
+`lock.sources` under the existing source-map rules. This is a clause-text
+coordinate system, not a byte location in the model's original artifact.
+
+The producer SHALL derive expression offsets from the actual parser spans
+within those clause-text bytes. If a wrapper is needed by the native parser,
+its prefix is subtracted with checked arithmetic before capture; wrapper
+bytes belong to no imported source region. Every imported root region and
+selected expression region SHALL have this exact `SourceRef` and satisfy
+`0 <= start <= end <= clause.text.len()` in UTF-8 bytes. After imported
+membership and existing source-map joins pass, the reader SHALL refuse a
+wrong source or out-of-text region as `invalid_package`/`invalid-value` at
+`/source_map/{i}/regions/{j}`, in source-map/region array order. The imported
+claim occurrence has exactly one enclosing expression region; application
+visits retain their already captured selected region and path under that
+root, and the existing consuming-use joins still apply. No partial package
+or location view is returned.
+
+The source route SHALL report the same clause-text `SourceRef`, byte region
+and `ModelOperationClause` path as the emitted package. The model-supplied
+original-artifact line and column may be retained as coordinates only; they
+SHALL NOT be converted to an invented byte offset, including zero, in a
+package, diagnostic or outcome. Lack of original-artifact byte authority
+does not refuse clause-text emission: those artifact bytes are not needed.
+The producer SHALL refuse unavailable original parser capture rather than
+invent a unit claim, region or path. An imported-only package therefore needs no
 `claim_names`, while ordinary named clauses beside it retain their normal
 lookup and location coverage.
 
@@ -502,7 +532,8 @@ non-Boolean node each refuse `ill_typed`/`operator-ineligible`.
 | FR-341-AC-22 | The schema admits imported_operation exactly as the closed object {position: u64}. A missing position, additional member, negative, fractional or greater-than-u64 position is malformed_wire; no implicit position is admitted. An ordinary clause without this member retains its existing shape and means no imported membership. | Test |
 | FR-341-AC-23 | An imported clause naming no operation refuses missing_declaration/missing-name through the anchor join. Imported membership on an invariant or constraint, a source-declared context, or any point-bearing clause/anchor refuses invalid_model_binding/malformed-declaration at the clause node, after earlier joins. No failure returns an admitted package. | Test |
 | FR-341-AC-24 | Two imported clauses at one resolved operation/kind/position refuse ambiguous_declaration/ambiguous-name at the second by node-id order. Exact membership is checked against selected-model own operations, original pre/post clause ids and admitted languages, including absent groups: [OCL, filament] expects [1], two Filament entries expect [0,1], and dropping the middle, tail, whole kind or operation refuses invalid_model_binding/malformed-declaration at /semantic_graph/nodes/{i}, the selected model_root at its actual graph index and node locus. An extra or foreign-entry position refuses that code/cause at its supplied clause. Reversed clause ids preserve original list positions while retaining FR-208 evaluation order. Empty expected sets need no node. | Test |
-| FR-341-AC-25 | An imported-only package has one claim occurrence at ordinal zero per imported clause and genuine model source-map/StateCondition use-location rows, without a claim_names row or requestable unit claim. Adding an ordinary named clause preserves only that clause's lookup eligibility. Writer/reader round trip preserves the imported expression's original model source authority, region and source-relative path under its authenticated ModelOperationClause root. Missing capture or authority refuses emission; missing required imported use-location coverage refuses admission under FR-322. | Test |
+| FR-341-AC-25 | An imported-only package has one claim occurrence at ordinal zero per imported clause and genuine clause-text source-map/StateCondition use-location rows, without a claim_names row or requestable unit claim. Adding an ordinary named clause preserves only that clause's lookup eligibility. Writer/reader round trip preserves SourceRef {authority: selected model_root.owner.identity, identity: original clause DeclarationKey.node}, real clause.text byte region and source-relative path under its authenticated ModelOperationClause root. Missing parser capture refuses emission, while unavailable original-artifact bytes do not. Missing required imported use-location coverage refuses admission under FR-322. | Test |
+| FR-341-AC-26 | For an imported clause whose exact UTF-8 text is five bytes, regions [0,5] and a captured expression region within it admit under the selected model/clause SourceRef. A region ending at six, a region starting past the text end, or a different source refuses invalid_package/invalid-value at its exact /source_map/{i}/regions/{j}. Non-ASCII clause text uses UTF-8 byte length. A parser wrapper's offset and model-supplied original-artifact line/column never supply byte provenance; source/package results report the same clause-text locus and no fabricated original-artifact byte zero. | Test |
 | FR-341-AC-1 | A `state`/`state_clause` node's body is a `filament.op.state.clause` application with operator class `state_clause`, a `{kind: "state_clause", clause}` member whose `clause` is `invariant`, `constraint`, `precondition` or `postcondition`, and three arguments: an `aggregate` of one or more `reference` terms, a `reference`, and the condition. A body that is another clause application, names another identity or operator class, carries another member kind or clause value, or whose first or second argument has another term shape fails the published schema. | Test (TC-233) |
 | FR-341-AC-2 | Every occurrence of a `state`/`state_clause` node has role `claim`; an occurrence of another role fails the published schema. | Test (TC-233) |
 | FR-341-AC-3 | The anchor of an invariant is a declared `model`/`object_type`, `model`/`process` or `model`/`state_machine` dependency and the anchor of a precondition or postcondition a declared `state`/`operation_anchor` dependency; an invariant anchored at an operation anchor and a precondition anchored at an object type refuse `invalid_model_binding`/`malformed-declaration` at the anchor's target. | Test (TC-233) |
