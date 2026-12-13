@@ -8025,6 +8025,39 @@ fn tc_233_state_clause_is_a_catalogued_operation_the_schemas_enumerate() {
     assert_eq!(read_package_semantics(&package, &catalog), Ok(()));
 }
 
+#[trace("FR-341-AC-22")]
+#[test]
+fn imported_operation_clause_membership_has_a_closed_unsigned_position() {
+    let schema = parsed_fixture(SCHEMA);
+    assert_eq!(schema["$defs"]["ImportedOperationClause"]["properties"]["position"]["maximum"].as_u64(), Some(u64::MAX));
+    let member_schema = schema_for_def(&schema, "OperationMember");
+    let body_schema = schema_for_def(&schema, "StateClauseBody");
+    let package = parsed_fixture(POSITIVE_CLAUSE_OPERATIONS);
+    let index = clause_node_index(&package, "precondition");
+    let original = package["semantic_graph"]["nodes"][index]["body"].clone();
+    for position in [0, 1, u64::MAX] {
+        let mut body = original.clone();
+        body["operation"]["member"]["imported_operation"] = json!({"position": position});
+        assert!(body_schema.is_valid(&body), "valid imported position {position}");
+        assert!(member_schema.is_valid(&body["operation"]["member"]));
+    }
+    for membership in [
+        json!({}),
+        json!({"position": -1}),
+        json!({"position": 0.5}),
+        json!({"position": "0"}),
+        json!({"position": 1000000000000000000000000000000_f64}),
+        json!({"position": 0, "operation": "guessed"}),
+        json!(null),
+    ] {
+        let mut body = original.clone();
+        body["operation"]["member"]["imported_operation"] = membership.clone();
+        assert!(!body_schema.is_valid(&body), "malformed membership {membership}");
+        assert!(!member_schema.is_valid(&body["operation"]["member"]));
+    }
+    assert!(body_schema.is_valid(&original), "ordinary clauses retain their existing shape");
+}
+
 /// The node in `package` whose `node_tag` and `semantic_form` are given.
 fn union_fixture_node<'a>(package: &'a Value, tag: &str, form: &str) -> &'a Value {
     package["semantic_graph"]["nodes"]

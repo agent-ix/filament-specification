@@ -1312,6 +1312,9 @@
                 },
                 "execution_point": {
                   "$ref": "#/$defs/ExecutionPoint"
+                },
+                "imported_operation": {
+                  "$ref": "#/$defs/ImportedOperationClause"
                 }
               },
               "additionalProperties": false
@@ -5612,11 +5615,26 @@
             },
             "execution_point": {
               "$ref": "#/$defs/ExecutionPoint"
+            },
+            "imported_operation": {
+              "$ref": "#/$defs/ImportedOperationClause"
             }
           },
           "additionalProperties": false
         }
       ]
+    },
+    "ImportedOperationClause": {
+      "type": "object",
+      "required": ["position"],
+      "properties": {
+        "position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        }
+      },
+      "additionalProperties": false
     },
     "LeafSegment": {
       "type": "string",

@@ -215,7 +215,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | refinement_step_rows | absent exactly when no relation/refinement node has a steps entry; else a nonempty array |
 | checked_term_data | optional closed carrier; absent means its arrays are empty, subject to required row coverage |
 | temporal_clause_names | absent exactly when the graph has no temporal/temporal_clause node; see Field sources |
-| claim_names | absent exactly when the graph has no state/state_clause, relation/refinement, correspondence/component_composition or claim node other than a claim/value_validity or claim/operation_contract record node; see Field sources |
+| claim_names | absent exactly when the graph has no name-eligible state/state_clause, relation/refinement, correspondence/component_composition or claim node other than a claim/value_validity or claim/operation_contract record node; imported-operation state clauses are not name-eligible (FR-341); see Field sources |
 | protocol_correlation_occurrences | optional array (FR-831); absent means the authored correlation provenance is unavailable, never empty; present is complete, and `[]` only when every eligible control occurrence has an empty `related`; outside every identity preimage |
 | type_invariant_forms | optional array ([FR-832](FR-832-carry-checked-type-invariant-facts.md)); absent means checked type-invariant facts are unavailable, not empty; present is complete for the selected model documents and lends the original clause, receiver, Boolean body and effective-type applicability |
 | schedulability_claims | optional; when present a non-empty array of closed rows with {declaration, occurrence, task_set, release_bindings, mode_switch_bindings}; the two binding arrays are present and may be empty |
@@ -688,7 +688,8 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   [FR-370](FR-370-checked-package-temporal-clause-body.md)'s,
   or for `filament.op.state.clause` the `{kind: "state_clause", clause}` member
   naming the clause kind (`invariant`, `constraint`, `precondition` or `postcondition`,
-  [FR-341](FR-341-checked-package-state-clause-body.md)). A state clause
+  [FR-341](FR-341-checked-package-state-clause-body.md)), including that
+  requirement's optional `imported_operation` membership and authored position. A state clause
   carries no law.
   An `operation` member's declaring node is a `model` node whose own
   `semantic_form` is `object_type`, `process`, `state_machine` or
@@ -782,7 +783,9 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   like every node. Its operation identity, laws, mode, member and leaves are
   part of its body and are compared structurally with the package value.
   `declaration` is the node's `declaration` member or `null`. For a `state`/`state_clause`,
-  `operation.member.execution_point` is part of this body. For a
+  `operation.member.execution_point` and `operation.member.imported_operation`
+  are part of this body when present, with imported membership's path
+  segments fixed by FR-341. For a
   `state`/`operation_anchor`, the optional fourth `execution_point` binding is
   part of its body. The schema admits only FR-341/FR-342's closed four-variant
   `ExecutionPoint`; omitting a point is distinct from carrying any variant. The `union_value` selection
@@ -1792,14 +1795,14 @@ A frame body refusal, meaning-join or canonical-order
   node that is not a hyper clause's body wrapper (FR-402), as "Temporal clause
   names" below specifies. Its rows are outside every node identity.
 - `claim_names` — the declared name and alias-free qualified path of every
-  claim-bearing declaration that is not a temporal clause: each
+  name-eligible claim-bearing declaration that is not a temporal clause: each ordinary
   `state`/`state_clause` node (an invariant, precondition or postcondition
-  state clause), each `relation`/`refinement` node, each
+  state clause, excluding FR-341's imported-operation clauses), each `relation`/`refinement` node, each
   `correspondence`/`component_composition` node and each `claim` node (a
   state-graph, hyperproperty, probabilistic or other non-temporal claim)
   other than a `claim`/`value_validity` or `claim`/`operation_contract` node
   (FR-825), which no source declaration introduces and which has no name. The
-  member is absent exactly when the graph has no such node; otherwise it is a
+  member is absent exactly when the graph has no such name-eligible node; otherwise it is a
   non-empty array of closed `{declaration, occurrence, name, qualified_name}`
   rows, one per source declaration of each such node, as "Claim declaration
   names" below specifies. Its rows are outside every node identity.
@@ -1943,7 +1946,10 @@ term_ordinal, region, location}`. `root` is exactly `{declaration, occurrence,
 slot}`: `declaration` is a local claim-bearing node, `occurrence` is its
 zero-based `claim` occurrence ordinal, and `slot` selects one of its admitted
 body slots below. The root occurrence has its exact `claim_names` or
-`temporal_clause_names` row and `declaration_region`. A body wrapper is never
+`temporal_clause_names` row and `declaration_region`, except for FR-341's
+imported operation clause. That clause's single claim occurrence is directly
+eligible for its `state_condition` root and its genuine model `source_map`
+region supplies the enclosing region without a name row. A body wrapper is never
 an owning declaration. Each row's `application` is the local node reached by
 the explicit `visit` of that slot, `occurrence` is one of that node's existing
 `expression` occurrences, and `region` is the selected `SourceRegion` of that
@@ -5782,12 +5788,17 @@ the member is not a graph node, changes no `node_id`, no node and no
 holds no claim-bearing node is unchanged, and the member is added beside the
 existing rows.
 
-`claim_names` is absent when the graph has no `state`/`state_clause`,
+`claim_names` is absent when the graph has no name-eligible `state`/`state_clause`,
 `relation`/`refinement`, `correspondence`/`component_composition` or `claim` node other than a `claim`/`value_validity` or `claim`/`operation_contract`
 node (a compiler-derived requirement record that no source declaration
 introduces and no request names, FR-825), and otherwise is a non-empty array
 with one row for every `declaration` or `claim` occurrence through which a
-source declaration introduces such a node. Each row is exactly:
+source declaration introduces such a node. A state clause carrying FR-341's
+`imported_operation` is not name-eligible: it has no unit declaration, is
+excluded from name-row coverage and lookup, and a supplied `claim_names`
+row targeting it refuses `invalid_package`/`invalid-value` at that row's
+`declaration`. Its authenticated claim occurrence remains directly eligible
+for consuming-use coverage as defined above. Each ordinary name row is exactly:
 
 ```json
 {
@@ -5926,8 +5937,8 @@ visits rows in array order and checks each in full before the next:
    order. Rows with one declaration key are one declaration and never
    duplicates of each other.
 
-After every row has passed, a claim-bearing node occurrence with no row, or
-a missing member in a graph that holds a claim-bearing node, refuses
+After every row has passed, a name-eligible claim-bearing node occurrence with no row, or
+a missing member in a graph that holds a name-eligible claim-bearing node, refuses
 `invalid_package`/`invalid-value` at `/claim_names`. Then, for each
 `qualified_name` in order of its first row, a name whose rows name two or more
 nodes and that has no own node (no node's declaration set is strictly
@@ -7607,7 +7618,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-455 | The operation catalog of `filament-verification-contracts` and the V2 schema's `OperationIdentity` enumerate `filament.op.collection.only`, `filament.op.collection.seq` and `filament.op.refinement.history` together, with the `history` kind in `OperationMember`, each entry exactly as "Operation catalog" of the population forms states (`only`: operator `collection`, operands `collection_kind` and `binder`, result `member`, member `type_argument`, constraint `bound_is_member` on operand 1). The reader admits, in a clause function body and in a refinement row, `only(x in P where c: e)` lowered as `filament.op.collection.only` over the `filament.op.collection.filter` of the `all_instances` value with binder body `e`, `type_argument` and `result_type` the type node of `e`; a `result_type` or member other than the binder body's type, and a second operand that is not a binder, refuse `ill_typed`/`operator-ineligible` at `/semantic_graph/nodes/{n}`; and a reader that does not hold the entries refuses the identity `unknown-operation`. | Test (TC-1921) |
 | FR-322-AC-456 | For a package compiled from a unit with `schedulable CtlFp on Ctl under fixed_priority;`, `schedulable CtlEdf on Ctl under edf;` and `response R on Ctl.c <= 12 ms under fixed_priority;`, the request items written from its `schedulability_claims` rows are three `schedulability` items in row order, each keyed by its row's `{declaration, occurrence}`, extent `bounded`, with the policy `fixed_priority`, `edf` and `fixed_priority` read from each FR-482 body; a package with no `schedulability_claims` gives no such item. | Test (TC-2007) |
 | FR-322-AC-457 | The package of a unit declaring the invariant state clause `NotAboveThree`, and the state-graph claim `ReachThree` (`possible`) carries `claim_names` with one row each, `qualified_name` `["NotAboveThree"]` and `["ReachThree"]`, sorted by `NodeRef` then occurrence; two structurally equal state clauses `A` and `B` share one node and carry two rows with distinct occurrences; renaming `NotAboveThree` changes no `node_id` and no node; a unit with none of these nodes has no `claim_names` member. | Test (TC-2011) |
-| FR-322-AC-458 | A `claim_names` row whose `declaration` names no node, or a `temporal_clause` node, refuses `invalid_package`/`invalid-value` at `/claim_names/{i}/declaration`; an `occurrence` the node lacks refuses at `/claim_names/{i}/occurrence`; a `qualified_name` whose last segment is not `name` refuses at `/claim_names/{i}/qualified_name`; two rows of distinct declarations (different `declaration_region`) with one `qualified_name` refuse `ambiguous_declaration`/`ambiguous-name` at the later row's `qualified_name`; a repeated key refuses `conflicting-definition`; a claim-bearing node with no row, or a package with such a node and no member, refuses `invalid-value` at `/claim_names`; a row with an extra member fails the schema `malformed_wire`. | Test (TC-2011) |
+| FR-322-AC-458 | A `claim_names` row whose `declaration` names no node, a `temporal_clause` node, or a non-name-eligible imported-operation clause (FR-341), refuses `invalid_package`/`invalid-value` at `/claim_names/{i}/declaration`; an `occurrence` the node lacks refuses at `/claim_names/{i}/occurrence`; a `qualified_name` whose last segment is not `name` refuses at `/claim_names/{i}/qualified_name`; two rows of distinct declarations (different `declaration_region`) with one `qualified_name` refuse `ambiguous_declaration`/`ambiguous-name` at the later row's `qualified_name`; a repeated key refuses `conflicting-definition`; a name-eligible claim-bearing node with no row, or a package with such a name-eligible node and no member, refuses `invalid-value` at `/claim_names`; imported-operation clauses have no such row obligation; a row with an extra member fails the schema `malformed_wire`. | Test (TC-2011) |
 | FR-322-AC-459 | The package of FR-322-AC-457 with its `ReachThree` `claim_names` row renamed `Bounded` (name and `qualified_name` `["Bounded"]`), beside a temporal clause whose `temporal_clause_names` row is named `Bounded`, refuses `ambiguous_declaration`/`ambiguous-name` at `/claim_names/{i}/name` of that row, naming both rows; the same with the row's `qualified_name` `["Scope", "Bounded"]` refuses the same; with the claim row named `ReachThree` and the temporal row `Bounded` the package is admitted and the lookup resolves `Bounded` to the temporal row and `ReachThree` to the claim row. | Test (TC-2012) |
 | FR-322-AC-460 | The package of a unit declaring the temporal clause `Bounded` and the invariant state clause `NotAboveThree` carries, on the `Bounded` `temporal_clause_names` row and the `NotAboveThree` `claim_names` row, a `declaration_region` whose bytes are the whole declaration from its first keyword to its closing `}` and which contains the occurrence's name-token `source_map` region; the same unit, with `Bounded` declared last, with whitespace added right before `Bounded`'s closing `}` changes no `node_id` or node. | Test (TC-2015) |
 | FR-322-AC-461 | AC-460's package with the `Bounded` row's `declaration_region` removed refuses `malformed_wire` at the row (`/temporal_clause_names/0`), as the closed schema refuses any missing member; with it shrunk to one byte that does not contain the name token, or naming another source, refuses `invalid_package`/`invalid-value` at `/temporal_clause_names/0/declaration_region`; the same edits on the `NotAboveThree` row refuse at `/claim_names/{i}/declaration_region`. | Test (TC-2015) |
