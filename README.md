@@ -15,7 +15,7 @@ tool authors use it as the shared reference.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg">
-  <img alt="The standard is authored as requirements, test cases, schemas with vectors, and definition bytes. Today the qualification tests check the schemas, vectors and definition bytes and report each vector admitted or refused. Compiler acceptance of the test cases by filament-spec-language and the backends is planned." src="docs/images/hero-light.svg">
+  <img alt="The standard is authored as requirements, test cases, schemas with vectors, and definition bytes. The qualification tests in this repository check the schemas, vectors and definition bytes and report each vector admitted or refused. filament-spec-language reads the same vectors and the conformance corpus and reports, for each capability, whether it qualifies." src="docs/images/hero-light.svg">
 </picture>
 
 ## Getting started
@@ -47,7 +47,7 @@ filament-specification-qualification = { git = "https://github.com/agent-ix/fila
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/corpus-dark.svg">
-  <img alt="The spec/ tree holds 1129 authored artifacts in 9 kinds: assurance 16, decisions 6, functional 290, integration 19, non-functional 17, objects 177, stakeholder 2, test-cases 591, usecase 11." src="docs/images/corpus-light.svg">
+  <img alt="The spec/ tree holds 1146 authored artifacts in 9 kinds: assurance 16, decisions 6, functional 292, integration 19, non-functional 17, objects 180, stakeholder 2, test-cases 603, usecase 11." src="docs/images/corpus-light.svg">
 </picture>
 
 Every chart number is counted from the tree, by `docs/images/figures.json` for the hero figure and the corpus chart.
@@ -142,7 +142,7 @@ The library has no runtime dependencies. The trace marker is a compile-time
 procedural macro; JSON decoding for the generated policy runs at build time.
 The tests use the
 [filament-verification-contracts](https://github.com/agent-ix/filament-verification-contracts)
-crate crate (canonical JSON identity and the operation catalog) and ix-trace-rs, which
+crate (canonical JSON identity and the operation catalog) and ix-trace-rs, which
 ties each test to the criterion it verifies. The compiler that implements the standard is
 [filament-spec-language](https://github.com/agent-ix/filament-spec-language).
 

@@ -44,7 +44,7 @@ stack:
 | QObs `authority/*` record/population/position/clock/progress/completeness views | S4 observation authority; add uncertainty/partial/repair views without moving truth evaluation into QObs. |
 | Protocol intake/link/compensation/conformance/claims/result modules | S5 bounded foundation; add new graph/analyzer families behind the same owner boundaries. |
 | Verification planner, native process, qualification profile/corpus/oracle and report modules | S7/S10 plan/provider/result foundation; add method providers rather than a second planner. |
-| Existing `fsl-spec` and `fsl` Rust binaries | Separate native-language lifecycle from specification/assurance coordination while sharing typed provider envelopes. |
+| The `fsl` CLI in filament-driver over FSL's `fsl-command` library | One command surface for the native-language lifecycle and its analysis verbs, sharing typed provider envelopes. |
 
 The missing complete-V1 capabilities recorded by the inventory remain missing;
 module names are evidence of seams, not evidence that the expanded behavior is
@@ -397,12 +397,13 @@ editor transformations operate on the CST; checking/execution operate on the
 semantic graph; source correspondence connects them. Recovery nodes may support
 editor feedback but can never enter a checked package.
 
-The native lifecycle API and `fsl-spec` binary expose parse, format, check,
-compile, lower, execute and inspect. The general `fsl` CLI remains the
-specification/assurance coordinator and invokes versioned native provider APIs;
-it does not duplicate the language parser or evaluator. Replay, monitor,
-analysis and workflow commands route through S6/S7. Both CLIs publish stable
-machine envelopes, stdout/stderr/exit contracts and exact engine provenance.
+One `fsl` CLI, built in filament-driver over FSL's `fsl-command` library,
+exposes parse, format, check, compile, run, export,
+analyze, monitor, prove, replay, generate and inspect. It invokes versioned
+native provider APIs and does not duplicate the language parser or evaluator.
+Replay, monitor and analysis commands route through S6/S7. The CLI publishes
+stable machine envelopes, stdout/stderr/exit contracts and exact engine
+provenance.
 
 OCL 2.4, SysML 2.0/KerML 1.0 and FRETish 3.1 adapters consume a target-neutral
 mapping request and emit an immutable package plus one disposition per source

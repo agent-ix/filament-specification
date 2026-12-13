@@ -15,9 +15,9 @@ paths, temporary directory names and captured output are not oracle members.
 
 ## Construction sources
 
-`FSL` means the source tree at
-[`136803f67ce49e9afa81f955543723df0d2db0dd`](https://github.com/agent-ix/filament-spec-language/tree/136803f67ce49e9afa81f955543723df0d2db0dd).
-Paths beginning `it/` are relative to `fsl-analyze/tests/` there.
+`FSL` means the
+[filament-spec-language](https://github.com/agent-ix/filament-spec-language)
+source tree. Paths beginning `it/` are relative to `fsl-analyze/tests/`.
 `Protocol` means the source tree at
 [`8b1dc4ef8d58f87039d41639c81654084706db20`](https://github.com/agent-ix/filament-protocol/tree/8b1dc4ef8d58f87039d41639c81654084706db20).
 These are immutable input-construction references, not dependency moves or
@@ -609,7 +609,7 @@ Observation paths use
   without the reader's actual location contract.
 
 - **V1-RUN-002.** FR-364, FR-323; temporal replay and FR-114-AC-1/TC-144.
-  Use `fsl-analyze/tests/it/monitor.rs::monitor_agrees_with_layer_6_replay`'s
+  Use `fsl-command/tests/it_monitor/monitor.rs::monitor_agrees_with_layer_6_replay`'s
   complete `world`, `trace`, and `replayed` constructors, specifically the
   bounded counter 0,1,2 and `REACH_TWO = eventually[0,2] holds(c.value = 2)`
   versus `REACH_ONE = eventually[0,1] holds(c.value = 2)` from
@@ -640,7 +640,7 @@ Observation paths use
 
 - **V1-RUN-004.** FR-114-AC-1,2,5/TC-144,1162; monitor request spelling is
   FSL FR-644, not a missing FSpec format. Use complete constructors in
-  `fsl-analyze/tests/it/monitor_incremental.rs::feeding_one_at_a_time_equals_the_batch_over_each_prefix`:
+  `fsl-command/tests/it_monitor/monitor_incremental.rs::feeding_one_at_a_time_equals_the_batch_over_each_prefix`:
   world(), selected Reaches/Never, MonitorTraceKind::Finite, no external
   binding, DEFAULT_RETAINED_POSITIONS; feed sample(text(level)) at
   levels=[0,1,2,1,0], finish. Reaches becomes true at the third sample; Never
@@ -715,7 +715,7 @@ Observation paths use
   populations are distinct witnesses; neither is a scalar collection sum.
 
 - **V1-RUN-008.** FR-180-AC-5/TC-209; FR-049-AC-2,8.
-  `tests/it/workflow_population_aggregates.rs::write_run(dir,true,false)`
+  `fsl-command/tests/it/workflow_population_aggregates.rs::write_run(dir,true,false)`
   constructs the whole model, native UNIT, snapshot and native-run/1 request:
   order o1 reservations s1=2,s2=2; refunds r1=2,r2=2; d1,d2 both refer to r1,
   d3 to r2. o2 and its populations are also explicit and never grouped into
@@ -731,7 +731,7 @@ Observation paths use
   `{"type":"reference","universe":{"package":"test/workflow-aggregates","path":["model","object_type","ix://test/workflow-aggregates/Order"],"ordinal":0},"object_type":{"owner_effective_type":null,"original":{"package":"test/workflow-aggregates","node":"ix://test/workflow-aggregates/Order"}},"identity":"6f31"}`.
 
 - **V1-RUN-009.** FR-111-AC-1,2,4-8/TC-141.
-  `tests/it/workflow_relationship_navigation.rs::workflow_model`,
+  `fsl-command/tests/it/workflow_relationship_navigation.rs::workflow_model`,
   `workflow_snapshot(relationship_set())`, `run_selected` are complete model,
   snapshots, source UNIT and call constructors. Evaluate shipments(o1)={s1,s2},
   shipments(o2)={s3}, paymentAttempts(o1)=p1, paymentAttempts(o2)=p2,
@@ -772,10 +772,9 @@ Observation paths use
 - **V1-RUN-011 — timed refund with declared object relationships.**
   FR-180-AC-2,5/TC-209, FR-111-AC-1,2,4-8/TC-141, FR-113/TC-143.
   Construct one full snapshot-trace world as follows; scalar equality does
-  not establish any order/payment/refund link. All constructors below are at
-  FSL `136803f67ce49e9afa81f955543723df0d2db0dd`.
+  not establish any order/payment/refund link.
 
-  Start from `tests/it/workflow_relationship_navigation.rs::workflow_model()`
+  Start from `fsl-command/tests/it/workflow_relationship_navigation.rs::workflow_model()`
   and its full `workflow_snapshot(relationship_set())` (the complete ten-object
   world, selected model test/workflow-relationships, population records,
   orders o1/o2, payments p1/p2, refunds r1/r2, shared provider0). Keep the
@@ -829,7 +828,7 @@ Observation paths use
   ```
 
   Build checked source using the complete parse/select/check construction in
-  `fsl-analyze/tests/it/monitor_incremental.rs::world_source`, with source
+  `fsl-command/tests/it_monitor/monitor_incremental.rs::world_source`, with source
   bytes above and package_input([the model's exact serialized bytes]) in place
   of that helper's empty model input; retain identity agent-ix/monitor-incremental,
   path monitor-incremental.native, package fixture, default SpineLimits,
@@ -987,7 +986,7 @@ Observation paths use
   pointer. Missing max_trace_length for the state model-based step follows
   FR-824's missing-member rule at that member; there is no need to declare
   an unassigned request shape. SOURCE_WITH_PLAN in
-  fsl-package/tests/it/verification_plan.rs supplies exact claim/dependency
+  tests/it/package_facade/it/verification_plan.rs supplies exact claim/dependency
   graph and artifact-only emission as a separate assertion.
 
 - **V1-RUN-018.** FR-193-AC-7, AC-23; FR-652/TC-373,1605.
@@ -1003,7 +1002,7 @@ Observation paths use
   not rename an unsupported backend: all-rate-one hybrid refuses
   invalid_timed_model/rate-one-hybrid at the declaration's source locus.
   Exact refusal constructor is
-  `fsl-semantics/src/check/hybrid/tests.rs::each_mutation_of_braking_refuses_at_its_span_with_its_cause`,
+  `fsl-semantics-check/src/check/hybrid/tests.rs::each_mutation_of_braking_refuses_at_its_span_with_its_cause`,
   using sole_refusal on `hybrid Timer using p { mode A invariant { true }
   flow { t' = 1; } mode B invariant { true } flow { t' = 1; } }\n`.
   assemble() prefixes exact HEADER, source authority a/identity u, path unit.native,

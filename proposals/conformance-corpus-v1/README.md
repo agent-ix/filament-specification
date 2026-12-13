@@ -70,11 +70,9 @@ details contain only fields defined by the compiler outcome.
 | --- | --- |
 | `V1-SRC-004-positive` | `G-205/QSL-1998` |
 
-The SRC-016 missing-member refusal now passes its expected input-locus check
-against FSL 0.3.0: `invalid_package` / `missing-member` returns the
-`/typed_node_schema` pointer in the named extension-definition input. The
-complete-v1 run in `results` records the passing vector. The overall corpus
-remains not qualified because 10 other capabilities still fail.
+The SRC-016 missing-member refusal expects `invalid_package` /
+`missing-member` with the `/typed_node_schema` pointer in the named
+extension-definition input.
 
 ## Type and model vectors
 
@@ -95,11 +93,9 @@ Compile refusals use `native-run-result/2`. Native locations contain
 
 ### TYPE-027 and TYPE-029 public-route checks
 
-The published `filament-driver` v0.2.0 Linux x86-64 archive supplies FSL
-revision `3243b38f6a5eaab3d05705817a9a3b4d1ce34109`. Its released
-`SHA256SUMS.txt` verifies the archive. The four sibling requests below clear
-the two remaining producer mismatches without changing the authored vectors
-or their expected code, cause, value or location.
+Four sibling requests check TYPE-027 and TYPE-029 through the `fsl` CLI
+without changing the authored vectors or their expected code, cause, value or
+location.
 
 Run these commands from `proposals/conformance-corpus-v1/fixtures/inputs`:
 
@@ -110,7 +106,7 @@ fsl run type-029-positive-request.json --format json
 fsl run type-029-refusal-request.json --format json
 ```
 
-The released public route returns these outcomes:
+The `fsl` CLI returns these outcomes:
 
 | Vector | Exit | Required observation |
 | --- | --- | --- |
@@ -210,15 +206,13 @@ and V1-EVID-004 (the gate and corpus-qualification section below) and runnable
 CLI pairs for V1-TOOL-002 (the analyzer's successful result and the `prove`
 wrong-wire refusal), V1-TOOL-004 (format success and its syntax refusal), and
 the analysis positive for V1-TOOL-010. TOOL-010's `generate` refusal is a
-complete CLI outcome value backed by the FSL `fsl` binary at revision
-`7e681c203281fed2700296de07188f7789f7ea4d`. A CLI `--example` request is only
+complete `fsl` CLI outcome value. A CLI `--example` request is only
 scaffolding and is not recorded as an execution result.
 
-`prove` and `generate` were once unrouted and returned
-`unsupported_operation` / `operation-not-routed` (FR-522). Both are now routed
-on the driver (`QSL-4095` `native-prove/1`, `QSL-4100` `native-generate/1`), so
-FR-522's refusal no longer applies to them, and the corpus carries no vector
-for it. The unrouted-route snapshots were replaced under STD-706 and STD-707.
+The `fsl` CLI routes `prove` (`native-prove/1`) and `generate`
+(`native-generate/1`), so FR-522's `unsupported_operation` /
+`operation-not-routed` refusal does not apply to them, and the corpus carries no
+vector for it.
 The prove refusal below is grounded in FR-833-AC-21. The generate refusal
 uses the complete typed outcome returned for the FR-834 empty-items request;
 FR-834 specifies the invalid-request disposition and exit status but no

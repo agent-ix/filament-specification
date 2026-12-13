@@ -262,13 +262,8 @@ BACK-025 remains a language/`export` pair. Their corpus inputs and outcomes
 remain owned by their existing vectors.
 
 
-The [driver dispatch snapshot](https://github.com/agent-ix/filament-driver/blob/01ad64bd8972b5e855663e0ba4e6fced8d85ecf7/fsl-cli/src/cli.rs#L2489-L2529)
-routes `analyze`, `monitor`, `replay` and `inspect`. It still sends `prove`
-and `generate` to the
-[pre-read refusal](https://github.com/agent-ix/filament-driver/blob/01ad64bd8972b5e855663e0ba4e6fced8d85ecf7/fsl-cli/src/cli.rs#L2667-L2685):
-`unsupported_operation` / `operation-not-routed`, exit 21. QSL-4095 owns the
-`prove` route flip, and QSL-4100 the `generate` flip; both verbs are now routed on
-driver main. This snapshot does not establish any backend's settlement.
+The `fsl` CLI routes `analyze`, `monitor`, `replay`, `inspect`, `prove` and
+`generate`. Routing does not establish any backend's settlement.
 
 ### Backend vector recipes
 
@@ -280,10 +275,9 @@ registry, subject, domain and checked claim when adapting it; caller-supplied
 `request_index`, `extent` and `candidates` are forbidden by [FR-833-AC-5](../spec/functional/tooling/FR-833-carry-prove-requests-and-results-as-documents.md#acceptance-criteria).
 
 These recipes define normative observations at their named boundaries.
-No current execution is claimed: the former route snapshots were removed. Verified
-implementation ownership and completed source slices are listed below; tracker
-status alone is never a staged runtime refusal. QSL-4095 removes only the
-`prove` route refusal. Missing selected runs/adapters remain execution work.
+No current execution is claimed. Verified implementation ownership and
+completed source slices are listed below; tracker status alone is never a staged
+runtime refusal. Missing selected runs/adapters remain execution work.
 
 V1-BACK-005 has no recipe here. It is a recorded gap in the
 [corpus README](../proposals/conformance-corpus-v1/README.md) (STD-706): its
@@ -368,8 +362,7 @@ change. Input replay remains `reproduced-without-witness` and is not substituted
 Provider `kani-outcome-refuted-transcript` is only a wire shape: its decoded
 literal COUNTEREXAMPLE and proof stub are not admitted replay input.
 IR-92 owns replay breadth/materializing the retained backend receipt; no
-constructor execution or captured receipt is claimed here. QSL-4095 owns
-only CLI routing, not this public replay boundary.
+constructor execution or captured receipt is claimed here.
 
 #### V1-BACK-007 — OCL output accounting
 
@@ -491,7 +484,7 @@ pair with `operation-contract` alone. Return `unsupported_projection` /
 requested kind/backend and original claim locus; routed prove exits 21.
 An unbounded request against a bounded descriptor has its separate
 `requires-bound`/`unbounded-extent` rules; do not substitute this cause.
-**Execution:** provider negotiation; QSL-4095 flips the prove route only.
+**Execution:** provider negotiation.
 
 #### V1-BACK-015 — explicit closed result wire
 
@@ -789,7 +782,7 @@ witness engine. The recipes do not claim a new qualification run.
 protocol reader construction; both share FR-351's typed witness components
 while retaining family-assigned presence/absence. For the temporal family,
 use the complete constructor selected by
-[`a_temporal_violation_carries_its_decisive_information`](https://github.com/agent-ix/filament-spec-language/blob/136803f67ce49e9afa81f955543723df0d2db0dd/fsl-replay/src/spine/clause/tests/temporal.rs#L4766),
+[`a_temporal_violation_carries_its_decisive_information`](https://github.com/agent-ix/filament-spec-language/blob/main/fsl-replay/src/clause_temporal_outcome_tests.rs#L482),
 including `report(finite(Unit::Decisive, "Decisive", &[1,1,0]))` and its
 request/trace helpers. Expect violation at position 2, element 0, index 1,
 observation counter-2 and built path Index(1). The typed item retains its
@@ -831,8 +824,7 @@ library/CLI JSON for the same admitted request (FR-300-AC-1/3).
 returns `cancelled` / `requested`, no partial artifact; analyze/prove open
 items instead become incomplete. A wrong predecessor artifact is a
 compile-fail type assertion (FR-300-AC-2), not an invented runtime diagnostic.
-These API observations need no universal wrapper. The prove-route snapshot
-is not evidence of Rust API unavailability; QSL-4095 remains routing only.
+These API observations need no universal wrapper.
 
 #### V1-TOOL-003 — lossless CST and recovery
 
@@ -973,11 +965,11 @@ source constructors supply concrete inputs without certifying a test run.
 
 #### State-result construction
 
-Use FSL revision `136803f67ce49e9afa81f955543723df0d2db0dd`,
-[clause witness input constructors](https://github.com/agent-ix/filament-spec-language/blob/136803f67ce49e9afa81f955543723df0d2db0dd/fsl-replay/src/spine/clause/tests/witness.rs#L39-L480).
+Use the
+[clause witness input constructors](https://github.com/agent-ix/filament-spec-language/blob/main/tests/support/replay_witness_fixture.rs#L23-L219).
 The exact source is `witness_unit_text()`; domain is
-`config_version_domain_document()` from the enclosing
-[clause module](https://github.com/agent-ix/filament-spec-language/blob/136803f67ce49e9afa81f955543723df0d2db0dd/fsl-replay/src/spine/clause/tests.rs#L1526).
+`config_version_domain_document()` from the shared
+[config-version fixture](https://github.com/agent-ix/filament-spec-language/blob/main/tests/support/replay_config_version.rs#L29-L31).
 Those constructors include the language/profile/model header and package
 input, not an AD-01 fragment. Select `AllBelow` at current snapshot `High`,
 self `mid`. High has root version 0, mid version 600 parent root, leaf
@@ -999,10 +991,10 @@ those `Snapshot::High.document()` and `selection()` construct.
   argument is the accounting work ceiling. Expect incomplete/work_units/0,
   basis unavailable and no witness, as FR-352-AC-30 requires.
 
-The [existing complete construction](https://github.com/agent-ix/filament-spec-language/blob/136803f67ce49e9afa81f955543723df0d2db0dd/fsl-replay/src/spine/clause/tests/witness.rs#L820-L875)
+The [existing complete construction](https://github.com/agent-ix/filament-spec-language/blob/main/fsl-replay-clause/src/spine/clause/tests/witness.rs#L727-L778)
 shows the producer/reader boundary. For stored-member path evidence use
-`witness_member::run_current("MemberAll", &[0,600,700])` with its
-[complete domain/source/snapshot constructor](https://github.com/agent-ix/filament-spec-language/blob/136803f67ce49e9afa81f955543723df0d2db0dd/fsl-replay/src/spine/clause/tests/witness_member.rs):
+`run_current("MemberAll", &[0,600,700])` with its
+[complete domain/source/snapshot constructor](https://github.com/agent-ix/filament-spec-language/blob/main/tests/support/replay_history_fixture.rs):
 expect deciding integer 600, index 1, object `mid`, the single member step
 `history`, and the original quantifier occurrence. Do not interchange its
 stored-collection path with D's built-collection path.
@@ -1093,7 +1085,7 @@ or checked during this PR. Input-only replay remains independent evidence.
 #### Refinement certificate construction
 
 At the same immutable FSL revision select
-[`r43_a_stutter_refutation_written_for_a_false_refinement_is_rejected_at_its_extraction`](https://github.com/agent-ix/filament-spec-language/blob/136803f67ce49e9afa81f955543723df0d2db0dd/fsl-replay/tests/it/refinement_smt/false_claim.rs).
+[`r43_a_stutter_refutation_written_for_a_false_refinement_is_rejected_at_its_extraction`](https://github.com/agent-ix/filament-spec-language/blob/main/fsl-replay/tests/it/refinement_smt/false_claim.rs).
 Use its complete `World::new(&cas_refines_counter())` input and
 `with_request`/`certificate(request, 7)` builders, including the imported
 `refinement_fixture` and `refinement_proofs` modules. The source contains
@@ -1116,8 +1108,8 @@ This exercises rule rejection, not TB-03's distinct query-mismatch variant.
 
 #### Process-plugin construction
 
-Use driver revision `01ad64bd8972b5e855663e0ba4e6fced8d85ecf7`,
-[`analyze_provider_config_settles_an_item_on_the_process_provider`](https://github.com/agent-ix/filament-driver/blob/01ad64bd8972b5e855663e0ba4e6fced8d85ecf7/fsl-cli/tests/frontend_cli.rs#L1420-L1515),
+Use
+[`analyze_provider_config_settles_an_item_on_the_process_provider`](https://github.com/agent-ix/filament-driver/blob/main/fsl-cli/tests/frontend_cli.rs#L1963-L2006),
 including `AnalyzeRequest`, `ANALYZE_REQUEST`, `even_program`, `provider_config`
 and their checked-in analyze-counter fixture. Exact items are
 `{"claim":"Even","kind":"value-validity","backend":"fsl.test-process-provider"}`
@@ -1128,7 +1120,7 @@ arguments `fsl.test-process-provider`, `unbounded`, `proved`, and request-log
 path. Source/document paths and model/subject inputs are supplied by that
 complete request builder; no ambient plugin lookup is used.
 
-The [process implementation](https://github.com/agent-ix/filament-driver/blob/01ad64bd8972b5e855663e0ba4e6fced8d85ecf7/fsl-test-provider/src/main.rs)
+The [process implementation](https://github.com/agent-ix/filament-driver/blob/main/fsl-test-provider/src/main.rs)
 constructs the exact hello descriptor and result: backend
 `fsl.test-process-provider`, advertised `(value-validity, unbounded)`, domain
 `integer`, tool `fsl-test-provider` version `0.1.0`. Its framed
@@ -1144,7 +1136,7 @@ a first-party Kani provider.
 #### Abstraction and implementation construction
 
 Use the complete FSL
-[ConfigVersion source/domain construction](https://github.com/agent-ix/filament-spec-language/blob/136803f67ce49e9afa81f955543723df0d2db0dd/examples/config-version/spine_unit.rs):
+[ConfigVersion source/domain construction](https://github.com/agent-ix/filament-spec-language/blob/main/examples/config-version/spine_unit.rs):
 `DOMAIN_PACKAGE` is its checked-in `model.semantic-ir.json`, identity
 `example/config-version`, versionNumber `Int[0,1000]`, optional parent,
 population `config_history`, parameterless Boolean operation `attemptUpdate`
@@ -1188,7 +1180,7 @@ Removing only the operation binding refuses this selected emission item
 before generation under FR-353-AC-3.
 
 For item-local export use the complete existing
-[`a_source_relation_is_emitted_and_unbound_items_name_the_population`](https://github.com/agent-ix/filament-spec-language/blob/136803f67ce49e9afa81f955543723df0d2db0dd/tests/it/abstraction_relation_inert.rs#L201-L293)
+[`a_source_relation_is_emitted_and_unbound_items_name_the_population`](https://github.com/agent-ix/filament-spec-language/blob/main/tests/it/abstraction_relation_inert.rs#L201-L289)
 construction instead: its full `spine::unit_text()` plus
 `function bump using v(c: Config::ConfigVersion): Integer pure { deref(c).versionNumber + 1 }`
 and its object-only relation form the checked package. Its exact two item
@@ -1203,7 +1195,7 @@ adverse input; the referring item is what refuses.
 
 For the malformed Rust spelling pair use the exact `SHOP` domain source,
 `unit(binding)` source header, `declarations` and `checked_graph` constructors
-in [abstraction_rust_syntax.rs](https://github.com/agent-ix/filament-spec-language/blob/136803f67ce49e9afa81f955543723df0d2db0dd/fsl-semantics/tests/it/abstraction_rust_syntax.rs#L19-L168).
+in [abstraction_rust_syntax.rs](https://github.com/agent-ix/filament-spec-language/blob/main/fsl-model-intake/tests/it/abstraction_rust_syntax.rs#L18-L86).
 Select binding `type M::Order to "store::Order" { id to "id"; };` in its
 `filament.model.complete/v1` source. The admitted relation has exactly that
 object key, Rust type and field map. Change only type path `store::Order`
@@ -1282,7 +1274,6 @@ recipes. Only the pre-read prove snapshot has a measured staged outcome here.
 | EVID-008 temporal | QSL-1632 Done | Resolved temporal witness placement. |
 | EVID-009 limit payload | QSL-3543 Done | Existing bound/setting payload. |
 | Clause corpus execution | QSL-4097 In Progress | Adapter retains item/witness/provenance. |
-| Prove CLI routing | QSL-4095 In Progress | Flip for pre-read route refusal only. |
 
 ### Remaining decisions and input dependencies
 
