@@ -61,20 +61,13 @@ The corpus has four top-level members:
   `consumer_rollups`. A primary entry's `applicability` declares the consumer
   types and semantic profiles required for that inventory capability.
 
-## Source vector tracking
+## Source vectors
 
-The following metadata tracks the current source-vector gap. Expected refusal
-details contain only fields defined by the compiler outcome.
+Expected refusal details contain only fields defined by the compiler outcome.
 
-| Vector | Gap reference |
-| --- | --- |
-| `V1-SRC-004-positive` | `G-205/QSL-1998` |
-
-The SRC-016 missing-member refusal now passes its expected input-locus check
-against FSL 0.3.0: `invalid_package` / `missing-member` returns the
-`/typed_node_schema` pointer in the named extension-definition input. The
-complete-v1 run in `results` records the passing vector. The overall corpus
-remains not qualified because 10 other capabilities still fail.
+The SRC-016 missing-member refusal expects `invalid_package` /
+`missing-member` with the `/typed_node_schema` pointer in the named
+extension-definition input.
 
 ## Type and model vectors
 
@@ -95,11 +88,9 @@ Compile refusals use `native-run-result/2`. Native locations contain
 
 ### TYPE-027 and TYPE-029 public-route checks
 
-The published `filament-driver` v0.2.0 Linux x86-64 archive supplies FSL
-revision `3243b38f6a5eaab3d05705817a9a3b4d1ce34109`. Its released
-`SHA256SUMS.txt` verifies the archive. The four sibling requests below clear
-the two remaining producer mismatches without changing the authored vectors
-or their expected code, cause, value or location.
+Four sibling requests check TYPE-027 and TYPE-029 through the `fsl` CLI
+without changing the authored vectors or their expected code, cause, value or
+location.
 
 Run these commands from `proposals/conformance-corpus-v1/fixtures/inputs`:
 
@@ -110,7 +101,7 @@ fsl run type-029-positive-request.json --format json
 fsl run type-029-refusal-request.json --format json
 ```
 
-The released public route returns these outcomes:
+The `fsl` CLI returns these outcomes:
 
 | Vector | Exit | Required observation |
 | --- | --- | --- |
@@ -131,7 +122,7 @@ receipts do not claim a new whole-corpus or linked `xtask qualify` verdict.
 The corpus keeps its existing qualification results separate from these
 released-driver observations.
 
-The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-025 has a
+The Section 7 inventory has 25 V1-BACK rows; only V1-BACK-025 has a
 primary row and vectors in the language-consumer section. BACK-025 records the
 TLA+ export pair. Every other row of 001 to 024 except the result-reader pairs
 BACK-015 and 016 is a recorded gap in the Backend gaps section, including
@@ -155,12 +146,11 @@ unbounded domain. `V1-EXPR-028-positive` uses the public `native-compile/1`
 request and compares its complete package, including the typed induction
 property/base/step/order references and declaration region. The refusal case
 omits the order member and checks `invalid_model_binding` /
-`malformed-declaration` at the induction name. QSL-4289 supplies the carrier;
-these compile vectors make no induction-proof claim. One pair has no primary
+`malformed-declaration` at the induction name. These compile vectors make no induction-proof claim. One pair has no primary
 coverage:
 
 - `V1-EXPR-029`: no production composition provider for the required success
-  and interface-mismatch pair. Register row `G-043`. Vector owner `STD-702`.
+  and interface-mismatch pair.
 
 ## Temporal vectors
 
@@ -179,28 +169,23 @@ positive and refusal vectors:
 
 - `V1-TEMP-017`: the CLI omits the repair ledger and predecessor
   identity needed by FR-160-AC-3. The counterexample `lineage` consumer does
-  not expose observation repair or its affected result region. Register rows
-  `G-086` to `G-090`. Vector owner `STD-703`.
+  not expose observation repair or its affected result region.
 - `V1-TEMP-019`: the corpus consumer does not admit the public TL-lowering
-  result family and FR-259 correspondence record. Register rows `G-086` to
-  `G-090`; `QSL-4219` is Done, but its consumer operations include no temporal
-  lowering subject. Vector owner `STD-703`.
+  result family and FR-259 correspondence record. The corpus has no temporal
+  lowering subject.
 - `V1-TEMP-023`: a normative model-proof envelope and package-consumer pair
-  remain unserved; public analysis exists. Register row `G-158`; `QSL-1976` (Done) is
-  the analyze verb; `QSL-4097` is Done and supplies native-run request
-  consumption, not this model-proof oracle.
-  Vector owner `STD-703`.
+  remain unserved; public analysis exists. The
+  native-run request adapter does not supply this model-proof oracle.
 - `V1-TEMP-025`: controlled inputs and independent oracles for every analysis
-  result label remain unserved. No flip key yet; the completed `QSL-4097`
-  native-run request adapter does not supply these analysis oracles.
-  Vector owner `STD-703`.
+  result label remain unserved. The native-run request
+  adapter does not supply these analysis oracles.
 
 `V1-TEMP-026-positive` selects `engine_set: "empty"` through the public
 `native-analyze/1` request. Its full outcome retains Driver's default hybrid registry row,
 contains no ordinary liveness candidate, and has one
 `unsupported-requested-capability` disposition and an incomplete aggregate.
 `V1-TEMP-026-refusal` supplies an unknown selector and checks the complete
-`invalid-request` outcome before analysis. QSL-4289 supplies this route; neither
+`invalid-request` outcome before analysis. Neither
 vector claims the temporal assertion was proved.
 
 ## Section-8 evidence-backed vectors
@@ -210,15 +195,13 @@ and V1-EVID-004 (the gate and corpus-qualification section below) and runnable
 CLI pairs for V1-TOOL-002 (the analyzer's successful result and the `prove`
 wrong-wire refusal), V1-TOOL-004 (format success and its syntax refusal), and
 the analysis positive for V1-TOOL-010. TOOL-010's `generate` refusal is a
-complete CLI outcome value backed by the FSL `fsl` binary at revision
-`7e681c203281fed2700296de07188f7789f7ea4d`. A CLI `--example` request is only
+complete `fsl` CLI outcome value. A CLI `--example` request is only
 scaffolding and is not recorded as an execution result.
 
-`prove` and `generate` were once unrouted and returned
-`unsupported_operation` / `operation-not-routed` (FR-522). Both are now routed
-on the driver (`QSL-4095` `native-prove/1`, `QSL-4100` `native-generate/1`), so
-FR-522's refusal no longer applies to them, and the corpus carries no vector
-for it. The unrouted-route snapshots were replaced under STD-706 and STD-707.
+The `fsl` CLI routes `prove` (`native-prove/1`) and `generate`
+(`native-generate/1`), so FR-522's `unsupported_operation` /
+`operation-not-routed` refusal does not apply to them, and the corpus carries no
+vector for it.
 The prove refusal below is grounded in FR-833-AC-21. The generate refusal
 uses the complete typed outcome returned for the FR-834 empty-items request;
 FR-834 specifies the invalid-request disposition and exit status but no
@@ -234,11 +217,11 @@ format for this refusal, so the vector carries no `details.locus` and asserts
 only `details.exit_code`; a consumer compares code, cause and exit code and no
 locus.
 
-Gap left by this regrounding. It is documented, not a guessed value:
+This gap is documented, not a guessed value:
 
-| Capability or vector | Why no value is grounded | Key |
-| --- | --- | --- |
-| `V1-TOOL-010` generate positive | FR-834-AC-1 requires FR-331 artifact bytes and source map for a supported target; no AC fixes those bytes for a corpus source. | `STD-707`; `QSL-4219` |
+| Capability or vector | Why no value is grounded |
+| --- | --- |
+| `V1-TOOL-010` generate positive | FR-834-AC-1 requires FR-331 artifact bytes and source map for a supported target; no AC fixes those bytes for a corpus source. |
 
 The following seven section-8 rows have primary coverage but no vectors. Each
 remains a recorded gap, not a guessed pair. Every recipe in the inventory
@@ -247,18 +230,18 @@ the subject named below (the corpus has `language` compile/export, `runtime`
 run/analyze and `tool` analyze/format/prove/generate only). The `_fsl-audit`
 register is absent, so no register row is cited.
 
-| Capability | Why there is no vector | Tracking |
-| --- | --- | --- |
-| V1-EVID-001 | Decided in FR-310 (STD-778, FR-310-AC-4 to AC-6): `evidence-attachment/1`. No verb reads it (`unknown verb`, exit 20 on driver 5472f909), so no vector; the decided-contract fixtures are held below. | `QSL-4237` (consumer); `VER-4` owns the ledger breadth (`OBS-6` is not a direct flip) |
-| V1-EVID-006 | Decided in FR-312 (STD-778, FR-312-AC-4 to AC-6): `counterexample-lineage/1`. No verb reads it, so no vector; `replay-request.json` stays a closed-shape example. Fixtures held below. | `QSL-4237` (consumer); `VER-4`, `IR-92` |
-| V1-TOOL-001 | Rust library API (typed predecessors, compile-fail wrong-artifact case); not a corpus consumer. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done); `QSL-4095` is prove routing only |
-| V1-TOOL-005 | Decided in FR-304 (STD-778): `view-request/1` selects an FR-298 view kind and form. No consumer runs it: `fsl render` and `fsl query` return `unknown verb` (exit 20, no outcome document) on driver 5472f909, and `render` is a library operation of `fsl-inspect` with no request wire. A vector would need a corpus `view` operation and adapter; the positive result needs a real package render, so none is hand-derived. | `QSL-4219` (open: subject kinds and adapters) plus `QSL-4237` (consumer for `view-request/1`); recipe source STD-758 (Done) |
-| V1-TOOL-006 | Needs the driver's third-party process provider executable and its frame protocol; the corpus has no provider-configuration input kind. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
-| V1-TOOL-007 | FR-306-AC-4 assigns the outcomes (unknown argument exit 20, unsupported backend exit 21); the corpus has no `tool` run-with-engine subject or adapter, and its refusal form needs a code and cause the recipe does not spell. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
-| V1-TOOL-008 | Needs three sources under supplied library identities `L`, `Z` and main; the corpus input has no identity-labelled library kind. | `QSL-4219` (open: subject kinds and adapters); recipe source STD-758 (Done) |
+| Capability | Why there is no vector |
+| --- | --- |
+| V1-EVID-001 | FR-310 (FR-310-AC-4 to AC-6) defines `evidence-attachment/1`. No `fsl` verb reads it (`unknown verb`, exit 20), so no vector; the decided-contract fixtures are held below. |
+| V1-EVID-006 | FR-312 (FR-312-AC-4 to AC-6) defines `counterexample-lineage/1`. No verb reads it, so no vector; `replay-request.json` stays a closed-shape example. Fixtures held below. |
+| V1-TOOL-001 | Rust library API (typed predecessors, compile-fail wrong-artifact case); not a corpus consumer. |
+| V1-TOOL-005 | FR-304 defines `view-request/1`, which selects an FR-298 view kind and form. No consumer runs it: `fsl render` and `fsl query` return `unknown verb` (exit 20, no outcome document), and `render` is a library operation of `fsl-inspect` with no request wire. A vector would need a corpus `view` operation and adapter; the positive result needs a real package render, so none is hand-derived. |
+| V1-TOOL-006 | Needs the driver's third-party process provider executable and its frame protocol; the corpus has no provider-configuration input kind. |
+| V1-TOOL-007 | FR-306-AC-4 assigns the outcomes (unknown argument exit 20, unsupported backend exit 21); the corpus has no `tool` run-with-engine subject or adapter, and its refusal form needs a code and cause the recipe does not spell. |
+| V1-TOOL-008 | Needs three sources under supplied library identities `L`, `Z` and main; the corpus input has no identity-labelled library kind. |
 
 
-## Gate and corpus-qualification vectors (QSL-4219)
+## Gate and corpus-qualification vectors
 
 Two `tool` operations carry typed documents as `input` files, selected by
 their `format` member, and add no schema member.
@@ -305,12 +288,12 @@ their `format` member, and add no schema member.
     that gap and is not complete.
 
 Residuals of the grounded rows above. Each is the part of the recipe that has no
-vector, kept as a tracked row:
+vector:
 
-| Capability | Residual | Tracking |
-| --- | --- | --- |
-| V1-EVID-003 | FR-336-AC-2 and FR-311-AC-2: remove a required positive vector (for example `V1-SRC-001-positive`) from a corpus copy while keeping its primary row, and expect the retained missing-vector gap. The required-class rule (`missing-required-vector`) is specified in FR-311-AC-5 and FR-336-AC-18; the runner implements it in `QSL-4233`, and this residual remains until that lands. | `QSL-4233` (rule specified in #1006); `QSL-4219` (open) |
-| V1-TOOL-012 | FR-453-AC-7: the distinguishing-unit constructor (`time M dense unit ms;`, parent prohibition is declaration-form, child admits) edge result has no concrete expected value in the recipe. | `QSL-4219` (open); recipe source STD-758 (Done) |
+| Capability | Residual |
+| --- | --- |
+| V1-EVID-003 | FR-336-AC-2 and FR-311-AC-2: remove a required positive vector (for example `V1-SRC-001-positive`) from a corpus copy while keeping its primary row, and expect the retained missing-vector gap. The required-class rule (`missing-required-vector`) is specified in FR-311-AC-5 and FR-336-AC-18. |
+| V1-TOOL-012 | FR-453-AC-7: the distinguishing-unit constructor (`time M dense unit ms;`, parent prohibition is declaration-form, child admits) edge result has no concrete expected value in the recipe. |
 
 ## Backend gaps V1-BACK-001 to 024
 
@@ -320,7 +303,7 @@ V1-BACK-015 and 016 have result-reader pairs. All other 22 rows (BACK-001 to
 current FSL qualification adapters. None yet has a complete positive/refusal
 pair with both an executable consumer route and expected outcomes grounded in
 normative behavior or current typed results. Each row below records the
-concrete missing route, input or outcome and its owner. In
+concrete missing route, input or outcome. In
 particular, the FSL `tool/prove` adapter accepts `native-prove/1` documents but
 rejects requests that negotiate claim items; its available route therefore
 does not execute the backend capability cases in BACK-001, BACK-002, BACK-014
@@ -333,30 +316,30 @@ oracle is available in the corpus; inventing that value would not be a
 conformance vector. A refusal before the selected capability runs does not
 establish that capability's negative case.
 
-| Capability | Gap and key |
+| Capability | Gap |
 | --- | --- |
-| V1-BACK-001 | The recipe's `VV-01` (`x + 1 > x` over `Int[0,255]`) needs a `native-prove/1` request selecting a backend (FR-833-AC-7). Although the FSL adapter accepts that wire, it rejects claim-item negotiation before backend selection, so neither positive execution nor its disposition is available. QSL-4219's prove route is Done; remaining vector work is tracked by STD-706. |
-| V1-BACK-002 | Needs the BACK-001 source and a two-item ordered prove request with an unknown-backend sibling (FR-833-AC-9); the adapter rejects claim-item negotiation before sibling results exist. The exhaustion case also needs an independently enumerated charge fixture. Remaining request/oracle work is tracked by STD-706. |
-| V1-BACK-003 | The recipe is a contract-ir library reader/lowerer pair over `positive-all-families.json` with `CompleteLoweringProfileV2`; the corpus has no lowering subject, and the `invalid_semantic_graph` refusal has no authored locus. IR-172 and IR-173 are Done; no flip key is inferred. Tracked by STD-706. |
-| V1-BACK-004 | Engine selection (`--engine`) is not a corpus input, the unlinked `aot`/`jit` refusal has no authored code, and the recipe states that no universal CLI refusal spelling exists. IR-94 and IR-95 are Done. Tracked by STD-706. |
-| V1-BACK-005 | Kani contract and harness generation from model domains. The two earlier vectors were `prove` route snapshots of FR-522's pre-read refusal, which no longer applies, and a refusal before the capability runs does not establish its negative case. The routed forms are `generate` with target `proof-harness` (FR-834-AC-19/20, `TC-2119`) or `prove` selecting `BoundedCounter` as an `operation-contract` invariant (FR-833, "Conformance-vector applicability"). The ACs fix the request shape and the context passed to the Kani generator, not the generated bytes or a proved/bounded settlement for a corpus source, and the only typed refusal they define (FR-834-AC-24/25, `unsupported_projection`/`unsupported-requested-capability`) needs a test registry advertising Kani and a declaration locus the spec does not give for a corpus source. Tracked by STD-706; QSL-4219's prove route is Done. |
-| V1-BACK-006 | Needs the generated frame harness, installed Kani retained playback and the Twin model; no receipt is captured. Key IR-92. |
-| V1-BACK-007 | Needs the OCL mapper's measured output regions and the typed unrepresented disposition at the mapper; no mapper adapter or measured refusal exists. Keys IR-99 and IR-91. |
-| V1-BACK-008 | Needs the SysML/KerML mapper's measured output and the typed `unrepresented` mapping result; no adapter exists. Keys IR-98 (its project is halted, so the gap may not flip) and IR-91. |
-| V1-BACK-009 | Needs a FRETish mapper adapter; the adverse oracle is the allowed set `{unrepresented, refused}`, which a single `expected` disposition cannot hold. Key IR-97. |
-| V1-BACK-010 | Needs a package-assembly subject (reassembly under changed ambient time and an out-of-range region); the corpus has no assembler operation. Key IR-91. |
-| V1-BACK-011 | Needs an assembler subject with an empty `records` request; the assembler failure has no authored code or locus. Key IR-91. |
-| V1-BACK-012 | The recipe is an authority-chain audit verdict with no executable subject, code or locus. Key IR-91. |
-| V1-BACK-013 | NFR-061/TC-147 audit verdicts need the BACK-010 output package and dependency manifests; the recipe assigns no CLI code or locus. Key IR-91 (common breadth). |
-| V1-BACK-014 | The recipe is a `native-prove/1` request over the `VV-01` source (`x + 1 > x` over `Int[0,255]`) with a registered backend advertising `operation-contract` alone. The adapter rejects claim-item negotiation before backend negotiation, so the required `unsupported_projection` / `unsupported-requested-capability` is not a current typed outcome. QSL-4219's prove route is Done; remaining request/vector work is tracked by STD-706. |
-| V1-BACK-017 | SPEC DECISION in the inventory: no owning decomposition declaration, executable encoding or FR-290 kind rule. Key VER-2 (implementation owner, Backlog). |
-| V1-BACK-018 | Registry-seam registration (provider vector `kani-hello`) has no corpus adapter or CLI route. Key QSL-46 (registry, Done; the adapter is the gap). |
-| V1-BACK-019 | The positive recipe is a `native-prove/1` request against an SMT backend registration (cvc5 with Z3 cross-check); the adapter rejects claim-item negotiation, no cvc5 backend is registered and no request document is authored. Key IR-34 (cvc5 backend, Backlog). |
-| V1-BACK-020 | The ordinary `language/export` adapter requires `filament.output.tla2/v1`; no public Verus export profile or request exists. The ConfigVersion Verus emission and missing-binding disposition therefore have no consumer route. Key IR-32 (Verus breadth, Backlog). |
-| V1-BACK-021 | `language/compile` can consume the SHOP construction, and FR-450 grounds the malformed `9lives` refusal, but the positive result is the complete checked-package value. No exact checked-package oracle is available in the corpus, so a positive value cannot be authored without guessing. Key STD-706; QSL-36 (binding, Done). |
-| V1-BACK-022 | The ordinary `language/export` adapter requires `filament.output.tla2/v1`; it does not expose item-local implementation-binding results or a Verus emission route. Thus it cannot return the FR-353 `ExportRefusal::Unbound` result for the ParentOrder implementation item. Key QSL-36 (Done; adapter route is the gap). |
-| V1-BACK-023 | The refinement certificate check is a Rust test construction (`World::new`, `certificate(request, 7)`); no adapter or input bytes. Key QSL-662 (core checking, Done; the adapter is the gap). |
-| V1-BACK-024 | The comparator's 256 recorded member verdicts have no corpus form or adapter; the `VV-01` model exists only as a provider vector. Key IR-33 (differential corpus, Backlog). |
+| V1-BACK-001 | The recipe's `VV-01` (`x + 1 > x` over `Int[0,255]`) needs a `native-prove/1` request selecting a backend (FR-833-AC-7). Although the FSL adapter accepts that wire, it rejects claim-item negotiation before backend selection, so neither positive execution nor its disposition is available. |
+| V1-BACK-002 | Needs the BACK-001 source and a two-item ordered prove request with an unknown-backend sibling (FR-833-AC-9); the adapter rejects claim-item negotiation before sibling results exist. The exhaustion case also needs an independently enumerated charge fixture. |
+| V1-BACK-003 | The recipe is a contract-ir library reader/lowerer pair over `positive-all-families.json` with `CompleteLoweringProfileV2`; the corpus has no lowering subject, and the `invalid_semantic_graph` refusal has no authored locus. |
+| V1-BACK-004 | Engine selection (`--engine`) is not a corpus input, the unlinked `aot`/`jit` refusal has no authored code, and the recipe states that no universal CLI refusal spelling exists. |
+| V1-BACK-005 | Kani contract and harness generation from model domains. A refusal before the capability runs does not establish its negative case. The routed forms are `generate` with target `proof-harness` (FR-834-AC-19/20, `TC-2119`) or `prove` selecting `BoundedCounter` as an `operation-contract` invariant (FR-833, "Conformance-vector applicability"). The ACs fix the request shape and the context passed to the Kani generator, not the generated bytes or a proved/bounded settlement for a corpus source, and the only typed refusal they define (FR-834-AC-24/25, `unsupported_projection`/`unsupported-requested-capability`) needs a test registry advertising Kani and a declaration locus the spec does not give for a corpus source. |
+| V1-BACK-006 | Needs the generated frame harness, installed Kani retained playback and the Twin model; no receipt is captured. |
+| V1-BACK-007 | Needs the OCL mapper's measured output regions and the typed unrepresented disposition at the mapper; no mapper adapter or measured refusal exists. |
+| V1-BACK-008 | Needs the SysML/KerML mapper's measured output and the typed `unrepresented` mapping result; no adapter exists. |
+| V1-BACK-009 | Needs a FRETish mapper adapter; the adverse oracle is the allowed set `{unrepresented, refused}`, which a single `expected` disposition cannot hold. |
+| V1-BACK-010 | Needs a package-assembly subject (reassembly under changed ambient time and an out-of-range region); the corpus has no assembler operation. |
+| V1-BACK-011 | Needs an assembler subject with an empty `records` request; the assembler failure has no authored code or locus. |
+| V1-BACK-012 | The recipe is an authority-chain audit verdict with no executable subject, code or locus. |
+| V1-BACK-013 | NFR-061/TC-147 audit verdicts need the BACK-010 output package and dependency manifests; the recipe assigns no CLI code or locus. |
+| V1-BACK-014 | The recipe is a `native-prove/1` request over the `VV-01` source (`x + 1 > x` over `Int[0,255]`) with a registered backend advertising `operation-contract` alone. The adapter rejects claim-item negotiation before backend negotiation, so the required `unsupported_projection` / `unsupported-requested-capability` is not a current typed outcome. |
+| V1-BACK-017 | SPEC DECISION in the inventory: no owning decomposition declaration, executable encoding or FR-290 kind rule. |
+| V1-BACK-018 | Registry-seam registration (provider vector `kani-hello`) has no corpus adapter or CLI route. |
+| V1-BACK-019 | The positive recipe is a `native-prove/1` request against an SMT backend registration (cvc5 with Z3 cross-check); the adapter rejects claim-item negotiation, no cvc5 backend is registered and no request document is authored. |
+| V1-BACK-020 | The ordinary `language/export` adapter requires `filament.output.tla2/v1`; no public Verus export profile or request exists. The ConfigVersion Verus emission and missing-binding disposition therefore have no consumer route. |
+| V1-BACK-021 | `language/compile` can consume the SHOP construction, and FR-450 grounds the malformed `9lives` refusal, but the positive result is the complete checked-package value. No exact checked-package oracle is available in the corpus, so a positive value cannot be authored without guessing. |
+| V1-BACK-022 | The ordinary `language/export` adapter requires `filament.output.tla2/v1`; it does not expose item-local implementation-binding results or a Verus emission route. Thus it cannot return the FR-353 `ExportRefusal::Unbound` result for the ParentOrder implementation item. |
+| V1-BACK-023 | The refinement certificate check is a Rust test construction (`World::new`, `certificate(request, 7)`); no adapter or input bytes. |
+| V1-BACK-024 | The comparator's 256 recorded member verdicts have no corpus form or adapter; the `VV-01` model exists only as a provider vector. |
 
 
 Structural validation is not the entire admission rule. Before executing
@@ -459,13 +442,11 @@ Each adverse oracle names the diagnostic code, cause and exact source region.
 The zero-progress repeat's `unsupported_construct` is the required rejection
 of that source form; it is not a claim that bounded iteration is unavailable.
 
-The pairs were confirmed against the fixed FSL candidate at revision
-`b9b95d3e4999b68859cd81345065fb49a43b9537`, reporting version `0.2.0`.
-They establish declaration admission and rejection, not execution of runtime
+The pairs establish declaration admission and rejection, not execution of runtime
 bindings, delivery premises or recovery. No protocol capability is represented
 by a generic unsupported operation or by an empty protocol.
 
-Three further pairs were authored for STD-704 against the same candidate. V1-PROT-003 is a native-compile pair: a role on an object type is admitted (two roles may bind one type and stay distinct slots, FR-050-AC-5), and a role on a record type refuses `invalid_model_binding`/`malformed-declaration` at the role's target name (FR-465-AC-1). V1-PROT-008 and V1-PROT-015 are native analyze pairs over a request/response sequence with a return channel: the in-order closed recording settles `proved`, and the recipe's receive-before-send recording settles `refuted` with `causal-order` obligations `violated`/`misordered`, the `Placed` to `Got` communication at witness positions `[0,3]` (FR-059-AC-2). V1-PROT-015 reverses the observation array and remaps `local_order` and `correlations` (FR-737-AC-2): it settles the same outcomes, and the refuted witness positions are the same two observations under the remap, `[3,0]`. The obligation list and `basis` spelling in these results follow the V1-PROT-026 candidate form and inherit the owner-held obligation basis ruling listed under RUN003; STD-779 decides the recording-obligation verdict wire. The analyze results also carry no FR-331 per-item accounting, as V1-PROT-026 omits it; the two analyze pairs (008 and 015) inherit that omission and fall under the same correction PR as 026, and no accounting is authored here. The V1-PROT-008 positive is a closed in-order recording, not the recipe's FR-052-AC-1/AC-6 linear-extension oracle, which no corpus operation returns. V1-PROT-003 covers the compile-time role type rule (FR-465-AC-1, FR-050-AC-5) and now has an additional tool pair for linked semantic assembly: distinct package-owned ports are preserved in the admitted result, and an unresolved port refuses with its owning source and span (FR-050-AC-2, AC-4). The linked pair is available to the `tool/linked-assembly` subject; the original language pair remains unchanged.
+Three further pairs use the same candidate form. V1-PROT-003 is a native-compile pair: a role on an object type is admitted (two roles may bind one type and stay distinct slots, FR-050-AC-5), and a role on a record type refuses `invalid_model_binding`/`malformed-declaration` at the role's target name (FR-465-AC-1). V1-PROT-008 and V1-PROT-015 are native analyze pairs over a request/response sequence with a return channel: the in-order closed recording settles `proved`, and the recipe's receive-before-send recording settles `refuted` with `causal-order` obligations `violated`/`misordered`, the `Placed` to `Got` communication at witness positions `[0,3]` (FR-059-AC-2). V1-PROT-015 reverses the observation array and remaps `local_order` and `correlations` (FR-737-AC-2): it settles the same outcomes, and the refuted witness positions are the same two observations under the remap, `[3,0]`. The obligation list and `basis` spelling in these results follow the V1-PROT-026 candidate form and inherit the owner-held obligation basis ruling listed under RUN003; FR-059 fixes the recording-obligation verdict wire. The analyze results also carry no FR-331 per-item accounting, as V1-PROT-026 omits it; the two analyze pairs (008 and 015) inherit that omission, and no accounting is authored here. The V1-PROT-008 positive is a closed in-order recording, not the recipe's FR-052-AC-1/AC-6 linear-extension oracle, which no corpus operation returns. V1-PROT-003 covers the compile-time role type rule (FR-465-AC-1, FR-050-AC-5) and has an additional tool pair for linked semantic assembly: distinct package-owned ports are preserved in the admitted result, and an unresolved port refuses with its owning source and span (FR-050-AC-2, AC-4). The linked pair is available to the `tool/linked-assembly` subject; the original language pair is separate.
 
 Draft native linked-role inputs and typed ownership/refusal expectations are
 listed with the [protocol residual candidates](drafts/protocol-residuals/README.md).
@@ -474,7 +455,7 @@ with materialized inputs under `fixtures/inputs/`; the draft expectations remain
 its independent source record.
 
 V1-PROT-002, 026 and 031 are grounded by their runtime analyze pairs.
-V1-PROT-012 is now an executed public `fsl analyze` pair. Its positive
+V1-PROT-012 is an executed public `fsl analyze` pair. Its positive
 `test/fill` request uses a replicated `Cell` role with `max 1 lifetime
 workflow` and an incrementing attempt; complete deadlock freedom is proved.
 Its adverse request gives the replicated role an empty `idles` population and
@@ -492,19 +473,19 @@ coverage entry. The missing facts are:
 
 | Capability | Inputs and oracle still needed |
 | --- | --- |
-| V1-PROT-006 | Missing: a corpus subject for the recording and a qualified recording result. The message/delivery identity and `channel-premise` wires are specified. The identity-contradiction refusal now has its deterministic RFC 6901 pointer under STD-781; the earlier duplicate-receive producer defect was absorbed into QSL-4281. Supplied by: STD-704 vector and subject work. |
-| V1-PROT-007 | Missing: the model input. The recipe's `test/fill` model document (`Cell` with the `owns` relationship, the `PeerAttempt` record and a snapshot carrying the relationship rows) exists only as Rust fixture code (`fill.rs` `document()` with `related_by_support::add_owns_relationship`); no corpus model file materializes it, so the native analyze request cannot name it. FR-051-AC-9 does fix the refusal (`invalid_runtime_input`/`invalid-value`, naming the node and annotation) but not its detail text. Supplied by: materializing that model and snapshot as corpus inputs (no spec decision) and an FR-051-AC-9 detail form; the remaining vector gap is recorded in STD-704. |
-| V1-PROT-017 | The verdict wire is decided: see "Decided recording-obligation wires" below (`channel-premise` entry, FR-059-AC-8 to AC-14). Not published: the corpus has no qualified recording result on main. QSL-4282's five-family work is Done; vector promotion remains with STD-704. |
-| V1-PROT-018 | Missing: a producer-owned path from authored files through the admitted activation relation, selected trigger and genuine immutable capture result to the selected/offered assessment inputs. A legacy Binding JSON, capture identifier or Boolean activation carries no such authority. Inactive versus recovered recording scope remains distinct. Supplied by: QSL-4273 (producer path and activation subject); STD-785 decided the recording facts. |
-| V1-PROT-019 | The `window` entry wire is decided: see "Decided recording-obligation wires" below. Per-observation `clocks` are FR-737. Native protocol capture-order and await exploration outcomes use FR-336's comparison rule below. Recording-mode vectors still need a qualified result on main; QSL-4282's five-family work is Done and vector promotion remains with STD-704. |
-| V1-PROT-020 | The `compensation` entry wire and `limit-reached` refusal are decided and implemented (FR-056-AC-6). Not published: no qualified recording result on main. QSL-4282's five-family work is Done; vector promotion remains with STD-704. |
-| V1-PROT-021 | The identity-contradiction pointer and `retry-bound-exceeded` violation wire are decided and implemented (FR-737-AC-3, FR-051-AC-8, FR-058-AC-7, AC-11, AC-12). Not published: no qualified recording result on main. QSL-4282's five-family work is Done; vector promotion remains with STD-704. |
-| V1-PROT-022 | The ordering-violation names and the `pending`/`awaiting` result are decided and implemented (FR-057-AC-9); FR-737 `commit` and `recovery` observations provide the route. Not published: no qualified recording result on main. QSL-4282's five-family work is Done; vector promotion remains with STD-704. |
-| V1-PROT-023 | FR-059-AC-15 and FR-736 now specify each compensation attempt outcome and the separate instance recovery summary (STD-785). The wire is no longer a spec gap. Missing: a qualified corpus result for the full untriggered, failed-saga, retry and recovery cases. Vector work is recorded in STD-704; QSL-4282 does not include this capability. |
-| V1-PROT-024 | STD-786 specifies the `duplicate-effect` obligation kind, `duplicated` cause and deterministic witness; STD-781 specifies the identity-contradiction refusal pointer. The wire is no longer a spec gap. Missing: a qualified corpus result for duplicate-effect and reused-key cases. Vector work is recorded in STD-704; QSL-4282 does not include this capability. |
-| V1-PROT-025 | The FR-520 `finite-replay` request and stale-first-step refusal are defined (FR-433-AC-2, FSL FR-636-AC-3). FR-425/FR-181/FR-331 define the full post-state keys. The separate named trace-document carrier (`filament.protocol-trace/v1`) remains unspecified: FR-433 spells the counterexample, not that document. This gap still prevents the Placed/Got/Ship positive; a refusal alone is not a pair. Finite replay is outside FR-336's exploration-count exclusion. The separately tracked missing `disposition` member remains QSL-4292. |
-| V1-PROT-029 | Draft source/model/snapshot inputs, original-context full premise pairs using the genuine public request projection and independent discharge/cycle oracles are authored in [the residual candidates](drafts/protocol-residuals/README.md). Full public request/result shapes pass schema checks. Pending: actual contextual key admission/discharge, including effective policy and original cumulative native accounting, package execution and runtime qualification. Source-derived empty finite context is not a substitute. No primary promotion or execution result is claimed. Key QSL-4273. |
-| V1-PROT-030 | Draft CAS/lost-update sources, models, snapshots, existing refinement_internals selections and independent semantic oracles are authored in [the residual candidates](drafts/protocol-residuals/README.md). Missing: native abstract-protocol binding propagation, real source/admitted-package protocol execution and actual typed replay-result writer/reader propagation. No primary promotion or execution result is claimed. Key QSL-4273. |
+| V1-PROT-006 | Missing: a corpus subject for the recording and a qualified recording result. The message/delivery identity and `channel-premise` wires are specified. The identity-contradiction refusal has a deterministic RFC 6901 pointer. |
+| V1-PROT-007 | Missing: the model input. The recipe's `test/fill` model document (`Cell` with the `owns` relationship, the `PeerAttempt` record and a snapshot carrying the relationship rows) exists only as Rust fixture code (`fill.rs` `document()` with `related_by_support::add_owns_relationship`); no corpus model file materializes it, so the native analyze request cannot name it. FR-051-AC-9 does fix the refusal (`invalid_runtime_input`/`invalid-value`, naming the node and annotation) but not its detail text. Supplied by: materializing that model and snapshot as corpus inputs and an FR-051-AC-9 detail form. |
+| V1-PROT-017 | The verdict wire is decided: see "Decided recording-obligation wires" below (`channel-premise` entry, FR-059-AC-8 to AC-14). Not published: the corpus has no qualified recording result. |
+| V1-PROT-018 | Missing: a producer-owned path from authored files through the admitted activation relation, selected trigger and genuine immutable capture result to the selected/offered assessment inputs. A legacy Binding JSON, capture identifier or Boolean activation carries no such authority. Inactive versus recovered recording scope remains distinct. |
+| V1-PROT-019 | The `window` entry wire is decided: see "Decided recording-obligation wires" below. Per-observation `clocks` are FR-737. Native protocol capture-order and await exploration outcomes use FR-336's comparison rule below. Recording-mode vectors need a qualified result. |
+| V1-PROT-020 | The `compensation` entry wire and `limit-reached` refusal are decided and implemented (FR-056-AC-6). Not published: no qualified recording result. |
+| V1-PROT-021 | The identity-contradiction pointer and `retry-bound-exceeded` violation wire are decided and implemented (FR-737-AC-3, FR-051-AC-8, FR-058-AC-7, AC-11, AC-12). Not published: no qualified recording result. |
+| V1-PROT-022 | The ordering-violation names and the `pending`/`awaiting` result are decided and implemented (FR-057-AC-9); FR-737 `commit` and `recovery` observations provide the route. Not published: no qualified recording result. |
+| V1-PROT-023 | FR-059-AC-15 and FR-736 specify each compensation attempt outcome and the separate instance recovery summary. Missing: a qualified corpus result for the full untriggered, failed-saga, retry and recovery cases. |
+| V1-PROT-024 | The `duplicate-effect` obligation kind, `duplicated` cause, deterministic witness and identity-contradiction refusal pointer are specified. Missing: a qualified corpus result for duplicate-effect and reused-key cases. |
+| V1-PROT-025 | The FR-520 `finite-replay` request and stale-first-step refusal are defined (FR-433-AC-2, FSL FR-636-AC-3). FR-425/FR-181/FR-331 define the full post-state keys. The separate named trace-document carrier (`filament.protocol-trace/v1`) remains unspecified: FR-433 spells the counterexample, not that document. This gap still prevents the Placed/Got/Ship positive; a refusal alone is not a pair. Finite replay is outside FR-336's exploration-count exclusion. |
+| V1-PROT-029 | Draft source/model/snapshot inputs, original-context full premise pairs using the genuine public request projection and independent discharge/cycle oracles are authored in [the residual candidates](drafts/protocol-residuals/README.md). Full public request/result shapes pass schema checks. Pending: actual contextual key admission/discharge, including effective policy and original cumulative native accounting, package execution and runtime qualification. Source-derived empty finite context is not a substitute. No primary promotion or execution result is claimed. |
+| V1-PROT-030 | Draft CAS/lost-update sources, models, snapshots, existing refinement_internals selections and independent semantic oracles are authored in [the residual candidates](drafts/protocol-residuals/README.md). Missing: native abstract-protocol binding propagation, real source/admitted-package protocol execution and actual typed replay-result writer/reader propagation. No primary promotion or execution result is claimed. |
 
 V1-PROT-014 has primary coverage with five public analyze vectors: proved
 invariant and termination, each refuted obligation, a state-limited incomplete
@@ -535,7 +516,7 @@ runner, remains outstanding.
 
 ## Runtime vector inputs
 
-The corpus now authors ten runtime pairs: RUN001, RUN005, RUN008,
+The corpus authors ten runtime pairs: RUN001, RUN005, RUN008,
 RUN009, RUN010, RUN012, RUN013, RUN015, RUN017 and RUN018, with two extra RUN010 boundary rows,
 plus the RUN014 pair and the RUN019 pair.
 All 26 runtime vectors select the existing `run` or `analyze` operation and compare the
@@ -547,7 +528,7 @@ The packet exit codes (RUN017 22 and 20, RUN019 0 and 20, RUN014 positive 10 and
 present, including `null` when the operation has no value. Clause refusals and item dispositions carry their own causes;
 a native request-reader diagnostic may have null cause and locus.
 
-RUN002, RUN004, RUN007 and RUN011 have dedicated packets under `fixtures/inputs/` but no vectors: each row below says what holds it. Their expected files are checked by `tests/conformance_runtime.rs` and, for the monitor packets, against a real run of the QSL-2855 candidate, which is not a corpus consumer.
+RUN002, RUN004, RUN007 and RUN011 have dedicated packets under `fixtures/inputs/` but no vectors: each row below says what holds it. Their expected files are checked by `tests/conformance_runtime.rs`.
 
 The input constructors and owning requirements for all twenty pairs remain in
 [the runtime recipes](../../docs/protocol-runtime-conformance-inputs.md#runtime-pairs).
@@ -558,24 +539,24 @@ qualification of every criterion in that capability family.
 | Capability | Owning contract and authored observation | Remaining boundary |
 | --- | --- | --- |
 | RUN001 | FR-180-AC-5; complete model-identity state clause is true from inherited=3 and effective field=7. Missing required self declines with `wrong_snapshot` / `wrong-observation`, without truth. | Additional semantic-false cases are outside this pair. |
-| RUN002 | FR-364, FR-323, FR-114-AC-1; held, not published. Dedicated packet (`run-002-*`): bounded counter 0,1,2, `eventually[0,2]` true and `eventually[0,1]` false, plus a native bad-snapshot refusal. | Owner disposition required (QSL-4158): a real run of the QSL-2855 candidate (FSL `be0b9e5e`, before #4815) matches the packet for the false formula and the bad snapshot except that its summary writes `"ledger": null`, where FSL FR-644 and AC-7 say a finite summary has no ledger; for the positive it also omits the record-1 event that FR-644-AC-7 requires. Whether the vector records the standard (no ledger, record-1 event) or the producer is the owner's ruling. The typed missing-snapshot and empty-loop cases have no native record form. |
+| RUN002 | FR-364, FR-323, FR-114-AC-1; held, not published. Dedicated packet (`run-002-*`): bounded counter 0,1,2, `eventually[0,2]` true and `eventually[0,1]` false, plus a native bad-snapshot refusal. | FSL FR-644 and AC-7 say a finite summary has no ledger and require the record-1 event. The `fsl` CLI refuses each packet monitor request with `invalid-request` (a records file is read by `run`; `monitor` reads the stream it is given), so the packet requests need the stream form before a vector can be compared. The typed missing-snapshot and empty-loop cases have no native record form. |
 | RUN003 | FR-059-AC-1, AC-2, AC-5; held by the owner, not published. | Its obligation-count and identity ruling is owner-held: the reused PROT026 recording yields a duplicate causal-order obligation and a basis (`observed` against `recording`) that disagrees with V1-PROT-026. No RUN003 vector, input or primary row is published until that ruling lands. |
-| RUN004 | FR-114-AC-1, AC-2, AC-5; held, not published. Dedicated packet (`run-004-*`): record-sample Reaches/Never settling at the third sample, and a late-stamp covered-watermark refusal. | Held on the same finite-summary ledger ruling as RUN002 (QSL-4158): the positive differs from the candidate run only in `"ledger": null`. The refusal matches the candidate run exactly; its sample fingerprints equal the sha256 of the canonical sample bytes. Pending dispositions carry no `truth` member (FR-352-AC-16); the packet wrote `null` and was corrected. Publish both vectors once the ruling lands. |
+| RUN004 | FR-114-AC-1, AC-2, AC-5; held, not published. Dedicated packet (`run-004-*`): record-sample Reaches/Never settling at the third sample, and a late-stamp covered-watermark refusal. | Held with RUN002: the `fsl` CLI refuses both packet monitor requests with the same `invalid-request`. The refusal sample fingerprints equal the sha256 of the canonical sample bytes. Pending dispositions carry no `truth` member (FR-352-AC-16); the packet wrote `null` and was corrected. |
 | RUN005 | FR-521-AC-2; proved maps to active/completed/true/closed-scope, an unsupported item maps to unavailable/null/null/unavailable, while the generated successful deadlock item remains unchanged. | This pair reuses the RUN015 inputs and expected values byte for byte (only the vector and capability ids differ); it adds no RUN005-specific input. Not covered: the refuted mapping (active, completed, false, decisive-counterexample), incomplete mappings, function-without-axes and the FR-061 AxisOmitted and scope-axis API cases. |
 | RUN006 | FR-115-AC-1 through AC-7 and FR-061-AC-3, AC-7, AC-15, AC-16; guide constructors preserve actual authority and typed read evidence. | NativeJoin authority consumer integration remains; a plain protocol recording is not its replacement. |
-| RUN007 | FR-112-AC-1 to AC-7, FR-113-AC-5, AC-6; held, not published. Dedicated protocol-membership packet (`run-007-*`): two admitted members and a duplicate-member refusal. | Held on the obligation basis and identity ruling that also holds RUN003: the candidate run writes basis `recording` and a different obligation order where the packet writes `observed`, and the candidate (before #4815) writes no per-item accounting. The half-open window and closed-snapshot authority packet (181 files) needs a compiled-artifact ABI confirmation and is not in the repository; it stays on STD-705. |
-| RUN008 | FR-180-AC-5, FR-049-AC-2, AC-8; o1 has reservations2+2 and distinct refunds2+2; d1,d2 reference r1 and d3 references r2. The function completes Boolean true: effect total4, not receipt total6 or amount-deduplicated2. Incomplete refunds refuse `incomplete_population` / `incomplete-scope` at the source population query. | Authored native execute pair. The frozen candidate's earlier reference-conversion refusal does not qualify this oracle. Official selection must include the already merged conversion fix. |
+| RUN007 | FR-112-AC-1 to AC-7, FR-113-AC-5, AC-6; held, not published. Dedicated protocol-membership packet (`run-007-*`): two admitted members and a duplicate-member refusal. | Held on the obligation basis and identity ruling that also holds RUN003: the packet writes basis `observed` where the candidate form writes `recording`. The `fsl` CLI refuses both packet analyze requests with `invalid_runtime_input` / `missing-member`. The half-open window and closed-snapshot authority packet (181 files) needs a compiled-artifact ABI confirmation and is not in the repository. |
+| RUN008 | FR-180-AC-5, FR-049-AC-2, AC-8; o1 has reservations2+2 and distinct refunds2+2; d1,d2 reference r1 and d3 references r2. The function completes Boolean true: effect total4, not receipt total6 or amount-deduplicated2. Incomplete refunds refuse `incomplete_population` / `incomplete-scope` at the source population query. | Authored native execute pair. The `fsl` CLI completes the positive with Boolean `true` and refuses the incomplete input with `incomplete_population` / `incomplete-scope`. |
 | RUN009 | FR-111-AC-1, AC-2, AC-4 through AC-8; declared Order-hasRefund-Refund links o1 to r1 and o2 to r2, despite their shared provider. Native refunds(o1) completes canonical Option(Some(r1)). Marking only that extent incomplete refuses `incomplete_population` / `incomplete-scope` at order.refunds even though its known edge remains. | Authored native execute pair. Required-slot correlation outcomes and optional complete-empty navigation remain distinct; no full criterion-family qualification is claimed. |
 | RUN010 | FR-180-AC-1, AC-4, AC-5; ParentOrder is true for 0<1 and 999<1000. Values -1 and 1001 refuse at their exact snapshot object/member pointers. The structural expression identity is preserved across bounds. | No feature staging is asserted. |
-| RUN011 | FR-180-AC-2, AC-5, FR-111-AC-1, AC-2, AC-4 to AC-8, FR-113; held, not published. Dedicated timed-refund packet (`run-011-*`): ten-object relationship world, inclusive deadline, amount-9 adverse. | The compiler does not run the guide source: the candidate refuses at S3 with `unsupported_construct` / `declaration-form` for `clock "plant-ms"` over a model subject (a model claim takes `model-steps` or `model-time`). No ticket or register row names that refusal, so no refusal vector is recorded. The adverse is a temporal violation, not a refusal, and the relationship-admission refusal has no authored oracle. |
+| RUN011 | FR-180-AC-2, AC-5, FR-111-AC-1, AC-2, AC-4 to AC-8, FR-113; held, not published. Dedicated timed-refund packet (`run-011-*`): ten-object relationship world, inclusive deadline, amount-9 adverse. | The compiler does not run the guide source: `fsl check` refuses it with `unsupported_construct` / `declaration-form` for `clock "plant-ms"` over a model subject (a model claim takes `model-steps` or `model-time`). No refusal vector is recorded for it. The adverse is a temporal violation, not a refusal, and the relationship-admission refusal has no authored oracle. |
 | RUN012 | FR-180-AC-3, AC-5; the full Pay branching/compensated world has80 states,237 proper edges and1 carried automaton state. The native deadlock proof is exhaustive/certified with a structural Pay certificate identity; its request holds Cell at graph index19. Changing only the receiver key to absent declines `invalid_runtime_input` / `invalid-value`, with unavailable axes and no exploration. Naming the absent receiver is not part of the contract: FR-180-AC-3 and AC-5 and the FR-058 and FR-061 text require only the code and cause, so the expected value carries no receiver name. | Authored native analyze pair; official whole-envelope qualification remains separate. Recovery-false and retry-boundary paths remain the distinct semantic recipe cases. |
-| RUN013 | FR-181-AC-21 and the finite simulation contract; the independent four-state 0→1→2→3 oracle has three inc transitions, no choice, no frontier and current effective receiver identities. The zero-step sample refuses at the outer native reader with `invalid-request`, null cause/locus and no items. | The frozen candidate writes old NodeId `receiver.object_type`; this is the existing QSL-4008/#4654 conversion boundary. The normative oracle remains intact pending an official candidate containing that fix. |
-| RUN014 | FR-190-AC-6 and AC-32's four-increment counterexample, plus AC-9's zero-case refusal, are both published. The positive packet's absent presence-optional `next` field uses the FR-181 record form `null`; its refuted result exits 10 under FR-301-AC-2. | The packet now matches the normative record encoding and refuted exit classification. The shared AC26 guard still rejects the `model_based_test` selector, so a consumer needs an explicit result mapping. |
+| RUN013 | FR-181-AC-21 and the finite simulation contract; the independent four-state 0→1→2→3 oracle has three inc transitions, no choice, no frontier and current effective receiver identities. The zero-step sample refuses at the outer native reader with `invalid-request`, null cause/locus and no items. | The `fsl` CLI writes `receiver.object_type` in the effective-type form (`original` package and node), and refuses the zero-step sample with `invalid-request`, null cause and locus, and no items. |
+| RUN014 | FR-190-AC-6 and AC-32's four-increment counterexample, plus AC-9's zero-case refusal, are both published. The positive packet's absent presence-optional `next` field uses the FR-181 record form `null`; its refuted result exits 10 under FR-301-AC-2. | The packet matches the normative record encoding and refuted exit classification. The shared AC26 guard rejects the `model_based_test` selector, so a consumer needs an explicit result mapping. |
 | RUN015 | FR-191-AC-6, FR-395; the only counter-step behaviour is 0→1→2→3→0, so universal lockstep equality is proved. HP4 exists-before-forall is the intentionally outside fragment of FR-396-AC-2 and returns `unsupported_projection` / `unsupported-requested-capability`; its generated deadlock item still proves. | This is intentional fragment admission, not a staged feature or a future flip. Finite supplied traces belong to RUN016. |
-| RUN016 | FR-191-AC-7, FR-739: three canonical finite traces, all nine ordered tuples satisfy determinism (exhaustive, uncertified); a fourth trace with duplicate identity `a` is refused at `/traces/3/identity`. | Both vectors are held, not published. A real run of candidate fsl QSL-2855-main-5472f909 refuses both inputs identically with the legacy population reader (`invalid_runtime_input` / `invalid-value`, detail trace `a`, aggregate incomplete): no exhaustive basis, no uncertified certification, no accounting, no item `diagnostics[]` carrier. Keys STD-774 (exhaustive/uncertified mapping) and STD-772 (item-diagnostic carrier), both Done; the producer owner is QSL-4166. The input and oracle packet stays in `fixtures/inputs/run-016*`. |
-| RUN017 | FR-192, FR-824-AC-1, AC-3, AC-6, AC-7; guide fixes Release and its exact missing/wrong-member diagnostic. | Published as a pair, both matching a real run of candidate fsl QSL-2855-main-5472f909 (positive: `safe` refuted, `tested` tested, `timely` blocked, exit 22; refusal: string `seed`, `invalid_runtime_input` / `wrong-value-kind` at `/request/verification_plan/seed`, exit 20). The shared AC26 guard rejects the `verification_plan` selector; it needs its own public result/closure mapping. The FR-753-AC-5 negotiation control is a separate case. |
-| RUN018 | FR-193-AC-7, AC-23 and FR-652; the actual linked reference provider's first lower-corner candidate has v=0,a=1 at time0, refuting TooSlow by exact replay. | Authored full native refutation and all-rate-one Timer admission refusal. The older S4/use_locations receipt remains an observed frontend deviation; it does not qualify hybrid analysis. Official producer qualification remains pending. |
-| RUN019 | FR-194-AC-6: candidate7 validated by the independent checker is published as the positive vector (exit 0). FR-823-AC-3: selecting the undeclared synthesis `Nope` is published as the refusal vector (`missing_declaration` / `missing-name` at `/request/synthesis/declaration`, exit 20; the `last_stage` S5 member is FSL's FR-1037-AC-3). | Both vectors match a real run of the Driver at `1688649` (FSL `eb8212a9`, which contains QSL-4232's fix #4815/#5021): positive exit 0, refusal exit 20 with `last_stage` S5. The earlier candidate 5472f909 wrote `null` (QSL-4232, Done). Bounded synthesis at S2 (G-145), objective, plan and exhausted-search cases remain separate; QSL-4169 owns the shared specialized-result mapping. |
+| RUN016 | FR-191-AC-7, FR-739: three canonical finite traces, all nine ordered tuples satisfy determinism (exhaustive, uncertified); a fourth trace with duplicate identity `a` is refused at `/traces/3/identity`. | Both vectors are held, not published. The `fsl` CLI proves the positive (basis `exhaustive`, certification `uncertified`) and refuses the duplicate identity with `invalid_runtime_input` / `invalid-value` at `/traces/3/identity`; its locus `path` is `null` where the packet names the population file, and its record carries no `diagnostic` member where the packet expects one. The input and oracle packet stays in `fixtures/inputs/run-016*`. |
+| RUN017 | FR-192, FR-824-AC-1, AC-3, AC-6, AC-7; guide fixes Release and its exact missing/wrong-member diagnostic. | Published as a pair, both matching the `fsl` CLI (positive: `safe` refuted, `tested` tested, `timely` blocked, exit 22; refusal: string `seed`, `invalid_runtime_input` / `wrong-value-kind` at `/request/verification_plan/seed`, exit 20). The shared AC26 guard rejects the `verification_plan` selector; it needs its own public result/closure mapping. The FR-753-AC-5 negotiation control is a separate case. |
+| RUN018 | FR-193-AC-7, AC-23 and FR-652; the actual linked reference provider's first lower-corner candidate has v=0,a=1 at time0, refuting TooSlow by exact replay. | Authored full native refutation and all-rate-one Timer admission refusal. |
+| RUN019 | FR-194-AC-6: candidate7 validated by the independent checker is published as the positive vector (exit 0). FR-823-AC-3: selecting the undeclared synthesis `Nope` is published as the refusal vector (`missing_declaration` / `missing-name` at `/request/synthesis/declaration`, exit 20; the `last_stage` S5 member is FSL's FR-1037-AC-3). | Both vectors match the `fsl` CLI: positive exit 0, refusal exit 20 with `last_stage` S5. Bounded synthesis at S2, objective, plan and exhausted-search cases are separate. |
 | RUN020 | FR-182-AC-1 through AC-5, FR-329-AC-1 through AC-3; accepted fixture-only I11 adapter policy is complete in the guide. | No implemented external-effect consumer for that fixture boundary. No external effect was attempted or qualified. |
 
 Function-call rows use the native `execute` result: a completed value or a
@@ -750,24 +731,23 @@ disagreement refusal pins member `witness`; a reader could equally name
 
 Residual rows for the recipes' remaining parts:
 
-| Part | Why there is no vector | Key |
-| --- | --- | --- |
-| V1-EVID-008 temporal family | The written temporal violation record (position 2, element 0, index 1, `counterexample` under `disposition.temporal`) is built by a Rust test constructor; no authored `native-run-result/2` document exists. | QSL-4219 (author the document) |
-| V1-EVID-007 request-side refusal | Removing `assessed_root.observation` from the request gives `invalid_runtime_input` / `missing-member`; this belongs to the request reader, not the result reader. | QSL-4219 (request-reader owner) |
+| Part | Why there is no vector |
+| --- | --- |
+| V1-EVID-008 temporal family | The written temporal violation record (position 2, element 0, index 1, `counterexample` under `disposition.temporal`) is built by a Rust test constructor; no authored `native-run-result/2` document exists. |
+| V1-EVID-007 request-side refusal | Removing `assessed_root.observation` from the request gives `invalid_runtime_input` / `missing-member`; this belongs to the request reader, not the result reader. |
 
-## Decided-contract fixtures held for QSL-4237 (STD-778)
+## Decided-contract fixtures
 
-STD-778 decided the wires of V1-EVID-001 (`evidence-attachment/1`, FR-310-AC-4
+The standard defines the wires of V1-EVID-001 (`evidence-attachment/1`, FR-310-AC-4
 to AC-6) and V1-EVID-006 (`counterexample-lineage/1`, FR-312-AC-4 to AC-6).
-No compiler verb reads either document: on driver 5472f909 `fsl attach-evidence`
+No compiler verb reads either document: `fsl attach-evidence`
 and `fsl lineage` are `unknown verb` (exit 20, no outcome document), `fsl export
 --example-evidence` is an export request and `fsl replay` reads
 `native-replay/1` only. A vector records what the standard requires only where
 the compiler already meets it, so neither row has a vector, primary row or
 rollup entry. The input documents in `fixtures/inputs/evid-001-*.json` and
-`evid-006-*.json` are the decided-contract fixtures held for `QSL-4237`, which
-adds the consumers. Their expected values below are hand-derived from the FR
-wire text, not from a run; the consumer confirms or corrects them before they
+`evid-006-*.json` are the decided-contract fixtures for a consumer of these
+wires. Their expected values below are hand-derived from the FR wire text, not from a run; the consumer confirms or corrects them before they
 become vectors.
 
 | Fixture | Differs from the positive in | Expected (hand-derived) |
@@ -781,33 +761,28 @@ become vectors.
 | `evid-006-refusal-domain.json` | r1 `domain_valid` false | `invalid_counterexample_lineage` / `domain-invalid`, `/revisions/1/domain_valid` |
 
 The `FR-197-AC-20` replay-request refusal in the V1-EVID-006 recipe is a
-`native-replay/1` check and stays with the replay owner (`IR-92`).
+`native-replay/1` check and belongs to the replay recipes.
 
-V1-TOOL-005 keeps its recorded gap: FR-304 now defines `view-request/1` over
+V1-TOOL-005 is a recorded gap: FR-304 defines `view-request/1` over
 FR-298's view kinds and forms, but its positive result is bytes rendered from a
-real checked package and `fsl render` is `unknown verb`. Key `QSL-4237`.
+real checked package and `fsl render` is `unknown verb`.
 
-## Decided recording-obligation wires held for STD-704 (STD-779, STD-780)
+## Decided recording-obligation wires
 
-STD-779 and STD-780 decided how the verdicts of V1-PROT-017, 019, 020, 021 and
-022 are serialized: FR-059 "Recording obligation entries on the wire"
+The verdicts of V1-PROT-017, 019, 020, 021 and 022 are serialized by FR-059 "Recording obligation entries on the wire"
 (FR-059-AC-8 to AC-14, FR-056-AC-6, FR-057-AC-9, FR-058-AC-11, AC-12). The
 entries extend FSL FR-990's `obligations` of a recording-mode
 `global-conformance` item of `filament-outcome/1`; no diagnostic code is added.
-No qualified vectors for these five capabilities are published on main. The
-completed QSL-4282 scope covered these five families, and draft PR #1029 holds
-[candidate inputs and oracles](drafts/recording/README.md) outside
-`complete-v1.json`; this section records the remaining STD-704 vector work
-without promoting or duplicating that draft. These rows have no primary row
-or rollup entry. For these five capabilities the row below is the current row:
-it replaces the earlier input-gap row of the same capability in the table
-above, including the "Missing:" wording of the gap rows (PR #1013 rewrites
-those rows and its text yields to this section where they differ).
+No qualified vectors for these five capabilities are published.
+[Candidate inputs and oracles](drafts/recording/README.md) are kept outside
+`complete-v1.json`. These rows have no primary row or rollup entry. For these
+five capabilities the row below takes precedence over the input-gap row of the
+same capability in the table above.
 
-| Capability | Decided wire (held, no vector) | Tracking |
-| --- | --- | --- |
-| V1-PROT-017 | `channel-premise` entry at the channel's checked identity: `pending` (open), `satisfied` (closed, premise held), or `violated` with `duplicated`, `misordered`, `unexpected`, `missing` or `wrongly-correlated` by FR-059's precedence, witness ordered `[receiving, sending]`. | STD-704; draft candidates remain in PR #1029 |
-| V1-PROT-019 | `window` entry: inside the inclusive interval `satisfied`, outside `violated` with `unexpected`, witness the one observation index; no reading `pending` (open) or `violated`/`missing` (closed). | STD-704; draft candidates remain in PR #1029 |
-| V1-PROT-020 | One `compensation` entry per registration key; replay adds no entry; no `created` flag. The definitions-population refusal is `limit-reached` with `limit` `max_compensation_definitions`, setting `conformance.max_compensation_definitions`. | STD-704; draft candidates remain in PR #1029 |
-| V1-PROT-021 | `violations` `retry-bound-exceeded` with `cause` `unexpected`; the six algebra limits as `limit-reached` over `temporal.limits.max_compensation_*`. | STD-704; draft candidates remain in PR #1029 |
-| V1-PROT-022 | `violations` `registration-after-commit`, `compensation-before-forward-effect`, `compensation-after-commit` with `cause` `misordered`; an open recording with a missing input is `pending` with `awaiting`, a closed one settles by absence. | STD-704; draft candidates remain in PR #1029 |
+| Capability | Decided wire (held, no vector) |
+| --- | --- |
+| V1-PROT-017 | `channel-premise` entry at the channel's checked identity: `pending` (open), `satisfied` (closed, premise held), or `violated` with `duplicated`, `misordered`, `unexpected`, `missing` or `wrongly-correlated` by FR-059's precedence, witness ordered `[receiving, sending]`. |
+| V1-PROT-019 | `window` entry: inside the inclusive interval `satisfied`, outside `violated` with `unexpected`, witness the one observation index; no reading `pending` (open) or `violated`/`missing` (closed). |
+| V1-PROT-020 | One `compensation` entry per registration key; replay adds no entry; no `created` flag. The definitions-population refusal is `limit-reached` with `limit` `max_compensation_definitions`, setting `conformance.max_compensation_definitions`. |
+| V1-PROT-021 | `violations` `retry-bound-exceeded` with `cause` `unexpected`; the six algebra limits as `limit-reached` over `temporal.limits.max_compensation_*`. |
+| V1-PROT-022 | `violations` `registration-after-commit`, `compensation-before-forward-effect`, `compensation-after-commit` with `cause` `misordered`; an open recording with a missing input is `pending` with `awaiting`, a closed one settles by absence. |

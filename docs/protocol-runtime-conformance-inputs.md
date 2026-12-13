@@ -5,9 +5,8 @@ Protocol and runtime conformance inputs are complete constructions for the
 names the consumer boundary, its positive and adverse inputs, and observations
 required by the owning acceptance criteria.
 
-A construction selector names a complete existing function at a fixed source
-revision, including its transitive local helpers, imported fixtures, model
-resolvers, source identities, snapshot writers and explicit arguments. Preserve
+A construction selector names a complete existing function, including its
+transitive local helpers, imported fixtures, model resolvers, source identities, snapshot writers and explicit arguments. Preserve
 those inputs together. A function's assertions are evidence of the selected
 input, not the authority for its expected behavior: the acceptance criteria
 and the independent reasoning below supply that authority. Private machine
@@ -15,12 +14,12 @@ paths, temporary directory names and captured output are not oracle members.
 
 ## Construction sources
 
-`FSL` means the source tree at
-[`136803f67ce49e9afa81f955543723df0d2db0dd`](https://github.com/agent-ix/filament-spec-language/tree/136803f67ce49e9afa81f955543723df0d2db0dd).
-Paths beginning `it/` are relative to `fsl-analyze/tests/` there.
-`Protocol` means the source tree at
-[`8b1dc4ef8d58f87039d41639c81654084706db20`](https://github.com/agent-ix/filament-protocol/tree/8b1dc4ef8d58f87039d41639c81654084706db20).
-These are immutable input-construction references, not dependency moves or
+`FSL` means the
+[filament-spec-language](https://github.com/agent-ix/filament-spec-language)
+source tree. Paths beginning `it/` are relative to `fsl-analyze/tests/`.
+`Protocol` means the
+[filament-protocol](https://github.com/agent-ix/filament-protocol) source tree.
+These are input-construction references, not dependency moves or
 claims that a different compiler binary executes them.
 
 For a Rust selector, retain the complete enclosing test module and use its
@@ -356,7 +355,7 @@ the bound; timestamp or byte sort cannot supply `retry_of`.
 Adverse: retain the same constructor's one-over retry candidate. Expect
 `AttemptAdmission::RetryBoundExceeded` with bound 2 before retention,
 with unchanged attempt count. Commit and recovery IDs remain different kinds;
-`tests/tc_002_identities.rs::tc_002_newtypes_are_not_interchangeable`
+[`tests/tc_002_identities.rs::tc_002_newtypes_are_not_interchangeable`](https://github.com/agent-ix/filament-protocol/blob/8b1dc4ef8d58f87039d41639c81654084706db20/tests/tc_002_identities.rs#L49)
 constructs all sixteen types for an additional type-boundary comparison.
 
 ### V1-PROT-022 — commit and recovery
@@ -588,10 +587,9 @@ its exact action by FR-822-AC-2 and AC-5; model-state simulation must not be
 mistaken for authority to invoke an external adapter.
 ## Runtime pairs
 
-Runtime paths are relative to the fixed FSL construction source unless another
-repository is named. Protocol paths use the fixed Protocol source above.
-Observation paths use
-[`filament-observation` at `7d8387fbab1a9559410b5a90fac5f9e94dd8aa6e`](https://github.com/agent-ix/filament-observation/tree/7d8387fbab1a9559410b5a90fac5f9e94dd8aa6e).
+Runtime paths are relative to the FSL source tree unless another repository is
+named. Protocol paths are in filament-protocol. Observation paths are in
+[`filament-observation`](https://github.com/agent-ix/filament-observation).
 
 - **V1-RUN-001.** FR-323, FR-550; FR-180-AC-5/TC-209. Copy the four exact
   `examples/model-identity/{run.json,model.fsl,program.fsl,current.json}` files
@@ -609,7 +607,7 @@ Observation paths use
   without the reader's actual location contract.
 
 - **V1-RUN-002.** FR-364, FR-323; temporal replay and FR-114-AC-1/TC-144.
-  Use `fsl-analyze/tests/it/monitor.rs::monitor_agrees_with_layer_6_replay`'s
+  Use `fsl-command/tests/it_monitor/monitor.rs::monitor_agrees_with_layer_6_replay`'s
   complete `world`, `trace`, and `replayed` constructors, specifically the
   bounded counter 0,1,2 and `REACH_TWO = eventually[0,2] holds(c.value = 2)`
   versus `REACH_ONE = eventually[0,1] holds(c.value = 2)` from
@@ -640,7 +638,7 @@ Observation paths use
 
 - **V1-RUN-004.** FR-114-AC-1,2,5/TC-144,1162; monitor request spelling is
   FSL FR-644, not a missing FSpec format. Use complete constructors in
-  `fsl-analyze/tests/it/monitor_incremental.rs::feeding_one_at_a_time_equals_the_batch_over_each_prefix`:
+  `fsl-command/tests/it_monitor/monitor_incremental.rs::feeding_one_at_a_time_equals_the_batch_over_each_prefix`:
   world(), selected Reaches/Never, MonitorTraceKind::Finite, no external
   binding, DEFAULT_RETAINED_POSITIONS; feed sample(text(level)) at
   levels=[0,1,2,1,0], finish. Reaches becomes true at the third sample; Never
@@ -663,8 +661,8 @@ Observation paths use
   and refuted terminal records the normative projections are respectively
   (active,completed,"true",closed-scope) and
   (active,completed,"false",decisive-counterexample). For an independent scope
-  mutation use `filament-protocol/tests/tc_004_closure_axes.rs::tc_004_changing_one_axis_changes_no_other`
-  at clean HEAD `8b1dc4ef8d58f87039d41639c81654084706db20`: all_axes_admitting(),
+  mutation use [`filament-protocol/tests/tc_004_closure_axes.rs::tc_004_changing_one_axis_changes_no_other`](https://github.com/agent-ix/filament-protocol/blob/8b1dc4ef8d58f87039d41639c81654084706db20/tests/tc_004_closure_axes.rs#L263):
+  all_axes_admitting(),
   then open each one of Axis::ALL independently. Only the selected established
   fact becomes false; it cannot change another axis. Diagnostic partner:
   `tc_004_an_omitted_axis_refuses_and_is_never_defaulted`, specifically
@@ -699,8 +697,7 @@ Observation paths use
   do not collapse that to a generic unsupported result.
 
 - **V1-RUN-007.** FR-112-AC-1-7/TC-142, FR-113-AC-5,6/TC-143.
-  Use `filament-observation/tests/authority.rs` at clean HEAD
-  `7d8387fbab1a9559410b5a90fac5f9e94dd8aa6e`:
+  Use `filament-observation/tests/authority.rs`:
   `tc011_adjacent_windows_count_the_shared_boundary_exactly_once` and
   `tc011_closed_snapshot_uses_only_its_explicit_member_population` are complete
   constructor selectors (including all admitted authority dependencies).
@@ -715,7 +712,7 @@ Observation paths use
   populations are distinct witnesses; neither is a scalar collection sum.
 
 - **V1-RUN-008.** FR-180-AC-5/TC-209; FR-049-AC-2,8.
-  `tests/it/workflow_population_aggregates.rs::write_run(dir,true,false)`
+  `fsl-command/tests/it/workflow_population_aggregates.rs::write_run(dir,true,false)`
   constructs the whole model, native UNIT, snapshot and native-run/1 request:
   order o1 reservations s1=2,s2=2; refunds r1=2,r2=2; d1,d2 both refer to r1,
   d3 to r2. o2 and its populations are also explicit and never grouped into
@@ -731,7 +728,7 @@ Observation paths use
   `{"type":"reference","universe":{"package":"test/workflow-aggregates","path":["model","object_type","ix://test/workflow-aggregates/Order"],"ordinal":0},"object_type":{"owner_effective_type":null,"original":{"package":"test/workflow-aggregates","node":"ix://test/workflow-aggregates/Order"}},"identity":"6f31"}`.
 
 - **V1-RUN-009.** FR-111-AC-1,2,4-8/TC-141.
-  `tests/it/workflow_relationship_navigation.rs::workflow_model`,
+  `fsl-command/tests/it/workflow_relationship_navigation.rs::workflow_model`,
   `workflow_snapshot(relationship_set())`, `run_selected` are complete model,
   snapshots, source UNIT and call constructors. Evaluate shipments(o1)={s1,s2},
   shipments(o2)={s3}, paymentAttempts(o1)=p1, paymentAttempts(o2)=p2,
@@ -741,9 +738,8 @@ Observation paths use
   REFUNDS and no value, as
   `source_relationship_members_distinguish_empty_and_incomplete_extents` fixes.
   Wrong-order/ambiguity input constructors and exact typed refusal cases are
-  `filament-observation/tests/admission.rs::tc005_relationship_correlation_has_four_exact_outcomes`
-  and `tc005_relationship_construction_refuses_unknown_reversed_and_foreign_inputs`
-  at the observation pin above. Missing is incomplete; conflicting and
+  `filament-observation/tests/admission.rs::tc005_relationship_correlation_has_exact_outcomes`
+  and `tc005_relationship_construction_refuses_unknown_reversed_and_foreign_inputs`. Missing is incomplete; conflicting and
   ambiguous refuse. Do not mislabel complete-empty optional navigation as
   missing required correlation. In `canonical_argument_reference(type_identity,key)`
   retain the constructor's `universe` and hex-encoded `identity`, replacing
@@ -772,10 +768,9 @@ Observation paths use
 - **V1-RUN-011 — timed refund with declared object relationships.**
   FR-180-AC-2,5/TC-209, FR-111-AC-1,2,4-8/TC-141, FR-113/TC-143.
   Construct one full snapshot-trace world as follows; scalar equality does
-  not establish any order/payment/refund link. All constructors below are at
-  FSL `136803f67ce49e9afa81f955543723df0d2db0dd`.
+  not establish any order/payment/refund link.
 
-  Start from `tests/it/workflow_relationship_navigation.rs::workflow_model()`
+  Start from `fsl-command/tests/it/workflow_relationship_navigation.rs::workflow_model()`
   and its full `workflow_snapshot(relationship_set())` (the complete ten-object
   world, selected model test/workflow-relationships, population records,
   orders o1/o2, payments p1/p2, refunds r1/r2, shared provider0). Keep the
@@ -829,7 +824,7 @@ Observation paths use
   ```
 
   Build checked source using the complete parse/select/check construction in
-  `fsl-analyze/tests/it/monitor_incremental.rs::world_source`, with source
+  `fsl-command/tests/it_monitor/monitor_incremental.rs::world_source`, with source
   bytes above and package_input([the model's exact serialized bytes]) in place
   of that helper's empty model input; retain identity agent-ix/monitor-incremental,
   path monitor-incremental.native, package fixture, default SpineLimits,
@@ -987,7 +982,7 @@ Observation paths use
   pointer. Missing max_trace_length for the state model-based step follows
   FR-824's missing-member rule at that member; there is no need to declare
   an unassigned request shape. SOURCE_WITH_PLAN in
-  fsl-package/tests/it/verification_plan.rs supplies exact claim/dependency
+  tests/it/package_facade/it/verification_plan.rs supplies exact claim/dependency
   graph and artifact-only emission as a separate assertion.
 
 - **V1-RUN-018.** FR-193-AC-7, AC-23; FR-652/TC-373,1605.
@@ -1003,7 +998,7 @@ Observation paths use
   not rename an unsupported backend: all-rate-one hybrid refuses
   invalid_timed_model/rate-one-hybrid at the declaration's source locus.
   Exact refusal constructor is
-  `fsl-semantics/src/check/hybrid/tests.rs::each_mutation_of_braking_refuses_at_its_span_with_its_cause`,
+  `fsl-semantics-check/src/check/hybrid/tests.rs::each_mutation_of_braking_refuses_at_its_span_with_its_cause`,
   using sole_refusal on `hybrid Timer using p { mode A invariant { true }
   flow { t' = 1; } mode B invariant { true } flow { t' = 1; } }\n`.
   assemble() prefixes exact HEADER, source authority a/identity u, path unit.native,
@@ -1086,9 +1081,9 @@ Observation paths use
   so the corpus must not invent a product code/cause/locus for these outcomes.
 
   The effect observation is a separate admitted QObs input, never T1 relabelled.
-  Use the complete pinned constructor
-  `filament-observation/tests/authority.rs::qualified_with_window_and_closure("window:O1","closure-definition:windows")`
-  at `7d8387fbab1a9559410b5a90fac5f9e94dd8aa6e`: it binds source:payments,
+  Use the complete constructor
+  `filament-observation/tests/authority.rs::qualified_with_window_and_closure("window:O1","closure-definition:windows")`:
+  it binds source:payments,
   schema:refund/v1, binding:refund, signal:refund, order:O1, USD12.00,
   event-time10, ingestion11, complete declared window and exact producer
   authority. Feed its actual admitted observation through that owner's
