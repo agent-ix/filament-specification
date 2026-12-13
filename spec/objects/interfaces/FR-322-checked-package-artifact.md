@@ -688,7 +688,8 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   [FR-370](FR-370-checked-package-temporal-clause-body.md)'s,
   or for `filament.op.state.clause` the `{kind: "state_clause", clause}` member
   naming the clause kind (`invariant`, `constraint`, `precondition` or `postcondition`,
-  [FR-341](FR-341-checked-package-state-clause-body.md)). A state clause
+  [FR-341](FR-341-checked-package-state-clause-body.md)), including that
+  requirement's optional `imported_operation` membership and authored position. A state clause
   carries no law.
   An `operation` member's declaring node is a `model` node whose own
   `semantic_form` is `object_type`, `process`, `state_machine` or
@@ -782,7 +783,9 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   like every node. Its operation identity, laws, mode, member and leaves are
   part of its body and are compared structurally with the package value.
   `declaration` is the node's `declaration` member or `null`. For a `state`/`state_clause`,
-  `operation.member.execution_point` is part of this body. For a
+  `operation.member.execution_point` and `operation.member.imported_operation`
+  are part of this body when present, with imported membership's path
+  segments fixed by FR-341. For a
   `state`/`operation_anchor`, the optional fourth `execution_point` binding is
   part of its body. The schema admits only FR-341/FR-342's closed four-variant
   `ExecutionPoint`; omitting a point is distinct from carrying any variant. The `union_value` selection
