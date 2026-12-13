@@ -273,8 +273,7 @@ registry, subject, domain and checked claim when adapting it; caller-supplied
 `request_index`, `extent` and `candidates` are forbidden by [FR-833-AC-5](../spec/functional/tooling/FR-833-carry-prove-requests-and-results-as-documents.md#acceptance-criteria).
 
 These recipes define normative observations at their named boundaries.
-No current execution is claimed. Verified implementation ownership and
-completed source slices are listed below; tracker status alone is never a staged
+No current execution is claimed. Tracker status alone is never a staged
 runtime refusal. Missing selected runs/adapters remain execution work.
 
 V1-BACK-005 has no recipe here. It is a recorded gap in the
@@ -986,17 +985,17 @@ input; no universal new witness envelope is introduced.
 
 #### Backend Witness construction
 
-Use codegen revision `7f24256e503a9627843271a4f4bc325fecc7bda1`, exact
-[`tc_035_real_kani_frame_counterexample_replays_through_qsl`](https://github.com/agent-ix/filament-contract-codegen/blob/7f24256e503a9627843271a4f4bc325fecc7bda1/tests/it/kani_obligations_state_frame.rs#L6944-L6997)
+Use exact
+[`tc_035_real_kani_frame_counterexample_replays_through_qsl`](https://github.com/agent-ix/filament-contract-codegen/blob/main/tests/it/kani_obligations_state_frame.rs#L7007-L7062)
 and its complete `Twin`/model/subject constructors. This is a reproducible
 backend-origin input construction; the backend run has not been performed
 in this documentation change.
 
 1. `Twin::new()` supplies the full `test/bank` domain, native source,
    identities and operation/frame context from
-   [native_twin.rs](https://github.com/agent-ix/filament-contract-codegen/blob/7f24256e503a9627843271a4f4bc325fecc7bda1/tests/state_frame_support/native_twin.rs),
-   [model.rs](https://github.com/agent-ix/filament-contract-codegen/blob/7f24256e503a9627843271a4f4bc325fecc7bda1/tests/state_frame_support/model.rs)
-   and [subject.rs](https://github.com/agent-ix/filament-contract-codegen/blob/7f24256e503a9627843271a4f4bc325fecc7bda1/tests/state_frame_support/subject.rs).
+   [native_twin.rs](https://github.com/agent-ix/filament-contract-codegen/blob/main/tests/state_frame_support/native_twin.rs),
+   [model.rs](https://github.com/agent-ix/filament-contract-codegen/blob/main/tests/state_frame_support/model.rs)
+   and [subject.rs](https://github.com/agent-ix/filament-contract-codegen/blob/main/tests/state_frame_support/subject.rs).
 2. Call `generated_from_twin_with_ceilings(&twin, "BalanceNeverDrops",
    &STATE_FIELDS, "crate::subject::deposit_touching_audit", SMALL_FRAME_CEILINGS)`.
    The ceiling is 4 GiB memory and 120 seconds. Use its exact generated harness
@@ -1043,7 +1042,7 @@ The constructor is fully specified here; it does not assert that a backend recei
 
 #### Refinement certificate construction
 
-At the same immutable FSL revision select
+Select
 [`r43_a_stutter_refutation_written_for_a_false_refinement_is_rejected_at_its_extraction`](https://github.com/agent-ix/filament-spec-language/blob/main/fsl-replay/tests/it/refinement_smt/false_claim.rs).
 Use its complete `World::new(&cas_refines_counter())` input and
 `with_request`/`certificate(request, 7)` builders, including the imported

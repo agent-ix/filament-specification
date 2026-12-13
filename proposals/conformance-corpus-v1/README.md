@@ -122,7 +122,7 @@ receipts do not claim a new whole-corpus or linked `xtask qualify` verdict.
 The corpus keeps its existing qualification results separate from these
 released-driver observations.
 
-The Section 7 inventory currently has 25 V1-BACK rows; only V1-BACK-025 has a
+The Section 7 inventory has 25 V1-BACK rows; only V1-BACK-025 has a
 primary row and vectors in the language-consumer section. BACK-025 records the
 TLA+ export pair. Every other row of 001 to 024 except the result-reader pairs
 BACK-015 and 016 is a recorded gap in the Backend gaps section, including
@@ -442,9 +442,7 @@ Each adverse oracle names the diagnostic code, cause and exact source region.
 The zero-progress repeat's `unsupported_construct` is the required rejection
 of that source form; it is not a claim that bounded iteration is unavailable.
 
-The pairs were confirmed against the fixed FSL candidate at revision
-`b9b95d3e4999b68859cd81345065fb49a43b9537`, reporting version `0.2.0`.
-They establish declaration admission and rejection, not execution of runtime
+The pairs establish declaration admission and rejection, not execution of runtime
 bindings, delivery premises or recovery. No protocol capability is represented
 by a generic unsupported operation or by an empty protocol.
 
@@ -457,7 +455,7 @@ with materialized inputs under `fixtures/inputs/`; the draft expectations remain
 its independent source record.
 
 V1-PROT-002, 026 and 031 are grounded by their runtime analyze pairs.
-V1-PROT-012 is now an executed public `fsl analyze` pair. Its positive
+V1-PROT-012 is an executed public `fsl analyze` pair. Its positive
 `test/fill` request uses a replicated `Cell` role with `max 1 lifetime
 workflow` and an incrementing attempt; complete deadlock freedom is proved.
 Its adverse request gives the replicated role an empty `idles` population and
@@ -518,7 +516,7 @@ runner, remains outstanding.
 
 ## Runtime vector inputs
 
-The corpus now authors ten runtime pairs: RUN001, RUN005, RUN008,
+The corpus authors ten runtime pairs: RUN001, RUN005, RUN008,
 RUN009, RUN010, RUN012, RUN013, RUN015, RUN017 and RUN018, with two extra RUN010 boundary rows,
 plus the RUN014 pair and the RUN019 pair.
 All 26 runtime vectors select the existing `run` or `analyze` operation and compare the
@@ -555,7 +553,7 @@ qualification of every criterion in that capability family.
 | RUN013 | FR-181-AC-21 and the finite simulation contract; the independent four-state 0→1→2→3 oracle has three inc transitions, no choice, no frontier and current effective receiver identities. The zero-step sample refuses at the outer native reader with `invalid-request`, null cause/locus and no items. | The `fsl` CLI writes `receiver.object_type` in the effective-type form (`original` package and node), and refuses the zero-step sample with `invalid-request`, null cause and locus, and no items. |
 | RUN014 | FR-190-AC-6 and AC-32's four-increment counterexample, plus AC-9's zero-case refusal, are both published. The positive packet's absent presence-optional `next` field uses the FR-181 record form `null`; its refuted result exits 10 under FR-301-AC-2. | The packet matches the normative record encoding and refuted exit classification. The shared AC26 guard rejects the `model_based_test` selector, so a consumer needs an explicit result mapping. |
 | RUN015 | FR-191-AC-6, FR-395; the only counter-step behaviour is 0→1→2→3→0, so universal lockstep equality is proved. HP4 exists-before-forall is the intentionally outside fragment of FR-396-AC-2 and returns `unsupported_projection` / `unsupported-requested-capability`; its generated deadlock item still proves. | This is intentional fragment admission, not a staged feature or a future flip. Finite supplied traces belong to RUN016. |
-| RUN016 | FR-191-AC-7, FR-739: three canonical finite traces, all nine ordered tuples satisfy determinism (exhaustive, uncertified); a fourth trace with duplicate identity `a` is refused at `/traces/3/identity`. | Both vectors are held, not published. The `fsl` CLI proves the positive (basis `exhaustive`, certification `uncertified`) and refuses the duplicate identity with `invalid_runtime_input` / `invalid-value` at `/traces/3/identity`; its locus `path` is `null` where the packet names the population file. The input and oracle packet stays in `fixtures/inputs/run-016*`. |
+| RUN016 | FR-191-AC-7, FR-739: three canonical finite traces, all nine ordered tuples satisfy determinism (exhaustive, uncertified); a fourth trace with duplicate identity `a` is refused at `/traces/3/identity`. | Both vectors are held, not published. The `fsl` CLI proves the positive (basis `exhaustive`, certification `uncertified`) and refuses the duplicate identity with `invalid_runtime_input` / `invalid-value` at `/traces/3/identity`; its locus `path` is `null` where the packet names the population file, and its record carries no `diagnostic` member where the packet expects one. The input and oracle packet stays in `fixtures/inputs/run-016*`. |
 | RUN017 | FR-192, FR-824-AC-1, AC-3, AC-6, AC-7; guide fixes Release and its exact missing/wrong-member diagnostic. | Published as a pair, both matching the `fsl` CLI (positive: `safe` refuted, `tested` tested, `timely` blocked, exit 22; refusal: string `seed`, `invalid_runtime_input` / `wrong-value-kind` at `/request/verification_plan/seed`, exit 20). The shared AC26 guard rejects the `verification_plan` selector; it needs its own public result/closure mapping. The FR-753-AC-5 negotiation control is a separate case. |
 | RUN018 | FR-193-AC-7, AC-23 and FR-652; the actual linked reference provider's first lower-corner candidate has v=0,a=1 at time0, refuting TooSlow by exact replay. | Authored full native refutation and all-rate-one Timer admission refusal. |
 | RUN019 | FR-194-AC-6: candidate7 validated by the independent checker is published as the positive vector (exit 0). FR-823-AC-3: selecting the undeclared synthesis `Nope` is published as the refusal vector (`missing_declaration` / `missing-name` at `/request/synthesis/declaration`, exit 20; the `last_stage` S5 member is FSL's FR-1037-AC-3). | Both vectors match the `fsl` CLI: positive exit 0, refusal exit 20 with `last_stage` S5. Bounded synthesis at S2, objective, plan and exhausted-search cases are separate. |
