@@ -15,7 +15,7 @@ relationships:
 Verify the progress ranking of a long-run certificate under a fairness set, the
 bound certificates of an unattained fair optimum, the one-entry-per-component
 rule and the weighted `Every` forms. Scope: FR-412-AC-29 to FR-412-AC-33,
-FR-412-AC-46, FR-412-AC-47 and FR-411-AC-18; the schema vectors are `proposals/backend-provider-v1/long-run-component-vectors.json`.
+FR-412-AC-46, FR-412-AC-47, FR-412-AC-48 and FR-411-AC-18; the schema vectors are `proposals/backend-provider-v1/long-run-component-vectors.json` and `proposals/backend-provider-v1/terminal-long-run-vectors.json`.
 
 ## Test Procedure
 
@@ -27,6 +27,29 @@ FR-412-AC-46, FR-412-AC-47 and FR-411-AC-18; the schema vectors are `proposals/b
 3. Check the component-coverage cases of FR-412-AC-31.
 4. Settle the weighted `Every` requests of FR-412-AC-32, and check the mixed
    components of FR-412-AC-33, FR-412-AC-46 and FR-412-AC-47.
+5. Check FR-412-AC-48's terminal singleton under minimum and maximum:
+   value 1, gain 0, bias 0, with exactly one explicit terminal policy row.
+   Independently enumerate its empty source-action set and derive the
+   probability-one terminal self-loop. Its reward weight is 0; under reward
+   weighting use the main unweighted pair, with no `zero_weight`.
+   Refuse a missing row, terminal stutter at the live self-loop fixture, and
+   a transition identity at the terminal fixture, each `malformed` at `policy`.
+   Separately check the terminal wire shape and malformed bodies, including
+   randomized-terminal refusal. The missing-row and enabledness defects
+   pass schema shape, so shape qualification alone cannot establish them.
+
+### Finite terminal qualification model
+
+`terminal-long-run-vectors.json` supplies the actual action lists of a
+singleton terminal fixture and a singleton live self-loop fixture, with P
+true in each. The finite Rust checks derive terminality from those lists,
+check policy coverage and membership, and check the supplied terminal pair
+against the derived self-loop in exact rationals for both extrema. The
+zero-reward induced chain uses the unweighted fallback and has fraction 1.
+The wire placeholder `AQ` does not establish complete-key algebra or source
+admission. These finite checks establish neither compiler replay nor a
+general scheduler theorem; schema shape checks establish none of the
+finite-model numerical or enabledness conclusions.
 
 ### Finite mixed-weight qualification models
 

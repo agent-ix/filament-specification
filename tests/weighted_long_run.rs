@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Agent-IX
 
-//! Exact arithmetic qualification of TC-2115's finite mixed-weight examples.
+//! Exact arithmetic qualification of TC-2115's finite long-run examples.
 //! These checks establish the authored potentials and stationary fractions,
 //! not source-model admission, compiler replay or a general scheduler theorem.
 
@@ -17,6 +17,109 @@ fn q(n: i128, d: i128) -> Q {
     assert!(d > 0);
     let common = n.gcd(&d);
     Q(n / common, d / common)
+}
+
+fn rational_json(value: &serde_json::Value) -> Q {
+    q(
+        value["numerator"].as_str().unwrap().parse().unwrap(),
+        value["denominator"].as_str().unwrap().parse().unwrap(),
+    )
+}
+
+/// Domain-specific qualification for the authored singleton fixtures, using
+/// their source action lists rather than a caller-supplied terminal flag.
+/// Returns the selected induced action only after coverage and membership.
+#[implements("FR-412-AC-48")]
+fn singleton_policy_action(
+    model: &serde_json::Value,
+    policy: &serde_json::Value,
+) -> Result<Action, &'static str> {
+    let rows = policy.as_array().unwrap();
+    if rows.len() != 1 || rows[0]["state"] != model["state"] {
+        return Err("malformed-policy");
+    }
+    let offered = model["actions"].as_array().unwrap();
+    let choice = &rows[0]["choice"];
+    if offered.is_empty() {
+        if *choice != serde_json::json!(["terminal-stutter"]) {
+            return Err("malformed-policy");
+        }
+        return Ok(action(0, &[(0, q(1, 1))]));
+    }
+    let selected = offered
+        .iter()
+        .find(|source| source["choice"] == *choice)
+        .ok_or("malformed-policy")?;
+    let successors = selected["successors"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|row| {
+            let state = usize::try_from(row["state"].as_u64().unwrap()).unwrap();
+            assert_eq!(state, 0, "authored fixture is a singleton");
+            (state, rational_json(&row["probability"]))
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        successors.iter().fold(q(0, 1), |sum, (_, p)| sum + *p),
+        q(1, 1)
+    );
+    Ok(Action {
+        weight: rational_json(&selected["weight"]),
+        successors,
+    })
+}
+
+#[trace("TC-2115", "FR-412-AC-48")]
+#[test]
+fn terminal_long_run_singleton_pair_and_enabledness_controls() {
+    let vectors: serde_json::Value = serde_json::from_str(include_str!(
+        "../proposals/backend-provider-v1/terminal-long-run-vectors.json"
+    ))
+    .unwrap();
+    let pair = &vectors["base"]["components"][0];
+    let rho = rational_json(&pair["value"]);
+    let gain = rational_json(&pair["gain"]);
+    let bias = [rational_json(&pair["bias"][0]["value"])];
+    assert_eq!(rho, q(1, 1));
+    assert_eq!(gain, q(0, 1));
+    assert_eq!(bias, [q(0, 1)]);
+    assert_eq!(pair["bias"].as_array().unwrap().len(), 1);
+    assert!(pair.get("zero_weight").is_none());
+    let mut accepted = 0;
+    let mut refused = 0;
+    for case in vectors["cases"].as_array().unwrap() {
+        let Some(expected) = case["finite_result"].as_str() else {
+            continue; // Shape-invalid bodies are covered by the schema test.
+        };
+        let model = &vectors["models"][case["model"].as_str().unwrap()];
+        assert_eq!(pair["bias"][0]["state"], model["state"]);
+        let selected = singleton_policy_action(model, &case["policy"]);
+        if expected != "accepted" {
+            assert_eq!(selected.err(), Some(expected), "{}", case["id"]);
+            refused += 1;
+            continue;
+        }
+        let selected = selected.unwrap();
+        let predicate = model["predicate"].as_bool().unwrap();
+        let next = rhs(&selected, predicate, rho, &bias, false);
+        assert_eq!(gain + bias[0], next, "terminal equality");
+        match case["optimization"].as_str().unwrap() {
+            "minimum" => assert!(gain + bias[0] <= next),
+            "maximum" => assert!(gain + bias[0] >= next),
+            _ => panic!("fixture must specify an extremum"),
+        }
+        assert_eq!(selected.weight, q(0, 1));
+        // The sole reconstructed action is recurrent with zero weight, so
+        // the all-zero main pair reads its unweighted stationary fraction.
+        assert_eq!(zero_components(&[vec![selected.clone()]]), vec![vec![0]]);
+        assert_eq!(
+            deterministic_witness_value(&[vec![selected]], &[predicate], &[(0, 0)], 0),
+            rho
+        );
+        accepted += 1;
+    }
+    assert_eq!((accepted, refused), (3, 3));
 }
 
 impl std::ops::Add for Q {

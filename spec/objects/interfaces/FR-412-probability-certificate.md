@@ -509,7 +509,7 @@ fairness set (FR-411 "Long-run fractions"), and strictly absent under
 `workload`, where no choice exists. A component's `policy` has one row for
 every state of the component, each `choice` the action that state takes
 (the same `choice` shapes as the top-level `policy` rows of "Policy hints",
-a transition identity or a post-state choice). The checker rebuilds the
+a transition identity, a post-state choice, or the terminal action below). The checker rebuilds the
 component, recomputes every action at every state of it, and checks, for the
 reward `R · ([P] − ρ_pair)` (with `R = 1` unweighted, the delay weight under
 `weighted by delay`, FR-407), the following at every state `s` of the
@@ -529,6 +529,21 @@ state, or a `policy` under `workload` is rejected `malformed` at
 `{"member": "policy"}`; a failing equality or inequality is rejected
 `inequality-fails` at the state. Components are in ascending order of their
 least state key. A component's pair never reads another component's.
+
+Where a policy row is required, including a component's `policy` and a
+`zero_weight.policy`, its terminal choice SHALL be the existing FSL FR-196
+ProductAction singleton body `["terminal-stutter"]`. The checker SHALL admit
+that choice exactly when the independently rebuilt product enables no other
+action at the row's state, under FSL FR-201's terminal definition. It SHALL
+derive terminal enabledness from the rebuilt model, never from the row. A
+terminal choice at a state with another enabled action, or any other choice at a
+terminal state, SHALL be rejected `malformed` at `{"member": "policy"}` as a
+choice naming no action of that state. A missing row at a terminal state
+SHALL remain `malformed` at `{"member": "policy"}`; the one-row-per-state
+coverage rule has no terminal exception. The terminal body is neither an
+idle action nor an admitted alternative inside a randomized choice. It does
+not change the weight rules below: a zero-reward terminal singleton uses the
+main unweighted pair and no `zero_weight`, by the all-zero-component rule.
 
 **The every-scheduler refutation witness.** For a long-run claim under
 `minimum` or `maximum` over every scheduler, with no fairness set, the
@@ -747,6 +762,7 @@ the initial verdict unchanged. No other profile is refused for a cycle.
 | FR-412-AC-45 | For a two-root model in the `filament.probability-objective/dtmc-expected-reward/v1` profile with exact value 2 at one root and `+infinity` at the other because a positive reward is earned on every loop, the `kind: exact`, `minimum` certificate for `>= 1` carries rational value rows for finite states and exactly `{"positive_infinity": true}` for each infinite-valued state. Replay derives the finite and infinite values from its admitted graph and objective, computes the minimum as 2, and accepts. Marking the finite root as infinite or supplying a finite rational for the infinite root is rejected `inequality-fails` at that product state. For a `kind: exact`, `maximum` claim with a finite `<=` bound on the same roots, the checker uses the `+infinity` maximum and does not accept the claim. | Test (TC-361) |
 | FR-412-AC-46 | Over `SplitZero` (A not P, B P, D P; weight-0 actions A→{A: 1/2, B: 1/2}, B→A and a D self-loop; weight-1 actions B→D and D→A; zero-weight sub-components {A, B} with unweighted fraction 1/3 and {D} with 1), the `minimum` entry with weighted `value` 1, `zero_weight` `value` 1/3, bias (A 0, B 2/3, D 0) and witness policy (A: the branching action, B: to A) is accepted with component value 1/3, and `long_run_fraction holds(P) weighted by R >= 1/4` settles `proved`. `zero_weight` `value` 1/2 is rejected `inequality-fails` at a state of {A, B} for every bias. The `maximum` entry with `zero_weight` `value` 1, bias 0 at every zero-weight state and witness policy (D: self-loop) is accepted with component value 1. `>= 1/2` and `<= 3/4` settle `refuted`. | Test (TC-2115) |
 | FR-412-AC-47 | Over a component whose state S has only a weight-0 action leaving every zero-weight sub-component, and whose only zero-weight sub-component {Y} is entered only by an action of positive weight, the `zero_weight` bias and policy name Y alone and are accepted. A `zero_weight` bias row at S is rejected `malformed` at `{"member": "components"}`. Over a component with one zero-weight sub-component of unweighted fraction 1/2 and weighted optimum 1/3, a `maximum` weighted pair claiming `value` 9/10 with a policy that stays in weight-0 actions is rejected `inequality-fails` at the least state key of the component. | Test (TC-2115) |
+| FR-412-AC-48 | A reachable initial terminal state t satisfying P has only the implicit probability-one self-loop, with zero reward. Under both `minimum` and `maximum`, its long-run component with value 1, gain 0, bias t 0 and the single policy row (t: `["terminal-stutter"]`) is accepted. Under reward weighting its main entry is the same unweighted pair and has no `zero_weight`. Omitting t's row, using terminal stutter at a live state, or naming a transition identity at t is rejected `malformed` at `{"member": "policy"}`. The schema admits the exact terminal singleton choice and refuses the temporal terminal object, an empty or extended array, and a terminal action inside a randomized choice. Shape admission alone establishes neither terminal enabledness nor policy coverage nor the numerical value. | Test |
 
 ### Conditional timed ratio qualification
 
