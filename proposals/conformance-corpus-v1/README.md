@@ -202,20 +202,16 @@ The `fsl` CLI routes `prove` (`native-prove/1`) and `generate`
 (`native-generate/1`), so FR-522's `unsupported_operation` /
 `operation-not-routed` refusal does not apply to them, and the corpus carries no
 vector for it.
-The prove refusal below is grounded in FR-833-AC-21. The generate refusal
+The prove refusal below is grounded in FR-833-AC-21 and is the complete
+typed outcome `fsl prove` returns for a `native-analyze/1` request. The generate refusal
 uses the complete typed outcome returned for the FR-834 empty-items request;
 FR-834 specifies the invalid-request disposition and exit status but no
 diagnostic cause or source locus.
 
 | Vector | Expected | Owning criterion |
 | --- | --- | --- |
-| `V1-TOOL-002-refusal-prove-wrong-wire` | Refusal `unknown_wire` / `unsupported-wire`, exit `20`, for `fsl prove` given the `native-analyze/1` request document in `inputs/tool-analyze-request.json`. | `FR-833-AC-21` (FR-833 "Inputs": another `format` refuses `unknown_wire`/`unsupported-wire`, exit `20`) |
+| `V1-TOOL-002-refusal-prove-wrong-wire` | `fsl prove` receives the `native-analyze/1` request document in `inputs/tool-analyze-request.json` and returns an operation-`prove` `filament-outcome/1` refusal, code `invalid-request`, exit `20`, with `details` `{"path": "/format", "accepted": ["native-prove/1"]}`. The expected value is the complete outcome document; no cause or source locus is specified. | `FR-833-AC-21` (FR-833 "Inputs": another `format` refuses `invalid-request`, exit `20`, naming `/format` and the accepted format) |
 | `V1-TOOL-010-refusal-generate-empty-items` | `fsl generate` receives `native-generate/1` with an empty `items` array and returns an operation-`generate` `filament-outcome/1` refusal, code `invalid-request`. The expected value is the complete outcome document; no cause or source locus is specified. | `FR-834` "Inputs" and "Request members" (items is required and nonempty; exit `20`) |
-
-FR-833-AC-21 defines no locus and no payload member naming the received
-format for this refusal, so the vector carries no `details.locus` and asserts
-only `details.exit_code`; a consumer compares code, cause and exit code and no
-locus.
 
 This gap is documented, not a guessed value:
 

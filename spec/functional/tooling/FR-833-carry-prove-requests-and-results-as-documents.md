@@ -39,7 +39,10 @@ subject, item and result members; it adds no provider protocol or proof engine.
 One JSON document `{"format":"native-prove/1","request":{...}}`.
 The two outer members are required; unknown outer members, an absent `request`
 or a non-object `request` refuse `invalid-request`, exit `20`. Another `format`
-refuses `unknown_wire`/`unsupported-wire`, exit `20`, naming the format.
+refuses `invalid-request` at stage `request`, exit `20`, before `request` is
+read, with `details` `{"path": "/format", "accepted": ["native-prove/1"]}`, as
+FSL FR-1047 states for every request entry; `unknown_wire` is not used for a
+request format.
 
 ## Request members
 
