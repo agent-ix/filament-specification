@@ -15,6 +15,8 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-236
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-822
+    type: depends_on
 ---
 # FR-737: Protocol execution recording document
 
@@ -215,6 +217,44 @@ annotations of one atomic causing step may share it. Duplicate identical pairs
 and contradictory multiple steps for one representative refuse. A caller may
 not select an earlier summary horizon or a shorter recording slice.
 
+### Recommend steps in the prefix
+
+A native `recommend` step ([FR-822](../../functional/protocol/FR-822-declare-observe-only-protocol-boundaries-and-typed-recommendations.md),
+FR-426 transition identity with `step` `recommend` and its `recommendation`
+record) is a structural step. It changes no model state, no compensation
+registration and no channel queue; it changes only its own thread's rest point
+and binder environment. No observation kind records it, so its transition index
+may stay unbound in `bindings`, and the coverage rule below counts it among the
+structural steps that may be unbound.
+
+The step is covered by matching, never by skipping. The recording shows a
+recommendation as the prefix wrapper of that step, and the evaluator SHALL
+match the wrapper as it matches every other wrapper: the wrapper's transition,
+including the complete recommendation record (`node`, `role`, `actor` when
+present, `instance`, `operation`, `receiver` and `arguments`), must equal a
+genuine native successor that the protocol offers at that prefix position, and
+its `post_state` must equal that successor's full concrete key. That key holds
+the same model state, compensation registrations and channel queues as the
+state before the step.
+
+A mismatch is a typed evidence refusal, `invalid_runtime_input`/`invalid-value`
+at `/lifecycle/prefix/<k>`, retaining the known raw rows, as for any other
+impossible claimed step:
+
+- a recommendation the protocol does not offer at position `k` (another
+  operation, receiver, argument vector, role or node, or no enabled `recommend`
+  there);
+- a `recommend` wrapper whose `post_state` changes the model state, a
+  compensation registration or a channel queue (refused at
+  `/lifecycle/prefix/<k>/post_state`);
+- a prefix that omits a `recommend` step that a later step depends on, so that
+  the later wrapper at position `k` is not a successor the protocol offers
+  there.
+
+An omitted recommendation is therefore a mismatch, not missing coverage. It is
+not FR-059's incomplete-input disposition, because the supplied prefix claims a
+step the protocol does not take at that point.
+
 ### Closed scope and causal coverage
 
 Summary scope is all checked compensation definitions and registrations of
@@ -232,7 +272,8 @@ or otherwise changes a scoped registration, thread or summary must have the
 corresponding admitted recording fact in the same horizon. An unobserved cend,
 expiry, registration or activation cannot change the summary. Only genuinely
 structural settling/control steps with no independent observation and no
-lifecycle/capture/summary-authority delta may be unbound. Unobserved or
+lifecycle/capture/summary-authority delta may be unbound; a matched `recommend`
+step (above) is such a step. Unobserved or
 unsupported causal/model dependencies leave authority unavailable.
 
 After legitimate replay/atomic-role contraction, bindings must preserve every
@@ -357,6 +398,10 @@ thread supplies Pending; missing lifecycle/completion evidence alone does not.
 | FR-737-AC-12 | A raw compensation-before-effect or over-bound attempt remains its exact violated row when no native-valid covering prefix exists. After ordinary definition qualification, missing coverage yields incomplete-input; explicit contradictory native lifecycle metadata yields its exact typed evidence refusal and locus, both retaining known rows without summaries/global proof. Ordinary recording admission, including foreign/unknown/effect-inapplicable definitions on attempt, activate or recovery, gains no partial-row exception. | Test |
 | FR-737-AC-13 | Source and genuine-package compensation-attempt observations with more than one actual checked definition applicable to their checked forward effect require closed evidence `{definition}`, even with differing registration labels: missing evidence or definition refuses missing-member at its exact observation member. Exactly one applicable definition permits omission and produces the same raw facts as its explicit matching definition; explicit invalid evidence never falls back. For compensation-attempt, activate and recovery, malformed structural identities retain the original shared key-reader typed error and available Shape/Package/Path/Ordinal/Key category-member locus, without inventing unavailable nested array indices or a second parser; extra evidence fields refuse closed-shape invalid-value at the member, and foreign/unknown or same-protocol wrong-effect definitions refuse invalid_runtime_input/invalid-value at evidence/definition before any assessment/rows/native factory. Former activation/recovery foreign-definition controls assert this no-row boundary. A raw-admitted definition A bound to a genuine definition B native transition instead retains the actual A rows and exact post-raw lifecycle refusal; checkpoint/trigger/record/capture controls retain their post-raw boundary. | Test |
 | FR-737-AC-14 | Two actual checked definitions for one effect may share workflow, opaque registration and compensation-attempt labels while retaining two distinct qualified attempts and definition-local recoveries. Equal replay under one complete qualified key retains the first original representative once; changing only outcome under that same key refuses at the later /outcome, while changing to another valid definition gives a distinct attempt. retry_of never crosses definition/registration lifetimes. Interleaving the two definitions' observations with unchanged supplied causality preserves their own outcomes/witness indices without extra native physical steps; reused non-live native slot ordinals never merge actual business-effect generations. | Test |
+| FR-737-AC-15 | An origin recording of a protocol whose prefix holds a `recommend` step before the step it recommends (an observe-only role's `Main/Advise` before another role's bound `attempt` at `Main/Apply`), with the recommend step unbound in `bindings`, settles with lifecycle authority exactly as the same recording does when the protocol has no `recommend` step; it does not yield incomplete-input. | Test |
+| FR-737-AC-16 | A `recommend` prefix wrapper whose recommendation record differs from every successor the protocol offers at that position (another operation, receiver, argument vector, role or node), or that sits where no `recommend` is enabled, refuses `invalid_runtime_input`/`invalid-value` at `/lifecycle/prefix/<k>` and retains the known raw rows. | Test |
+| FR-737-AC-17 | A prefix that omits the `recommend` step on which its next step depends (`Main/Apply` supplied without the preceding `Main/Advise`) is a mismatch: it refuses `invalid_runtime_input`/`invalid-value` at the `/lifecycle/prefix/<k>` of the first step the protocol does not offer there, and is never accepted as conforming or reported as incomplete-input. | Test |
+| FR-737-AC-18 | The matched post state of a `recommend` step has the same model state, compensation registrations and channel queues as the state before it; a `recommend` wrapper whose `post_state` changes any of them refuses `invalid_runtime_input`/`invalid-value` at `/lifecycle/prefix/<k>/post_state`. | Test |
 
 ## Dependencies
 
