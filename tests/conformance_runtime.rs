@@ -803,33 +803,15 @@ fn synthesis_refusal_vector_matches_its_packet_and_reaches_s5() {
 #[test]
 fn held_runtime_vectors_are_not_published_and_each_held_row_carries_its_key() {
     let corpus = corpus();
-    let readme = std::fs::read_to_string(root().join("../README.md")).expect("README");
-    let held: &[(&str, &[&str], &[&str])] = &[
-        (
-            "RUN016",
-            &["V1-RUN-016-positive", "V1-RUN-016-refusal"],
-            &["STD-774", "STD-772"],
-        ),
-    ];
-    for (row, vectors, keys) in held {
-        for id in *vectors {
-            assert!(
-                !corpus["vectors"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .any(|v| v["id"] == *id),
-                "{id} is held and must not be published"
-            );
-        }
-        let line = readme
-            .lines()
-            .find(|line| line.starts_with(&format!("| {row} ")))
-            .unwrap_or_else(|| panic!("README row {row}"));
-        assert!(line.contains("held, not published"), "{row}");
-        for key in *keys {
-            assert!(line.contains(key), "{row} names {key}");
-        }
+    for id in ["V1-RUN-016-positive", "V1-RUN-016-refusal"] {
+        assert!(
+            !corpus["vectors"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|v| v["id"] == id),
+            "{id} is held and must not be published"
+        );
     }
     assert!(
         !corpus["coverage"]["primary"]

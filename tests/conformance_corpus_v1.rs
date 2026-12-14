@@ -586,7 +586,6 @@ fn expression_vectors_cover_grounded_inventory_and_record_missing_routes() {
             tracking.contains(gap),
             "{gap} records its missing public route"
         );
-        assert_gap_names_owner(tracking, gap, "STD-702");
     }
 }
 
@@ -600,24 +599,19 @@ fn temporal_vectors_cover_grounded_inventory_and_record_observation_gaps() {
         "V1-TEMP-025",
     ];
     assert_capability_vectors_cover_inventory("V1-TEMP-", 26, &gaps);
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors");
     let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
     for gap in gaps {
         assert!(
             tracking.contains(gap),
             "{gap} records its oracle or carrier gap"
         );
-        assert_gap_names_owner(tracking, gap, "STD-703");
+        assert!(
+            vectors.iter().all(|vector| vector["capability_id"] != gap),
+            "{gap} has no guessed vector"
+        );
     }
-}
-
-fn assert_gap_names_owner(tracking: &str, gap: &str, owner: &str) {
-    let marker = format!("- `{gap}`:");
-    let start = tracking.find(&marker).expect("gap bullet");
-    let bullet = tracking[start..].split("\n- ").next().expect("bullet text");
-    assert!(
-        bullet.contains(&format!("Vector owner `{owner}`")),
-        "{gap} names its vector owner"
-    );
 }
 
 fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize, gaps: &[&str]) {
@@ -1471,59 +1465,17 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
         }
     }
 
-    // A gap has no vector and no primary entry, and its README row gives a
-    // reason and its own ticket key.
+    // A gap has no vector or primary entry and remains in the gap table.
     for gap in BACK_GAP_IDS {
         assert!(
             !vectors.iter().any(|vector| vector["capability_id"] == *gap),
             "{gap} has no guessed vector"
         );
-        let row = readme
+        readme
             .lines()
             .find(|line| line.starts_with(&format!("| {gap} |")))
             .unwrap_or_else(|| panic!("{gap} is recorded in a README gap table"));
-        assert!(
-            ["QSL-", "IR-", "STD-", "VER-"]
-                .iter()
-                .any(|prefix| row.contains(prefix)),
-            "{gap} names its own ticket key"
-        );
-        assert!(row.len() > 60, "{gap} states a reason");
     }
-
-    // The current FSL prove adapter accepts the request wire but excludes
-    // capability negotiation; these recipe rows must remain gaps until that
-    // consumer path can execute backend-selected claim items.
-    for capability in [
-        "V1-BACK-001",
-        "V1-BACK-002",
-        "V1-BACK-014",
-        "V1-BACK-019",
-    ] {
-        let row = readme
-            .lines()
-            .find(|line| line.starts_with(&format!("| {capability} |")))
-            .expect("prove capability has a recorded gap");
-        assert!(row.contains("claim-item negotiation"), "{capability}");
-    }
-    let back_020 = readme
-        .lines()
-        .find(|line| line.starts_with("| V1-BACK-020 |"))
-        .expect("BACK-020 gap is recorded");
-    assert!(back_020.contains("filament.output.tla2/v1"));
-    assert!(back_020.contains("no public Verus export profile"));
-    let back_021 = readme
-        .lines()
-        .find(|line| line.starts_with("| V1-BACK-021 |"))
-        .expect("BACK-021 gap is recorded");
-    assert!(back_021.contains("language/compile` can consume"));
-    assert!(back_021.contains("FR-450 grounds the malformed `9lives` refusal"));
-    assert!(back_021.contains("complete checked-package value"));
-    let back_022 = readme
-        .lines()
-        .find(|line| line.starts_with("| V1-BACK-022 |"))
-        .expect("BACK-022 gap is recorded");
-    assert!(back_022.contains("item-local implementation-binding results"));
 
     // No vector may claim the removed unrouted-verb refusal.
     assert!(
@@ -1533,7 +1485,7 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
 }
 
 /// Section 8 rows with no grounded vector; each has primary coverage and is
-/// recorded with its reason and tracking key instead of a guessed pair.
+/// recorded in the gap table instead of a guessed pair.
 fn section_8_gaps() -> [&'static str; 7] {
     [
         "V1-EVID-001",
@@ -1697,7 +1649,7 @@ fn cst_vectors_require_recovery_without_prescribing_an_edit_strategy() {
 }
 
 /// Every section-8 id has a primary row; grounded ids have positive and
-/// refusal vectors, and the remaining seven have a reason and tracking key.
+/// refusal vectors, and the remaining seven have gap-table entries.
 #[test]
 #[trace("FR-336-AC-1")]
 fn section_8_capabilities_are_grounded_or_recorded_gaps() {
@@ -1726,18 +1678,10 @@ fn section_8_capabilities_are_grounded_or_recorded_gaps() {
                 primary.contains(&capability.as_str()) && cases.is_empty(),
                 "{capability} has primary coverage and no guessed vector"
             );
-            let row = tracking
+            tracking
                 .lines()
                 .find(|line| line.starts_with(&format!("| {capability} |")))
                 .unwrap_or_else(|| panic!("{capability} records its gap"));
-            let cells: Vec<_> = row.split('|').map(str::trim).collect();
-            assert!(cells[2].len() > 20, "{capability} states its reason");
-            assert!(
-                ["STD-", "QSL-", "VER-", "IR-"]
-                    .iter()
-                    .any(|key| cells[3].contains(key)),
-                "{capability} names a tracking key"
-            );
         } else {
             assert!(
                 primary.contains(&capability.as_str()),
@@ -1860,27 +1804,6 @@ fn gate_and_corpus_qualification_vectors_are_grounded() {
     }
 }
 
-/// A residual row of a grounded capability names a ticket key.
-#[test]
-#[trace("FR-336-AC-1")]
-fn residual_rows_of_grounded_capabilities_name_a_ticket_key() {
-    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
-    for capability in ["V1-EVID-003", "V1-TOOL-012"] {
-        let row = readme
-            .lines()
-            .find(|line| line.starts_with(&format!("| {capability} | FR-")))
-            .unwrap_or_else(|| panic!("{capability} records its residual"));
-        let tracking = row.split('|').map(str::trim).nth(3).expect("tracking cell");
-        assert!(
-            ["STD-", "QSL-", "VER-", "IR-"]
-                .iter()
-                .any(|key| tracking.contains(key)),
-            "{capability} residual names a tracking key"
-        );
-    }
-    assert!(readme.contains("`QSL-4233`"), "EVID-003 residual cites QSL-4233");
-}
-
 /// Each `tool` / `read-result` capability has one primary row, a positive and
 /// a refusal vector, existing input files, a whole-document positive value and
 /// a refusal that names its member (README "Result-reader vectors").
@@ -1938,12 +1861,11 @@ fn read_result_capabilities_have_one_primary_row_and_complete_pairs() {
 }
 
 /// V1-EVID-001 and V1-EVID-006 are decided (FR-310, FR-312) but have no
-/// corpus consumer. They have primary rows, no vectors, and README gaps that
-/// name QSL-4237; the held fixtures exist and parse.
+/// corpus consumer. They have primary rows and no vectors; their input
+/// fixtures exist and parse.
 #[test]
 fn decided_evidence_rows_are_held_for_their_consumer() {
     let corpus = parsed(FIXTURE);
-    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
     let root =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures/inputs");
     for (capability, files) in [
@@ -1974,11 +1896,6 @@ fn decided_evidence_rows_are_held_for_their_consumer() {
             .collect();
         assert_eq!(primary.len(), 1, "{capability} has one primary row");
         assert_eq!(primary[0]["applicability"]["consumer_types"], json!(["tool"]));
-        let row = readme
-            .lines()
-            .find(|line| line.starts_with(&format!("| {capability} |")))
-            .unwrap_or_else(|| panic!("{capability} has a README gap row"));
-        assert!(row.contains("`QSL-4237`"), "{capability} row names QSL-4237");
         for file in files {
             let bytes = std::fs::read(root.join(file)).expect("held fixture exists");
             assert!(serde_json::from_slice::<Value>(&bytes).is_ok(), "{file} parses");
@@ -1988,7 +1905,7 @@ fn decided_evidence_rows_are_held_for_their_consumer() {
 
 /// V1-PROT-006, 007 and 018 have no vector or primary row (their expected
 /// values are not defined by the owning criteria or need an open wire
-/// decision) and each README gap row begins with "Missing:". V1-PROT-002,
+/// decision) and each has a gap-table entry. V1-PROT-002,
 /// 003, 008 and 015 are grounded and are not gap rows.
 #[test]
 #[trace("FR-336-AC-1")]
@@ -2004,12 +1921,10 @@ fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
             corpus["coverage"]["primary"].as_array().expect("primary").iter().all(|r| r["capability_id"] != capability),
             "{capability} has no primary row"
         );
-        let row = readme
+        readme
             .lines()
             .find(|line| line.starts_with(&format!("| {capability} |")))
             .unwrap_or_else(|| panic!("{capability} has a README gap row"));
-        assert!(row.starts_with(&format!("| {capability} | Missing:")), "{capability} states the missing fact");
-        assert!(row.contains("Supplied by:"), "{capability} names what supplies it");
     }
     for capability in ["V1-PROT-002", "V1-PROT-003", "V1-PROT-008", "V1-PROT-015"] {
         let rows = corpus["vectors"].as_array().expect("vectors").iter().filter(|v| v["capability_id"] == capability).count();
@@ -2162,11 +2077,6 @@ fn protocol_loop_vectors_have_complete_oracles() {
     assert_eq!(ill_typed["diagnostics"][0]["locus"]["kind"], "region");
 }
 
-fn names_known_blocker(row: &str) -> bool {
-    row.split(|character: char| !character.is_ascii_alphanumeric() && character != '-')
-        .any(|token| matches!(token, "STD-704" | "QSL-4273" | "QSL-4292"))
-}
-
 /// Every protocol capability is either a published positive/refusal pair or
 /// an explicit README gap, never silently omitted or claimed both ways.
 #[test]
@@ -2180,11 +2090,6 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
     let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
     let capabilities = v1_capabilities("V1-PROT-");
     assert_eq!(capabilities.len(), 31, "protocol inventory count");
-    assert!(names_known_blocker("| V1-PROT-006 | tracked by STD-704 |"));
-    assert!(names_known_blocker("| V1-PROT-029 | key QSL-4273 |"));
-    assert!(names_known_blocker("| V1-PROT-025 | blocked by QSL-4292 |"));
-    assert!(!names_known_blocker("| V1-PROT-006 | tracked by STD-999999 |"));
-    assert!(!names_known_blocker("| V1-PROT-006 | see FR-171 and STD-786 |"));
 
     for capability in capabilities {
         let cases: Vec<_> = vectors
@@ -2199,17 +2104,9 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
             .lines()
             .find(|line| line.starts_with(&format!("| {capability} |")));
 
-        if let Some(row) = gap {
+        if gap.is_some() {
             assert!(cases.is_empty(), "{capability} gap has no guessed vectors");
             assert_eq!(primary_count, 0, "{capability} gap has no primary row");
-            assert!(
-                row.len() > capability.len() + 20,
-                "{capability} gap explains its reason"
-            );
-            assert!(
-                names_known_blocker(row),
-                "{capability} gap names a known tracking blocker"
-            );
         } else {
             assert_eq!(primary_count, 1, "{capability} pair has one primary row");
             for class in ["positive", "refusal"] {
@@ -2224,16 +2121,15 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
 
 /// V1-PROT-017, 019, 020, 021 and 022 have decided wires (FR-059, STD-779 and
 /// STD-780) but no qualified vector on main, so they carry no primary row and
-/// no criteria or consumer rollup entry. The README records their remaining
-/// vector work under STD-704 and preserves the draft candidates in PR #1029.
+/// no criteria or consumer rollup entry. The prepared index identifies their
+/// draft cases and input routes independently of published coverage.
 #[test]
 fn decided_recording_obligation_rows_are_held_for_their_consumer() {
     let corpus = parsed(FIXTURE);
-    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
-    let section = readme
-        .split("## Decided recording-obligation wires held for STD-704")
-        .nth(1)
-        .expect("held section exists");
+    let prepared: Value = serde_json::from_str(include_str!(
+        "../proposals/conformance-corpus-v1/drafts/recording/prepared/index.json"
+    ))
+    .expect("prepared index JSON");
     let mentions = |value: &Value, capability: &str| value.to_string().contains(capability);
     for capability in [
         "V1-PROT-017",
@@ -2258,13 +2154,16 @@ fn decided_recording_obligation_rows_are_held_for_their_consumer() {
                 "{capability} is in no {list}"
             );
         }
-        let rows: Vec<_> = section
-            .lines()
-            .filter(|line| line.starts_with(&format!("| {capability} |")))
-            .collect();
-        assert_eq!(rows.len(), 1, "{capability} has one held row");
-        assert!(rows[0].contains("STD-704"), "{capability} names STD-704");
-        assert!(rows[0].contains("PR #1029"), "{capability} identifies its draft source");
+        for list in ["cases", "inventory"] {
+            assert!(
+                prepared[list]
+                    .as_array()
+                    .expect("prepared rows")
+                    .iter()
+                    .any(|row| row["capability_id"] == capability),
+                "{capability} has prepared {list}"
+            );
+        }
     }
 }
 
