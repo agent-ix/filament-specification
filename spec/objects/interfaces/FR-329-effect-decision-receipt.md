@@ -8,6 +8,8 @@ relationships:
     type: specifies
   - target: ix://agent-ix/filament-specification/FR-182
     type: references
+  - target: ix://agent-ix/filament-specification/FR-835
+    type: references
 ---
 
 # FR-329: Authorized effect decision and receipt
@@ -38,7 +40,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | contract_version | exactly `filament.effect-decision/v1` |
 | decision | record: semantic result and recommended action identity |
 | authority_grant | record: actor, action, subject, scope, expiry, rights; multiplicity not stated in source |
-| idempotency_key | caller-owned key string |
+| idempotency_key | producer-owned key string |
 | effect_request | record: adapter, operation, typed arguments, request identity; multiplicity not stated in source |
 | transport_receipt | record: delivery or acceptance fact; multiplicity not stated in source |
 | effect_observation | record; bullet says optional |
@@ -48,7 +50,8 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 - `contract_version` — exactly `filament.effect-decision/v1`.
 - `decision` — exact semantic result and recommended action identity.
 - `authority_grant` — actor, action, subject, scope, expiry and rights.
-- `idempotency_key` — caller-owned key bound to the canonical effect request.
+- `idempotency_key` — producer-owned key bound to the canonical effect request;
+  an adapter under an FR-835 manifest derives it as FR-182 states.
 - `effect_request` — adapter, operation, typed arguments and request identity.
 - `transport_receipt` — delivery/acceptance fact, never business-effect truth.
 - `effect_observation` — optional authority-qualified business-effect observation.
@@ -61,6 +64,10 @@ A document whose `contract_version` is not that identifier, missing required
 properties, duplicate keys, out-of-domain values and non-canonical encodings
 refuse before consumption.
 
+The v1 envelope is the same for every producer. Nested objects stay open to v1
+readers; the stricter nested spelling of an adapter under an FR-835 manifest is
+that producer's obligation, not a v1 admission rule.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -68,6 +75,7 @@ refuse before consumption.
 | FR-329-AC-1 | A valid fresh key emits at most one external effect request. | Analysis |
 | FR-329-AC-2 | A duplicate retry reconciles the same request and receipt history. | Analysis |
 | FR-329-AC-3 | Authority failure or key/input mismatch refuses before adapter dispatch. | Analysis |
+| FR-329-AC-4 | The v1 envelope admits receipts of every producer: a receipt from an adapter under an FR-835 manifest and an I11 qualification receipt whose nested objects use other spellings (for example `expiry_ns` and `time_ns`) both pass v1 admission, and neither is refused for its nested spelling. | Test |
 
 ## Dependencies
 
