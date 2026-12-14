@@ -3,6 +3,8 @@ id: FR-520
 title: "Carry an analyze request and its result as one document pair"
 type: FR
 relationships:
+  - target: ix://agent-ix/filament-specification/FR-836
+    type: depends_on
   - target: ix://agent-ix/filament-specification/FR-570
     type: references
   - target: ix://agent-ix/filament-specification/US-010
@@ -100,7 +102,7 @@ An analysis item has these members:
 | `backend` | 0..1 | A `BackendId` the caller names. |
 | `required` | 0..1 | Boolean, default `true`: whether the result's `aggregate` counts this item, so that complete aggregate success needs it settled `proved` or `measured`. |
 | `temporal`, `probabilistic`, `hybrid`, `check`, `options`, `reductions`, `correspondence`, `premises`, `assessed_root` | 0..1 each | FR-331's members, with its spellings and its rule for which kinds carry each. `temporal.item_kind` is `formula` (the default), `deadlock-freedom`, `time-lock-freedom`, `race-freedom`, `loop-invariant`, `loop-termination` or `refinement`, as FR-331 places it. `temporal.subject` is optional and defaults to the request's `subject`. `reductions` names a constraint by its declared name, which the reader writes as FR-382's node key. |
-| `trace` | 0..1 | For a `finite-replay` item only, the `{authority, identity}` of a provisioned document holding a finite protocol trace in the protocol counterexample's trace spelling (FR-433). The trace is replayed step by step through the protocol system and the clause is evaluated on it; a step that is stale or not enabled declines the item `invalid-input` naming the step's position. An item of another kind that carries `trace`, or a `trace` naming no provisioned document, refuses `invalid-request`. |
+| `trace` | 0..1 | For a `finite-replay` item only, the `{authority, identity}` of a provisioned `filament.protocol-trace/v1` document defined by [FR-836](../../objects/interfaces/FR-836-supplied-protocol-trace-document.md). This supplied finite execution is distinct from an FR-433 counterexample. The trace is replayed step by step through the protocol system and the clause is evaluated on it; a step that is stale or not enabled declines the item `invalid-input` naming the step's position. An item of another kind that carries `trace`, or a `trace` naming no provisioned document, refuses `invalid-request`. |
 | `recording` | 0..1 | For a `global-conformance` item only, the `{authority, identity}` of a provisioned FR-737 protocol recording, assessed in replay mode (FR-059); its binding and refusals are FR-821's. |
 | `execution_instance` | 0..1 | For an origin recording-mode `global-conformance` item only, the FR-287 typed workflow key `{authority, kind: "workflow-instance", identity: [byte, ...]}` selected by the original runtime binding. Required for origin activation, forbidden on on-each, retained in request identity and echo, and compared with the FR-737 origin header before assessment. This is a supplied subject binding, never inferred from document identity. |
 | `workflow_bindings` | 0..1 | For an on-each recording-mode `global-conformance` item only, the closed selected carrier `{authority, entries:[{observation, instance, activation}]}` admitting external workflow keys to original-prefix activation occurrences/lifetimes, as below. Forbidden on origin and every nonrecording route. It supplies identity relationships only, never raw workflow-start fact coverage. |

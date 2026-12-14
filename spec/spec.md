@@ -846,6 +846,8 @@ relationships:
     type: contains
   - target: ix://agent-ix/filament-specification/FR-433
     type: contains
+  - target: ix://agent-ix/filament-specification/FR-836
+    type: contains
 ---
 # Master Requirements Specification
 
@@ -1305,6 +1307,7 @@ The requirement artifacts are indexed below.
 | [FR-431](functional/protocol/FR-431-count-protocol-steps-for-intervals.md) | FR | Observe protocol positions and measure intervals in counted steps |
 | [FR-432](functional/protocol/FR-432-map-every-protocol-step-in-refinements.md) | FR | Map every concrete protocol step class by an explicit refinement row |
 | [FR-433](functional/protocol/FR-433-replay-protocol-counterexamples.md) | FR | Carry and replay protocol counterexamples |
+| [FR-836](objects/interfaces/FR-836-supplied-protocol-trace-document.md) | FR | Supplied finite protocol trace document admission and replay |
 | [FR-434](functional/memory/FR-434-select-memory-models-for-parallel.md) | FR | Select the memory model of each parallel from source and request |
 | [FR-435](functional/memory/FR-435-classify-memory-accesses-and-orderings.md) | FR | Classify memory accesses, orderings and fences |
 | [FR-436](functional/memory/FR-436-explore-total-store-order.md) | FR | Explore a parallel under the x86-TSO memory model |

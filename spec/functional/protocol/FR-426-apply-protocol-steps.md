@@ -253,13 +253,19 @@ members not listed for a kind being absent:
 | `template`, `registration` | `cattempt`, `cfail`, `ctimeout`, `cend`, `cexpire` | the template's qualified name and the registration key |
 | `role`, `object` | `spawn`, `retire` | the role and the object reference |
 | `instance` | `spawn`, `retire` | the ordinal of the protocol instance the step acts in, because a role instance belongs to one protocol instance |
-| `ordering` | `fence`, and an access with an ordering | the ordering |
+| `ordering` | `fence` only | the fence ordering |
 | `memory_choice` | an access whose memory model chooses a message or slot | the choice its memory model names |
 | `memory_step` | `memory` | the identity its memory model gives |
 | `recommendation` | `recommend` | the recommendation record (FR-822) |
 | `message` | `send`, `receive` | the message occurrence ([FR-425](FR-425-define-protocol-subjects-and-state-keys.md)): for a `send`, the message it dispatches copies of, the same for every continuation step of a pending interval send; for a `receive`, the message of the entry it removes |
 | `delivery` | `receive` | the delivery index of the entry it removes, a decimal text |
 | `effect_occurrence` | `event` at an `effect` node | the effect occurrence key the step establishes (FR-425) |
+
+An access's written ordering is fixed by its `node`. The applied ordering
+is not a single value for a multi-location attempt: each single-location
+access takes the restriction specified by
+[FR-435](../memory/FR-435-classify-memory-accesses-and-orderings.md).
+Consequently an access carries no `ordering` member in its transition identity.
 
 Two `receive` steps that remove different entries have different
 identities, because the `message` and `delivery` members name the entry, even
