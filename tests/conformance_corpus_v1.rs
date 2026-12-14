@@ -1705,10 +1705,17 @@ fn section_8_capabilities_are_grounded_or_recorded_gaps() {
         11,
         "TOOL-003 joins the ten previously grounded section-8 capabilities"
     );
+    let residuals = tracking
+        .split("| Capability | Residual |")
+        .nth(1)
+        .expect("residual table")
+        .split("\n## ")
+        .next()
+        .expect("residual table rows");
     for capability in ["V1-EVID-003", "V1-TOOL-012"] {
-        tracking
+        residuals
             .lines()
-            .find(|line| line.starts_with(&format!("| {capability} | FR-")))
+            .find(|line| line.starts_with(&format!("| {capability} |")))
             .unwrap_or_else(|| panic!("{capability} records its residual"));
     }
 }
@@ -1939,9 +1946,8 @@ fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
         assert!(rows >= 2, "{capability} is grounded by a pair");
         assert!(!readme.lines().any(|l| l.starts_with(&format!("| {capability} |"))), "{capability} is not a gap row");
     }
-    // The recipe's receive-before-send recording refutes with the Placed to Got
-    // communication misordered at positions [0,3]; reversing the observation array
-    // remaps those positions to [3,0] (FR-059-AC-2, FR-737-AC-2).
+    // Each authored outcome identifies the misordered Placed to Got
+    // communication at its own expected witness positions (FR-059-AC-2).
     for (id, witness) in [("V1-PROT-008-refusal", json!([0, 3])), ("V1-PROT-015-refusal", json!([3, 0]))] {
         let vector = corpus["vectors"].as_array().expect("vectors").iter().find(|v| v["id"] == id).expect(id);
         let item = &vector["expected"]["value"]["items"][0];
