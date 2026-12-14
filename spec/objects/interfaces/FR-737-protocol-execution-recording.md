@@ -46,13 +46,13 @@ An observation is a closed object:
 
 | Member | Value |
 | --- | --- |
-| `kind` | one of `send`, `receive`, `attempt`, `effect`, `event`, `commit`, `compensation-attempt`, `recovery`, `activate`, `spawn`, `retire`, `finish` |
+| `kind` | one of `send`, `receive`, `attempt`, `effect`, `event`, `commit`, `compensation-attempt`, `recovery`, `activate`, `spawn`, `retire`, `finish`, `recommend` |
 | `node` | the qualified name of the protocol node it occurs at |
 | `role` | the role name |
 | `instance` | the optional typed FR-287 workflow-instance carrier, never a string; when omitted on origin it binds to the admitted `execution_instance` |
 | `role_instance` | for an observation by a replicated role, the member reference `{authority, identity}`; absent for a static role |
-| `keys` | the FR-287 runtime references the kind requires: a message key and a delivery key for a send or a receive, an attempt key, a business-effect key, a compensation-attempt key and its registration |
-| `record` | the bound record, in the canonical value form of the node's record type |
+| `keys` | the FR-287 runtime references the kind requires: a message key and a delivery key for a send or a receive, an attempt key, a business-effect key, a compensation-attempt key and its registration; none for a `recommend` |
+| `record` | the bound record, in the canonical value form of the node's record type; for a `recommend`, the canonical FR-822 recommendation record |
 | `outcome` | for an attempt or compensation attempt, the FR-236 per-attempt label; for recovery, an offered aggregate label that must equal owner evaluation |
 | `evidence` | required on `activate` and `recovery`; permitted on `compensation-attempt` and required there when more than one checked compensation definition applies to its checked forward effect; forbidden on all other kinds; the closed evidence objects below |
 | `occurrence` | for an effect, its exact occurrence `{path, ordinal}` in the selected protocol instance |
@@ -221,39 +221,41 @@ not select an earlier summary horizon or a shorter recording slice.
 
 A native `recommend` step ([FR-822](../../functional/protocol/FR-822-declare-observe-only-protocol-boundaries-and-typed-recommendations.md),
 FR-426 transition identity with `step` `recommend` and its `recommendation`
-record) is a structural step. It changes no model state, no compensation
-registration and no channel queue; it changes only its own thread's rest point
-and binder environment. No observation kind records it, so its transition index
-may stay unbound in `bindings`, and the coverage rule below counts it among the
-structural steps that may be unbound.
+record) is a structural step. It leaves model values, compensation state and
+channel queues unchanged. It does advance control: its thread moves to the
+next control position as the native successor gives, and the full concrete
+protocol key includes control, so the post key differs from the pre key.
 
-The step is covered by matching, never by skipping. The recording shows a
-recommendation as the prefix wrapper of that step, and the evaluator SHALL
-match the wrapper as it matches every other wrapper: the wrapper's transition,
-including the complete recommendation record (`node`, `role`, `actor` when
-present, `instance`, `operation`, `receiver` and `arguments`), must equal a
-genuine native successor that the protocol offers at that prefix position, and
-its `post_state` must equal that successor's full concrete key. That key holds
-the same model state, compensation registrations and channel queues as the
-state before the step.
+The step is covered by matching, never by skipping. The recording shows it as
+one `recommend` observation whose `node` and `role` name the recommending
+control and role, whose `record` is the observed recommendation record and
+which carries no `keys`, `outcome`, `evidence` or `occurrence`. The evaluator
+SHALL match the step as below:
 
-A mismatch is a typed evidence refusal, `invalid_runtime_input`/`invalid-value`
-at `/lifecycle/prefix/<k>`, retaining the known raw rows, as for any other
-impossible claimed step:
+- The prefix wrapper of the step must equal a genuine native `recommend`
+  successor that the protocol offers at that prefix position, and its
+  `post_state` must equal that actual native successor's full concrete key.
+- Exactly one `recommend` observation is bound to the step in `bindings`. Its
+  `node` and `role` must equal the step's checked node identity and role.
+- That observation's `record` must equal the step's canonical FR-822
+  recommendation record (`type`, `node`, `role`, `actor` when present,
+  `instance`, `operation`, `receiver` and `arguments`).
 
-- a recommendation the protocol does not offer at position `k` (another
-  operation, receiver, argument vector, role or node, or no enabled `recommend`
-  there);
-- a `recommend` wrapper whose `post_state` changes the model state, a
-  compensation registration or a channel queue (refused at
-  `/lifecycle/prefix/<k>/post_state`);
-- a prefix that omits a `recommend` step that a later step depends on, so that
-  the later wrapper at position `k` is not a successor the protocol offers
-  there.
+Each of these is not conforming:
 
-An omitted recommendation is therefore a mismatch, not missing coverage. It is
-not FR-059's incomplete-input disposition, because the supplied prefix claims a
-step the protocol does not take at that point.
+| Case | Disposition |
+| --- | --- |
+| The wrapper at position `k` claims a recommendation the protocol does not offer there (another operation, receiver, argument vector, role or node, or no enabled `recommend`) | `invalid_runtime_input`/`invalid-value` at `/lifecycle/prefix/<k>` |
+| The wrapper's `post_state` differs from the actual native successor key, including a changed model value, compensation state or queue, or an unadvanced control position | `invalid_runtime_input`/`invalid-value` at `/lifecycle/prefix/<k>/post_state` |
+| The prefix omits a `recommend` step that a later step depends on, so the later wrapper at position `k` is not a successor the protocol offers there | `invalid_runtime_input`/`invalid-value` at `/lifecycle/prefix/<k>` |
+| The bound observation's `node` or `role` differs from the step's checked node identity or role | `invalid_runtime_input`/`invalid-value` at `/lifecycle/bindings/<j>` |
+| The bound observation's `record` differs from the step's canonical record | `invalid_runtime_input`/`invalid-value` at `/observations/<i>/record` |
+| A second observation is bound to the same `recommend` step | `invalid_runtime_input`/`invalid-value` at the later entry `/lifecycle/bindings/<j>` |
+| No observation is bound to the `recommend` step | missing coverage: lifecycle authority unavailable, FR-059's incomplete-input disposition |
+
+Each refusal is a typed evidence refusal that retains the known raw rows. A
+`recommend` observation has no runtime key, so the equal-replay rule for keyed
+observations never lets two observations share one `recommend` step.
 
 ### Closed scope and causal coverage
 
@@ -272,8 +274,8 @@ or otherwise changes a scoped registration, thread or summary must have the
 corresponding admitted recording fact in the same horizon. An unobserved cend,
 expiry, registration or activation cannot change the summary. Only genuinely
 structural settling/control steps with no independent observation and no
-lifecycle/capture/summary-authority delta may be unbound; a matched `recommend`
-step (above) is such a step. Unobserved or
+lifecycle/capture/summary-authority delta may be unbound; a `recommend` step
+is not one of them and needs its one bound observation (above). Unobserved or
 unsupported causal/model dependencies leave authority unavailable.
 
 After legitimate replay/atomic-role contraction, bindings must preserve every
@@ -398,10 +400,10 @@ thread supplies Pending; missing lifecycle/completion evidence alone does not.
 | FR-737-AC-12 | A raw compensation-before-effect or over-bound attempt remains its exact violated row when no native-valid covering prefix exists. After ordinary definition qualification, missing coverage yields incomplete-input; explicit contradictory native lifecycle metadata yields its exact typed evidence refusal and locus, both retaining known rows without summaries/global proof. Ordinary recording admission, including foreign/unknown/effect-inapplicable definitions on attempt, activate or recovery, gains no partial-row exception. | Test |
 | FR-737-AC-13 | Source and genuine-package compensation-attempt observations with more than one actual checked definition applicable to their checked forward effect require closed evidence `{definition}`, even with differing registration labels: missing evidence or definition refuses missing-member at its exact observation member. Exactly one applicable definition permits omission and produces the same raw facts as its explicit matching definition; explicit invalid evidence never falls back. For compensation-attempt, activate and recovery, malformed structural identities retain the original shared key-reader typed error and available Shape/Package/Path/Ordinal/Key category-member locus, without inventing unavailable nested array indices or a second parser; extra evidence fields refuse closed-shape invalid-value at the member, and foreign/unknown or same-protocol wrong-effect definitions refuse invalid_runtime_input/invalid-value at evidence/definition before any assessment/rows/native factory. Former activation/recovery foreign-definition controls assert this no-row boundary. A raw-admitted definition A bound to a genuine definition B native transition instead retains the actual A rows and exact post-raw lifecycle refusal; checkpoint/trigger/record/capture controls retain their post-raw boundary. | Test |
 | FR-737-AC-14 | Two actual checked definitions for one effect may share workflow, opaque registration and compensation-attempt labels while retaining two distinct qualified attempts and definition-local recoveries. Equal replay under one complete qualified key retains the first original representative once; changing only outcome under that same key refuses at the later /outcome, while changing to another valid definition gives a distinct attempt. retry_of never crosses definition/registration lifetimes. Interleaving the two definitions' observations with unchanged supplied causality preserves their own outcomes/witness indices without extra native physical steps; reused non-live native slot ordinals never merge actual business-effect generations. | Test |
-| FR-737-AC-15 | An origin recording of a protocol whose prefix holds a `recommend` step before the step it recommends (an observe-only role's `Main/Advise` before another role's bound `attempt` at `Main/Apply`), with the recommend step unbound in `bindings`, settles with lifecycle authority exactly as the same recording does when the protocol has no `recommend` step; it does not yield incomplete-input. | Test |
-| FR-737-AC-16 | A `recommend` prefix wrapper whose recommendation record differs from every successor the protocol offers at that position (another operation, receiver, argument vector, role or node), or that sits where no `recommend` is enabled, refuses `invalid_runtime_input`/`invalid-value` at `/lifecycle/prefix/<k>` and retains the known raw rows. | Test |
-| FR-737-AC-17 | A prefix that omits the `recommend` step on which its next step depends (`Main/Apply` supplied without the preceding `Main/Advise`) is a mismatch: it refuses `invalid_runtime_input`/`invalid-value` at the `/lifecycle/prefix/<k>` of the first step the protocol does not offer there, and is never accepted as conforming or reported as incomplete-input. | Test |
-| FR-737-AC-18 | The matched post state of a `recommend` step has the same model state, compensation registrations and channel queues as the state before it; a `recommend` wrapper whose `post_state` changes any of them refuses `invalid_runtime_input`/`invalid-value` at `/lifecycle/prefix/<k>/post_state`. | Test |
+| FR-737-AC-15 | An origin recording whose prefix holds a `recommend` step before the step it recommends (an observe-only role's `Main/Advise` before another role's bound `attempt` at `Main/Apply`), with exactly one `recommend` observation bound to that step whose `node`, `role` and `record` equal the step's checked node, role and canonical FR-822 record, settles with lifecycle authority as the same recording does without the `recommend` step; it does not yield incomplete-input. | Test |
+| FR-737-AC-16 | A `recommend` prefix wrapper claiming a recommendation the protocol does not offer at that position (another operation, receiver, argument vector, role or node, or no enabled `recommend`) refuses `invalid_runtime_input`/`invalid-value` at `/lifecycle/prefix/<k>`; a bound `recommend` observation whose `node` or `role` differs from the step refuses at `/lifecycle/bindings/<j>`, and one whose `record` differs from the canonical record refuses at `/observations/<i>/record`; each retains the known raw rows. | Test |
+| FR-737-AC-17 | A recording that omits the recommendation before `Main/Apply` is never accepted as conforming: with the `recommend` step absent from the prefix, the `Main/Apply` wrapper refuses `invalid_runtime_input`/`invalid-value` at its `/lifecycle/prefix/<k>`; with the step present but no observation bound to it, lifecycle authority is unavailable and the result is FR-059's incomplete-input; with two observations bound to it, the later binding refuses at `/lifecycle/bindings/<j>`. | Test |
+| FR-737-AC-18 | The post key of a matched `recommend` step equals the actual native successor key: model values, compensation state and channel queues equal those before the step, and the step's thread is at the next control position. A wrapper whose `post_state` changes a model value, compensation state or queue, or leaves control unadvanced, refuses `invalid_runtime_input`/`invalid-value` at `/lifecycle/prefix/<k>/post_state`. | Test |
 
 ## Dependencies
 
