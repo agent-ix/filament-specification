@@ -19,12 +19,12 @@ fn control_body() -> Value {
         .clone()
 }
 
-fn body_schema() -> jsonschema::Validator {
+fn definition_schema(definition: &str) -> jsonschema::Validator {
     let schema: Value = serde_json::from_str(SCHEMA).unwrap();
     jsonschema::validator_for(&json!({
         "$schema": schema["$schema"],
         "$defs": schema["$defs"],
-        "$ref": "#/$defs/ProtocolControlApplication"
+        "$ref": format!("#/$defs/{definition}")
     }))
     .unwrap()
 }
@@ -32,7 +32,7 @@ fn body_schema() -> jsonschema::Validator {
 #[test]
 #[trace("FR-322-AC-668")]
 fn governing_control_reference_is_a_required_closed_definition_ref() {
-    let schema = body_schema();
+    let schema = definition_schema("ProtocolControlApplication");
     let original = control_body();
     assert!(schema.is_valid(&original));
     for profile in [
@@ -57,7 +57,7 @@ fn governing_control_reference_is_a_required_closed_definition_ref() {
 #[test]
 #[trace("FR-322-AC-668", "FR-322-AC-359")]
 fn governing_profile_is_a_body_member_and_never_a_temporal_row_member() {
-    let schema = body_schema();
+    let schema = definition_schema("ProtocolControlApplication");
     let original = control_body();
     let profile = original["temporal_profile"].clone();
     let mut law_copy = original.clone();
@@ -102,4 +102,27 @@ fn authored_governing_control_packages_meet_the_published_schema_contract() {
             case["id"]
         );
     }
+}
+
+#[test]
+#[trace("FR-322-AC-668")]
+fn governing_profile_is_forbidden_in_generic_and_unrelated_protocol_bodies() {
+    let body = control_body();
+    assert!(
+        !definition_schema("SemanticTerm").is_valid(&body),
+        "a generic application has only its original five members"
+    );
+    let package: Value = serde_json::from_str(PROTOCOL).unwrap();
+    let mut node = package["semantic_graph"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|node| node["semantic_form"] == "compensation")
+        .unwrap()
+        .clone();
+    node["semantic_form"] = json!("role");
+    assert!(
+        !definition_schema("ProtocolNode").is_valid(&node),
+        "an unrelated protocol form cannot carry the governing profile member"
+    );
 }
