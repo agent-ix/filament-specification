@@ -112,13 +112,18 @@ nested objects as below. This is an obligation on that producer. It is not an
 FR-329 admission rule: FR-329 v1 readers keep its nested objects open, and
 receipts of other producers stay valid v1 documents.
 
+The transport's acknowledgement is an input with two kinds, `accepted` and
+`rejected`. This producer emits a receipt only from an `accepted`
+acknowledgement; a `rejected` one yields FR-182's `DeliveryRejected` outcome
+and no receipt.
+
 | FR-329 member | Spelling under an FR-835 manifest |
 | --- | --- |
 | `decision` | exactly the FR-822 recommendation record the approval names |
 | `authority_grant` | `{actor, action, subject, scope, rights, issued, expiry, approval}`; `action` equals the entry's `effect`, `subject` the record's `receiver`, and `approval` is `{actor, decided, occurrence}` from the FR-182 approval |
 | `idempotency_key` | the FR-182 key: the RFC 8785 text of `[adapter, occurrence, effect]` |
 | `effect_request` | `{adapter, operation, arguments, identity}`; `operation` is the entry's `effect`, `arguments` is byte-identical to the record's `arguments`, and `identity` equals `idempotency_key` |
-| `transport_receipt` | the acknowledgement `{adapter, request, identity, kind, time}`; `request` equals `effect_request.identity`, `adapter` the manifest's `adapter`, `kind` is `accepted` or `rejected`, and `identity` is the nonempty acknowledgement identity |
+| `transport_receipt` | the admitted `accepted` acknowledgement `{adapter, request, identity, kind, time}`; `request` equals `effect_request.identity`, `adapter` the manifest's `adapter`, `kind` is `accepted`, and `identity` is the nonempty acknowledgement identity |
 | `lineage` | `{retries, duplicates, supersessions, refusals}`, each an array built from the adapter's recorded events |
 | `effect_observation` | present only when an attributed observation from the entry's `observer` was admitted (FR-182) |
 
@@ -131,7 +136,7 @@ receipts of other producers stay valid v1 documents.
 | FR-835-AC-3 | A transport bound to the manifest that accepts a request identity applies exactly one effect for it however often the byte-identical canonical request is repeated, and answers every repeat after the outcome is decided with the original `accepted` acknowledgement, byte for byte; a transport that rejects a request identity applies zero effects and answers every byte-identical repeat with the original `rejected` acknowledgement, byte for byte, still applying zero. | Test |
 | FR-835-AC-4 | While the first call for a request identity is undecided (in progress, or its application delayed), a repeat of the same canonical request is answered `in-flight` and applies nothing; after the outcome is decided as `accepted`, the next repeat returns the original acknowledgement and the applied count stays one. | Test |
 | FR-835-AC-5 | A call that carries a different canonical request under a request identity the transport already holds is refused and applies nothing, both while the first call's outcome is undecided (it is not answered `in-flight`) and after that outcome is decided; the held request, its acknowledgement and the applied count are unchanged. | Test |
-| FR-835-AC-6 | A receipt produced under the manifest spells `authority_grant`, `effect_request`, `transport_receipt` and `lineage` as in the manifest-scoped receipt spelling, with `effect_request.identity` equal to `idempotency_key` and `transport_receipt.request` equal to it; FR-329 admission of that receipt is unchanged. | Test |
+| FR-835-AC-6 | A receipt produced under the manifest spells `authority_grant`, `effect_request`, `transport_receipt` and `lineage` as in the manifest-scoped receipt spelling, with `effect_request.identity` equal to `idempotency_key`, `transport_receipt.request` equal to it and `transport_receipt.kind` equal to `accepted`; a `rejected` acknowledgement produces no receipt. FR-329 v1 admission of the receipt is unchanged and keeps nested objects open. | Test |
 
 ## Dependencies
 
