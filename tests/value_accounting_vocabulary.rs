@@ -12,6 +12,92 @@ use std::collections::BTreeSet;
 
 const DEFINITION: &str = include_str!("../proposals/filament-v1/definitions/value-accounting.md");
 
+#[trace("TC-233", "FR-272-AC-19")]
+#[test]
+fn tc_233_charge_stage_triples_keep_their_own_limits_type_and_contract() {
+    let vectors: Value = serde_json::from_slice(
+        filament_specification::published_file(
+            "proposals/filament-v1/definitions/value-accounting-stage-vectors.json",
+        )
+        .expect("published charge-stage vector"),
+    )
+    .expect("charge-stage JSON");
+    let rows = vectors.as_array().expect("charge-stage rows");
+    assert_eq!(rows.len(), 3, "every limits type has exactly one row");
+    let actual: BTreeSet<_> = rows
+        .iter()
+        .map(|row| {
+            assert_eq!(row.as_object().expect("stage row").len(), 3);
+            (
+                row["limits_type"].as_str().expect("limits type"),
+                row["stage"].as_str().expect("charge stage"),
+                row["accounting_contract"]
+                    .as_str()
+                    .expect("accounting contract"),
+            )
+        })
+        .collect();
+    let expected = BTreeSet::from([
+        (
+            "ScalarLimitsV1",
+            "value-evaluation",
+            "filament.value.accounting/v1",
+        ),
+        (
+            "ModelNormalizationLimitsV1",
+            "model-normalization",
+            "ModelNormalizationLimitsV1",
+        ),
+        (
+            "PopulationAdmissionLimitsV1",
+            "population-admission",
+            "PopulationAdmissionLimitsV1",
+        ),
+    ]);
+    assert_eq!(
+        actual, expected,
+        "missing, duplicated or swapped associations refuse qualification"
+    );
+
+    let requirement = include_str!("../spec/objects/foundation/FR-272-typed-diagnostic-cause.md");
+    for text in [filament_specification::NATIVE_DIAGNOSTICS, requirement] {
+        let row = text
+            .lines()
+            .find(|line| line.starts_with("| `resource_exhausted` |"))
+            .expect("the resource-exhausted row");
+        for (limits, stage, _) in &actual {
+            assert!(
+                row.contains(&format!("`{stage}` for every `{limits}` counter")),
+                "{limits}: the row associates its own stage"
+            );
+        }
+        assert!(row.contains(
+            "`ScalarLimitsV1` counter with accounting contract `filament.value.accounting/v1`"
+        ));
+        assert!(row.contains("independent of the diagnostic's FR-273 producer stage"));
+        let cancelled = text
+            .lines()
+            .find(|line| line.starts_with("| `cancelled` |"))
+            .expect("the cancellation row");
+        assert!(cancelled.contains("as for `resource_exhausted`"));
+    }
+    let definition = DEFINITION.split_whitespace().collect::<Vec<_>>().join(" ");
+    assert!(definition.contains("label of every `ScalarLimitsV1` charge SHALL be `value-evaluation`, and its accounting contract SHALL be `filament.value.accounting/v1`"));
+    for (limits, stage, _) in &actual {
+        if *limits != "ScalarLimitsV1" {
+            assert!(definition.contains(&format!("`{stage}` for every `{limits}` counter")));
+        }
+    }
+    assert!(definition.contains("independent of the diagnostic's observing producer stage"));
+    let criterion = requirement
+        .lines()
+        .find(|line| line.starts_with("| FR-272-AC-19 |"))
+        .expect("charge-stage criterion");
+    for (limits, stage, _) in actual {
+        assert!(criterion.contains(&format!("`{stage}` for every `{limits}` counter")));
+    }
+}
+
 /// Every backtick-quoted charge-point spelling in `text`: lowercase
 /// hyphenated words around one dot (`equality.plan-form`).
 fn spellings(text: &str) -> Vec<String> {
