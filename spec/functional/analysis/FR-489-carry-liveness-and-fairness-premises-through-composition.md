@@ -86,7 +86,8 @@ For an `assume-guarantee` composition the record also carries:
   topological order rule AG-1 discharged them in;
 - the conclusion fairness: every `supplies` constraint and every environment
   scheduling constraint the composed claim is conditional on;
-- the environment records used as assumptions;
+- each environment record used as an assumption, by name and with the content
+  digest of the canonical RFC 8785 bytes of the record;
 - per `component-guarantee` slot: the slot's assumption set `A(G)`, the used
   set `U(G)` (FR-176 "Filling a slot by weakening"), the premise's request position in
   the run and its typed slot key, and the content digest of the premise's
@@ -99,7 +100,11 @@ assumption: it is never certified or trusted, and it neither raises nor
 lowers the certification of the premises. The composed claim is conditional
 on every environment record and every conclusion-fairness constraint the
 record lists, and any certification the composition carries covers only that
-conditional claim. A `proved` composition SHALL carry certification
+conditional claim. The composition result SHALL state that condition beside
+its value, not only inside the record: whenever it uses an environment record
+it carries `conditional_on`, the name and digest of each such record
+([FR-492](../../objects/interfaces/FR-492-planner-settlement-request.md)
+"Planner result"), so a reader of the verdict alone sees what it rests on. A `proved` composition SHALL carry certification
 `certified` only when an independent checker has re-derived the discharge
 record from the composing package and its dependency packages (the slots,
 keys, assumption sets, cycles, interface mismatch, slot order, peer slots and
@@ -254,7 +259,7 @@ Unrelated supported claims in the request continue.
 | FR-489-AC-15 | When the analyze item of an `assume-guarantee` declaration is answered by a native composition backend, the backend settles it after every premise item of the same run, from those items' records, with the same label, basis, cause and discharge record that the planner gives an FR-492 request holding those records; it reads no record from another run. | Test (TC-2124) |
 | FR-489-AC-16 | A composition over one shared subject whose safety guarantee's component record is `refuted` by a counterexample that replays on that subject settles `refuted`, `decisive-counterexample`, carrying that counterexample and no `mismatch`; the same guarantee refuted by a counterexample that does not replay on the shared subject, and a liveness guarantee refuted by a lasso with a closure stutter step or one that does not satisfy a `supplies` constraint, each settle `inconclusive`, `premise-unproved` naming that slot with `result` `refuted`. | Test (TC-2124) |
 | FR-489-AC-17 | A `proved` `assume-guarantee` discharge record carries the rule, the shared subject's snapshot and universe content digests, the run binding digest, the topological slot order, the conclusion fairness, the environment records, and per component-guarantee slot `A(G)`, `U(G)`, the premise's request position and key and its certificate digest or `null`, and per `rely` or `liveness-dependency` slot the discharging peer slot; removing any one of these members makes the record unreadable. | Test (TC-2124) |
-| FR-489-AC-18 | A `proved` composition whose premises are all `certified` carries certification `uncertified` when no independent checker has re-derived its discharge record, `trusted` when a deciding premise is `trusted`, and `certified` only after a checker re-derives the record from the packages and checks each premise certificate; an environment record used as an assumption never makes it `trusted` or `certified`, and the record lists it as a condition of the claim. | Test (TC-2124) |
+| FR-489-AC-18 | A `proved` composition whose premises are all `certified` carries certification `uncertified` when no independent checker has re-derived its discharge record, `trusted` when a deciding premise is `trusted`, and `certified` after a checker re-derives the record from the packages and checks each premise certificate. With an `environment` member used as an assumption, the same composition carries `uncertified` with no checker and `certified` after the checker re-derives the record, so the environment record changes neither value; in both runs the result carries `conditional_on` naming that environment record with the content digest of its canonical bytes, and the discharge record's `environment` lists the same name and digest. | Test (TC-2124) |
 | FR-489-AC-19 | A peer guarantee conditional on (`weak`, `Op`, `whole`) in a composition that supplies only (`weak`, `Op`, `each`) settles the composition `refuted` with an interface mismatch of `reason` `weaker`; the same composition with an `environment` member whose scheduling constraint is (`strong`, `Op`, `each`) has no mismatch and lists that environment constraint in its conclusion fairness. | Test (TC-2124) |
 
 ## Dependencies

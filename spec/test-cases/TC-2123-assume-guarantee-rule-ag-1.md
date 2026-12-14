@@ -34,10 +34,11 @@ Declare `compose S rule assume-guarantee` over `PA from A using M` and
    `inconclusive`; make `B`'s snapshot `start` differ in bytes; supply a
    fairness constraint no `supplies` constraint implies; remove
    `guarantee PA::Bounded` so the `rely` interface is absent (AC-8).
-2. Replace `PB::Capped` with a probabilistic clause, then a hyperproperty
-   clause, then a counted-window clause on the `rely` edge; then make
-   `PA::Bounded` bounded with a different domain bound from `PB::Capped`'s
-   item (AC-9).
+2. In four runs: make `guarantee PB::Capped;` name a probabilistic claim of
+   `B`; make it name a hyperproperty declaration of `B`; replace `PB::Capped`
+   with a clause of `B` under the counted-window profile, keeping the `rely`
+   edge to the infinite-trace `PA::Bounded`; make `PA::Bounded`'s item bounded
+   with one domain bound different from `PB::Capped`'s item (AC-9).
 3. Give `B` another model package; give `B` a `pre` clause on `M::Counter::inc`;
    give `B`'s snapshot `start` the same label and different bytes; in each,
    keep the native subject key (`initial_states`, `proof_bounds`, `universes`)
@@ -71,15 +72,18 @@ Declare `compose S rule assume-guarantee` over `PA from A using M` and
 
 1. `proved`, `decisive-witness` for the base case; no mutation settles
    `proved`.
-2. Each `unsupported`, `unsupported-requested-capability`, `detail` kind
-   `composition`, form `assume-guarantee`, `reason` `item-kind` (three runs),
-   `mixed-profile` and `extent`, with no premise result read.
+2. In order: `missing_declaration`/`missing-name` at the member, twice, with
+   no item derived; `unsupported`, `unsupported-requested-capability`,
+   `detail` kind `composition`, form `assume-guarantee`, `reason` `item-kind`
+   naming the counted-window guarantee; the same with `reason` `extent`
+   naming the edge. No premise result is read in the last two.
 3. Each `unsupported` with `reason` `subject`; equal native subject keys do
    not change it.
 4. The unassumed `proved` record fills the slot and the record names used set
    `[]`; the record naming an outside peer does not fill it; neither the
    `refuted` nor the `inconclusive` record fills it.
-5. Not `proved` with only `weak each`; `proved` with `strong each`; `proved`
+5. `inconclusive`, `premise-unproved` naming the `fairness` slot derived
+   from (`weak`, `Op`, `whole`) with only `weak each`; `proved` with `strong each`; `proved`
    with the environment constraint, the discharge record listing it in the
    conclusion fairness.
 6. `refuted`, `decisive-counterexample`, carrying the reachable violation;

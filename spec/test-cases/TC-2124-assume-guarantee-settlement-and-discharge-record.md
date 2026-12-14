@@ -40,8 +40,9 @@ one shared subject). Run through the real local Rust boundary:
    the record again (FR-489-AC-17).
 4. Settle the positive case with both premises `certified`: once with no
    checker, once with a `trusted` plugin premise, once after a checker
-   re-derives the record and checks both certificates, and once with an
-   `environment` member used as an assumption (FR-489-AC-18).
+   re-derives the record and checks both certificates; then, with an
+   `environment` member used as an assumption, once with no checker and once
+   after the checker re-derives the record (FR-489-AC-18).
 5. Make `PA::Bounded` conditional on (`weak`, `Op`, `whole`) and supply only
    (`weak`, `Op`, `each`); then add an `environment` member whose scheduling
    constraint is (`strong`, `Op`, `each`) (FR-489-AC-19).
@@ -60,8 +61,9 @@ one shared subject). Run through the real local Rust boundary:
    environment records, per component slot `A(G)`, `U(G)`, request position,
    key and certificate digest or `null`, and for the `rely` slot the peer slot
    0. Each removal makes the record unreadable.
-4. `uncertified`; `trusted`; `certified`; and with the environment record not
-   `trusted` or `certified` on its account, the record listing it as a
-   condition.
+4. `uncertified`; `trusted`; `certified`; with the environment member
+   `uncertified` and then `certified`, each result carrying `conditional_on`
+   with the environment record's name and the digest of its canonical bytes,
+   and the discharge record's `environment` listing the same.
 5. `refuted` with a `weaker` interface mismatch; then no mismatch, with the
    environment constraint in the conclusion fairness.

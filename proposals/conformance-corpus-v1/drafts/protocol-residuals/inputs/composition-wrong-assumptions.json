@@ -1185,6 +1185,15 @@
       "guarantee": 0
     }
   ],
+  "documents": [
+    {
+      "reference": {
+        "authority": "test",
+        "identity": "start"
+      },
+      "digest": "sha256:606aa978b9566b0a288eb293632dc485ac8e6838adc1eba402078fe762df7215"
+    }
+  ],
   "limits": {
     "max_work": 100000
   }

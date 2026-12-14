@@ -292,7 +292,7 @@ in slot order:
 
 | Slot | Outcome |
 | --- | --- |
-| filled item-backed slot | its premise result's FR-331 value, certification and extent; a composition `component-guarantee` slot is filled only by a `proved` result whose `assumptions_used` is a subset of the key's `assumptions`, and its outcome records that used set |
+| filled item-backed slot | its premise result's FR-331 value, certification and extent. For a composition `component-guarantee` slot, the outcome is `proved` exactly when the result is `proved` and its `assumptions_used` is a subset of the key's `assumptions` (admission refuses any other used set), and the outcome then records that used set; any other valid result keeps its own FR-331 value (`refuted`, `inconclusive`, `tested`, `unsupported`, `incomplete` and the rest) as the slot outcome and never counts as `proved` |
 | `model-claim`, when its result entry names an assumption it was proved under that no filled `environment` record supplies | `inconclusive`, so the item settles `premise-unproved` naming the model-claim slot (FR-488 "Environment premises") |
 | `fairness-correspondence` (FR-488) | settled by the planner: `proved`, `decisive-witness`, certification `certified`, when FR-488 "Fairness correspondence" holds; otherwise `inconclusive`, cause `transfer-not-preserving{reason: fairness, constraint}`, naming the constraint no supplied scheduling premise implies |
 | `environment`, filled | `supplied`, listed in the result as an assumption |
@@ -474,6 +474,11 @@ capability.
   `proof-not-certified{certification}`, with no `certification` and no
   `conclusion`. A planner result has no proof `basis` object, so the cause
   carries none.
+- `conditional_on` (a composition item) — present exactly when the item's
+  `discharge` lists at least one environment record, whatever its `value`:
+  the same `{name, digest}` entries, in the same order. It states beside the
+  verdict that the verdict holds only under those environment records
+  (FR-489 "Certification of the composition").
 - `slots` — every slot's outcome, with its certification and extent.
 - `conclusion` (a proved guarantee item) — FR-488's conclusion record: the
   relation (`package`, `relation` node id) and the implementation sources it
@@ -495,7 +500,9 @@ capability.
     constraint and every environment scheduling constraint, each in FR-490's
     scheduling shape `{kind, granularity, context, operation}`, in the
     declaration's canonical order;
-  - `environment` — the environment records used as assumptions, by name;
+  - `environment` — one `{name, digest}` per environment record used as an
+    assumption: its name and the content digest of the canonical RFC 8785
+    bytes of the record;
   - `discharges` — one entry per slot in slot order with `slot`, `role`,
     `by`, `subject`, `relation`, `certification`, `extent` and `bounds`;
     on a `component-guarantee` entry also `assumptions` (the slot key's
@@ -652,9 +659,10 @@ carries them (FR-331 "Result entries").
 | FR-492-AC-22 | A changed premise pair, pool entry, discharge selection or effective limit makes the prior result stale and invalidated, never `refuted` or `unsupported`; a same-request checked counterexample remains `refuted`, and a same-request missing capability remains `unsupported`. | Test |
 | FR-492-AC-23 | A composition request whose `component-guarantee` slot key has `assumptions` `[0]` and whose `proved` premise result carries no `assumptions_used` settles that slot `proved` with used set `[]` in its outcome and discharge entry; the same result carrying `assumptions_used` `[0]` fills it with used set `[0]`; `assumptions_used` `[2]` naming a slot outside the key, `[0, 0]` and `[1, 0]` each refuse `invalid_runtime_input`/`invalid-value` at `/slots/<i>/result/assumptions_used`; a `refuted` or `inconclusive` premise result with no `assumptions_used` never makes the slot `proved`. | Test (TC-2125) |
 | FR-492-AC-24 | A composition request with no `documents` member refuses `invalid_runtime_input`/`missing-member`; a `documents` entry with an uppercase or 63-digit `digest`, entries out of order, and a snapshot reference no entry lists each refuse `invalid-value` at the entry or at `/documents`; on a context-bound settlement, a `digest` that differs from the retained bytes' digest refuses at that entry. | Test (TC-2125) |
-| FR-492-AC-25 | An acyclic composition whose slot-0 safety guarantee result is `refuted` with a counterexample that replays on the shared subject, and whose slot-1 result is `inconclusive`, settles `refuted`, `decisive-counterexample`, carrying slot 0's counterexample, no `mismatch` and no `cause`; with slot 0's counterexample ending in a closure stutter step it settles `inconclusive`, `premise-unproved` naming the first slot not `proved`. In a profiled cyclic round whose slot-0 `refuted` lasso does not satisfy a supplied fairness constraint and whose other members are `proved`, the round adds no guarantee and the iteration continues. | Test (TC-2125) |
+| FR-492-AC-25 | An acyclic composition whose slot-0 safety guarantee result is `refuted` with a counterexample that replays on the shared subject, and whose slot-1 result is `inconclusive`, settles `refuted`, `decisive-counterexample`, carrying slot 0's counterexample, no `mismatch` and no `cause`; with slot 0 instead a liveness guarantee `eventually holds(c.value = 3)` under no fairness, refuted by a lasso whose loop is the one-step closure stutter, it settles `inconclusive`, `premise-unproved` naming slot 0 with `result` `refuted`. In a profiled cyclic round whose slot-0 `refuted` lasso does not satisfy a supplied fairness constraint and whose other members are `proved`, the round adds no guarantee and the iteration continues. | Test (TC-2125) |
 | FR-492-AC-26 | A `proved` composition planner result carries `discharge` with `rule`, `run.digest` equal to the content digest of the request's canonical RFC 8785 bytes, `order`, `fairness` listing each `supplies` and environment scheduling constraint, `environment`, and per `component-guarantee` entry `assumptions`, `assumptions_used`, `premise`, `documents` and `certificate`; each `rely` entry's `by` names the peer's own slot and the pool index; a pool entry whose premise result differs from the peer slot's result is refused `invalid-value` at the `discharges` entry. Its certification is `uncertified` when every premise is `certified`, and no FR-331 result entry member carries the record. | Test (TC-2125) |
 | FR-492-AC-27 | A composition item that has both a cycle and an interface mismatch settles the cycle answer; one outside rule AG-1's scope with an interface mismatch settles the scope answer `unsupported`; one with only an interface mismatch settles `refuted` with the `mismatch`; a peer guarantee conditional on (`weak`, `Op`, `whole`) with only (`weak`, `Op`, `each`) supplied is a `weaker` mismatch, and with an environment scheduling constraint (`weak`, `Op`, `whole`) it is none. | Test (TC-2125) |
+| FR-492-AC-28 | A composition request with a filled `environment` slot whose record discharges a fairness premise settles with `discharge.environment` holding that record's name and the content digest of its canonical RFC 8785 bytes, and with a top-level `conditional_on` holding the same entry; the same request with that fairness premise discharged by an equal `supplies` constraint instead, and no environment member, writes no `conditional_on` and has the same `certification`. | Test (TC-2125) |
 
 ## Dependencies
 
