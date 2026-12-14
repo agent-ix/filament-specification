@@ -31,7 +31,14 @@ const RECORDED: &[&str] = &["V1-PROT-008", "V1-PROT-015"];
 /// Tool-only protocol capabilities with public adapters.
 const TOOL: &[&str] = &["V1-PROT-027", "V1-PROT-028"];
 /// Public `fsl analyze` pairs whose complete oracles `conformance_corpus_v1` asserts.
-const ANALYZED: &[&str] = &["V1-PROT-012", "V1-PROT-013", "V1-PROT-014", "V1-PROT-029"];
+const ANALYZED: &[&str] = &[
+    "V1-PROT-006",
+    "V1-PROT-012",
+    "V1-PROT-013",
+    "V1-PROT-014",
+    "V1-PROT-029",
+    "V1-PROT-030",
+];
 
 #[test]
 #[trace("FR-336-AC-1", "FR-336-AC-4")]

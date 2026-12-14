@@ -17,6 +17,8 @@ const SCHEMA: &str = include_str!("../proposals/conformance-corpus-v1/schema.jso
 const PACKAGE_SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
 const CAPABILITIES: &[&str] = &[
     "V1-RUN-001",
+    "V1-RUN-002",
+    "V1-RUN-003",
     "V1-RUN-005",
     "V1-RUN-006",
     "V1-RUN-007",
@@ -54,6 +56,65 @@ fn root() -> PathBuf {
 fn input(name: &str) -> Value {
     let bytes = std::fs::read(root().join("inputs").join(name)).expect("input bytes");
     serde_json::from_slice(&bytes).expect("input JSON")
+}
+
+#[test]
+#[trace("FR-336-AC-4", "FR-059-AC-7")]
+fn captured_recordings_preserve_observed_obligations_and_located_refusal() {
+    let corpus = corpus();
+    let record = &vector(&corpus, "V1-RUN-003-positive")["expected"]["value"]["items"][0]["record"];
+    let causal: Vec<_> = record["obligations"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|obligation| obligation["obligation"]["kind"] == "causal-order")
+        .collect();
+    assert_eq!(
+        causal.len(),
+        4,
+        "communication and compiled-message obligations stay separate"
+    );
+    for witness in [json!([1, 0]), json!([2, 0])] {
+        assert_eq!(
+            causal
+                .iter()
+                .filter(|obligation| obligation["witness"] == witness)
+                .count(),
+            2
+        );
+    }
+    assert!(causal.iter().all(
+        |obligation| obligation["basis"] == "observed" && obligation["verdict"] == "satisfied"
+    ));
+    let refusal = &vector(&corpus, "V1-RUN-003-refusal")["expected"]["value"]["items"][0]["record"];
+    assert_eq!(refusal["result"], "declined");
+    assert_eq!(
+        refusal["diagnostic"]["detail"]["pointer"],
+        "/observations/1/keys/message"
+    );
+    assert!(refusal["obligations"].as_array().unwrap().iter().any(
+        |obligation| obligation["verdict"] == "violated"
+            && obligation["cause"] == "wrongly-correlated"
+            && obligation["witness"] == json!([1, 0])
+    ));
+}
+
+#[test]
+#[trace("FR-336-AC-4")]
+fn captured_finite_clause_pair_preserves_the_adverse_bound_and_prefix() {
+    let corpus = corpus();
+    let positive = &vector(&corpus, "V1-RUN-002-positive")["expected"]["value"]["items"][0];
+    assert_eq!(positive["result"], "tested");
+    assert_eq!(positive["axes"]["truth"], "true");
+    let negative = &vector(&corpus, "V1-RUN-002-refusal")["expected"]["value"];
+    assert_eq!(
+        negative["category"], "violation",
+        "this is an evaluated false clause, not malformed input"
+    );
+    let counterexample = &negative["items"][0]["counterexample"];
+    assert_eq!(counterexample["interval"], json!({"lower":"0","upper":"1"}));
+    assert_eq!(counterexample["prefix"].as_array().unwrap().len(), 3);
+    assert_eq!(counterexample["trace_position"], 0);
 }
 
 #[test]
@@ -176,25 +237,28 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
             continue;
         }
         let native = &request["request"];
+        let request_directory = std::path::Path::new(request_file["path"].as_str().unwrap())
+            .parent()
+            .expect("request directory");
         assert!(
             listed.contains(
-                &format!(
-                    "inputs/{}",
-                    native["program"]["source"]["file"]
-                        .as_str()
-                        .expect("source file")
-                )
-                .as_str()
+                &request_directory
+                    .join(
+                        native["program"]["source"]["file"]
+                            .as_str()
+                            .expect("source file")
+                    )
+                    .to_str()
+                    .expect("source path")
             )
         );
         for model in native["models"].as_array().expect("models") {
             assert!(
                 listed.contains(
-                    &format!(
-                        "inputs/{}",
-                        model["source"]["file"].as_str().expect("model file")
-                    )
-                    .as_str()
+                    &request_directory
+                        .join(model["source"]["file"].as_str().expect("model file"))
+                        .to_str()
+                        .expect("model path")
                 )
             );
         }
@@ -829,7 +893,10 @@ fn synthesis_refusal_vector_matches_its_packet_and_reaches_s5() {
     let diagnostic = &value["diagnostics"][0];
     assert_eq!(diagnostic["code"], "missing_declaration");
     assert_eq!(diagnostic["cause"], "missing-name");
-    assert_eq!(diagnostic["details"]["path"], "/request/synthesis/declaration");
+    assert_eq!(
+        diagnostic["details"]["path"],
+        "/request/synthesis/declaration"
+    );
 }
 
 #[test]
@@ -925,7 +992,7 @@ fn finite_hyper_positive_stays_out_of_coverage_until_the_refusal_is_ready() {
     assert!(gap.contains("QSL-4717"));
 }
 
-const HELD: &[&str] = &["V1-RUN-002", "V1-RUN-004", "V1-RUN-011"];
+const HELD: &[&str] = &["V1-RUN-004", "V1-RUN-011", "V1-RUN-021"];
 
 fn records(name: &str) -> Vec<Value> {
     std::fs::read_to_string(root().join("inputs").join(name))

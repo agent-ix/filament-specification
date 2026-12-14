@@ -14,6 +14,11 @@ establish execution or qualification. Promotion requires the matching producer's
 native source and admitted-package checks, the expected-value mutations below,
 and independent review.
 
+The CAS and lost-update source requests are now promoted as the complete
+public `fsl analyze` pair for V1-PROT-030, with materialized files under
+`fixtures/inputs/`. Their independent semantic expectations below remain the
+source record; the admitted-package checks remain separate.
+
 ## Linked role ownership
 
 The `linked-compile.json` request lists source units `a` and `b`, preserving

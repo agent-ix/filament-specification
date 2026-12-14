@@ -730,12 +730,7 @@ fn composition_vectors_carry_the_discharge_record_and_the_interface_mismatch() {
 #[test]
 #[trace("FR-336-AC-1")]
 fn temporal_vectors_cover_grounded_inventory_and_record_observation_gaps() {
-    let gaps = [
-        "V1-TEMP-017",
-        "V1-TEMP-019",
-        "V1-TEMP-023",
-        "V1-TEMP-025",
-    ];
+    let gaps = ["V1-TEMP-017", "V1-TEMP-019", "V1-TEMP-025"];
     assert_capability_vectors_cover_inventory("V1-TEMP-", 26, &gaps);
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors");
@@ -747,6 +742,33 @@ fn temporal_vectors_cover_grounded_inventory_and_record_observation_gaps() {
             "{gap} has no guessed vector"
         );
     }
+}
+
+#[test]
+#[trace("FR-336-AC-4")]
+fn captured_infinite_pair_retains_certification_and_reproduced_counterexample() {
+    let corpus: Value = serde_json::from_str(FIXTURE).unwrap();
+    let vectors = corpus["vectors"].as_array().unwrap();
+    let item = |id: &str| {
+        &vectors.iter().find(|vector| vector["id"] == id).unwrap()["expected"]["value"]["items"][0]
+    };
+    let positive = item("V1-TEMP-023-positive");
+    assert_eq!(positive["claim_name"], "Bounded");
+    assert_eq!(positive["record"]["result"], "proved");
+    assert_eq!(positive["record"]["certification"], "certified");
+    assert_eq!(positive["exploration"]["states"], "4");
+    let negative = item("V1-TEMP-023-refusal");
+    assert_eq!(negative["claim_name"], "TooSmall");
+    assert_eq!(negative["record"]["result"], "refuted");
+    assert_eq!(negative["replay"]["reproduced"], true);
+    let source =
+        include_str!("../proposals/conformance-corpus-v1/fixtures/inputs/temp-023-counter.native");
+    assert!(
+        source.contains("pre(self.value) = 3 and self.value = 0"),
+        "the model cycles rather than stopping at a finite horizon"
+    );
+    assert!(source.contains("always holds(c.value <= 3)"));
+    assert!(source.contains("always holds(c.value <= 2)"));
 }
 
 fn assert_gap_bullet(tracking: &str, gap: &str) {
@@ -2054,15 +2076,21 @@ fn decided_evidence_rows_are_held_for_their_consumer() {
             .filter(|row| row["capability_id"] == capability)
             .collect();
         assert_eq!(primary.len(), 1, "{capability} has one primary row");
-        assert_eq!(primary[0]["applicability"]["consumer_types"], json!(["tool"]));
+        assert_eq!(
+            primary[0]["applicability"]["consumer_types"],
+            json!(["tool"])
+        );
         for file in files {
             let bytes = std::fs::read(root.join(file)).expect("held fixture exists");
-            assert!(serde_json::from_slice::<Value>(&bytes).is_ok(), "{file} parses");
+            assert!(
+                serde_json::from_slice::<Value>(&bytes).is_ok(),
+                "{file} parses"
+            );
         }
     }
 }
 
-/// V1-PROT-006, 007 and 018 have no vector or primary row (their expected
+/// V1-PROT-007 and 018 have no vector or primary row (their expected
 /// values are not defined by the owning criteria or need an open wire
 /// decision) and each has a gap-table entry. V1-PROT-002,
 /// 003, 008 and 015 are grounded and are not gap rows.
@@ -2071,13 +2099,21 @@ fn decided_evidence_rows_are_held_for_their_consumer() {
 fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
     let corpus = parsed(FIXTURE);
     let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
-    for capability in ["V1-PROT-006", "V1-PROT-007", "V1-PROT-018"] {
+    for capability in ["V1-PROT-007", "V1-PROT-018"] {
         assert!(
-            corpus["vectors"].as_array().expect("vectors").iter().all(|v| v["capability_id"] != capability),
+            corpus["vectors"]
+                .as_array()
+                .expect("vectors")
+                .iter()
+                .all(|v| v["capability_id"] != capability),
             "{capability} has no guessed vector"
         );
         assert!(
-            corpus["coverage"]["primary"].as_array().expect("primary").iter().all(|r| r["capability_id"] != capability),
+            corpus["coverage"]["primary"]
+                .as_array()
+                .expect("primary")
+                .iter()
+                .all(|r| r["capability_id"] != capability),
             "{capability} has no primary row"
         );
         readme
@@ -2085,25 +2121,53 @@ fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
             .find(|line| line.starts_with(&format!("| {capability} |")))
             .unwrap_or_else(|| panic!("{capability} has a README gap row"));
     }
-    for capability in ["V1-PROT-002", "V1-PROT-003", "V1-PROT-008", "V1-PROT-015"] {
-        let rows = corpus["vectors"].as_array().expect("vectors").iter().filter(|v| v["capability_id"] == capability).count();
+    for capability in [
+        "V1-PROT-002",
+        "V1-PROT-003",
+        "V1-PROT-006",
+        "V1-PROT-008",
+        "V1-PROT-015",
+    ] {
+        let rows = corpus["vectors"]
+            .as_array()
+            .expect("vectors")
+            .iter()
+            .filter(|v| v["capability_id"] == capability)
+            .count();
         assert!(rows >= 2, "{capability} is grounded by a pair");
-        assert!(!readme.lines().any(|l| l.starts_with(&format!("| {capability} |"))), "{capability} is not a gap row");
+        assert!(
+            !readme
+                .lines()
+                .any(|l| l.starts_with(&format!("| {capability} |"))),
+            "{capability} is not a gap row"
+        );
     }
     // Each authored outcome identifies the misordered Placed to Got
     // communication at its own expected witness positions (FR-059-AC-2).
-    for (id, witness) in [("V1-PROT-008-refusal", json!([0, 3])), ("V1-PROT-015-refusal", json!([3, 0]))] {
-        let vector = corpus["vectors"].as_array().expect("vectors").iter().find(|v| v["id"] == id).expect(id);
+    for (id, witness) in [
+        ("V1-PROT-008-refusal", json!([0, 3])),
+        ("V1-PROT-015-refusal", json!([3, 0])),
+    ] {
+        let vector = corpus["vectors"]
+            .as_array()
+            .expect("vectors")
+            .iter()
+            .find(|v| v["id"] == id)
+            .expect(id);
         let item = &vector["expected"]["value"]["items"][0];
         assert_eq!(item["global"]["label"], "refuted", "{id}");
         assert!(
-            item["obligations"].as_array().expect("obligations").iter().any(|o| {
-                o["obligation"]["kind"] == "causal-order"
-                    && o["obligation"]["node"] == "Flow::Main::Placed -> Flow::Main::Got"
-                    && o["verdict"] == "violated"
-                    && o["cause"] == "misordered"
-                    && o["witness"] == witness
-            }),
+            item["obligations"]
+                .as_array()
+                .expect("obligations")
+                .iter()
+                .any(|o| {
+                    o["obligation"]["kind"] == "causal-order"
+                        && o["obligation"]["node"] == "Flow::Main::Placed -> Flow::Main::Got"
+                        && o["verdict"] == "violated"
+                        && o["cause"] == "misordered"
+                        && o["witness"] == witness
+                }),
             "{id} names the misordered Placed to Got communication"
         );
     }
