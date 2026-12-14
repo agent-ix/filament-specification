@@ -30,6 +30,8 @@ const NATIVE: &[&str] = &["V1-PROT-002", "V1-PROT-026", "V1-PROT-031"];
 const RECORDED: &[&str] = &["V1-PROT-008", "V1-PROT-015"];
 /// Tool-only protocol capabilities with public adapters.
 const TOOL: &[&str] = &["V1-PROT-027", "V1-PROT-028"];
+/// Public `fsl analyze` pairs whose complete oracles `conformance_corpus_v1` asserts.
+const ANALYZED: &[&str] = &["V1-PROT-012", "V1-PROT-013", "V1-PROT-014", "V1-PROT-029"];
 
 #[test]
 #[trace("FR-336-AC-1", "FR-336-AC-4")]
@@ -120,6 +122,7 @@ fn grounded_protocol_pairs_have_valid_inputs_and_located_refusals() {
                 .chain(NATIVE)
                 .chain(RECORDED)
                 .chain(TOOL)
+                .chain(ANALYZED)
                 .copied()
                 .collect();
             all.sort_unstable();
