@@ -20,4 +20,3 @@ compose SysCycleAG rule assume-guarantee { component PA from A using M; componen
 compose SysAbsent rule assume-guarantee { component PA from A using M; component PB from B using M; guarantee PB::Capped; rely PB::Capped on PA::Bounded; }
 compose SysMixed rule assume-guarantee { component PA from A using M; component PB from B using M; guarantee PB::Done; guarantee PA::Bounded; guarantee PA::Fenced; rely PB::Done on PA::Fenced; depends PB::Done on PA::Pings; }
 compose SysPeers rule interface { component PA from A using M; component PB from B using M; guarantee PA::Fenced; guarantee PA::Pings; }
-compose SysNone rule interface { component PA from A using M; component PB from B using M; }
