@@ -65,6 +65,7 @@ first defect's member by its RFC 6901 pointer.
   "slots": [ {"role": "model-claim", "identity": {}, "result": {}} ],
   "guarantees": [ {} ],
   "discharges": [ {"slot": 3, "guarantee": 0} ],
+  "documents": [ {"reference": "<snapshot or universe reference>", "digest": "sha256:<64 hex>"} ],
   "limits": {"max_work": 100000}
 }
 ```
@@ -113,10 +114,17 @@ first defect's member by its RFC 6901 pointer.
   anchor node (the four `operation-contract` roles of one guarantee) or that
   differ only in fairness or `stutter_closure` have different slot keys. For
   any other slot it is its role and the members that produced it.
-- A **premise result** is `{request, result}`: `request` the complete FR-331
-  request item the result answers, with the request's `dependencies`, and
-  `result` the complete FR-331 result entry, with its `counterexamples`
-  entry when it is `refuted`. The planner reads both with FR-331's strict
+- A **premise result** is `{request, result, assumptions_used?}`: `request`
+  the complete FR-331 request item the result answers, with the request's
+  `dependencies`, and `result` the complete FR-331 result entry, with its
+  `counterexamples` entry when it is `refuted`. `assumptions_used`, on a
+  `component-guarantee` slot's result only, is the strictly ascending array of
+  the `slots` indices of the peer guarantees the result was made under; absent
+  means the empty set, which is the set of every item run with no assumption
+  mechanism. A `proved` premise result fills its slot by weakening when
+  `assumptions_used` is a subset of the slot key's `assumptions`
+  ([FR-176](../../functional/protocol/FR-176-compose-assume-guarantee-contracts.md)
+  "Filling a slot by weakening"). The planner reads both with FR-331's strict
   readers and reads the premise's subject, claim, fairness, `stutter_closure`,
   kind, extent, value, basis and certification from them, never from a
   summary or a reference; a result that only names another result is not a
@@ -136,7 +144,18 @@ first defect's member by its RFC 6901 pointer.
   `guarantees` index claimed to discharge it, or `{slot, environment}`
   naming a slot index and an `environment` slot index whose record is
   offered as its only discharger (a premise supplied only as an
-  assumption).
+  assumption). Under `assume-guarantee`, a `{slot, guarantee}` entry for a
+  `rely` or `liveness-dependency` slot names a pool entry whose complete
+  premise result equals the result of the peer's own `component-guarantee`
+  slot; a pool entry that is not that slot's result does not discharge it.
+- `documents` (composition only) — one `{reference, digest}` per initial-state
+  snapshot and universe document that any `component-guarantee` premise
+  request names, ascending by `reference` bytes, with no duplicate:
+  `reference` the document reference as the requests spell it and `digest` its
+  content digest (FR-176 "Shared subject"). The planner compares subjects by
+  these digests. On a context-bound settlement the planner computes each digest
+  from the operation's retained document bytes, and a supplied `digest` that
+  differs is a defect.
 - `limits` — `max_work`, the planner's work units (one per slot read, per
   pool entry compared, per fixed-point result checked, and per SCC group or
   local round record admitted), FR-461
@@ -229,15 +248,29 @@ cause given, at the first defect in this order:
    `stutter_closure` and the `correspondence` role, so a premise over
    another subject or relation revision, a model claim checked without its
    stutter closure or under another fairness set, and a frame result in a
-   transition-simulation slot are each this defect.
+   transition-simulation slot are each this defect. An `assumptions_used`
+   that is not strictly ascending, that names an index that is not a peer
+   `component-guarantee` slot of the slot key's `assumptions`, or that is
+   carried on a slot other than a `component-guarantee` slot: `invalid-value`
+   at `/slots/<i>/result/assumptions_used`, so a result made under a set
+   that is not a subset of the key's `assumptions` never fills the slot.
 6. A `record` that differs from its declaration member: `invalid-value` at
    the record.
 7. A `discharges` entry whose slot is not a `rely` or
    `liveness-dependency` slot, whose `guarantee` names no pool entry or a
    pool entry whose complete FR-331 request does not meet FR-489's discharge
-   rule for that premise, or whose `environment` names no filled
+   rule for that premise, under `assume-guarantee` a pool entry whose
+   complete premise result is not the result of the peer's own
+   `component-guarantee` slot, or whose `environment` names no filled
    `environment` slot:
    `invalid-value` at the entry (FR-489-AC-10).
+8. A composition `documents` entry whose `digest` is not `sha256:` followed by
+   64 lowercase hexadecimal digits, entries out of order or duplicated, a
+   snapshot or universe reference a `component-guarantee` premise request
+   names with no entry, or, on a context-bound settlement, a `digest` that
+   differs from the digest of the operation's retained bytes:
+   `invalid-value` at the first such entry, or at `/documents` for a missing
+   entry.
 
 A refusal settles no slot and writes no planner result.
 
@@ -251,13 +284,15 @@ operator}`, naming the first such operator in clause order: an allowed
 stutter changes its truth. A composition item whose declaration holds a
 dependency cycle but lacks a matching held profile, or uses a rule other than
 `assume-guarantee`, settles `unsupported` before any slot is read, with
-FR-489 "Cycles"'s diagnostic. A matching fixed-point cycle is settled by its
-ordered iteration record below. Otherwise each slot settles one outcome, in
-slot order:
+FR-489 "Cycles"'s diagnostic. An `assume-guarantee` composition item outside
+rule AG-1's scope settles `unsupported` next, before any slot is read, with
+the diagnostic of FR-176 "Scope". A matching fixed-point cycle is settled by
+its ordered iteration record below. Otherwise each slot settles one outcome,
+in slot order:
 
 | Slot | Outcome |
 | --- | --- |
-| filled item-backed slot | its premise result's FR-331 value, certification and extent |
+| filled item-backed slot | its premise result's FR-331 value, certification and extent; a composition `component-guarantee` slot is filled only by a `proved` result whose `assumptions_used` is a subset of the key's `assumptions`, and its outcome records that used set |
 | `model-claim`, when its result entry names an assumption it was proved under that no filled `environment` record supplies | `inconclusive`, so the item settles `premise-unproved` naming the model-claim slot (FR-488 "Environment premises") |
 | `fairness-correspondence` (FR-488) | settled by the planner: `proved`, `decisive-witness`, certification `certified`, when FR-488 "Fairness correspondence" holds; otherwise `inconclusive`, cause `transfer-not-preserving{reason: fairness, constraint}`, naming the constraint no supplied scheduling premise implies |
 | `environment`, filled | `supplied`, listed in the result as an assumption |
@@ -268,9 +303,11 @@ slot order:
 For a cyclic `assume-guarantee` composition under the selected fixed-point
 profile, the planner evaluates the recorded round results before applying the
 stable-set outcome. A valid `proved` guarantee joins only the next round. A
-valid `refuted` result under the exact preceding-round assumptions settles the
-composition `refuted`/`decisive-counterexample`, carrying that result's checked
-counterexample as the decisive component failure. An `incomplete` result
+valid `refuted` result under the exact preceding-round assumptions whose
+counterexample is a real counterexample (FR-176 "Failed component check")
+settles the composition `refuted`/`decisive-counterexample`, carrying that
+result's checked counterexample as the decisive component failure; a valid
+`refuted` result whose counterexample is not real adds no guarantee. An `incomplete` result
 settles `incomplete` with its original typed limit or cancellation cause. An
 `unsupported` result settles `unsupported` with its original provider cause.
 Malformed or mismatched provider requests/results are refused
@@ -330,9 +367,10 @@ A profiled composition records one entry for every SCC, including acyclic
 singleton SCCs, in dependency order. Entries and their local rounds are
 contiguous. A malformed or mismatched result is refused and writes no planner
 result. For a cyclic round, the planner validates every member result before
-settlement: any valid `refuted` result wins over other outcomes, and the lowest
-slot index among valid refutations supplies the counterexample. If there is no
-refutation, the first `unsupported` or `incomplete` result by slot index
+settlement: any valid `refuted` result whose counterexample is real (FR-176
+"Failed component check") wins over other outcomes, and the lowest slot index
+among those refutations supplies the counterexample; a `refuted` result whose
+counterexample is not real adds no guarantee. If there is no real refutation, the first `unsupported` or `incomplete` result by slot index
 supplies its typed outcome and cause, including an `incomplete` result with a
 cancellation cause; planner cancellation while evaluating the group preserves
 its typed incomplete outcome and cancellation cause. Each of these terminal
@@ -341,9 +379,11 @@ outcomes stops the sequence before later groups. Otherwise, only
 equality round; a stable proper subset ends with the equality round that
 establishes it. An acyclic singleton ends after its sole round: `proved`
 proceeds to the next group; `unsupported`, `incomplete` or cancellation
-preserves its typed outcome and cause; any other non-proved result, including
-`refuted`, `tested`, `inconclusive` or `absent`, settles
-`inconclusive`/`premise-unproved` naming that slot and stops later groups.
+preserves its typed outcome and cause; a `refuted` result whose counterexample
+is real settles `refuted` with it; any other non-proved result, including a
+`refuted` result whose counterexample is not real, `tested`, `inconclusive` or
+`absent`, settles `inconclusive`/`premise-unproved` naming that slot; each
+stops later groups.
 
 ### Planner result
 
@@ -401,12 +441,14 @@ capability.
 - `value` and `basis` — the FR-360 label and FR-243 basis of the item:
   `proved`/`decisive-witness`, `inconclusive`/`unsettled`,
   `unsupported`/`unavailable` or `incomplete`/`unavailable`; `refuted`/
-  `decisive-counterexample` is allowed for "Interface mismatch" and for a
-  cyclic fixed-point composition whose checked round result is `refuted` under
-  the exact assumptions established by the preceding round. In the latter
-  case the planner carries the checked component counterexample into the
-  composition result. It never derives `refuted` from an inconclusive,
-  absent, malformed or merely unsupported component result.
+  `decisive-counterexample` is allowed for "Interface mismatch" and for an
+  `assume-guarantee` composition whose `component-guarantee` slot, acyclic or
+  in a fixed-point round, holds a valid `refuted` result whose counterexample
+  is a real counterexample of the composed claim (FR-176 "Failed component
+  check"). In the latter case the planner carries the checked component
+  counterexample into the composition result. It never derives `refuted` from
+  an inconclusive, absent, malformed or merely unsupported component result,
+  nor from a component counterexample that is not real.
 - `cause` — on `inconclusive`, `premise-unproved{premise, result}`, where
   `premise` is the slot index and `result` its outcome (an FR-331 result
   value, `absent` for an unfilled slot, or `assumption` for a premise
@@ -417,9 +459,15 @@ capability.
   planner's own budget stops it.
 - `mismatch` — on `refuted` only for "Interface mismatch", and then exactly:
   `{component, interface, premise, reason}`; a fixed-point component
-  refutation has no `mismatch` member and carries no `cause`.
+  or acyclic component refutation has no `mismatch` member and carries no
+  `cause`.
 - `certification` — on `proved` only: `trusted` when any deciding premise
   is `trusted`, else `uncertified` when any is, else `certified` (FR-354).
+  For a composition item it is never `certified` unless an independent
+  checker has re-derived the discharge record (FR-489 "Certification of the
+  composition"); the planner is producer code, so its own fold of a
+  composition is at most `uncertified`, or `trusted` when a deciding premise
+  is `trusted`. An environment record neither raises nor lowers it.
 - Under a certified-proof requirement (FSL FR-1052), a guarantee or
   composition item that would be `proved` with `certification` `uncertified`
   or `trusted` settles `inconclusive`, cause
@@ -433,7 +481,40 @@ capability.
   and `F_P`, every slot's outcome, the environment records used as
   assumptions, the extent (`unbounded`, or each bounded premise's bound) and
   each premise's certification.
-- `discharge` (a composition item) — FR-489's premise discharge record.
+- `discharge` (a composition item) — FR-489's premise discharge record,
+  `{rule, run, order, fairness, environment, discharges}`, and for a
+  profiled cycle also `composition_profile` and `iterations` (below):
+  - `rule` — `assume-guarantee`;
+  - `run` — `{digest}`, the content digest of the canonical RFC 8785 bytes
+    of this settlement request, or on a native analyze route of the analyze
+    request; it binds the premises to one run and does not replace request
+    equality as the result's identity;
+  - `order` — the `component-guarantee` slot indices in the topological
+    order rule AG-1 discharged them in;
+  - `fairness` — the conclusion fairness (FR-176): every `supplies`
+    constraint and every environment scheduling constraint, each in FR-490's
+    scheduling shape `{kind, granularity, context, operation}`, in the
+    declaration's canonical order;
+  - `environment` — the environment records used as assumptions, by name;
+  - `discharges` — one entry per slot in slot order with `slot`, `role`,
+    `by`, `subject`, `relation`, `certification`, `extent` and `bounds`;
+    on a `component-guarantee` entry also `assumptions` (the slot key's
+    `assumptions`), `assumptions_used` (the used set, FR-176 "Filling a slot
+    by weakening"), `premise` `{request_index, key}` (the premise result's
+    FR-331 `request_index` and the slot key), `documents` (the
+    `{reference, digest}` entries of the premise subject's snapshots and
+    universes) and `certificate` (the content digest of the premise
+    certificate's bytes, or `null` when it carries none); on a `rely` or
+    `liveness-dependency` entry discharged by a peer, `by` names the peer's
+    own `component-guarantee` slot as `slot` and, on this request's route,
+    also the selected pool index as `guarantee`; a native analyze route has
+    no pool and writes `slot` only.
+
+  The FR-331 result entry has no member that carries this record, and none
+  is added: an FR-331 `composition` result entry carries the value, cause,
+  certification and counterexample only. The discharge record travels as
+  this planner result's `discharge` member, and on an analyze route beside
+  the composition item's FR-331 terminal record in the outcome document.
   For a cyclic `assume-guarantee` item under the powerset profile it also
   carries `composition_profile`, the exact selected `DefinitionRef`, and
   `iterations`, an array of SCC groups `{scc, kind, component_guarantees,
@@ -466,25 +547,31 @@ capability.
   remains absent for this form of refutation. The planner does not invent a
   new result family or summarize the counterexample.
 
-**Decision order.** For a composition item, "Interface mismatch" runs first.
+**Decision order.** For a composition item, the cycle answer ("Slot outcome")
+runs first, then the scope answer of FR-176 "Scope", then "Interface
+mismatch".
 For a cyclic `assume-guarantee` item with the selected powerset profile, the
 planner next validates and evaluates the ordered SCC record using the
 precedence above. A valid refutation under its exact assumptions from the
-preceding groups or round settles `refuted` with the checked counterexample.
-In a cyclic round, refutation wins over other valid outcomes, with the lowest
-refuted slot supplying the counterexample; without a refutation, the first
+preceding groups or round whose counterexample is real settles `refuted` with
+the checked counterexample. In a cyclic round, such a refutation wins over
+other valid outcomes, with the lowest such slot supplying the counterexample; without a refutation, the first
 `unsupported` or `incomplete` member by slot index supplies the typed outcome
 and cause. A stable full set settles `proved`; a stable proper subset settles
 `unsupported`, even when its valid round results were inconclusive or absent.
 Neither stable-set outcome overrides a refusal, refutation, unsupported
 provider result, incomplete result or cancellation. An acyclic singleton
 proceeds only when its result is `proved`; typed unsupported/incomplete or
-cancellation is preserved, while any other non-proved result settles
-`inconclusive`/`premise-unproved` at that slot. Each terminal outcome stops
+cancellation is preserved, a real refutation settles `refuted`, and any other
+non-proved result settles `inconclusive`/`premise-unproved` at that slot. Each terminal outcome stops
 later SCC groups. For a non-cyclic composition, or a cycle that cannot use the
-profile, the item's outcome is decided by the first slot, in slot order, whose
-outcome is not `proved` or `supplied`: `unsupported` preserves its cause;
-`incomplete` preserves its cause; any other outcome (`refuted`,
+profile, a `component-guarantee` slot whose valid `refuted` result has a
+real counterexample decides first, the lowest such slot supplying the
+counterexample, and the item settles `refuted`/`decisive-counterexample`.
+Otherwise the item's outcome is decided by the first slot, in slot order,
+whose outcome is not `proved` or `supplied`: `unsupported` preserves its
+cause; `incomplete` preserves its cause; any other outcome (`refuted` with a
+counterexample that is not real,
 `inconclusive`, `tested`, `measured`, `declined`, `failed`, `absent` or
 `assumption`) settles `inconclusive`, `premise-unproved` naming that slot.
 Only when every needed slot is `proved` or `supplied` is the ordinary item
@@ -509,9 +596,11 @@ the item, so an `absent` slot is reported even when a lower-numbered slot is
 2. **Weaker.** A `component-guarantee` slot is over `D`'s subject at `H`'s
    clause, but the peer's declared guarantee is conditional on a fairness
    constraint (a `fairness` slot FR-491 derives from that guarantee's
-   resolved fairness set) that no constraint the composition supplies implies
-   under FR-380 "Fairness implication": FR-489's "Implication" cannot hold for
-   it, whatever result is supplied.
+   resolved fairness set) that no constraint of the conclusion fairness (a
+   `supplies` constraint or an environment scheduling constraint) implies
+   under FR-380 "Fairness implication" with the restriction of FR-176
+   "Fairness": FR-489's "Implication" cannot hold for it, whatever result is
+   supplied.
 
 The refutation names the peer component `D` and the interface, `H`'s clause
 node, and carries them, the slot index and `reason` `absent` or `weaker` as its
@@ -554,13 +643,18 @@ carries them (FR-331 "Result entries").
 | FR-492-AC-13 | A composition with an `absent` mismatch at slot 4 and a `weaker` mismatch at slot 3 settles `refuted`, `decisive-counterexample`, `mismatch` naming the slot 4 peer component, its clause node, the slot and `reason` `absent`; with only the `weaker` slot it names that slot with `reason` `weaker`; with two `absent` slots, the lower slot. The `slots` member lists every slot outcome in slot order. | Test (TC-986) |
 | FR-492-AC-14 | A composition whose peer interface is declared and not weaker, with the peer guarantee's result absent, `tested`, `inconclusive` or over another subject, or supplied by a stronger but different clause, settles `inconclusive`, `premise-unproved` and never `refuted`; no other planner item kind is ever `refuted`. | Test (TC-986) |
 | FR-492-AC-15 | A selected-profile composition with two cyclic SCCs, the second depending on the first, and one downstream acyclic guarantee writes one group per SCC in dependency-first order; the acyclic guarantee is a singleton group. Each group marker, kind, slot vector and local round sequence is exact. A cyclic round records only its SCC-local prior proved set, while every component request key retains the exact already-proved predecessor-SCC peer indices; the acyclic singleton uses its complete source-derived key in its sole round. For independent SCCs, the lexicographic slot-vector tie-break gives deterministic group markers and order regardless of guarantee-pool order. | Test (TC-986) |
-| FR-492-AC-16 | In a profiled composition, all member evidence in a cyclic round is validated before settlement; any valid refutation wins over other valid outcomes and the lowest refuted slot supplies the counterexample. Without a refutation, the first `unsupported` or `incomplete` member by slot index supplies its typed outcome and cause, including a cancellation cause; planner cancellation preserves its typed incomplete outcome and cause. A non-proved acyclic singleton preserves `unsupported`, `incomplete` or planner cancellation, and otherwise settles `inconclusive`/`premise-unproved` at its slot; each terminal outcome stops later SCC groups. | Test (TC-986) |
+| FR-492-AC-16 | In a profiled composition, all member evidence in a cyclic round is validated before settlement; any valid refutation whose counterexample is real wins over other valid outcomes and the lowest such slot supplies the counterexample, while a refutation whose counterexample is not real adds no guarantee. Without a refutation, the first `unsupported` or `incomplete` member by slot index supplies its typed outcome and cause, including a cancellation cause; planner cancellation preserves its typed incomplete outcome and cause. A non-proved acyclic singleton preserves `unsupported`, `incomplete` or planner cancellation, settles `refuted` for a real refutation, and otherwise settles `inconclusive`/`premise-unproved` at its slot; each terminal outcome stops later SCC groups. | Test (TC-986) |
 | FR-492-AC-17 | Over a selected `SysAGRely` invocation with nonempty initial-state and universe references, the component slots retain their original package, clause occurrence, complete subjects and source-authorized assumptions `[[],[0]]`; matching complete premise pairs settle three proved slots and discharge rely slot 2 from guarantee pool 0 using the retained bound declaration. Removing slot 1's assumption refuses `invalid_runtime_input`/`invalid-value` at `/slots/1`; changing only its embedded pair's subject refuses at `/slots/1/result`. | Test |
 | FR-492-AC-18 | Component slot identities carry `component_package` and `assumptions` separately from the closed FR-331 temporal subject. Foreign component packages, same-named foreign clause occurrences and unauthorized peer sets refuse before settlement; source and admitted-package routes preserve the same original identities and discharge links. | Test |
 | FR-492-AC-19 | Contextual settlement inherits the original operation's effective profile/override certification policy and shares its already-spent native accounting owner through binding, admission and settlement. An exhausted or unpaid original owner is not replenished; missing authority refuses. Independent planner limits keep their explicit-request precedence, and admission and settlement use one planner budget. | Test |
 | FR-492-AC-20 | Every inner `filament.planner-result/v1` retains the complete `filament.planner-settlement/v1` request that produced it. A consumer reuses it only when that request equals the current request and the result's discharge record matches the retained request; a changed request marks the answer invalidated without assigning an FR-360 outcome. | Test |
 | FR-492-AC-21 | With the original request unchanged, replacing a result discharge's `by.guarantee` index with another in-range pool index, including a valid result for the same subject, is rejected at that result member without re-settling; the original discharge is accepted. | Test |
 | FR-492-AC-22 | A changed premise pair, pool entry, discharge selection or effective limit makes the prior result stale and invalidated, never `refuted` or `unsupported`; a same-request checked counterexample remains `refuted`, and a same-request missing capability remains `unsupported`. | Test |
+| FR-492-AC-23 | A composition request whose `component-guarantee` slot key has `assumptions` `[0]` and whose `proved` premise result carries no `assumptions_used` settles that slot `proved` with used set `[]` in its outcome and discharge entry; the same result carrying `assumptions_used` `[0]` fills it with used set `[0]`; `assumptions_used` `[2]` naming a slot outside the key, `[0, 0]` and `[1, 0]` each refuse `invalid_runtime_input`/`invalid-value` at `/slots/<i>/result/assumptions_used`; a `refuted` or `inconclusive` premise result with no `assumptions_used` never makes the slot `proved`. | Test (TC-2125) |
+| FR-492-AC-24 | A composition request with no `documents` member refuses `invalid_runtime_input`/`missing-member`; a `documents` entry with an uppercase or 63-digit `digest`, entries out of order, and a snapshot reference no entry lists each refuse `invalid-value` at the entry or at `/documents`; on a context-bound settlement, a `digest` that differs from the retained bytes' digest refuses at that entry. | Test (TC-2125) |
+| FR-492-AC-25 | An acyclic composition whose slot-0 safety guarantee result is `refuted` with a counterexample that replays on the shared subject, and whose slot-1 result is `inconclusive`, settles `refuted`, `decisive-counterexample`, carrying slot 0's counterexample, no `mismatch` and no `cause`; with slot 0's counterexample ending in a closure stutter step it settles `inconclusive`, `premise-unproved` naming the first slot not `proved`. In a profiled cyclic round whose slot-0 `refuted` lasso does not satisfy a supplied fairness constraint and whose other members are `proved`, the round adds no guarantee and the iteration continues. | Test (TC-2125) |
+| FR-492-AC-26 | A `proved` composition planner result carries `discharge` with `rule`, `run.digest` equal to the content digest of the request's canonical RFC 8785 bytes, `order`, `fairness` listing each `supplies` and environment scheduling constraint, `environment`, and per `component-guarantee` entry `assumptions`, `assumptions_used`, `premise`, `documents` and `certificate`; each `rely` entry's `by` names the peer's own slot and the pool index; a pool entry whose premise result differs from the peer slot's result is refused `invalid-value` at the `discharges` entry. Its certification is `uncertified` when every premise is `certified`, and no FR-331 result entry member carries the record. | Test (TC-2125) |
+| FR-492-AC-27 | A composition item that has both a cycle and an interface mismatch settles the cycle answer; one outside rule AG-1's scope with an interface mismatch settles the scope answer `unsupported`; one with only an interface mismatch settles `refuted` with the `mismatch`; a peer guarantee conditional on (`weak`, `Op`, `whole`) with only (`weak`, `Op`, `each`) supplied is a `weaker` mismatch, and with an environment scheduling constraint (`weak`, `Op`, `whole`) it is none. | Test (TC-2125) |
 
 ## Dependencies
 

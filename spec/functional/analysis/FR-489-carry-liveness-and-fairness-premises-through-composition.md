@@ -61,8 +61,12 @@ request, and that library settlement is planner-local; the same declaration
 selected by name as an item of an analyze request is instead an FR-331
 `composition` request item of the existing `protocol` family
 ([FR-491](FR-491-spell-and-check-a-component-composition-declaration.md)
-"Derived item and slots"). Under any other rule it is FR-348's `composition`
-request item, unchanged.
+"Derived item and slots"). A producer that answers that analyze item itself
+(a native composition backend) settles it after the same run's premise items,
+from those items' own records, by FR-176 rule AG-1 and the settlement below;
+it reads no FR-492 request, and every cycle is `unsupported` on that route
+(FR-176 "Cycles on the analyze route"). Under any other rule it is FR-348's
+`composition` request item, unchanged.
 
 ## Outputs
 
@@ -70,6 +74,38 @@ An FR-360 result for the composed claim and a **premise discharge record**: for
 every required premise, the identity of the proved guarantee that discharges it,
 the subject it names, the relation by which it implies the premise, its trust
 basis (FR-354) and extent.
+
+For an `assume-guarantee` composition the record also carries:
+
+- the rule `assume-guarantee` and the content digests of the shared subject's
+  initial-state snapshots and universe documents (FR-176 "Shared subject");
+- the run binding: the content digest of the canonical RFC 8785 bytes of the
+  analyze request or FR-492 settlement request the composition was settled
+  from, so that a reader can check that every premise came from that run;
+- the slot order used: the `component-guarantee` slot indices in the
+  topological order rule AG-1 discharged them in;
+- the conclusion fairness: every `supplies` constraint and every environment
+  scheduling constraint the composed claim is conditional on;
+- the environment records used as assumptions;
+- per `component-guarantee` slot: the slot's assumption set `A(G)`, the used
+  set `U(G)` (FR-176 "Filling a slot by weakening"), the premise's request position in
+  the run and its typed slot key, and the content digest of the premise's
+  certificate bytes, or `null` when the premise carries no certificate;
+- per `rely` or `liveness-dependency` slot: the peer's own
+  `component-guarantee` slot that discharges it.
+
+**Certification of the composition.** An environment record is an
+assumption: it is never certified or trusted, and it neither raises nor
+lowers the certification of the premises. The composed claim is conditional
+on every environment record and every conclusion-fairness constraint the
+record lists, and any certification the composition carries covers only that
+conditional claim. A `proved` composition SHALL carry certification
+`certified` only when an independent checker has re-derived the discharge
+record from the composing package and its dependency packages (the slots,
+keys, assumption sets, cycles, interface mismatch, slot order, peer slots and
+fairness implications) and checked each premise certificate against the
+obligation it rebuilt; otherwise it carries `trusted` when a deciding premise
+is `trusted` and `uncertified` in every other case.
 
 ## Behavior
 
@@ -110,12 +146,18 @@ supplied results are never an interface mismatch.
 `liveness_dependencies` premise exactly when its FR-331 request item's
 subject is the premise's peer subject, its claim node is the premise's peer
 guarantee clause, FR-363 gives it the premise's form, and every constraint
-of its fairness set is implied, under FR-380 "Fairness implication", by a
-constraint the composition supplies. The planner decides no other
+of its fairness set is implied, under FR-380 "Fairness implication" with the
+restriction of FR-176 "Fairness", by a constraint of the composition's
+conclusion fairness: a `supplies` constraint or an environment scheduling
+constraint. Under that restriction a `weak` `each` constraint never implies a
+`weak` `whole` constraint on the same operation. The planner decides no other
 entailment: a different clause, however strong, does not discharge the
-premise. A `fairness` premise is discharged by a supplied constraint that
-implies it under the same rule, and a component-guarantee slot by a `proved`
-result of that guarantee's own item.
+premise. A `fairness` premise is discharged by a conclusion-fairness
+constraint that implies it under the same rule, and a component-guarantee slot
+by a `proved` result of that guarantee's own item made under a subset of the
+slot's assumption set (FR-176 "Filling a slot by weakening"). Under
+`assume-guarantee`, the guarantee's subject and the premise's peer subject
+are one shared subject (FR-176 "Shared subject").
 
 A result that merely references another result is not evidence of the
 premise's validity (FR-354); the referenced result is read.
@@ -148,9 +190,11 @@ round.
 
 An SCC settles `proved` only after the derived set reaches all of its
 guarantees and the next equality round confirms the least fixed point. A valid
-`refuted` provider result under the prior proved assumptions settles the
-composed claim `refuted`/`decisive-counterexample` with that checked
-counterexample. A provider refusal, malformed or mismatched pair,
+`refuted` provider result under the prior proved assumptions whose
+counterexample is a real counterexample (FR-176 "Failed component check")
+settles the composed claim `refuted`/`decisive-counterexample` with that
+checked counterexample; a valid `refuted` result whose counterexample is not
+real adds nothing, as an `inconclusive` result does. A provider refusal, malformed or mismatched pair,
 `unsupported` result, `incomplete` result or cancellation halts the iteration
 and preserves its typed refusal/outcome and cause; none is replaced by a
 stable proper-subset result. `inconclusive`, `tested`, `measured`, `declined`
@@ -174,10 +218,12 @@ keeps its FR-491 static refusal.
 | A `rely` or liveness-dependency premise supplied only as an assumption (an environment record offered as its only discharger, FR-492), with no plugin result behind it | `inconclusive` | `unsettled` | `premise-unproved`, naming the premise, with `result` `assumption`; an `environment` premise itself is discharged by its record and listed as an assumption |
 | A declared interface absent from, or weaker than, what a `rely` or liveness-dependency premise needs (FR-492 "Interface mismatch") | `refuted` | `decisive-counterexample` | none; the `mismatch` names the peer component and the interface |
 | A premise whose declared interface holds and that no supplied guarantee discharges (absent, weaker, of another kind or over another subject) | `inconclusive` | `unsettled` | `premise-unproved`, naming the premise |
-| A failed component check | `inconclusive` | `unsettled` | `premise-unproved`, naming the component's premise |
+| A failed component check whose counterexample is a real counterexample of the composed claim (FR-176 "Failed component check") | `refuted` | `decisive-counterexample` | none; the checked component counterexample is the composition's counterexample, and no `mismatch` member is written |
+| A failed component check whose counterexample is not real (it does not replay on the shared subject, holds a closure stutter step, or is a liveness lasso that does not satisfy the conclusion fairness), or that the route cannot replay | `inconclusive` | `unsettled` | `premise-unproved`, naming the component's premise with `result` `refuted`; the component item keeps its own `refuted` record |
+| An `assume-guarantee` declaration outside rule AG-1's scope (FR-176 "Scope") | `unsupported` | `unavailable` | `unsupported_projection`/`unsupported-requested-capability`, `detail` naming kind `composition`, form `assume-guarantee`, the guarantee or edge and its `reason` |
 | An unsupported composition rule | `unsupported` | `unavailable` | the missing capability (FR-348-AC-4) |
 | A well-formed declaration whose dependency graph holds a cycle but has no selected/held matching profile, or whose profile settles at a proper subset after valid non-refuting results | `unsupported` | `unavailable` | `unsupported_projection`/`unsupported-requested-capability`, `detail` naming the kind `composition`, form `fixed-point`, and the cycle's unproved guarantees; scoped to the composition item |
-| A fixed-point round has a valid `refuted` component result under its exact prior proved assumptions | `refuted` | `decisive-counterexample` | the checked component counterexample; no stable-set result replaces it |
+| A fixed-point round has a valid `refuted` component result under its exact prior proved assumptions whose counterexample is real | `refuted` | `decisive-counterexample` | the checked component counterexample; no stable-set result replaces it |
 | A round has an `incomplete`, `unsupported` or cancelled result | preserve the typed outcome | `unavailable` | the original typed limit, unsupported cause or cancellation cause |
 | A round has malformed or mismatched request/result evidence | -- | -- | refused `invalid_runtime_input` at the iteration entry; no planner result is written |
 | A discharge record whose subject differs, or whose identity names no settled result | -- | -- | refused `invalid_runtime_input`/`invalid-value`, naming the member |
@@ -198,13 +244,18 @@ Unrelated supported claims in the request continue.
 | FR-489-AC-5 | Withdrawn: acceptance of a cycle under a profile-declared lattice has no declaration to build on; AC-4 states the cycle's answer. | Withdrawn |
 | FR-489-AC-6 | A premise discharged by an accepted plugin result that carries certification `trusted` settles `proved` with certification `trusted`, the discharge record citing that plugin result. | Test (TC-983) |
 | FR-489-AC-7 | An unsupported composition rule settles `unsupported` naming the missing capability. | Test (TC-983) |
-| FR-489-AC-8 | A failed component check settles `inconclusive`, cause `premise-unproved`, naming the component's premise. | Test (TC-983) |
+| FR-489-AC-8 | A failed component check whose counterexample is not a real counterexample of the composed claim settles `inconclusive`, cause `premise-unproved`, naming the component's premise with `result` `refuted`; one whose counterexample is real settles `refuted` (AC-16). | Test (TC-983) |
 | FR-489-AC-9 | An exhausted work or resource bound settles FR-360 `failed` with FR-241 `resource-incomplete` (FR-331 result `incomplete`), naming the reached limit; AC-6 to AC-9 are four distinct outcomes with their own trust basis and extent. | Test (TC-983) |
 | FR-489-AC-10 | A discharge record whose guarantee subject differs from its premise's subject, and one whose identity names no settled result, are refused `invalid_runtime_input`/`invalid-value` naming the member; a referenced result that is itself `inconclusive` does not discharge the premise; sibling claims of the same request settle independently. | Test (TC-983) |
 | FR-489-AC-11 | A premise supplied only as an assumption, with no plugin result behind it, is not settled `proved`: the composition settles `inconclusive`, cause `premise-unproved`, naming the premise and the assumption; `trusted` belongs to plugin results alone (FR-354-AC-1, AC-6). | Test (TC-983) |
 | FR-489-AC-12 | A declared interface absent from or weaker than what a `rely` or liveness-dependency premise needs settles the composition `refuted`, `decisive-counterexample`, naming the peer component and interface; a declared interface whose premise result is absent, `tested`, `inconclusive` or over another subject settles `premise-unproved`, never `refuted`. | Test (TC-983) |
-| FR-489-AC-13 | In a selected fixed-point cycle, a valid component `refuted` result settles the composition `refuted` with its checked counterexample; malformed/mismatched evidence is refused, and `unsupported`, `incomplete` or cancellation preserves its own outcome. These outcomes are never overwritten by a stable proper-subset result; non-proof results add no guarantee. | Test (TC-983) |
+| FR-489-AC-13 | In a selected fixed-point cycle, a valid component `refuted` result whose counterexample is real settles the composition `refuted` with its checked counterexample, and one whose counterexample is not real adds no guarantee; malformed/mismatched evidence is refused, and `unsupported`, `incomplete` or cancellation preserves its own outcome. These outcomes are never overwritten by a stable proper-subset result; non-proof results add no guarantee. | Test (TC-983) |
 | FR-489-AC-14 | Under `filament.composition.guarantee-powerset/v1`, a two-guarantee cycle records the empty start, each synchronous exact-assumption provider result, and the derived sets until both guarantees are proved and an equality round confirms the least fixed point. A changed component package, guarantee clause or unauthorized assumption in one recorded request is refused; a stable proper subset after only valid non-refuting, nonterminal results remains `unsupported`. | Test (TC-983) |
+| FR-489-AC-15 | When the analyze item of an `assume-guarantee` declaration is answered by a native composition backend, the backend settles it after every premise item of the same run, from those items' records, with the same label, basis, cause and discharge record that the planner gives an FR-492 request holding those records; it reads no record from another run. | Test (TC-2124) |
+| FR-489-AC-16 | A composition over one shared subject whose safety guarantee's component record is `refuted` by a counterexample that replays on that subject settles `refuted`, `decisive-counterexample`, carrying that counterexample and no `mismatch`; the same guarantee refuted by a counterexample that does not replay on the shared subject, and a liveness guarantee refuted by a lasso with a closure stutter step or one that does not satisfy a `supplies` constraint, each settle `inconclusive`, `premise-unproved` naming that slot with `result` `refuted`. | Test (TC-2124) |
+| FR-489-AC-17 | A `proved` `assume-guarantee` discharge record carries the rule, the shared subject's snapshot and universe content digests, the run binding digest, the topological slot order, the conclusion fairness, the environment records, and per component-guarantee slot `A(G)`, `U(G)`, the premise's request position and key and its certificate digest or `null`, and per `rely` or `liveness-dependency` slot the discharging peer slot; removing any one of these members makes the record unreadable. | Test (TC-2124) |
+| FR-489-AC-18 | A `proved` composition whose premises are all `certified` carries certification `uncertified` when no independent checker has re-derived its discharge record, `trusted` when a deciding premise is `trusted`, and `certified` only after a checker re-derives the record from the packages and checks each premise certificate; an environment record used as an assumption never makes it `trusted` or `certified`, and the record lists it as a condition of the claim. | Test (TC-2124) |
+| FR-489-AC-19 | A peer guarantee conditional on (`weak`, `Op`, `whole`) in a composition that supplies only (`weak`, `Op`, `each`) settles the composition `refuted` with an interface mismatch of `reason` `weaker`; the same composition with an `environment` member whose scheduling constraint is (`strong`, `Op`, `each`) has no mismatch and lists that environment constraint in its conclusion fairness. | Test (TC-2124) |
 
 ## Dependencies
 

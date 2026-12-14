@@ -19,8 +19,10 @@ Scope: FR-492-AC-1 to FR-492-AC-16 and FR-331-AC-64 to FR-331-AC-65.
 
 Build the request for TC-984 case 1's item, each item-backed slot filled with
 the complete FR-331 request item and a `proved` result entry of that item,
-and the environment slot with its record. Run each case through the real
-local Rust boundary:
+and the environment slot with its record. A composition request in the cases
+below also carries `documents` with the content digest of every snapshot and
+universe its component premise requests name (FR-492 "Request"). Run each
+case through the real local Rust boundary:
 
 1. The request as built.
 2. Drop the frame slot; swap two slots; relabel the frame slot
@@ -94,7 +96,8 @@ local Rust boundary:
     order, then in canonical order, with both SCCs settling fully.
 21. Build one cyclic SCC with three members in a dependency cycle at slots
     `[0, 1, 2]`. In its terminal round, provide valid results at slots 0 and 2
-    that are `refuted` with distinct counterexamples, and a valid `unsupported`
+    that are `refuted` with distinct real counterexamples (reachable safety
+   violations that replay on the shared subject), and a valid `unsupported`
     result at slot 1. Then run the same SCC with slot 0 `proved`, slot 1
     `incomplete` with cause `cancelled`, and slot 2 `unsupported`; every result
     has the exact request key for that round. The planner must validate all
@@ -103,7 +106,9 @@ local Rust boundary:
     0 and whose later group is cyclic slots `[1, 2]`; both later guarantees
     depend on slot 0 and on each other as needed to form their SCC. In
     separate runs, make
-    the singleton result `tested`, `refuted`, `inconclusive`, `absent`,
+    the singleton result `tested`, `refuted` with a real counterexample,
+    `refuted` with a counterexample that does not replay on the shared
+    subject, `inconclusive`, `absent`,
     `unsupported` and `incomplete` (including cause `cancelled`). Supply valid
     results for the later group as well, so the record must show whether that
     group was evaluated or stopped by the singleton.
@@ -173,8 +178,10 @@ local Rust boundary:
     refutation, despite slot 1's `unsupported` result and slot 2's refutation.
     In the second run, slot 1's `incomplete` outcome with cause `cancelled`
     decides before slot 2's `unsupported`; no later SCC group is recorded.
-22. For singleton `tested`, `refuted`, `inconclusive` and `absent`, the
-    composition is `inconclusive`/`premise-unproved` naming slot 0; no later
+22. For singleton `tested`, `inconclusive`, `absent` and a `refuted` result
+    whose counterexample is not real, the composition is
+    `inconclusive`/`premise-unproved` naming slot 0; for a `refuted` result
+    whose counterexample is real it is `refuted` with that counterexample; no later
     SCC group is recorded. For singleton `unsupported` and `incomplete`,
     including cancellation cause, the composition preserves that typed outcome
     and cause; no later SCC group is recorded.

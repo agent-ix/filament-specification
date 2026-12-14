@@ -505,7 +505,7 @@ slot, and `composition_profile` is `null` for this acyclic declaration.
 
 First establish `PA::Bounded` under the empty sibling-assumption set. Then
 establish `PB::Capped` under precisely the established slot-0 guarantee,
-restricted to the shared Counter interface. Both clauses are
+over the one shared Counter subject. Both clauses are
 `always holds(c.value <= 3)` over their own component's selected
 `test/counter` model, receiver `a`, initial value 0, complete finite universe,
 `model-steps` clock and `filament.temporal.infinite-trace/v1` profile. Retain
@@ -515,8 +515,11 @@ request/result pair. Derive its obligation and claim node from that
 component's checked graph; equal local clause text never substitutes for
 the component selection. In the slot keys, retain these request identity
 members and add `assumptions:[]` for slot 0 and `assumptions:[0]` for slot 1
-as FR-491 and FR-492 prescribe. The second proof must answer the assumed
-slot-1 context, not the unassumed `Capped` item of `Sys`.
+as FR-491 and FR-492 prescribe. A `proved` `Capped` result made under no
+assumptions also fills the assumed slot-1 context by weakening, and its
+discharge entry records the empty used set (FR-176 "Filling a slot by
+weakening"). The request carries `documents` with the content digests of the
+snapshot and universe bytes.
 
 The independent component oracle is the Counter domain `0..=3`: initial 0
 satisfies the bound and every admitted increment preserves it. Both exact
@@ -533,7 +536,7 @@ certification `uncertified`, slot outcomes `[proved,proved,proved]`, and a compl
 discharge record linking slot 2 to precisely the independently established
 slot-0 guarantee. The record preserves the empty context for `Bounded` and
 the single `Bounded` assumption for `Capped`. A bare offered composition
-`proved` or an unassumed `Capped` proof cannot discharge that context.
+`proved` discharges nothing.
 This is the positive FR-176/FR-492 oracle, not a claim that the construction
 source's current route already executes the assumed premise.
 
