@@ -3969,7 +3969,7 @@ const LONG_RUN_COMPONENT_VECTORS: &str =
 
 /// Scalar mixed-weight transport remains closed, with value and witness policy
 /// required. This is schema qualification, not numerical model evidence.
-#[trace("TC-2115", "FR-412-AC-33", "FR-412-AC-46", "FR-412-AC-47")]
+#[trace("TC-2115", "FR-412-AC-33", "FR-412-AC-47")]
 #[test]
 fn tc_2115_mixed_weight_component_carries_a_zero_weight_pair() {
     let validator = definition("ProbabilityCertificate");
@@ -3998,8 +3998,8 @@ fn tc_2115_scalar_zero_pair_retains_rationals_and_canonical_shape() {
     let bytes = jcs_canonicalize(&certificate).unwrap();
     assert_eq!(serde_json::from_slice::<Value>(&bytes).unwrap(), certificate);
     let pair = &certificate["components"][0]["zero_weight"];
-    assert_eq!(pair.as_object().unwrap().keys().map(String::as_str).collect::<Vec<_>>(),
-        ["bias", "gain", "policy", "value"]);
+    assert_eq!(jcs_canonicalize(pair).unwrap(),
+        br#"{"bias":[{"state":"Ag","value":{"denominator":"1","numerator":"0"}}],"gain":{"denominator":"1","numerator":"0"},"policy":[{"choice":{"arguments":[],"operation":"stay-b","receiver":null,"type":"transition"},"state":"Ag"}],"value":{"denominator":"2","numerator":"1"}}"#);
     for value in [json!("1/2"), json!(0.5), json!({"numerator": 1, "denominator": "2"})] {
         let mut adverse = certificate.clone();
         adverse["components"][0]["zero_weight"]["value"] = value;

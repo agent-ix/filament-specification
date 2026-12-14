@@ -8,6 +8,7 @@
 use ix_trace_rs::{implements, trace};
 use num_integer::Integer;
 use std::cmp::Ordering;
+use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 struct Q(i128, i128);
@@ -63,10 +64,20 @@ fn action(weight: i128, successors: &[(usize, Q)]) -> Action {
 }
 
 fn rhs(action: &Action, predicate: bool, rho: Q, bias: &[Q], weighted: bool) -> Q {
+    rhs_at(action, predicate, rho, weighted, |state| bias[state])
+}
+
+fn rhs_at(
+    action: &Action,
+    predicate: bool,
+    rho: Q,
+    weighted: bool,
+    bias: impl Fn(usize) -> Q,
+) -> Q {
     let weight = if weighted { action.weight } else { q(1, 1) };
     action.successors.iter().fold(
         weight * (q(i128::from(predicate), 1) - rho),
-        |sum, (next, probability)| sum + *probability * bias[*next],
+        |sum, (next, probability)| sum + *probability * bias(*next),
     )
 }
 
@@ -203,17 +214,26 @@ fn weighted_potential(
     }
 }
 
+#[implements("FR-412-AC-33", "FR-412-AC-46", "FR-412-AC-47")]
 fn zero_potential(
     graph: &[Vec<Action>],
     predicate: &[bool],
     components: &[Vec<usize>],
     rho: Q,
-    bias: &[Q],
+    bias: &[(usize, Q)],
     witness: &[(usize, usize)],
     minimum: bool,
-) {
+) -> Result<(), &'static str> {
     assert_eq!(zero_components(graph), components);
-    assert!(zero_witness(graph, witness));
+    let mut expected = components.iter().flatten().copied().collect::<Vec<_>>();
+    expected.sort_unstable();
+    if bias.iter().map(|(state, _)| *state).collect::<Vec<_>>() != expected {
+        return Err("components");
+    }
+    if !zero_witness(graph, witness) {
+        return Err("policy");
+    }
+    let bias = bias.iter().copied().collect::<BTreeMap<_, _>>();
     let witness_states = witness.iter().map(|(state, _)| *state).collect::<Vec<_>>();
     assert_eq!(
         components
@@ -233,18 +253,15 @@ fn zero_potential(
                 if !staying {
                     continue;
                 }
-                let next = rhs(action, predicate[state], rho, bias, false);
+                let next = rhs_at(action, predicate[state], rho, false, |next| bias[&next]);
+                let own = bias[&state];
                 assert!(
-                    if minimum {
-                        bias[state] <= next
-                    } else {
-                        bias[state] >= next
-                    },
+                    if minimum { own <= next } else { own >= next },
                     "zero inequality at {state}: {:?} versus {next:?}",
-                    bias[state]
+                    own
                 );
                 if witness.contains(&(state, index)) {
-                    assert_eq!(bias[state], next, "zero equality at {state}");
+                    assert_eq!(own, next, "zero equality at {state}");
                 }
             }
         }
@@ -259,6 +276,7 @@ fn zero_potential(
                 .all(|(next, _)| witness_states.contains(next))
         );
     }
+    Ok(())
 }
 
 fn two_loop() -> Vec<Vec<Action>> {
@@ -266,6 +284,77 @@ fn two_loop() -> Vec<Vec<Action>> {
         vec![action(0, &[(0, q(1, 1))]), action(1, &[(1, q(1, 1))])],
         vec![action(0, &[(1, q(1, 1))]), action(1, &[(0, q(1, 1))])],
     ]
+}
+
+/// The existing witness scheduler fixes a deterministic induced chain. Read
+/// its actual recurrent cycle, using the unweighted suffix when weight is 0.
+#[implements("FR-412-AC-33")]
+fn deterministic_witness_value(
+    graph: &[Vec<Action>],
+    predicate: &[bool],
+    policy: &[(usize, usize)],
+    initial: usize,
+) -> Q {
+    assert!(policy.windows(2).all(|pair| pair[0].0 < pair[1].0));
+    let policy = policy.iter().copied().collect::<BTreeMap<_, _>>();
+    let mut seen = BTreeMap::new();
+    let mut path = Vec::new();
+    let mut state = initial;
+    let start = loop {
+        if let Some(position) = seen.get(&state) {
+            break *position;
+        }
+        seen.insert(state, path.len());
+        path.push(state);
+        let action = &graph[state][policy[&state]];
+        assert_eq!(action.successors.len(), 1);
+        assert_eq!(action.successors[0].1, q(1, 1));
+        state = action.successors[0].0;
+    };
+    assert_eq!(
+        policy.keys().collect::<Vec<_>>(),
+        seen.keys().collect::<Vec<_>>(),
+        "witness rows cover exactly the reachable induced chain"
+    );
+    let recurrent = &path[start..];
+    let denominator = recurrent.iter().fold(q(0, 1), |sum, state| {
+        sum + graph[*state][policy[state]].weight
+    });
+    let (numerator, denominator) = if denominator == q(0, 1) {
+        (
+            recurrent.iter().fold(q(0, 1), |sum, state| {
+                sum + q(i128::from(predicate[*state]), 1)
+            }),
+            q(recurrent.len() as i128, 1),
+        )
+    } else {
+        (
+            recurrent.iter().fold(q(0, 1), |sum, state| {
+                sum + graph[*state][policy[state]].weight * q(i128::from(predicate[*state]), 1)
+            }),
+            denominator,
+        )
+    };
+    q(numerator.0 * denominator.1, numerator.1 * denominator.0)
+}
+
+#[trace("TC-2115", "FR-412-AC-33")]
+#[test]
+fn two_loop_refutations_use_the_actual_induced_scheduler() {
+    let graph = two_loop();
+    // From A the minimum stays at A; the maximum takes A->B then stays at B.
+    let minimum = deterministic_witness_value(&graph, &[false, true], &[(0, 0)], 0);
+    let maximum = deterministic_witness_value(&graph, &[false, true], &[(0, 1), (1, 0)], 0);
+    assert_eq!(minimum, q(0, 1));
+    assert_eq!(maximum, q(1, 1));
+    assert!(minimum < q(1, 2));
+    assert!(maximum > q(1, 2));
+    let proof_policy = deterministic_witness_value(&graph, &[false, true], &[(0, 1), (1, 1)], 0);
+    assert_eq!(
+        proof_policy,
+        q(1, 2),
+        "the positive-attaining proof policy refutes neither inclusive bound"
+    );
 }
 
 /// V1 and the complementary maximum retain distinct weighted and zero values.
@@ -293,10 +382,11 @@ fn two_loop_exact_potentials_and_combination() {
             &[false, true],
             &[vec![0], vec![1]],
             rho,
-            &[q(0, 1), q(0, 1)],
+            &[(0, q(0, 1)), (1, q(0, 1))],
             &witness,
             minimum,
-        );
+        )
+        .unwrap();
         assert_eq!(
             if minimum {
                 q(1, 2).partial_cmp(&rho)
@@ -368,19 +458,21 @@ fn split_zero_exact_stationarity_potentials_and_claims() {
         &[false, true, true],
         &[vec![0, 1], vec![2]],
         q(1, 3),
-        &[q(0, 1), q(2, 3), q(0, 1)],
+        &[(0, q(0, 1)), (1, q(2, 3)), (2, q(0, 1))],
         &[(0, 0), (1, 0)],
         true,
-    );
+    )
+    .unwrap();
     zero_potential(
         &graph,
         &[false, true, true],
         &[vec![0, 1], vec![2]],
         q(1, 1),
-        &[q(0, 1); 3],
+        &[(0, q(0, 1)), (1, q(0, 1)), (2, q(0, 1))],
         &[(2, 0)],
         false,
-    );
+    )
+    .unwrap();
     assert!(pi[1] >= q(1, 4));
     assert!(pi[1] < q(1, 2));
     assert!(q(1, 1) > q(3, 4));
@@ -420,7 +512,37 @@ fn three_state_complete_potentials_membership_and_witness() {
     assert_eq!(components, [vec![0], vec![1]]);
     let covered = components.iter().flatten().copied().collect::<Vec<_>>();
     assert_eq!(covered, [0, 1]);
-    assert_ne!(covered, [0, 1, 2], "C cannot be an auxiliary bias row");
+    for adverse in [
+        vec![(0, q(0, 1)), (1, q(0, 1)), (2, q(0, 1))],
+        vec![(0, q(0, 1))],
+        vec![(0, q(0, 1)), (0, q(0, 1)), (1, q(0, 1))],
+        vec![(1, q(0, 1)), (0, q(0, 1))],
+    ] {
+        assert_eq!(
+            zero_potential(
+                &projection,
+                &[false, true],
+                &components,
+                q(0, 1),
+                &adverse,
+                &[(0, 0)],
+                true
+            ),
+            Err("components")
+        );
+    }
+    assert_eq!(
+        zero_potential(
+            &projection,
+            &[false, true],
+            &components,
+            q(0, 1),
+            &[(0, q(0, 1)), (1, q(0, 1))],
+            &[(0, 0), (0, 0)],
+            true
+        ),
+        Err("policy")
+    );
     weighted_potential(
         &projection,
         &[false, true, false],
@@ -444,19 +566,21 @@ fn three_state_complete_potentials_membership_and_witness() {
         &[false, true],
         &components,
         q(0, 1),
-        &[q(0, 1); 2],
+        &[(0, q(0, 1)), (1, q(0, 1))],
         &[(0, 0)],
         true,
-    );
+    )
+    .unwrap();
     zero_potential(
         &projection,
         &[false, true],
         &components,
         q(1, 1),
-        &[q(0, 1); 2],
+        &[(0, q(0, 1)), (1, q(0, 1))],
         &[(1, 0)],
         false,
-    );
+    )
+    .unwrap();
     assert!(
         !zero_witness(&projection, &[(0, 1)]),
         "positive exit is not a witness action"
@@ -487,6 +611,18 @@ fn positive_cycle_true_third_and_forged_nine_tenths_attainment() {
     ];
     let predicate = [true, false, false];
     assert_eq!(zero_components(&graph), [vec![0, 2]]);
+    assert_eq!(
+        zero_potential(
+            &graph,
+            &predicate,
+            &[vec![0, 2]],
+            q(1, 2),
+            &[(0, q(0, 1)), (2, q(-1, 2))],
+            &[(2, 0), (0, 1)],
+            true
+        ),
+        Err("policy")
+    );
     // Each deterministic two-state cycle has stationary masses (1/2, 1/2).
     // Positive numerator is 1/2 and denominator 3/2, hence ratio 1/3;
     // the zero U-W cycle has unweighted P fraction 1/2.
@@ -506,10 +642,11 @@ fn positive_cycle_true_third_and_forged_nine_tenths_attainment() {
             &predicate,
             &[vec![0, 2]],
             q(1, 2),
-            &[q(0, 1), q(0, 1), q(-1, 2)],
+            &[(0, q(0, 1)), (2, q(-1, 2))],
             &[(0, 1), (2, 0)],
             minimum,
-        );
+        )
+        .unwrap();
     }
     assert!(q(1, 3) < q(1, 2));
     weighted_potential(
@@ -524,4 +661,42 @@ fn positive_cycle_true_third_and_forged_nine_tenths_attainment() {
         !positive_recurrence(&graph, &[1, 0, 0]),
         "V's positive transient action cannot establish recurrent attainment"
     );
+}
+
+/// AC-47's zero-only transient source S is not in the sole zero component Y.
+#[trace("TC-2115", "FR-412-AC-47")]
+#[test]
+fn sole_zero_component_excludes_zero_weight_transient_source() {
+    // S:notP -> X:notP (0), X->Y:P (1), Y->S (1) or Y-self (0).
+    let graph = vec![
+        vec![action(0, &[(1, q(1, 1))])],
+        vec![action(1, &[(2, q(1, 1))])],
+        vec![action(1, &[(0, q(1, 1))]), action(0, &[(2, q(1, 1))])],
+    ];
+    let components = zero_components(&graph);
+    assert_eq!(components, [vec![2]]);
+    for minimum in [true, false] {
+        zero_potential(
+            &graph,
+            &[false, false, true],
+            &components,
+            q(1, 1),
+            &[(2, q(0, 1))],
+            &[(2, 1)],
+            minimum,
+        )
+        .unwrap();
+        assert_eq!(
+            zero_potential(
+                &graph,
+                &[false, false, true],
+                &components,
+                q(1, 1),
+                &[(0, q(0, 1)), (2, q(0, 1))],
+                &[(2, 1)],
+                minimum
+            ),
+            Err("components")
+        );
+    }
 }

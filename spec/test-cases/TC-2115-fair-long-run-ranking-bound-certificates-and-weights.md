@@ -33,7 +33,14 @@ FR-412-AC-46, FR-412-AC-47 and FR-411-AC-18; the schema vectors are `proposals/b
 The exact arithmetic qualification in `tests/weighted_long_run.rs` checks
 the potentials of `TwoLoop` (FR-412-AC-33) and `SplitZero` (FR-412-AC-46),
 including the forged fraction 1/2 and the stationary masses (2/3, 1/3) of
-`SplitZero`'s zero-weight component {A, B}. The following two models specify
+`SplitZero`'s zero-weight component {A, B}. For `TwoLoop` initially at A,
+qualify the actual FR-413 refuting scheduler separately from the proof's
+positive-attaining pair: the minimum witness stays at A, inducing the
+zero-weight bottom class {A} and value 0; the maximum witness takes A to B
+then stays at B, inducing zero-weight bottom class {B} and value 1. Those
+values strictly refute `>= 1/2` and `<= 1/2`, respectively. The proof's
+alternating policy induces value 1/2 and refutes neither inclusive bound.
+The following models specify
 the attainment and transient-coverage cases completely. All actions are
 deterministic, all unlisted actions are absent, and state names below give
 the complete-key order in these finite arithmetic examples.
@@ -80,6 +87,30 @@ maximum has value 1 and policy (B b0). Their combined values are 0 and 1.
 Both certificates are accepted; `>= 1/4` and `<= 3/4` are refuted.
 A zero-pair bias row at C is `malformed` at `components`; the minimum
 zero-pair policy (A a1) is `malformed` at `policy`.
+
+For both `ViaC` directions, validate the supplied sparse zero-pair bias rows
+before evaluating any equation: rows A and B are required; adding C,
+omitting B, duplicating A or reversing their order is `malformed` at
+`components`. A duplicated witness A is `malformed` at `policy` with the
+bias unchanged. For `PositiveCycle`, accept the supplied U,W bias without
+a placeholder at V; reversing its U,W witness-policy order is `malformed`
+at `policy`.
+
+`ZeroExit` supplies the first case of FR-412-AC-47. States S (not P),
+X (not P), Y (P), initially S, form one parent component:
+
+| State | Action | Successor | Weight |
+| --- | --- | --- | --- |
+| S | sx | X | 0 |
+| X | xy | Y | 1 |
+| Y | ys | S | 1 |
+| Y | yy | Y | 0 |
+
+Its sole zero-weight sub-component is {Y}; S has only a weight-0 action,
+but that action exits every zero-weight sub-component. The zero-pair value
+is 1 with gain 0, the sole bias row (Y 0), and the sole witness-policy row
+(Y yy), under both directions. It is accepted; supplying an additional
+bias row at S is `malformed` at `components`.
 
 The schema vectors qualify transport shape only. The Rust arithmetic checks
 qualify these finite models' equations, stationary fractions and policy
