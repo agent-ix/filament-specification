@@ -59,7 +59,7 @@ fn input(name: &str) -> Value {
 }
 
 #[test]
-#[trace("FR-336-AC-4", "FR-059-AC-7")]
+#[trace("FR-336-AC-1", "FR-059-AC-7")]
 fn captured_recordings_preserve_observed_obligations_and_located_refusal() {
     let corpus = corpus();
     let record = &vector(&corpus, "V1-RUN-003-positive")["expected"]["value"]["items"][0]["record"];
@@ -100,7 +100,7 @@ fn captured_recordings_preserve_observed_obligations_and_located_refusal() {
 }
 
 #[test]
-#[trace("FR-336-AC-4")]
+#[trace("FR-336-AC-1")]
 fn captured_finite_clause_pair_preserves_the_adverse_bound_and_prefix() {
     let corpus = corpus();
     let positive = &vector(&corpus, "V1-RUN-002-positive")["expected"]["value"]["items"][0];

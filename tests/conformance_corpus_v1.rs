@@ -745,7 +745,7 @@ fn temporal_vectors_cover_grounded_inventory_and_record_observation_gaps() {
 }
 
 #[test]
-#[trace("FR-336-AC-4")]
+#[trace("FR-336-AC-1")]
 fn captured_infinite_pair_retains_certification_and_reproduced_counterexample() {
     let corpus: Value = serde_json::from_str(FIXTURE).unwrap();
     let vectors = corpus["vectors"].as_array().unwrap();
@@ -2346,6 +2346,7 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
 /// no criteria or consumer rollup entry. The prepared index identifies their
 /// draft cases and input routes independently of published coverage.
 #[test]
+#[trace("FR-336-AC-1")]
 fn decided_recording_obligation_rows_are_held_for_their_consumer() {
     let corpus = parsed(FIXTURE);
     let prepared: Value = serde_json::from_str(include_str!(
@@ -2360,16 +2361,14 @@ fn decided_recording_obligation_rows_are_held_for_their_consumer() {
         "V1-PROT-021",
         "V1-PROT-022",
     ] {
-        for list in ["vectors"] {
-            assert!(
-                corpus[list]
-                    .as_array()
-                    .expect("vectors")
-                    .iter()
-                    .all(|v| v["capability_id"] != capability),
-                "{capability} has no vector"
-            );
-        }
+        assert!(
+            corpus["vectors"]
+                .as_array()
+                .expect("vectors")
+                .iter()
+                .all(|v| v["capability_id"] != capability),
+            "{capability} has no vector"
+        );
         for list in ["primary", "criteria_rollups", "consumer_rollups"] {
             assert!(
                 !mentions(&corpus["coverage"][list], capability),
