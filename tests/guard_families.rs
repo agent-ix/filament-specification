@@ -80,6 +80,76 @@ fn scoped_guard_family_schema_vectors() {
     }
 }
 
+#[trace("FR-322-AC-569")]
+#[test]
+fn scoped_guard_references_are_closed_throughout_full_packages() {
+    let package: Value = serde_json::from_str(PACKAGE).expect("authored package");
+    let vectors: Value = serde_json::from_str(VECTORS).expect("vectors");
+    let schema: Value = serde_json::from_str(SCHEMA).expect("schema");
+    let validator = jsonschema::validator_for(&schema).expect("package validator");
+    let part = "/semantic_graph/nodes/94/body/members/1/value/members/0";
+    let family = format!("{part}/members/1/value/members/0");
+    let child = format!("{family}/members/3/value/members/0");
+    let mut with_own_constraint = package.clone();
+    let constraint = with_own_constraint
+        .pointer(&format!("{child}/members/1"))
+        .unwrap()
+        .clone();
+    with_own_constraint
+        .pointer_mut(&format!("{part}/members"))
+        .unwrap()
+        .as_array_mut()
+        .unwrap()
+        .push(constraint.clone());
+    let nested_case = vectors["reader_cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|case| case["subject"] == "nested-each")
+        .unwrap();
+    let mut nested = package.clone();
+    for patch in nested_case["patch"].as_array().unwrap() {
+        apply(&mut nested, patch);
+    }
+    let inner = format!("{child}/members/1/value/members/0");
+    let inner_child = format!("{inner}/members/3/value/members/0");
+    nested
+        .pointer_mut(&format!("{inner_child}/members"))
+        .unwrap()
+        .as_array_mut()
+        .unwrap()
+        .push(constraint);
+    let cases = [
+        (&package, format!("{part}/members/0/value")),
+        (&package, format!("{family}/members/0/value")),
+        (&package, format!("{family}/members/1/value/members/0")),
+        (&package, format!("{child}/members/0/value")),
+        (&package, format!("{child}/members/1")),
+        (&with_own_constraint, format!("{part}/members/2")),
+        (&nested, format!("{inner}/members/0/value")),
+        (&nested, format!("{inner}/members/1/value/members/0")),
+        (&nested, format!("{inner_child}/members/0/value")),
+        (&nested, format!("{inner_child}/members/1")),
+    ];
+    for (base, pointer) in cases {
+        assert!(validator.is_valid(base), "valid layout at {pointer}");
+        let mut extra = base.pointer(&pointer).unwrap().clone();
+        extra["extra"] = json!(true);
+        for (label, reference) in [
+            ("absent target", json!({"term":"reference"})),
+            (
+                "malformed target",
+                json!({"term":"reference", "target":false}),
+            ),
+            ("unknown field", extra),
+        ] {
+            let mut candidate = base.clone();
+            *candidate.pointer_mut(&pointer).unwrap() = reference;
+            assert!(!validator.is_valid(&candidate), "{label} at {pointer}");
+        }
+    }
+}
+
 #[trace("FR-322-AC-570")]
 #[test]
 fn scoped_guard_schema_does_not_widen_legacy_or_clock_predicate() {

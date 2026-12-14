@@ -10272,13 +10272,44 @@
       },
       "additionalProperties": false
     },
+    "TimedGuardReference": {
+      "type": "object",
+      "required": ["term", "target"],
+      "properties": {
+        "term": {"const": "reference"},
+        "target": {"$ref": "#/$defs/NodeRef"}
+      },
+      "additionalProperties": false
+    },
+    "TimedGuardBindersBinding": {
+      "type": "object",
+      "required": ["term", "name", "value"],
+      "properties": {
+        "term": {"const": "binding"},
+        "name": {"const": "binders"},
+        "value": {
+          "type": "object",
+          "required": ["term", "members"],
+          "properties": {
+            "term": {"const": "aggregate"},
+            "members": {
+              "type": "array",
+              "minItems": 1,
+              "items": {"$ref": "#/$defs/TimedGuardReference"}
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "TimedGuardPredicateBinding": {
       "type": "object",
       "required": ["term", "name", "value"],
       "properties": {
         "term": {"const": "binding"},
         "name": {"const": "predicate"},
-        "value": {"$ref": "#/$defs/ReferenceTermShape"}
+        "value": {"$ref": "#/$defs/TimedGuardReference"}
       },
       "additionalProperties": false
     },
@@ -10320,11 +10351,11 @@
               "properties": {
                 "term": {"const": "binding"},
                 "name": {"const": "domain"},
-                "value": {"$ref": "#/$defs/ReferenceTermShape"}
+                "value": {"$ref": "#/$defs/TimedGuardReference"}
               },
               "additionalProperties": false
             },
-            {"$ref": "#/$defs/TimedBinderBinding"},
+            {"$ref": "#/$defs/TimedGuardBindersBinding"},
             {"$ref": "#/$defs/TimedQuantifierBinding"},
             {
               "type": "object",
@@ -10365,7 +10396,7 @@
             {"$ref": "#/$defs/TimedGuardPredicateBinding"},
             {"$ref": "#/$defs/TimedGuardFamiliesBinding"}
           ],
-          "items": {"$ref": "#/$defs/ReferenceTermShape"}
+          "items": {"$ref": "#/$defs/TimedGuardReference"}
         }
       },
       "additionalProperties": false
@@ -10382,7 +10413,7 @@
               "type": "array",
               "minItems": 1,
               "prefixItems": [{"$ref": "#/$defs/TimedGuardPredicateBinding"}],
-              "items": {"$ref": "#/$defs/ReferenceTermShape"}
+              "items": {"$ref": "#/$defs/TimedGuardReference"}
             }
           },
           "additionalProperties": false
@@ -10408,7 +10439,7 @@
                 {"$ref": "#/$defs/TimedGuardPredicateBinding"},
                 {"$ref": "#/$defs/TimedGuardFamiliesBinding"}
               ],
-              "items": {"$ref": "#/$defs/ReferenceTermShape"}
+              "items": {"$ref": "#/$defs/TimedGuardReference"}
             },
             {
               "type": "array",
