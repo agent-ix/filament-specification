@@ -19,6 +19,10 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-414
     type: references
+  - target: ix://agent-ix/filament-specification/FR-160
+    type: references
+  - target: ix://agent-ix/filament-spec-language/FR-526
+    type: references
   - target: ix://agent-ix/filament-spec-language/FR-267
     type: references
   - target: ix://agent-ix/filament-spec-language/FR-663
@@ -88,7 +92,9 @@ A clause-run record has exactly these top-level members: `format`
 `limits` and `witness` under their conditions
 below, `package_id` and `claim` under the conditions of "Run identity" below,
 `extraction` when the run's unit is an extracted Markdown clause
-body, and `ledger` under the condition of "Progress ledger" below. Absent
+body, `ledger` under the condition of "Progress ledger" below, and
+`result_identity`, `input_identity`, `relation`, `lineage` and
+`evidence_ledger` under the conditions of "Correction state" below. Absent
 optional members are omitted, never `null`.
 
 The producer SHALL write `extraction` exactly when the clause run's unit is
@@ -294,6 +300,24 @@ not of the `sha256:` form, naming the member. The same bytes are the ledger
 a later run request supplies, so a monitor that runs in batches carries its
 progress through files.
 
+### Correction state
+
+A finite-window temporal result SHALL carry the optional `result_identity`,
+`input_identity`, `relation`, `lineage` and `evidence_ledger` members exactly
+when FSL FR-526 assigns each to that clause run's result, with the same values
+and wire spellings. Their presence and values follow that result's original,
+superseding or invalidating relation and its admission or limit outcome;
+this wire adds no correction relation or identity rule. The members preserve
+the prior/replacement result linkage of [FR-160](../temporal/FR-160-evaluate-uncertain-revisioned-time.md).
+The `evidence_ledger` value is the FSL FR-975 closed file form that a later
+correction request reads.
+
+The producer SHALL omit each member the result does not assign, never write
+`null` for its absence, and mint no replacement identity. The strict reader
+SHALL restore every present correction member without loss. The closed-member
+and absent-optional-member rules apply to these members as to every other
+clause-run member.
+
 ## Outcome axes
 
 A clause-run document also carries the `axes` object of
@@ -495,7 +519,7 @@ back SHALL restore an equal record.
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-352-AC-1 | A clause run's result is written as `native-run-result/2` carrying the base members defined here, `basis` and, with a decisive basis, `witness`, and the strict reader admits it. | Test |
+| FR-352-AC-1 | A clause run's result is written as `native-run-result/2` carrying the base members defined here, `basis` and, with a decisive basis, `witness`, plus each correction member assigned by FSL FR-526 with its original value; the strict reader admits it and restores those values unchanged. | Test |
 | FR-352-AC-2 | A document whose identifier is not exactly `native-run-result/2`, including a document with no identifier, refuses before consumption (FR-014 `unsupported-version`), whatever its payload holds. | Test |
 | FR-352-AC-3 | `witness` is present exactly when `basis` is `decisive-witness` or `decisive-counterexample`, and absent otherwise. | Test |
 | FR-352-AC-6 | Every `native-run-result/2` clause-run result carries `basis`: `decisive-counterexample` with a `witness` for a state `forall` refuted at an element, `decisive-witness` with a `witness` for an `exists` satisfied at an element, `closed-scope` with no `witness` for a truth decided elsewhere, and `unavailable` with no `witness` for a refused, undefined, incomplete, cancelled or unsupported result. | Test |
