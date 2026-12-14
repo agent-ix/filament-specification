@@ -92,7 +92,6 @@ fn prove_wrong_wire_vector_is_the_invalid_request_outcome() {
     assert_eq!(diagnostics.len(), 1);
     let diagnostic = &diagnostics[0];
     assert_eq!(diagnostic["code"], "invalid-request");
-    assert_ne!(diagnostic["code"], "unknown_wire");
     assert!(diagnostic["cause"].is_null());
     assert!(diagnostic["locus"].is_null());
     assert_eq!(

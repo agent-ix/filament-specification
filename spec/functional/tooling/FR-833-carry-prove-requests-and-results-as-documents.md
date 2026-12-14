@@ -40,9 +40,9 @@ One JSON document `{"format":"native-prove/1","request":{...}}`.
 The two outer members are required; unknown outer members, an absent `request`
 or a non-object `request` refuse `invalid-request`, exit `20`. Another `format`
 refuses `invalid-request` at stage `request`, exit `20`, before `request` is
-read, with `details` `{"path": "/format", "accepted": ["native-prove/1"]}`, as
-FSL FR-1047 states for every request entry; `unknown_wire` is not used for a
-request format.
+read. Its `details` are `{"path": "/format", "accepted": ["native-prove/1"]}`.
+As FSL FR-1047 states for every request entry, a request format never refuses
+`unknown_wire`.
 
 ## Request members
 
