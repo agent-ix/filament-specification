@@ -148,11 +148,23 @@ in the default build:
   bytes, the sources and domain package documents, the selection sidecar,
   the identity and equality files and, when asked, the adverse mutation
   corpus. The directory must not exist beforehand; an existing one is
-  refused by path and left untouched. `inspect --handoff <directory>` reads
-  the package back with the strict reader, using the evidence files beside
-  it, and checks it against the selection sidecar: it exits `0` when they
-  agree and `20` with the reader's or the sidecar's typed refusal
-  otherwise.
+  refused by path and left untouched. In `selection.json`, `compile` records
+  the lowercase hexadecimal SHA-256 digest of the copied unit bytes in
+  `package.unit_sha256` and of each copied library's bytes in its row's
+  `sha256` member.
+- Before reading `checked-package.json`, `inspect --handoff <directory>`
+  recomputes each digest from the copied file. A mismatch exits `20` with
+  `handoff-source-digest-differs` naming the file relative to the directory.
+  This check cannot detect a coordinated edit of a file and its digest.
+  The strict reader then checks the package using the evidence files beside
+  it, and `inspect` checks the admitted package against the selection sidecar.
+  Either failure exits `20` with the corresponding typed refusal.
+  Finally, the package's lock sources, occurrence source identities and
+  temporal interval sources must agree with those obtained by compiling the
+  listed sources under the sidecar's source identity. A change to region
+  coordinates alone is allowed. A source identity mismatch exits `20` with
+  `handoff-source-identity-differs` naming `checked-package.json`.
+  `inspect --handoff` exits `0` only when all these checks pass.
 - `export <request>` runs the TLA+ or Lean export of a `native-run/1`
   request's `export` member and writes the outcome document with operation
   `export`; `--output <file>` names the target file, which the language
