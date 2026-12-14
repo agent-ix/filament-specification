@@ -26,8 +26,19 @@ fn files_under(directory: &Path, root: &Path, files: &mut Vec<(String, Vec<u8>)>
 #[test]
 #[trace("TC-1640", "FR-660-AC-1")]
 fn published_file_returns_every_proposal_byte_and_lists_fixture_paths_in_order() {
+    // The release tag is `v` plus the package version, so the check follows
+    // each version bump instead of naming one release. The version must be a
+    // plain `MAJOR.MINOR.PATCH` release, which is what a release tag names.
     let release_version = env!("CARGO_PKG_VERSION");
-    let release_tag = "v0.1.1";
+    let release_tag = format!("v{release_version}");
+    let parts: Vec<&str> = release_version.split('.').collect();
+    assert!(
+        parts.len() == 3
+            && parts
+                .iter()
+                .all(|part| !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit())),
+        "Cargo package version {release_version} must be a MAJOR.MINOR.PATCH release"
+    );
     assert_eq!(
         release_version,
         release_tag
