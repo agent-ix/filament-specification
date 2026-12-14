@@ -3039,9 +3039,28 @@ fn recording_compensation_vectors_preserve_replay_and_definition_limit_wires() {
     for route in ["source", "package"] {
         let positive = vector(&format!("V1-PROT-020-equal-replay-{route}"));
         assert_eq!(positive["class"], "positive");
-        let outcome = &positive["expected"]["value"];
-        assert_eq!(outcome["category"], "success");
-        let obligations = outcome["items"][0]["obligations"]
+        let projection = &positive["expected"]["value"];
+        let projected_items = projection["items"]
+            .as_array()
+            .expect("positive projection items are an array");
+        assert_eq!(projected_items.len(), 1);
+        let selected = &projected_items[0];
+        assert_eq!(selected["request_index"], 0);
+        assert_eq!(selected["claim_name"], "Pay");
+        assert_eq!(
+            selected["recording"],
+            json!({"authority":"test","identity":"recording"})
+        );
+        let instance = json!({
+            "authority":"test/workflow",
+            "identity":[119,45,49],
+            "kind":"workflow-instance"
+        });
+        assert_eq!(
+            selected["instance_recovery"],
+            json!([{"instance":instance,"outcome":"untriggered"}])
+        );
+        let obligations = selected["obligations"]
             .as_array()
             .expect("positive obligations are an array");
         let compensation: Vec<_> = obligations
@@ -3049,9 +3068,20 @@ fn recording_compensation_vectors_preserve_replay_and_definition_limit_wires() {
             .filter(|entry| entry["obligation"]["kind"] == "compensation")
             .collect();
         assert_eq!(compensation.len(), 1);
-        assert_eq!(compensation[0]["verdict"], "satisfied");
-        assert_eq!(compensation[0]["attempt_outcomes"], json!([]));
-        assert!(compensation[0].get("created").is_none());
+        assert_eq!(
+            compensation[0],
+            &json!({
+                "attempt_outcomes":[],
+                "basis":"observed",
+                "obligation":{
+                    "instance":instance,
+                    "kind":"compensation",
+                    "node":"Pay::Main::Paid"
+                },
+                "verdict":"satisfied",
+                "witness":[0]
+            })
+        );
 
         let adverse = vector(&format!("V1-PROT-020-definitions-one-over-{route}"));
         assert_eq!(adverse["class"], "incomplete");
