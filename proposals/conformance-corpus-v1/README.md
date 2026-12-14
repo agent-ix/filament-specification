@@ -548,10 +548,11 @@ runner, remains outstanding.
 
 ## Runtime vector inputs
 
-The corpus authors ten runtime pairs: RUN001, RUN005, RUN008,
-RUN009, RUN010, RUN012, RUN013, RUN015, RUN017 and RUN018, with two extra RUN010 boundary rows,
-plus the RUN014 pair and the RUN019 pair.
-All 26 runtime vectors select the existing `run` or `analyze` operation and compare the
+The corpus covers 14 runtime capabilities in 33 vectors. RUN006 and RUN007
+use seven typed qualification packets described below. The other 26 vectors
+cover RUN001, RUN005, RUN008, RUN009, RUN010, RUN012, RUN013, RUN014, RUN015,
+RUN017, RUN018 and RUN019, including two extra RUN010 boundary rows.
+These 26 vectors select the existing `run` or `analyze` operation and compare the
 native value under `expected.value`: the `filament-outcome/1` envelope, or for the
 specialized RUN017 and RUN019 positives the public native result record
 (the verification-plan record, the synthesis outcome).
@@ -560,7 +561,9 @@ The packet exit codes (RUN017 22 and 20, RUN019 0 and 20, RUN014 positive 10 and
 present, including `null` when the operation has no value. Clause refusals and item dispositions carry their own causes;
 a native request-reader diagnostic may have null cause and locus.
 
-RUN002, RUN004, RUN007 and RUN011 have dedicated packets under `fixtures/inputs/` but no vectors: each row below says what holds it. Their expected files are checked by `tests/conformance_runtime.rs`.
+RUN002, RUN004 and RUN011 have dedicated packets under `fixtures/inputs/`
+but no corpus vectors. RUN016 has a standalone positive vector. The table
+identifies the remaining gaps.
 
 The input constructors and owning requirements for all twenty pairs remain in
 [the runtime recipes](../../docs/protocol-runtime-conformance-inputs.md#runtime-pairs).
@@ -575,21 +578,21 @@ qualification of every criterion in that capability family.
 | RUN003 | FR-059-AC-1, AC-2, AC-5; held by the owner, not published. | Its obligation-count and identity ruling is owner-held: the reused PROT026 recording yields a duplicate causal-order obligation and a basis (`observed` against `recording`) that disagrees with V1-PROT-026. No RUN003 vector, input or primary row is published until that ruling lands. |
 | RUN004 | FR-114-AC-1, AC-2, AC-5; held, not published. Dedicated packet (`run-004-*`): record-sample Reaches/Never settling at the third sample, and a late-stamp covered-watermark refusal. | Held with RUN002: the `fsl` CLI refuses both packet monitor requests with the same `invalid-request`. The refusal sample fingerprints equal the sha256 of the canonical sample bytes. Pending dispositions carry no `truth` member (FR-352-AC-16); the packet wrote `null` and was corrected. |
 | RUN005 | FR-521-AC-2; proved maps to active/completed/true/closed-scope, an unsupported item maps to unavailable/null/null/unavailable, while the generated successful deadlock item remains unchanged. | This pair reuses the RUN015 inputs and expected values byte for byte (only the vector and capability ids differ); it adds no RUN005-specific input. Not covered: the refuted mapping (active, completed, false, decisive-counterexample), incomplete mappings, function-without-axes and the FR-061 AxisOmitted and scope-axis API cases. |
-| RUN006 | FR-115-AC-1 through AC-7 and FR-061-AC-3, AC-7, AC-15, AC-16; guide constructors preserve actual authority and typed read evidence. | NativeJoin authority consumer integration remains; a plain protocol recording is not its replacement. |
-| RUN007 | FR-112-AC-1 to AC-7, FR-113-AC-5, AC-6; held, not published. Dedicated protocol-membership packet (`run-007-*`): two admitted members and a duplicate-member refusal. | Held on the obligation basis and identity ruling that also holds RUN003: the packet writes basis `observed` where the candidate form writes `recording`. The `fsl` CLI refuses both packet analyze requests with `invalid_runtime_input` / `missing-member`. The half-open window and closed-snapshot authority packet (181 files) needs a compiled-artifact ABI confirmation and is not in the repository. |
+| RUN006 | FR-115 and FR-061. Typed `plan-authority` vectors retain the original emission and read evidence, reject a changed claim ordinal and refuse an empty progress request. | No public command route for `plan-authority` (QSL-4718). |
+| RUN007 | FR-112 and FR-113. Typed `closed-population-query` vectors count two adjacent windows and an explicit snapshot, and refuse a foreign population identity. | No public command route for `closed-population-query` (QSL-4718). |
 | RUN008 | FR-180-AC-5, FR-049-AC-2, AC-8; o1 has reservations2+2 and distinct refunds2+2; d1,d2 reference r1 and d3 references r2. The function completes Boolean true: effect total4, not receipt total6 or amount-deduplicated2. Incomplete refunds refuse `incomplete_population` / `incomplete-scope` at the source population query. | Authored native execute pair. The `fsl` CLI completes the positive with Boolean `true` and refuses the incomplete input with `incomplete_population` / `incomplete-scope`. |
 | RUN009 | FR-111-AC-1, AC-2, AC-4 through AC-8; declared Order-hasRefund-Refund links o1 to r1 and o2 to r2, despite their shared provider. Native refunds(o1) completes canonical Option(Some(r1)). Marking only that extent incomplete refuses `incomplete_population` / `incomplete-scope` at order.refunds even though its known edge remains. | Authored native execute pair. Required-slot correlation outcomes and optional complete-empty navigation remain distinct; no full criterion-family qualification is claimed. |
 | RUN010 | FR-180-AC-1, AC-4, AC-5; ParentOrder is true for 0<1 and 999<1000. Values -1 and 1001 refuse at their exact snapshot object/member pointers. The structural expression identity is preserved across bounds. | No feature staging is asserted. |
-| RUN011 | FR-180-AC-2, AC-5, FR-111-AC-1, AC-2, AC-4 to AC-8, FR-113; held, not published. Dedicated timed-refund packet (`run-011-*`): ten-object relationship world, inclusive deadline, amount-9 adverse. | The compiler does not run the guide source: `fsl check` refuses it with `unsupported_construct` / `declaration-form` for `clock "plant-ms"` over a model subject (a model claim takes `model-steps` or `model-time`). No refusal vector is recorded for it. The adverse is a temporal violation, not a refusal, and the relationship-admission refusal has no authored oracle. |
+| RUN011 | FR-180-AC-2, AC-5, FR-111-AC-1, AC-2, AC-4 to AC-8 and FR-113. The timed-refund packet is held, not published. | A trace subject cannot admit the related objects. The model-time route needs an explicit time owner, and the parser rejects `::` in `time Workflow::Order dense unit ms` (QSL-4720). Event-time settlement remains unverified. |
 | RUN012 | FR-180-AC-3, AC-5; the full Pay branching/compensated world has80 states,237 proper edges and1 carried automaton state. The native deadlock proof is exhaustive/certified with a structural Pay certificate identity; its request holds Cell at graph index19. Changing only the receiver key to absent declines `invalid_runtime_input` / `invalid-value`, with unavailable axes and no exploration. Naming the absent receiver is not part of the contract: FR-180-AC-3 and AC-5 and the FR-058 and FR-061 text require only the code and cause, so the expected value carries no receiver name. | Authored native analyze pair; official whole-envelope qualification remains separate. Recovery-false and retry-boundary paths remain the distinct semantic recipe cases. |
 | RUN013 | FR-181-AC-21 and the finite simulation contract; the independent four-state 0→1→2→3 oracle has three inc transitions, no choice, no frontier and current effective receiver identities. The zero-step sample refuses at the outer native reader with `invalid-request`, null cause/locus and no items. | The `fsl` CLI writes `receiver.object_type` in the effective-type form (`original` package and node), and refuses the zero-step sample with `invalid-request`, null cause and locus, and no items. |
 | RUN014 | FR-190-AC-6 and AC-32's four-increment counterexample, plus AC-9's zero-case refusal, are both published. The positive packet's absent presence-optional `next` field uses the FR-181 record form `null`; its refuted result exits 10 under FR-301-AC-2. | The packet matches the normative record encoding and refuted exit classification. The shared AC26 guard rejects the `model_based_test` selector, so a consumer needs an explicit result mapping. |
 | RUN015 | FR-191-AC-6, FR-395; the only counter-step behaviour is 0→1→2→3→0, so universal lockstep equality is proved. HP4 exists-before-forall is the intentionally outside fragment of FR-396-AC-2 and returns `unsupported_projection` / `unsupported-requested-capability`; its generated deadlock item still proves. | This is intentional fragment admission, not a staged feature or a future flip. Finite supplied traces belong to RUN016. |
-| RUN016 | FR-191-AC-7, FR-739: three canonical finite traces, all nine ordered tuples satisfy determinism (exhaustive, uncertified); a fourth trace with duplicate identity `a` is refused at `/traces/3/identity`. | Both vectors are held, not published. The `fsl` CLI proves the positive (basis `exhaustive`, certification `uncertified`) and refuses the duplicate identity with `invalid_runtime_input` / `invalid-value` at `/traces/3/identity`; its locus `path` is `null` where the packet names the population file, and its record carries no `diagnostic` member where the packet expects one. The input and oracle packet stays in `fixtures/inputs/run-016*`. |
+| RUN016 | FR-191-AC-7 and FR-739. The standalone positive vector records the exhaustive, uncertified proof of determinism for all nine ordered pairs of three finite traces. | QSL-4717 tracks the missing caller path in the duplicate-identity diagnostic (FR-520-AC-15 and FR-739-AC-3). The refusal and paired corpus coverage remain open. |
 | RUN017 | FR-192, FR-824-AC-1, AC-3, AC-6, AC-7; guide fixes Release and its exact missing/wrong-member diagnostic. | Published as a pair, both matching the `fsl` CLI (positive: `safe` refuted, `tested` tested, `timely` blocked, exit 22; refusal: string `seed`, `invalid_runtime_input` / `wrong-value-kind` at `/request/verification_plan/seed`, exit 20). The shared AC26 guard rejects the `verification_plan` selector; it needs its own public result/closure mapping. The FR-753-AC-5 negotiation control is a separate case. |
 | RUN018 | FR-193-AC-7, AC-23 and FR-652; the actual linked reference provider's first lower-corner candidate has v=0,a=1 at time0, refuting TooSlow by exact replay. | Authored full native refutation and all-rate-one Timer admission refusal. |
 | RUN019 | FR-194-AC-6: candidate7 validated by the independent checker is published as the positive vector (exit 0). FR-823-AC-3: selecting the undeclared synthesis `Nope` is published as the refusal vector (`missing_declaration` / `missing-name` at `/request/synthesis/declaration`, exit 20; the `last_stage` S5 member is FSL's FR-1037-AC-3). | Both vectors match the `fsl` CLI: positive exit 0, refusal exit 20 with `last_stage` S5. Bounded synthesis at S2, objective, plan and exhausted-search cases are separate. |
-| RUN020 | FR-182-AC-1 through AC-5, FR-329-AC-1 through AC-3; accepted fixture-only I11 adapter policy is complete in the guide. | No implemented external-effect consumer for that fixture boundary. No external effect was attempted or qualified. |
+| RUN020 | FR-182-AC-1 through AC-5 and FR-329-AC-1 through AC-3. The I11 authorize-and-reconcile adapter lives in [filament-integration at 43d75d82](https://github.com/agent-ix/filament-integration/tree/43d75d82/tests). Its five `i11_native` cases, `effect_adapter` manifest rejection tests and `i11_full_value` cover the adapter, including a wrong grant subject, changed amount and dropped pending store. | FSL FR-1061-AC-6 keeps this fixture out of the default corpus. Without a bound, approved isolated caller, qualification exits 2 before producing a verdict or coverage report. |
 
 Function-call rows use the native `execute` result: a completed value or a
 located diagnostic, with no analysis items or manufactured accounting. The
@@ -661,28 +664,55 @@ These seven dedicated files add no common vector, consumer/global declaration
 or qualification result. Native checkpoint byte equality remains a separate
 typed-session assertion; the batch packet asserts the retained report/ledger.
 
-RUN007's dedicated [membership packet](fixtures/inputs/run-007-expected.json)
-uses the existing native recording-mode analyze request. Each of two explicitly
-supplied members completes both branches; sixteen obligations are satisfied
-and the closed recording proves. Repeating one supplied member refuses the
-admitted item before assessment, with its exact population diagnostic.
-The packet preserves the recording identity, complete request echo and actual
-tool accounting. Publication follows checked structural subjects, member
-selectors and observation occurrences; it retains the public `control` kind.
-The six files cover this protocol-membership witness only. Full RUN007
-observation authority and half-open event windows remain unmaterialized.
-The common corpus, global declarations and qualification results are unchanged.
+RUN006 and RUN007 use the `runtime` / `run` qualification adapters in
+`xtask qualify` linked at FSL `564077e8aeb1c63993b2b40624bf539e1ddc6191`.
+The producer read a scoped corpus with `--capability V1-RUN-006`,
+`--capability V1-RUN-007` and `--limit i2.work_units=100000000`.
+Driver `ff51033e` rejects both descriptors at the public `fsl run` boundary.
+The adapter reports only mismatches in detail. A separate capture with empty
+comparison values exposed each full `actual` for `expected.value`. These
+receipts establish the packet outputs only. They confer no qualification
+verdict on this corpus.
 
-RUN011's dedicated [packet](fixtures/inputs/run-011-expected.json) preserves the
-complete model, ten-object snapshots and declared payment/refund relationships.
-The refund linked to o1 compensates its captured payment. Its amount10 and
-done1 at the inclusive deadline120 settle the positive before the later
-progress record. Changing only that refund amount to9 settles a violation
-when complete progress reaches120. The complete expectations retain native
-events, settlements, observed counterexample and snapshot progress ledger.
-The source uses reference navigation for `o.refunds.compensates`; dereferencing
-the refund is reserved for its fields. The guide has that same syntax repair.
-These nine dedicated files add no common vector or global declaration.
+The [RUN006 inputs](fixtures/inputs/plan-authority/) bind the original model,
+monitor, claim and progress request. The model retains its original
+`AGPL-3.0-only` license and the [FSL fixture's receiver-frame adaptation](https://github.com/agent-ix/filament-spec-language/blob/564077e8aeb1c63993b2b40624bf539e1ddc6191/fsl-conformance/tests/fixtures/runtime_authority_packet/proposal.md).
+The admitted value includes the emitted package bytes, order, checked tick
+period, association, progress and read budget. Against the FSL
+`runtime_authority_packet/positive-original` fixture, the only difference
+was `budget.read_storage_consumed`. The linked producer reported 84,177,406
+against the fixture's 84,175,558. This corpus retains the full reported
+value. These budget counters are regression checks. Changing only the
+claim ordinal from 0 to 1 refuses the claim. A separate empty progress
+request fails at request admission before any join charge.
+
+The [RUN007 inputs](fixtures/inputs/closed-population-query/) retain the
+original observation bytes. The windows `[0,30)` and `[30,60)` in nanoseconds
+count records at 0 and 29, then at 30. The snapshot counts its two declared
+members at −100 and 100. Changing only the population selection in the first
+query gives `foreign-authority`. The compared value includes the native
+query bytes, external identity and all seven usage fields. All three
+positive outputs match the independently authored FSL
+`runtime_query_packet` observations.
+The older [protocol-membership packet](fixtures/inputs/run-007-expected.json)
+remains separate. Its analyze requests lack the required execution instance.
+
+RUN011's [packet](fixtures/inputs/run-011-expected.json) requires payment
+and refund to share the same order through declared relationships. At the
+inclusive 120 ms deadline the packet expects a refund of 10 to satisfy the
+claim and a refund of 9 to violate it. FR-090 excludes `plant-ms` over a
+model subject. The trace-subject variant checks, but FSL FR-330 excludes
+object references and model populations. The monitor refuses both reference
+samples and direct snapshots with `invalid_runtime_input` / `wrong-value-kind`.
+
+With `filament.temporal.timed/v1` and `clock "model-time"`, the existing
+model produces `model-time-on-untimed-model`. Bare `time Workflow` is
+ambiguous across five object types. Under `filament.temporal.complete/v1`,
+FR-415-AC-29 defines the explicit owner
+form `time Workflow::Order dense unit ms`. The parser expects `dense` or
+`tick` after `Workflow` and reports `unexpected-token` at `::` before
+evaluating any snapshot. FSL FR-642 requires exact rational stamps from
+the recorded trace. Snapshot names and step counts cannot supply them.
 
 RUN019's dedicated [packet](fixtures/inputs/run-019-expected.json) uses the
 public native synthesis selector. Digit0..9 reaches candidate7 for square49
@@ -714,19 +744,23 @@ plan value retains each result, checked clause identity and applicable metadata.
 A string seed produces the separate early member-kind refusal. These seven
 files and the matching guide step are published as the RUN017 vector pair.
 
-RUN016's dedicated [packet](fixtures/inputs/run-016-positive-expected.json)
-supplies three finite traces as complete canonical records. All nine ordered
-tuples satisfy determinism, giving exhaustive, uncertified proof with explicit
-`require_certified:false`. Adding a fourth trace with duplicate identity `a`
-produces the separate [refusal](fixtures/inputs/run-016-refusal-expected.json).
-Its single native item diagnostic retains the admission owner's exact message,
-selected document identity, caller path and population-relative identity pointer.
-The terminal cause remains closed and the root receives no diagnostic copy.
-These seven files are the RUN016 packet; both vectors are held, not published (see the RUN016 row). Canonical reader,
-proof mapping and diagnostic producer qualification remain separate.
+RUN016's [standalone positive vector](fixtures/inputs/run-016-positive-vector.json)
+records the complete output of `fsl analyze run-016-positive-analyze.json --format json`
+from `fixtures/inputs/` with Driver `ff51033e` and FSL `564077e8`. With
+`require_certified:false` the result is `proved`, the basis is `exhaustive`
+and certification is `uncertified`. The supplied trace population is a
+`bytes` provision. FR-336 reserves the `population` kind for state snapshots.
 
-This batch leaves the global consumer/criterion rollups and prior results to
-the integration owner. It records no new qualification result, generic feature
+Adding a fourth trace with duplicate identity `a` produces
+`invalid_runtime_input` / `invalid-value` at `/traces/3/identity`. The item
+diagnostic reports a null path, and the record omits the diagnostic in the
+[authored refusal](fixtures/inputs/run-016-refusal-expected.json).
+FR-336-AC-18 requires both classes before a primary entry is complete.
+RUN016 stays outside `complete-v1.json` and the runtime rollup until the
+refusal agrees with the standard.
+
+The runtime consumer rollup includes RUN006 and RUN007. The criterion rollups
+and prior results are unchanged. This records no new qualification result, generic feature
 unsupported row, invented flip ticket or spec decision. The remaining typed API
 or adapter work above has defined product semantics; absent corpus integration
 is not a missing normative rule.
