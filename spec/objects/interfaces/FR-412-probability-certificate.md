@@ -363,8 +363,9 @@ accept a proof-side certificate as a refutation without FR-413's comparison.
   set, because the supremum over fair schedulers is the maximum and a
   scheduler attaining it continues fairly once its value is decided.
 - **Long-run**: per component, the gain–bias pair satisfies the multichain
-  optimality equations for the reward `R · ([P] − ρ_C)` with gain 0, as
-  equalities under the component's policy and as inequalities over every
+  optimality equations for the reward `R · ([P] − ρ_pair)`, where `ρ_pair`
+  is `ρ_+` for a mixed weighted component and `ρ_C` otherwise, with gain 0,
+  as equalities under the component's policy and as inequalities over every
   action, plus an `exact`, `lower` or `upper` certificate for the expected
   component value.
 - **Conditional**: for a conditioned reading (FR-407 "Conditioned values").
@@ -615,10 +616,14 @@ infimum or supremum of a long-run fraction is not attained (FR-411), the
 refutation of the bound is a certificate of `kind` `upper` (refuting
 `>= t` by a bound `y < t` on the fair infimum) or `lower` (refuting `<= t` by
 a bound `x > t` on the fair supremum) over the long-run objective. It carries
-`components` exactly as above (each `value` the optimum `ρ_C`, with its
-gain–bias pair and `policy`), and `values`, `ranking` and top-level `policy`
-over the states outside the components, with each component state's value
-fixed at its component's `ρ_C`. The checker accepts an `upper` when `F(y) <=
+`components` exactly as above (each transported `value` is `ρ_pair`: `ρ_+`
+for a mixed weighted component and `ρ_C` otherwise, with its gain–bias pair
+and `policy`; a mixed component also carries `zero_weight`), and `values`,
+`ranking` and top-level `policy` over the states outside the components.
+Each component state's value is fixed at its component optimum `ρ_C`.
+For a mixed component this is the combined value computed by "Weighted
+long-run under every scheduler", not its transported `ρ_+`. The checker
+accepts an `upper` when `F(y) <=
 y` at every state outside the components and `y` at the initial states is on
 the refuting side of the threshold, and a `lower` when `x <= F(x)` at every
 named state with the ranking above, with `F` the one-step operator of the
