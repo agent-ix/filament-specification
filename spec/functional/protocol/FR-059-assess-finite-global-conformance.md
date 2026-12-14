@@ -106,7 +106,7 @@ branches remain unordered until their declared join requires them. A missing
 required predecessor SHALL remain undecided while the history is open and
 violate enabledness when the history is closed; an
 observed predecessor that does not causally precede its dependent observed
-step SHALL violate enabledness.
+step SHALL violate enabledness. A predecessor that is a `recommend` step ([FR-822](FR-822-declare-observe-only-protocol-boundaries-and-typed-recommendations.md)) of another role, with no message or correlation to the dependent step's role, is not an enabledness predecessor: it changes no state and sends no message, so no observer of the other role can order it. Its occurrence is still required by lifecycle matching ([FR-737](../../objects/interfaces/FR-737-protocol-execution-recording.md)-AC-17). A `recommend` predecessor of the same role and every non-recommend predecessor are unchanged.
 
 When determining recording evidence, the evaluator SHALL use only admitted
 observations, their local order and correlations, together with the declared
@@ -499,6 +499,7 @@ adding these members is owned by QSL-4281.
 | FR-059-AC-19 | The byte reader refuses missing mandatory empty witness, missing compensation attempts, attempts on another kind, unknown child members, duplicate/conflicting references, invalid violation/awaiting order, invalid summary/key and complete-result missing summaries with exact catalog cause and entry-relative pointer. Only explicit incomplete-input or the actual typed lifecycle-evidence refusal admits summary/global-proof omission; ordinary invalid-recording admission does not. | Test |
 | FR-059-AC-20 | Under the same original admitted source/package operation, an in-range JSON integer outside the recording count and a wrong-but-valid attempt label refuse at their observation/outcome pointer, even when byte-only vocabulary checks pass. Wrong recording identity, registration or selected instance refuses; repeated reads consume remaining original joins/read work, cancellation and reached-limit details remain typed, and a byte-only external caller cannot claim recording-reference validity. | Test |
 | FR-059-AC-21 | Source and package final horizon/coverage rejects unobserved appended completion, truncated observed completion, omitted registrations and intermediate summary checkpoints. Explicit forged joins, post keys, causal inversion or contradictory bindings retain known rows under their typed lifecycle-evidence refusal with exact existing code/cause/locus. Original-owner context proves that provenance; generic invalid-input or a parsed detail string cannot grant the partial-row exception. | Test |
+| FR-059-AC-22 | A recording whose protocol has an observe-only role's `recommend` step (FR-822) before another role's `attempt`, with no message or correlation from the recommend to that role, is not violated or undecided for enabledness: the recommend is not a predecessor of the other role's step. Control: a `recommend` before a step of the same role stays a predecessor, so that step observed without it is undecided while open and violates enabledness once closed. | Test (TC-059) |
 
 ## Dependencies
 
