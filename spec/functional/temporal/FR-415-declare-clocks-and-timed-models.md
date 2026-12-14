@@ -474,11 +474,17 @@ disjunction in a guard is a union of convex constraints.
 
 The checked package (FR-322 "Clause nodes") builds the guard, the reset to a
 constant, the invariant and the constraint of the sections above, and excludes
-three forms by rule: a guard disjunct that
-reads no clock (a disjunct is a package part only when it holds a clock
-constraint), a clock write that is not a reset to a constant (a
+three forms by rule: an unscoped guard disjunct that
+reads no clock and carries no scoped family, a clock write that is not a reset to a constant (a
 whole-collection write of a clock collection and `self.v = absent`), and a
 selection reset whose condition reads the data part of the selected element.
+A top-level part containing a scoped family needs no own clock constraint;
+a data-only alternative inside that authenticated family is admitted as a
+predicate-only child, as FR-322 "Scoped guard families" specifies. The
+unscoped top-level `self.x >= 1 ms or self.versionNumber > 0` remains
+refused (`GJ-01`). The existing flat quantified atomic case continues to
+use the unchanged FR-415-AC-24 and FR-322-AC-479 layout; grouped bodies use
+the scoped carrier of FR-415-AC-33.
 The language rules above are unchanged: FR-415-AC-7, AC-11, AC-12 and AC-14 and
 TC-367 CK-15 to CK-20 state what those forms mean in the language
 (`self.v = absent`, `self.ts = sequence[...]` or `filter(...)`,
