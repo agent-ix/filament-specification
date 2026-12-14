@@ -3,6 +3,8 @@ id: FR-737
 title: "Protocol execution recording document"
 type: FR
 relationships:
+  - target: ix://agent-ix/filament-specification/FR-433
+    type: depends_on
   - target: ix://agent-ix/filament-specification/FR-059
     type: specifies
   - target: ix://agent-ix/filament-specification/FR-035
@@ -196,7 +198,7 @@ The closed `lifecycle` members have these meanings:
 | Member | Value |
 | --- | --- |
 | `initial_state` | Nonnegative JSON integer selecting the authentic initial-state sequence of the original admitted model/protocol subject; never a supplied state key or workflow identity |
-| `prefix` | Array of existing full native step wrappers `{transition, post_state[, send_record]}` in the ProtocolCounterexampleWire/ProtocolWireStep spelling |
+| `prefix` | Array of the full native protocol step wrappers defined by [FR-433](../../functional/protocol/FR-433-replay-protocol-counterexamples.md), in the ProtocolCounterexampleWire/ProtocolWireStep spelling |
 | `bindings` | Array of closed `{observation, transition}` nonnegative integer indices into the original observations and supplied prefix |
 | `horizon` | Closed `{observations:N, checkpoint:L}` with `N` exactly the original admitted recording's observation count and `L` exactly `prefix.len()` |
 
@@ -204,7 +206,9 @@ The evaluator SHALL retain raw transition JSON and match each wrapper uniquely
 against genuine bounded native successors under the original admitted source
 or package owner. ProtocolTransition has no standalone Deserialize codec.
 The existing raw-step reader/matcher owns its encoding, required `send_record`
-and full `post_state` comparison. Every post key must equal the computed full
+and full `post_state` comparison. On a `finish`, it also compares the wrapper's
+`recovery_summary` with that instance's actual pre-state summary under the
+FR-433 rule, like the other wrapper members. Every post key must equal the computed full
 concrete protocol key, including lifecycle, captures and compensation threads;
 a quotient key or caller-supplied state is no authority. No counterexample
 envelope, source recompilation, invented step or second transition codec is

@@ -118,8 +118,13 @@ choice of first defect among several structural defects in one document.
 The replayer SHALL execute prefix entries in their array order, beginning at
 the selected admitted initial state. Each transition and applicable send
 record must agree with an enabled native successor under the checked
-subject; its `post_state` must equal that successor's State locus. Object
-member order and JSON whitespace establish no execution order. A state-key
+subject; its `post_state` must equal that successor's State locus.
+On an enabled `finish`, the carried wrapper `recovery_summary` must also
+equal the actual FR-736 summary of the finishing thread's instance in the
+reached pre-state. A different legal label declines as invalid input at
+that prefix position before any bare-success disposition. An out-of-set
+label remains a structural refusal before replay.
+Object member order and JSON whitespace establish no execution order. A state-key
 spelling alone does not establish that the state is reached.
 
 A step that is stale or not enabled declines as invalid input at its prefix
@@ -152,7 +157,7 @@ rule.
 | FR-836-AC-1 | A supplied document selects `filament.protocol-trace/v1`, its two-label identity and a prefix; root `steps` or counterexample-only members are refused. A provisioned reference selects its own request-local file, including when a separate request uses the same identity. | Test |
 | FR-836-AC-2 | A valid supplied trace with `initial_state` omitted replays successfully. A valid trace with explicit `initial_state: 0` settles identically through source and checked-package routes, retaining its trace identity and replayed step count. | Test |
 | FR-836-AC-3 | Each step has `transition` and `post_state`, with `send_record` exactly on a send and wrapper `recovery_summary` exactly on a finish under FR-433's rule. Missing, extra, misplaced or invalid conditional members and a missing post-state are refused with the actual member pointer and step position. | Test |
-| FR-836-AC-4 | Invalid canonical base64url in a post-state key is refused at that key. A well-spelled but unreached state key or stale transition declines at the actual replay position instead of establishing successful replay. | Test |
+| FR-836-AC-4 | Invalid canonical base64url in a post-state key is refused at that key. A well-spelled but unreached state key, stale transition or different legal finish-summary label from the actual finishing instance's reached pre-state declines at the actual replay position instead of establishing successful replay. | Test |
 | FR-836-AC-5 | A valid complete, nonterminal or empty bare prefix uses FR-520's finite-replay success without a synthesized temporal reading. A required formula and an undefined protocol expression retain their actual existing decisions; source and checked-package results agree. | Test |
 | FR-836-AC-6 | Before executing an earlier stale step, structural admission refuses a later malformed wrapper or nested transition/send-record object. Missing, extra or mistyped nested members cannot be relabelled as a semantic stale step. | Test |
 | FR-836-AC-7 | Duplicate JSON names at the root or within a step or its nested objects are refused before replay; duplicate provision identities remain whole-request refusals and are not duplicate-name detection. | Test |

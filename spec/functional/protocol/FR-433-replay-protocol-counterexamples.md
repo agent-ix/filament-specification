@@ -110,6 +110,12 @@ memory models and instance budget, and re-execute each step:
    with one, or a value outside the FR-736 summary set likewise refuses
    before replay. A summary inside `transition` does not supply the wrapper
    member.
+   During replay of both `prefix` and `loop`, each enabled `finish` step's
+   carried summary is compared with the actual FR-736 recovery summary of
+   that finish thread's instance in the reached pre-state. A different
+   legal summary label settles `inconclusive`, cause `replay-parity`,
+   rather than reproducing the counterexample. This semantic disagreement
+   is distinct from an out-of-set label's structural refusal.
 3. A lasso is checked against the fairness set over the protocol step
    classes; an unfair loop refuses `invalid_runtime_input`/`invalid-value`.
 4. For `kind: formula`, the formula is evaluated over the replayed behaviour,
@@ -148,7 +154,7 @@ counterexamples for one item both replay.
 | FR-433-AC-5 | A counterexample with a missing `subject`, an extra member or a mistyped transition identity refuses before replay. | Test (TC-387) |
 | FR-433-AC-6 | Every refutation vector of TC-376 to TC-386 replays to `reproduced-with-evaluated-witness`. | Test (TC-387) |
 | FR-433-AC-7 | The `undefined-evaluation` counterexample of an undefined recovery predicate replays to `reproduced-with-evaluated-witness` and the item `refuted`, cause `undefined-evaluation`; the same counterexample with its last step changed so that the predicate is defined at `trace_position` settles `inconclusive`, cause `replay-parity`. | Test (TC-387) |
-| FR-433-AC-8 | Each `send` step of a counterexample carries a `send_record`; a `send` step without a `send_record` and a non-`send` step with one refuse before replay as a missing or extra member. Each `finish` carries its instance's pre-state `recovery_summary` beside `transition` and `post_state`, outside the identity; missing, misplaced, non-finish or invalid summary members refuse before replay. | Test |
+| FR-433-AC-8 | Each `send` step of a counterexample carries a `send_record`; a `send` step without a `send_record` and a non-`send` step with one refuse before replay as a missing or extra member. Each `finish` carries its instance's pre-state `recovery_summary` beside `transition` and `post_state`, outside the identity; missing, misplaced, non-finish or out-of-set summary members refuse before replay. In both prefix and loop, a different legal summary label from the actual finishing instance's reached pre-state settles `inconclusive`, cause `replay-parity`. | Test |
 | FR-433-AC-9 | A protocol-analysis walk that stops at the `exit` port of checked node N because the next recorded step is not its successor reports the port reference `{"node": <N as its CheckedNodeId JSON>, "port": "exit"}`; a reader refuses a port reference with `port` `inside`, with `node` removed, and with an extra member. | Test (TC-2010) |
 
 ## Dependencies
