@@ -1908,7 +1908,7 @@ fn decided_evidence_rows_are_held_for_their_consumer() {
 /// decision) and each has a gap-table entry. V1-PROT-002,
 /// 003, 008 and 015 are grounded and are not gap rows.
 #[test]
-#[trace("FR-336-AC-1")]
+#[trace("FR-336-AC-1", "FR-059-AC-2", "FR-737-AC-2")]
 fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
     let corpus = parsed(FIXTURE);
     let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
