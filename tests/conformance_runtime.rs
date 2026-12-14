@@ -74,20 +74,28 @@ fn captured_recordings_preserve_observed_obligations_and_located_refusal() {
         4,
         "communication and compiled-message obligations stay separate"
     );
-    for witness in [json!([1, 0]), json!([2, 0])] {
+    for (witness, endpoint) in [
+        (json!([1, 0]), "Flow::Main::Placed -> Flow::Main::GotOne"),
+        (json!([2, 0]), "Flow::Main::Placed -> Flow::Main::GotTwo"),
+    ] {
+        let pair: Vec<_> = causal
+            .iter()
+            .filter(|obligation| obligation["witness"] == witness)
+            .collect();
+        assert_eq!(pair.len(), 2);
         assert_eq!(
-            causal
-                .iter()
-                .filter(|obligation| obligation["witness"] == witness)
-                .count(),
-            2
+            pair[0], pair[1],
+            "both distinct subjects retain the same complete public projection"
         );
+        assert_eq!(pair[0]["obligation"]["node"], endpoint);
     }
     assert!(causal.iter().all(
         |obligation| obligation["basis"] == "observed" && obligation["verdict"] == "satisfied"
     ));
     let refusal = &vector(&corpus, "V1-RUN-003-refusal")["expected"]["value"]["items"][0]["record"];
     assert_eq!(refusal["result"], "declined");
+    assert_eq!(refusal["diagnostic"]["code"], "invalid_runtime_input");
+    assert_eq!(refusal["diagnostic"]["cause"], "invalid-value");
     assert_eq!(
         refusal["diagnostic"]["detail"]["pointer"],
         "/observations/1/keys/message"
@@ -97,6 +105,59 @@ fn captured_recordings_preserve_observed_obligations_and_located_refusal() {
             && obligation["cause"] == "wrongly-correlated"
             && obligation["witness"] == json!([1, 0])
     ));
+}
+
+#[test]
+#[trace("FR-336-AC-1")]
+fn captured_protocol_identity_cases_keep_all_three_vectors_and_complete_effect_keys() {
+    let corpus = corpus();
+    let rows: Vec<_> = corpus["vectors"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|row| row["capability_id"] == "V1-PROT-006")
+        .collect();
+    assert_eq!(rows.len(), 3);
+    for id in [
+        "V1-PROT-006-positive",
+        "V1-PROT-006-positive-attempt-replay",
+        "V1-PROT-006-refusal",
+    ] {
+        assert!(
+            rows.iter().any(|row| row["id"] == id),
+            "required identity case {id}"
+        );
+    }
+    let flow = vector(&corpus, "V1-PROT-006-positive");
+    let replay = vector(&corpus, "V1-RUN-003-positive");
+    assert_eq!(flow["input"], replay["input"]);
+    assert_eq!(flow["expected"], replay["expected"]);
+    let recording = input("prot-006/attempt-replay/recording.json");
+    let observations = recording["observations"].as_array().unwrap();
+    assert_eq!(
+        observations[0], observations[1],
+        "equal effect identity retains all original facts"
+    );
+    assert_eq!(observations[0]["kind"], "effect");
+    assert_eq!(
+        observations[0]["keys"],
+        json!({"attempt":"charge-1","business_effect":"effect-1","registration":"registration-1"})
+    );
+    assert_eq!(observations[2]["kind"], "attempt");
+    assert_eq!(observations[2]["keys"]["attempt"], "charge-1");
+    assert_eq!(observations[2]["outcome"], "successful");
+    assert_eq!(observations[0]["instance"], observations[2]["instance"]);
+    let pay =
+        &vector(&corpus, "V1-PROT-006-positive-attempt-replay")["expected"]["value"]["items"][0];
+    assert_eq!(pay["claim_name"], "Pay");
+    assert_eq!(pay["record"]["result"], "proved");
+    let contradiction = &vector(&corpus, "V1-PROT-006-refusal")["expected"]["value"]["items"][0];
+    assert_eq!(contradiction["claim_name"], "Pay");
+    assert_eq!(contradiction["record"]["result"], "declined");
+    let diagnostic = &contradiction["record"]["diagnostic"];
+    assert_eq!(diagnostic["code"], "invalid_runtime_input");
+    assert_eq!(diagnostic["cause"], "invalid-value");
+    assert_eq!(diagnostic["detail"]["pointer"], "/observations/1/record");
 }
 
 #[test]
@@ -112,6 +173,8 @@ fn captured_finite_clause_pair_preserves_the_adverse_bound_and_prefix() {
         "this is an evaluated false clause, not malformed input"
     );
     let counterexample = &negative["items"][0]["counterexample"];
+    assert_eq!(negative["items"][0]["result"], "refuted");
+    assert_eq!(negative["items"][0]["axes"]["truth"], "false");
     assert_eq!(counterexample["interval"], json!({"lower":"0","upper":"1"}));
     assert_eq!(counterexample["prefix"].as_array().unwrap().len(), 3);
     assert_eq!(counterexample["trace_position"], 0);
@@ -191,9 +254,10 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
         .expect("vectors")
         .iter()
         .filter(|row| {
-            row["capability_id"]
-                .as_str()
-                .is_some_and(|id| id.starts_with("V1-RUN-"))
+            row["capability_id"].as_str().is_some_and(|id| {
+                id.starts_with("V1-RUN-")
+                    || matches!(id, "V1-PROT-006" | "V1-PROT-030" | "V1-TEMP-023")
+            })
         })
     {
         let listed: Vec<_> = row["input"]["files"]
@@ -261,6 +325,30 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
                         .expect("model path")
                 )
             );
+        }
+        if matches!(
+            row["capability_id"].as_str(),
+            Some("V1-PROT-006" | "V1-PROT-030" | "V1-RUN-002" | "V1-RUN-003" | "V1-TEMP-023")
+        ) {
+            let documents = native["documents"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|document| document["file"].as_str().expect("document file"));
+            let observations = native["clause"]["observations"]
+                .as_object()
+                .into_iter()
+                .flat_map(|observations| observations.values())
+                .map(|file| file.as_str().expect("observation file"));
+            for file in documents.chain(observations) {
+                let relative = request_directory.join(file);
+                assert!(
+                    listed.contains(&relative.to_str().expect("relative file path")),
+                    "{} requires listed transitive file {}",
+                    row["id"],
+                    relative.display()
+                );
+            }
         }
     }
 }

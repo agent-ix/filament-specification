@@ -30,7 +30,7 @@ const NATIVE: &[&str] = &["V1-PROT-002", "V1-PROT-026", "V1-PROT-031"];
 const RECORDED: &[&str] = &["V1-PROT-008", "V1-PROT-015"];
 /// Tool-only protocol capabilities with public adapters.
 const TOOL: &[&str] = &["V1-PROT-027", "V1-PROT-028"];
-/// Public `fsl analyze` pairs whose complete oracles `conformance_corpus_v1` asserts.
+/// Public `fsl analyze` pairs asserted by the corpus and runtime readers.
 const ANALYZED: &[&str] = &[
     "V1-PROT-006",
     "V1-PROT-012",
@@ -39,6 +39,34 @@ const ANALYZED: &[&str] = &[
     "V1-PROT-029",
     "V1-PROT-030",
 ];
+
+#[test]
+#[trace("FR-336-AC-1")]
+fn captured_refinement_pair_preserves_cas_proof_and_lost_update_replay() {
+    let corpus: Value = serde_json::from_str(CORPUS).unwrap();
+    let vectors = corpus["vectors"].as_array().unwrap();
+    let item = |id: &str| {
+        &vectors.iter().find(|row| row["id"] == id).unwrap()["expected"]["value"]["items"][0]
+    };
+    let cas = item("V1-PROT-030-positive");
+    assert_eq!(cas["claim_name"], "CasTwice");
+    assert_eq!(cas["record"]["result"], "proved");
+    assert_eq!(cas["record"]["basis"]["type"], "exhaustive");
+    assert_eq!(cas["record"]["certification"], "uncertified");
+    assert_eq!(cas["axes"]["settlement"], "closed-scope");
+    let lost = item("V1-PROT-030-refusal");
+    assert_eq!(lost["claim_name"], "CasTwice");
+    assert_eq!(lost["record"]["result"], "refuted");
+    assert_eq!(
+        lost["counterexample"]["refinement_failure"],
+        serde_json::json!({"kind":"NoAbstractMatch","position":"4"})
+    );
+    assert_eq!(
+        lost["replay"]["status"],
+        "reproduced-with-evaluated-witness"
+    );
+    assert_eq!(lost["replay"]["target"]["refinement"], "CasTwice");
+}
 
 #[test]
 #[trace("FR-336-AC-1", "FR-336-AC-4")]

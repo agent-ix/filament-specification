@@ -6,8 +6,7 @@ the closed Draft 2020-12 structural schema identified by
 `fixtures/complete-v1.json` contains the formatter example and positive and
 refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
 section-2 V1-TYPE capabilities. Section 3 has pairs for all 29 V1-EXPR
-capabilities. Section 4 has 21
-monitor/source pairs with five gaps listed below.
+capabilities. Section 4 has 23 monitor/source pairs with three gaps listed below.
 Grounded backend/tool pairs cover V1-BACK-015, V1-BACK-016,
 V1-BACK-025, V1-EVID-003, V1-EVID-004, V1-EVID-007, V1-EVID-008 (collection
 and protocol), V1-EVID-009, V1-TOOL-002, V1-TOOL-004, V1-TOOL-011 and
@@ -383,7 +382,7 @@ The fixture `fixtures/replay-request.json` is a schema-valid example of the
 closed replay adapter shape. Its function obligation has `model: null`
 because no model owns that obligation. It is not an executable replay vector and
 makes no qualification claim. The main corpus fixture covers the source and
-type sections, 27 grounded Expression and 21 grounded Temporal capabilities,
+type sections, 29 grounded Expression and 23 grounded Temporal capabilities,
 plus the listed backend, tool and protocol pairs. Remaining inventory rows
 stay outside primary coverage until grounded vectors are added.
 FR-336-AC-1 still requires owners to cover every inventory capability with
