@@ -89,6 +89,15 @@ fn scoped_guard_schema_does_not_widen_legacy_or_clock_predicate() {
     assert!(!validator("ClockPredicatePart").is_valid(part));
     assert!(!validator("SemanticTerm").is_valid(part));
     let legacy: Value = serde_json::from_str(LEGACY).expect("legacy package");
+    assert_eq!(
+        serde_json::to_vec(&legacy["semantic_graph"]["nodes"][47]).expect("bounded guard bytes"),
+        serde_json::to_vec(&package["semantic_graph"]["nodes"][47])
+            .expect("retained bounded guard bytes")
+    );
+    assert_eq!(
+        legacy["semantic_graph"]["operand_rows"][47],
+        package["semantic_graph"]["operand_rows"][47]
+    );
     for node in legacy["semantic_graph"]["nodes"]
         .as_array()
         .expect("legacy nodes")
@@ -112,6 +121,41 @@ fn scoped_guard_schema_does_not_widen_legacy_or_clock_predicate() {
             }
         }
     }
+}
+
+#[trace("FR-322-AC-568", "FR-322-AC-569", "FR-322-AC-570")]
+#[test]
+fn scoped_guard_reader_vectors_have_authored_schema_and_distinct_nested_ids() {
+    let package: Value = serde_json::from_str(PACKAGE).expect("authored package");
+    let vectors: Value = serde_json::from_str(VECTORS).expect("vectors");
+    let schema: Value = serde_json::from_str(SCHEMA).expect("schema");
+    let validator = jsonschema::validator_for(&schema).expect("package validator");
+    let cases = vectors["reader_cases"].as_array().expect("reader cases");
+    assert_eq!(cases.len(), 16);
+    let mut nested_ids = Vec::new();
+    for case in cases {
+        let mut candidate = package.clone();
+        for patch in case["patch"].as_array().expect("patches") {
+            apply(&mut candidate, patch);
+        }
+        assert_eq!(
+            validator.is_valid(&candidate),
+            !case["subject"]
+                .as_str()
+                .expect("subject")
+                .starts_with("empty-"),
+            "{}",
+            case["id"]
+        );
+        if case["subject"] == "nested-each" || case["subject"] == "nested-some" {
+            nested_ids.push(candidate["semantic_graph"]["nodes"][94]["node_id"].clone());
+        }
+    }
+    assert_eq!(nested_ids.len(), 2);
+    assert_ne!(
+        nested_ids[0], nested_ids[1],
+        "changing the nested quantifier changes identity"
+    );
 }
 
 fn constraint_at_milliseconds(constraint: &Value, milliseconds: u64) -> bool {
