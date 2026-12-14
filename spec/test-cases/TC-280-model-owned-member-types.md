@@ -3,6 +3,8 @@ id: TC-280
 title: "Model-owned member types"
 type: TC
 relationships:
+  - target: ix://agent-ix/filament-specification/FR-341-AC-27
+    type: verifies
   - target: ix://agent-ix/filament-specification/FR-322-AC-80
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-322-AC-82
@@ -64,6 +66,12 @@ the declaring type's exposed effective members, own and inherited, and derives
 the member type from the resolved record.
 
 ## Preconditions
+
+- `proposals/checked-package-v2/clock-clause-signature-vectors.json` publishes
+  two positive packages and two signature refusals for Clock-only and mixed
+  operation signatures, each with real precondition and postcondition nodes.
+  The FSpec tests qualify schema and authored value-slot expectations; complete
+  strict-reader qualification is Contract IR's responsibility.
 
 - `proposals/checked-package-v2/domain-package-acme-orders.json` is the
   selected evidence: the FCD semantic IR 2.0.0 domain package `acme/orders`

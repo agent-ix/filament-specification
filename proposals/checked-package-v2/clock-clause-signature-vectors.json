@@ -1,0 +1,10 @@
+{
+  "version": "filament.clock-clause-signature-vectors/v1",
+  "note": "Each fixture is a complete checked package containing real precondition and postcondition state clauses of the original Work operation. Both positives have no Clock value node. The two negatives are schema-valid: only the parameter aggregate is wrong. Full strict-reader admission/refusal qualification belongs to filament-contract-ir; FSpec qualifies the authored package shapes and their selected operation signatures.",
+  "cases": [
+    {"id":"CS-01", "fixture":"fixtures/clock-clause-clock-only.json", "document":"domain-package-clock-clause-only.json", "signature":"Work(c: Clock)", "binders":["self"], "expected":"admitted", "criterion":"FR-341-AC-27"},
+    {"id":"CS-02", "fixture":"fixtures/clock-clause-mixed.json", "document":"domain-package-clock-clause-mixed.json", "signature":"Work(c: Clock, n: Integer)", "binders":["self", "n"], "expected":"admitted", "criterion":"FR-341-AC-27"},
+    {"id":"CS-03", "fixture":"fixtures/clock-clause-invented-clock-binder.json", "document":"domain-package-clock-clause-only.json", "signature":"Work(c: Clock)", "binders":["self", "c"], "expected":"refused", "expected_code":"ill_typed", "expected_cause":"operator-ineligible", "locus":"/semantic_graph/nodes/10", "criterion":"FR-341-AC-27"},
+    {"id":"CS-04", "fixture":"fixtures/clock-clause-missing-data-binder.json", "document":"domain-package-clock-clause-mixed.json", "signature":"Work(c: Clock, n: Integer)", "binders":["self"], "expected":"refused", "expected_code":"ill_typed", "expected_cause":"operator-ineligible", "locus":"/semantic_graph/nodes/10", "criterion":"FR-341-AC-27"}
+  ]
+}

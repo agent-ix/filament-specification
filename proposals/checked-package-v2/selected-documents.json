@@ -1,6 +1,8 @@
 {
   "note": "TC-233, FR-322-AC-55, FR-322-AC-266: the domain package document each published positive fixture selects, for every fixture with a model-owned name. Keys are fixture paths and values document paths, both relative to this directory. Several documents carry one identity (acme/orders) and declare different members, so a fixture, and a vector patch of it, is read against the document its entry names and no other.",
   "selected_documents": {
+    "fixtures/clock-clause-clock-only.json": "domain-package-clock-clause-only.json",
+    "fixtures/clock-clause-mixed.json": "domain-package-clock-clause-mixed.json",
     "fixtures/positive-all-families.json": "domain-package-acme-orders.json",
     "fixtures/positive-clause-operations.json": "domain-package-acme-orders.json",
     "fixtures/positive-dependency-library.json": "domain-package-acme-orders.json",
