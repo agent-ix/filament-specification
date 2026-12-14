@@ -1626,6 +1626,7 @@ fn backend_request(vector: &Value) -> (PathBuf, Value) {
 }
 
 #[test]
+#[trace("FR-336-AC-1")]
 fn captured_backend_prove_values_preserve_selection_and_sibling_terminals() {
     let corpus = parsed(FIXTURE);
     for capability in ["V1-BACK-001", "V1-BACK-002", "V1-BACK-014"] {
@@ -1746,6 +1747,7 @@ fn captured_backend_prove_values_preserve_selection_and_sibling_terminals() {
 }
 
 #[test]
+#[trace("FR-336-AC-1")]
 fn captured_backend_runtime_values_keep_typed_results_and_owned_zero_work() {
     let corpus = parsed(FIXTURE);
     let count = corpus["vectors"]
@@ -1833,6 +1835,7 @@ fn captured_backend_runtime_values_keep_typed_results_and_owned_zero_work() {
 }
 
 #[test]
+#[trace("FR-336-AC-1")]
 fn captured_backend_exports_keep_complete_accounting_and_real_adverse_boundaries() {
     let corpus = parsed(FIXTURE);
     for capability in ["V1-BACK-010", "V1-BACK-011"] {
@@ -1963,6 +1966,7 @@ fn captured_backend_exports_keep_complete_accounting_and_real_adverse_boundaries
 }
 
 #[test]
+#[trace("FR-336-AC-1")]
 fn captured_backend_vectors_list_the_exact_public_request_file_closure() {
     let corpus = parsed(FIXTURE);
     let root =
