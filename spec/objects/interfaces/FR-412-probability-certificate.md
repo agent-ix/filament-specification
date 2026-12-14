@@ -63,7 +63,7 @@ components, conditional}`:
 | `values` | One value per product state the certificate names, keyed by product state key (FR-411). A finite value is an exact rational object (a dyadic value is an exact rational). An expected-reward `exact` proof profile also admits the exact marker `{"positive_infinity": true}` for a state whose exact expected reward is `+infinity`; no other profile or certificate kind admits that marker. |
 | `ranking` | For `lower` and `exact`, and for `upper` under a fairness set with the optimisation `minimum`: one natural number per named state. A `lower` certificate under a fairness set with the optimisation `minimum` carries none ("Fair minimum"). For an expected reward, `exact` and `upper` carry it and `lower` carries none ("Expected reward"). For `long-run` under a fairness set with the optimisation `minimum` or `maximum` (never under `workload`), and for a long-run bound certificate (`lower` or `upper` carrying `components`), it is the progress ranking of "Long-run certificate wire shape and witnesses": rank 0 at the states of the `components` components, a positive rank at every other undecided state. |
 | `policy` | In the fair-minimum (FSL FR-1041), value-bounds (FSL FR-1042) and finite-horizon measure (FSL FR-1043) checker profiles: optional per-state hints, checked by Policy hints below. In FSL FR-201's closed `filament.probability-objective/reachability/v1` exact document profile: absent, by Reachability exact below; it is not an optional hint there. Outside those four profiles, for `kind` `exact` under minimum or maximum objectives including workload variants and an `optimum` certificate's `post` part: required, with exactly one current action choice per checked undecided state. For the `reset` part of an `optimum` certificate: required, with one choice per waiting state: a transition identity, `{"type": "reset"}`, or with a fairness set a randomized choice over them. |
-| `components` | For `long-run` and for a long-run bound certificate: per component, its value `ρ_C`, a gain–bias pair and, under `minimum` or `maximum`, its `policy` rows (FR-412 "Long-run certificate wire shape and witnesses"). One entry per maximal end component (under a fairness set, per maximal fair end component) of the every-action graph the checker rebuilds, reachable from an initial state, whether or not the optimising scheduler enters it: a missing or an extra entry is rejected `malformed` at `{"member": "components"}`. |
+| `components` | For `long-run` and for a long-run bound certificate: per component, its pair's value (`ρ_C` except that a mixed weighted component carries `ρ_+`), a gain–bias pair and, under `minimum` or `maximum`, its `policy` rows (FR-412 "Long-run certificate wire shape and witnesses"). A mixed weighted component (FR-412 "Weighted long-run under every scheduler") also carries `zero_weight`. One entry per maximal end component (under a fairness set, per maximal fair end component) of the every-action graph the checker rebuilds, reachable from an initial state, whether or not the optimising scheduler enters it: a missing or an extra entry is rejected `malformed` at `{"member": "components"}`. |
 | `conditional` | For `conditional`, the certificate of a conditioned reading (FR-407 "Conditioned values"): `{mode: "ratio", numerator, denominator}`, `{mode: "optimum", post, reset}` or `{mode: "vacuous"}`, each part an `exact` certificate of this form. |
 
 A certificate names its states and carries no qualitative sets; the checker
@@ -363,8 +363,9 @@ accept a proof-side certificate as a refutation without FR-413's comparison.
   set, because the supremum over fair schedulers is the maximum and a
   scheduler attaining it continues fairly once its value is decided.
 - **Long-run**: per component, the gain–bias pair satisfies the multichain
-  optimality equations for the reward `R · ([P] − ρ_C)` with gain 0, as
-  equalities under the component's policy and as inequalities over every
+  optimality equations for the reward `R · ([P] − ρ_pair)`, where `ρ_pair`
+  is `ρ_+` for a mixed weighted component and `ρ_C` otherwise, with gain 0,
+  as equalities under the component's policy and as inequalities over every
   action, plus an `exact`, `lower` or `upper` certificate for the expected
   component value.
 - **Conditional**: for a conditioned reading (FR-407 "Conditioned values").
@@ -488,15 +489,21 @@ A `long-run` certificate carries exactly one `components` entry per maximal end
 component of the graph the checker rebuilds from every enabled action of every
 product state reachable from an initial state (under a fairness set, per
 maximal fair end component of that graph), whether or not the optimising
-scheduler enters it, each exactly
+scheduler enters it. A non-mixed component has exactly the following shape;
+a mixed weighted component additionally requires the existing `zero_weight`
+object specified in "Weighted long-run under every scheduler":
 
 ```json
-{"value": "<ρ_C>", "gain": "<g>", "bias": [{"state": "<key>", "value": "<h>"}],
+{"value": "<ρ_pair>", "gain": "<g>", "bias": [{"state": "<key>", "value": "<h>"}],
  "policy": [{"state": "<key>", "choice": <choice>}]}
 ```
 
-with `value`, `gain` and each bias `value` an exact rational and `state` a
-product state key (FR-412 "Field sources"). `policy` is present exactly when
+Here `ρ_pair` is `ρ_+` for a mixed weighted component and `ρ_C` otherwise.
+For a mixed component, `ρ_C` is computed only for the combination step and
+is not this row's transported `value`. The required `zero_weight` carries
+its separate scalar `ρ_0`, bias and witness policy. `value`, `gain` and each
+bias `value` are exact rationals, and `state` is a product state key
+(FR-412 "Field sources"). `policy` is present exactly when
 the objective's optimisation is `minimum` or `maximum`, whatever the
 fairness set (FR-411 "Long-run fractions"), and strictly absent under
 `workload`, where no choice exists. A component's `policy` has one row for
@@ -504,13 +511,13 @@ every state of the component, each `choice` the action that state takes
 (the same `choice` shapes as the top-level `policy` rows of "Policy hints",
 a transition identity or a post-state choice). The checker rebuilds the
 component, recomputes every action at every state of it, and checks, for the
-reward `R · ([P] − ρ_C)` (with `R = 1` unweighted, the delay weight under
+reward `R · ([P] − ρ_pair)` (with `R = 1` unweighted, the delay weight under
 `weighted by delay`, FR-407), the following at every state `s` of the
 component with gain `g` and bias `h`:
 
 - **Equalities under the component's policy.** `g + h(s) = r(s, a_σ) + Σ
   P(s' | s, a_σ) · h(s')` for the action `a_σ` the policy row names, with
-  `g = 0` at the accepted `ρ_C`, exactly (no tolerance);
+  `g = 0` at the accepted `ρ_pair`, exactly (no tolerance);
 - **Inequalities over every action.** `g + h(s) >= r(s, a) + Σ P(s' | s, a) ·
   h(s')` for every action `a` of `s` under `maximum`, and `<=` under
   `minimum`, so the pair is the optimum and not only a solution of the
@@ -525,19 +532,33 @@ least state key. A component's pair never reads another component's.
 
 **The every-scheduler refutation witness.** For a long-run claim under
 `minimum` or `maximum` over every scheduler, with no fairness set, the
-certificate that refutes a bound is a deterministic stationary scheduler:
-the `components[].policy` rows above for the components the witness enters,
-and the top-level `policy` array of `{state, choice}` rows, deterministic (one
-`choice` per state, never a randomised row), for every other undecided state
-reachable from the initial states under it, choosing the action that reaches
-those components. The checker rebuilds the chain the witness induces,
-recomputes its bottom components and their stationary values by its own exact
-solve, and accepts the refutation exactly when the induced long-run value
-violates the bound; a witness whose choice names no action of its state is
-`malformed` at `{"member": "policy"}`, and a witness whose induced value meets
-the bound is `inequality-fails` at the initial state. No row of the witness
-is randomised or history dependent, since a stationary deterministic
-scheduler attains the optimum of a long-run fraction. Under a fairness set the
+refutation uses [FR-413](FR-413-probabilistic-counterexample.md)'s existing
+`ProbabilisticCounterexample.scheduler` and subsystem `evidence`. Its
+`WitnessScheduler.entries` name the actual deterministic stationary choice
+at every undecided state reachable from the selected initial state under
+that scheduler. The evidence is a `long-run` certificate over the induced
+chain, not the proof over the every-action graph. Its component coverage and
+policy equations are checked on that chain; a zero-weight bottom class
+takes its unweighted fraction. No new certificate or witness member is added.
+
+The positive-attaining `components[].policy` of a mixed-component proof
+certifies `ρ_+`; it does not replace the refuting scheduler when the
+violating value is attained by a zero-weight sub-component. Transient
+routing to the selected zero-weight witness belongs to the actual
+`WitnessScheduler`, not to `zero_weight.policy`. The latter remains
+restricted to the witness's own zero-weight staying actions. The checker
+rebuilds the chain induced by the actual scheduler, derives its bottom
+components and stationary values by its own exact solve, and accepts a
+refutation only when the induced long-run value violates the bound. A choice
+that names no action of its state, a missing row for a reachable undecided
+state, or a randomized row is `malformed` at `{"member": "policy"}`; an
+induced value meeting the bound is `inequality-fails` at the initial state.
+For `TwoLoop` initially at A, the minimum refutation stays at A and has value
+0; the maximum refutation takes A to B and then stays at B and has value 1.
+The alternating positive-attaining proof policy has value 1/2 and refutes
+neither inclusive bound at 1/2. No row of the witness is history dependent,
+since a stationary deterministic scheduler attains the optimum of a long-run
+fraction. Under a fairness set the
 same witness shape is accepted only when every bottom component of the induced
 chain is fair for the set, which the checker decides by its own recomputation
 (FR-411); an unfair induced chain is rejected `inequality-fails` at the initial
@@ -595,10 +616,14 @@ infimum or supremum of a long-run fraction is not attained (FR-411), the
 refutation of the bound is a certificate of `kind` `upper` (refuting
 `>= t` by a bound `y < t` on the fair infimum) or `lower` (refuting `<= t` by
 a bound `x > t` on the fair supremum) over the long-run objective. It carries
-`components` exactly as above (each `value` the optimum `ρ_C`, with its
-gain–bias pair and `policy`), and `values`, `ranking` and top-level `policy`
-over the states outside the components, with each component state's value
-fixed at its component's `ρ_C`. The checker accepts an `upper` when `F(y) <=
+`components` exactly as above (each transported `value` is `ρ_pair`: `ρ_+`
+for a mixed weighted component and `ρ_C` otherwise, with its gain–bias pair
+and `policy`; a mixed component also carries `zero_weight`), and `values`,
+`ranking` and top-level `policy` over the states outside the components.
+Each component state's value is fixed at its component optimum `ρ_C`.
+For a mixed component this is the combined value computed by "Weighted
+long-run under every scheduler", not its transported `ρ_+`. The checker
+accepts an `upper` when `F(y) <=
 y` at every state outside the components and `y` at the initial states is on
 the refuting side of the threshold, and a `lower` when `x <= F(x)` at every
 named state with the ranking above, with `F` the one-step operator of the
@@ -613,10 +638,22 @@ certificate offered where the witness exists is accepted when it checks.
 subject takes each step's delay as the weight, and `weighted by R` takes the
 checked per-action weight `R(s, a)` of the claim (the weight unit FSL FR-199
 checks for a workload, here read per enabled action). Both use the witness and
-component shapes above with the reward `R(s, a) · ([P] − ρ_C)`; an action's
-weight is the weight of the step that leaves its state. A component all of
-whose recurrent classes have total weight 0 under `R` takes the unweighted
-fraction and its unweighted gain–bias pair (FR-411). A component that holds both positive-weight and zero-weight recurrent classes carries two per-class pairs in its entry, each with its own value: `value`, `gain`, `bias` and `policy` as above for the positive-weight classes, whose `value` is their weighted ratio `ρ_+` and whose equalities and inequalities use the reward `R(s, a) · ([P] − ρ_+)` with gain 0 at `ρ_+`; and `zero_weight` `{"value": "<ρ_0>", "gain": "<g>", "bias": [...], "policy": [...]}` for the zero-weight classes, whose `value` is their unweighted fraction `ρ_0` and whose equalities and inequalities use the unweighted reward `[P] − ρ_0` with gain 0 at `ρ_0`, each pair over the states of its own classes only. The checker derives which classes are which from the checked weights; a `zero_weight` member on a component with no zero-weight class, or its absence where one exists, is rejected `malformed` at `{"member": "components"}`. The component value used by the combination step is the larger of `ρ_+` and `ρ_0` under `maximum` and the smaller under `minimum`, computed by the checker and never carried. No weighted claim settles
+component shapes above with the reward `R(s, a) · ([P] − ρ_pair)`, where
+`ρ_pair` is `ρ_+` in a mixed component and `ρ_C` otherwise; an action's
+weight is the weight of the step that leaves its state. For a component `C` the checker derives, by its own graph code and from the checked weights: the staying actions `A_C(s)` of each state (the actions all of whose successors lie in `C`); an action's weight is 0 when every successor draw of it has weight 0. It derives the **zero-weight sub-components** of `C`, the maximal end components of the graph of the weight-0 actions in `A_C`, and for each such `Z` its staying actions `A_Z(s)`, the weight-0 actions of `A_C(s)` all of whose successors lie in `Z`. A state of `C` in no zero-weight sub-component belongs to none, even when every action it has is of weight 0. Under each scheduler, almost surely a behaviour that stays in `C` either takes an action of positive weight infinitely often and has its weighted reading, or from some step on takes only actions of one `A_Z` and has the unweighted reading of that suffix (FR-411, FR-407 "Directional long-run readings"). So the value of `C` is the smaller under `minimum`, and the larger under `maximum`, of the optimal weighted ratio `ρ_+` over the end components of `C` that hold an action of positive weight, and the optimal unweighted fraction `ρ_0` over the zero-weight sub-components.
+
+- A component with no staying action of positive weight is its own single zero-weight sub-component. Its entry is the unweighted gain–bias pair (FR-411) with `value` its unweighted fraction, and it carries no `zero_weight`.
+- A component with no zero-weight sub-component carries no `zero_weight`, and its entry is the weighted pair of the shapes above.
+- A component with a staying action of positive weight and at least one zero-weight sub-component is **mixed**. Its entry carries:
+  - **The weighted pair**: `value` `ρ_+`, `gain`, and `bias` and `policy` each with one row for every state of `C`. The equalities hold under the policy at every state of `C`, and the inequalities hold over every action of `A_C(s)`, for the reward `R(s, a) · ([P] − ρ_+)` with gain 0 at `ρ_+`. The checker also recomputes the recurrent classes of the chain the policy induces on `C` and requires at least one of them to select, with positive probability, an action of positive weight. A policy whose recurrent classes are all of weight 0 meets the equalities for every `ρ_+`, so this condition is what makes `ρ_+` attained. Without such a class the certificate is rejected `inequality-fails` at the least state key of `C`.
+  - **`zero_weight`** `{"value": "<ρ_0>", "gain": "<g>", "bias": [...], "policy": [...]}` for the unweighted reward `r_0(s) = [P](s) − ρ_0`, with gain 0 at `ρ_0`. Its `bias` has one row for every state of every zero-weight sub-component of `C` and no other row, in ascending state-key order. Its `policy` has one row for every state of exactly one zero-weight sub-component `Z*`, the witness, and no other row, each `choice` an action of `A_{Z*}(s)`. The checker requires:
+    - at every state `s` of every zero-weight sub-component `Z` and every action `a` of `A_Z(s)`, `g + h(s) <= r_0(s) + Σ P(s' | s, a) · h(s')` under `minimum` and `>=` under `maximum`;
+    - at every state of `Z*`, equality for the action of its `policy` row.
+
+    No other action enters: neither an action of positive weight nor a weight-0 action that leaves its `Z`. The inequalities put every zero-weight sub-component's optimum on the optimiser's side of `ρ_0`, and the equalities show a stationary policy inside `Z*` whose every recurrent class has unweighted fraction `ρ_0`; so `ρ_0` is the minimum (maximum) over the zero-weight sub-components of their optimal unweighted fraction. The two pairs may name the same states; each reads only its own `bias`.
+- The component value `ρ_C` used by the combination step ("Long-run combination values") is `min(ρ_+, ρ_0)` under `minimum` and `max(ρ_+, ρ_0)` under `maximum` for a mixed component, and the pair's `value` otherwise. It is computed by the checker and never carried.
+
+The following are rejected `malformed` at `{"member": "components"}` before any equation is checked: a `zero_weight` member on a component that is not mixed; its absence on a mixed component; a `zero_weight.bias` row for a state outside the zero-weight sub-components; a missing, duplicated or out-of-order `zero_weight.bias` row; and a weighted-pair `bias` that does not cover `C` exactly in ascending state-key order. Separately, `zero_weight.policy` rows must be in strictly ascending state-key order and cover exactly one zero-weight sub-component. A missing, duplicated or out-of-order policy row, a policy state set that is not exactly one zero-weight sub-component, or a `choice` outside `A_{Z*}(s)` is rejected `malformed` at `{"member": "policy"}`. A failed inequality or equality of either pair, or a gain other than 0, is rejected `inequality-fails` at the state. No weighted claim settles
 `unsupported` for naming `Every`, for a delay weight or for an action weight.
 
 **Replay of an initial-state verdict.** A refutation whose verdict is decided
@@ -694,8 +731,8 @@ the initial verdict unchanged. No other profile is refused for a cycle.
 | FR-412-AC-29 | Over a model whose initial state `s0` chooses between a fair component `C1` (value `1/2`) and a two-state cyclic region `R` outside every component that a fair scheduler leaves (it can enter `C1` from `R`), under a fairness set, a `maximum` `long-run` certificate with the component row for `C1`, a top-level `policy` and a `ranking` giving `C1`'s states rank 0, `R`'s states ranks 1 and 2 and `s0` rank 3, each non-component state having a positive-probability successor of smaller rank under its policy action, is accepted. The same certificate with `R`'s two states each ranked 1 and pointing at each other is rejected `rank-broken` at the first such state (the spurious fixed point in which `R` retains the mass); with `ranking` removed it is rejected `rank-missing` at the first unranked state; with a nonzero rank on a `C1` state, `rank-missing` at that state; the same certificate with a `ranking` and no fairness set, or under `workload`, is rejected `malformed` at `{"member": "ranking"}`. Under `minimum` each enabled action of a ranked state must have the smaller-ranked successor. | Test (TC-2115) |
 | FR-412-AC-30 | Over a model whose fair supremum of a long-run fraction is approached but not attained (a component action that must be taken with vanishing frequency), the refutation of `long_run_fraction holds(P) <= t` under a fairness set is a `lower` certificate carrying `components` (one entry per maximal fair end component, each `value` its `ρ_C`, gain–bias pair and `policy`), `values`, `ranking` and `policy`, and is accepted when `x <= F(x)` at every named state, the ranking progress holds and `x` at the initial states exceeds `t`; the refutation of `>= t` over the dual model is an `upper` certificate accepted when `F(y) <= y` and `y` at the initial states is below `t`. A bound on the wrong side of the threshold is rejected `threshold-missed` at the initial state; a missing, extra or duplicated component entry is rejected `malformed` at `{"member": "components"}` before any inequality is read; changing a component bias by `1/1000` is rejected `inequality-fails` at the state. | Test (TC-2115) |
 | FR-412-AC-31 | Over `Pair` (FR-411-AC-18) extended with a third maximal end component `C3` that no optimising scheduler enters, a `long-run` certificate with entries for `C1` and `C2` only is rejected `malformed` at `{"member": "components"}`, the entry for `C3` is required, and an entry for a state set that is not a maximal end component of the every-action graph (for example half of `C1`) is rejected the same way; under a fairness set under which `C3` holds no fair end component, the entry for `C3` is an extra entry and is rejected, while the entries are accepted without it. Entries out of ascending order of their least state key are rejected at the same member. | Test (TC-2115) |
-| FR-412-AC-32 | Over `Pair` with an action weight `R` (a declared weight `duration` of 1 on actions into `C1` and of 3 into `C2`) and over a timed `Pair` with `weighted by delay`, `long_run_fraction holds(P) weighted by duration >= 3/4` and `weighted by delay >= 3/4` under `Every` settle `proved` or `refuted` with the witness of FR-412-AC-27 and the component certificate of FR-412-AC-26 for the reward `R(s, a) · ([P] − ρ_C)`, whose value is the weighted ratio `π_C(R · [P]) / π_C(R)` of the recurrent class the scheduler stays in. A component whose every recurrent class has weight 0 takes the unweighted fraction with its unweighted gain–bias pair. No weighted `Every` request settles `unsupported` for naming `Every`, a delay weight or an action weight. | Test (TC-2115) |
-| FR-412-AC-33 | Over a component `C` of `Pair` (FR-412-AC-32) whose recurrent classes are `K1`, with total weight 2 under `R` and weighted ratio `ρ_+`, and `K0`, with total weight 0 and unweighted fraction `ρ_0`, the `maximum` weighted long-run entry for `C` carries `value` `ρ_+` with `gain`, `bias` and `policy` over the states of `K1`, and `zero_weight` with `value` `ρ_0` and its own `gain`, `bias` and `policy` over the states of `K0`. It is accepted when each pair's equalities (gain 0 at that pair's own value) and inequalities hold over its own classes; the component value the combination step reads is `max(ρ_+, ρ_0)`, and `min` under `minimum`. Omitting `zero_weight`, adding it to a component whose classes all have positive weight, or giving either pair states of the other's classes is rejected `malformed` at `{"member": "components"}`; changing a bias in either pair by `1/1000` is rejected `inequality-fails` at the state. | Test (TC-2115) |
+| FR-412-AC-32 | Over `Pair` with an action weight `R` (a declared weight `duration` of 1 on actions into `C1` and of 3 into `C2`) and over a timed `Pair` with `weighted by delay`, `long_run_fraction holds(P) weighted by duration >= 3/4` and `weighted by delay >= 3/4` under `Every` settle `proved` or `refuted` with the witness of FR-412-AC-27 and the component certificate of FR-412-AC-26 for the reward `R(s, a) · ([P] − ρ_pair)`, with `ρ_pair = ρ_+` in a mixed component and `ρ_C` otherwise, whose positive recurrent value is the weighted ratio `π_C(R · [P]) / π_C(R)` of the recurrent class the scheduler stays in. A component whose every recurrent class has weight 0 takes the unweighted fraction with its unweighted gain–bias pair. No weighted `Every` request settles `unsupported` for naming `Every`, a delay weight or an action weight. | Test (TC-2115) |
+| FR-412-AC-33 | Over `TwoLoop` (A not P and B P; at A a weight-0 self-loop and a weight-1 action to B, at B a weight-0 self-loop and a weight-1 action to A; one maximal end component whose zero-weight sub-components are {A} and {B}), the `minimum` weighted long-run entry carries `value` 1/2, `gain` 0, bias 0 at A and 1/2 at B, and policy (A: to B, B: to A), and `zero_weight` with `value` 0, `gain` 0, bias 0 at A and 0 at B, and the single policy row (A: self-loop). It is accepted with component value 0. The `maximum` entry carries the same weighted pair and `zero_weight` `value` 1 with the single policy row (B: self-loop), and is accepted with component value 1. The `minimum` entry with `zero_weight` `value` 1/2 is rejected `inequality-fails` at A. With `zero_weight` policy (B: self-loop) and `value` 0 it is rejected `inequality-fails` at B. A `zero_weight` policy with rows at both A and B is rejected `malformed` at `{"member": "policy"}`. A `zero_weight` bias without B, or a missing `zero_weight`, is rejected `malformed` at `{"member": "components"}`. A weighted pair with `value` 0 whose policy selects both self-loops is rejected `inequality-fails` at A (no recurrent class of positive weight). Initially at A, `long_run_fraction holds(P) weighted by R >= 1/2` is refuted by the separate FR-413 witness that stays at A (value 0); `<= 1/2` is refuted by the witness that takes A to B and stays at B (value 1). The positive-attaining proof policy alone refutes neither bound. | Test (TC-2115) |
 | FR-412-AC-34 | Certificate `identity.node_id` admits the exact canonical structural NodeId `{package: "pkg", path: ["claim", {package: "pkg", path: ["operand"], ordinal: 2}], ordinal: 7}` and rejects a path segment object missing any of `package`, `path` or `ordinal`, with an extra member, with an empty package, with an empty path, or with a mistyped member or nested segment. The checked-package-v2 `PathSegment` remains unchanged: a nested structural NodeId object used directly as a checked-package wire path segment is rejected; wire operands continue to use `NodeIndex`/`OperandSlot` as specified there. | Test |
 | FR-412-AC-35 | For a `conditional` `optimum` certificate whose reset process is built from a model with multiple canonical initial roots, the producer emits each reachable waiting state's complete FR-196 key with that root's index in the existing `state` member. When distinct initial roots reach the same waiting product state, their root-indexed keys are distinct and both are present in the certificate rows. | Test |
 | FR-412-AC-36 | In that multiple-root reset process, every `reset` choice in a `policy` row returns to the initial state identified by that row's root index. | Test |
@@ -708,6 +745,8 @@ the initial verdict unchanged. No other profile is refused for a cycle.
 | FR-412-AC-43 | The backend-provider schema admits each of `["enter-idle-delay"]`, `["idle-delay"]` and `["idle-observe"]` as a certificate policy choice, directly and within the existing exact-rational randomized wrapper. It rejects an empty or extended idle array, an unknown idle tag, an object-shaped idle alias, a one-alternative randomized wrapper, a malformed probability or an extra wrapper or alternative member. Existing transition, reset and fair-reset randomized forms retain their admission. Action enabledness and TS-5 continuation progress remain independent-checker obligations. | Test (TC-431) |
 | FR-412-AC-44 | `CertificateIdentity` admits all three required members `node_id`, `model` and `ordinal`, with `model` either null for an authored obligation without an owning domain package or its nonempty owner identity. It rejects an omitted member, empty or non-string/non-null model, malformed node or ordinal, and any extra identity member. A referenced subject model is not a replacement for a missing owner. | Test (TC-431) |
 | FR-412-AC-45 | For a two-root model in the `filament.probability-objective/dtmc-expected-reward/v1` profile with exact value 2 at one root and `+infinity` at the other because a positive reward is earned on every loop, the `kind: exact`, `minimum` certificate for `>= 1` carries rational value rows for finite states and exactly `{"positive_infinity": true}` for each infinite-valued state. Replay derives the finite and infinite values from its admitted graph and objective, computes the minimum as 2, and accepts. Marking the finite root as infinite or supplying a finite rational for the infinite root is rejected `inequality-fails` at that product state. For a `kind: exact`, `maximum` claim with a finite `<=` bound on the same roots, the checker uses the `+infinity` maximum and does not accept the claim. | Test (TC-361) |
+| FR-412-AC-46 | Over `SplitZero` (A not P, B P, D P; weight-0 actions A→{A: 1/2, B: 1/2}, B→A and a D self-loop; weight-1 actions B→D and D→A; zero-weight sub-components {A, B} with unweighted fraction 1/3 and {D} with 1), the `minimum` entry with weighted `value` 1, `zero_weight` `value` 1/3, bias (A 0, B 2/3, D 0) and witness policy (A: the branching action, B: to A) is accepted with component value 1/3, and `long_run_fraction holds(P) weighted by R >= 1/4` settles `proved`. `zero_weight` `value` 1/2 is rejected `inequality-fails` at a state of {A, B} for every bias. The `maximum` entry with `zero_weight` `value` 1, bias 0 at every zero-weight state and witness policy (D: self-loop) is accepted with component value 1. `>= 1/2` and `<= 3/4` settle `refuted`. | Test (TC-2115) |
+| FR-412-AC-47 | Over a component whose state S has only a weight-0 action leaving every zero-weight sub-component, and whose only zero-weight sub-component {Y} is entered only by an action of positive weight, the `zero_weight` bias and policy name Y alone and are accepted. A `zero_weight` bias row at S is rejected `malformed` at `{"member": "components"}`. Over a component with one zero-weight sub-component of unweighted fraction 1/2 and weighted optimum 1/3, a `maximum` weighted pair claiming `value` 9/10 with a policy that stays in weight-0 actions is rejected `inequality-fails` at the least state key of the component. | Test (TC-2115) |
 
 ### Conditional timed ratio qualification
 
