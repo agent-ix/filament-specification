@@ -3,7 +3,8 @@
 
 //! FR-336's closed conformance-corpus v1 structural contract.
 
-use std::path::Path;
+use std::collections::BTreeSet;
+use std::path::{Component, Path, PathBuf};
 
 use filament_verification_contracts::jcs_canonicalize;
 use ix_trace_rs::trace;
@@ -226,7 +227,8 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
     }
 }
 
-/// Only grounded Section 7 capabilities are in the partial coverage rollup.
+/// Authored Section 7 pairs have exact primary and consumer rollups.
+/// Presence in this structural rollup is not an execution or policy exemption.
 #[test]
 #[trace("FR-336-AC-1")]
 fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
@@ -244,11 +246,19 @@ fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
         .filter_map(|entry| entry["capability_id"].as_str())
         .filter(|id| id.starts_with("V1-BACK-"))
         .collect();
-    // BACK-015 and 016 are `tool` / `read-result` pairs, checked with the
-    // result-reader vectors below.
     assert_eq!(
         primary_back,
-        [&["V1-BACK-015", "V1-BACK-016"], capabilities.as_slice()].concat()
+        [
+            "V1-BACK-001",
+            "V1-BACK-002",
+            "V1-BACK-004",
+            "V1-BACK-010",
+            "V1-BACK-011",
+            "V1-BACK-014",
+            "V1-BACK-015",
+            "V1-BACK-016",
+            "V1-BACK-025",
+        ]
     );
 
     let language_rollup = corpus["coverage"]["consumer_rollups"]
@@ -264,7 +274,7 @@ fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
         .filter_map(Value::as_str)
         .filter(|id| id.starts_with("V1-BACK-"))
         .collect();
-    assert_eq!(rollup_back, capabilities);
+    assert_eq!(rollup_back, ["V1-BACK-010", "V1-BACK-011", "V1-BACK-025"]);
 
     for capability in capabilities {
         let cases: Vec<_> = vectors
@@ -1533,25 +1543,17 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
     );
 }
 
-/// V1-BACK capabilities 001 to 024 other than 015 and 016 have no vector. Each
-/// is recorded in the README's backend gap tables with a reason and an open
-/// key. BACK-005's former route-snapshot pair was removed and is a gap.
-/// BACK-025 is outside the range.
+/// Remaining V1-BACK rows have a recorded gap or ruled library/audit/IR
+/// disposition, not a guessed command vector. BACK-025 is outside this range.
 const BACK_GAP_IDS: &[&str] = &[
-    "V1-BACK-001",
-    "V1-BACK-002",
     "V1-BACK-003",
-    "V1-BACK-004",
     "V1-BACK-005",
     "V1-BACK-006",
     "V1-BACK-007",
     "V1-BACK-008",
     "V1-BACK-009",
-    "V1-BACK-010",
-    "V1-BACK-011",
     "V1-BACK-012",
     "V1-BACK-013",
-    "V1-BACK-014",
     "V1-BACK-017",
     "V1-BACK-018",
     "V1-BACK-019",
@@ -1569,13 +1571,479 @@ const BACK_GAP_IDS: &[&str] = &[
 fn is_located(vector: &Value) -> bool {
     let details = &vector["expected"]["details"];
     if vector["subject"]["operation"] == "read-result" {
-        details["member"].as_str().is_some_and(|member| !member.is_empty())
+        details["member"]
+            .as_str()
+            .is_some_and(|member| !member.is_empty())
     } else {
         details["locus"].is_object()
     }
 }
 
-const BACK_PAIR_IDS: &[&str] = &["V1-BACK-015", "V1-BACK-016"];
+const BACK_PAIR_IDS: &[&str] = &[
+    "V1-BACK-001",
+    "V1-BACK-002",
+    "V1-BACK-004",
+    "V1-BACK-010",
+    "V1-BACK-011",
+    "V1-BACK-014",
+    "V1-BACK-015",
+    "V1-BACK-016",
+];
+
+const CAPTURED_BACKEND_IDS: &[&str] = &[
+    "V1-BACK-001",
+    "V1-BACK-002",
+    "V1-BACK-004",
+    "V1-BACK-010",
+    "V1-BACK-011",
+    "V1-BACK-014",
+];
+
+fn captured_backend<'a>(corpus: &'a Value, id: &str) -> &'a Value {
+    corpus["vectors"]
+        .as_array()
+        .expect("vectors")
+        .iter()
+        .find(|vector| vector["id"] == id)
+        .unwrap_or_else(|| panic!("required captured vector {id}"))
+}
+
+fn backend_request(vector: &Value) -> (PathBuf, Value) {
+    let inputs: Vec<_> = vector["input"]["files"]
+        .as_array()
+        .expect("files")
+        .iter()
+        .filter(|file| file["kind"] == "input")
+        .collect();
+    assert_eq!(inputs.len(), 1, "one complete command request");
+    let relative = PathBuf::from(inputs[0]["path"].as_str().expect("request path"));
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    let document =
+        serde_json::from_slice(&std::fs::read(root.join(&relative)).expect("request bytes"))
+            .expect("request JSON");
+    (relative, document)
+}
+
+#[test]
+fn captured_backend_prove_values_preserve_selection_and_sibling_terminals() {
+    let corpus = parsed(FIXTURE);
+    for capability in ["V1-BACK-001", "V1-BACK-002", "V1-BACK-014"] {
+        let count = corpus["vectors"]
+            .as_array()
+            .expect("vectors")
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability)
+            .count();
+        assert_eq!(
+            count, 4,
+            "source/package positive and refusal for {capability}"
+        );
+        for class in ["positive", "refusal"] {
+            let source = captured_backend(&corpus, &format!("{capability}-{class}-source"));
+            let package = captured_backend(&corpus, &format!("{capability}-{class}-package"));
+            assert_eq!(
+                source["expected"], package["expected"],
+                "whole public source/package output"
+            );
+            assert_eq!(
+                source["subject"],
+                json!({"consumer_type":"tool","operation":"prove"})
+            );
+            assert_eq!(source["expected"]["disposition"], "value");
+        }
+    }
+    let terminal = json!({"backend":"value-checker","basis":{"type":"exhaustive"},
+        "cause":null,"certification":"uncertified","result":"proved","settled_by":"result"});
+    for route in ["source", "package"] {
+        let positive = &captured_backend(&corpus, &format!("V1-BACK-001-positive-{route}"))["expected"]
+            ["value"];
+        assert_eq!(positive["format"], "filament-outcome/1");
+        assert_eq!(positive["operation"], "prove");
+        assert_eq!(positive["category"], "success");
+        assert_eq!(
+            positive["aggregate"],
+            json!({"status":"complete","gaps":[]})
+        );
+        assert_eq!(positive["items"].as_array().expect("items").len(), 1);
+        assert_eq!(positive["items"][0]["record"], terminal);
+        assert_eq!(positive["items"][0]["request"]["backend"], "value-checker");
+        assert_eq!(positive["items"][0]["request"]["kind"], "value-validity");
+        assert_eq!(
+            positive["items"][0]["request"]["candidates"],
+            json!({"type":"set","backends":["value-checker"]})
+        );
+        for capability in ["V1-BACK-002", "V1-BACK-014"] {
+            assert_eq!(
+                positive,
+                &captured_backend(&corpus, &format!("{capability}-positive-{route}"))["expected"]["value"],
+                "shared capture, no invented second execution"
+            );
+        }
+        let unsupported = &captured_backend(&corpus, &format!("V1-BACK-001-refusal-{route}"))["expected"]
+            ["value"];
+        assert_eq!(unsupported["category"], "unsupported");
+        assert_eq!(
+            unsupported["items"]
+                .as_array()
+                .expect("unsupported items")
+                .len(),
+            1
+        );
+        assert_eq!(
+            unsupported["items"][0]["request"]["claim"],
+            positive["items"][0]["request"]["claim"]
+        );
+        assert_eq!(
+            unsupported["items"][0]["request"]["backend"],
+            "contract-checker"
+        );
+        assert_eq!(
+            unsupported["items"][0]["request"]["candidates"],
+            json!({"type":"set","backends":[]})
+        );
+        assert_eq!(
+            unsupported["items"][0]["record"],
+            json!({"settled_by":"disposition","result":"unsupported",
+            "diagnostic":{"code":"unsupported_projection","cause":"unsupported-requested-capability","detail":{"kind":"value-validity"}}})
+        );
+        assert_eq!(
+            unsupported["items"][0]["accounting"],
+            json!({"request_index":0,"settled_by":"disposition"})
+        );
+        assert_eq!(
+            unsupported,
+            &captured_backend(&corpus, &format!("V1-BACK-014-refusal-{route}"))["expected"]["value"]
+        );
+        let sibling = &captured_backend(&corpus, &format!("V1-BACK-002-refusal-{route}"))["expected"]
+            ["value"];
+        assert_eq!(sibling["category"], "refusal");
+        assert_eq!(sibling["items"].as_array().expect("sibling items").len(), 2);
+        assert_eq!(
+            sibling["items"][0], positive["items"][0],
+            "complete supported sibling is unchanged"
+        );
+        assert_eq!(sibling["items"][1]["request_index"], 1);
+        assert_eq!(sibling["items"][1]["request"]["backend"], "absent");
+        assert_eq!(
+            sibling["items"][1]["request"]["claim"],
+            positive["items"][0]["request"]["claim"]
+        );
+        assert_eq!(
+            sibling["items"][1]["record"],
+            json!({"settled_by":"disposition",
+            "diagnostic":{"code":"invalid_capability","cause":"unknown-backend","detail":{"backend":"absent"}}})
+        );
+        assert_eq!(
+            sibling["items"][1]["accounting"],
+            json!({"request_index":1,"settled_by":"disposition"})
+        );
+        assert_eq!(
+            sibling["aggregate"],
+            json!({"status":"incomplete","gaps":[{"reason":"not-proved","request_index":1,"result":"invalid-request"}]})
+        );
+    }
+}
+
+#[test]
+fn captured_backend_runtime_values_keep_typed_results_and_owned_zero_work() {
+    let corpus = parsed(FIXTURE);
+    let count = corpus["vectors"]
+        .as_array()
+        .expect("vectors")
+        .iter()
+        .filter(|vector| vector["capability_id"] == "V1-BACK-004")
+        .count();
+    assert_eq!(
+        count, 16,
+        "all four families and both routes have positive/adverse cases"
+    );
+    for (family, expected) in [
+        ("boolean", json!({"type":"boolean","value":true})),
+        (
+            "integer",
+            json!({"type":"integer","value":"12345678901234567890123"}),
+        ),
+        (
+            "rational",
+            json!({"type":"rational","numerator":"2","denominator":"3"}),
+        ),
+        (
+            "collection",
+            json!({"type":"sequence","elements":[{"type":"integer","value":"3"},{"type":"integer","value":"1"},{"type":"integer","value":"2"}]}),
+        ),
+    ] {
+        for class in ["positive", "refusal"] {
+            let source = captured_backend(&corpus, &format!("V1-BACK-004-{class}-{family}-source"));
+            let package =
+                captured_backend(&corpus, &format!("V1-BACK-004-{class}-{family}-package"));
+            assert_eq!(
+                source["expected"], package["expected"],
+                "full typed output equality"
+            );
+        }
+        for route in ["source", "package"] {
+            let positive =
+                captured_backend(&corpus, &format!("V1-BACK-004-positive-{family}-{route}"));
+            let adverse =
+                captured_backend(&corpus, &format!("V1-BACK-004-refusal-{family}-{route}"));
+            assert_eq!(
+                positive["subject"],
+                json!({"consumer_type":"runtime","operation":"run"})
+            );
+            let completed = &positive["expected"]["value"];
+            assert_eq!(completed["format"], "filament-outcome/1");
+            assert_eq!(completed["operation"], "execute");
+            assert_eq!(completed["category"], "success");
+            assert_eq!(
+                completed["result"],
+                json!({"kind":"completed","value":expected})
+            );
+            let incomplete = &adverse["expected"]["value"];
+            assert_eq!(incomplete["category"], "incomplete");
+            assert_eq!(incomplete["last_stage"], "S6a");
+            assert_eq!(incomplete["diagnostics"], json!([]));
+            assert_eq!(incomplete["items"], json!([]));
+            assert_eq!(
+                incomplete["result"],
+                json!({"kind":"incomplete","limit":{"kind":"work_units","field":"work_units","bound":"0","counter":"1","setting":"accounting.work_units"}})
+            );
+            let (_, positive_request) = backend_request(positive);
+            let (_, mut adverse_request) = backend_request(adverse);
+            assert!(
+                positive_request["request"]["call"]
+                    .get("accounting")
+                    .is_none()
+            );
+            assert_eq!(
+                adverse_request["request"]["call"]["accounting"],
+                json!({"work_units":0})
+            );
+            adverse_request["request"]["call"]
+                .as_object_mut()
+                .expect("call")
+                .remove("accounting");
+            assert_eq!(
+                positive_request, adverse_request,
+                "only the owned zero-work setting differs"
+            );
+            assert!(positive_request["request"].get("engine").is_none());
+        }
+    }
+}
+
+#[test]
+fn captured_backend_exports_keep_complete_accounting_and_real_adverse_boundaries() {
+    let corpus = parsed(FIXTURE);
+    for capability in ["V1-BACK-010", "V1-BACK-011"] {
+        let count = corpus["vectors"]
+            .as_array()
+            .expect("vectors")
+            .iter()
+            .filter(|vector| vector["capability_id"] == capability)
+            .count();
+        assert_eq!(count, 8, "both targets/routes have positive/adverse cases");
+        for target in ["tla", "lean"] {
+            for class in ["positive", "refusal"] {
+                let source =
+                    captured_backend(&corpus, &format!("{capability}-{class}-{target}-source"));
+                let package =
+                    captured_backend(&corpus, &format!("{capability}-{class}-{target}-package"));
+                assert_eq!(
+                    source["expected"], package["expected"],
+                    "complete export result equality"
+                );
+                assert_eq!(
+                    source["subject"],
+                    json!({"consumer_type":"language","operation":"export"})
+                );
+                assert_eq!(
+                    source["expected"]["value"]["kind"], "exported",
+                    "owned adapter result, no fabricated outer envelope"
+                );
+            }
+            for route in ["source", "package"] {
+                let positive =
+                    captured_backend(&corpus, &format!("{capability}-positive-{target}-{route}"));
+                let adverse =
+                    captured_backend(&corpus, &format!("{capability}-refusal-{target}-{route}"));
+                let export = &positive["expected"]["value"]["export"];
+                let failed = &adverse["expected"]["value"]["export"];
+                assert_eq!(export["status"], "assembled");
+                assert_eq!(export["target_family"], target);
+                let profile = if target == "tla" {
+                    "filament.output.tla2/v1"
+                } else {
+                    "filament.output.lean4/v1"
+                };
+                assert_eq!(export["mapping_profile_id"], profile);
+                assert_eq!(export["package"]["target_profile"], profile);
+                let records = export["records"].as_array().expect("complete accounting");
+                assert_eq!(records.len(), 1);
+                assert!(failed.get("package").is_none());
+                assert!(failed.get("target_text").is_none());
+                let (_, mut positive_request) = backend_request(positive);
+                let (_, mut adverse_request) = backend_request(adverse);
+                if capability == "V1-BACK-010" {
+                    let (length, regions) = if target == "tla" {
+                        (2621, json!([[2319, 2397], [2581, 2614]]))
+                    } else {
+                        (5307, json!([[4601, 4739], [4923, 5009], [5193, 5251]]))
+                    };
+                    assert_eq!(
+                        export["target_text"].as_str().expect("target text").len(),
+                        length
+                    );
+                    assert_eq!(
+                        records[0],
+                        json!({"obligation":"Low","disposition":"preserved","conditions":[],"causes":[],"regions":regions})
+                    );
+                    assert_eq!(failed["status"], "incomplete");
+                    assert_eq!(failed["records"], json!([]));
+                    assert_eq!(
+                        failed["cause"],
+                        json!({"type":"limit-reached","limit":"output_bytes","setting":"export.output_bytes","value":length-1})
+                    );
+                    assert!(
+                        positive_request["request"]["export"]
+                            .get("limits")
+                            .is_none()
+                    );
+                    assert_eq!(
+                        adverse_request["request"]["export"]["limits"],
+                        json!({"export.output_bytes":length-1})
+                    );
+                    adverse_request["request"]["export"]
+                        .as_object_mut()
+                        .expect("export")
+                        .remove("limits");
+                } else {
+                    assert_eq!(records[0]["obligation"], "SlowEnough");
+                    assert_eq!(records[0]["disposition"], "unrepresented");
+                    assert_eq!(records[0]["conditions"], json!([]));
+                    assert_eq!(records[0]["regions"], json!([]));
+                    let causes = records[0]["causes"]
+                        .as_array()
+                        .expect("unrepresented causes");
+                    assert_eq!(causes.len(), 2);
+                    for cause in causes {
+                        assert_eq!(cause["kind"], "target-unrepresentable");
+                        assert_eq!(cause["target"], target);
+                        assert!(cause["locus"].is_object());
+                    }
+                    assert_eq!(failed["status"], "refused");
+                    assert_eq!(failed["records"], export["records"]);
+                    assert_eq!(failed["refusal"]["code"], "unsupported_projection");
+                    assert_eq!(failed["refusal"]["cause"], "below-fidelity-floor");
+                    assert_eq!(
+                        failed["refusal"]["failing"], export["records"],
+                        "the actual unrepresented obligation names the failure"
+                    );
+                    assert_eq!(
+                        positive_request["request"]["export"]["minimum_fidelity"],
+                        "any"
+                    );
+                    assert!(
+                        adverse_request["request"]["export"]
+                            .get("minimum_fidelity")
+                            .is_none()
+                    );
+                    positive_request["request"]["export"]
+                        .as_object_mut()
+                        .expect("export")
+                        .remove("minimum_fidelity");
+                }
+                assert_eq!(
+                    positive_request, adverse_request,
+                    "one real negative boundary changes"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn captured_backend_vectors_list_the_exact_public_request_file_closure() {
+    let corpus = parsed(FIXTURE);
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    let cases: Vec<_> = corpus["vectors"]
+        .as_array()
+        .expect("vectors")
+        .iter()
+        .filter(|vector| {
+            CAPTURED_BACKEND_IDS.contains(&vector["capability_id"].as_str().expect("capability"))
+        })
+        .collect();
+    assert_eq!(cases.len(), 44, "only the six captured capability families");
+    for vector in cases {
+        let (request_path, document) = backend_request(vector);
+        let request = &document["request"];
+        let directory = request_path.parent().expect("request directory");
+        let paths: Vec<_> = vector["input"]["files"]
+            .as_array()
+            .expect("files")
+            .iter()
+            .map(|file| PathBuf::from(file["path"].as_str().expect("file path")))
+            .collect();
+        let listed: BTreeSet<_> = paths.iter().cloned().collect();
+        assert_eq!(paths.len(), listed.len(), "listed paths unique");
+        for path in &listed {
+            assert!(path.is_relative());
+            assert!(
+                !path
+                    .components()
+                    .any(|part| matches!(part, Component::ParentDir))
+            );
+            assert!(root.join(path).is_file(), "{} exists", path.display());
+        }
+        let mut required = BTreeSet::from([request_path.clone()]);
+        for file in [
+            request["program"]["source"]["file"].as_str(),
+            request["package"]["file"].as_str(),
+            request["package"]["equality"].as_str(),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            required.insert(directory.join(file));
+        }
+        for model in request["models"].as_array().expect("models") {
+            required.insert(directory.join(model["source"]["file"].as_str().expect("model file")));
+        }
+        if let Some(handoff) = request["package"]["directory"].as_str() {
+            let handoff = directory.join(handoff);
+            for file in [
+                "checked-package.json",
+                "dependencies.json",
+                "equality.json",
+                "identities.json",
+                "inventory.json",
+                "selection.json",
+            ] {
+                required.insert(handoff.join(file));
+            }
+            let selection: Value = serde_json::from_slice(
+                &std::fs::read(root.join(&handoff).join("selection.json")).expect("real selection"),
+            )
+            .expect("selection JSON");
+            required.insert(
+                handoff.join(
+                    selection["package"]["unit"]
+                        .as_str()
+                        .expect("selected source"),
+                ),
+            );
+        }
+        assert!(request.get("libraries").is_none());
+        assert!(request.get("documents").is_none());
+        assert_eq!(
+            listed, required,
+            "{} has every exact transitive input, including package equality",
+            vector["id"]
+        );
+    }
+}
 
 #[test]
 #[trace("FR-336-AC-1")]
@@ -1617,7 +2085,19 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
             let id = vector["id"].as_str().expect("vector id");
             let expected = &vector["expected"];
             if vector["class"] == "refusal" {
-                assert_eq!(expected["disposition"], "refusal", "{id}");
+                if CAPTURED_BACKEND_IDS.contains(capability) {
+                    assert_eq!(expected["disposition"], "value", "{id}");
+                    let value = &expected["value"];
+                    match vector["subject"]["operation"].as_str().expect("operation") {
+                        "prove" | "run" => {
+                            assert_eq!(value["format"], "filament-outcome/1", "{id}")
+                        }
+                        "export" => assert_eq!(value["kind"], "exported", "{id}"),
+                        operation => panic!("unexpected backend command {operation}: {id}"),
+                    }
+                } else {
+                    assert_eq!(expected["disposition"], "refusal", "{id}");
+                }
             }
             if expected["disposition"] == "refusal" {
                 for member in ["code", "cause"] {
@@ -1628,7 +2108,10 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
                         "{id} has a nonempty {member}"
                     );
                 }
-                assert!(is_located(vector), "{id} has a locus or, for a result read, a member");
+                assert!(
+                    is_located(vector),
+                    "{id} has a locus or, for a result read, a member"
+                );
             }
         }
     }
@@ -1647,7 +2130,9 @@ fn backend_vectors_001_to_024_have_pairs_or_recorded_gaps() {
 
     // No vector may claim the removed unrouted-verb refusal.
     assert!(
-        !vectors.iter().any(|vector| vector["expected"]["cause"] == "operation-not-routed"),
+        !vectors
+            .iter()
+            .any(|vector| vector["expected"]["cause"] == "operation-not-routed"),
         "prove and generate are routed; no vector expects operation-not-routed"
     );
 }

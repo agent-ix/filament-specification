@@ -1,0 +1,1 @@
+{"format":"native-prove/1","request":{"models":[],"program":{"source":{"file":"vv01.native","authority":"conformance","identity":"backend-vv01","document":"BackendVV01","formal_revision":1}},"items":[{"claim":"VV01","kind":"value-validity","backend":"value-checker"},{"claim":"VV01","kind":"value-validity","backend":"absent"}]}}

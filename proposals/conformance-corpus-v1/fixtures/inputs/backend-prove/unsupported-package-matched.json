@@ -1,0 +1,1 @@
+{"format":"native-prove/1","request":{"models":[],"package":{"directory":"handoff-matched"},"items":[{"claim":"VV01","kind":"value-validity","backend":"contract-checker"}]}}

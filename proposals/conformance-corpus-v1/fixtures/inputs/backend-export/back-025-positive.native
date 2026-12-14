@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile m = "filament.model.complete/v1";
+model Counter = "example/plan-counter";
+invariant Low using m on Counter::Counter at current { self.value >= 0 }

@@ -1,0 +1,1 @@
+{"format":"native-run/1","request":{"call":{"accounting":{"work_units":0},"arguments":[{"parameter":"x","value":{"type":"integer","value":"12345678901234567890123"}}],"function":"Number"},"models":[],"program":{"source":{"authority":"test","document":"BackendValues","file":"values.native","formal_revision":1,"identity":"backend004:values"}}}}
