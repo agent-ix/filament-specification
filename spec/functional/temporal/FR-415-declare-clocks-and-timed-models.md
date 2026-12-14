@@ -474,11 +474,17 @@ disjunction in a guard is a union of convex constraints.
 
 The checked package (FR-322 "Clause nodes") builds the guard, the reset to a
 constant, the invariant and the constraint of the sections above, and excludes
-three forms by rule: a guard disjunct that
-reads no clock (a disjunct is a package part only when it holds a clock
-constraint), a clock write that is not a reset to a constant (a
+three forms by rule: an unscoped guard disjunct that
+reads no clock and carries no scoped family, a clock write that is not a reset to a constant (a
 whole-collection write of a clock collection and `self.v = absent`), and a
 selection reset whose condition reads the data part of the selected element.
+A top-level part containing a scoped family needs no own clock constraint;
+a data-only alternative inside that authenticated family is admitted as a
+predicate-only child, as FR-322 "Scoped guard families" specifies. The
+unscoped top-level `self.x >= 1 ms or self.versionNumber > 0` remains
+refused (`GJ-01`). The existing flat quantified atomic case continues to
+use the unchanged FR-415-AC-24 and FR-322-AC-479 layout; grouped bodies use
+the scoped carrier of FR-415-AC-33.
 The language rules above are unchanged: FR-415-AC-7, AC-11, AC-12 and AC-14 and
 TC-367 CK-15 to CK-20 state what those forms mean in the language
 (`self.v = absent`, `self.ts = sequence[...]` or `filter(...)`,
@@ -578,6 +584,7 @@ work limit was reached.
 | FR-415-AC-30 | `time Missing::Pair dense unit ms` and `time M::Missing dense unit ms` refuse `missing_declaration`/`missing-name` at the absent segment. `time M::Count dense unit ms`, where `Count` is a scalar or record value type, and an object-type binding outside M's authenticated selected model refuse `ill_typed`/`type-mismatch` at the owner segment. Two candidate model nodes for the selected object-type declaration refuse `ambiguous_declaration`/`ambiguous-name` there. | Test (TC-367) |
 | FR-415-AC-31 | In a clock-free model `M` with `Pair` and `Node`, `time M::Pair tick M::Pair::step period 1 ms unit ms` is admitted with the tick operation anchor's context and timed root's model both `Pair`'s node. A tick anchor whose context is `Node` refuses `missing_declaration`/`missing-name` at the operation name. Adding a second time member for `M::Node` refuses `invalid_timed_model`/`duplicate-time-source`; adding a clock under the tick source retains `clock-without-dense-time`. One-segment source-object time forms are unchanged, and `SourceObject::T` with no model alias `SourceObject` refuses `missing_declaration`/`missing-name` at `SourceObject`. | Test (TC-367) |
 | FR-415-AC-32 | A checked timed root selecting Pair admits its world's Node clock-place rows, Node operation guard/reset/urgency anchors, and an item over Node. Clock paths join through their actual declaring types under the authenticated selected-model resolution; base and point-qualified operation anchors keep equal exact context and operation identities. The item's model subject and over-type remain those of the selected world, not a Pair-only world. Substituting a foreign/unselected declaring type, operation context or over-type refuses at its existing malformed-clock-place, timed-node-reference or item-subject/type check, respectively; equal spelling alone never establishes membership. | Test (TC-367) |
+| FR-415-AC-33 | The grouped guard `forall(e in self.us: e.x < 5 ms or e.x > 7 ms)` is true for `[3 ms, 9 ms]` and false for `[3 ms, 6 ms]`; `exists` is true for `[6 ms, 9 ms]` and false for `[6 ms]`. Its checked form is FR-322's scoped `families` carrier with union per selected slot before quantification, including over unbounded collections; it retains the original authenticated collection and owner. Nested quantifiers retain their distinct scopes, and a data-only alternative inside that scope needs no fabricated clock constraint. Empty collections make `forall` true and `exists` false. Atomic AC-24 and the bounded layout are unchanged. | Test |
 
 ## Dependencies
 

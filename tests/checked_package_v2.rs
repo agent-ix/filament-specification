@@ -21708,10 +21708,15 @@ fn tc_233_a_reordered_graph_keeps_every_structural_key() {
         if nodes.iter().any(|node| node.get("recursion_group").is_some()) {
             continue;
         }
-        // FR-322-AC-95 excludes these two: their clock-clause and slot
-        // applications are joined by the timed oracles (TC-367), which the
-        // shared simulated reader does not carry.
-        if matches!(name.as_str(), "positive-timed-clause-nodes.json" | "positive-timed-slot-nodes.json") {
+        // Timed joins use their dedicated oracles (TC-367), outside this
+        // shared simulated reader. The scoped guard fixture additionally
+        // has an actual strict-reader node-order control in
+        // filament-contract-ir/tests/conformance_fspec/guard_families.rs:
+        // authored_scoped_guard_reordering_keeps_original_keys_and_meaning.
+        // That control admits published, reversed and structurally sorted
+        // records, remapping paired rows and local document-held indexes
+        // while retaining original node bytes, structural keys and model.
+        if matches!(name.as_str(), "positive-timed-clause-nodes.json" | "positive-timed-slot-nodes.json" | "positive-guard-families.json") {
             continue;
         }
         fixtures.push(name.clone());
@@ -21768,7 +21773,7 @@ fn tc_233_a_reordered_graph_keeps_every_structural_key() {
     ] {
         assert!(fixtures.iter().any(|name| name == required), "{required} is reordered and read");
     }
-    assert_eq!(fixtures.len(), 13, "every published positive fixture with no recursion group but the two timed exclusions");
+    assert_eq!(fixtures.len(), 13, "all generic-reader positives; the three exact timed fixtures use their dedicated controls");
 }
 
 /// FR-322-AC-282 (TC-233 `NI-14`): an index segment resolves against the graph

@@ -34,7 +34,11 @@ The slot domain is the application `filament.op.option.slots`, with form
 
 1. a reference to the `clock_place` template node of the collection's
    element place, the place whose last path step is the quantified `slot`
-   step: the same node that the `present(e)` in the body references;
+   step: the same node that the `present(e)` in the body references. In a
+   scoped guard family (FR-322 "Scoped guard families"), a descendant clock
+   place may instead have field, tuple or union steps after that last slot;
+   the slot domain still names exactly the collection prefix through that
+   slot, never those trailing steps;
 2. the owner term, as for `present(p)`;
 3. one term for each `slot` step of that path except the last, in path
    order, each of its selector's domain. A collection directly under a field
@@ -78,23 +82,34 @@ under these checks:
   `slot` steps of its `clock_place` node's path, `s >= 1`. Any other count
   refuses `ill_typed`/`operator-ineligible` at `/body/arguments`. A first
   argument that is not a `clock_place` node whose path ends in a `slot` step
+  (or a descendant-clock path admitted for a scoped family as above)
   refuses `ill_typed`/`operator-ineligible` at `/body/arguments/0`.
 - An owner term not of the owner type, or a slot term not of its step's
   selector domain, refuses `ill_typed`/`type-mismatch` at that argument.
+  These independent argument-type checks SHALL precede the scoped family
+  identity join. An owner or outer selector of the correct type but the
+  wrong identity SHALL instead fail FR-322's family join at the first
+  offending reference target, as `invalid_package`/`timed-node-reference`.
 - A quantifier over a slot domain whose binder parameter's `semantic_type`
   is not `D` refuses `ill_typed`/`type-mismatch` at the binder.
 - When the place path ends in a `slot` step and its preceding resolved-path
   row supplies the collection bound, a `collection_bounds` result type SHALL
   use that row's declared maximum. A different maximum refuses
   `ill_typed`/`operator-ineligible` at `/body/result_type`.
-- A `filament.op.option.slots` application anywhere other than operand 0 of
-  `forall` or `exists` is refused by the catalog constraint
+- A `filament.op.option.slots` application consumed by an operation anywhere
+  other than operand 0 of `forall` or `exists` is refused by the catalog constraint
   `quantifier_domain_only` below: the reader refuses, at the consuming
   application's `/body/arguments/{k}` pointer, `k` being the argument
   position that references the slot-domain node, `ill_typed`/`operator-ineligible`.
   This covers every consuming operation (`count`, `filter`, `contains`,
   `sum` and every non-quantifier operation) and operand 1 or later of
   `forall` and `exists`.
+- A scoped guard family's `domain` reference is an additional admitted
+  structural consumer, authenticated by FR-322. It does not authorize any
+  additional consuming operation or relax the checks above. For a
+  descendant-clock path, the result bounds come from the collection row
+  immediately before the final slot step; trailing path steps contribute
+  neither selectors nor cardinality.
 
 ### Operation catalog entry
 
@@ -117,11 +132,13 @@ catalog's own shape:
   checks above.
 - **Result form** `set`: `Set<D>`, or the `collection_bounds` node over it.
 - **Laws** none; **mode** null; **member** null; **leaves** null.
-- **`quantifier_domain_only`**: the result is admitted only where it is
+- **`quantifier_domain_only`**: at an operation consumer, the result is admitted only where it is
   operand 0 (the `collection_kind` operand) of `filament.op.collection.forall`
   or `filament.op.collection.exists`; the `collection_kind` group of those two
   entries admits `set` already, so their own entries are unchanged, and the
   constraint is checked at the consumer, at `/body/arguments/{k}`.
+  FR-322's scoped family `domain` is a structural consumer and has its own
+  exact domain/binder/owner checks.
 
 The V2 schema's `OperationIdentity` enum SHALL list `filament.op.option.slots`
 in the same release as this catalog entry: the schema enumerates exactly the
@@ -135,6 +152,7 @@ The rule that refuses a non-collection first operand
 | --- | --- | --- |
 | FR-772-AC-1 | FR-760-AC-1's package whose `forall` operand 0 is the `filament.op.option.slots` application over `q`'s element `clock_place` node and `self`, with no outer slot term, `result_type` the `collection_bounds` `[0, 2]` node over `Set<Integer>`, path `["expression","presence_read",A1,A2,"filament.op.option.slots","slots",R]` (`A1` the operand segment of the `clock_place` node, `A2` of `self`, `R` of the result type), and binder parameter typed `Integer`, is admitted by the strict reader. The place path is `field q` followed by its terminal `slot`: the resolved row for `field q` carries `collection_kind: sequence`, `minimum: "0"`, and `maximum: "2"`; the terminal slot row carries `collection_kind: none`, `minimum: ""`, and `maximum: ""`. The same package with an `exists` quantifier and a second quantifier over `self.q` at `self` has one slot-domain node, by structural identity. | Test (TC-1862) |
 | FR-772-AC-2 | Negative: the slot-domain application with an extra slot term or with no owner refuses `ill_typed`/`operator-ineligible` at `/body/arguments`; with operand 0 a `scalar_type` node, at `/body/arguments/0`; with the binder typed `Boolean`, `ill_typed`/`type-mismatch` at the binder; when the field row for `field q` plus terminal `slot` declares maximum `2` but the `collection_bounds` result type is `[0, 3]`, `ill_typed`/`operator-ineligible` at `/body/result_type`; used as operand 0 of `filament.op.collection.count`, `ill_typed`/`operator-ineligible` at the `count` application's `/body/arguments/0` (`quantifier_domain_only`); and a slot-domain path that embeds the `clock_place` `node_id` object refuses `malformed_wire` at that path segment. | Test (TC-1862) |
+| FR-772-AC-3 | A scoped guard family's domain over `self.us` may reference a slot-domain application whose place path is `field us`, `slot`, `field x`; the reader authenticates exactly the `us` collection prefix and the actual owner, selector type, outer selector arguments and collection bounds. An owner argument of type `Boolean`, or a Boolean outer selector for an Integer slot, first refuses `ill_typed`/`type-mismatch` at that argument. By contrast, a well-typed domain on owner `A` with a child read on distinct same-typed owner `B`, or a well-typed outer selector with a different identity from the family prefix, refuses `invalid_package`/`timed-node-reference` at the first offending reference target under FR-322-AC-569. Bounds taken from a trailing field rather than the collection row refuse `ill_typed`/`operator-ineligible` at `/body/result_type`. The same slots node remains ineligible as operand 0 of `count` or a later operand of `forall`/`exists`. | Test |
 
 ## Dependencies
 
