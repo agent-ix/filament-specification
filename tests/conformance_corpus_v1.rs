@@ -61,6 +61,23 @@ fn v1_capabilities(prefix: &str) -> Vec<String> {
         .collect()
 }
 
+fn protocol_adverse_class<'a>(capability: &str, readme: &'a str) -> Option<&'a str> {
+    let section = readme
+        .split("## Decided recording-obligation wires")
+        .nth(1)
+        .expect("recording-obligation decisions table exists");
+    let row = section
+        .lines()
+        .find(|line| line.starts_with(&format!("| {capability} |")));
+    let row = row?;
+    match row.split('|').nth(2).map(str::trim) {
+        Some("`refusal`") => Some("refusal"),
+        Some("`incomplete`") => Some("incomplete"),
+        Some("`violation`") => Some("violation"),
+        other => panic!("{capability} has unsupported README adverse class {other:?}"),
+    }
+}
+
 const WRONG_WIRE_ID: &str = "V1-TOOL-002-refusal-prove-wrong-wire";
 
 fn v1_evidenced_tool_capabilities() -> [&'static str; 3] {
@@ -2886,10 +2903,10 @@ fn protocol_loop_vectors_have_complete_oracles() {
     assert_eq!(ill_typed["diagnostics"][0]["locus"]["kind"], "region");
 }
 
-/// Every protocol capability is either a published positive/refusal pair or
+/// Every protocol capability is either a published positive/adverse pair or
 /// an explicit README gap, never silently omitted or claimed both ways.
 #[test]
-#[trace("FR-336-AC-1")]
+#[trace("FR-336-AC-1", "FR-059-AC-11")]
 fn every_protocol_capability_has_vectors_or_a_documented_gap() {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors are an array");
@@ -2911,6 +2928,7 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
             .count();
         let gap = readme
             .lines()
+            .take_while(|line| *line != "## Decided recording-obligation wires")
             .find(|line| line.starts_with(&format!("| {capability} |")));
 
         if gap.is_some() {
@@ -2918,17 +2936,52 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
             assert_eq!(primary_count, 0, "{capability} gap has no primary row");
         } else {
             assert_eq!(primary_count, 1, "{capability} pair has one primary row");
-            for class in ["positive", "refusal"] {
+            let adverse_class = protocol_adverse_class(&capability, readme);
+            let required_adverse_class = adverse_class.unwrap_or("refusal");
+            for class in ["positive", required_adverse_class] {
                 assert!(
                     cases.iter().any(|vector| vector["class"] == class),
                     "{capability} has a {class} vector"
                 );
             }
+            if let Some(adverse_class) = adverse_class {
+                let adverse = cases
+                    .iter()
+                    .find(|vector| vector["class"] == adverse_class)
+                    .expect("README adverse vector exists");
+                let outcome = &adverse["expected"]["value"];
+                assert_eq!(outcome["category"], adverse_class);
+                match adverse_class {
+                    "incomplete" => {
+                        let cause = &outcome["items"][0]["record"]["cause"];
+                        assert_eq!(cause["kind"], "limit-reached");
+                        for field in ["limit", "value", "setting"] {
+                            assert!(
+                                !cause[field].is_null(),
+                                "{capability} limit cause has {field}"
+                            );
+                        }
+                    }
+                    "violation" => {
+                        let window = outcome["items"][0]["obligations"]
+                            .as_array()
+                            .expect("violation obligations are an array")
+                            .iter()
+                            .find(|entry| entry["obligation"]["kind"] == "window")
+                            .expect("decided window entry exists");
+                        assert_eq!(window["verdict"], "violated");
+                        assert_eq!(window["cause"], "unexpected");
+                        assert_eq!(window["witness"], json!([1]));
+                    }
+                    "refusal" => {}
+                    _ => unreachable!("README adverse class was validated above"),
+                }
+            }
         }
     }
 }
 
-/// V1-PROT-017, 019, 020, 021 and 022 have decided wires (FR-059, STD-779 and
+/// V1-PROT-017, 019, 021 and 022 have decided wires (FR-059, STD-779 and
 /// STD-780) but no qualified vector on main, so they carry no primary row and
 /// no criteria or consumer rollup entry. The prepared index identifies their
 /// draft cases and input routes independently of published coverage.
@@ -2944,7 +2997,6 @@ fn decided_recording_obligation_rows_are_held_for_their_consumer() {
     for capability in [
         "V1-PROT-017",
         "V1-PROT-019",
-        "V1-PROT-020",
         "V1-PROT-021",
         "V1-PROT-022",
     ] {
@@ -2972,6 +3024,51 @@ fn decided_recording_obligation_rows_are_held_for_their_consumer() {
                 "{capability} has prepared {list}"
             );
         }
+    }
+}
+
+#[test]
+#[trace("FR-056-AC-6", "FR-059-AC-10", "FR-059-AC-11")]
+fn recording_compensation_vectors_preserve_replay_and_definition_limit_wires() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let vector = |id: &str| {
+        vectors
+            .iter()
+            .find(|vector| vector["id"] == id)
+            .unwrap_or_else(|| panic!("{id} vector exists"))
+    };
+
+    for route in ["source", "package"] {
+        let positive = vector(&format!("V1-PROT-020-equal-replay-{route}"));
+        assert_eq!(positive["class"], "positive");
+        let outcome = &positive["expected"]["value"];
+        assert_eq!(outcome["category"], "success");
+        let obligations = outcome["items"][0]["obligations"]
+            .as_array()
+            .expect("positive obligations are an array");
+        let compensation: Vec<_> = obligations
+            .iter()
+            .filter(|entry| entry["obligation"]["kind"] == "compensation")
+            .collect();
+        assert_eq!(compensation.len(), 1);
+        assert_eq!(compensation[0]["verdict"], "satisfied");
+        assert_eq!(compensation[0]["attempt_outcomes"], json!([]));
+        assert!(compensation[0].get("created").is_none());
+
+        let adverse = vector(&format!("V1-PROT-020-definitions-one-over-{route}"));
+        assert_eq!(adverse["class"], "incomplete");
+        let outcome = &adverse["expected"]["value"];
+        assert_eq!(outcome["category"], "incomplete");
+        assert_eq!(
+            outcome["items"][0]["record"]["cause"],
+            json!({
+                "kind": "limit-reached",
+                "limit": "max_compensation_definitions",
+                "setting": "conformance.max_compensation_definitions",
+                "value": 1
+            })
+        );
     }
 }
 
