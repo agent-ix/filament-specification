@@ -9,6 +9,12 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-822
     type: references
+  - target: ix://agent-ix/filament-specification/FR-835
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-329
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-287
+    type: references
 ---
 
 # FR-182: Drive authorized idempotent workflow effects
@@ -19,13 +25,17 @@ When an application accepts a typed formal decision, the workflow boundary SHALL
 
 ## Inputs
 
-Decision/result identity, action parameters, authority grant, idempotency key,
-adapter manifest and current receipt state.
+The typed recommendation (the FR-822 record), its [approval](#approval), the
+authority grant, the admitted adapter manifest
+([FR-835](../../objects/interfaces/FR-835-effect-adapter-manifest.md)), the
+supplied current instant `now` (the adapter reads no clock) and the adapter's
+recorded request and receipt state.
 
 ## Outputs
 
-Rejected recommendation, effect request plus attributed receipt, or typed
-adapter failure/incomplete outcome.
+Rejected recommendation (a typed refusal reason below), effect request plus
+attributed receipt, `DeliveryRejected`, or typed adapter failure/incomplete
+outcome (including `UncertainDelivery`).
 
 ## Behavior
 
@@ -38,8 +48,8 @@ effect observations re-enter through the observation authority contract.
 
 The evaluator emits an immutable recommendation. A human or policy decision
 binds its identity, actor, authority grant, decision time and approved effect
-parameters. The adapter derives one idempotency key from adapter identity,
-decision identity and effect identity, persists the pending request before
+parameters. The adapter derives one idempotency key from the adapter identity,
+the approved decision occurrence and the effect identity, persists the pending request before
 transport, and reconciles retries against that record. A reused key is valid
 only for byte-identical canonical request content. Transport receipts update
 delivery state; separately observed domain events establish business effect and
@@ -60,6 +70,102 @@ run holds unchanged, its `recommend` controls emit typed recommendation
 records naming the action they recommend, and a run that selects `boundary`
 `observe-only` treats every step of the protocols it runs as observe-only.
 
+## Approval
+
+An approval is a closed canonical JSON document (RFC 8785) from a trusted human
+or policy approver, supplied through the approval channel:
+
+| Member | Value |
+| --- | --- |
+| `actor` | the approver identity |
+| `decided` | the decision instant |
+| `recommendation` | the exact canonical FR-822 recommendation record it approves |
+| `occurrence` | `{result, instance}`: `result` is the `{authority, identity}` of the analysis result document that emitted the record, and `instance` is the FR-287 workflow-instance key `{authority, kind: "workflow-instance", identity: [byte, ...]}` of the workflow subject |
+
+The adapter derives the effect request from the approval and the manifest
+entry; the caller supplies no part of it.
+
+## Authorization
+
+`authorize` checks, in this order, before it writes anything:
+
+1. The manifest is admitted (FR-835).
+2. The supplied recommendation is byte-equal to `approval.recommendation`.
+   Otherwise `ApprovalMismatch`; this refuses a substituted operation,
+   receiver, node or argument vector.
+3. The recommendation's `operation` names a manifest entry E. Otherwise
+   `OperationNotInManifest`.
+4. `approval.actor` is in E's `approvers`. Otherwise `UnapprovedActor`.
+5. The grant's `actor` equals `approval.actor` and its `action` equals E's
+   `effect`. Otherwise `AuthorityMismatch`.
+6. The grant's `subject` equals the canonical `receiver` of the
+   recommendation. Otherwise `AuthorityMismatch`.
+7. The grant's `scope` equals E's `scope`. Otherwise `ScopeMismatch`.
+8. The grant's rights include every right in E's `rights`. Otherwise
+   `RightsMissing`.
+9. `grant.issued <= approval.decided <= now < grant.expiry`. Otherwise
+   `Expired`.
+
+The adapter never mints authority.
+
+## Occurrence and key
+
+The idempotency key is the RFC 8785 text of
+`[manifest.adapter, approval.occurrence, E.effect]`. The derived request is
+`{adapter, operation: E.effect, arguments, identity: key}`, with `arguments`
+byte-identical to the approved record's `arguments`.
+
+The pending record persists the full approval (`actor`, `decided`,
+`recommendation`, `occurrence`), the grant and the derived request. On reopen
+the adapter rebuilds an index from each occurrence to its key from the pending
+records, and `authorize` looks up the occurrence before it admits any key:
+
+- the same approval, grant and request for a recorded occurrence is a retry of
+  that key;
+- any different approval, grant, effect or request for a recorded occurrence
+  is `KeyConflict`, with no second pending record and no transport call;
+- two separately approved occurrences are two keys and two requests, even when
+  their recommendation records are byte-identical.
+
+## Delivery
+
+For a pending key the adapter:
+
+1. checks the transport-call allowance; a call over the allowance is an
+   operational fault and writes nothing;
+2. commits a write-ahead dispatch record `{key, at}`, where `at` is the
+   supplied instant of the attempt;
+3. sends the derived request through a transport that meets the FR-835
+   transport obligation.
+
+Every dispatch of a key carries the same request identity. On reopen or retry
+the adapter resends only by that identity; it never derives a fresh request.
+An `in-flight` answer or a transport fault ends the attempt as the typed
+incomplete outcome `UncertainDelivery`; the key stays pending for a later
+resend, which the transport deduplicates.
+
+## Acknowledgement intake
+
+One intake path admits every acknowledgement: the answer to a send, an
+externally redelivered acknowledgement, and each stored acknowledgement read
+on reopen. Before any write it checks that:
+
+- `kind` is `accepted` or `rejected`;
+- the acknowledgement `identity` is nonempty;
+- `request` equals the derived request identity and `adapter` equals the
+  manifest's `adapter`; otherwise `ReceiptMismatch`;
+- `first_dispatch.at <= time <= now`, where `first_dispatch` is the earliest
+  dispatch record of the key; an earlier time is `StaleReceipt` and a later
+  time is `ReceiptMismatch`.
+
+A second acknowledgement for a key that is canonically identical to the first
+is recorded as a duplicate and enters `lineage.duplicates`; any difference is
+`AckConflict`, writes nothing and leaves the first acknowledgement standing.
+An accepted acknowledgement yields the FR-329 receipt in the FR-835 spelling. A
+`rejected` acknowledgement is recorded and yields the typed outcome
+`DeliveryRejected` with no receipt. Reopen re-checks each stored event with the
+same predicates, rebuilds its indexes and writes nothing.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -71,6 +177,10 @@ records naming the action they recommend, and a run that selects `boundary`
 | FR-182-AC-5 | Only an attributed domain observation can establish the business effect; recommendation, decision and transport receipt cannot. | Test (TC-211) |
 | FR-182-AC-6 | Exploring and simulating a protocol whose `attempt` applies an operation that writes a model field changes only the returned model states; the run issues no adapter request, starts no process and opens no connection, and the language implementation's evaluation and analysis components have no dependency on an adapter, process or network facility. | Test (TC-1523) and Inspection |
 | FR-182-AC-7 | Simulating a protocol whose observe-only role `Auditor` holds a `recommend` of an operation that writes a model field, under the default run mode, returns behaviours whose `recommend` steps carry recommendation records and keep the model state, while an `attempt` by another role of the same operation changes the returned model states; the run issues no adapter request for either; under `boundary` `observe-only` the same protocol refuses at the `attempt` before any step. | Test (TC-2019) |
+| FR-182-AC-8 | `authorize` binds the approval before any pending record: a recommendation that differs from `approval.recommendation` in any member refuses `ApprovalMismatch`; a grant whose actor differs from the approval's or whose action differs from the entry's effect, or whose subject differs from the record's receiver, refuses `AuthorityMismatch`; and a grant with `approval.decided` before `issued`, or `now` at or after `expiry`, refuses `Expired`. Each refusal leaves zero events in the adapter's store and zero transport calls. | Test |
+| FR-182-AC-9 | The key is the RFC 8785 text of `[adapter, occurrence, effect]`. The same approval delivered again, including after a drop and reopen, is a retry of one key and one request; a different recommendation, grant or request for the same occurrence, including after reopen, refuses `KeyConflict` with one pending record and zero sends after the conflict; two results that emit byte-identical recommendation records give two occurrences, two keys and two requests. | Test |
+| FR-182-AC-10 | The transport-call allowance is checked before the dispatch record is written, and a call over it writes nothing and sends nothing. A first send that stays in flight, followed by a drop, a reopen and a resend answered `in-flight`, yields `UncertainDelivery` without a fresh request; once the delayed application completes, the next resend by the same identity returns the original acknowledgement, and one effect is applied in total. A different canonical request under the same identity is refused by the transport (FR-835). | Test |
+| FR-182-AC-11 | Every acknowledgement passes one intake: an unknown `kind`, an empty identity, or another request or adapter refuses before any write; with pending at instant 1 and the first dispatch at 5, an acknowledgement timed 3 refuses `StaleReceipt` and one timed after `now` refuses `ReceiptMismatch`, each with no write and no send; a canonically identical redelivery after reopen adds exactly one duplicate event and one `lineage.duplicates` entry with no send, a different second acknowledgement refuses `AckConflict` with no write; a `rejected` acknowledgement yields `DeliveryRejected` with no receipt; and two reopens leave the event count and bytes unchanged. | Test |
 
 ## Dependencies
 
