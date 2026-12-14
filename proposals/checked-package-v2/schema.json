@@ -12161,7 +12161,7 @@
       "else": { "properties": { "body": { "$ref": "#/$defs/SemanticTerm" } } }
     },
     "ControlTemporalProfilePlacement": {
-      "description": "Only compensate and await application bodies carry the required governing temporal DefinitionRef. Node-form eligibility is checked by the protocol body reader.",
+      "description": "Only compensate and await application bodies carry the required governing temporal DefinitionRef. GoverningControlBodyRules restricts their node-form placement, and generic applications remain closed.",
       "if": {
         "properties": {
           "operator": { "const": "protocol_control" },
