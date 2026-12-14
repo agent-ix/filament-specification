@@ -328,7 +328,7 @@ establish that capability's negative case.
 | V1-BACK-012 | The recipe is an authority-chain audit verdict with no executable subject, code or locus. |
 | V1-BACK-013 | NFR-061/TC-147 audit verdicts need the BACK-010 output package and dependency manifests; the recipe assigns no CLI code or locus. |
 | V1-BACK-014 | The recipe is a `native-prove/1` request over the `VV-01` source (`x + 1 > x` over `Int[0,255]`) with a registered backend advertising `operation-contract` alone. The adapter rejects claim-item negotiation before backend negotiation, so the required `unsupported_projection` / `unsupported-requested-capability` is not a current typed outcome. |
-| V1-BACK-017 | SPEC DECISION in the inventory: no owning decomposition declaration, executable encoding or FR-290 kind rule. |
+| V1-BACK-017 | Not built; deferred with the IR deductive phase. The inventory's decision requires declared assumptions and child clause formulas to imply the parent clause formula over one identical checked subject; results are never premises, unsatisfiable assumptions never settle `proved`, and no new claim kind is introduced. |
 | V1-BACK-018 | Registry-seam registration (provider vector `kani-hello`) has no corpus adapter or CLI route. |
 | V1-BACK-019 | The positive recipe is a `native-prove/1` request against an SMT backend registration (cvc5 with Z3 cross-check); the adapter rejects claim-item negotiation, no cvc5 backend is registered and no request document is authored. |
 | V1-BACK-020 | The ordinary `language/export` adapter requires `filament.output.tla2/v1`; no public Verus export profile or request exists. The ConfigVersion Verus emission and missing-binding disposition therefore have no consumer route. |
