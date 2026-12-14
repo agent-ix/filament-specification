@@ -50,13 +50,27 @@ FR-466, with the first refusal in the order below.
 
 - **body** — an `application` term with `operator: "protocol_control"` and
   `operation.identity: "filament.op.protocol.control"`, whose `laws` are exactly
-  one `protocol_profile` law equal to the lock's `profile_selections` row of
-  that role, `member` `{kind: "profile_operator", operator}` with `operator`
+  one `protocol_profile` law equal to a lock `profile_selections` row of
+  that role, matched on both `authority` and `identity`; the application's
+  own law names that selection, never the first row of the role. `member`
+  is `{kind: "profile_operator", operator}` with `operator`
   one of the catalogued operators below, `mode` `null` and `leaves` empty.
   Its `arguments` are the fixed `binding` terms the operator's layout lists,
   in that order and with those names, each a Member of FR-322's body
   grammar. No application, aggregate or binding is nested beyond that
   grammar: every composite subterm is its own node, reached by `reference`.
+  The closed application body has exactly `term`, `operator`, `operation`,
+  `result_type` and `arguments`, plus required `temporal_profile` exactly when
+  `operation.member.operator` is `await` or `compensate`. The application's
+  `operator` field remains `protocol_control`.
+  `temporal_profile` is a closed `DefinitionRef` with non-empty `authority`
+  and `identity`, outside `operation` and `arguments`. It is present for
+  these two forms under every temporal profile, even when there is no clock
+  row. It is absent on every other protocol application. FR-322 "Control
+  temporal-profile selection" fixes its strict presence, authentication,
+  coverage and refusal order. An earlier body without it is not admitted.
+  The one `protocol_profile` operation law and all argument positions remain
+  as stated here and in FR-466; no temporal-role operation law is added.
 - **semantic_type** — the `scalar_type`/`boolean` node; the application's
   `result_type` names the same node. A protocol node declares a Boolean
   truth in the sense of FR-322's `clause` result form, exactly as a
@@ -586,7 +600,12 @@ and never decides it from a binder's runtime value.
   `operation-law-unselected`).
 - An `await` or a `compensate` reads a clock role, so the lock SHALL select a
   `temporal_profile`; without one the node refuses
-  `missing_declaration`/`missing-selection`.
+  `missing_declaration`/`missing-selection` at the node. Its required body
+  member `temporal_profile` names the exact selection independently of the
+  operation's `protocol_profile` law. FR-322 authenticates that complete
+  reference before deciding whether this control requires a clock row;
+  another selected declaration cannot supply it. A temporal-role operation
+  law still has the existing `operation-law-mismatch` refusal.
 
 ## Reader order
 
@@ -615,8 +634,10 @@ a `binder`), the Tuple-of-Groups records (`captures`, `cases`, `branches`,
 `related`, the `compensate` captures), the minimum of two `cases` and
 `branches`, every enumerated text, the exactly-when presence of `count`,
 `predicate`, `key`, `loss`, `condition`, `exhausted` and the `proof` pair, and
-a single `protocol_profile` law. The locus of such a refusal is the first error
-path of the strict schema validator. The step reports the first defect, in this
+a single `protocol_profile` law. The two temporal controls also require their
+body `temporal_profile`, whose member-specific wire loci and authentication
+before row coverage are stated in FR-322. The locus of the other layout
+refusals is the first error path of the strict schema validator. The step reports the first defect, in this
 order:
 
 1. **Placement** of every `filament.op.protocol.control` application and of
@@ -769,7 +790,7 @@ carrier.
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-464-AC-1 | Every protocol node's body is a `filament.op.protocol.control` application with operator class `protocol_control`, one `protocol_profile` law equal to the lock's row, a `profile_operator` member naming an operator of the catalog, `null` mode, empty leaves, `result_type` the Boolean node and `semantic_type` the same node; a body that applies another identity, carries two laws, another member kind or a `null` member, or whose arguments are not the operator's bindings in order, refuses `malformed_wire` or `operation-member-mismatch`. | Test (TC-946) |
+| FR-464-AC-1 | Every protocol node's body is a `filament.op.protocol.control` application with operator class `protocol_control`, one `protocol_profile` law equal to the exact lock row its own law names, a `profile_operator` member naming an operator of the catalog, `null` mode, empty leaves, `result_type` the Boolean node and `semantic_type` the same node; an `await` or `compensate` body additionally requires the closed `temporal_profile` `DefinitionRef` outside its arguments and operation, including under a profile needing no clock row, and no other protocol body carries it; a body that applies another identity, carries two laws, another member kind or a `null` member, or whose arguments are not the operator's bindings in order, refuses `malformed_wire` or `operation-member-mismatch`. | Test (TC-946) |
 | FR-464-AC-2 | Each operator belongs to the one `semantic_form` the catalog names; an application at the body root of a node of another form or tag refuses `ill_typed`/`operator-ineligible` at that node, and the same application nested in a body or term refuses `malformed_wire` at the schema stage, the recorded locus being the node pointer `/semantic_graph/nodes/{i}` of the node holding it (the first error path of the strict validator). A `filament.op.protocol.control` application whose member operator belongs to another protocol form (an operator the `Orders` role node cannot carry, or a `control` node carrying the `role` operator) or names no operator of the catalog fails the published schema first and refuses `malformed_wire` at the node pointer `/semantic_graph/nodes/{i}`; the `ill_typed`/`operator-ineligible` and `invalid_package`/`operation-member-mismatch` causes remain for the shapes the schema admits (an application of another operation identity at a protocol node's root, a `null` or mismatched member, missing or mismatched laws), and are what the operation step alone returns on the schema-failing documents (FR-464-AC-19). | Test (TC-946) |
 | FR-464-AC-3 | A producer writes no `recursion_group` on an acyclic protocol node (a label there is admitted and means nothing): reformatting the source, a comment, a second reference to the protocol and declaring the roles in another source order leave every node id unchanged; renaming a role, reordering two `children`, changing one literal, retargeting one reference or changing a clause's `owner_model` yields a structurally unequal affected node, and changes a node id only for a rename (a declared node's id is its declaration path and producer-assigned ordinal) or for a node whose id embeds the changed operand ids; a set out of ascending node-id order or repeating an entry refuses `invalid_semantic_graph`. | Test (TC-946) |
 | FR-464-AC-4 | A role, a channel, a template and a control named `X` in one protocol have four distinct declarations; two controls on one path, or two roles of one name, refuse `ambiguous_declaration`/`ambiguous-name` naming both keys; a control whose declaration is not its holder's declaration followed by its name, a control held twice and a control held by nothing refuse `invalid_semantic_graph` at the control. | Test (TC-946) |
@@ -779,7 +800,7 @@ carrier.
 | FR-464-AC-8 | An expression that reads a binder or capture outside its stage's list refuses `missing_declaration`/`missing-name` at the node whose slot holds it, retaining name, stage, owner and `read` (`forward`, `foreign` or `stage`); a read of `over` in an activation guard, a trigger guard, a retry relation, a recovery predicate, a choice or repeat guard, a `visible` entry, a `check` condition or a FIFO key refuses `ill_typed`/`operator-ineligible` before any stage-table refusal, while a protocol, registration or activation capture, an event constraint and `finish` may read it; a `finish` constraint reading a binder of a branch not joined is refused `missing-name`; a slot that bars model state whose closure holds a model-state operation refuses `ill_typed`/`operator-ineligible` at the read; a non-Boolean guard refuses `ill_typed`/`non-boolean-root`. | Test (TC-946) |
 | FR-464-AC-9 | The derived causal relation is acyclic: a `receive` sequenced before the `send` it names, a send/receive pair in one sequence in the wrong order and an `await` anchored at a later control each refuse `invalid_package`/`definition-cycle` naming the controls on the cycle; the same pair on different branches of a `parallel` is admitted; a `repeat` back edge is not a cycle. | Test (TC-946) |
 | FR-464-AC-10 | A `repeat` whose body is only a `check`, or a `choice` with a step in one case and an empty `sequence` in the other, or a nested `repeat` with a feasible exit in one case, refuses `unsupported_construct`/`declaration-form` at the `repeat`; a `repeat` whose body is a step, a `parallel` or an `await` is admitted with a maximum, with a loop proof, with both and with neither. | Test (TC-946) |
-| FR-464-AC-11 | An operator the profile does not define refuses `operation-member-mismatch`; a protocol application with the law missing, of the temporal role or not the lock's row refuses as FR-322-AC-22 states; an `await` or `compensate` in a package whose lock selects no `temporal_profile` refuses `missing_declaration`/`missing-selection`. | Test (TC-946) |
+| FR-464-AC-11 | An operator the profile does not define refuses `operation-member-mismatch`; a protocol application with the law missing, of the temporal role or not the lock's row refuses as FR-322-AC-22 states; an `await` or `compensate` in a package whose lock selects no `temporal_profile` refuses `missing_declaration`/`missing-selection` at that node even when the body's required `temporal_profile` names a definition. With some temporal-role selection present, that body member must itself match the lock by full reference under FR-322, before this control's row coverage; a temporal-role operation law remains an `operation-law-mismatch`. | Test (TC-946) |
 | FR-464-AC-12 | The protocol step runs after the state, temporal, abstraction and refinement steps and before the operation step and reports, in order, placement, operator, declaration, member, membership, clause and refinement class-catalog graph-join defects; within a clause the cycle and progress defects precede the slot checks, and within a slot the `over`/model-state refusal precedes the binder-scope refusal, which precedes the decision-fact refusal; a state-step defect and a protocol defect in one package report the state-step defect. | Test (TC-946, TC-310) |
 | FR-464-AC-13 | The activation relation of an admitted protocol is derived from its clause node's `activation` and `requirements` alone: `activation on each (opened)` with `requires temporal OrderClosureBounded` gives exactly one row, the clause key, `each` with `opened`'s node id and `OrderClosureBounded`'s node id; under `activation on origin` the one row carries `origin` and no trigger; a protocol with no requirement has no row; a second `requires temporal OrderClosureBounded` leaves one row; a second required temporal clause gives two rows in ascending node-id order; a temporal clause that shares the protocol's clock but is not required gives no row; a `requirements` entry or an `each` trigger that is a node absent from the clause's `dependencies` refuses `invalid_semantic_graph` at the clause's `/dependencies` (graph stage, FR-322-AC-96, before the protocol step) and one that names no node refuses `missing_declaration`/`missing-name` at the target, each with no relation. | Test (TC-946) |
 | FR-464-AC-14 | A complete refinement class catalog whose rows agree with it is admitted after its selected protocol graph passes the protocol step. When one otherwise valid package has both an independent protocol-body member defect and a rekeyed catalog class associated with the wrong existing control node, the protocol-body defect refuses first; after repairing only that defect and rebuilding the changed keys and package identity, the catalog association refuses. A refinement row/catalog mismatch instead refuses at the earlier refinement step before either protocol defect. | Test (TC-310) |

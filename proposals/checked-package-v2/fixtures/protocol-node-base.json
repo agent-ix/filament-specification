@@ -10136,6 +10136,10 @@
               "boolean"
             ]
           },
+          "temporal_profile": {
+            "authority": "agent-ix",
+            "identity": "filament.temporal.event-position.false-extension/v1"
+          },
           "term": "application"
         },
         "declaration": {

@@ -5,6 +5,22 @@ type: TC
 relationships:
   - target: ix://agent-ix/filament-specification/FR-322
     type: verifies
+  - target: ix://agent-ix/filament-specification/FR-322-AC-668
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-322-AC-669
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-322-AC-670
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-322-AC-671
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-322-AC-672
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-322-AC-673
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-322-AC-674
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-322-AC-675
+    type: verifies
   - target: ix://agent-ix/filament-specification/FR-340
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-271-AC-7
@@ -513,10 +529,16 @@ body changed, canonical order and `dependencies` kept (FR-322-AC-54).
 | DL-09 | `Text[2, 3; nfc]` with `e\u0301b` and `e\u0301`; `Text[1, 2; nfd]` with `\u00e9`, and with `e\u0301` (`TX-06`, `TX-07`, `TX-09`, `TX-08`) | The first three not normalized under their profile: `ill_typed`/`type-mismatch` at the `value` member (the reader normalizes nothing); `e\u0301` under `nfd` admitted | FR-322-AC-304 |
 | DL-10 | `Text[1, 3; unicode-scalars]` with `e\u0301`, `abcd` and `\u00e9\u00e9`; `Text[1, 3; binary-utf8]` with `a\u00e9`, `\u00e9\u00e9` (4 bytes, 2 scalars) and the empty text (`TX-10`, `TX-11`, `TX-13s`, `TX-12`, `TX-13`, `TX-14`) | `e\u0301` and `\u00e9\u00e9` admitted under scalars, `abcd` above the maximum; under `binary-utf8` `a\u00e9` (3 bytes) admitted, `\u00e9\u00e9` above the maximum and the empty text below the minimum, each `ill_typed`/`type-mismatch` at the `value` member | FR-322-AC-304 |
 | TB-01 | `temporal_bindings` rows for a clause and two compensations (operator `compensate`) sharing model, selected profile and clock name, under an `event_position` selection (`CB-01`); then the two compensations alone (`CB-02`) | Admitted: each compensation has its own row keyed by its `node_id`, rows in ascending `NodeRef` order | FR-322-AC-305 |
-| TB-02 | the two compensations with the second row removed (`CB-03`), the first row repeated (`CB-04`), the second row's `clock_name` changed (`CB-05`), then the first row's configuration a `fixed_sample` one (`CB-06`) | Each `invalid_package`/`timed-node-reference`, at `/semantic_graph/nodes/11/body`, `/temporal_bindings/1`, `/temporal_bindings/1/clock_name` and `/temporal_bindings/0/clock/kind` | FR-322-AC-305 |
-| TB-03 | a row naming a `send` control (`CB-07`); then compensations under a lock selecting no clock-configured profile with no `temporal_bindings` (`CB-08`) | `invalid_package`/`timed-node-reference` at `/temporal_bindings/1/declaration`; the second admitted | FR-322-AC-305 |
+| TB-02 | the two compensations with the second row removed (`CB-03`), the first row repeated (`CB-04`), the second row's `clock_name` changed (`CB-05`), then the first row's configuration a `fixed_sample` one (`CB-06`) | `CB-03` is `invalid_package`/`timed-node-reference` at `/semantic_graph/nodes/11/body`; `CB-04` is `invalid_package`/`conflicting-definition` at `/temporal_bindings/1`; `CB-05` and `CB-06` are `invalid_package`/`timed-node-reference` at `/temporal_bindings/1/clock_name` and `/temporal_bindings/0/clock/kind` | FR-322-AC-305 |
+| TB-03 | a row naming a `send` control (`CB-07`); then compensation bodies naming their selected clock-free infinite-trace profile, with no `temporal_bindings` (`CB-08`) | `invalid_package`/`timed-node-reference` at `/temporal_bindings/1/declaration`; the second admitted | FR-322-AC-305 |
 | TB-04 | `text_bounds` nodes `Text[0, 64; nfc]` and `Text[2, 2; binary-utf8]` (`TS-01`, `TS-02`) | Admitted: the body is `aggregate{min, max, text_profile}` | FR-322-AC-306 |
 | TB-05 | a profile-only `Text[nfc]`, then nodes missing `min`, `max` and `text_profile`, a member beside the three, `min` 5 above `max` 4, the profile `nfkd2` and an empty body (`TS-03` to `TS-10`) | Each `invalid_package`/`invalid-derived-shape` at `/semantic_graph/nodes/{n}`, before any literal typed by the node is checked | FR-322-AC-306 |
+| GP-01 | Complete canonical packages in `fixtures/governing-control-profiles/vectors.json`: the genuine two-compensation source beside an infinite-trace clause, and the source with an await, each in both lock orders | Every compensation/await body carries its own complete selected `temporal_profile`; each clock-configured declaration occurrence has its row and admits in either order | FR-322-AC-668, FR-322-AC-670 |
+| GP-02 | Mixed timestamped and clock-free timed compensation or await bodies, plus explicitly authored infinite-trace control wire variants; each no-row positive, missing required timestamped row and forbidden clock-free row is paired in both lock orders | No-row clock-free controls admit in either order. Every forbidden-row pair refuses `invalid_package`/`timed-node-reference` at the same row `clock/kind`; every missing-row pair refuses the same code/cause at the same control body. Infinite-trace wire authoring does not broaden source eligibility | FR-322-AC-671 |
+| GP-03 | Missing, null, non-object, incomplete, extra-member and invalid-child body references; the old body shape; a profile copied onto a temporal row | `malformed_wire` at the complete-reference member, invalid child or closed row as recorded; no old-shape admission | FR-322-AC-668 |
+| GP-04 | Selected same-kind temporal definitions with distinct authorities and each body's own complete reference, in both orders; then an unselected authority, a known event-position identity absent from the lock under its selected authority, an unknown selected label, and clock name/kind defects | Both exact selected references admit and remain distinct. Unselected authority and known-but-unselected identity each refuse `operation-law-unselected` at the body reference before kind comparison; unknown selected label refuses `unknown_profile`/`unsupported-selection`. Clock-name refusal precedes clock-kind refusal at the recorded row loci | FR-322-AC-669, FR-322-AC-672, FR-322-AC-673 |
+| GP-05 | An application's protocol law remains selected while an unrelated protocol-profile reference precedes or follows it in the lock | Both packages admit using the application's own complete operation-law identity | FR-322-AC-674 |
+| GP-06 | The genuine same-kind-authority positive, unselected-reference refusal and forbidden row-copy refusal under the original reader caller's measured work and storage allowances, then one byte less and one work unit less where work was consumed | Exact allowances preserve complete admitted reference payloads or full refusal details and cumulative accounting; either applicable short allowance stops without a partial result, preserves the original caller's first-denial locus and resolves any owned pointer in the original input | FR-322-AC-675 |
 | FM-01 | `filament.op.ieee.float64.fma` over three `Float64[nearest-even]` operands and `filament.op.ieee.float32.fma` over three `Float32[toward-zero]` operands, operator `call`, `reference` arguments a, b, c, the `ieee_profile` law and a `rounding` mode (`FM-01`, `FM-02`) | Admitted; the wire is the generic application | FR-322-AC-307 |
 | FM-02 | two, four and one arguments (`FM-03` to `FM-05`) | `ill_typed`/`operator-ineligible` | FR-322-AC-307 |
 | FM-03 | `float32` operands under the `float64` identity, a mixed-width triple under either identity, an `integer` operand and a `float32` `result_type` under the `float64` identity (`FM-06` to `FM-10`) | `ill_typed`/`operator-ineligible` | FR-322-AC-307 |

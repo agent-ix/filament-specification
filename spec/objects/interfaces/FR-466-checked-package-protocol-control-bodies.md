@@ -70,6 +70,12 @@ that reads binders, protocol captures and constants and never model state, `over
 | `fence` | `ordering`: a text `acquire`, `release`, `acq_rel` or `seq_cst` |
 | `recommend` | `role`: a reference to a role; `operation`: a reference to a `state`/`operation_anchor` node; `contracts`: a set of `state`/`state_clause` nodes, may be empty; `binder`; `related`; `constraint` ([FR-822](../../functional/protocol/FR-822-declare-observe-only-protocol-boundaries-and-typed-recommendations.md)) |
 
+An `await` body also has FR-464's required `temporal_profile` `DefinitionRef`
+outside this argument list, under every selected temporal profile. This is
+the control's own governing temporal definition, authenticated as FR-322
+"Control temporal-profile selection" specifies; it is not an additional law
+or seventh argument. Other control operators do not carry this member.
+
 A control written `observe` carries one more argument after the last one its
 operator lists, `boundary`, the text `observe-only`
 ([FR-822](../../functional/protocol/FR-822-declare-observe-only-protocol-boundaries-and-typed-recommendations.md)).
@@ -275,7 +281,11 @@ place refuse `ambiguous_declaration`/`ambiguous-name` (FR-464).
 A `protocol`/`compensation` node (operator `compensate`) is a template that
 registers one obligation per concrete forward effect. It has semantic_type the
 Boolean node, `declaration` `P`, `compensate`, the template's name, and
-occurrences of role `declaration`. Its thirteen arguments, in order:
+occurrences of role `declaration`. Its body also carries FR-464's required
+`temporal_profile` `DefinitionRef`, even under a profile that requires no
+clock row. This is the governing temporal definition FR-322 authenticates,
+not a second operation law or fourteenth argument. Its thirteen arguments,
+in order:
 
 | # | Binding | Value |
 | --- | --- | --- |

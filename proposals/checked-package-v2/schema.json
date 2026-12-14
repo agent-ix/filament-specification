@@ -3713,11 +3713,7 @@
                               }
                             },
                             "else": {
-                              "properties": {
-                                "body": {
-                                  "$ref": "#/$defs/SemanticTerm"
-                                }
-                              }
+                              "$ref": "#/$defs/GoverningControlBodyRules"
                             }
                           }
                         }
@@ -7202,7 +7198,7 @@
       ]
     },
     "HyperpropertyBody": {
-      "description": "FR-322 hyperproperty body aggregate. `temporal_profile`, when present, is an exact DefinitionRef; the reader requires it, matching exactly one temporal_profile lock selection (operation-law-unselected), for a finite-trace-population hyperproperty and forbids it (invalid-value) for a behaviours-domain hyperproperty. A non-exact DefinitionRef is a schema failure (malformed_wire), as is the member on any other node kind.",
+      "description": "FR-322 hyperproperty body aggregate. `temporal_profile`, when present, is an exact DefinitionRef; the reader requires it, matching exactly one temporal_profile lock selection (operation-law-unselected), for a finite-trace-population hyperproperty and forbids it (invalid-value) for a behaviours-domain hyperproperty. A non-exact DefinitionRef is malformed_wire. Outside hyperproperties, only protocol/compensation compensate and protocol/control await bodies carry this member; a temporal-clause body carrying it remains malformed_wire (TCB-20).",
       "type": "object",
       "required": [
         "term",
@@ -12105,9 +12101,91 @@
       },
       "additionalProperties": false
     },
+    "GoverningControlBodyRules": {
+      "description": "The governing reference extends only an eligible node body; generic applications retain their original closed shape.",
+      "if": {
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": { "term": { "const": "application" } },
+            "required": ["temporal_profile"]
+          }
+        },
+        "required": ["body"]
+      },
+      "then": {
+        "properties": {
+          "node_tag": { "const": "protocol" },
+          "body": { "$ref": "#/$defs/ProtocolControlApplication" }
+        },
+        "required": ["node_tag", "semantic_form"],
+        "anyOf": [
+          {
+            "properties": {
+              "semantic_form": { "const": "compensation" },
+              "body": {
+                "properties": {
+                  "operation": {
+                    "properties": {
+                      "member": {
+                        "type": "object",
+                        "properties": { "operator": { "const": "compensate" } },
+                        "required": ["operator"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "semantic_form": { "const": "control" },
+              "body": {
+                "properties": {
+                  "operation": {
+                    "properties": {
+                      "member": {
+                        "type": "object",
+                        "properties": { "operator": { "const": "await" } },
+                        "required": ["operator"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "else": { "properties": { "body": { "$ref": "#/$defs/SemanticTerm" } } }
+    },
+    "ControlTemporalProfilePlacement": {
+      "description": "Only compensate and await application bodies carry the required governing temporal DefinitionRef. GoverningControlBodyRules restricts their node-form placement, and generic applications remain closed.",
+      "if": {
+        "properties": {
+          "operator": { "const": "protocol_control" },
+          "operation": {
+            "type": "object",
+            "properties": {
+              "member": {
+                "type": "object",
+                "properties": { "operator": { "enum": ["compensate", "await"] } },
+                "required": ["operator"]
+              }
+            },
+            "required": ["member"]
+          }
+        },
+        "required": ["operator", "operation"]
+      },
+      "then": { "required": ["temporal_profile"] },
+      "else": { "not": { "required": ["temporal_profile"] } }
+    },
     "ProtocolControlApplication": {
       "additionalProperties": false,
       "allOf": [
+        { "$ref": "#/$defs/ControlTemporalProfilePlacement" },
         {
           "if": {
             "properties": {
@@ -15423,6 +15501,9 @@
         },
         "operator": {
           "const": "protocol_control"
+        },
+        "temporal_profile": {
+          "$ref": "#/$defs/DefinitionRef"
         },
         "result_type": {
           "$ref": "#/$defs/NodeRef"
