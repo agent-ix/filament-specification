@@ -51,7 +51,8 @@ hold.
   1. **the parameter aggregate** — an `aggregate` whose members are
      `reference` terms to `value`/`parameter` nodes, one per value the
      clause binds, in binder-level order: `self` at level 0, then `result`
-     when present, then the operation's parameters in declared order;
+     when it has a data value, then the operation's value parameters in
+     declared order; a Clock parameter or result has no value binder;
   2. **the anchor** — a `reference` to the node the clause is anchored at:
      the context's node for an invariant or a constraint (a `model`/`object_type`,
      `model`/`process` or `model`/`state_machine` node), and the
@@ -91,8 +92,8 @@ anchors, aliases and captures" table:
 | --- | --- | --- | --- |
 | `invariant` | `Reference<C>`, `C` the anchor type | absent | none |
 | `constraint` | `Reference<C>`, `C` the anchor type | absent | none |
-| `precondition` | `Reference<C>`, `C` the anchor's `context` | absent | the resolved operation's parameters, in order |
-| `postcondition` | `Reference<C>`, `C` the anchor's `context` | the resolved operation's result type, present exactly when the operation has a result | the resolved operation's parameters, in order |
+| `precondition` | `Reference<C>`, `C` the anchor's `context` | absent | the resolved operation's value parameters, in declared order, excluding Clock parameters |
+| `postcondition` | `Reference<C>`, `C` the anchor's `context` | the resolved operation's result type, present exactly when the operation has a data result, excluding a Clock result | the resolved operation's value parameters, in declared order, excluding Clock parameters |
 
 `C` is an object type, a process or a state machine, and `self` is spelled
 `Reference<C>` for each, the `composite_type`/`reference` node over `C`'s
@@ -109,6 +110,16 @@ A result and parameter type is the type
 [FR-322](FR-322-checked-package-artifact.md)'s "Model-owned members" step 4
 derives from the operation record the anchor resolves (FR-342-AC-4), and a
 parameter node's `semantic_type` names that type's node.
+
+The reader SHALL resolve the original operation and every applicable parameter
+and result type before omitting a slot from this signature. Only a type resolved
+as Clock under FR-322's "Model-owned members" rules is omitted; an unresolved
+or malformed type is not an omitted value. A Clock place has no data value or
+value-type node, so the producer SHALL NOT encode a `value`/`parameter` binder
+for it. The remaining binders have consecutive levels: `self`, a data result
+when present, then the value parameters in their original relative order.
+The original operation identity, its Clock parameter positions and its result
+remain unchanged in the authenticated operation record and anchor.
 
 ## Operation catalog entry
 
@@ -509,8 +520,10 @@ this order and the first failing check is its defect:
    `malformed-declaration`. The locus is the offending target.
 3. **Signature.** The parameter count and each parameter's type equal the
    table above, else `ill_typed`/`operator-ineligible` at the clause node.
-   `self` is checked first, then `result`, then the operation's parameters
-   in order. A constraint is checked as an invariant.
+   `self` is checked first, then a data `result` when present, then the
+   operation's value parameters in declared order, omitting only types
+   resolved as Clock. Every remaining type is checked strictly; failed type
+   resolution does not remove a slot. A constraint is checked as an invariant.
 4. **Execution point.** When present, the point has FR-322's exact closed
    shape. `invariant` and `constraint` take `initialization{name}` or
    `handler{name}`; `precondition` and `postcondition` take `pre{operation}`
@@ -538,7 +551,9 @@ non-Boolean node each refuse `ill_typed`/`operator-ineligible`.
 | FR-341-AC-2 | Every occurrence of a `state`/`state_clause` node has role `claim`; an occurrence of another role fails the published schema. | Test (TC-233) |
 | FR-341-AC-3 | The anchor of an invariant is a declared `model`/`object_type`, `model`/`process` or `model`/`state_machine` dependency and the anchor of a precondition or postcondition a declared `state`/`operation_anchor` dependency; an invariant anchored at an operation anchor and a precondition anchored at an object type refuse `invalid_model_binding`/`malformed-declaration` at the anchor's target. | Test (TC-233) |
 | FR-341-AC-4 | Each parameter reference targets a declared `value`/`parameter` dependency, else it refuses `invalid_model_binding`/`malformed-declaration` at its target; `self` has type `Reference<C>` for the clause's context `C` (an object type, a process or a state machine), and an invariant binds `self` alone; a `self` of another type and an invariant binding a second parameter refuse `ill_typed`/`operator-ineligible` at the clause node. | Test (TC-233) |
-| FR-341-AC-5 | A precondition binds `self` and then the resolved operation's parameters; a postcondition binds `self`, then the operation's result when it has one, then its parameters; for `Order.scaled(n: Integer): Integer`, `[Reference<Order>, Integer]` is the precondition's list and `[Reference<Order>, Integer, Integer]` the postcondition's, and `Order.reset()` with no result gives `[Reference<Order>]`. A missing parameter, a missing result, a `self` of another object type and a parameter of another type each refuse `ill_typed`/`operator-ineligible`. | Test (TC-280) |
+| FR-341-AC-5 | A precondition binds `self` and then the resolved operation's value parameters; a postcondition binds `self`, then the operation's data result when it has one, then its value parameters; Clock parameters and results have no binder. For `Order.scaled(n: Integer): Integer`, `[Reference<Order>, Integer]` is the precondition's list and `[Reference<Order>, Integer, Integer]` the postcondition's, and `Order.reset()` with no result gives `[Reference<Order>]`. A missing value parameter, a missing data result, a `self` of another object type and a value parameter of another type each refuse `ill_typed`/`operator-ineligible`. | Test |
+| FR-341-AC-27 | Real precondition and postcondition state clauses for `Work(c: Clock)` bind only `[self]`, and for `Work(c: Clock, n: Integer)` bind `[self, n]`, and are admitted. A Clock result adds no binder; a data result still precedes the value parameters. An invented Clock binder or a missing data binder beside a Clock parameter refuses `ill_typed`/`operator-ineligible` at the clause node. | Test |
+| FR-341-AC-28 | Omitting Clock binders preserves authentication of the original operation and anchor. Only a type resolved as Clock is omitted: an unresolved or malformed parameter or result type still refuses, and every remaining value parameter and data result must have exactly its resolved type. A Clock parameter does not conceal a wrong data parameter or result type. | Test |
 | FR-341-AC-6 | A `filament.op.state.clause` application at the body root of a node other than a `state`/`state_clause` node refuses `ill_typed`/`operator-ineligible` at that node; a `filament.op.state.clause` application nested inside a node body or inside another term fails the V2 schema and refuses `malformed_wire` at the nested application. | Test (TC-233) |
 | FR-341-AC-7 | The published clause package's invariant and precondition are admitted by the state step; the state step reports anchor defects before clause defects, and runs after the frame step and before the operation step. | Test (TC-233) |
 | FR-341-AC-8 | A `state`/`transition` node's body root is a `filament.op.state.transition` application; a `state`/`transition` node whose body root is another clause application fails the published schema. | Test (TC-233) |
