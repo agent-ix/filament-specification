@@ -165,6 +165,10 @@ on reopen. Before any write it checks that:
 - the acknowledgement `identity` is nonempty;
 - `request` equals the derived request identity and `adapter` equals the
   manifest's `adapter`; otherwise `ReceiptMismatch`;
+- the key has at least one dispatch record; an acknowledgement for a pending
+  key with none (after a crash before dispatch, or a call the allowance
+  denied) refuses `NotDispatched`, writing no event, making no send and
+  producing no receipt, on delivery and on every redelivery after reopen;
 - `first_dispatch.at <= time <= now`, where `first_dispatch` is the earliest
   dispatch record of the key; an earlier time is `StaleReceipt` and a later
   time is `ReceiptMismatch`.
@@ -244,6 +248,7 @@ or altered.
 | FR-182-AC-11 | Every acknowledgement passes one intake: an unknown `kind`, an empty identity, or another request or adapter refuses before any write; with pending at instant 1 and the first dispatch at 5, an acknowledgement timed 3 refuses `StaleReceipt` and one timed after `now` refuses `ReceiptMismatch`, each with no write and no send; a canonically identical redelivery after reopen adds exactly one duplicate event and one `lineage.duplicates` entry with no send, a different second acknowledgement refuses `AckConflict` with no write; a `rejected` acknowledgement yields `DeliveryRejected` with no receipt; and two reopens leave the event count and bytes unchanged. | Test |
 | FR-182-AC-12 | An accepted acknowledgement yields a receipt with no `effect_observation` and does not advance the workflow. The effect is observed, once, only when the observer's settled recording item matches the approval instance, the invocation matches the request identity, operation and receiver, the receiver's pre and post snapshot values equal the native `Main/Apply` before and after values and differ, and the attempt keyed to this request is `successful` and bound to that transition. A post snapshot still at the pre value refuses `NoDomainChange`, a different value `DomainChangeMismatch`, another invocation or receiver `ObservationSubjectMismatch`, another authority `ObservationAuthorityMismatch`, and agreeing item and header keys that differ from the approval instance `InstanceMismatch`; a `failed`, `timed-out`, `pending` or unbound attempt, or a missing observation, leaves the key unobserved; none of these writes an event, and a replayed observation adds no event and no transport call. | Test |
 | FR-182-AC-13 | An instance whose FR-059 `instance_recovery` entry for the exact approval instance is `recovered`, with every compensating request the adapter issued for it covered as a `compensation-attempt` observation in the same recording, is reported recovered. A `partially-recovered`, `unrecovered` or `pending` entry, an absent entry, or a `recovered` entry missing one issued compensating request is not recovered, even when every compensation attempt is `successful`; the original request is never reissued. | Test |
+| FR-182-AC-14 | An otherwise matching acknowledgement for a pending key that has no dispatch record (the adapter stopped after the pending record, or the call allowance denied the dispatch) refuses `NotDispatched` with no event, no send and no receipt, both when first delivered and when redelivered after a reopen; the key stays pending, and a later dispatch followed by the same acknowledgement admits it normally. | Test |
 
 ## Dependencies
 
