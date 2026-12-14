@@ -28,11 +28,16 @@ analyze item. Repeat through source and admitted checked-package routes over
 the same subject. Apply each mutation independently unless the row explicitly
 combines defects; do not assert an ordering among unrelated structural faults.
 
+These rows prescribe checks and expected results; they are not execution
+records. PT-03 separates the successful forms of FR-836-AC-2 from further
+numeric-domain and unavailable-index procedures over FR-836's Properties and
+Behavior; those further procedures do not expand the acceptance criterion.
+
 | Case | Input or mutation | Criterion | Expected result |
 | --- | --- | --- | --- |
 | PT-01 | Complete valid prefix; then valid nonterminal and empty prefixes of a bare claim | FR-836-AC-1, FR-836-AC-5 | The declared request-local trace is selected; valid bare prefixes succeed with FR-520's finite-replay disposition and no invented temporal reading. |
 | PT-02 | Two separate requests reuse one trace identity with different supplied files | FR-836-AC-1 | Each request reads its own file and retains its own result or defect. |
-| PT-03 | Compare omitted initial index with explicit 0; then supply a negative, fractional, overflowing or nonrepresentable index and a valid index outside the subject enumeration | FR-836-AC-2 | Omitted and explicit 0 agree; malformed numeric indices refuse structurally; unavailable admitted indices decline. |
+| PT-03 | Replay a valid trace with omitted initial index; separately replay a valid explicit-0 trace through source and package routes. Further procedures: compare omitted and explicit 0, then supply negative, fractional, overflowing, nonrepresentable and unavailable admitted indices | FR-836-AC-2 for the successful forms; Properties and Behavior for the further procedures | Omitted-index replay succeeds; explicit-0 source/package results retain matching identity and step count. Further procedures expect the normative default, structural refusal for malformed indices and decline for unavailable admitted indices. |
 | PT-04 | Remove a send's send_record, add it to a non-send or remove a post_state | FR-836-AC-3 | Structural refusal retains the affected pointer and zero-based position. |
 | PT-05 | Give a noncanonical post-state key; separately use a canonical but unreached key or stale native transition | FR-836-AC-4 | Encoding defect identifies the key; semantic mismatches decline at the reached replay position. |
 | PT-06 | Evaluate a required clause, then an execution with an undefined protocol expression | FR-836-AC-5 | Existing required-clause or undefined decisions/evidence survive identically on source and package routes. |
@@ -41,7 +46,7 @@ combines defects; do not assert an ordering among unrelated structural faults.
 | PT-09 | Missing/empty/mistyped/extra identity label; stated/declaration mismatch; unprovisioned trace reference | FR-836-AC-8 | Identity defects refuse, and provision failures occur before item execution under the existing request rules. |
 | PT-10 | Unknown root or step member containing `/` and `~`; compare known-member defects | FR-836-AC-9 | RFC 6901 token escaping and actual zero-based positions are preserved, with no unrelated first-defect ordering assertion. |
 | PT-11 | Run admitted read/replay under a resource boundary and caller cancellation | FR-836-AC-10 | Preserve actual typed limit/cancellation outcomes; neither becomes success or a fabricated malformed-trace refusal. |
-| PT-12 | Replace prefix with root steps or add a counterexample-only root member | FR-836-AC-1 | Refuse the unadmitted member rather than interpreting an alternative carrier or lasso. |
+| PT-12 | Add root steps beside an intact prefix; independently add one counterexample-only root member to an otherwise valid document | FR-836-AC-1 | Refuse the isolated unadmitted member rather than interpreting an alternative carrier or lasso. |
 
 ## Expected Results
 

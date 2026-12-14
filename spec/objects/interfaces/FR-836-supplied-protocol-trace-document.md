@@ -124,9 +124,10 @@ spelling alone does not establish that the state is reached.
 A step that is stale or not enabled declines as invalid input at its prefix
 position. An unavailable selected initial state declines rather than proving
 an empty execution. A structurally admitted empty or nonterminal prefix is
-permitted. When every supplied step replays and no required temporal clause
-is evaluated or protocol expression is undefined, it has the bare-success
-finite-replay disposition of
+permitted. Bare success requires all three conditions: every supplied step
+replays, no required temporal clause is evaluated, and no protocol expression
+is undefined at any replayed state, including the last. Only then does the
+prefix have the bare-success finite-replay disposition of
 [FR-520](../../functional/tooling/FR-520-carry-analyze-requests-and-results-as-documents.md).
 This success concerns that prefix, not all protocol executions. Required
 clauses and undefined protocol expressions retain that requirement's existing
@@ -148,7 +149,7 @@ rule.
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-836-AC-1 | A supplied document selects `filament.protocol-trace/v1`, its two-label identity and a prefix; root `steps` or counterexample-only members are refused. A provisioned reference selects its own request-local file, including when a separate request uses the same identity. | Test |
-| FR-836-AC-2 | Omitted `initial_state` selects 0; explicit 0 selects the same initial state. A non-integer, negative, overflowing or nonrepresentable index is refused structurally, and an admitted index with no corresponding subject state declines rather than succeeding. | Test |
+| FR-836-AC-2 | A valid supplied trace with `initial_state` omitted replays successfully. A valid trace with explicit `initial_state: 0` settles identically through source and checked-package routes, retaining its trace identity and replayed step count. | Test |
 | FR-836-AC-3 | Each step has `transition` and `post_state`, with `send_record` exactly on a send. A missing send record, a record on a non-send and a missing post-state are refused with the actual member pointer and step position. | Test |
 | FR-836-AC-4 | Invalid canonical base64url in a post-state key is refused at that key. A well-spelled but unreached state key or stale transition declines at the actual replay position instead of establishing successful replay. | Test |
 | FR-836-AC-5 | A valid complete, nonterminal or empty bare prefix uses FR-520's finite-replay success without a synthesized temporal reading. A required formula and an undefined protocol expression retain their actual existing decisions; source and checked-package results agree. | Test |
