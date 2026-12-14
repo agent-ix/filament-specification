@@ -139,9 +139,24 @@ owner names and
 resolve the name among its exposed fields (FR-340 "Field entries"). For each
 anchor case, resolve the operation among the context's exposed operations
 and require it to be declared by the context itself (FR-342). For each clause
-signature case, derive the list `self`, then the result for a postcondition
-of an operation with one, then the operation's parameters (FR-341), and
+signature case, derive the list `self`, then the data result for a postcondition
+of an operation with one, then the operation's value parameters (FR-341), and
 compare it with the case's parameter types.
+
+For `clock-clause-signature-vectors.json` cases `CS-01` through `CS-04`,
+select the document named by that catalog row's `document` member, not the
+default `domain-package-acme-orders.json`. Resolve the original `Work`
+operation through the clause's anchor and context owner. Derive its value
+slots only: `self`, then a data result for a postcondition when present, then
+value parameters in their original relative order. Omit only resolved FR-322
+clock members with no data part; unresolved or malformed slots refuse before
+filtering, and references and types with a data part retain binders. Compare
+each real precondition and postcondition's referenced binders with these slots
+and with the catalog's expected outcome. The catalog-qualified IDs
+`clock-clause-signature-vectors.json:CS-01` through `:CS-04` are distinct from
+the `CS-01` through `CS-09` cases of `model-member-type-vectors.json` below;
+in particular, its `CS-03` is the invented Clock binder refusal, not the
+existing admitted `Order.reset` case.
 
 For the `acme/runs` projection, run the owner join over each owner case's
 wire node (a process, a state machine or a persistence interface owned by the
