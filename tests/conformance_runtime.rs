@@ -893,10 +893,7 @@ fn synthesis_refusal_vector_matches_its_packet_and_reaches_s5() {
     let diagnostic = &value["diagnostics"][0];
     assert_eq!(diagnostic["code"], "missing_declaration");
     assert_eq!(diagnostic["cause"], "missing-name");
-    assert_eq!(
-        diagnostic["details"]["path"],
-        "/request/synthesis/declaration"
-    );
+    assert_eq!(diagnostic["details"]["path"], "/request/synthesis/declaration");
 }
 
 #[test]
@@ -1022,6 +1019,7 @@ fn collect_pending<'a>(value: &'a Value, found: &mut Vec<&'a Value>) {
 }
 
 #[test]
+#[trace("FR-336-AC-1")]
 fn held_runtime_packets_have_no_vector_or_primary_row_and_say_why() {
     let corpus = corpus();
     let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
