@@ -30,12 +30,13 @@ over the abstract counter subject:
    on the abstract subject; request its transfer, then check it directly on
    the concrete subject.
 4. Case 1's clause under `F_P = fair weak each Spec::Counter::dec` for an
-   added abstract operation `dec` not in `F_A`; then under
-   `F_P = fair weak whole Spec::Counter::inc`; then `F_A` holding
-   `fair strong each Spec::Counter::inc` under `F_P = fair weak each` and
-   under `F_P = fair weak whole` of `inc`, and `F_A` holding `fair weak each
-   Spec::Counter::inc` under `F_P = fair strong each` and under `F_P = fair
-   strong whole` of `inc`.
+   added abstract operation `dec` not in `F_A`; then compare every pair of
+   single-constraint `F_A` and `F_P` sets on `Spec::Counter::inc` in the table
+   below. For each pair supply proved refinement and abstract-claim premises
+   with the corresponding `F_A` and `F_P`, respectively, keeping the clause,
+   subject match, stutter-closure premise form and other transfer checks
+   satisfied. The `weak each` to `weak whole` pair must be rejected even
+   when both premises are proved.
 5. `eventually holds(c.value = 2)` under empty `F_P`, proved over maximal
    abstract behaviours and refuted over the abstract stutter closure; request
    its transfer from the maximal-behaviour premise, then from a premise over
@@ -58,11 +59,22 @@ the concrete subject and both premise identities in its record
 `transfer-not-preserving`, naming `always[0,10]` and `previous`; checked
 directly, case 3's clause is refuted on the concrete subject at the first
 `peek` after `commitA`, where `previous` reads `value = 1` (FR-380-AC-2). In
-case 4 the `dec` constraint settles `transfer-not-preserving` naming it, the
-`whole` form transfers, the weak `F_P` constraints transfer from the strong
-`F_A` constraint, and both strong `F_P` constraints settle
-`transfer-not-preserving` naming them against the weak `F_A` constraint
-(FR-380-AC-3). Case 5 settles
+case 4 the `dec` constraint settles `inconclusive`, cause
+`transfer-not-preserving`, naming it. The same-operation pairs have these
+results (FR-380-AC-3):
+
+| Supplied F_A | F_P weak whole | F_P weak each | F_P strong whole | F_P strong each |
+| --- | --- | --- | --- | --- |
+| weak whole | transfers | rejected | rejected | rejected |
+| weak each | rejected | transfers | rejected | rejected |
+| strong whole | transfers | rejected | transfers | rejected |
+| strong each | transfers | transfers | transfers | transfers |
+
+Here `transfers` means `proved`, basis `decisive-witness`, with no concrete
+exploration. `rejected` means `inconclusive`, cause
+`transfer-not-preserving`, naming the unmet `F_P` constraint, never `refuted`.
+In particular weak `each` cannot supply weak `whole`, whereas strong `each`
+supplies both strong and weak `whole`. Case 5 settles
 `transfer-not-preserving` naming the missing stutter closure, and transfers
 from the stutter-closure premise (FR-380-AC-4). Both runs of case 6 settle
 `inconclusive`, cause `premise-unproved`, naming the premise; no case

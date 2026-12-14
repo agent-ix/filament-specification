@@ -125,8 +125,27 @@ admitted behaviour.
   satisfies (`weak`, `Op`, `g`). A claim proved under the weak constraint holds
   under the strong one, and a claim refuted under the strong constraint is
   refuted under the weak one.
-- **`each` is the stronger granularity.** Every behaviour that satisfies
-  (`k`, `Op`, `each`) satisfies (`k`, `Op`, `whole`), for either kind `k`.
+- **Strong `each` implies `whole`.** Every behaviour that satisfies
+  (`strong`, `Op`, `each`) satisfies (`strong`, `Op`, `whole`), and therefore
+  (`weak`, `Op`, `whole`). There are finitely many transition identities: if
+  the whole operation is enabled infinitely often, at least one identity is
+  enabled infinitely often, and strong `each` requires that identity to be
+  taken infinitely often.
+- **Weak `each` does not imply weak `whole`.** Two identities can alternate
+  enabledness forever while neither is taken. Each identity is disabled
+  infinitely often, satisfying weak `each`, but the operation is enabled at
+  every position and never taken, violating weak `whole`.
+- **Decidable implication.** For the same operation, the planner SHALL use
+  exactly the following table for a supplied constraint to imply a required
+  constraint. A `whole` constraint does not discharge an `each` constraint.
+
+  | Supplied constraint | Required weak whole | Required weak each | Required strong whole | Required strong each |
+  | --- | --- | --- | --- | --- |
+  | weak whole | yes | no | no | no |
+  | weak each | no | yes | no | no |
+  | strong whole | yes | no | yes | no |
+  | strong each | yes | yes | yes | yes |
+
 - **Machine closure.** Fairness of operations of the model is machine-closed:
   every finite prefix of a behaviour of a finite subject extends to a
   behaviour that satisfies any finite set of weak and strong constraints.
@@ -166,6 +185,7 @@ obligations: a claim under (`strong`, `Op`, `each`) and the same claim under
 | FR-362-AC-6 | A claim proved under a weak constraint is also proved under the strong constraint with the same operation and granularity, and a claim refuted under a strong constraint is also refuted under the weak one. | Test (TC-299) |
 | FR-362-AC-7 | A safety claim and a bounded-profile claim over a finite subject receive the same verdict with and without any set of weak and strong constraints, and no fairness set makes a finite subject's set of admitted behaviours empty. | Test (TC-291) |
 | FR-362-AC-8 | A clause with one weak constraint and a clause with one strong constraint, each evaluated over a supplied trace, settle `unsupported` with cause `missing-fairness-premise` naming that constraint; the same clause with an empty fairness set evaluates over the trace. | Test (TC-292) |
+| FR-362-AC-9 | The planner's same-operation constraint implication agrees with every entry of the ordering table. In particular, weak `each` does not discharge weak `whole`; a two-phase lasso that alternates enabled identities without taking either satisfies weak `each` and violates weak `whole` and strong `each`. Strong `each` discharges strong `whole` and weak `whole`. | Test |
 
 ## Dependencies
 
