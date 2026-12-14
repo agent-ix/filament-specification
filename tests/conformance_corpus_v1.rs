@@ -2955,12 +2955,9 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
                     "incomplete" => {
                         let cause = &outcome["items"][0]["record"]["cause"];
                         assert_eq!(cause["kind"], "limit-reached");
-                        for field in ["limit", "value", "setting"] {
-                            assert!(
-                                !cause[field].is_null(),
-                                "{capability} limit cause has {field}"
-                            );
-                        }
+                        assert_eq!(cause["limit"], "max_compensation_definitions");
+                        assert_eq!(cause["setting"], "conformance.max_compensation_definitions");
+                        assert_eq!(cause["value"], 1);
                     }
                     "violation" => {
                         let window = outcome["items"][0]["obligations"]
