@@ -1,0 +1,1 @@
+{"format":"native-run/1","request":{"models":[],"package":{"file":"package.json","equality":"handoff/equality.json","source_package":{"identity":"test:w21:unit.native","version":"1"}},"export":{"profile":"filament.output.lean4/v1","obligations":["SlowEnough"]}}}

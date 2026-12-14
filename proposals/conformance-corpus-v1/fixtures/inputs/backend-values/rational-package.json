@@ -1,0 +1,1 @@
+{"format":"native-run/1","request":{"call":{"arguments":[{"parameter":"x","value":{"denominator":"6","numerator":"4","type":"rational"}}],"function":"Fraction"},"models":[],"package":{"file":"values.package.json"}}}

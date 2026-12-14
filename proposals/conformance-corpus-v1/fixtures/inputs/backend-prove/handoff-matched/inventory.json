@@ -1,0 +1,84 @@
+{
+  "format": "filament.checked-handoff.inventory/1",
+  "owner": "fsl",
+  "scope": "fsl_checked_requirements_and_pending_obligations",
+  "source": {
+    "document": "BackendVV01",
+    "revision": 1
+  },
+  "completeness": "complete",
+  "observed_count": 4,
+  "rows": [
+    {
+      "kind": "requirement_record",
+      "node": {
+        "package": "backend-vv01",
+        "path": [
+          "expression",
+          "binary",
+          {
+            "node": 5
+          },
+          {
+            "node": 4
+          },
+          "filament.op.integer.gt",
+          "binary",
+          {
+            "node": 0
+          },
+          {
+            "node": 0
+          }
+        ],
+        "ordinal": 0
+      },
+      "role": "expression",
+      "ordinal": 0
+    },
+    {
+      "kind": "requirement_record",
+      "node": {
+        "package": "backend-vv01",
+        "path": [
+          "expression",
+          "binary",
+          {
+            "node": 4
+          },
+          {
+            "node": 1
+          },
+          "1",
+          "filament.op.integer.add",
+          "binary",
+          {
+            "node": 1
+          },
+          {
+            "node": 1
+          }
+        ],
+        "ordinal": 0
+      },
+      "role": "expression",
+      "ordinal": 0
+    },
+    {
+      "kind": "pending_obligation",
+      "declaration": 0,
+      "unit": 0,
+      "start": 135,
+      "end": 144,
+      "capability_kind": "value-validity"
+    },
+    {
+      "kind": "pending_obligation",
+      "declaration": 0,
+      "unit": 0,
+      "start": 135,
+      "end": 140,
+      "capability_kind": "value-validity"
+    }
+  ]
+}

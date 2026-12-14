@@ -1,0 +1,9 @@
+language "ix:native" edition "1-draft";
+profile v = "filament.value.complete/v1";
+function Number using v(x: Integer): Integer pure { x }
+function Flag using v(x: Boolean): Boolean pure { x }
+function Fraction using v(x: Rational[-10, 10; 1, 20]): Rational[-10, 10; 1, 20] pure { x }
+function Words using v(x: Text[0, 40; unicode-scalars]): Text[0, 40; unicode-scalars] pure { x }
+function List using v(x: Sequence<Integer>[0, 3]): Sequence<Integer>[0, 3] pure { x }
+function Members using v(x: Set<Integer>[0, 3]): Set<Integer>[0, 3] pure { x }
+function Constant using v(): Integer pure { 5 }

@@ -7,7 +7,8 @@ the closed Draft 2020-12 structural schema identified by
 refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
 section-2 V1-TYPE capabilities. Section 3 has pairs for all 29 V1-EXPR
 capabilities. Section 4 has 23 monitor/source pairs with three gaps listed below.
-Grounded backend/tool pairs cover V1-BACK-015, V1-BACK-016,
+Captured backend pairs cover V1-BACK-001, 002, 004, 010, 011 and 014;
+the existing backend/tool pairs cover V1-BACK-015, V1-BACK-016,
 V1-BACK-025, V1-EVID-003, V1-EVID-004, V1-EVID-007, V1-EVID-008 (collection
 and protocol), V1-EVID-009, V1-TOOL-002, V1-TOOL-004, V1-TOOL-011 and
 V1-TOOL-012. All 18 section-8 capabilities have a primary coverage row; seven
@@ -121,11 +122,11 @@ receipts do not claim a new whole-corpus or linked `xtask qualify` verdict.
 The corpus keeps its existing qualification results separate from these
 released-driver observations.
 
-The Section 7 inventory has 25 V1-BACK rows; only V1-BACK-025 has a
-primary row and vectors in the language-consumer section. BACK-025 records the
-TLA+ export pair. Every other row of 001 to 024 except the result-reader pairs
-BACK-015 and 016 is a recorded gap in the Backend gaps section, including
-V1-BACK-005.
+The Section 7 inventory has 25 V1-BACK rows. Nine have authored pairs:
+BACK-001, 002 and 014 command captures, BACK-004 typed runtime values,
+BACK-010 and 011 TLA+/Lean export results, BACK-015 and 016 result-reader
+pairs, and BACK-025's TLA+ export pair. Sixteen rows remain recorded gaps or
+no-vector decisions in the Backend section, including deferred BACK-005.
 
 ## Expressions, queries and contracts
 
@@ -322,49 +323,78 @@ vector:
 | V1-EVID-003 | FR-336-AC-2 and FR-311-AC-2: remove a required positive vector (for example `V1-SRC-001-positive`) from a corpus copy while keeping its primary row, and expect the retained missing-vector gap. The required-class rule (`missing-required-vector`) is specified in FR-311-AC-5 and FR-336-AC-18. |
 | V1-TOOL-012 | FR-453-AC-7: the distinguishing-unit constructor (`time M dense unit ms;`, parent prohibition is declaration-form, child admits) edge result has no concrete expected value in the recipe. |
 
-## Backend gaps V1-BACK-001 to 024
+## Backend coverage and decisions V1-BACK-001 to 024
 
-The Section 7 inventory has 25 V1-BACK rows. V1-BACK-025 has a pair, and
-V1-BACK-015 and 016 have result-reader pairs. All other 22 rows (BACK-001 to
-024 except 015 and 016) were assessed against their inventory recipes and the
-current FSL qualification adapters. None yet has a complete positive/refusal
-pair with both an executable consumer route and expected outcomes grounded in
-normative behavior or current typed results. Each row below records the
-concrete missing route, input or outcome. In
-particular, the FSL `tool/prove` adapter accepts `native-prove/1` documents but
-rejects requests that negotiate claim items; its available route therefore
-does not execute the backend capability cases in BACK-001, BACK-002, BACK-014
-or BACK-019. The ordinary `language/export` adapter accepts only the TLA+
-output profile, so it cannot ground Verus emission in BACK-020 or the
-implementation-binding decision in BACK-022. BACK-021 has an executable
-`language/compile` route and FR-450 grounds its malformed-path refusal, but its
-positive expectation is the complete checked-package value and no exact output
-oracle is available in the corpus; inventing that value would not be a
-conformance vector. A refusal before the selected capability runs does not
-establish that capability's negative case.
+The corpus publishes 44 new vector rows for BACK-001, 002, 004, 010, 011 and
+014, from 38 selected command invocations. All input bytes are the original
+executed requests and their complete file closures. Source/package outputs
+were compared byte-for-byte. BACK-001 and 014 share the same two supported
+and two known-unsupported captures; BACK-002 reuses those supported baselines
+and adds the two ordered sibling requests. Shared output is not counted as
+another command execution. The other 16 rows in the 001..024 range have no
+vector; the table records their gaps or ruled library, audit and IR-phase
+decisions. BACK-025 retains its existing pair outside this range.
 
-| Capability | Gap |
+These captures used the cohort-C public `fsl` command: Driver
+`b7f168da0d4033b3c90c143819b8f9eecca69375`, FSL
+`5e04406c27aefdfc097c138bf22664d4cd7e2044`, Codegen
+`be9aeb1511fef5c72fdf905adcdddec6fcf9d549`, model/IR
+`d5da7359dd0a1ba37658c351474f144eddc7cfde`, schema
+`45b47fdca9d82dbd99530faaa734cca63ddb6e21`; binary SHA256
+`f8f1c9db536bd3a8f12145d0dfc26effb83ccc8cfe642a433b7cabef64cceec9`.
+The commands are `fsl prove inputs/backend-prove/<request>.json --format json`,
+`fsl run inputs/backend-values/<request>.json --format json` and
+`fsl export inputs/backend-{export,fidelity}/<request>.json --format json`.
+No provider configuration, observer or external prover/solver process was used.
+
+The prove and run expected values are the complete printed
+`filament-outcome/1` documents. Export values are the complete printed
+`result` objects, including the entire export package, text, records and
+refusal: the existing `language/export` adapter selects that value when the
+outer diagnostics list is empty. No accounting, identity, generated region
+or semantic output is masked. Original CLI envelopes remain the capture
+evidence; this publication does not add execution results to `results`.
+
+Public command evidence is distinct from official corpus qualification.
+FSL FR-350-AC-44 intentionally excludes negotiated requests from its
+`tool/prove` adapter, so it does not execute BACK-001/002/014; that subset is
+recorded on QSL-4728 and is not a route defect. FR-350-AC-26's runtime adapter
+accepts the source function requests, but its current subset excludes the
+package arm; BACK-004 package rows remain public command evidence. The
+operation owner's current unsupported classifier (Driver `src/outcome.rs`
+22–42, wired by `src/qualification.rs` 78–83) does not classify
+`tool/prove` whole values or `language/export` result values, so the authored
+policy remains unbound for these captures and grants no unsupported
+exemption or qualification PASS. Both required vector classes being present
+does not establish their execution or eliminate that qualification gap.
+
+The ordinary exporter admits TLA+ and Lean, without introducing a Verus
+profile for the other rows. A refusal before a selected capability runs does
+not establish its negative case. Typed incomplete results and the exact
+unsupported capability/fidelity outcomes below retain their own meanings.
+
+| Capability | Evidence or disposition |
 | --- | --- |
-| V1-BACK-001 | The recipe's `VV-01` (`x + 1 > x` over `Int[0,255]`) needs a `native-prove/1` request selecting a backend (FR-833-AC-7). Although the FSL adapter accepts that wire, it rejects claim-item negotiation before backend selection, so neither positive execution nor its disposition is available. |
-| V1-BACK-002 | Needs the BACK-001 source and a two-item ordered prove request with an unknown-backend sibling (FR-833-AC-9); the adapter rejects claim-item negotiation before sibling results exist. The exhaustion case also needs an independently enumerated charge fixture. |
-| V1-BACK-003 | The recipe is a contract-ir library reader/lowerer pair over `positive-all-families.json` with `CompleteLoweringProfileV2`; the corpus has no lowering subject, and the `invalid_semantic_graph` refusal has no authored locus. |
-| V1-BACK-004 | Engine selection (`--engine`) is not a corpus input, the unlinked `aot`/`jit` refusal has no authored code, and the recipe states that no universal CLI refusal spelling exists. |
-| V1-BACK-005 | Kani contract and harness generation from model domains. A refusal before the capability runs does not establish its negative case. The routed forms are `generate` with target `proof-harness` (FR-834-AC-19/20, `TC-2119`) or `prove` selecting `BoundedCounter` as an `operation-contract` invariant (FR-833, "Conformance-vector applicability"). The ACs fix the request shape and the context passed to the Kani generator, not the generated bytes or a proved/bounded settlement for a corpus source, and the only typed refusal they define (FR-834-AC-24/25, `unsupported_projection`/`unsupported-requested-capability`) needs a test registry advertising Kani and a declaration locus the spec does not give for a corpus source. |
+| V1-BACK-001 | Captured source/package `prove` pairs over `VV01` (`x + 1 > x`, `Int[0,255]`): `value-checker` proves exhaustively and uncertified (exit 0); selecting known `contract-checker` retains the claim and settles `unsupported_projection` / `unsupported-requested-capability` (exit 21). Whole command outputs are stored. FR-350-AC-44 excludes their negotiation from the official prove adapter. Cohort C's Driver classifies expected values only for `runtime/analyze`; these adverse values are published command output, not policy-qualified, and an empty policy grants nothing. |
+| V1-BACK-002 | Captured standalone supported terminals and ordered supported-plus-`absent` backend requests, on source/package routes. The first complete item equals its standalone item; the second settles `invalid_capability` / `unknown-backend`, with ordered accounting and aggregate exit 20 (FR-833-AC-9). The exhaustion variant is not covered and no charge fixture is manufactured. The prove adapter restriction remains explicit. |
+| V1-BACK-003 | No command vector: whole-package lowering under `CompleteLoweringProfileV2` is a Contract IR library operation; the standard defines no command request. Existing `tests/it/checked_package_v2_lowering.rs::tc_050_every_family_lowers_with_its_exact_closure_and_identity` carries IR TC-050, whose artifact references FSpec TC-217. Strict reader mutations are separate evidence in `tc_044_reader_refuses_strict_wire_and_identity_mutations` and `tc_048_fspec_adverse_mutations_refuse_as_recorded`; these tests were not rerun here. |
+| V1-BACK-004 | Captured default-engine source/package function results for Boolean, large Integer, reduced Rational and Sequence, with the same requests' own `call.accounting.work_units:0` yielding typed incomplete outcomes at S6a (exit 22), not an input refusal. No engine operand or AOT/JIT claim. A function-context graph operation is not admitted by the checked profile, so no graph function is credited; temporal/protocol execution remains with the TEMP/PROT vectors. Source adapter and public package-command evidence are distinguished above. |
+| V1-BACK-005 | No vector: Kani proof-harness work is deferred with the IR phase by the 2026-12-13 decision, existing QSL-4266. FR-834-AC-22/23 retain their planned/unrun clause-harness boundary; cohort C's generator reports `V2ValueClauseNotRendered`. An unrelated pre-read or unsupported-only output does not establish generated harnesses. |
 | V1-BACK-006 | Needs the generated frame harness, installed Kani retained playback and the Twin model; no receipt is captured. |
 | V1-BACK-007 | Needs the OCL mapper's measured output regions and the typed unrepresented disposition at the mapper; no mapper adapter or measured refusal exists. |
 | V1-BACK-008 | Needs the SysML/KerML mapper's measured output and the typed `unrepresented` mapping result; no adapter exists. |
 | V1-BACK-009 | Needs a FRETish mapper adapter; the adverse oracle is the allowed set `{unrepresented, refused}`, which a single `expected` disposition cannot hold. |
-| V1-BACK-010 | Needs a package-assembly subject (reassembly under changed ambient time and an out-of-range region); the corpus has no assembler operation. |
-| V1-BACK-011 | Needs an assembler subject with an empty `records` request; the assembler failure has no authored code or locus. |
-| V1-BACK-012 | The recipe is an authority-chain audit verdict with no executable subject, code or locus. |
-| V1-BACK-013 | NFR-061/TC-147 audit verdicts need the BACK-010 output package and dependency manifests; the recipe assigns no CLI code or locus. |
-| V1-BACK-014 | The recipe is a `native-prove/1` request over the `VV-01` source (`x + 1 > x` over `Int[0,255]`) with a registered backend advertising `operation-contract` alone. The adapter rejects claim-item negotiation before backend negotiation, so the required `unsupported_projection` / `unsupported-requested-capability` is not a current typed outcome. |
+| V1-BACK-010 | Captured TLA+/Lean `Low` exports through source/package routes; four repeated exports under changed cwd/timezone are byte-identical, including package/text/records. Target lengths are 2621/5307 UTF-8 bytes; request-local `export.output_bytes` of 2620/5306 yields the exact typed output-byte incomplete result (exit 22), no partial package/text. The region-overrun mutation remains library evidence: Contract IR `tests/it/output_mapping.rs::tc_043_candidate_regions_dependencies_and_work_fail_closed`, not a command vector or a mutation of these outputs. |
+| V1-BACK-011 | Captured source/package TLA+/Lean `SlowEnough` accounting: `minimum_fidelity:any` assembles one actual unrepresented record; removing only that member selects the conditional floor and refuses `below-fidelity-floor`, naming the same obligation (exit 21). `Low`'s preserved accounting remains in BACK-010. No record is omitted or relabelled as preserved. The omitted-record/region control is FSL `fsl-export/src/map.rs::an_obligation_with_no_record_or_no_region_fails_the_mapper`; its private test is not a vector. Cohort C's Driver classifies expected values only for `runtime/analyze`; these genuine floor values are published command output, not policy-qualified. The empty policy grants no exemption. |
+| V1-BACK-012 | No command vector: integrity method is audit. AD-003's native-authority boundary and FR-122-AC-5/FR-124-AC-5 prohibit external generated text or parser acceptance gaining native authority; TC-155 prescribes the inspection. No automated complete authority-graph promotion audit was found in the inspected FSpec tests and cohort-C exporter/guard paths; no audit execution is claimed. |
+| V1-BACK-013 | No command vector: NFR-061 and TC-147 prescribe runtime-containment inspection. The inspected Rust `fsl-export/Cargo.toml` sets `publish = false`; existing observer-refusal tests include `an_observer_the_build_cannot_run_is_unsupported`. These are not a complete containment audit or an observer-removal package-byte comparison; no such automated audit was found in the inspected scope, and TC-147 was not executed here. |
+| V1-BACK-014 | Captured the same genuine source/package supported and known-unsupported `prove` command outputs as BACK-001. The requested kind/backend and checked claim are retained; no provider result is manufactured. FR-350-AC-44 excludes negotiation, and cohort C's Driver classifies expected values only for `runtime/analyze`. These adverse values are published command output, not policy-qualified; the empty policy grants no exemption or qualification PASS. |
 | V1-BACK-017 | Not built; deferred with the IR deductive phase. The inventory's decision requires declared assumptions and child clause formulas to imply the parent clause formula over one identical checked subject; results are never premises, unsatisfiable assumptions never settle `proved`, and no new claim kind is introduced. |
-| V1-BACK-018 | Registry-seam registration (provider vector `kani-hello`) has no corpus adapter or CLI route. |
+| V1-BACK-018 | No vector: real process registration and the bounded Kani provider are deferred with the IR phase. Cohort-C Driver `cli/commands.rs` accepts process engines only for unbounded value-validity/temporal-satisfaction (or the corresponding hybrid arm), excluding a bounded-only Kani hello. Existing internal `backend_provider::tests::invalid_domains_reach_fsl_admission_without_driver_reclassification` checks `invalid_capability` / `invalid-domains` with `[quantity]`, not the recipe's empty-array mutation or a real provider process. |
 | V1-BACK-019 | The positive recipe is a `native-prove/1` request against an SMT backend registration (cvc5 with Z3 cross-check); the adapter rejects claim-item negotiation, no cvc5 backend is registered and no request document is authored. |
-| V1-BACK-020 | The ordinary `language/export` adapter requires `filament.output.tla2/v1`; no public Verus export profile or request exists. The ConfigVersion Verus emission and missing-binding disposition therefore have no consumer route. |
-| V1-BACK-021 | `language/compile` can consume the SHOP construction, and FR-450 grounds the malformed `9lives` refusal, but the positive result is the complete checked-package value. No exact checked-package oracle is available in the corpus, so a positive value cannot be authored without guessing. |
-| V1-BACK-022 | The ordinary `language/export` adapter requires `filament.output.tla2/v1`; it does not expose item-local implementation-binding results or a Verus emission route. Thus it cannot return the FR-353 `ExportRefusal::Unbound` result for the ParentOrder implementation item. |
+| V1-BACK-020 | No public Verus export profile or request exists. The ConfigVersion Verus emission and missing-binding disposition therefore have no consumer route. |
+| V1-BACK-021 | Held on QSL-4739 until a producer cohort carries the fix. FR-146-AC-17 allows the original same-operation precondition to bound its postcondition difference; the current library test bypasses S3 and does not establish command admission. The original SHOP model is unchanged, with no second fixture or workaround. |
+| V1-BACK-022 | The ordinary `language/export` adapter does not expose item-local implementation-binding results or a Verus emission route. Thus it cannot return the FR-353 `ExportRefusal::Unbound` result for the ParentOrder implementation item. |
 | V1-BACK-023 | The refinement certificate check is a Rust test construction (`World::new`, `certificate(request, 7)`); no adapter or input bytes. |
 | V1-BACK-024 | The comparator's 256 recorded member verdicts have no corpus form or adapter; the `VV-01` model exists only as a provider vector. |
 
