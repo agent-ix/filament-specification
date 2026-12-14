@@ -9,12 +9,17 @@ use filament_verification_contracts::jcs_canonicalize;
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
 
+#[path = "support/runtime_packets.rs"]
+mod runtime_packets;
+
 const CORPUS: &str = include_str!("../proposals/conformance-corpus-v1/fixtures/complete-v1.json");
 const SCHEMA: &str = include_str!("../proposals/conformance-corpus-v1/schema.json");
 const PACKAGE_SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
 const CAPABILITIES: &[&str] = &[
     "V1-RUN-001",
     "V1-RUN-005",
+    "V1-RUN-006",
+    "V1-RUN-007",
     "V1-RUN-008",
     "V1-RUN-009",
     "V1-RUN-010",
@@ -52,7 +57,7 @@ fn input(name: &str) -> Value {
 }
 
 #[test]
-#[trace("FR-336-AC-1", "FR-336-AC-4")]
+#[trace("FR-336-AC-1", "FR-336-AC-4", "FR-336-AC-18")]
 fn runtime_vectors_are_canonical_complete_operation_inputs() {
     let corpus = corpus();
     assert_eq!(
@@ -75,7 +80,16 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
         .map(|error| error.to_string())
         .collect();
     assert!(errors.is_empty(), "corpus schema: {errors:?}");
+    let runtime = corpus["coverage"]["consumer_rollups"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["consumer_type"] == "runtime")
+        .expect("runtime rollup")["capability_ids"]
+        .as_array()
+        .unwrap();
     for capability in CAPABILITIES {
+        assert_eq!(runtime.iter().filter(|id| *id == *capability).count(), 1);
         let primary: Vec<_> = corpus["coverage"]["primary"]
             .as_array()
             .expect("primary")
@@ -89,8 +103,15 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
         );
         for class in ["positive", "refusal"] {
             let row = vector(&corpus, &format!("{capability}-{class}"));
+            assert_eq!(row["capability_id"], *capability);
+            assert_eq!(row["class"], class);
             assert_eq!(row["subject"]["consumer_type"], "runtime");
             assert_eq!(row["expected"]["disposition"], "value");
+            if matches!(*capability, "V1-RUN-006" | "V1-RUN-007") {
+                // Typed packet provisions and owner values are checked below.
+                assert_eq!(row["subject"]["operation"], "run");
+                continue;
+            }
             if class == "positive" && SPECIALIZED.contains(capability) {
                 assert!(row["expected"]["value"].is_object());
                 continue;
@@ -143,6 +164,17 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
                 .expect("request bytes"),
         )
         .expect("native JSON");
+        if matches!(
+            row["capability_id"].as_str(),
+            Some("V1-RUN-006" | "V1-RUN-007")
+        ) {
+            runtime_packets::check_provisions(
+                row,
+                &request,
+                request_file["path"].as_str().unwrap(),
+            );
+            continue;
+        }
         let native = &request["request"];
         assert!(
             listed.contains(
@@ -801,28 +833,99 @@ fn synthesis_refusal_vector_matches_its_packet_and_reaches_s5() {
 }
 
 #[test]
-fn held_runtime_vectors_are_not_published_and_each_held_row_carries_its_key() {
-    let corpus = corpus();
-    for id in ["V1-RUN-016-positive", "V1-RUN-016-refusal"] {
-        assert!(
-            !corpus["vectors"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .any(|v| v["id"] == id),
-            "{id} is held and must not be published"
-        );
-    }
-    assert!(
-        !corpus["coverage"]["primary"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .any(|row| row["capability_id"] == "V1-RUN-016")
+#[trace("FR-191-AC-7")]
+fn finite_hyper_positive_preserves_the_exhaustive_uncertified_proof() {
+    let row = input("run-016-positive-vector.json");
+    assert_eq!(row["id"], "V1-RUN-016-positive");
+    assert_eq!(row["capability_id"], "V1-RUN-016");
+    assert_eq!(row["class"], "positive");
+    assert_eq!(
+        row["subject"],
+        json!({"consumer_type": "runtime", "operation": "analyze"})
     );
+    assert_eq!(row["applicability"]["consumer_types"], json!(["runtime"]));
+    assert_eq!(
+        row["input"]["files"],
+        json!([
+            {"kind": "source", "path": "inputs/run-016.native"},
+            {"kind": "input", "path": "inputs/run-016-positive-analyze.json"},
+            {"kind": "bytes", "path": "inputs/run-016-positive-population.json"}
+        ])
+    );
+    let request = input("run-016-positive-analyze.json");
+    let native = &request["request"];
+    assert_eq!(native["require_certified"], false);
+    assert_eq!(native["program"]["source"]["file"], "run-016.native");
+    assert_eq!(
+        native["documents"][0]["file"],
+        "run-016-positive-population.json"
+    );
+    assert_eq!(
+        native["items"][0]["traces"],
+        native["documents"][0]["identity"]
+    );
+    let population = input("run-016-positive-population.json");
+    assert_eq!(population["closure"], "closed");
+    let traces = population["traces"].as_array().expect("finite traces");
+    assert_eq!(traces.len(), 3);
+    for (trace, (identity, first)) in traces.iter().zip([("a", "0"), ("b", "0"), ("c", "2")]) {
+        assert_eq!(trace["identity"], identity);
+        let states = trace["states"].as_array().expect("states");
+        assert_eq!(states.len(), 2);
+        for (state, (inp, res)) in states.iter().zip([(first, "0"), ("1", "1")]) {
+            assert_eq!(
+                state["fields"],
+                json!([
+                    {"name": "inp", "value": {"type": "integer", "value": inp}},
+                    {"name": "res", "value": {"type": "integer", "value": res}}
+                ])
+            );
+        }
+    }
+    let packet = input("run-016-positive-expected.json");
+    assert_eq!(
+        row["expected"],
+        json!({"disposition": "value", "value": packet})
+    );
+    let item = &packet["items"][0];
+    assert_eq!(item["claim_name"], "Det");
+    assert_eq!(item["request"]["traces"], native["items"][0]["traces"]);
+    assert_eq!(item["record"]["result"], "proved");
+    assert_eq!(item["record"]["basis"]["type"], "exhaustive");
+    assert_eq!(item["record"]["certification"], "uncertified");
 }
 
-const HELD: &[&str] = &["V1-RUN-002", "V1-RUN-004", "V1-RUN-007", "V1-RUN-011"];
+#[test]
+#[trace("FR-336-AC-1")]
+fn finite_hyper_positive_stays_out_of_coverage_until_the_refusal_is_ready() {
+    let corpus = corpus();
+    for rows in [&corpus["vectors"], &corpus["coverage"]["primary"]] {
+        assert!(
+            rows.as_array()
+                .expect("corpus rows")
+                .iter()
+                .all(|row| row["capability_id"] != "V1-RUN-016")
+        );
+    }
+    for key in ["consumer_rollups", "criteria_rollups"] {
+        for row in corpus["coverage"][key].as_array().expect("rollups") {
+            assert!(
+                row["capability_ids"]
+                    .as_array()
+                    .expect("capability ids")
+                    .iter()
+                    .all(|id| id != "V1-RUN-016")
+            );
+        }
+    }
+    let gap = include_str!("../proposals/conformance-corpus-v1/README.md")
+        .lines()
+        .find(|line| line.starts_with("| RUN016 |"))
+        .expect("RUN016 refusal gap");
+    assert!(gap.contains("QSL-4717"));
+}
+
+const HELD: &[&str] = &["V1-RUN-002", "V1-RUN-004", "V1-RUN-011"];
 
 fn records(name: &str) -> Vec<Value> {
     std::fs::read_to_string(root().join("inputs").join(name))
