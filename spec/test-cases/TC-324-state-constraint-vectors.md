@@ -66,7 +66,9 @@ identities are equal, the request identities differ, and the terminal
 records name different constraints
 (FR-382-AC-2). Case 5 reaches no boundary state and settles `proved`, basis
 `closed-scope`, proof basis `exhaustive`, with the constraint recorded in
-the terminal record's method (FR-385-AC-3).
+the terminal record's method, and `certification` `certified` when a core
+checker accepted a closure certificate for it and `uncertified` when the run
+produced no certificate (FR-385-AC-3).
 In case 6 the item settles `refuted`, cause `undefined-evaluation`, at the
 first reached state with a counter at 1, with a replaying counterexample
 ending there, and that state is not a boundary state (FR-383-AC-6).
