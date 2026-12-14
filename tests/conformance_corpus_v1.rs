@@ -577,13 +577,136 @@ fn type_capability_vectors_cover_each_v1_type_capability() {
 
 #[test]
 #[trace("FR-336-AC-1")]
-fn expression_vectors_cover_grounded_inventory_and_record_missing_routes() {
-    let gaps = ["V1-EXPR-029"];
-    assert_capability_vectors_cover_inventory("V1-EXPR-", 29, &gaps);
-    let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
-    for gap in gaps {
-        assert_gap_bullet(tracking, gap);
+fn expression_vectors_cover_grounded_inventory() {
+    assert_capability_vectors_cover_inventory("V1-EXPR-", 29, &[]);
+}
+
+/// The number of source libraries an analyze vector's request file lists;
+/// each is a separate `source` input beside the program.
+fn request_library_count(root: &Path, files: &[Value]) -> usize {
+    files
+        .iter()
+        .filter(|file| file["kind"] == "input")
+        .filter_map(|file| {
+            let path = root.join(file["path"].as_str().expect("input path"));
+            let text = std::fs::read_to_string(path).ok()?;
+            let request: Value = serde_json::from_str(&text).ok()?;
+            Some(
+                request["request"]["libraries"]
+                    .as_array()
+                    .map_or(0, Vec::len),
+            )
+        })
+        .sum()
+}
+
+/// V1-EXPR-029 and V1-PROT-029 are the complete `fsl analyze` outcomes of
+/// one shared-subject composition context: the acyclic `SysAGRely` proves
+/// with its rely discharged by the peer's own guarantee slot, `SysAbsent`
+/// refutes with an `absent` interface mismatch naming the peer and its
+/// clause, and the mutual-rely `SysCycleAG` stays `unsupported` while its
+/// independent sibling keeps its own proof.
+#[test]
+#[trace(
+    "FR-336-AC-1",
+    "FR-348-AC-1",
+    "FR-348-AC-2",
+    "FR-176-AC-1",
+    "FR-176-AC-3"
+)]
+fn composition_vectors_carry_the_discharge_record_and_the_interface_mismatch() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors");
+    let outcome = |id: &str| {
+        let vector = vectors
+            .iter()
+            .find(|vector| vector["id"] == id)
+            .unwrap_or_else(|| panic!("{id} exists"));
+        assert_eq!(vector["subject"]["operation"], "analyze", "{id}");
+        assert_eq!(vector["expected"]["disposition"], "value", "{id}");
+        vector["expected"]["value"].clone()
+    };
+
+    for id in ["V1-EXPR-029-positive", "V1-PROT-029-positive"] {
+        let outcome = outcome(id);
+        assert_eq!(outcome["category"], "success", "{id}");
+        let items = outcome["items"].as_array().expect("items");
+        let composition = &items[0];
+        assert_eq!(composition["claim_name"], "SysAGRely", "{id}");
+        let record = &composition["record"];
+        assert_eq!(record["result"], "proved", "{id}");
+        assert_eq!(record["backend"], "fsl-composition", "{id}");
+        assert_eq!(record["certification"], "uncertified", "{id}");
+        let discharge = &composition["discharge"];
+        assert_eq!(discharge["rule"], "assume-guarantee", "{id}");
+        assert_eq!(discharge["order"], json!([0, 1]), "{id}");
+        let entries: Vec<_> = discharge["discharges"]
+            .as_array()
+            .expect("discharges")
+            .iter()
+            .map(|entry| {
+                json!([
+                    entry["slot"],
+                    entry["role"],
+                    entry["by"],
+                    entry["assumptions"]
+                ])
+            })
+            .collect();
+        assert_eq!(
+            entries,
+            [
+                json!([0, "component-guarantee", {"slot": 0}, []]),
+                json!([1, "component-guarantee", {"slot": 1}, [0]]),
+                json!([2, "rely", {"slot": 0}, null]),
+            ],
+            "{id}: the rely is discharged by the peer's own guarantee slot"
+        );
+        let premises: Vec<_> = items[1..]
+            .iter()
+            .map(|item| (item["claim_name"].clone(), item["record"]["result"].clone()))
+            .collect();
+        assert_eq!(
+            premises,
+            [
+                (json!("Bounded"), json!("proved")),
+                (json!("Capped"), json!("proved"))
+            ],
+            "{id}: both premises run in the same analysis"
+        );
     }
+
+    let refuted = outcome("V1-EXPR-029-refusal");
+    assert_eq!(refuted["category"], "violation");
+    let composition = &refuted["items"][0];
+    assert_eq!(composition["claim_name"], "SysAbsent");
+    assert_eq!(composition["record"]["result"], "refuted");
+    assert_eq!(composition["axes"]["settlement"], "decisive-counterexample");
+    let mismatch = &composition["counterexample"]["counterexample"];
+    assert_eq!(mismatch["type"], "interface-mismatch");
+    assert_eq!(mismatch["reason"], "absent");
+    assert_eq!(mismatch["component"], "PA");
+    assert_eq!(mismatch["premise"], 1);
+    assert_eq!(mismatch["interface"]["package"], "test/part-a");
+
+    let cycle = outcome("V1-PROT-029-refusal");
+    let items = cycle["items"].as_array().expect("two items");
+    assert_eq!(items.len(), 2);
+    let diagnostic = &items[0]["record"]["diagnostic"];
+    assert_eq!(items[0]["claim_name"], "SysCycleAG");
+    assert_eq!(items[0]["record"]["result"], "unsupported");
+    assert_eq!(diagnostic["code"], "unsupported_projection");
+    assert_eq!(diagnostic["cause"], "unsupported-requested-capability");
+    assert_eq!(diagnostic["detail"]["form"], "fixed-point");
+    assert_eq!(
+        diagnostic["detail"]["cycles"],
+        json!([["PB::Capped", "PA::Bounded"]])
+    );
+    assert_eq!(items[1]["claim_name"], "Local");
+    assert_eq!(items[1]["record"]["result"], "proved");
+
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
+    assert!(!readme.contains("G-043"), "the composition gap is closed");
 }
 
 #[test]
@@ -684,8 +807,8 @@ fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize, gaps: &
             let files = vector["input"]["files"].as_array().expect("input files");
             assert_eq!(
                 files.iter().filter(|file| file["kind"] == "source").count(),
-                1,
-                "{id} has one source program"
+                1 + request_library_count(&root, files),
+                "{id} has one source program and one source per request library"
             );
             for file in files {
                 let relative = file["path"].as_str().expect("input path");
@@ -707,7 +830,10 @@ fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize, gaps: &
                 let outcome = &expected["value"];
                 assert_eq!(outcome["format"], "filament-outcome/1", "{id}");
                 assert_eq!(outcome["operation"], "analyze", "{id}");
-                if vector["class"] == "refusal" {
+                if vector["class"] == "refusal" && outcome["category"] == "violation" {
+                    let refuted = outcome["items"][0]["record"]["result"] == "refuted";
+                    assert!(refuted, "{id} refutes its selected claim");
+                } else if vector["class"] == "refusal" {
                     assert_eq!(outcome["category"], "refusal", "{id}");
                     assert_eq!(outcome["items"], json!([]), "{id}");
                     assert_eq!(outcome["diagnostics"][0]["code"], "invalid-request", "{id}");
