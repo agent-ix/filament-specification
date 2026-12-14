@@ -3713,11 +3713,7 @@
                               }
                             },
                             "else": {
-                              "properties": {
-                                "body": {
-                                  "$ref": "#/$defs/SemanticTerm"
-                                }
-                              }
+                              "$ref": "#/$defs/GoverningControlBodyRules"
                             }
                           }
                         }
@@ -6541,14 +6537,8 @@
               "items": {
                 "$ref": "#/$defs/MemberTerm"
               }
-            },
-            "temporal_profile": {
-              "$ref": "#/$defs/DefinitionRef"
             }
           },
-          "allOf": [
-            { "$ref": "#/$defs/ControlTemporalProfilePlacement" }
-          ],
           "additionalProperties": false
         },
         {
@@ -12111,14 +12101,75 @@
       },
       "additionalProperties": false
     },
+    "GoverningControlBodyRules": {
+      "description": "The governing reference extends only an eligible node body; generic applications retain their original closed shape.",
+      "if": {
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": { "term": { "const": "application" } },
+            "required": ["temporal_profile"]
+          }
+        },
+        "required": ["body"]
+      },
+      "then": {
+        "properties": {
+          "node_tag": { "const": "protocol" },
+          "body": { "$ref": "#/$defs/ProtocolControlApplication" }
+        },
+        "required": ["node_tag", "semantic_form"],
+        "anyOf": [
+          {
+            "properties": {
+              "semantic_form": { "const": "compensation" },
+              "body": {
+                "properties": {
+                  "operation": {
+                    "properties": {
+                      "member": {
+                        "type": "object",
+                        "properties": { "operator": { "const": "compensate" } },
+                        "required": ["operator"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "semantic_form": { "const": "control" },
+              "body": {
+                "properties": {
+                  "operation": {
+                    "properties": {
+                      "member": {
+                        "type": "object",
+                        "properties": { "operator": { "const": "await" } },
+                        "required": ["operator"]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "else": { "properties": { "body": { "$ref": "#/$defs/SemanticTerm" } } }
+    },
     "ControlTemporalProfilePlacement": {
       "description": "Only compensate and await application bodies carry the required governing temporal DefinitionRef. Node-form eligibility is checked by the protocol body reader.",
       "if": {
         "properties": {
           "operator": { "const": "protocol_control" },
           "operation": {
+            "type": "object",
             "properties": {
               "member": {
+                "type": "object",
                 "properties": { "operator": { "enum": ["compensate", "await"] } },
                 "required": ["operator"]
               }
