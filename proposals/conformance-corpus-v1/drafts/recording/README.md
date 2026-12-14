@@ -124,6 +124,15 @@ recompilation is not a fallback. The same original operation must retain its
 documents, runtime binding, native joins and read-work ledger through result
 validation on both routes.
 
+## Shared qualified inputs
+
+The published PROT-020 equal-replay and definitions-one-over vectors use the
+same input tree as their cohort-C producer receipts: the corpus-owned files in
+`../../fixtures/inputs/V1-PROT-020-*`. In `prepared/corpus.json`, those vector
+paths resolve from the prepared root through `../../../fixtures/inputs/`; the
+prepared `SHA256SUMS` records hashes for those exact paths. The independent
+oracle sidecars remain under `prepared/oracles/`.
+
 ## Qualification work
 
 Before publication, run all authored source and package requests through the

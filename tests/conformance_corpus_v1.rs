@@ -128,7 +128,7 @@ fn prove_wrong_wire_vector_is_the_invalid_request_outcome() {
 /// diagnostic cause or source locus.
 #[test]
 #[trace("FR-336-AC-1", "FR-059-AC-11")]
-fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
+fn evidenced_tool_capability_vectors_have_positive_and_adverse_cases() {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors are an array");
     let primary = corpus["coverage"]["primary"]
@@ -260,6 +260,60 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
                 );
             }
         }
+    }
+}
+
+/// The published PROT-020 vectors and their prepared producer records resolve
+/// to one portable fixture tree; prepared oracle sidecars stay separate.
+#[test]
+#[trace("FR-336-AC-1")]
+fn prepared_prot020_receipts_reuse_portable_corpus_inputs() {
+    let prepared: Value = serde_json::from_str(include_str!(
+        "../proposals/conformance-corpus-v1/drafts/recording/prepared/corpus.json"
+    ))
+    .expect("prepared corpus JSON");
+    let prepared_root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("proposals/conformance-corpus-v1/drafts/recording/prepared");
+    let fixture_inputs = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("proposals/conformance-corpus-v1/fixtures/inputs");
+    let vectors = prepared["vectors"].as_array().expect("prepared vectors");
+
+    for id in [
+        "V1-PROT-020-equal-replay-source",
+        "V1-PROT-020-equal-replay-package",
+        "V1-PROT-020-definitions-one-over-source",
+        "V1-PROT-020-definitions-one-over-package",
+    ] {
+        let vector = vectors
+            .iter()
+            .find(|vector| vector["id"] == id)
+            .unwrap_or_else(|| panic!("{id} prepared vector exists"));
+        for file in vector["input"]["files"]
+            .as_array()
+            .expect("prepared input files")
+        {
+            let path = Path::new(file["path"].as_str().expect("input path"));
+            let fixture_relative = path
+                .strip_prefix("../../../fixtures/inputs")
+                .unwrap_or_else(|_| panic!("{id} input resolves through shared fixtures"));
+            let resolved = prepared_root.join(path);
+            let published = fixture_inputs.join(fixture_relative);
+            assert!(resolved.is_file(), "{id} input {path:?} exists");
+            assert_eq!(
+                resolved.canonicalize().expect("prepared input resolves"),
+                published.canonicalize().expect("published fixture exists"),
+                "{id} resolves to the corpus-owned input"
+            );
+        }
+    }
+
+    for case in ["equal-replay", "definitions-one-over"] {
+        assert!(
+            !prepared_root
+                .join(format!("inputs/V1-PROT-020-{case}"))
+                .exists(),
+            "PROT-020 {case} has no copied prepared input tree"
+        );
     }
 }
 
