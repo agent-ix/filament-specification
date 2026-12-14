@@ -6,6 +6,12 @@ reverse dependency on that root.
 
 ## Limit object
 
+The charge-record stage label of every `ScalarLimitsV1` charge SHALL be
+`value-evaluation`, and its accounting contract SHALL be
+`filament.value.accounting/v1`. This charge-record label is independent of
+the diagnostic's observing producer stage; it does not add a member to the
+closed incomplete record below.
+
 Every complete-value request carries `ScalarLimitsV1` with exact unsigned
 64-bit (`u64`) limits for, in this field order, `integer_bits`, `decimal_digits`, `scale_expansion`,
 `text_input_bytes`, `text_scalars`, `normalized_scalars`, `unit_edges`,

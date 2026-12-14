@@ -1,0 +1,17 @@
+[
+  {
+    "limits_type": "ScalarLimitsV1",
+    "stage": "value-evaluation",
+    "accounting_contract": "filament.value.accounting/v1"
+  },
+  {
+    "limits_type": "ModelNormalizationLimitsV1",
+    "stage": "model-normalization",
+    "accounting_contract": "ModelNormalizationLimitsV1"
+  },
+  {
+    "limits_type": "PopulationAdmissionLimitsV1",
+    "stage": "population-admission",
+    "accounting_contract": "PopulationAdmissionLimitsV1"
+  }
+]
