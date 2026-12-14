@@ -50,8 +50,10 @@ one shared subject). Run through the real local Rust boundary:
 ## Expected Results
 
 1. Both routes give the same label, cause, certification, counterexample or
-   mismatch, and discharge record other than `run` and `by.guarantee`; the
-   native record has no settlement basis member. `proved` with the record in
+   mismatch, and discharge record other than `run`, `by.guarantee` and each
+   entry's `certificate`; the native record has no settlement basis member;
+   each native `certificate` is the content digest of its premise item's
+   certificate and each planner `certificate` is `null`. `proved` with the record in
    the first run, `inconclusive`, `premise-unproved` naming
    `PB::Capped`'s slot in the second. The native backend reads no record from
    another run.
