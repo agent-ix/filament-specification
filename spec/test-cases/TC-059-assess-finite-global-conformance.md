@@ -48,6 +48,20 @@ a registration observed twice, and an open and a closed failed saga with no
 commit observation; and readers' entries with an unlisted spelling
 (FR-059-AC-8 to AC-10, AC-12 to AC-14).
 
+Assess a protocol `Review` in which an observe-only role's `Advise` (a FR-822
+`recommend`) precedes another role's `Apply` in sequence, with no message or
+correlation to that role (FR-059-AC-22). Observe `Advise` then `Apply` with every
+other prerequisite met. Controls on `Review`: a required same-role event before
+`Apply` omitted while the cross-role `Advise` is present, once open and once
+closed; and a cross-role non-recommend predecessor of `Apply` omitted, once open
+and once closed. Omit `Advise` and assess lifecycle matching.
+
+Assess a second protocol `Solo`, in which one role `Worker`, which is not
+observe-only and so may attempt (FR-822 refuses `attempt` only behind an
+observe-only boundary), performs a `recommend` `Advise` and then an `attempt`
+`Apply` in sequence. Controls on `Solo`: `Apply` before `Advise` in `Worker`'s
+local order, open; and `Advise` omitted, once open and once closed.
+
 ## Expected Results
 
 Valid interleavings conform. Every adverse event names its obligation;
@@ -76,3 +90,11 @@ precedence and the stated witness order. A replayed registration adds no entry
 and no created flag appears. The open missing commit is `pending` with
 `awaiting`; the closed failed saga settles by the closed rule. Each unlisted
 spelling is refused `invalid_result`/`invalid-value` at its relative pointer.
+
+`Review`: `Apply` is satisfied, with one extra satisfied `Advise` enabledness row.
+The omitted same-role event and the omitted cross-role non-recommend
+predecessor each leave `Apply` pending while open and violated when closed.
+Omitted `Advise` on `Review` is incomplete at lifecycle matching
+(FR-737-AC-17). `Solo`: `Apply` before `Advise` in `Worker`'s local order
+violates enabledness even while open, and the omitted same-role `Advise` leaves
+`Apply` pending while open and violated when closed.
