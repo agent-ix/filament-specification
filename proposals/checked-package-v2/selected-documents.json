@@ -6,6 +6,7 @@
     "fixtures/positive-all-families.json": "domain-package-acme-orders.json",
     "fixtures/positive-clause-operations.json": "domain-package-acme-orders.json",
     "fixtures/positive-dependency-library.json": "domain-package-acme-orders.json",
+    "fixtures/positive-guard-families.json": "domain-package-acme-guard-families.json",
     "fixtures/positive-model-tuple-union.json": "domain-package-acme-shapes.json",
     "fixtures/positive-operation-identities.json": "domain-package-acme-orders.json",
     "fixtures/positive-state-transition.json": "domain-package-acme-orders.json",
