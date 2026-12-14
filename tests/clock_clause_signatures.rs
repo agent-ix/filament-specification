@@ -57,7 +57,34 @@ fn clock_clause_signatures_publish_real_pre_and_post_clauses() {
             clauses[1]["body"]["operation"]["member"]["clause"],
             "postcondition"
         );
+        let names = indexed["claim_names"]
+            .as_array()
+            .expect("named clause carriers");
+        assert_eq!(names.len(), 2, "each ordinary clause has its own name row");
+        assert_ne!(names[0]["name"], names[1]["name"]);
+        assert_ne!(
+            names[0]["declaration_region"],
+            names[1]["declaration_region"]
+        );
         for clause in clauses {
+            let named: Vec<_> = names
+                .iter()
+                .filter(|row| row["declaration"] == clause["node_id"])
+                .collect();
+            assert_eq!(
+                named.len(),
+                1,
+                "each clause occurrence is named exactly once"
+            );
+            assert_eq!(named[0]["occurrence"]["role"], "claim");
+            assert_eq!(named[0]["occurrence"]["ordinal"], 0);
+            let source = indexed["source_map"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|row| row["node_id"] == clause["node_id"] && row["role"] == "claim")
+                .unwrap();
+            assert_eq!(named[0]["declaration_region"], source["regions"][0]);
             for binder in clause["body"]["arguments"][0]["members"]
                 .as_array()
                 .unwrap()
