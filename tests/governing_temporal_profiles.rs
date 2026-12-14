@@ -5,18 +5,28 @@ use ix_trace_rs::trace;
 use serde_json::{Value, json};
 
 const SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
-const PROTOCOL: &str = include_str!("../proposals/checked-package-v2/fixtures/protocol-node-base.json");
+const PROTOCOL: &str =
+    include_str!("../proposals/checked-package-v2/fixtures/protocol-node-base.json");
 
 fn control_body() -> Value {
     let package: Value = serde_json::from_str(PROTOCOL).unwrap();
-    package["semantic_graph"]["nodes"].as_array().unwrap().iter()
-        .find(|node| node["semantic_form"] == "compensation").unwrap()["body"].clone()
+    package["semantic_graph"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|node| node["semantic_form"] == "compensation")
+        .unwrap()["body"]
+        .clone()
 }
 
 fn body_schema() -> jsonschema::Validator {
-    let mut schema: Value = serde_json::from_str(SCHEMA).unwrap();
-    schema["$ref"] = json!("#/$defs/ProtocolControlApplication");
-    jsonschema::validator_for(&schema).unwrap()
+    let schema: Value = serde_json::from_str(SCHEMA).unwrap();
+    jsonschema::validator_for(&json!({
+        "$schema": schema["$schema"],
+        "$defs": schema["$defs"],
+        "$ref": "#/$defs/ProtocolControlApplication"
+    }))
+    .unwrap()
 }
 
 #[test]
@@ -25,12 +35,16 @@ fn governing_control_reference_is_a_required_closed_definition_ref() {
     let schema = body_schema();
     let original = control_body();
     assert!(schema.is_valid(&original));
-    for profile in [Value::Null, json!("timestamped_event"), json!({}),
-        json!({"authority":"agent-ix"}), json!({"identity":"profile"}),
+    for profile in [
+        Value::Null,
+        json!("timestamped_event"),
+        json!({}),
+        json!({"authority":"agent-ix"}),
+        json!({"identity":"profile"}),
         json!({"authority":"", "identity":"profile"}),
         json!({"authority":"agent-ix", "identity":7}),
-        json!({"authority":"agent-ix", "identity":"profile", "clock":"extra"})]
-    {
+        json!({"authority":"agent-ix", "identity":"profile", "clock":"extra"}),
+    ] {
         let mut body = original.clone();
         body["temporal_profile"] = profile;
         assert!(!schema.is_valid(&body), "{body}");
