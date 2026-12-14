@@ -80,8 +80,8 @@ fn protocol_adverse_class<'a>(capability: &str, readme: &'a str) -> Option<&'a s
 
 const WRONG_WIRE_ID: &str = "V1-TOOL-002-refusal-prove-wrong-wire";
 
-fn v1_evidenced_tool_capabilities() -> [&'static str; 3] {
-    ["V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"]
+fn v1_evidenced_tool_capabilities() -> [&'static str; 4] {
+    ["V1-PROT-020", "V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"]
 }
 
 /// FR-833-AC-21: `prove` given a request document of another format refuses
@@ -122,12 +122,12 @@ fn prove_wrong_wire_vector_is_the_invalid_request_outcome() {
     );
 }
 
-/// Each evidenced tool capability has a positive and refusal case.
+/// Each evidenced tool capability has a positive and README-decided adverse case.
 /// `V1-TOOL-010-refusal-generate-empty-items` compares the complete CLI
 /// outcome document because FR-834 defines the request refusal but no
 /// diagnostic cause or source locus.
 #[test]
-#[trace("FR-336-AC-1")]
+#[trace("FR-336-AC-1", "FR-059-AC-11")]
 fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors are an array");
@@ -136,6 +136,7 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
         .expect("primary coverage is an array");
     let fixture_root =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
 
     let tool_rollup = corpus["coverage"]["consumer_rollups"]
         .as_array()
@@ -166,6 +167,7 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
             "V1-EVID-009",
             "V1-PROT-003",
             "V1-PROT-014",
+            "V1-PROT-020",
             "V1-PROT-027",
             "V1-PROT-028",
             "V1-TOOL-001",
@@ -184,7 +186,8 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
     );
 
     for capability in v1_evidenced_tool_capabilities() {
-        let classes = ["positive", "refusal"];
+        let adverse_class = protocol_adverse_class(capability, readme).unwrap_or("refusal");
+        let route_count = if capability == "V1-PROT-020" { 2 } else { 1 };
         assert_eq!(
             primary
                 .iter()
@@ -199,13 +202,13 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
             .iter()
             .filter(|vector| vector["capability_id"] == capability)
             .collect();
-        for class in ["positive", "refusal"] {
+        for class in ["positive", "refusal", "incomplete", "violation"] {
             assert_eq!(
                 cases
                     .iter()
                     .filter(|vector| vector["class"] == class)
                     .count(),
-                usize::from(classes.contains(&class)),
+                route_count * usize::from(class == "positive" || class == adverse_class),
                 "{capability} vector count for {class}"
             );
         }
@@ -242,6 +245,19 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
                     locus["kind"].as_str(),
                     Some("region" | "invocation")
                 ));
+            }
+            if vector["class"] == "incomplete" {
+                let outcome = &vector["expected"]["value"];
+                assert_eq!(outcome["category"], "incomplete");
+                assert_eq!(
+                    outcome["items"][0]["record"]["cause"],
+                    json!({
+                        "kind": "limit-reached",
+                        "limit": "max_compensation_definitions",
+                        "setting": "conformance.max_compensation_definitions",
+                        "value": 1
+                    })
+                );
             }
         }
     }
