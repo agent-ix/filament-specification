@@ -624,11 +624,11 @@ runner, remains outstanding.
 
 ## Runtime vector inputs
 
-The corpus covers 16 runtime capabilities in 37 vectors. RUN006 and RUN007
-use seven typed qualification packets described below. The other 30 vectors
+The corpus covers 17 runtime capabilities in 39 vectors. RUN006 and RUN007
+use seven typed qualification packets described below. The other 32 vectors
 cover RUN001, RUN002, RUN003, RUN005, RUN008, RUN009, RUN010, RUN012, RUN013, RUN014, RUN015,
-RUN017, RUN018 and RUN019, including two extra RUN010 boundary rows.
-These 30 vectors select the existing `run` or `analyze` operation and compare the
+RUN016, RUN017, RUN018 and RUN019, including two extra RUN010 boundary rows.
+These 32 vectors select the existing `run` or `analyze` operation and compare the
 native value under `expected.value`: the `filament-outcome/1` envelope, or for the
 specialized RUN017 and RUN019 positives the public native result record
 (the verification-plan record, the synthesis outcome).
@@ -638,9 +638,8 @@ present, including `null` when the operation has no value. Clause refusals and i
 a native request-reader diagnostic may have null cause and locus.
 
 RUN004 and RUN011 have dedicated packets under `fixtures/inputs/`
-but no corpus vectors. RUN002 now uses the admitted finite clause-run request;
-its older monitor packets remain separate. RUN016 has a standalone positive vector. The table
-identifies the remaining gaps.
+but no corpus vectors. RUN002 now uses the admitted finite clause-run request.
+Its older monitor packets remain separate. The table identifies the remaining gaps.
 
 The input constructors and owning requirements for all twenty pairs remain in
 [the runtime recipes](../../docs/protocol-runtime-conformance-inputs.md#runtime-pairs).
@@ -665,7 +664,7 @@ qualification of every criterion in that capability family.
 | RUN013 | FR-181-AC-21 and the finite simulation contract; the independent four-state 0→1→2→3 oracle has three inc transitions, no choice, no frontier and current effective receiver identities. The zero-step sample refuses at the outer native reader with `invalid-request`, null cause/locus and no items. | The `fsl` CLI writes `receiver.object_type` in the effective-type form (`original` package and node), and refuses the zero-step sample with `invalid-request`, null cause and locus, and no items. |
 | RUN014 | FR-190-AC-6 and AC-32's four-increment counterexample, plus AC-9's zero-case refusal, are both published. The positive packet's absent presence-optional `next` field uses the FR-181 record form `null`; its refuted result exits 10 under FR-301-AC-2. | The packet matches the normative record encoding and refuted exit classification. The shared AC26 guard rejects the `model_based_test` selector, so a consumer needs an explicit result mapping. |
 | RUN015 | FR-191-AC-6, FR-395; the only counter-step behaviour is 0→1→2→3→0, so universal lockstep equality is proved. HP4 exists-before-forall is the intentionally outside fragment of FR-396-AC-2 and returns `unsupported_projection` / `unsupported-requested-capability`; its generated deadlock item still proves. | This is intentional fragment admission, not a staged feature or a future flip. Finite supplied traces belong to RUN016. |
-| RUN016 | FR-191-AC-7 and FR-739. The standalone positive vector records the exhaustive, uncertified proof of determinism for all nine ordered pairs of three finite traces. | QSL-4717 tracks the missing caller path in the duplicate-identity diagnostic (FR-520-AC-15 and FR-739-AC-3). The refusal and paired corpus coverage remain open. |
+| RUN016 | FR-191-AC-7 and FR-739. All nine ordered pairs of three finite traces satisfy determinism. A fourth trace repeating identity `a` is refused at `/traces/3/identity` with the caller's file name (FR-520-AC-15 and FR-739-AC-3). | The exhaustive proof is uncertified. Both requests set `require_certified` to `false`. |
 | RUN017 | FR-192, FR-824-AC-1, AC-3, AC-6, AC-7; guide fixes Release and its exact missing/wrong-member diagnostic. | Published as a pair, both matching the `fsl` CLI (positive: `safe` refuted, `tested` tested, `timely` blocked, exit 22; refusal: string `seed`, `invalid_runtime_input` / `wrong-value-kind` at `/request/verification_plan/seed`, exit 20). The shared AC26 guard rejects the `verification_plan` selector; it needs its own public result/closure mapping. The FR-753-AC-5 negotiation control is a separate case. |
 | RUN018 | FR-193-AC-7, AC-23 and FR-652; the actual linked reference provider's first lower-corner candidate has v=0,a=1 at time0, refuting TooSlow by exact replay. | Authored full native refutation and all-rate-one Timer admission refusal. |
 | RUN019 | FR-194-AC-6: candidate7 validated by the independent checker is published as the positive vector (exit 0). FR-823-AC-3: selecting the undeclared synthesis `Nope` is published as the refusal vector (`missing_declaration` / `missing-name` at `/request/synthesis/declaration`, exit 20; the `last_stage` S5 member is FSL's FR-1037-AC-3). | Both vectors match the `fsl` CLI: positive exit 0, refusal exit 20 with `last_stage` S5. Bounded synthesis at S2, objective, plan and exhausted-search cases are separate. |
@@ -822,22 +821,25 @@ plan value retains each result, checked clause identity and applicable metadata.
 A string seed produces the separate early member-kind refusal. These seven
 files and the matching guide step are published as the RUN017 vector pair.
 
-RUN016's [standalone positive vector](fixtures/inputs/run-016-positive-vector.json)
-records the complete output of `fsl analyze run-016-positive-analyze.json --format json`
-from `fixtures/inputs/` with Driver `ff51033e` and FSL `564077e8`. With
-`require_certified:false` the result is `proved`, the basis is `exhaustive`
-and certification is `uncertified`. The supplied trace population is a
-`bytes` provision. FR-336 reserves the `population` kind for state snapshots.
+RUN016 uses the public Driver CLI at `06872fbe0734f800dc116fc592672528c5e7be91`
+with FSL `3cdcd38167ab7e449686ffa68057616968d740ee` (cohort D).
+Run both commands from `fixtures/inputs/`.
 
-Adding a fourth trace with duplicate identity `a` produces
-`invalid_runtime_input` / `invalid-value` at `/traces/3/identity`. The item
-diagnostic reports a null path, and the record omits the diagnostic in the
-[authored refusal](fixtures/inputs/run-016-refusal-expected.json).
-FR-336-AC-18 requires both classes before a primary entry is complete.
-RUN016 stays outside `complete-v1.json` and the runtime rollup until the
-refusal agrees with the standard.
+```sh
+fsl analyze run-016-positive-analyze.json --format json
+fsl analyze run-016-refusal-analyze.json --format json
+```
 
-The runtime consumer rollup includes RUN006 and RUN007. The criterion rollups
+Each vector carries its finite trace population as `bytes`. FR-336 reserves
+`population` for state snapshots. The [positive outcome](fixtures/inputs/run-016-positive-expected.json)
+reports `Det` as `proved` with basis `exhaustive` and certification `uncertified`.
+The [refusal](fixtures/inputs/run-016-refusal-expected.json) declines the item
+with `invalid_runtime_input` / `invalid-value`. Its single native diagnostic
+names `run-016-refusal-population.json` and points to `/traces/3/identity`.
+The terminal diagnostic carries that pointer in `detail.path`. The root
+diagnostics array stays empty.
+
+The runtime consumer rollup includes RUN006, RUN007 and RUN016. The criterion rollups
 and prior results are unchanged. This records no new qualification result, generic feature
 unsupported row, invented flip ticket or spec decision. The remaining typed API
 or adapter work above has defined product semantics; absent corpus integration
