@@ -67,7 +67,7 @@ result.
 | A field row, a step-row receiver or argument or a history update evaluates undefined at a reachable state, and its `Undefined` counterexample replays | `refuted`, cause `undefined-evaluation` | `decisive-counterexample` |
 | `map`, a receiver, an argument or a history update undetermined at a reachable state | `inconclusive`, cause `mapping-undetermined` | `unsettled` |
 | An undecided contract conjunction of either subject during expansion or a step check | `inconclusive`, cause undecided successor | `unsettled` |
-| Replay recomputes a different failure kind or position | `inconclusive`, cause `replay-parity` | `unsettled` |
+| Replay recomputes a different failure kind, position or failing obligation | `inconclusive`, cause `replay-parity`, `disagreement.kind` `failure` with `expected` and `recomputed` | `unsettled` |
 | Liveness half with a hidden field (FR-378) and no candidate run of some fair concrete lasso satisfying `F_A`, the lasso and its candidate graph replaying | `refuted` | `decisive-counterexample` |
 | A budget stopped the run before it completed its method | `failed`, execution `resource-incomplete` (FR-331 result `incomplete`), cause `limit-reached{limit, value, setting}` | `unavailable` |
 
@@ -200,8 +200,11 @@ subject's package, re-executes the concrete steps through the concrete
 successor relation ([FR-181](../runtime/FR-181-simulate-finite-executions.md)),
 recomputes history values, `map` and candidate sets along the trace, and
 reruns the step function at the failing position; for `Undefined` it
-re-evaluates `row` at `position` and agrees when it is the undefined value with
-the item's locus and catalogued reason. For a lasso it checks the
+re-evaluates `row` at `position` and agrees only when it is the undefined value
+with every member FR-323 "Refinement failure disagreement" compares: the row,
+`position`, state key, locus, guarded transition, time and catalogued reason.
+An evaluation that differs in any one of them, including the state key alone,
+settles `inconclusive` with a `failure` pair carrying both evaluations. For a lasso it checks the
 loop fair under `F_C`, recomputes history values and candidate sets over the
 prefix and one pass of the loop, and evaluates the violated `F_A` constraint
 over the loop. Replay refuses `invalid_runtime_input`/`invalid-value` when
@@ -236,8 +239,19 @@ settles `inconclusive`, cause `replay-parity`.
 
 Agreement settles the replay
 `reproduced-with-evaluated-witness` and the item `refuted`. A recomputed
-failure of a different kind or at a different position settles the item
-`inconclusive`, cause `replay-parity`. The replay source names the
+failure of a different kind, at a different position or of a different failing
+obligation settles the item `inconclusive`, cause `replay-parity`, whose
+`disagreement` is `{"kind": "failure", "expected": <the recorded failure>,
+"recomputed": <the recomputed failure>}` (FR-323 "Refinement failure
+disagreement"); a replay that recomputes no failure keeps `verdicts` with
+`replayed` `success`. For `RefusalNotPermitted` and `TerminalSuccessMismatch`
+replay accepts any recorded label that qualifies and either relation kind that
+holds first, and only a recorded kind that does not hold yields the pair, with
+`recomputed` the first failure the Order rule finds there. A same-record
+witness mismatch (the failure equal, the mapped states or lasso trace
+different) stays `verdicts`, because an equal pair is never written. A lasso's
+`recomputed` failure applies the strong or weak fairness rule of the violated
+constraint. The replay source names the
 refinement node's identity, and the replay result names the refinement
 failure it reproduced. Every other model-trace replay refusal applies
 unchanged.
@@ -250,8 +264,8 @@ is `null`. A present replay preserves its existing target and has `status`
 - A reproduced settlement retains the failure it recomputed and its mapped
   state sequence; its public status is `reproduced-with-evaluated-witness`.
 - A disagreement retains its actual typed disagreement cause and has status
-  `inconclusive`; a changed failure kind or position settles the item by
-  `replay-parity` as above.
+  `inconclusive`; a changed failure kind, position or failing obligation
+  settles the item by `replay-parity` as above, and its typed cause is `failure`.
 - A stopped replay retains the actual reached limit and configured value and
   has status `stopped`. A budget stop is not replay disagreement.
 
@@ -289,7 +303,7 @@ when its relation is defined.
 | FR-379-AC-12 | A failing step rule on the incoming step is reported instead of a protocol relation failure at its post-state, and where both relation kinds fail at one state `RefusalNotPermitted` is reported; a model abstract subject never yields either kind. | Test (TC-318, TC-431) |
 | FR-379-AC-13 | Replay of `RefusalNotPermitted` or `TerminalSuccessMismatch` recomputes the candidate set and the classifications at the prefix's last state and settles `reproduced-with-evaluated-witness` and the item `refuted` when the recorded failure holds; a recorded decimal-string `position` that differs from the prefix's step count, a label no stable member enables or the concrete state does not refuse, a `direction` that does not hold, or no recomputed failure settles `inconclusive`, cause `replay-parity`; a numeric position is malformed at admission, and a loop on these kinds is refused `invalid_runtime_input`/`invalid-value`. | Test (TC-318, TC-431) |
 | FR-379-AC-14 | The `RefinementFailure` wire definition admits exactly twelve kinds with their listed members: the seven base kinds; `RefusalNotPermitted` and `TerminalSuccessMismatch` only for a protocol abstract subject; `AbstractClockGuard` and `AbstractTimeInvariant` only for a timed abstract subject; and `HiddenUnfair` only for a hidden-candidate liveness failure. Every `initial` and `position` is a canonical unsigned 64-bit decimal string, including `"0"`, never a JSON number; `operation` and `model` are nonempty strings naming the mapped abstract operation and abstract timed model; `HiddenUnfair.constraint` uses the closed `Fairness` shape; and `ObservationLabel` is closed. The original nine kinds keep their member sets. | Test (TC-431) |
-| FR-379-AC-15 | A native protocol-refinement result preserves its actual replay settlement through writer and strict reader: reproduced with the evaluated failure and mapped states, inconclusive with its typed disagreement cause, or stopped with its actual limit and value; absent replay is null. A contradictory failure kind or position settles inconclusive/replay-parity, a budget stop remains stopped, and the replay target remains protocol-refinement on both source and admitted-package routes. | Test |
+| FR-379-AC-15 | A native protocol-refinement result preserves its actual replay settlement through writer and strict reader: reproduced with the evaluated failure and mapped states, inconclusive with its typed disagreement cause, or stopped with its actual limit and value; absent replay is null. A contradictory failure kind or position settles inconclusive/replay-parity, a budget stop remains stopped, and the replay target remains protocol-refinement on both source and admitted-package routes. An inconclusive native result whose recomputed failure differs from the recorded one carries `{expected, recomputed}`, each side with its own matching evaluation, in the typed disagreement cause `failure`; no equal pair, no verdicts on it; a replay that recomputes no failure, completes no value or stops keeps `verdicts`, `no-value` or its limit; the row spelling is FR-323-AC-53. Replay of `RefusalNotPermitted` or `TerminalSuccessMismatch` accepts any qualifying recorded label and either relation kind that holds first, and a same-record witness mismatch stays `verdicts`. | Test |
 
 ## Dependencies
 
