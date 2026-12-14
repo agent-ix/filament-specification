@@ -13,6 +13,10 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/AD-013
     type: references
+  - target: ix://agent-ix/filament-specification/FR-176
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-489
+    type: references
 ---
 
 # FR-348: Admit compositional verification obligations
@@ -36,7 +40,12 @@ obligations), and the composition rule connecting the components.
 ## Outputs
 
 Proved, refuted with a component-level counterexample or an interface-mismatch
-counterexample, inconclusive, `unsupported`, or failed.
+counterexample, inconclusive, `unsupported`, or failed. Under
+`assume-guarantee`, a component-level counterexample refutes only when it is a
+real counterexample of the composed claim
+([FR-176](../protocol/FR-176-compose-assume-guarantee-contracts.md) "Failed
+component check"); any other failed component check yields `inconclusive`,
+cause `premise-unproved`.
 
 ## Behavior
 
@@ -56,7 +65,12 @@ interfaces alone, and a premise whose component result merely did not settle
 or is not the declared one stays `premise-unproved`
 ([FR-489](FR-489-carry-liveness-and-fairness-premises-through-composition.md)
 "Declared interface", [FR-492](../../objects/interfaces/FR-492-planner-settlement-request.md)
-"Interface mismatch"). A
+"Interface mismatch"). Under `assume-guarantee`, a failed component check settles
+the composition `refuted` with the component counterexample exactly when that
+counterexample replays on the shared subject, contains no closure stutter step
+and is a safety violation or a lasso that satisfies every constraint of the
+conclusion fairness; otherwise it settles `inconclusive`, `premise-unproved`,
+naming the component's premise, as FR-489 "Settlement" states. A
 claim no registered composition-capable backend can discharge settles
 `unsupported` with a warning naming the required capability.
 
@@ -68,6 +82,7 @@ claim no registered composition-capable backend can discharge settles
 | FR-348-AC-2 | An interface mismatch between a component's proved obligation and what the composition rule requires refutes, naming the mismatching interface and component. | Test (TC-251) |
 | FR-348-AC-3 | Composition is lowered as one target-neutral obligation and negotiated with a registered composition-capable backend rather than re-verified from scratch. | Test (TC-251) |
 | FR-348-AC-4 | A claim no registered composition-capable backend can discharge settles `unsupported` with a warning naming the required capability. | Test (TC-251) |
+| FR-348-AC-5 | Under `assume-guarantee`, a component safety guarantee refuted by a reachable violating state that replays on the shared subject refutes the composition with that component counterexample, and a component liveness guarantee refuted by a lasso that contains a closure stutter step or does not satisfy a supplied fairness constraint settles the composition `inconclusive`, cause `premise-unproved`, naming the component's premise, never `refuted`. | Test (TC-2124) |
 
 ## Dependencies
 

@@ -75,7 +75,10 @@ effective certification policy and original spent native accounting owner.
 
 The [static settlement request](inputs/composition-settlement.json) carries
 the complete original effective component request echoes, slot keys and claim
-occurrences. Its input identities come from structural encoding of this exact
+occurrences. Its `documents` member lists the one document both component subjects
+name, `test`/`start` (the initial-state snapshot and the universe), with the
+content digest of the exact bytes of `composition-start.json`; the two
+mutation inputs carry the same member. Its input identities come from structural encoding of this exact
 context's native admission, with the original declaration and accounting owner;
 that authoring path calls neither settlement nor a result producer. Source,
 model and snapshot bytes are unchanged. The two premise entries are independently

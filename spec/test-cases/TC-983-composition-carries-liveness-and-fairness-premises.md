@@ -17,7 +17,9 @@ Scope: FR-489-AC-1 to FR-489-AC-14, including AC-13's fixed-point settlement pre
 
 ## Test Procedure
 
-Components `Producer` and `Consumer` are checked packages. `Consumer`'s
+Components `Producer` and `Consumer` are checked packages that select one
+shared model package and add no contract to its operations, so each edge
+joins one shared subject (FR-176 "Shared subject"). `Consumer`'s
 liveness guarantee `always (holds(received) implies eventually holds(done))`
 depends on `Producer`'s `always eventually holds(sent)` under
 `fair weak each Producer::send`, and relies on the safety guarantee
@@ -44,7 +46,8 @@ boundary:
    also supply an unauthorized peer assumption and a peer not proved in the
    preceding round.
 5. Supply a premise discharged by an accepted plugin result carrying certification `trusted`; then a premise supplied only as an assumption with no plugin result; select an
-   unsupported rule; fail a component check; deny a work-unit bound.
+   unsupported rule; fail a component check with a liveness lasso that does
+   not satisfy the supplied fairness; deny a work-unit bound.
 6. Supply a discharge record whose guarantee subject differs from its premise's
    subject; one whose identity names no settled result; one whose referenced
    result is `inconclusive`; add an unrelated supported claim to each request.
@@ -54,7 +57,8 @@ boundary:
    interfaces declared and not weaker, leave the peer guarantee's result
    absent, `tested`, `inconclusive`, and over `Consumer`'s subject.
 8. In the selected profile cycle, make one provider return a valid `refuted`
-   result under the exact previous-round assumption set; separately submit
+   result under the exact previous-round assumption set whose counterexample
+   is real (a reachable safety violation on the shared subject); separately submit
    malformed/mismatched evidence and provider outcomes `unsupported`,
    `incomplete` and cancellation. Also return `inconclusive`, `tested`,
    `measured`, `declined` and absent results, and exercise a stable proper
@@ -84,8 +88,8 @@ boundary:
 7. The first two `refuted`, `decisive-counterexample`, `mismatch` naming
    `Producer`, the clause and `absent`, then `weaker`; each of the four others
    `inconclusive`/`premise-unproved`, never `refuted`.
-8. A valid `refuted` result settles the composition `refuted` with its checked
-   counterexample. Malformed/mismatched evidence is refused. Provider
+8. A valid `refuted` result whose counterexample is real settles the
+   composition `refuted` with its checked counterexample. Malformed/mismatched evidence is refused. Provider
    `unsupported`, `incomplete` and cancellation preserve their typed outcome
    and cause. `inconclusive`, `tested`, `measured`, `declined` and absent
    results add no guarantee; a stable proper subset then settles

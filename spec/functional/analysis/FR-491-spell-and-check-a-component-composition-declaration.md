@@ -93,7 +93,12 @@ The compiler SHALL refuse, in source order, naming the member:
    or `D::H` naming no temporal clause of that component's package over its
    subject: `missing_declaration`/`missing-name`. Two `component` members of
    one name, or two over one subject identity: `invalid_model_binding`/
-   `conflicting-binding`, naming both.
+   `conflicting-binding`, naming both. Two `guarantee` members that name one
+   `C::G`: `invalid_model_binding`/`conflicting-binding`, naming both. A
+   declaration with no `guarantee` member, under any rule:
+   `invalid_model_binding`/`malformed-declaration` at the declaration, since
+   its composed claim would be the empty conjunction and nothing would be
+   checked.
 3. A `rely` or `depends` member whose `C::G` is not a declared `guarantee`,
    or whose `C` equals `D`: `invalid_model_binding`/`malformed-declaration`.
 4. A `rely` whose `H` FR-363 classifies as `liveness`, or a `depends` whose
@@ -153,10 +158,11 @@ slot per `depends`, one `fairness` slot per derived fairness premise and one
 - **component-guarantee** — item-backed: the item of `G` over `C`'s
   subject, checked under exactly the assumptions FR-176 gives `G` from its
   declared `rely` and `depends` members (the peer guarantees `G` may assume,
-  each restricted to the shared interface), produced by `C`'s provider. The
-  assumption set is part of the slot key, so a result for `G` checked under
-  other assumptions, or under none, is another key ("Assumption binding"
-  states how the wire carries it). This is what makes the
+  each over one shared subject with `G`, FR-176 "Shared subject"), produced by
+  `C`'s provider. The assumption set is part of the slot key ("Assumption
+  binding" states how the wire carries it); a `proved` result for `G` made
+  under a subset of that set, none included, fills the slot by weakening and
+  records the set it used (FR-176 "Filling a slot by weakening"). This is what makes the
   conjunction sound: each `G` holds of the composition once every
   assumption it was proved under is itself discharged (FR-176 "Discharge
   fixed point").
@@ -323,8 +329,8 @@ separate lists and the same slots with the same identities.
 | FR-491-AC-8 | Independently mutate AC-7's otherwise valid package, retaining V2-schema and generic source-map validity: remove a member's occurrence and matching entry together; change both to an ordinal equal to the member count; change a member region to another locked source, outside the declaration interval, equal to the declaration interval, overlapping an earlier member's region, or two nonoverlapping regions; and replace the member's role in both its occurrence and entry with `expression`. The missing pair refuses `invalid_package`/`invalid-value` at `/source_map`; each other mutation refuses the same code and cause at that entry's `/source_map/{i}`. Separately, a region whose `start >= end` fails the preceding generic source-map check as `invalid_source_map` at `/source_map/{i}/regions/{j}`, before any composition member-coordinate check. No member inherits the declaration's region, and no source text is recompiled. | Test |
 | FR-491-AC-9 | Two ordinary `assume-guarantee` composition request items equal except that one component guarantee is checked under one more peer guarantee have different request identities, and the FR-492 slot keys differ in `assumptions` the same way; an unauthorized `assumptions` array is refused `invalid_runtime_input`/`invalid-value` (FR-331-AC-64). In a selected fixed-point round, the only accepted subset is exactly the source-authorized peers proved in the previous round. | Test (TC-985) |
 | FR-491-AC-10 | A `compose` using a selected alias for `filament.composition.guarantee-powerset/v1` emits that exact DefinitionRef in `composition_profile`; an alias with another role refuses `unknown_profile`/`wrong-selection-role`, the body reference must join one lock selection of role `composition_profile`, and a cycle without the matching selection settles `unsupported` before provider calls. | Test (TC-985) |
-
 | FR-491-AC-11 | Each declared root composition item has exactly the unbounded empty-domain extent with `finite_bound_available: false`, no `bounds` and no independent B-4 substitution; source and admitted-package readers reject borrowed or invented root domains. Component request extents and exact slot identities remain unchanged, and finite planner limits never relabel the root bounded. | Test |
+| FR-491-AC-12 | A `compose` declaration with two components and no `guarantee` member refuses `invalid_model_binding`/`malformed-declaration` at the declaration, and one that declares `guarantee PA::Bounded;` twice refuses `invalid_model_binding`/`conflicting-binding` naming both members, under each of the four rules, on the compiler and on the checked-package reader; no composition item or slot is derived for either. | Test (TC-2126) |
 
 ## Dependencies
 

@@ -46,7 +46,9 @@ and records strict monotone growth through the full set followed by equality.
 The unauthorized and unavailable assumptions and each body/lock/record
 identity mismatch are refused; a stable proper subset settles `unsupported`
 only after valid non-refuting outcomes. A valid component `refuted` result
-settles the composition `refuted` with its checked counterexample. Malformed
+whose counterexample is real (FR-176 "Failed component check") settles the
+composition `refuted` with its checked counterexample; one whose
+counterexample is not real adds no guarantee. Malformed
 or mismatched evidence is refused; provider `unsupported`, `incomplete` and
 cancellation preserve their typed outcome and cause; `inconclusive`, `tested`,
 `measured`, `declined` and absent results add no guarantee. The two exhausted
