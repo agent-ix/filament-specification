@@ -3967,9 +3967,9 @@ fn task_product_canonical_closure_rules() {
 const LONG_RUN_COMPONENT_VECTORS: &str =
     include_str!("../proposals/backend-provider-v1/long-run-component-vectors.json");
 
-/// FR-412-AC-33: a mixed-weight component entry carries a `zero_weight` pair
-/// with its own value; the pair is closed and requires `value`.
-#[trace("TC-2115", "FR-412-AC-33")]
+/// Scalar mixed-weight transport remains closed, with value and witness policy
+/// required. This is schema qualification, not numerical model evidence.
+#[trace("TC-2115", "FR-412-AC-33", "FR-412-AC-46", "FR-412-AC-47")]
 #[test]
 fn tc_2115_mixed_weight_component_carries_a_zero_weight_pair() {
     let validator = definition("ProbabilityCertificate");
@@ -3984,6 +3984,33 @@ fn tc_2115_mixed_weight_component_carries_a_zero_weight_pair() {
             case["id"]
         );
     }
+}
+
+/// The scalar pair retains Rational typing, canonical member order and closed
+/// object shape; requiring its policy does not widen the other formats.
+#[trace("TC-2115", "FR-412-AC-33", "FR-412-AC-47")]
+#[test]
+fn tc_2115_scalar_zero_pair_retains_rationals_and_canonical_shape() {
+    let validator = definition("ProbabilityCertificate");
+    let vectors = parsed(LONG_RUN_COMPONENT_VECTORS);
+    let mut certificate = vectors["base"].clone();
+    certificate["components"] = vectors["cases"][0]["components"].clone();
+    let bytes = jcs_canonicalize(&certificate).unwrap();
+    assert_eq!(serde_json::from_slice::<Value>(&bytes).unwrap(), certificate);
+    let pair = &certificate["components"][0]["zero_weight"];
+    assert_eq!(pair.as_object().unwrap().keys().map(String::as_str).collect::<Vec<_>>(),
+        ["bias", "gain", "policy", "value"]);
+    for value in [json!("1/2"), json!(0.5), json!({"numerator": 1, "denominator": "2"})] {
+        let mut adverse = certificate.clone();
+        adverse["components"][0]["zero_weight"]["value"] = value;
+        assert!(!validator.is_valid(&adverse));
+    }
+    let mut array = certificate.clone();
+    array["components"][0]["zero_weight"] = json!([pair]);
+    assert!(!validator.is_valid(&array), "the zero pair stays scalar");
+    let mut extra = certificate;
+    extra["components"][0]["zero_weight"]["unexpected"] = json!([]);
+    assert!(!validator.is_valid(&extra));
 }
 
 /// FR-331-AC-69: a non-proved state-graph result entry names its claim instance

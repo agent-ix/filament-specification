@@ -229,7 +229,8 @@ component in which every cycle has total weight 0 under `R` takes its
 unweighted fraction `π_C([P])`: the limit of `π_C((R + ε) · [P]) / π_C(R + ε)`
 as `ε → 0`, the one value continuous in the weights, constant on the
 component as every component value is, and certified by the component's
-unweighted gain–bias pair. A weighted long-run claim therefore always
+unweighted gain–bias pair. A run with finitely many positive-weight steps
+takes the unweighted reading of its suffix. A weighted long-run claim therefore always
 settles a verdict; the weights decide only how positive-weight components
 are read.
 
