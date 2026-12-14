@@ -5,8 +5,8 @@ the closed Draft 2020-12 structural schema identified by
 `filament.conformance-corpus/v1`.
 `fixtures/complete-v1.json` contains the formatter example and positive and
 refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
-section-2 V1-TYPE capabilities. Section 3 has pairs for 27 grounded V1-EXPR
-capabilities and records two missing public routes below. Section 4 has 21
+section-2 V1-TYPE capabilities. Section 3 has pairs for all 29 V1-EXPR
+capabilities. Section 4 has 21
 monitor/source pairs with five gaps listed below.
 Grounded backend/tool pairs cover V1-BACK-015, V1-BACK-016,
 V1-BACK-025, V1-EVID-003, V1-EVID-004, V1-EVID-007, V1-EVID-008 (collection
@@ -146,11 +146,37 @@ unbounded domain. `V1-EXPR-028-positive` uses the public `native-compile/1`
 request and compares its complete package, including the typed induction
 property/base/step/order references and declaration region. The refusal case
 omits the order member and checks `invalid_model_binding` /
-`malformed-declaration` at the induction name. These compile vectors make no induction-proof claim. One pair has no primary
-coverage:
+`malformed-declaration` at the induction name. These compile vectors make no
+induction-proof claim.
 
-- `V1-EXPR-029`: no production composition provider for the required success
-  and interface-mismatch pair.
+### Assume-guarantee composition vectors
+
+`V1-EXPR-029` and `V1-PROT-029` analyze one composition context: the program
+`composition-system.native`, the component libraries `test/part-a` and
+`test/part-b`, the Counter model and the `test`/`start` snapshot and universe.
+Both components state `always holds(c.value <= 3)` over the one shared Counter
+subject. Each request selects composition items only; the analysis adds the
+premise items itself. Each expected value is the complete `filament-outcome/1`
+document, compared whole.
+
+Run these commands from `proposals/conformance-corpus-v1/fixtures/inputs`:
+
+```sh
+fsl analyze composition-context-analyze.json --format json
+fsl analyze composition-absent-analyze.json --format json
+fsl analyze composition-cycle-analyze.json --format json
+```
+
+| Vectors | Request | Exit | Expected |
+| --- | --- | --- | --- |
+| `V1-EXPR-029-positive`, `V1-PROT-029-positive` | `composition-context-analyze.json`, `SysAGRely` | 0 | Composition `proved` by backend `fsl-composition`, certification `uncertified`. The discharge record has rule `assume-guarantee` and slot order `[0, 1]`. Slot 0 (`PA::Bounded`, assumptions `[]`) and slot 1 (`PB::Capped`, assumptions `[0]`) are discharged by their own premise items. The `rely PB::Capped on PA::Bounded` slot 2 is discharged by peer slot 0. Both premise items are `proved` in the same outcome (FR-176-AC-1, FR-348-AC-1). |
+| `V1-EXPR-029-refusal` | `composition-absent-analyze.json`, `SysAbsent` | 10 | Composition `refuted`, settlement `decisive-counterexample`, with an `interface-mismatch` counterexample: reason `absent`, component `PA`, premise slot 1 and the `test/part-a` `Bounded` clause node. `SysAbsent` relies on `PA::Bounded` but declares no such guarantee (FR-348-AC-2, FR-492 "Interface mismatch"). The `Capped` premise is still `proved`. |
+| `V1-PROT-029-refusal` | `composition-cycle-analyze.json`, `SysCycleAG` and `Local` | 21 | Composition `unsupported`, `unsupported_projection` / `unsupported-requested-capability`, detail kind `composition`, form `fixed-point`, cycle `[PB::Capped, PA::Bounded]`; no premise justifies the cycle. The independent `Local` item is `proved` (FR-176-AC-3). |
+
+The settlement requests for the FR-492 planner boundary, including the
+assumption and subject mutations, stay with the
+[protocol residual candidates](drafts/protocol-residuals/README.md); no public
+`fsl` verb reads a `filament.planner-settlement/v1` request.
 
 ## Temporal vectors
 
@@ -464,6 +490,17 @@ deadlock freedom with a `full-queue` deadlock at `P::ch` after the first send,
 while capacity 2 proves deadlock freedom. Both full outcomes are stored; only
 the three FR-336 exploration counts use comparison placeholders.
 
+V1-PROT-029 is an executed public `fsl analyze` pair over the composition
+context in "Assume-guarantee composition vectors" above. The positive shares
+`V1-EXPR-029-positive`'s request: the acyclic `SysAGRely` proves with its
+discharge record. The adverse request selects the mutual-rely `SysCycleAG`
+with the independent `Local`; the cycle settles `unsupported`, form
+`fixed-point`, and `Local` stays `proved`. The pair has no vector for a
+supported cyclic composition under the guarantee-powerset profile
+(FR-176-AC-4, AC-6, AC-7) or for a `weaker` interface mismatch. The FR-492
+planner-settlement inputs remain draft candidates because no public `fsl`
+verb reads them.
+
 The inventory rows with a gap row below are explicit input gaps and have no primary
 coverage entry. The missing facts are:
 
@@ -480,7 +517,6 @@ coverage entry. The missing facts are:
 | V1-PROT-023 | FR-059-AC-15 and FR-736 specify each compensation attempt outcome and the separate instance recovery summary. Missing: a qualified corpus result for the full untriggered, failed-saga, retry and recovery cases. |
 | V1-PROT-024 | The `duplicate-effect` obligation kind, `duplicated` cause, deterministic witness and identity-contradiction refusal pointer are specified. Missing: a qualified corpus result for duplicate-effect and reused-key cases. |
 | V1-PROT-025 | The FR-520 `finite-replay` request and stale-first-step refusal are defined (FR-433-AC-2, FSL FR-636-AC-3). FR-425/FR-181/FR-331 define the full post-state keys. The separate named trace-document carrier (`filament.protocol-trace/v1`) remains unspecified: FR-433 spells the counterexample, not that document. This gap still prevents the Placed/Got/Ship positive; a refusal alone is not a pair. Finite replay is outside FR-336's exploration-count exclusion. |
-| V1-PROT-029 | Draft source/model/snapshot inputs, original-context full premise pairs using the genuine public request projection and independent discharge/cycle oracles are authored in [the residual candidates](drafts/protocol-residuals/README.md). Full public request/result shapes pass schema checks. Pending: actual contextual key admission/discharge, including effective policy and original cumulative native accounting, package execution and runtime qualification. Source-derived empty finite context is not a substitute. No primary promotion or execution result is claimed. |
 | V1-PROT-030 | Draft CAS/lost-update sources, models, snapshots, existing refinement_internals selections and independent semantic oracles are authored in [the residual candidates](drafts/protocol-residuals/README.md). Missing: native abstract-protocol binding propagation, real source/admitted-package protocol execution and actual typed replay-result writer/reader propagation. No primary promotion or execution result is claimed. |
 
 V1-PROT-014 has primary coverage with five public analyze vectors: proved

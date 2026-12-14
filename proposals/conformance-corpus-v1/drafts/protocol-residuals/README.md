@@ -8,7 +8,7 @@ linked protocol roles, contextual composition and protocol refinement. They
 extend the existing corpus subjects without supplying replacement package,
 invocation or replay authority.
 
-These files are draft material. They are absent from `fixtures/complete-v1.json`,
+Unless a section below names a promotion, these files are draft material, absent from `fixtures/complete-v1.json`,
 its primary coverage and its results. Authored bytes and schema checks do not
 establish execution or qualification. Promotion requires the matching producer's
 native source and admitted-package checks, the expected-value mutations below,
@@ -46,7 +46,14 @@ source owner. Equal local names never permit another unit's model selection.
 
 ## Contextual composition
 
-The complete [composition context](inputs/composition-context-analyze.json)
+The composition context and cycle requests, their sources, model and snapshot
+are promoted: `V1-EXPR-029` and `V1-PROT-029` in `fixtures/complete-v1.json`
+read them from `fixtures/inputs/` and compare complete `fsl analyze` outcomes.
+The expectations below remain their independent source record. The three
+planner-settlement inputs stay draft material; no public `fsl` verb reads a
+`filament.planner-settlement/v1` request.
+
+The complete [composition context](../../fixtures/inputs/composition-context-analyze.json)
 selects `SysAGRely`, its two source libraries, the Counter model, initial
 snapshot and complete universe. The declaration derives, in order:
 
@@ -123,7 +130,7 @@ structural handoff parity supplies no settlement result.
 | [Slot 1 assumptions `[0]` to `[]`](inputs/composition-wrong-assumptions.json) | [wrong-assumptions](expected/composition-wrong-assumptions.json) | `/slots/1` |
 | [Embedded slot-1 pair names initial state `test/other`](inputs/composition-wrong-subject.json) | [wrong-subject](expected/composition-wrong-subject.json) | `/slots/1/result` |
 
-The [cycle request](inputs/composition-cycle-analyze.json) selects `SysCycleAG`
+The [cycle request](../../fixtures/inputs/composition-cycle-analyze.json) selects `SysCycleAG`
 and independent `Local`. Its [expected result](expected/composition-cycle.json)
 retains exactly two items. The composition is unsupported by disposition,
 without a backend or native terminal proof basis, and names both guarantees in
