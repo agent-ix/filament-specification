@@ -166,6 +166,56 @@ An accepted acknowledgement yields the FR-329 receipt in the FR-835 spelling. A
 `DeliveryRejected` with no receipt. Reopen re-checks each stored event with the
 same predicates, rebuilds its indexes and writes nothing.
 
+## Observed effect
+
+The delivery outcome and the observed effect are separate. An accepted
+acknowledgement yields a receipt with no `effect_observation`; it records
+delivery and never advances the workflow. The adapter records an observed
+effect for a key, once, only from an attributed observation by the entry's
+`observer` (FR-835), and only when all of these hold:
+
+1. The observer supplies an FR-737 recording item that FSL settles with
+   lifecycle authority, not incomplete-input. The recording, its
+   `assessed_root.observation` and the invocation below have the observer's
+   authority (otherwise `ObservationAuthorityMismatch`), and the item's and the
+   recording header's `execution_instance` equal `approval.occurrence.instance`
+   (otherwise `InstanceMismatch`, even when the item and header agree).
+2. A selected invocation document has the request identity as its identity,
+   the recommendation's `operation` as its operation and the recommendation's
+   `receiver` as its receiver, and the selected pre and post snapshots name
+   that invocation; the post snapshot is the one `assessed_root.observation`
+   names, and the assessed subject is that receiver. Otherwise
+   `ObservationSubjectMismatch`.
+3. The receiver's field values in the pre and post snapshots equal the model
+   values before and after the native transition at the applying node
+   (`Main/Apply` in the reference workflow), and those values differ.
+   Unchanged values give `NoDomainChange`; values unequal to the native ones
+   give `DomainChangeMismatch`.
+4. The `attempt` observation keyed to this request identity has the FR-236
+   outcome `successful` and is bound through `lifecycle.bindings` to that
+   native transition.
+
+A `failed`, `timed-out` or `pending` attempt, an unbound attempt, an
+authority-unavailable result or a missing observation records no observed
+effect and leaves the key delivered but unobserved. No refusal here writes an
+event. Replaying an observation for a key already observed adds no event and
+calls no transport. Only an observed effect produces a receipt with
+`effect_observation` (same key, request and transport receipt) and only it
+lets the post snapshot become the next run's initial state.
+
+## Recovery
+
+A compensating decision is its own approval, occurrence and key. The adapter
+reports a workflow instance recovered only when FR-059's `instance_recovery`
+entry for the exact `approval.occurrence.instance` has `outcome` `recovered`
+(FR-736) and every compensating request the adapter issued for that instance
+appears, keyed to its request identity, as a covered `compensation-attempt`
+observation in the same complete recording. Any other outcome
+(`partially-recovered`, `unrecovered`, `pending`, `untriggered`), an absent
+entry or a missing compensating request is not recovered. FR-236 per-attempt
+facts are never read as recovery, and the original request is never reissued
+or altered.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -181,6 +231,8 @@ same predicates, rebuilds its indexes and writes nothing.
 | FR-182-AC-9 | The key is the RFC 8785 text of `[adapter, occurrence, effect]`. The same approval delivered again, including after a drop and reopen, is a retry of one key and one request; a different recommendation, grant or request for the same occurrence, including after reopen, refuses `KeyConflict` with one pending record and zero sends after the conflict; two results that emit byte-identical recommendation records give two occurrences, two keys and two requests. | Test |
 | FR-182-AC-10 | The transport-call allowance is checked before the dispatch record is written, and a call over it writes nothing and sends nothing. A first send that stays in flight, followed by a drop, a reopen and a resend answered `in-flight`, yields `UncertainDelivery` without a fresh request; once the delayed application completes, the next resend by the same identity returns the original acknowledgement, and one effect is applied in total. A different canonical request under the same identity is refused by the transport (FR-835). | Test |
 | FR-182-AC-11 | Every acknowledgement passes one intake: an unknown `kind`, an empty identity, or another request or adapter refuses before any write; with pending at instant 1 and the first dispatch at 5, an acknowledgement timed 3 refuses `StaleReceipt` and one timed after `now` refuses `ReceiptMismatch`, each with no write and no send; a canonically identical redelivery after reopen adds exactly one duplicate event and one `lineage.duplicates` entry with no send, a different second acknowledgement refuses `AckConflict` with no write; a `rejected` acknowledgement yields `DeliveryRejected` with no receipt; and two reopens leave the event count and bytes unchanged. | Test |
+| FR-182-AC-12 | An accepted acknowledgement yields a receipt with no `effect_observation` and does not advance the workflow. The effect is observed, once, only when the observer's settled recording item matches the approval instance, the invocation matches the request identity, operation and receiver, the receiver's pre and post snapshot values equal the native `Main/Apply` before and after values and differ, and the attempt keyed to this request is `successful` and bound to that transition. A post snapshot still at the pre value refuses `NoDomainChange`, a different value `DomainChangeMismatch`, another invocation or receiver `ObservationSubjectMismatch`, another authority `ObservationAuthorityMismatch`, and agreeing item and header keys that differ from the approval instance `InstanceMismatch`; a `failed`, `timed-out`, `pending` or unbound attempt, or a missing observation, leaves the key unobserved; none of these writes an event, and a replayed observation adds no event and no transport call. | Test |
+| FR-182-AC-13 | An instance whose FR-059 `instance_recovery` entry for the exact approval instance is `recovered`, with every compensating request the adapter issued for it covered as a `compensation-attempt` observation in the same recording, is reported recovered. A `partially-recovered`, `unrecovered` or `pending` entry, an absent entry, or a `recovered` entry missing one issued compensating request is not recovered, even when every compensation attempt is `successful`; the original request is never reissued. | Test |
 
 ## Dependencies
 
