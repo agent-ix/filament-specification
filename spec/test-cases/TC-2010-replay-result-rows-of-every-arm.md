@@ -13,10 +13,10 @@ relationships:
 
 ## Description
 
-Verify that each of the five FSL FR-072 replay-result arms writes its
+Verify that each of the seven FSL FR-072 replay-result arms writes its
 `results` row with exactly the members FR-323 "Replay result rows" gives it,
 and that a reader refuses an unknown arm, a missing member and an extra
-member. Scope: FR-323-AC-39 to FR-323-AC-46 and FR-433-AC-9.
+member. Scope: FR-323-AC-39 to FR-323-AC-46, FR-323-AC-53 and FR-433-AC-9.
 
 ## Test Procedure
 
@@ -43,6 +43,23 @@ member. Scope: FR-323-AC-39 to FR-323-AC-46 and FR-433-AC-9.
 8. Write the row of an observed-temporal replay that observes formula node 4
    undefined where the packet expected a formula verdict; read it with
    `actual_locus` `"4"` and with `outcome.position` `"3"`.
+9. Write the refinement row `{"arm": "refinement", "settlement":
+   "inconclusive", "category": "inconclusive", "target": {"refinement":
+   "HandoverRefinesLock"}, "disagreement": {"kind": "failure", "expected":
+   {"kind": "stutter-changed", "position": "2"}, "recomputed": {"kind":
+   "no-abstract-match", "position": "2"}}}`; write the lasso row with
+   `expected` `{"kind": "abstract-unfair", "constraint": C}` and `recomputed`
+   `{"kind": "hidden-unfair", "constraint": C}`; write the row with
+   `undefined` on both sides, the same row and position, and `reason`
+   differing; write the `incomplete` row with `limit` `{"limit":
+   "max_states", "value": "1", "setting": "model_check.max_states"}`. Read the
+   first row with `recomputed` equal to `expected`, with `recomputed` removed,
+   with a `proved` member added, with `recomputed` `{"kind": "hidden-unfair",
+   "position": "2"}`, and with `disagreement.kind` `witness`; read a `failure`
+   disagreement on a `model-graph` row and on a `witness` row. Each written
+   row is the complete row of its settlement: the `incomplete` row has
+   `category` `incomplete` and `target`, and the `undefined` row's two
+   `where` members are complete.
 
 ## Expected Results
 
@@ -67,3 +84,5 @@ member. Scope: FR-323-AC-39 to FR-323-AC-46 and FR-433-AC-9.
   "model_check.max_states"}`; the four reads refused.
 - Step 8: `parity.actual_locus` `4`, `undefined_locus` `4` and
   `outcome.position` a JSON number; both reads refused.
+- Step 9: the four rows as written, each reading back with both members of
+  its pair; the seven reads refused.
