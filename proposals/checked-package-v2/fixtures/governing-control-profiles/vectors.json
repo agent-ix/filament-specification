@@ -10,6 +10,7 @@
       "expected": "admitted",
       "id": "reduced-reverse",
       "package": "cases/reduced-reverse.json",
+      "reverse_of": "reduced-forward",
       "schema_admits": true
     },
     {
@@ -22,6 +23,7 @@
       "expected": "admitted",
       "id": "with-await-reverse",
       "package": "cases/with-await-reverse.json",
+      "reverse_of": "with-await-forward",
       "schema_admits": true
     },
     {
@@ -34,6 +36,7 @@
       "expected": "admitted",
       "id": "mixed-compensation-reverse",
       "package": "cases/mixed-compensation-reverse.json",
+      "reverse_of": "mixed-compensation-forward",
       "schema_admits": true
     },
     {
@@ -46,6 +49,7 @@
       "expected": "admitted",
       "id": "mixed-await-reverse",
       "package": "cases/mixed-await-reverse.json",
+      "reverse_of": "mixed-await-forward",
       "schema_admits": true
     },
     {
@@ -58,6 +62,7 @@
       "expected": "admitted",
       "id": "same-kind-authorities-reverse",
       "package": "cases/same-kind-authorities-reverse.json",
+      "reverse_of": "same-kind-authorities-forward",
       "schema_admits": true
     },
     {
@@ -309,6 +314,7 @@
       "expected": "admitted",
       "id": "mixed-compensation-infinite-reverse",
       "package": "cases/mixed-compensation-infinite-reverse.json",
+      "reverse_of": "mixed-compensation-infinite-forward",
       "schema_admits": true
     },
     {
@@ -359,6 +365,7 @@
       "expected": "admitted",
       "id": "mixed-await-infinite-reverse",
       "package": "cases/mixed-await-infinite-reverse.json",
+      "reverse_of": "mixed-await-infinite-forward",
       "schema_admits": true
     },
     {
@@ -409,6 +416,7 @@
       "expected": "admitted",
       "id": "own-protocol-law-reverse",
       "package": "cases/own-protocol-law-reverse.json",
+      "reverse_of": "own-protocol-law-forward",
       "schema_admits": true
     }
   ],
