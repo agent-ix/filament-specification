@@ -223,7 +223,7 @@ bind V1-RUN-001 through V1-RUN-020 to their consumer inputs and expected observa
 | V1-BACK-014 | Refuse a backend request it cannot implement exactly; never approximate. | Integrity | V1-005, V1-006 |
 | V1-BACK-015 | Mint native-run-result/2 as a new closed wire carrying the separating-witness record, selected explicitly and never inferred from /1 content. | Required | V1-006, V1-047 |
 | V1-BACK-016 | Refuse silent substitution between native-run-result/1 and /2; a consumer requiring the witness record regenerates against /2. | Integrity | V1-006, V1-047 |
-| V1-BACK-017 | Check that a decomposed requirement's admitted result entails its parent's admitted result through a registered implication backend; absent that backend, the claim settles `unsupported` with a warning naming the required capability. | Required | V1-037; prose census |
+| V1-BACK-017 | Check that the declared assumptions together with the child clause formulas imply the parent clause formula over one identical checked subject. Results are never premises; unsatisfiable assumptions never settle `proved`; no new claim kind. Not built; deferred with the IR deductive phase. | Required | V1-037; prose census |
 | V1-BACK-018 | Catalog exact lowering targets and the FR-290 capabilities each backend advertises for registration and negotiation. | Required | V1-006 |
 | V1-BACK-019 | Register an SMT backend (cvc5, with Z3 as an independent cross-check) advertising unbounded quantification, induction, composition and mathematical-integer capabilities. | Required | V1-006; prose census |
 | V1-BACK-020 | Emit Verus `requires`/`ensures` and loop invariants from FSL state contracts onto named implementation Rust functions. | Required | V1-006; prose census |
@@ -500,15 +500,20 @@ A witness consumer regenerates against `/2`, never inferring it from payload.
 
 #### V1-BACK-017 — decomposition implication
 
-**SPEC DECISION:** the inventory's generic parent/child admitted-result
-implication has no owning decomposition declaration, executable subject/query
-encoding or declaration-to-FR-290-kind rule. [FR-833](../spec/functional/tooling/FR-833-carry-prove-requests-and-results-as-documents.md)'s applicability table
-explicitly adds no generic implication kind. [FR-485-AC-1](../spec/functional/ir-proof/FR-485-check-operation-contract-items.md#acceptance-criteria)'s implication form
-belongs to a refinement simulation and does not assign other declarations a
-kind. First define that owner and mapping, then its concrete positive and
-refusal cases. The inventory's absent-backend `unsupported` warning cannot
-name an invented capability. Its FR-177 reference names protocol refinement and supplies no generic
-decomposition rule. No exact owning FR/AC or executable input is established.
+**SPEC DECISION — not built; deferred with the IR deductive phase:** the
+declared assumptions together with the child clause formulas imply the parent
+clause formula over one identical checked subject. The implication is
+`A ∧ C1 ∧ … ∧ Cn ⇒ P`, where `A` contains exactly the declared assumptions,
+each `Ci` is a child clause formula, and `P` is the parent clause formula.
+Results and verdicts are never premises. Unsatisfiable assumptions never
+settle `proved`. This decision introduces no new claim kind.
+
+The decomposition declaration, executable subject/query encoding, owning
+requirements, FR-290 mapping and concrete positive and refusal vectors are
+deferred to that phase. [FR-833](../spec/functional/tooling/FR-833-carry-prove-requests-and-results-as-documents.md)'s applicability table
+adds no generic implication kind. [FR-485-AC-1](../spec/functional/ir-proof/FR-485-check-operation-contract-items.md#acceptance-criteria)'s implication form
+belongs to a refinement simulation and does not supply a generic decomposition
+rule. This row establishes neither an executable input nor implemented coverage.
 
 #### V1-BACK-018 — registration catalog
 
