@@ -21,6 +21,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-348
     type: references
+  - target: ix://agent-ix/filament-specification/FR-362
+    type: references
 ---
 
 # FR-380: Transfer temporal claims through a refinement
@@ -105,8 +107,10 @@ when the kinds are compatible: a `strong` constraint in `F_A` implies a
 `weak` or a `strong` one in `F_P`, and a `weak` constraint in `F_A` implies
 only a `weak` one in `F_P`, because weak fairness does not imply strong
 fairness ([FR-362](../temporal/FR-362-apply-fairness-constraints.md)). The
-granularity is equal, or the `F_P` constraint is the `whole` form of an
-`each` constraint in `F_A`, and the `whole` form keeps the same kind rule. A
+granularity is equal, or a `strong each` constraint in `F_A` implies a
+`strong whole` or `weak whole` constraint in `F_P`. A `weak each` constraint
+does not imply `weak whole`, and a `whole` constraint does not imply `each`.
+These comparisons use exactly FR-362's ordering table. A
 constraint of `F_P` that no entry of `F_A` implies settles
 `transfer-not-preserving`.
 
@@ -149,7 +153,7 @@ composition over component interface contracts.
 | --- | --- | --- |
 | FR-380-AC-1 | A transfer item with a proved abstract claim, a proved refinement, a clause in the fragment, matching subjects and implied fairness settles `proved`, basis `decisive-witness`, with no exploration of the concrete subject and both premise identities in its record. | Test (TC-317) |
 | FR-380-AC-2 | A clause with an interval operator nested under an unbounded one, and a clause using previous, each settle `inconclusive`, cause `transfer-not-preserving`, naming the operator; checked directly on the concrete subject, the previous clause's verdict differs from its abstract verdict on the vector model. | Test (TC-317) |
-| FR-380-AC-3 | An `F_P` constraint that no `F_A` constraint implies settles `inconclusive`, cause `transfer-not-preserving`, naming the constraint; a `whole` constraint in `F_P` with the matching `each` constraint of the same or a stronger kind in `F_A` transfers, a `weak` constraint in `F_P` transfers from a `strong` one in `F_A`, and a `strong` constraint in `F_P` does not transfer from a `weak` one in `F_A`, whether `each` or `whole`. | Test (TC-317) |
+| FR-380-AC-3 | An `F_P` constraint that no `F_A` constraint implies settles `inconclusive`, cause `transfer-not-preserving`, naming the constraint. On the same operation and granularity, weak transfers from weak or strong, and strong transfers only from strong. A weak or strong `whole` constraint transfers from `strong each`; `weak whole` does not transfer from `weak each`, and no `each` constraint transfers from `whole`. | Test |
 | FR-380-AC-4 | A liveness clause proved over maximal abstract behaviours but refuted over the abstract stutter closure settles `inconclusive`, cause `transfer-not-preserving`, naming the missing stutter closure; the same clause with a stutter-closure premise transfers. | Test (TC-317) |
 | FR-380-AC-5 | A premise that is refuted, inconclusive, unsupported or failed settles the transfer item `inconclusive`, cause `premise-unproved`, naming the premise; no transfer item settles `refuted`. | Test (TC-317) |
 | FR-380-AC-6 | A refinement premise whose abstract subject differs from the abstract claim's subject in package, initial states or universes is refused `invalid_runtime_input`/`invalid-value`, naming the mismatching member. | Test (TC-317) |

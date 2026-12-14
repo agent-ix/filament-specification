@@ -44,6 +44,23 @@ the initial state:
 5. Check the safety claim `always holds(t.s <= 2)` and the bounded claim
    `eventually[0,2] holds(t.s = 2)` with the fairness set empty, weak and
    strong on `q`, and count the admitted behaviours under each set.
+6. Use a separate **TwoPhase** subject with one receiver `t`, state
+   `phase: Int[1, 2]` initially `1`, and exactly two operations. `Op(x)` has
+   parameter domain `Int[1, 2]`, precondition `phase = x`, and postcondition
+   `phase' = phase`. `Toggle` is always enabled and sets `phase' = 3 - phase`.
+   The only identities of `Op` are `(t, Op, [1])` and `(t, Op, [2])`.
+   Check the empty-prefix lasso L5, repeating this loop forever:
+
+   | Position | State | Enabled Op identities | Taken identity | Next state |
+   | --- | --- | --- | --- | --- |
+   | 0 | phase = 1 | (t, Op, [1]) | (t, Toggle, []) | phase = 2 |
+   | 1 | phase = 2 | (t, Op, [2]) | (t, Toggle, []) | phase = 1 |
+
+   Check L5 under weak `each`, weak `whole`, strong `each` and strong `whole`
+   on `Op`. As a positive control L6, repeat
+   `1 -Op(1)-> 1 -Toggle-> 2 -Op(2)-> 2 -Toggle-> 1`.
+7. Compare all sixteen supplied/required kind-and-granularity pairs on the
+   same operation against FR-362's ordering table.
 
 ## Expected Results
 
@@ -60,3 +77,16 @@ the initial state:
    starved identity with receiver `u` (FR-362-AC-5).
 5. Each claim receives the same verdict under all three fairness sets, and
    every set admits at least one infinite behaviour (FR-362-AC-7).
+6. L5 satisfies weak `each`: each of the two identities is disabled once per
+   loop, so neither is continuously enabled. L5 violates weak `whole`:
+   some identity is enabled at every position, but no `Op` identity is ever
+   taken. It also violates strong `each` and strong `whole`: both identities
+   and the whole operation are enabled infinitely often and never taken.
+   L6 satisfies all four constraints, taking both identities once per loop.
+   The finite set of identities justifies strong `each` implying strong
+   `whole`: infinitely many enabled positions for the whole operation force
+   infinitely many for at least one identity, whose infinitely many takings
+   discharge strong `whole` and hence weak `whole` (FR-362-AC-9).
+7. Every comparison agrees with the table, including no implication from
+   weak `each` to weak `whole` and none from `whole` to `each`
+   (FR-362-AC-9).
