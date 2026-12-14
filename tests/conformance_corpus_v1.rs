@@ -612,7 +612,9 @@ fn request_library_count(root: &Path, files: &[Value]) -> usize {
     "FR-348-AC-1",
     "FR-348-AC-2",
     "FR-176-AC-1",
-    "FR-176-AC-3"
+    "FR-176-AC-3",
+    "FR-176-AC-8",
+    "FR-521-AC-2"
 )]
 fn composition_vectors_carry_the_discharge_record_and_the_interface_mismatch() {
     let corpus = parsed(FIXTURE);
