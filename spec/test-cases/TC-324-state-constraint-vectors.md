@@ -38,8 +38,10 @@ named by the request.
 3. Change the constraint body to `self.v` (non-Boolean).
 4. Submit the same claim with two different constraint clauses and compare
    obligation identities and terminal records.
-5. Check `always holds(x.v <= 3)` with a constraint `self.v <= 3` that no
-   reachable state violates.
+5. With a constraint `self.v <= 3` that no reachable state violates, check
+   (a) `always holds(x.v <= 3)` and (b) `eventually holds(x.v = 3)` with an
+   empty fairness set, whose run returns a component certificate that the
+   core checker accepts.
 6. Name a constraint `self.v <= 2 div (1 - self.v)`, undefined where some
    counter has `v = 1`, and check `always holds(x.v <= 3)`.
 7. Declare `invariant Wide using v on M::Counter at current { self.v <= 3 }`
@@ -64,9 +66,13 @@ at `(3,3,3)` unconstrained (FR-385-AC-5). Case 3 refuses
 `ill_typed`/`non-boolean-root` (FR-382-AC-5). In case 4 the obligation
 identities are equal, the request identities differ, and the terminal
 records name different constraints
-(FR-382-AC-2). Case 5 reaches no boundary state and settles `proved`, basis
-`closed-scope`, proof basis `exhaustive`, with the constraint recorded in
-the terminal record's method (FR-385-AC-3).
+(FR-382-AC-2). Case 5 reaches no boundary state, and each arm settles
+`proved`, basis `closed-scope`, proof basis `exhaustive`, with the
+constraint recorded in the terminal record's method. Arm (b) carries
+`certification` `certified`; an arm (b) result labelled `uncertified` fails
+the vector. Arm (a) carries `certified` when a core checker accepted a
+closure certificate for it and `uncertified` when the run produced no
+certificate (FR-385-AC-3).
 In case 6 the item settles `refuted`, cause `undefined-evaluation`, at the
 first reached state with a counter at 1, with a replaying counterexample
 ending there, and that state is not a boundary state (FR-383-AC-6).
