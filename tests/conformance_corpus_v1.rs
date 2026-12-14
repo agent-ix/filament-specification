@@ -582,10 +582,7 @@ fn expression_vectors_cover_grounded_inventory_and_record_missing_routes() {
     assert_capability_vectors_cover_inventory("V1-EXPR-", 29, &gaps);
     let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
     for gap in gaps {
-        assert!(
-            tracking.contains(gap),
-            "{gap} records its missing public route"
-        );
+        assert_gap_bullet(tracking, gap);
     }
 }
 
@@ -603,15 +600,20 @@ fn temporal_vectors_cover_grounded_inventory_and_record_observation_gaps() {
     let vectors = corpus["vectors"].as_array().expect("vectors");
     let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
     for gap in gaps {
-        assert!(
-            tracking.contains(gap),
-            "{gap} records its oracle or carrier gap"
-        );
+        assert_gap_bullet(tracking, gap);
         assert!(
             vectors.iter().all(|vector| vector["capability_id"] != gap),
             "{gap} has no guessed vector"
         );
     }
+}
+
+fn assert_gap_bullet(tracking: &str, gap: &str) {
+    let marker = format!("- `{gap}`:");
+    assert!(
+        tracking.lines().any(|line| line.starts_with(&marker)),
+        "{gap} has a gap bullet"
+    );
 }
 
 fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize, gaps: &[&str]) {
@@ -1703,6 +1705,12 @@ fn section_8_capabilities_are_grounded_or_recorded_gaps() {
         11,
         "TOOL-003 joins the ten previously grounded section-8 capabilities"
     );
+    for capability in ["V1-EVID-003", "V1-TOOL-012"] {
+        tracking
+            .lines()
+            .find(|line| line.starts_with(&format!("| {capability} | FR-")))
+            .unwrap_or_else(|| panic!("{capability} records its residual"));
+    }
 }
 
 /// A refusal in a V1-TOOL or V1-EVID vector names a nonempty
