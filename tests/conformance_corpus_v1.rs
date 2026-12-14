@@ -66,6 +66,44 @@ fn v1_evidenced_tool_capabilities() -> [&'static str; 3] {
     ["V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"]
 }
 
+/// FR-833-AC-21: `prove` given a request document of another format refuses
+/// before dispatch with the input-admission code, `invalid-request`, exit 20.
+/// The refusal names `/format` and the one format `prove` reads, and carries
+/// no cause and no locus, so the vector is the complete CLI outcome document.
+#[test]
+#[trace("FR-833-AC-21")]
+fn prove_wrong_wire_vector_is_the_invalid_request_outcome() {
+    let corpus = parsed(FIXTURE);
+    let vector = corpus["vectors"]
+        .as_array()
+        .expect("vectors are an array")
+        .iter()
+        .find(|vector| vector["id"] == WRONG_WIRE_ID)
+        .expect("wrong-wire vector exists");
+    assert_eq!(vector["class"], "refusal");
+    assert_eq!(vector["subject"]["operation"], "prove");
+    let expected = &vector["expected"];
+    assert_eq!(expected["disposition"], "value");
+    let value = &expected["value"];
+    assert_eq!(value["format"], "filament-outcome/1");
+    assert_eq!(value["operation"], "prove");
+    assert_eq!(value["category"], "refusal");
+    let diagnostics = value["diagnostics"].as_array().expect("diagnostics");
+    assert_eq!(diagnostics.len(), 1);
+    let diagnostic = &diagnostics[0];
+    assert_eq!(diagnostic["code"], "invalid-request");
+    assert!(diagnostic["cause"].is_null());
+    assert!(diagnostic["locus"].is_null());
+    assert_eq!(
+        diagnostic["details"],
+        json!({"path": "/format", "accepted": ["native-prove/1"]})
+    );
+    assert_eq!(
+        diagnostic["message"],
+        "invalid request: format native-analyze/1 is not read by prove; prove reads native-prove/1"
+    );
+}
+
 /// Each evidenced tool capability has a positive and refusal case.
 /// `V1-TOOL-010-refusal-generate-empty-items` compares the complete CLI
 /// outcome document because FR-834 defines the request refusal but no
@@ -171,12 +209,12 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
                     assert_eq!(value["diagnostics"][0]["code"], "invalid-request");
                     continue;
                 }
-                assert!(vector["expected"]["code"].as_str().is_some());
-                assert!(vector["expected"]["cause"].as_str().is_some());
                 if vector["id"] == WRONG_WIRE_ID {
-                    assert!(vector["expected"]["details"]["locus"].is_null());
+                    // Checked in `prove_wrong_wire_vector_is_the_invalid_request_outcome`.
                     continue;
                 }
+                assert!(vector["expected"]["code"].as_str().is_some());
+                assert!(vector["expected"]["cause"].as_str().is_some());
                 let locus = &vector["expected"]["details"]["locus"];
                 assert!(locus.is_object(), "{} has a vector locus", vector["id"]);
                 assert!(matches!(
@@ -1368,10 +1406,7 @@ const BACK_GAP_IDS: &[&str] = &[
 /// document member the reader refuses in `details.member` instead.
 fn is_located(vector: &Value) -> bool {
     let details = &vector["expected"]["details"];
-    if vector["id"] == WRONG_WIRE_ID {
-        // FR-833-AC-21 defines no locus for the wrong-format refusal.
-        details["locus"].is_null()
-    } else if vector["subject"]["operation"] == "read-result" {
+    if vector["subject"]["operation"] == "read-result" {
         details["member"].as_str().is_some_and(|member| !member.is_empty())
     } else {
         details["locus"].is_object()
