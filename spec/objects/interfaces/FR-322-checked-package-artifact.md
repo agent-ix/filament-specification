@@ -6712,14 +6712,15 @@ form: it is an inline `text` name, not a node, and the root gains no member. `pa
 are aggregates, each beginning with the binding `predicate` (a Boolean `expression`
 reference), optionally followed by the binding `binders` (an aggregate of
 ordered `parameter` references) and, on a family part, the binding
-`quantifier` (see "Quantified guards and invariants"), then one or more `reference` members to
+`quantifier` (see "Quantified guards and invariants"), optionally followed by
+`families` (see "Scoped guard families"), then the bare `reference` members to
 `clock_constraint` nodes, the constraints that hold in the operation when the
 predicate does, in order (a member of a part after `predicate`, optional
 `binders` and optional `quantifier` is a bare reference, not a
-binding: the generic `SemanticTerm` that every consumer of the V2 schema shares
-admits an aggregate in a binding value only one level deep, and a nested
-`constraints` binding would be a third, so the part is flat instead of that
-shared schema being widened); `bounds` is a nonempty
+binding). A top-level part SHALL have an own constraint or a nonempty
+`families` binding; a child in an authenticated family scope may have only
+its predicate. The guard-only recursive schema SHALL NOT widen the generic
+`SemanticTerm` or the `clock_predicate` part shape. `bounds` is a nonempty
 aggregate of references to `clock_constraint` nodes of kind `place` whose
 `comparison` is `lt` or `le`, optionally preceded in the invariant body by its
 `binders` binding: an invariant is an upper bound, which FR-415 states with
@@ -6805,6 +6806,76 @@ whose constraint places have no slot step with maximum `unbounded`, at the
 `quantifier` binding's value (`CL-64`), and a family part without
 `quantifier`, at the part.
 
+**Scoped guard families.** A guard part MAY carry exactly one `families`
+binding after its optional `binders` and optional atomic `quantifier`, and
+before its own bare constraint references. Its value SHALL be a nonempty
+aggregate of family aggregates. Each family SHALL contain exactly these
+four bindings, in order:
+
+| Binding | Value |
+| --- | --- |
+| `domain` | A reference to the existing typed `expression`/`presence_read` application of `filament.op.option.slots`. |
+| `binders` | A nonempty ordered aggregate of distinct selector-`parameter` references. |
+| `quantifier` | A text literal `each` or `some`. |
+| `parts` | A nonempty aggregate of guard parts, recursively in this same guard-only shape. |
+
+The strict reader SHALL authenticate the domain using
+[FR-772](FR-772-range-a-presence-quantifier-over-the-slot-domain-of-its-clock-collection.md):
+the actual collection prefix through the last slot step of the domain's
+clock-place path, its declared selector type and bounds, its owner term,
+and every outer selector term. Trailing field, tuple or union steps name a
+descendant clock and SHALL NOT change that collection prefix. A family
+binds the final selector parameter; any preceding references in its
+`binders` SHALL be the enclosing family selectors in path order, with the
+same identities as the domain's outer selector arguments. Each binder's
+semantic type SHALL equal its corresponding selector type. The final
+binder SHALL be fresh in the enclosing scope. The domain is retained even
+when all child parts have no clock constraints; the reader SHALL NOT infer
+it, its owner, its bounds or its selectors from the children.
+
+Every child constraint or data read that uses a scoped binder SHALL join to
+the same authenticated collection prefix, owner and outer selectors at
+that scope. Equal selector types or equal field names alone establish no
+join. A different collection or owner, a free, repeated or out-of-order
+binder, or a domain that is not the typed slot-domain application SHALL
+refuse `invalid_package`/`timed-node-reference` at the first bad reference
+target. Independently ill-typed domain applications retain FR-772's earlier
+typed refusal. Constraint membership, operation-anchor joins and strict
+structural constraint ordering SHALL apply recursively to all child parts;
+the root's `constraints` SHALL list exactly the constraints named at any
+depth or by an invariant.
+
+For a fixed enclosing assignment a part SHALL mean its discrete predicate
+AND its own constraints AND every family it carries. For each selected
+slot, a family's body SHALL mean the union (OR) of its child parts. `each`
+SHALL conjoin that body over the domain's live selectors; `some` SHALL
+disjoin it. Empty domains therefore make `each` true and `some` false.
+Nested families SHALL evaluate within the enclosing selector assignment,
+without flattening scopes or distributing the quantifier across child
+alternatives. A predicate-only child SHALL be admitted only within an
+authenticated family scope. Empty `families`, family `binders` or family
+`parts` SHALL fail the closed schema as `malformed_wire`. A top-level part
+with neither a constraint nor a family SHALL remain malformed.
+
+Families and child parts SHALL retain authored aggregate order; each
+family's binding order above is fixed. The guard's derived identity path
+SHALL retain its existing prefix and atomic-quantifier segments and then,
+only when `families` is present, append `families` and a depth-first walk:
+`part`, the part's zero-based index, then for each family in order `family`,
+its zero-based index, `domain`, its domain operand segment, `binders`, its
+binder operand segments, `quantifier`, its text, `parts`, and for each child
+`part`, its zero-based index, `predicate`, its predicate operand segment,
+`constraints`, its constraint operand segments, followed by the child's
+families recursively and `end_part`; each family ends with `end_family`.
+All indices are decimal string segments; operand segments use the guard's
+existing operand row. Every nested domain, binder, predicate and constraint
+reference SHALL participate in dependencies and operand rows under the
+existing structural rules. A guard without `families` SHALL write no new
+identity segment and SHALL preserve its member order, occurrences, operand
+rows, canonical bytes and node ids. The atomic family-part rules and
+FR-322-AC-479 are unchanged. This extension adds no alias, alternate carrier
+or finite expansion.
+
 **Forms the package excludes.** Three forms are excluded from the checked
 package by rule. For each, the producer refuses `unsupported_construct`/`expression-form`
 at the form, naming the construct (a guard disjunct that reads no clock, a clock
@@ -6818,7 +6889,9 @@ written above, pinned by a package row. The producer-level cases are the
   `self.x >= 1 ms or self.versionNumber > 0`). A part pairs a predicate with at
   least one constraint (FR-322-AC-261, `CL-20`), so a disjunct is a part only
   when it holds a clock constraint, and a part with no constraint is not a
-  form. Every disjunct that reads a clock is built, one part
+  form outside a scoped family. A scoped family's predicate-only child is
+  the exception defined below, without a fabricated clock constraint.
+  Every disjunct that reads a clock is built, one part
   each (`GJ-02`, the guard of node 47), and a disjunct whose source writes the
   constraint `self.x >= 0 ms` builds it as written (`GJ-03`): the producer
   never inserts a constraint to give a data-only disjunct one.
@@ -7725,6 +7798,9 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-565 | UL-O-R01..R06 preserve strict admission: a known non-own root is invalid at root/declaration, an unknown named ordinal at root/occurrence, a bad selected region at region, and missing authored coverage at /checked_term_data/use_locations. A supplied contributing row is refused before final missing coverage even when both defects occur. Earlier own-declaration ambiguity retains its claim-name refusal. No positive is obtained by deleting derived name rows, widening declaration regions or manufacturing source associations. | Test |
 | FR-322-AC-566 | UL-O-F01 requests a known derived contributing root from an admitted package with a present channel and receives typed missing_root after paid setup, while exact authored roots lend their own rows. UL-O-P04/F02 distinguish an absent channel's existing unavailable outcome from a present empty channel's eligible empty cursor and a non-own root's missing_root. Work denial and paid prefixes remain governed by AC-562; no factory or admission path substitutes a name/rank guess or resets a caller allowance. | Test |
 | FR-322-AC-567 | Native-source coverage contains only operation identities and node forms mapped from complete-V1 source by an FSpec source requirement. It excludes the intentionally no-producer forms listed in "Native source production scope" and `state`/`snapshot`; those exclusions do not alter package-reader conformance and do not block full qualification. Adding a source mapping makes its form coverage-required. | Inspection (FR-339; FR-350) |
+| FR-322-AC-568 | A scoped `families` guard for `forall(e in self.us: e.x < 5 ms or e.x > 7 ms)` over unbounded `us`, with one authenticated domain, selector binder and two child parts, is schema-valid and admitted; its meaning admits the valuation `[3 ms, 9 ms]`, unlike two flat atomic `each` parts. `some` has the same per-slot union and existential outer reduction; empty domains give true for `each` and false for `some`. A predicate-only child within that scope and a recursively nested family are admitted without inferring or discarding the original domain. | Test |
+| FR-322-AC-569 | A family whose binder or scoped read names another selector collection or owner refuses `invalid_package`/`timed-node-reference` at the first bad reference target; so do a wrong domain node, a free binder, a duplicate binder and a reversed binder prefix. Empty `families`, empty family `binders`, empty family `parts`, unknown or reordered family members, and a top-level predicate-only part fail the schema as `malformed_wire`. Child constraints retain exact operation-anchor, root membership and structural-order checks. | Test |
+| FR-322-AC-570 | Every existing bounded guard row without `families` retains byte-identical canonical encoding, member and operand order, occurrence rows and node ids; existing atomic `each`/`some` rows continue to satisfy AC-479 and AC-484. Changing a scoped family's domain, binders, quantifier, predicate, constraint or nesting changes its guard identity according to "Scoped guard families". Generic `SemanticTerm` and `clock_predicate` schemas still refuse the new guard-only carrier. | Test |
 | FR-322-AC-662 | The existing source-map entry's closed `temporal_intervals` pairs and the `temporal_interval` consuming slot retain every authored temporal interval's exact original region, selected whole-operator association and source-arena ordinal. Formula rows continue to name whole operators. Original source/embedding resolution and producer source verification establish the captured fact; strict bytes admission checks the explicit map/use joins without source-text reconstruction. | Test |
 | FR-322-AC-663 | TC-2090's UL-I-P01 bytes-only punctual case lends exactly the authored `[2 ms, 2 ms]` region, distinct from its operator and declaration, and yields the source route's Unsupported/PunctualInterval locus. UL-I-P02 retains BoundedWindow horizon 2 and supplied timed-trace semantics. | Test |
 | FR-322-AC-664 | UL-I-P03/P04 retain distinct equal declarations, equal intervals at different formula visits, repeated reaches, original-source embedded offsets and captured source-arena ordinals. First unsupported punctual selection follows those ordinals even when graph, visit, row and region orders differ. Written intervals normalized to an unbounded operator retain their authored association. | Test |
