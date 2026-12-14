@@ -132,6 +132,65 @@ fn constraint_at_milliseconds(constraint: &Value, milliseconds: u64) -> bool {
     }
 }
 
+fn id_order(left: &Value, right: &Value, nodes: &[Value]) -> std::cmp::Ordering {
+    use std::cmp::Ordering;
+    let package = left["package"]
+        .as_str()
+        .expect("package")
+        .cmp(right["package"].as_str().expect("package"));
+    if package != Ordering::Equal {
+        return package;
+    }
+    let left_path = left["path"].as_array().expect("path");
+    let right_path = right["path"].as_array().expect("path");
+    for (left, right) in left_path.iter().zip(right_path) {
+        let order = match (left.as_str(), right.as_str()) {
+            (Some(left), Some(right)) => left.cmp(right),
+            (Some(_), None) => Ordering::Less,
+            (None, Some(_)) => Ordering::Greater,
+            (None, None) => id_order(
+                &nodes[usize::try_from(left["node"].as_u64().expect("node index"))
+                    .expect("index fits")]["node_id"],
+                &nodes[usize::try_from(right["node"].as_u64().expect("node index"))
+                    .expect("index fits")]["node_id"],
+                nodes,
+            ),
+        };
+        if order != Ordering::Equal {
+            return order;
+        }
+    }
+    left_path
+        .len()
+        .cmp(&right_path.len())
+        .then_with(|| left["ordinal"].as_u64().cmp(&right["ordinal"].as_u64()))
+}
+
+#[trace("FR-322-AC-568")]
+#[test]
+fn scoped_guard_authored_dependencies_have_structural_order() {
+    let package =
+        operand_slots::index_view(&serde_json::from_str(PACKAGE).expect("authored package"));
+    let nodes = package["semantic_graph"]["nodes"]
+        .as_array()
+        .expect("nodes")
+        .clone();
+    for node in package["semantic_graph"]["nodes"]
+        .as_array()
+        .expect("nodes")
+    {
+        assert!(
+            node["dependencies"]
+                .as_array()
+                .expect("dependencies")
+                .windows(2)
+                .all(|pair| id_order(&pair[0], &pair[1], &nodes).is_lt()),
+            "dependency order for {}",
+            node["node_id"]
+        );
+    }
+}
+
 #[trace("FR-322-AC-568", "FR-415-AC-33")]
 #[test]
 fn scoped_guard_witness_unions_alternatives_before_quantifying_slots() {

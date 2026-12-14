@@ -6873,6 +6873,74 @@
                         },
                         "place",
                         {
+                          "operand": 28
+                        },
+                        "owner",
+                        {
+                          "operand": 29
+                        },
+                        "slots",
+                        {
+                          "operand": 12
+                        },
+                        "comparison",
+                        "lt",
+                        "bound",
+                        {
+                          "operand": 1
+                        },
+                        "1/200"
+                      ]
+                    },
+                    "term": "reference"
+                  },
+                  {
+                    "target": {
+                      "ordinal": 0,
+                      "package": "example",
+                      "path": [
+                        "timed_model",
+                        "clock_constraint",
+                        "kind",
+                        {
+                          "operand": 0
+                        },
+                        "place",
+                        {
+                          "operand": 28
+                        },
+                        "owner",
+                        {
+                          "operand": 29
+                        },
+                        "slots",
+                        {
+                          "operand": 12
+                        },
+                        "comparison",
+                        "gt",
+                        "bound",
+                        {
+                          "operand": 1
+                        },
+                        "7/1000"
+                      ]
+                    },
+                    "term": "reference"
+                  },
+                  {
+                    "target": {
+                      "ordinal": 0,
+                      "package": "example",
+                      "path": [
+                        "timed_model",
+                        "clock_constraint",
+                        "kind",
+                        {
+                          "operand": 0
+                        },
+                        "place",
+                        {
                           "operand": 10
                         },
                         "owner",
@@ -6908,7 +6976,7 @@
                         },
                         "owner",
                         {
-                          "operand": 28
+                          "operand": 29
                         },
                         "slots",
                         {
@@ -6997,7 +7065,7 @@
                         },
                         "place",
                         {
-                          "operand": 29
+                          "operand": 30
                         },
                         "owner",
                         {
@@ -7014,74 +7082,6 @@
                           "operand": 1
                         },
                         "9/1"
-                      ]
-                    },
-                    "term": "reference"
-                  },
-                  {
-                    "target": {
-                      "ordinal": 0,
-                      "package": "example",
-                      "path": [
-                        "timed_model",
-                        "clock_constraint",
-                        "kind",
-                        {
-                          "operand": 0
-                        },
-                        "place",
-                        {
-                          "operand": 30
-                        },
-                        "owner",
-                        {
-                          "operand": 28
-                        },
-                        "slots",
-                        {
-                          "operand": 12
-                        },
-                        "comparison",
-                        "lt",
-                        "bound",
-                        {
-                          "operand": 1
-                        },
-                        "5/1000"
-                      ]
-                    },
-                    "term": "reference"
-                  },
-                  {
-                    "target": {
-                      "ordinal": 0,
-                      "package": "example",
-                      "path": [
-                        "timed_model",
-                        "clock_constraint",
-                        "kind",
-                        {
-                          "operand": 0
-                        },
-                        "place",
-                        {
-                          "operand": 30
-                        },
-                        "owner",
-                        {
-                          "operand": 28
-                        },
-                        "slots",
-                        {
-                          "operand": 12
-                        },
-                        "comparison",
-                        "gt",
-                        "bound",
-                        {
-                          "operand": 1
-                        },
-                        "7/1000"
                       ]
                     },
                     "term": "reference"
@@ -7154,7 +7154,7 @@
               },
               "place",
               {
-                "operand": 29
+                "operand": 30
               },
               "owner",
               {
@@ -7189,7 +7189,7 @@
               },
               "owner",
               {
-                "operand": 28
+                "operand": 29
               },
               "slots",
               {
@@ -7278,6 +7278,68 @@
               },
               "place",
               {
+                "operand": 28
+              },
+              "owner",
+              {
+                "operand": 29
+              },
+              "slots",
+              {
+                "operand": 12
+              },
+              "comparison",
+              "gt",
+              "bound",
+              {
+                "operand": 1
+              },
+              "7/1000"
+            ]
+          },
+          {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "timed_model",
+              "clock_constraint",
+              "kind",
+              {
+                "operand": 0
+              },
+              "place",
+              {
+                "operand": 28
+              },
+              "owner",
+              {
+                "operand": 29
+              },
+              "slots",
+              {
+                "operand": 12
+              },
+              "comparison",
+              "lt",
+              "bound",
+              {
+                "operand": 1
+              },
+              "1/200"
+            ]
+          },
+          {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "timed_model",
+              "clock_constraint",
+              "kind",
+              {
+                "operand": 0
+              },
+              "place",
+              {
                 "operand": 10
               },
               "owner",
@@ -7340,6 +7402,62 @@
               {
                 "operand": 24
               }
+            ]
+          },
+          {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "timed_model",
+              "clock_guard",
+              "operation",
+              {
+                "operand": 4
+              },
+              "parts",
+              "predicate",
+              {
+                "operand": 8
+              },
+              "families",
+              "part",
+              "0",
+              "family",
+              "0",
+              "domain",
+              {
+                "operand": 17
+              },
+              "binders",
+              {
+                "operand": 12
+              },
+              "quantifier",
+              "each",
+              "parts",
+              "part",
+              "0",
+              "predicate",
+              {
+                "operand": 8
+              },
+              "constraints",
+              {
+                "operand": 18
+              },
+              "end_part",
+              "part",
+              "1",
+              "predicate",
+              {
+                "operand": 8
+              },
+              "constraints",
+              {
+                "operand": 19
+              },
+              "end_part",
+              "end_family"
             ]
           },
           {
@@ -7755,6 +7873,55 @@
               },
               "field",
               "name",
+              "us",
+              "slot",
+              "collection",
+              "sequence",
+              "selector",
+              {
+                "operand": 3
+              },
+              "minimum",
+              "0",
+              "maximum",
+              "unbounded",
+              "x",
+              "resolved_path",
+              "path_step",
+              "declaring_type",
+              "ix://acme/orders/Order",
+              "member_identity",
+              "ix://acme/orders/Order/us",
+              "member_type",
+              "Sequence<ix://acme/orders/Timer>",
+              "collection_kind",
+              "1",
+              "ix://acme/orders/Timer",
+              "Sequence<ix://acme/orders/Timer>[slot]",
+              "none",
+              "",
+              "2",
+              "ix://acme/orders/Timer/x",
+              "ix://filament/native/Clock"
+            ]
+          },
+          {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "timed_model",
+              "clock_place",
+              "model",
+              {
+                "operand": 2
+              },
+              "path",
+              "kind",
+              {
+                "operand": 0
+              },
+              "field",
+              "name",
               "v",
               "resolved_path",
               "path_step",
@@ -8033,173 +8200,6 @@
               {
                 "operand": 8
               }
-            ]
-          },
-          {
-            "ordinal": 0,
-            "package": "example",
-            "path": [
-              "timed_model",
-              "clock_place",
-              "model",
-              {
-                "operand": 2
-              },
-              "path",
-              "kind",
-              {
-                "operand": 0
-              },
-              "field",
-              "name",
-              "us",
-              "slot",
-              "collection",
-              "sequence",
-              "selector",
-              {
-                "operand": 3
-              },
-              "minimum",
-              "0",
-              "maximum",
-              "unbounded",
-              "x",
-              "resolved_path",
-              "path_step",
-              "declaring_type",
-              "ix://acme/orders/Order",
-              "member_identity",
-              "ix://acme/orders/Order/us",
-              "member_type",
-              "Sequence<ix://acme/orders/Timer>",
-              "collection_kind",
-              "1",
-              "ix://acme/orders/Timer",
-              "Sequence<ix://acme/orders/Timer>[slot]",
-              "none",
-              "",
-              "2",
-              "ix://acme/orders/Timer/x",
-              "ix://filament/native/Clock"
-            ]
-          },
-          {
-            "ordinal": 0,
-            "package": "example",
-            "path": [
-              "timed_model",
-              "clock_guard",
-              "operation",
-              {
-                "operand": 4
-              },
-              "parts",
-              "predicate",
-              {
-                "operand": 8
-              },
-              "families",
-              "part",
-              "0",
-              "family",
-              "0",
-              "domain",
-              {
-                "operand": 17
-              },
-              "binders",
-              {
-                "operand": 12
-              },
-              "quantifier",
-              "each",
-              "parts",
-              "part",
-              "0",
-              "predicate",
-              {
-                "operand": 8
-              },
-              "constraints",
-              {
-                "operand": 18
-              },
-              "end_part",
-              "part",
-              "1",
-              "predicate",
-              {
-                "operand": 8
-              },
-              "constraints",
-              {
-                "operand": 19
-              },
-              "end_part",
-              "end_family"
-            ]
-          },
-          {
-            "ordinal": 0,
-            "package": "example",
-            "path": [
-              "timed_model",
-              "clock_constraint",
-              "kind",
-              {
-                "operand": 0
-              },
-              "place",
-              {
-                "operand": 30
-              },
-              "owner",
-              {
-                "operand": 28
-              },
-              "slots",
-              {
-                "operand": 12
-              },
-              "comparison",
-              "lt",
-              "bound",
-              {
-                "operand": 1
-              },
-              "5/1000"
-            ]
-          },
-          {
-            "ordinal": 0,
-            "package": "example",
-            "path": [
-              "timed_model",
-              "clock_constraint",
-              "kind",
-              {
-                "operand": 0
-              },
-              "place",
-              {
-                "operand": 30
-              },
-              "owner",
-              {
-                "operand": 28
-              },
-              "slots",
-              {
-                "operand": 12
-              },
-              "comparison",
-              "gt",
-              "bound",
-              {
-                "operand": 1
-              },
-              "7/1000"
             ]
           }
         ],
@@ -18741,17 +18741,6 @@
                 "operand": 3
               }
             ]
-          },
-          {
-            "ordinal": 0,
-            "package": "example",
-            "path": [
-              "composite_type",
-              "set",
-              {
-                "operand": 2
-              }
-            ]
           }
         ],
         "node_id": {
@@ -18958,7 +18947,7 @@
                     "s"
                   ]
                 },
-                "value": "5/1000",
+                "value": "1/200",
                 "value_kind": "quantity"
               }
             }
@@ -19025,15 +19014,12 @@
               {
                 "operand": 1
               },
-              "other",
+              "i",
               "level",
               {
                 "operand": 2
               },
-              "0",
-              {
-                "operand": 3
-              }
+              "0"
             ]
           },
           {
@@ -19046,12 +19032,15 @@
               {
                 "operand": 1
               },
-              "i",
+              "other",
               "level",
               {
                 "operand": 2
               },
-              "0"
+              "0",
+              {
+                "operand": 3
+              }
             ]
           }
         ],
@@ -19083,7 +19072,7 @@
             {
               "operand": 7
             },
-            "5/1000"
+            "1/200"
           ]
         },
         "node_tag": "timed_model",
@@ -19123,7 +19112,7 @@
             {
               "operand": 7
             },
-            "5/1000"
+            "1/200"
           ]
         }
       },
@@ -19358,15 +19347,12 @@
               {
                 "operand": 1
               },
-              "other",
+              "i",
               "level",
               {
                 "operand": 2
               },
-              "0",
-              {
-                "operand": 3
-              }
+              "0"
             ]
           },
           {
@@ -19379,12 +19365,15 @@
               {
                 "operand": 1
               },
-              "i",
+              "other",
               "level",
               {
                 "operand": 2
               },
-              "0"
+              "0",
+              {
+                "operand": 3
+              }
             ]
           }
         ],
@@ -19656,7 +19645,7 @@
                                                 {
                                                   "operand": 10
                                                 },
-                                                "5/1000"
+                                                "1/200"
                                               ]
                                             },
                                             "term": "reference"
@@ -19751,12 +19740,17 @@
             "package": "example",
             "path": [
               "expression",
-              "reference",
+              "presence_read",
               {
-                "operand": 3
+                "operand": 5
               },
               {
-                "operand": 4
+                "operand": 6
+              },
+              "filament.op.option.slots",
+              "slots",
+              {
+                "operand": 7
               }
             ]
           },
@@ -19764,18 +19758,14 @@
             "ordinal": 0,
             "package": "example",
             "path": [
-              "value",
-              "parameter",
-              "name",
+              "expression",
+              "reference",
               {
-                "operand": 1
+                "operand": 3
               },
-              "i",
-              "level",
               {
-                "operand": 8
-              },
-              "0"
+                "operand": 4
+              }
             ]
           },
           {
@@ -19797,56 +19787,6 @@
               {
                 "operand": 2
               }
-            ]
-          },
-          {
-            "ordinal": 0,
-            "package": "example",
-            "path": [
-              "expression",
-              "presence_read",
-              {
-                "operand": 5
-              },
-              {
-                "operand": 6
-              },
-              "filament.op.option.slots",
-              "slots",
-              {
-                "operand": 7
-              }
-            ]
-          },
-          {
-            "ordinal": 0,
-            "package": "example",
-            "path": [
-              "timed_model",
-              "clock_constraint",
-              "kind",
-              {
-                "operand": 1
-              },
-              "place",
-              {
-                "operand": 5
-              },
-              "owner",
-              {
-                "operand": 6
-              },
-              "slots",
-              {
-                "operand": 9
-              },
-              "comparison",
-              "lt",
-              "bound",
-              {
-                "operand": 10
-              },
-              "5/1000"
             ]
           },
           {
@@ -19878,6 +19818,55 @@
                 "operand": 10
               },
               "7/1000"
+            ]
+          },
+          {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "timed_model",
+              "clock_constraint",
+              "kind",
+              {
+                "operand": 1
+              },
+              "place",
+              {
+                "operand": 5
+              },
+              "owner",
+              {
+                "operand": 6
+              },
+              "slots",
+              {
+                "operand": 9
+              },
+              "comparison",
+              "lt",
+              "bound",
+              {
+                "operand": 10
+              },
+              "1/200"
+            ]
+          },
+          {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "value",
+              "parameter",
+              "name",
+              {
+                "operand": 1
+              },
+              "i",
+              "level",
+              {
+                "operand": 8
+              },
+              "0"
             ]
           }
         ],
@@ -20307,9 +20296,9 @@
         51,
         80,
         81,
+        89,
         65,
-        58,
-        89
+        58
       ],
       [],
       [],
@@ -23713,7 +23702,7 @@
           {
             "node": 43
           },
-          "5/1000"
+          "1/200"
         ]
       },
       "ordinal": 0,

@@ -3,7 +3,7 @@
   "fixture": "fixtures/positive-guard-families.json",
   "document": "domain-package-acme-guard-families.json",
   "part_pointer": "/semantic_graph/nodes/94/body/members/1/value/members/0",
-  "note": "The original timed-clause package and carriers are intact. A new size-operation guard has one scoped family over unbounded Order.us, authenticated through us[].x at owner other, selector i. Alternatives bound x by lt 5/1000 s and gt 7/1000 s. Reader qualification consumes authored bytes without IR-side repair.",
+  "note": "The original timed-clause package and carriers are intact. A new size-operation guard has one scoped family over unbounded Order.us, authenticated through us[].x at owner other, selector i. Alternatives bound x by lt 1/200 s and gt 7/1000 s. Reader qualification consumes authored bytes without IR-side repair.",
   "schema_cases": [
     {"id":"GF-S01","valid":true,"patch":[]},
     {"id":"GF-S02","valid":true,"patch":[{"op":"replace","path":"/members/1/value/members/0/members/2/value/value","value":"some"}]},
