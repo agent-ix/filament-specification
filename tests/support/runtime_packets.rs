@@ -213,15 +213,37 @@ fn closed_population_counts_each_declared_member_in_its_own_window_or_snapshot()
         } else {
             assert_eq!(selection["kind"], "snapshot");
         }
+        // Participation follows the position ledger. In the snapshot its order
+        // is the reverse of the member declarations and observation files.
+        let ledger = part("position");
+        let completeness = part("completeness");
+        assert_eq!(native["position_component_identity"], ledger["identity"]);
+        assert_eq!(
+            native["completeness_component_identity"],
+            completeness["identity"]
+        );
+        let positions = ledger["payload"]["positions"].as_array().unwrap();
+        let facts = completeness["payload"]["facts"].as_array().unwrap();
+        assert_eq!(positions.len(), times.len());
+        assert_eq!(facts.len(), times.len());
         for (i, time) in times.iter().enumerate() {
             let record = part(&format!("observation-{i}"));
-            let member = &result["participation"][i];
+            let observation = &record["payload"]["observation_id"];
+            let fact = facts
+                .iter()
+                .find(|fact| &fact["observation_identity"] == observation)
+                .expect("declared member for each observation");
+            assert_eq!(fact["member_identity"], payload["required_members"][i]);
+            let position = positions
+                .iter()
+                .position(|entry| &entry["observation_identity"] == observation)
+                .expect("ledger position for each observation");
+            assert_eq!(positions[position]["position"], position.to_string());
+            let member = &result["participation"][position];
+            assert_eq!(member["position"], position);
             assert_eq!(member["included"], true);
-            assert_eq!(member["member_identity"], payload["required_members"][i]);
-            assert_eq!(
-                member["observation_identity"],
-                record["payload"]["observation_id"]
-            );
+            assert_eq!(member["member_identity"], fact["member_identity"]);
+            assert_eq!(&member["observation_identity"], observation);
             assert_eq!(record["payload"]["event_time_nanos"], *time);
         }
     }
