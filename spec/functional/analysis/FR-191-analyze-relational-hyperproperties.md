@@ -61,8 +61,11 @@ is incomplete. Declassification and environment assumptions restrict the
 population before quantification and are part of result identity.
 
 A clause over a declared population selects a finite-trace profile
-(event-position, fixed-sample or timestamped-event), and its body is read at
-each joint position of the aligned traces. Its traces are trace subjects, so
+(event-position false-extension, fixed-sample or timestamped-event) from
+[FR-090](../temporal/FR-090-select-temporal-profile-and-clock.md).
+The event-position profile is `filament.temporal.event-position.false-extension/v1`.
+The body is read at each joint position of the aligned traces. Its traces are
+trace subjects, so
 it reads a clock role (FR-090 "Clock names"), and the role is the domain
 binder `t` of `t in Q bounded N`: the clause writes no `clock` member, and
 the binder is the one name it declares for its traces' positions. The role's
@@ -93,12 +96,12 @@ The request's certified-proof requirement SHALL still be applied as FR-331
 
 ## Model subjects
 
-A trace variable's domain may instead be the fair behaviours of a model
-subject: a `hyper` clause over `behaviours` binds each variable to a model
-alias, and the variable ranges over that subject's behaviours that satisfy
-its own fairness set
-([FR-395](FR-395-analyze-hyperproperties-over-behaviours.md)). Such a domain
-is closed by the subject, not by a declared trace population. Lockstep
+A `hyper` clause over `behaviours` binds each trace variable to a model
+alias. Under infinite-trace the variable ranges over its subject's behaviours
+that satisfy its own fairness set. Under event-position false-extension it
+ranges over the subject's closed finite executions
+([FR-395](FR-395-analyze-hyperproperties-over-behaviours.md)). In both cases
+the model subject closes the domain. Lockstep
 alignment, which pairs positions by their index in each model's step
 sequence, and projection alignment on the steps of unlisted operations
 ([FR-398](FR-398-align-hyperproperty-traces-on-a-projection.md)) are explicit
@@ -118,7 +121,7 @@ correlated across traces by universe key, never by local name.
 | FR-191-AC-3 | Missing trace closure/alignment or exceeded domain bounds returns incomplete/requires-bound. | Test (TC-213) |
 | FR-191-AC-4 | Universal/existential quantifier order is preserved and ranges over exact trace identities from the closed population. | Test (TC-213) |
 | FR-191-AC-5 | An absent or ambiguous alignment returns incomplete without comparing unrelated positions by index or name. | Test (TC-213) |
-| FR-191-AC-6 | A hyper clause over `behaviours` quantifies over the fair behaviours of the subject each variable's alias names, compares them only at lockstep or projected positions and only on matched steps, and preserves quantifier order in its result and identity. | Test (TC-338, TC-339, TC-346) |
+| FR-191-AC-6 | Each variable of a hyper clause over `behaviours` ranges over the fair behaviours of its subject under infinite-trace or the closed finite executions of its subject under event-position false-extension. The clause compares traces only at lockstep or projected positions and only on matched steps, and preserves quantifier order in its result and identity. | Test |
 | FR-191-AC-7 | Direct native evaluation of FR-739's worked closed population settles its universal determinism claim `proved`, `exhaustive`, `uncertified` when certification is not required. Its mixed `forall x exists y` equality claim may stop each existential search at a true completion and has the same basis/certification, while reversing that prefix to `exists y forall x` refutes. No unvisited, incomplete or refused evaluation is reported as a Kani check or positive certificate. Requiring certified proof applies FR-331's `proof-not-certified` gate. | Test |
 
 ## Dependencies

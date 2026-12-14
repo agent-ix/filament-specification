@@ -32,7 +32,7 @@ Compile each source vector through the real local Rust boundary under the comple
 | HB-05 | a body read `v.l` with no `@` | `ill_typed` at the read |
 | HB-06 | a body read `d.used @ n` where `n` ranges over a model that does not declare `Device::used` of `d`'s model | `ill_typed` at the read |
 | HB-07 | a match conjunct `v.l @ a = 0` | `unsupported_construct`/`expression-form` at the read |
-| HB-08 | HB-01 under a finite-trace profile | `unsupported`, `unsupported_projection`/`unsupported-requested-capability` |
+| HB-08 | HB-01 under `filament.temporal.fixed-sample.false-extension/v1` with `always[0,3]` in place of `always` | `unsupported`, `unsupported_projection`/`unsupported-requested-capability` |
 | HB-09 | `align skip { V::Vault::mix, V::Vault::mix }`; `align skip { W::T::op }` with `W` unbound; `align skip { }` | each refused `unsupported_construct`/`expression-form` at the entry or list |
 | HB-10 | an `align skip` clause whose variable carries `fair weak V::Vault::step;` | `unsupported_construct`/`expression-form` at the constraint |
 | HB-11 | `relation Det using v over (x: V::Vault::step, y: V::Vault::step) { (pre(x.self.l) = pre(y.self.l) and x.i = y.i) implies x.self.l = y.self.l }` | admitted; two executions of `V::Vault::step` |
