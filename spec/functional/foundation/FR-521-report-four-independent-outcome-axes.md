@@ -49,6 +49,13 @@ A temporal outcome's four derived values.
   `inconclusive` gives `active`, `completed`, `null`, `unsettled`;
   `incomplete` gives `active`, `failed`, `null`, `unsettled`; any refusal or
   disposition record gives `unavailable`, `null`, `null`, `unavailable`.
+- A composition item has an activation scope and carries `axes` however it
+  settles, a cycle answer included. A composition that a native composition
+  backend settles (FR-489) is the one exception to the analyze mapping above:
+  its `settlement` is the FR-243 basis that FR-489's Settlement table gives its
+  label, because a composition is proved from its premises' records and its
+  discharge record, not from a closed scope of its own. A `proved` composition
+  therefore settles `decisive-witness`, and an `incomplete` one `unavailable`.
 
 ## Acceptance Criteria
 

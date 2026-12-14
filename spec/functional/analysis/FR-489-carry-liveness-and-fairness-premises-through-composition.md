@@ -72,7 +72,10 @@ carries no FR-243 settlement basis member and its discharge record has no
 `run` equal to the planner's, no `by.guarantee`, and a per-component
 `certificate` that is the content digest of the premise item's certificate as
 that run writes it, where the planner's is `null`: an FR-492 premise result
-carries no certificate bytes, so the planner has none to digest. Under any other rule it is
+carries no certificate bytes, so the planner has none to digest. Its FR-521
+`axes.settlement` states the basis the Settlement table below gives its label
+(FR-521's composition exception), so a native `proved` composition settles
+`decisive-witness`. Under any other rule it is
 FR-348's
 `composition` request item, unchanged.
 
