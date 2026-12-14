@@ -66,6 +66,7 @@ Each prefix entry is a closed JSON object:
 | `transition` | 1..1 | The protocol transition object defined by [FR-426](../../functional/protocol/FR-426-apply-protocol-steps.md), with the subject and occurrence identities of [FR-425](../../functional/protocol/FR-425-define-protocol-subjects-and-state-keys.md). |
 | `post_state` | 1..1 | The closed State locus object `{"key": <StateKey>}` of [FR-331](FR-331-backend-provider-envelope.md); its key uses canonical unpadded base64url. |
 | `send_record` | 0..1 | Required exactly when the transition is a `send`; forbidden on every other step. Its object has the send-record spelling defined by [FR-426](../../functional/protocol/FR-426-apply-protocol-steps.md). |
+| `recovery_summary` | 0..1 | Required exactly on a `finish`, forbidden on every other step. The instance's pre-state summary is a sibling of `transition` and `post_state`, outside the transition identity, using the shared step-wrapper rule of [FR-433](../../functional/protocol/FR-433-replay-protocol-counterexamples.md) and its reference to FR-736. |
 
 The referenced transition and send-record definitions remain authoritative;
 this carrier introduces no aliases, alternate nested members or normalization
@@ -150,7 +151,7 @@ rule.
 | --- | --- | --- |
 | FR-836-AC-1 | A supplied document selects `filament.protocol-trace/v1`, its two-label identity and a prefix; root `steps` or counterexample-only members are refused. A provisioned reference selects its own request-local file, including when a separate request uses the same identity. | Test |
 | FR-836-AC-2 | A valid supplied trace with `initial_state` omitted replays successfully. A valid trace with explicit `initial_state: 0` settles identically through source and checked-package routes, retaining its trace identity and replayed step count. | Test |
-| FR-836-AC-3 | Each step has `transition` and `post_state`, with `send_record` exactly on a send. A missing send record, a record on a non-send and a missing post-state are refused with the actual member pointer and step position. | Test |
+| FR-836-AC-3 | Each step has `transition` and `post_state`, with `send_record` exactly on a send and wrapper `recovery_summary` exactly on a finish under FR-433's rule. Missing, extra, misplaced or invalid conditional members and a missing post-state are refused with the actual member pointer and step position. | Test |
 | FR-836-AC-4 | Invalid canonical base64url in a post-state key is refused at that key. A well-spelled but unreached state key or stale transition declines at the actual replay position instead of establishing successful replay. | Test |
 | FR-836-AC-5 | A valid complete, nonterminal or empty bare prefix uses FR-520's finite-replay success without a synthesized temporal reading. A required formula and an undefined protocol expression retain their actual existing decisions; source and checked-package results agree. | Test |
 | FR-836-AC-6 | Before executing an earlier stale step, structural admission refuses a later malformed wrapper or nested transition/send-record object. Missing, extra or mistyped nested members cannot be relabelled as a semantic stale step. | Test |
