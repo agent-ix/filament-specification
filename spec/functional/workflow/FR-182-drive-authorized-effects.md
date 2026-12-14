@@ -118,7 +118,13 @@ byte-identical to the approved record's `arguments`.
 The pending record persists the full approval (`actor`, `decided`,
 `recommendation`, `occurrence`), the grant and the derived request. On reopen
 the adapter rebuilds an index from each occurrence to its key from the pending
-records, and `authorize` looks up the occurrence before it admits any key:
+records. Authorization precedes the occurrence lookup: an input that fails one
+of the ordered checks above refuses with that check's reason and writes
+nothing, whether or not its occurrence is recorded. A redelivered approval
+whose grant has expired refuses `Expired`, and a changed grant lacking a
+required right refuses `RightsMissing`, not `KeyConflict`. For an input that
+passes every check, `authorize` looks up the occurrence before it admits any
+key:
 
 - the same approval, grant and request for a recorded occurrence is a retry of
   that key;
@@ -126,6 +132,11 @@ records, and `authorize` looks up the occurrence before it admits any key:
   is `KeyConflict`, with no second pending record and no transport call;
 - two separately approved occurrences are two keys and two requests, even when
   their recommendation records are byte-identical.
+
+Reconciling a key that is already pending (resending it and admitting its
+acknowledgements below) does not pass through `authorize`; a grant that
+expires after the pending record was written does not refuse that
+reconciliation.
 
 ## Delivery
 
@@ -228,7 +239,7 @@ or altered.
 | FR-182-AC-6 | Exploring and simulating a protocol whose `attempt` applies an operation that writes a model field changes only the returned model states; the run issues no adapter request, starts no process and opens no connection, and the language implementation's evaluation and analysis components have no dependency on an adapter, process or network facility. | Test (TC-1523) and Inspection |
 | FR-182-AC-7 | Simulating a protocol whose observe-only role `Auditor` holds a `recommend` of an operation that writes a model field, under the default run mode, returns behaviours whose `recommend` steps carry recommendation records and keep the model state, while an `attempt` by another role of the same operation changes the returned model states; the run issues no adapter request for either; under `boundary` `observe-only` the same protocol refuses at the `attempt` before any step. | Test (TC-2019) |
 | FR-182-AC-8 | `authorize` binds the approval before any pending record: a recommendation that differs from `approval.recommendation` in any member refuses `ApprovalMismatch`; a grant whose actor differs from the approval's or whose action differs from the entry's effect, or whose subject differs from the record's receiver, refuses `AuthorityMismatch`; and a grant with `approval.decided` before `issued`, or `now` at or after `expiry`, refuses `Expired`. Each refusal leaves zero events in the adapter's store and zero transport calls. | Test |
-| FR-182-AC-9 | The key is the RFC 8785 text of `[adapter, occurrence, effect]`. The same approval delivered again, including after a drop and reopen, is a retry of one key and one request; a different recommendation, grant or request for the same occurrence, including after reopen, refuses `KeyConflict` with one pending record and zero sends after the conflict; two results that emit byte-identical recommendation records give two occurrences, two keys and two requests. | Test |
+| FR-182-AC-9 | The key is the RFC 8785 text of `[adapter, occurrence, effect]`. For inputs that pass every authorization check, the same approval delivered again, including after a drop and reopen, is a retry of one key and one request; a different recommendation, grant or request for the same occurrence, including after reopen, refuses `KeyConflict` with one pending record and zero sends after the conflict; two results that emit byte-identical recommendation records give two occurrences, two keys and two requests. A redelivery of a recorded approval after its grant expired refuses `Expired`, and a changed grant for a recorded occurrence that lacks a required right refuses `RightsMissing`, each with no event and no send; reconciling the already pending key after that expiry still resends by its request identity. | Test |
 | FR-182-AC-10 | The transport-call allowance is checked before the dispatch record is written, and a call over it writes nothing and sends nothing. A first send that stays in flight, followed by a drop, a reopen and a resend answered `in-flight`, yields `UncertainDelivery` without a fresh request; once the delayed application completes, the next resend by the same identity returns the original acknowledgement, and one effect is applied in total. A different canonical request under the same identity is refused by the transport (FR-835). | Test |
 | FR-182-AC-11 | Every acknowledgement passes one intake: an unknown `kind`, an empty identity, or another request or adapter refuses before any write; with pending at instant 1 and the first dispatch at 5, an acknowledgement timed 3 refuses `StaleReceipt` and one timed after `now` refuses `ReceiptMismatch`, each with no write and no send; a canonically identical redelivery after reopen adds exactly one duplicate event and one `lineage.duplicates` entry with no send, a different second acknowledgement refuses `AckConflict` with no write; a `rejected` acknowledgement yields `DeliveryRejected` with no receipt; and two reopens leave the event count and bytes unchanged. | Test |
 | FR-182-AC-12 | An accepted acknowledgement yields a receipt with no `effect_observation` and does not advance the workflow. The effect is observed, once, only when the observer's settled recording item matches the approval instance, the invocation matches the request identity, operation and receiver, the receiver's pre and post snapshot values equal the native `Main/Apply` before and after values and differ, and the attempt keyed to this request is `successful` and bound to that transition. A post snapshot still at the pre value refuses `NoDomainChange`, a different value `DomainChangeMismatch`, another invocation or receiver `ObservationSubjectMismatch`, another authority `ObservationAuthorityMismatch`, and agreeing item and header keys that differ from the approval instance `InstanceMismatch`; a `failed`, `timed-out`, `pending` or unbound attempt, or a missing observation, leaves the key unobserved; none of these writes an event, and a replayed observation adds no event and no transport call. | Test |
