@@ -71,7 +71,7 @@ pub(super) fn check_provisions(row: &Value, request: &Value, path: &str) {
 }
 
 #[test]
-#[trace("FR-336-AC-1", "FR-061-AC-3")]
+#[trace("FR-336-AC-1")]
 fn plan_authority_binds_the_emitted_claim_tick_and_progress() {
     let corpus = corpus();
     let expected =
