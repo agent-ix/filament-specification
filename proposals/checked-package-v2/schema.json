@@ -6541,8 +6541,14 @@
               "items": {
                 "$ref": "#/$defs/MemberTerm"
               }
+            },
+            "temporal_profile": {
+              "$ref": "#/$defs/DefinitionRef"
             }
           },
+          "allOf": [
+            { "$ref": "#/$defs/ControlTemporalProfilePlacement" }
+          ],
           "additionalProperties": false
         },
         {
@@ -7202,7 +7208,7 @@
       ]
     },
     "HyperpropertyBody": {
-      "description": "FR-322 hyperproperty body aggregate. `temporal_profile`, when present, is an exact DefinitionRef; the reader requires it, matching exactly one temporal_profile lock selection (operation-law-unselected), for a finite-trace-population hyperproperty and forbids it (invalid-value) for a behaviours-domain hyperproperty. A non-exact DefinitionRef is a schema failure (malformed_wire), as is the member on any other node kind.",
+      "description": "FR-322 hyperproperty body aggregate. `temporal_profile`, when present, is an exact DefinitionRef; the reader requires it, matching exactly one temporal_profile lock selection (operation-law-unselected), for a finite-trace-population hyperproperty and forbids it (invalid-value) for a behaviours-domain hyperproperty. A non-exact DefinitionRef is malformed_wire. Outside hyperproperties, only protocol/compensation compensate and protocol/control await bodies carry this member; a temporal-clause body carrying it remains malformed_wire (TCB-20).",
       "type": "object",
       "required": [
         "term",
@@ -12105,9 +12111,30 @@
       },
       "additionalProperties": false
     },
+    "ControlTemporalProfilePlacement": {
+      "description": "Only compensate and await application bodies carry the required governing temporal DefinitionRef. Node-form eligibility is checked by the protocol body reader.",
+      "if": {
+        "properties": {
+          "operator": { "const": "protocol_control" },
+          "operation": {
+            "properties": {
+              "member": {
+                "properties": { "operator": { "enum": ["compensate", "await"] } },
+                "required": ["operator"]
+              }
+            },
+            "required": ["member"]
+          }
+        },
+        "required": ["operator", "operation"]
+      },
+      "then": { "required": ["temporal_profile"] },
+      "else": { "not": { "required": ["temporal_profile"] } }
+    },
     "ProtocolControlApplication": {
       "additionalProperties": false,
       "allOf": [
+        { "$ref": "#/$defs/ControlTemporalProfilePlacement" },
         {
           "if": {
             "properties": {
@@ -15423,6 +15450,9 @@
         },
         "operator": {
           "const": "protocol_control"
+        },
+        "temporal_profile": {
+          "$ref": "#/$defs/DefinitionRef"
         },
         "result_type": {
           "$ref": "#/$defs/NodeRef"

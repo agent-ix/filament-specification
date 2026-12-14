@@ -170,8 +170,8 @@
           ]
         },
         "location": {
-          "up": 0,
-          "down": []
+          "down": [],
+          "up": 0
         },
         "occurrence": {
           "ordinal": 0,
@@ -10136,6 +10136,10 @@
               "boolean"
             ]
           },
+          "temporal_profile": {
+            "authority": "agent-ix",
+            "identity": "filament.temporal.event-position.false-extension/v1"
+          },
           "term": "application"
         },
         "declaration": {
@@ -13833,6 +13837,11 @@
   ],
   "temporal_bindings": [
     {
+      "clock": {
+        "kind": "event_position",
+        "sequence_authority": "order-events"
+      },
+      "clock_name": "refund-clock",
       "declaration": {
         "ordinal": 0,
         "package": "example",
@@ -13843,14 +13852,14 @@
           "Refund"
         ]
       },
-      "occurrence": 0,
+      "occurrence": 0
+    },
+    {
       "clock": {
         "kind": "event_position",
         "sequence_authority": "order-events"
       },
-      "clock_name": "refund-clock"
-    },
-    {
+      "clock_name": "model-steps",
       "declaration": {
         "ordinal": 0,
         "package": "example",
@@ -13878,11 +13887,6 @@
         ]
       },
       "occurrence": 0,
-      "clock": {
-        "kind": "event_position",
-        "sequence_authority": "order-events"
-      },
-      "clock_name": "model-steps",
       "source_unit": {
         "authority": "agent-ix",
         "identity": "example"
