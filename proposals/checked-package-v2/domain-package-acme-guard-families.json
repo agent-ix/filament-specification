@@ -617,6 +617,27 @@
           },
           "presence": "required",
           "typeRef": "ix://filament/native/Integer"
+        },
+        {
+          "defaultKind": "none",
+          "identity": "ix://acme/orders/Timer/children",
+          "multiplicity": {
+            "lower": 0,
+            "ordered": true,
+            "unique": false
+          },
+          "name": "children",
+          "nullable": false,
+          "origin": {
+            "source": {
+              "path": "orders/Timer.md",
+              "sourceIdentity": "ix://acme/orders/spec",
+              "startColumn": 1,
+              "startLine": 1
+            }
+          },
+          "presence": "required",
+          "typeRef": "ix://filament/native/Clock"
         }
       ],
       "identity": "ix://acme/orders/Timer",

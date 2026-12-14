@@ -201,7 +201,7 @@ fn scoped_guard_reader_vectors_have_authored_schema_and_distinct_nested_ids() {
     let schema: Value = serde_json::from_str(SCHEMA).expect("schema");
     let validator = jsonschema::validator_for(&schema).expect("package validator");
     let cases = vectors["reader_cases"].as_array().expect("reader cases");
-    assert_eq!(cases.len(), 16);
+    assert_eq!(cases.len(), 21);
     let mut nested_ids = Vec::new();
     for case in cases {
         let mut candidate = package.clone();
@@ -225,6 +225,110 @@ fn scoped_guard_reader_vectors_have_authored_schema_and_distinct_nested_ids() {
     assert_ne!(
         nested_ids[0], nested_ids[1],
         "changing the nested quantifier changes identity"
+    );
+}
+
+#[trace("FR-322-AC-568", "FR-322-AC-569", "FR-772-AC-3")]
+#[test]
+fn scoped_guard_two_slot_positive_retains_original_outer_selector() {
+    let mut package: Value = serde_json::from_str(PACKAGE).expect("package");
+    let vectors: Value = serde_json::from_str(VECTORS).expect("vectors");
+    let case = vectors["reader_cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|case| case["subject"] == "valid-prefix")
+        .unwrap();
+    for patch in case["patch"].as_array().unwrap() {
+        apply(&mut package, patch);
+    }
+    let outer = &package["semantic_graph"]["nodes"][94]["body"]["members"][1]["value"]["members"]
+        [0]["members"][1]["value"]["members"][0];
+    let inner = &outer["members"][3]["value"]["members"][0]["members"][1]["value"]["members"][0];
+    let binders = inner["members"][1]["value"]["members"].as_array().unwrap();
+    assert_eq!(binders.len(), 2);
+    assert_eq!(binders[0], outer["members"][1]["value"]["members"][0]);
+    assert_ne!(binders[0], binders[1]);
+    assert_eq!(
+        inner["members"][3]["value"]["members"][0]["members"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    let index = operand_slots::index_view(&package);
+    assert_eq!(
+        index["semantic_graph"]["nodes"][97]["body"]["arguments"][2],
+        operand_slots::node_index_view(&binders[0], &package["semantic_graph"]["operand_rows"][94])
+    );
+    assert_eq!(case["expected"], "admitted");
+}
+
+#[trace("FR-322-AC-568", "FR-322-AC-570")]
+#[test]
+fn scoped_guard_child_zero_identities_are_independent_under_two_families() {
+    let package: Value = serde_json::from_str(PACKAGE).expect("package");
+    let vectors: Value = serde_json::from_str(VECTORS).expect("vectors");
+    let mut paths = Vec::new();
+    for subject in [
+        "two-families-each-each",
+        "two-families-some-each",
+        "two-families-each-some",
+        "two-families-some-some",
+    ] {
+        let case = vectors["reader_cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|case| case["subject"] == subject)
+            .unwrap();
+        let mut candidate = package.clone();
+        for patch in case["patch"].as_array().unwrap() {
+            apply(&mut candidate, patch);
+        }
+        assert_eq!(case["expected"], "admitted");
+        let path = candidate["semantic_graph"]["nodes"][94]["node_id"]["path"]
+            .as_array()
+            .unwrap()
+            .clone();
+        let family_positions: Vec<_> = path
+            .windows(2)
+            .filter(|pair| pair[0] == "family")
+            .map(|pair| pair[1].clone())
+            .collect();
+        assert_eq!(
+            family_positions,
+            json!(["0", "0", "1", "0"]).as_array().unwrap().clone()
+        );
+        paths.push(path);
+    }
+    let quantifiers: Vec<_> = paths[0]
+        .iter()
+        .enumerate()
+        .filter(|(_, value)| **value == "quantifier")
+        .map(|(index, _)| index + 1)
+        .collect();
+    assert_eq!(quantifiers.len(), 4);
+    for (variant, expected) in [
+        (1, vec![quantifiers[1]]),
+        (2, vec![quantifiers[3]]),
+        (3, vec![quantifiers[1], quantifiers[3]]),
+    ] {
+        let differences: Vec<_> = paths[0]
+            .iter()
+            .zip(&paths[variant])
+            .enumerate()
+            .filter(|(_, (left, right))| left != right)
+            .map(|(index, _)| index)
+            .collect();
+        assert_eq!(
+            differences, expected,
+            "only the selected recursive quantifier positions change"
+        );
+    }
+    assert_ne!(
+        paths[1], paths[2],
+        "child zero under outer family zero differs from child zero under outer family one"
     );
 }
 
