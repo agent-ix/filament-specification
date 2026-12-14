@@ -49,8 +49,10 @@ one shared subject). Run through the real local Rust boundary:
 
 ## Expected Results
 
-1. Both routes give the same label, basis, cause and discharge record: `proved`
-   with the record in the first run, `inconclusive`, `premise-unproved` naming
+1. Both routes give the same label, cause, certification, counterexample or
+   mismatch, and discharge record other than `run` and `by.guarantee`; the
+   native record has no settlement basis member. `proved` with the record in
+   the first run, `inconclusive`, `premise-unproved` naming
    `PB::Capped`'s slot in the second. The native backend reads no record from
    another run.
 2. `refuted`, `decisive-counterexample`, with the reachable violation and no

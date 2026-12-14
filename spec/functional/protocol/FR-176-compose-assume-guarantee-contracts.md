@@ -120,10 +120,14 @@ in slot order and one `reason`, before it reads any premise result, when:
 
 - a declared guarantee is a temporal clause under a profile other than the
   infinite-trace profile (a counted-window or an event-position profile):
-  `reason` `item-kind`, naming that guarantee. An edge that would join two
-  profiles has such an end, and the guarantee's `component-guarantee` slot
-  precedes the edge's slot, so a mixed-profile edge settles with this
-  answer;
+  `reason` `item-kind`, naming that guarantee. When an edge joins a
+  declared infinite-trace guarantee to a declared guarantee under another
+  profile, that guarantee's `component-guarantee` slot precedes the edge's
+  slot, so the edge settles with this answer. When the peer `H` under another
+  profile is not a declared guarantee, no slot of the declaration has its
+  profile: the edge settles by the `absent` interface mismatch
+  ([FR-492](../../objects/interfaces/FR-492-planner-settlement-request.md)
+  "Interface mismatch"), never `proved`;
 - an edge's two ends are not one shared subject: `reason` `subject`;
 - an edge's peer `H` is bounded and its extent is not the same extent as
   `G`'s item: `reason` `extent`.

@@ -31,7 +31,8 @@ digests. Run through the real local Rust boundary:
    settlement, change one digest (FR-492-AC-24).
 3. Make slot 0 `refuted` by a reachable violating state that replays on the
    shared subject and slot 1 `inconclusive`; then make slot 0 the liveness
-   guarantee `eventually holds(c.value = 3)` under no fairness, refuted by a
+   guarantee `eventually holds(c.value = 3)` under no fairness, its item
+   selecting `stutter_closure`, refuted by a
    lasso whose loop is the one-step closure stutter. In a profiled cycle, make a round's slot-0
    result a `refuted` lasso that does not satisfy a supplied fairness
    constraint with the other members `proved` (FR-492-AC-25).
