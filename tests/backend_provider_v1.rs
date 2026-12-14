@@ -3967,6 +3967,49 @@ fn task_product_canonical_closure_rules() {
 const LONG_RUN_COMPONENT_VECTORS: &str =
     include_str!("../proposals/backend-provider-v1/long-run-component-vectors.json");
 
+/// Terminal bodies have their own closed alternative. Shape admission says
+/// nothing about whether the fixture's state really enables that action.
+#[trace("TC-2115", "FR-412-AC-48")]
+#[test]
+fn terminal_long_run_policy_shape_controls() {
+    let validator = definition("ProbabilityCertificate");
+    let vectors = parsed(include_str!(
+        "../proposals/backend-provider-v1/terminal-long-run-vectors.json"
+    ));
+    for case in vectors["cases"].as_array().unwrap() {
+        let mut certificate = vectors["base"].clone();
+        certificate["objective"]["optimization"] = case["optimization"].clone();
+        certificate["components"][0]["policy"] = case["policy"].clone();
+        assert_eq!(
+            validator.is_valid(&certificate),
+            case["schema_valid"].as_bool().unwrap(),
+            "{}",
+            case["id"]
+        );
+    }
+    let schema = parsed(SCHEMA);
+    let choices = schema["$defs"]["ProbabilityPolicyChoice"]["oneOf"]
+        .as_array()
+        .unwrap();
+    assert_eq!(choices.len(), 5);
+    assert_eq!(choices[4]["$ref"], "#/$defs/ProbabilityTerminalAction");
+    let idle = definition("ProbabilityIdleAction");
+    assert!(!idle.is_valid(&json!(["terminal-stutter"])));
+    let terminal = definition("ProbabilityTerminalAction");
+    assert!(terminal.is_valid(&json!(["terminal-stutter"])));
+    assert!(!terminal.is_valid(&json!(["idle-observe"])));
+    assert!(definition("LongRunClassPair").is_valid(&vectors["base"]["components"][0]));
+    // Existing ordinary identity, reset and timed-idle choices stay admitted.
+    let choice = definition("ProbabilityPolicyChoice");
+    for existing in [
+        json!({"type": "transition", "operation": "stay", "receiver": null, "arguments": []}),
+        json!({"type": "reset"}),
+        json!(["idle-delay"]),
+    ] {
+        assert!(choice.is_valid(&existing));
+    }
+}
+
 /// Scalar mixed-weight transport remains closed, with value and witness policy
 /// required. This is schema qualification, not numerical model evidence.
 #[trace("TC-2115", "FR-412-AC-33", "FR-412-AC-47")]

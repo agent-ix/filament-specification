@@ -1203,13 +1203,22 @@
       "maxItems": 1,
       "items": false
     },
+    "ProbabilityTerminalAction": {
+      "description": "FR-412-AC-48: FSL FR-196's existing terminal ProductAction body. Only a checker-rebuilt state with no other enabled action admits it; schema shape does not establish terminal enabledness.",
+      "type": "array",
+      "prefixItems": [{"enum": ["terminal-stutter"]}],
+      "minItems": 1,
+      "maxItems": 1,
+      "items": false
+    },
     "ProbabilityPolicyChoice": {
-      "description": "FR-412: a transition identity, a conditional reset choice, or a canonical idle ProductAction in a timed policy; randomization is admitted by the fair-reset or derived TS-5 timed profile, whose semantic conditions the checker rederives.",
+      "description": "FR-412: a transition identity, a conditional reset choice, a canonical idle ProductAction in a timed policy, or the terminal ProductAction at a checker-rebuilt terminal state; randomization is admitted by the fair-reset or derived TS-5 timed profile, whose semantic conditions the checker rederives. Terminal stutter is not a randomized alternative.",
       "oneOf": [
         {"$ref": "#/$defs/TransitionIdentity"},
         {"type": "object", "required": ["type"], "properties": {"type": {"const": "reset"}}, "additionalProperties": false},
         {"type": "object", "required": ["type", "choices"], "properties": {"type": {"const": "randomized"}, "choices": {"type": "array", "minItems": 2, "items": {"type": "object", "required": ["choice", "probability"], "properties": {"choice": {"oneOf": [{"$ref": "#/$defs/TransitionIdentity"}, {"type": "object", "required": ["type"], "properties": {"type": {"const": "reset"}}, "additionalProperties": false}, {"$ref": "#/$defs/ProbabilityIdleAction"}]}, "probability": {"$ref": "#/$defs/Rational"}}, "additionalProperties": false}}}, "additionalProperties": false},
-        {"$ref": "#/$defs/ProbabilityIdleAction"}
+        {"$ref": "#/$defs/ProbabilityIdleAction"},
+        {"$ref": "#/$defs/ProbabilityTerminalAction"}
       ]
     },
     "ProductStateLocus": {"description": "FR-331: FSL FR-338's ProductState(ProductStateRef) as FSL writes it: the model state and the complete canonical automaton octets.", "type": "object", "required": ["model_state", "automaton_state"], "properties": {"model_state": {"$ref": "#/$defs/State"}, "automaton_state": {"$ref": "#/$defs/AutomatonStateKey"}}, "additionalProperties": false},

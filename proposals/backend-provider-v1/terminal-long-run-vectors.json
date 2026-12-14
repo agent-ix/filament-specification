@@ -1,0 +1,37 @@
+{
+  "description": "FR-412-AC-48: schema shape and finite singleton-model qualification are separate. AQ is a shape-only product-key placeholder, not a compiler-derived key. Models enumerate their actual source actions; terminal stutter is derived only when that list is empty. These vectors do not establish source admission or full independent replay.",
+  "models": {
+    "terminal": {"state": "AQ", "predicate": true, "actions": []},
+    "live": {"state": "AQ", "predicate": true, "actions": [
+      {"choice": {"type": "transition", "operation": "stay", "receiver": null, "arguments": []}, "weight": {"numerator": "0", "denominator": "1"}, "successors": [{"state": 0, "probability": {"numerator": "1", "denominator": "1"}}]}
+    ]}
+  },
+  "base": {
+    "identity": {"node_id": {"package": "example", "path": ["Terminal", "0"], "ordinal": 0}, "model": "Terminal", "ordinal": 0},
+    "objective": {"optimization": "minimum"},
+    "kind": "long-run",
+    "values": [{"state": "AQ", "value": {"numerator": "1", "denominator": "1"}}],
+    "ranking": [{"state": "AQ", "rank": 0}],
+    "components": [{
+      "value": {"numerator": "1", "denominator": "1"},
+      "gain": {"numerator": "0", "denominator": "1"},
+      "bias": [{"state": "AQ", "value": {"numerator": "0", "denominator": "1"}}],
+      "policy": [{"state": "AQ", "choice": ["terminal-stutter"]}]
+    }]
+  },
+  "cases": [
+    {"id": "terminal-minimum", "model": "terminal", "optimization": "minimum", "policy": [{"state": "AQ", "choice": ["terminal-stutter"]}], "schema_valid": true, "finite_result": "accepted"},
+    {"id": "terminal-maximum", "model": "terminal", "optimization": "maximum", "policy": [{"state": "AQ", "choice": ["terminal-stutter"]}], "schema_valid": true, "finite_result": "accepted"},
+    {"id": "live-transition-control", "model": "live", "optimization": "minimum", "policy": [{"state": "AQ", "choice": {"type": "transition", "operation": "stay", "receiver": null, "arguments": []}}], "schema_valid": true, "finite_result": "accepted"},
+    {"id": "terminal-missing-row", "model": "terminal", "optimization": "minimum", "policy": [], "schema_valid": true, "finite_result": "malformed-policy"},
+    {"id": "live-terminal-choice", "model": "live", "optimization": "minimum", "policy": [{"state": "AQ", "choice": ["terminal-stutter"]}], "schema_valid": true, "finite_result": "malformed-policy"},
+    {"id": "terminal-transition-choice", "model": "terminal", "optimization": "maximum", "policy": [{"state": "AQ", "choice": {"type": "transition", "operation": "stay", "receiver": null, "arguments": []}}], "schema_valid": true, "finite_result": "malformed-policy"},
+    {"id": "temporal-terminal-object", "model": "terminal", "optimization": "minimum", "policy": [{"state": "AQ", "choice": {"type": "terminal-stutter"}}], "schema_valid": false},
+    {"id": "empty-action", "model": "terminal", "optimization": "minimum", "policy": [{"state": "AQ", "choice": []}], "schema_valid": false},
+    {"id": "extended-action", "model": "terminal", "optimization": "minimum", "policy": [{"state": "AQ", "choice": ["terminal-stutter", 0]}], "schema_valid": false},
+    {"id": "randomized-terminal", "model": "terminal", "optimization": "minimum", "policy": [{"state": "AQ", "choice": {"type": "randomized", "choices": [
+      {"choice": ["terminal-stutter"], "probability": {"numerator": "1", "denominator": "2"}},
+      {"choice": {"type": "transition", "operation": "stay", "receiver": null, "arguments": []}, "probability": {"numerator": "1", "denominator": "2"}}
+    ]}}], "schema_valid": false}
+  ]
+}
