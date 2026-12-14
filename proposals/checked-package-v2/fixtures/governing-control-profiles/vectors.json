@@ -70,6 +70,15 @@
       "schema_admits": true
     },
     {
+      "cause": "operation-law-unselected",
+      "code": "invalid_package",
+      "expected": "refused",
+      "id": "unselected-known-identity",
+      "locus": "/semantic_graph/nodes/47/body/temporal_profile",
+      "package": "cases/unselected-known-identity.json",
+      "schema_admits": true
+    },
+    {
       "cause": null,
       "code": "malformed_wire",
       "expected": "refused",
@@ -178,6 +187,16 @@
       "schema_admits": true
     },
     {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
+      "id": "missing-clock-row-reverse",
+      "locus": "/semantic_graph/nodes/47/body",
+      "package": "cases/missing-clock-row-reverse.json",
+      "reverse_of": "missing-clock-row",
+      "schema_admits": true
+    },
+    {
       "cause": "conflicting-definition",
       "code": "invalid_package",
       "expected": "refused",
@@ -208,6 +227,25 @@
       "cause": "timed-node-reference",
       "code": "invalid_package",
       "expected": "refused",
+      "id": "mixed-compensation-missing-row",
+      "locus": "/semantic_graph/nodes/47/body",
+      "package": "cases/mixed-compensation-missing-row.json",
+      "schema_admits": true
+    },
+    {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
+      "id": "mixed-compensation-missing-row-reverse",
+      "locus": "/semantic_graph/nodes/47/body",
+      "package": "cases/mixed-compensation-missing-row-reverse.json",
+      "reverse_of": "mixed-compensation-missing-row",
+      "schema_admits": true
+    },
+    {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
       "id": "mixed-compensation-forbidden-row",
       "locus": "/temporal_bindings/1/clock/kind",
       "package": "cases/mixed-compensation-forbidden-row.json",
@@ -217,9 +255,148 @@
       "cause": "timed-node-reference",
       "code": "invalid_package",
       "expected": "refused",
+      "id": "mixed-compensation-forbidden-row-reverse",
+      "locus": "/temporal_bindings/1/clock/kind",
+      "package": "cases/mixed-compensation-forbidden-row-reverse.json",
+      "reverse_of": "mixed-compensation-forbidden-row",
+      "schema_admits": true
+    },
+    {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
+      "id": "mixed-await-missing-row",
+      "locus": "/semantic_graph/nodes/54/body",
+      "package": "cases/mixed-await-missing-row.json",
+      "schema_admits": true
+    },
+    {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
+      "id": "mixed-await-missing-row-reverse",
+      "locus": "/semantic_graph/nodes/54/body",
+      "package": "cases/mixed-await-missing-row-reverse.json",
+      "reverse_of": "mixed-await-missing-row",
+      "schema_admits": true
+    },
+    {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
       "id": "mixed-await-forbidden-row",
       "locus": "/temporal_bindings/2/clock/kind",
       "package": "cases/mixed-await-forbidden-row.json",
+      "schema_admits": true
+    },
+    {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
+      "id": "mixed-await-forbidden-row-reverse",
+      "locus": "/temporal_bindings/2/clock/kind",
+      "package": "cases/mixed-await-forbidden-row-reverse.json",
+      "reverse_of": "mixed-await-forbidden-row",
+      "schema_admits": true
+    },
+    {
+      "expected": "admitted",
+      "id": "mixed-compensation-infinite-forward",
+      "package": "cases/mixed-compensation-infinite-forward.json",
+      "schema_admits": true
+    },
+    {
+      "expected": "admitted",
+      "id": "mixed-compensation-infinite-reverse",
+      "package": "cases/mixed-compensation-infinite-reverse.json",
+      "schema_admits": true
+    },
+    {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
+      "id": "mixed-compensation-infinite-missing-row",
+      "locus": "/semantic_graph/nodes/47/body",
+      "package": "cases/mixed-compensation-infinite-missing-row.json",
+      "schema_admits": true
+    },
+    {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
+      "id": "mixed-compensation-infinite-missing-row-reverse",
+      "locus": "/semantic_graph/nodes/47/body",
+      "package": "cases/mixed-compensation-infinite-missing-row-reverse.json",
+      "reverse_of": "mixed-compensation-infinite-missing-row",
+      "schema_admits": true
+    },
+    {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
+      "id": "mixed-compensation-infinite-forbidden-row",
+      "locus": "/temporal_bindings/1/clock/kind",
+      "package": "cases/mixed-compensation-infinite-forbidden-row.json",
+      "schema_admits": true
+    },
+    {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
+      "id": "mixed-compensation-infinite-forbidden-row-reverse",
+      "locus": "/temporal_bindings/1/clock/kind",
+      "package": "cases/mixed-compensation-infinite-forbidden-row-reverse.json",
+      "reverse_of": "mixed-compensation-infinite-forbidden-row",
+      "schema_admits": true
+    },
+    {
+      "expected": "admitted",
+      "id": "mixed-await-infinite-forward",
+      "package": "cases/mixed-await-infinite-forward.json",
+      "schema_admits": true
+    },
+    {
+      "expected": "admitted",
+      "id": "mixed-await-infinite-reverse",
+      "package": "cases/mixed-await-infinite-reverse.json",
+      "schema_admits": true
+    },
+    {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
+      "id": "mixed-await-infinite-missing-row",
+      "locus": "/semantic_graph/nodes/54/body",
+      "package": "cases/mixed-await-infinite-missing-row.json",
+      "schema_admits": true
+    },
+    {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
+      "id": "mixed-await-infinite-missing-row-reverse",
+      "locus": "/semantic_graph/nodes/54/body",
+      "package": "cases/mixed-await-infinite-missing-row-reverse.json",
+      "reverse_of": "mixed-await-infinite-missing-row",
+      "schema_admits": true
+    },
+    {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
+      "id": "mixed-await-infinite-forbidden-row",
+      "locus": "/temporal_bindings/2/clock/kind",
+      "package": "cases/mixed-await-infinite-forbidden-row.json",
+      "schema_admits": true
+    },
+    {
+      "cause": "timed-node-reference",
+      "code": "invalid_package",
+      "expected": "refused",
+      "id": "mixed-await-infinite-forbidden-row-reverse",
+      "locus": "/temporal_bindings/2/clock/kind",
+      "package": "cases/mixed-await-infinite-forbidden-row-reverse.json",
+      "reverse_of": "mixed-await-infinite-forbidden-row",
       "schema_admits": true
     },
     {
@@ -235,6 +412,6 @@
       "schema_admits": true
     }
   ],
-  "description": "Complete provider-authored canonical wire packages. Every control body carries its complete governing temporal reference; rows carry no copy. The reduced source and model are unchanged from the producer regression. Mixed controls use the source-supported timed profile, which requires no row. Both lock orders preserve meaning. Reader qualification reads each case file's bytes directly, without carrier defaults, key repair or field stripping.",
+  "description": "Complete provider-authored canonical wire packages. Every control body carries its complete governing temporal reference; rows carry no copy. The reduced source and model are unchanged from the producer regression. Genuine mixed sources use the supported timed profile. The infinite control cases are explicitly wire-authored from those graphs, selecting the existing infinite-trace definition and retaining all original IDs and operation laws; they do not broaden source eligibility. Positive and mixed missing/forbidden-row outcomes are paired in both lock orders. Reader qualification consumes case bytes directly, without carrier defaults, key repair or field stripping.",
   "document": "selected-model.json"
 }

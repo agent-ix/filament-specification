@@ -74,13 +74,7 @@ fn governing_profile_is_a_body_member_and_never_a_temporal_row_member() {
 }
 
 #[test]
-#[trace(
-    "FR-322-AC-668",
-    "FR-322-AC-670",
-    "FR-322-AC-671",
-    "FR-322-AC-673",
-    "FR-322-AC-674"
-)]
+#[trace("FR-322-AC-668")]
 fn authored_governing_control_packages_meet_the_published_schema_contract() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("proposals/checked-package-v2/fixtures/governing-control-profiles");
@@ -89,7 +83,7 @@ fn authored_governing_control_packages_meet_the_published_schema_contract() {
     let schema =
         jsonschema::validator_for(&serde_json::from_str::<Value>(SCHEMA).unwrap()).unwrap();
     let cases = manifest["cases"].as_array().unwrap();
-    assert_eq!(cases.len(), 30);
+    assert_eq!(cases.len(), 50);
     for case in cases {
         let wire: Value = serde_json::from_slice(
             &std::fs::read(root.join(case["package"].as_str().unwrap())).unwrap(),
