@@ -55,8 +55,10 @@ member. Scope: FR-323-AC-39 to FR-323-AC-46, FR-323-AC-53 and FR-433-AC-9.
    "max_states", "value": "1", "setting": "model_check.max_states"}`. Read the
    first row with `recomputed` equal to `expected`, with `recomputed` removed,
    with a `proved` member added, with `recomputed` `{"kind": "hidden-unfair",
-   "position": "2"}`, and with `disagreement.kind` `witness`; read a `failure`
-   disagreement on a `model-graph` row and on a `witness` row. Each written
+   "position": "2"}`, with `disagreement.kind` `witness`, and with an
+   `undefined` member whose `where.position` differs from its `position`;
+   read a `failure` disagreement on a `model-graph` row and on a `witness`
+   row. Each written
    row is the complete row of its settlement: the `incomplete` row has
    `category` `incomplete` and `target`, and the `undefined` row's two
    `where` members are complete.
@@ -85,4 +87,4 @@ member. Scope: FR-323-AC-39 to FR-323-AC-46, FR-323-AC-53 and FR-433-AC-9.
 - Step 8: `parity.actual_locus` `4`, `undefined_locus` `4` and
   `outcome.position` a JSON number; both reads refused.
 - Step 9: the four rows as written, each reading back with both members of
-  its pair; the seven reads refused.
+  its pair; the eight reads refused.
