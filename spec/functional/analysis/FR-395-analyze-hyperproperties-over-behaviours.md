@@ -109,7 +109,8 @@ and settled by [FR-399](FR-399-settle-hyperproperty-results.md).
 
 - **Event-position false-extension.** Each trace variable ranges over the
   closed finite executions of its subject. An execution closes when it reaches
-  a terminal state or covers the body's horizon. The analyzer SHALL read the
+  a terminal state or covers the body's horizon from each activation the
+  body reads. Under `align skip` the horizon counts visible steps. The analyzer SHALL read the
   bounded body at aligned positions with the closed-boundary rule of
   [FR-361](../temporal/FR-361-read-model-behaviours-as-temporal-traces.md#terminal-states).
   No variable carries a fairness set. There is no terminal stutter extension
@@ -121,7 +122,13 @@ and settled by [FR-399](FR-399-settle-hyperproperty-results.md).
 - **Lockstep alignment.** Unless the clause carries `align skip`, a tuple of
   behaviours is read position by position: joint position `j` is position `j`
   of every component, and joint step `j` is the tuple of the components'
-  steps into position `j`. Under infinite-trace a terminal state is
+  steps into position `j`. Under event-position false-extension, a component
+  that ends before the horizon has no later step. At a joint position past
+  its last position, every atom that reads that component is false and
+  constants retain their value. The other components continue to their own
+  closure. At each joint step, the analyzer SHALL skip only those `match`
+  conjuncts that read a missing step label and evaluate every other conjunct.
+  Under infinite-trace a terminal state is
   stutter-extended, so every joint position exists for every
   component. Lockstep is the explicit total alignment FR-191 requires: it pairs
   positions by their index in each model's step sequence. `align skip` aligns
@@ -151,10 +158,12 @@ and settled by [FR-399](FR-399-settle-hyperproperty-results.md).
   at every later joint step, with step label `stutter`. The stutter step is
   outside every fairness constraint. A match that requires equal operations
   matches a stuttering component only with another stuttering one.
-- **Vacuity.** A clause with a non-empty `μ_U` and no tuple of fair universal
-  behaviours on which `μ_U` holds at every joint step is vacuous and is never
+- **Vacuity.** An HP-2 or HP-3 clause with a non-empty `μ_U` and no tuple of
+  universal behaviours in the profile's domain on which `μ_U` holds at every
+  joint step is vacuous and is never
   `proved` (FR-399). With `μ_U` empty the universal domain is never empty,
-  because a finite subject with an initial state has a fair behaviour. An
+  because a finite subject with an initial state has a closed execution under
+  event-position false-extension and a fair behaviour under infinite-trace. An
   HP-6 clause ([FR-398](FR-398-align-hyperproperty-traces-on-a-projection.md))
   is never vacuous: the tuple of initial states with its empty projected
   prefix counts as matched, so its matched set is never empty and a `μ_U` that
@@ -196,11 +205,12 @@ and settled by [FR-399](FR-399-settle-hyperproperty-results.md).
 | FR-395-AC-3 | Lockstep noninterference with matched inputs is refuted on the leaky vault and proved on the secure vault; without `match` it is refuted on both. | Test (TC-338) |
 | FR-395-AC-4 | `μ_U` restricts the universal tuples and `μ_E` the existential tuples, so a `∀∃` clause is refuted on the leaky vault and proved on the secure vault. | Test (TC-339) |
 | FR-395-AC-5 | Under infinite-trace, a component at a terminal state stutters with step label `stutter`, and a match of equal operations pairs it only with another stuttering component; `a.step.receiver` is none at its terminal-stutter step, so `a.step.receiver = b.step.receiver` holds between two stuttering components. | Test (TC-340) |
-| FR-395-AC-6 | An HP-2 or HP-3 clause whose non-empty `μ_U` no fair universal tuple satisfies is vacuous and is not `proved`; an HP-6 clause whose `μ_U` no joint visible step satisfies is not vacuous and settles on its position-0 prefix. | Test (TC-340) |
+| FR-395-AC-6 | An HP-2 or HP-3 clause whose non-empty `μ_U` no universal tuple in the profile's domain satisfies is vacuous and is not `proved`. An HP-6 clause whose `μ_U` no joint visible step satisfies is not vacuous and settles on its position-0 prefix. | Test |
 | FR-395-AC-7 | Each variable's fairness set filters only its own behaviours: a liveness body that holds only under one variable's fairness set is proved with that set and refuted without it. | Test (TC-341) |
 | FR-395-AC-8 | A body with an interval operator nested under `always` is evaluated over joint positions of a tuple of lassos, with the stem the longest component stem and the period the least common multiple of the loop lengths. | Test (TC-341) |
 | FR-395-AC-9 | A clause over `behaviours` under a profile other than infinite-trace or event-position false-extension settles `unsupported` with `unsupported_projection`/`unsupported-requested-capability`. | Test |
 | FR-395-AC-10 | A request with a hyper item holds one deadlock-freedom item per distinct subject the item names, and the hyper item itself reports no deadlock. | Test (TC-340) |
+| FR-395-AC-11 | Under event-position false-extension, if component `a` ends at position 1 and `b` reaches position 2, an atom reading `a` at 2 is false and `true` stays true. At step 2 a conjunct comparing the two step labels is skipped and a conjunct reading only `b` still constrains the tuple. | Test |
 
 ## Dependencies
 

@@ -62,16 +62,22 @@ The clause's form and its requested item or items.
 
 ## Forms
 
-The safety fragment is the safety fragment of the infinite-trace profile,
-interval operators included.
+Under infinite-trace, the safety fragment is the profile's safety fragment,
+interval operators included. Under event-position false-extension, the checker
+SHALL use the same forms and count every admitted bounded body as safety
+because its truth is decided on closed finite executions. No trace variable
+carries a fairness set under that profile. The closed executions of
+[FR-395](FR-395-analyze-hyperproperties-over-behaviours.md) and the finite
+search rules of [FR-399](FR-399-settle-hyperproperty-results.md#verdicts)
+govern HP-2, HP-3 and HP-6 under that profile.
 
 | Form | Shape | Settled by |
 | --- | --- | --- |
 | HP-1 step relation | a `relation` clause whose execution bindings name model operations | FR-397 |
-| HP-2 universal | `hyper` over `behaviours`, every quantifier `forall` (at least one), lockstep, any infinite-trace body, any fairness sets | exhaustive exploration; bounded refutation; induction for a safety body |
+| HP-2 universal | `hyper` over `behaviours`, every quantifier `forall` (at least one), lockstep, any body and fairness sets admitted by the profile | exhaustive exploration, also bounded refutation and safety induction under infinite-trace |
 | HP-3 `∀∃` safety | prefix of `n >= 0` `forall` then `m >= 1` `exists`, `n + m >= 2`, lockstep, body in the safety fragment, every existential variable with the empty fairness set | exhaustive exploration |
 | HP-4 other | an `exists` before a `forall`; an existential variable beside another variable whose body is outside the safety fragment or whose fairness set is non-empty; `align skip` with an existential variable or a body outside the safety fragment | none: `unsupported` |
-| HP-5 single existential | exactly one quantifier, `exists`, any infinite-trace body, any fairness set | the possibility family (below) |
+| HP-5 single existential | exactly one quantifier, `exists`, lockstep, any body and fairness set admitted by the profile | the possibility family (below) |
 | HP-6 projection-aligned universal | as HP-2, with `align skip` and a body in the safety fragment | FR-398 |
 
 The admitted fragment is HP-1, HP-2, HP-3, HP-5 and HP-6. When a clause is
@@ -83,8 +89,9 @@ runs for it.
 
 A `hyper` clause, over all of its instances, and the model claim of a
 `relation` clause are each one requested item that requires the FR-290 kind
-`temporal-satisfaction` with an unbounded extent naming the clause; its form
-is recorded beside the item as an obligation form. An HP-5 clause is one such
+`temporal-satisfaction`. The extent is bounded for an event-position clause
+and unbounded for an infinite-trace clause or a model relation. The checker
+records the form beside the item as an obligation form. An HP-5 clause is one such
 item too, as an FR-390
 state-graph claim is. A candidate's negotiation
 arm settles the item `supported` only when it discharges that form. A
@@ -183,12 +190,22 @@ An HP-5 clause is a possibility claim and joins the state-graph family
 body.
 
 - **Meaning.** It holds when, from every initial state of the subject, some
-  fair behaviour satisfies the body.
+  behaviour in the profile's domain satisfies the body.
 - **Admission.** A `match` block on an HP-5 clause SHALL be refused as
   `unsupported_construct`/`expression-form`, located at the block, since the
-  clause has one trace. Its fairness set is admitted: fairness decides which
-  infinite behaviours count as a witness.
-- **Verdicts.** The rows of [FR-391](FR-391-settle-state-graph-claims.md)
+  clause has one trace. Under infinite-trace its fairness set decides which
+  behaviours count as a witness.
+- **Event-position false-extension.** The analyzer SHALL search the product
+  of the subject and the bounded monitor for the body from each initial state.
+  For this profile the following rules replace the lasso, cycle and fairness
+  conditions below. A witness is a closed finite execution accepted by the
+  monitor, replayed without a loop. One witness per initial state and a
+  completed, well-defined exploration settle `proved`, `decisive-witness`.
+  Exhaustion from an initial state with no such witness gives a trap naming
+  that state. Replay repeats that finite search and a confirmed trap settles
+  `refuted`, `closed-scope`. The same checks for undefined evaluation, open
+  exploration, limits and cancellation apply.
+- **Infinite-trace verdicts.** The rows of [FR-391](FR-391-settle-state-graph-claims.md)
   apply, read over the product of the subject with the body's automaton and
   the clause's fairness, including FR-391's rule that well-definedness is
   global. **Witnessed:** every initial state has a witness, a fair lasso on
@@ -207,14 +224,14 @@ body.
   ([FR-392](FR-392-sample-possible-witnesses.md)) runs first: a sampled walk
   that revisits a state gives a candidate lasso. The verdict does not depend
   on `witness_samples`.
-- **Closed parts.** A product state from which the body's automaton has no
+- **Infinite-trace closed parts.** A product state from which the body's automaton has no
   run lies on no accepting cycle, and no state after it does. One that a run
   limit or the maximum depth left unexpanded SHALL NOT keep its initial
   state's part from being closed for a trap when every contract conjunction of
   its model state has a value; it stays open for a witness. An undefined
   contract conjunction is never read as a disabled step, so such a state does
   not close a part.
-- **Evidence.** Each arm names the instance it is for. A witness is the
+- **Infinite-trace evidence.** Each arm names the instance it is for. A witness is the
   `witness` arm of
   [FR-393](../../objects/interfaces/FR-393-state-graph-evidence.md) with one
   model lasso per initial state and its `loop_entry`. A trap is the `trap` arm
@@ -233,8 +250,8 @@ body.
 | FR-396-AC-1 | Each clause of the classification vectors is assigned exactly its listed form, and the form is recorded beside its item as an obligation form. | Test (TC-342) |
 | FR-396-AC-2 | An `exists` before a `forall`, a `∀∃` clause with a liveness body, a `∀∃` clause whose existential variable has a fairness constraint, and `align skip` with an existential variable each settle `unsupported` with `unsupported_projection`/`unsupported-requested-capability`, and no engine runs. | Test (TC-342) |
 | FR-396-AC-3 | Every hyper item and every relation model claim requires `temporal-satisfaction`; a single candidate whose arm does not discharge the form settles `unsupported`. | Test (TC-342) |
-| FR-396-AC-4 | An HP-5 claim with a fair lasso witness from every initial state and a completed product exploration with no undefined evaluation settles `proved`, `decisive-witness`, and the witness replays by FR-394; an HP-5 claim whose initial state's closed product part holds no fair accepting cycle settles `refuted`, `closed-scope`, and the trap replays by re-exploration. | Test (TC-342) |
-| FR-396-AC-5 | A `match` block on an HP-5 clause refuses as `unsupported_construct`/`expression-form`; a fairness set on it is admitted. | Test (TC-342) |
+| FR-396-AC-4 | Under infinite-trace an HP-5 claim with a fair lasso witness from every initial state and a completed product exploration with no undefined evaluation settles `proved`, `decisive-witness`, and the witness replays by FR-394. Under the same profile an HP-5 claim whose initial state's closed product part holds no fair accepting cycle settles `refuted`, `closed-scope`, and the trap replays by re-exploration. | Test |
+| FR-396-AC-5 | A `match` block on an HP-5 clause refuses as `unsupported_construct`/`expression-form`. Only the infinite-trace profile admits a fairness set on it. | Test |
 | FR-396-AC-6 | An HP-5 claim with a witness for every initial state whose product exploration a limit stops before refuting evidence is found settles `inconclusive`, cause `well-definedness-unchecked`; one whose body evaluates undefined at a reachable position settles `refuted`, cause `undefined-evaluation`, also when a witness exists. | Test (TC-342) |
 | FR-396-AC-7 | A `hyper` clause with several instances is one requested item with one result. It is `refuted` when any instance is refuted, even after an instance that is not proved, and takes its refuting evidence (counterexample or graph evidence), basis and cause from the first refuted instance in the instance order, the first declared parameter varying slowest; with none refuted it takes the result of the first instance that is not proved; it is `proved` only when every instance is. | Test (TC-342) |
 | FR-396-AC-8 | A `proved` item over several instances takes its `certification` by FR-492's rule over its instances, and its proof basis, FR-243 basis, certificate and settlement method from one instance chosen by the five steps of "Certification and basis of a proved item"; it carries every instance's evidence in instance order, for HP-5 its `evidence` member as the FR-393 `ItemEvidence` array of one `witness` arm per instance, each naming its instance (FR-396-AC-12). | Test (TC-342) |
@@ -244,6 +261,7 @@ body.
 | FR-396-AC-12 | A `proved` HP-5 item whose clause has instances `p` then `q`, both proved, carries `evidence` as an array of two `witness` arms in that order, the first naming `v = p` and the second `v = q`, and one terminal record. | Test (TC-342) |
 | FR-396-AC-13 | An HP-5 item whose instance `p` is proved and whose instance `q` is refuted settles `refuted` with exactly one `counterexample`, the `trap` arm naming `v = q`, and no `evidence` array; with both instances refuted its one `counterexample` is the `trap` arm naming `v = p`. | Test (TC-342) |
 | FR-396-AC-14 | An HP-5 clause with zero instances settles `inconclusive`, `no-instance`, never `proved`, and carries no `evidence` array. | Test (TC-342) |
+| FR-396-AC-15 | Under event-position false-extension a lone `exists` without projection and with an `eventually[0,2]` body classifies as HP-5 with bounded extent. From one initial state a replayed three-position witness and a completed well-defined search prove it. An exhausted search with no witness refutes it by a replayed trap at that state. Neither case requires a lasso. | Test |
 
 ## Dependencies
 
