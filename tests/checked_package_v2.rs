@@ -21713,8 +21713,9 @@ fn tc_233_a_reordered_graph_keeps_every_structural_key() {
         // has an actual strict-reader node-order control in
         // filament-contract-ir/tests/conformance_fspec/guard_families.rs:
         // authored_scoped_guard_reordering_keeps_original_keys_and_meaning.
-        // That control moves the original records without repairing keys,
-        // references, source rows or selected model bytes.
+        // That control admits published, reversed and structurally sorted
+        // records, remapping paired rows and local document-held indexes
+        // while retaining original node bytes, structural keys and model.
         if matches!(name.as_str(), "positive-timed-clause-nodes.json" | "positive-timed-slot-nodes.json" | "positive-guard-families.json") {
             continue;
         }
