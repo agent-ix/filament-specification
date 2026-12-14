@@ -86,19 +86,20 @@ authorization still needs a matching approval and grant (FR-182).
 
 A transport bound to an adapter under this manifest SHALL deduplicate
 atomically by request identity together with the canonical request
-(`effect_request` below). For each request identity it SHALL:
+(`effect_request` below). For each request identity it SHALL decide one
+outcome, `accepted` or `rejected`, and answer the first call, once that outcome
+is decided, with an acknowledgement `{adapter, request, identity, kind, time}`
+whose `kind` is that outcome. An `accepted` outcome applies exactly one
+effect; a `rejected` outcome applies none.
 
-- apply at most one effect;
-- answer the first call, when its outcome is decided, with an acknowledgement
-  `{adapter, request, identity, kind, time}`;
-- answer `in-flight` to any call whose request identity is already held but
-  whose outcome is not yet decided, including a repeat that arrives while the
-  first call is in progress or before a delayed application completes;
-- answer every repeat with the byte-identical canonical request, once the
-  outcome is decided, with the original acknowledgement, byte for byte, and
-  apply nothing further;
-- refuse, applying nothing, a call that carries a different canonical request
-  under a request identity it already holds.
+For a call whose request identity the transport already holds, it compares the
+canonical request first, then the state of the outcome:
+
+| Call | Answer |
+| --- | --- |
+| Different canonical request under the held identity, whether the first outcome is undecided or decided | refused; nothing is applied, and the held request, outcome and acknowledgement are unchanged |
+| Byte-identical canonical request, outcome not yet decided (first call in progress, or its application delayed) | `in-flight`; nothing is applied |
+| Byte-identical canonical request, outcome decided | the original acknowledgement, byte for byte, `accepted` or `rejected`; nothing further is applied |
 
 The adapter can only resend by the same request identity; only the effect
 owner can make one application atomic. A transport that cannot meet this
@@ -127,9 +128,9 @@ receipts of other producers stay valid v1 documents.
 | --- | --- | --- |
 | FR-835-AC-1 | A canonical manifest with every member well formed is admitted. Each of an unknown member (top level or entry), a missing member, a `contract_version` other than `filament.effect-adapter/v1`, non-canonical bytes, an empty `operations`, `rights` or `approvers` array, a repeated text inside one `rights` or `approvers` array, and two entries with the same `operation` refuses `ManifestInvalid` with no authorization, no store write and no transport call. | Test |
 | FR-835-AC-2 | Under an admitted manifest, a recommendation whose operation is not listed refuses `OperationNotInManifest`, an approval actor not in the entry's `approvers` refuses `UnapprovedActor`, a grant scope that differs refuses `ScopeMismatch`, and a grant missing one of the entry's rights refuses `RightsMissing`; each writes no event and calls no transport, and a grant holding every listed right plus extra rights is admitted. | Test |
-| FR-835-AC-3 | A transport bound to the manifest applies one effect for a request identity sent repeatedly with byte-identical canonical content and answers every repeat after the outcome is decided with the original acknowledgement, byte for byte. | Test |
-| FR-835-AC-4 | While the first call for a request identity is undecided (in progress, or its application delayed), a repeat of the same canonical request is answered `in-flight` and applies nothing; after the outcome is decided, the next repeat returns the original acknowledgement and the applied count stays one. | Test |
-| FR-835-AC-5 | A call that carries a different canonical request under a request identity the transport already holds is refused and applies nothing; the original acknowledgement and applied count are unchanged. | Test |
+| FR-835-AC-3 | A transport bound to the manifest that accepts a request identity applies exactly one effect for it however often the byte-identical canonical request is repeated, and answers every repeat after the outcome is decided with the original `accepted` acknowledgement, byte for byte; a transport that rejects a request identity applies zero effects and answers every byte-identical repeat with the original `rejected` acknowledgement, byte for byte, still applying zero. | Test |
+| FR-835-AC-4 | While the first call for a request identity is undecided (in progress, or its application delayed), a repeat of the same canonical request is answered `in-flight` and applies nothing; after the outcome is decided as `accepted`, the next repeat returns the original acknowledgement and the applied count stays one. | Test |
+| FR-835-AC-5 | A call that carries a different canonical request under a request identity the transport already holds is refused and applies nothing, both while the first call's outcome is undecided (it is not answered `in-flight`) and after that outcome is decided; the held request, its acknowledgement and the applied count are unchanged. | Test |
 | FR-835-AC-6 | A receipt produced under the manifest spells `authority_grant`, `effect_request`, `transport_receipt` and `lineage` as in the manifest-scoped receipt spelling, with `effect_request.identity` equal to `idempotency_key` and `transport_receipt.request` equal to it; FR-329 admission of that receipt is unchanged. | Test |
 
 ## Dependencies
