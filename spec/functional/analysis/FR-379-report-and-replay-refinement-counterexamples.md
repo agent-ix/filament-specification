@@ -200,8 +200,11 @@ subject's package, re-executes the concrete steps through the concrete
 successor relation ([FR-181](../runtime/FR-181-simulate-finite-executions.md)),
 recomputes history values, `map` and candidate sets along the trace, and
 reruns the step function at the failing position; for `Undefined` it
-re-evaluates `row` at `position` and agrees when it is the undefined value with
-the item's locus and catalogued reason. For a lasso it checks the
+re-evaluates `row` at `position` and agrees only when it is the undefined value
+with every member FR-323 "Refinement failure disagreement" compares: the row,
+`position`, state key, locus, guarded transition, time and catalogued reason.
+An evaluation that differs in any one of them, including the state key alone,
+settles `inconclusive` with a `failure` pair carrying both evaluations. For a lasso it checks the
 loop fair under `F_C`, recomputes history values and candidate sets over the
 prefix and one pass of the loop, and evaluates the violated `F_A` constraint
 over the loop. Replay refuses `invalid_runtime_input`/`invalid-value` when

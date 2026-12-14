@@ -759,19 +759,29 @@ equal to the recorded one but whose witness trace differs stays `verdicts`,
 never `failure`.
 
 Each of `expected` and `recomputed` is one closed object whose `kind` is one
-of the following, with exactly the listed members and no other; every
-`position` is a canonical unsigned decimal string (as in FR-379-AC-14), and
-the liveness kinds carry no `position`:
+of the following, with exactly the listed members and no other. `initial` and
+every `position`, including `where.position`, are `U64String` as in
+FR-379-AC-14: a canonical unsigned 64-bit decimal string, `0` or
+`[1-9][0-9]*` not above 18446744073709551615, never a JSON number; a reader
+refuses a numeric, non-canonical or overflowing value. The liveness kinds carry
+no `position`. A `transition` is FR-181's source transition identity
+`{type, operation, receiver, arguments}` as FSL `shared_wire/transition.rs`
+writes it, a reference's `identity` being the lowercase hexadecimal of the
+UTF-8 bytes of the object identity. A `row` is the one string FSL writes for
+a mapping row: `field <type> <field>`, `object <type>`,
+`argument <operation> receiver`, `argument <operation> parameter <i>` or
+`history <type> <field> <operation>`, each declaration in its declaration
+identity text (FSL `outcome/counterexample.rs`, `mapping_row`):
 
 | `kind` | Members beside `kind` |
 | --- | --- |
 | `initial-not-abstract` | `initial` |
 | `stutter-changed`, `no-abstract-match` | `position` |
-| `abstract-step-rejected` | `position`, `transition` (the canonical `ModelTransition` wire of FR-379-AC-5), `cause` (`{"kind": "precondition", "clause": C}`, `{"kind": "frame", "code": CatalogCode}` or `{"kind": "postcondition"}`) |
+| `abstract-step-rejected` | `position`, `transition` (as above), `cause` (`{"kind": "precondition", "clause": C}`, `{"kind": "frame", "code": CatalogCode}` or `{"kind": "postcondition"}`) |
 | `abstract-clock-guard` | `position`, `operation` |
 | `abstract-time-invariant` | `position`, `model` |
-| `undefined` | `position`, `row` (the FR-379 `MappingRowRef`), `where`, `reason` |
-| `undefined-contract` | `position`, `clause`, `where`, `reason` |
+| `undefined` | `position`, `row` (as above), `where` (without `transition`), `reason` |
+| `undefined-contract` | `position`, `clause`, `where` (with `transition` when the undefined clause is a transition guard), `reason` |
 | `divergence` | `constraint` (the closed `Fairness` shape, or `null`), `protocol_class` (string or `null`) |
 | `abstract-unfair`, `hidden-unfair` | `constraint` |
 | `refusal-not-permitted` | `position`, `label` (`{step, binder: [{field, value}]}`, the closed `ObservationLabel`, `value` in its FR-181 canonical form) |
@@ -782,8 +792,9 @@ replay compares. `where` is `{position, state_key, locus, transition?, time?}`:
 the FR-379 `where` of an undefined evaluation, `position` the failure's own
 position, `state_key` the concrete state key in the unpadded base64url
 spelling the counterexample uses, `locus` the locus of the expression that has
-no value; `transition` is present exactly for an undefined guard (the
-canonical `ModelTransition` wire) and `time` exactly over a timed subject
+no value; `transition` is present exactly on an `undefined-contract` whose
+undefined clause is the guard of a guarded transition (a `transition` as
+above) and is refused on `undefined`, and `time` is present exactly over a timed subject
 (`{stamp, clocks}`, exact rationals in the timed-point spelling). `reason` is
 the catalogued undefined reason in its FR-352 spelling. `undefined_locus` is
 the `locus` member of `where`, not a separate member.
@@ -796,22 +807,30 @@ form; a `label` by `step` and the ordered effective `binder` fields with
 `value` equal in canonical JSON; and every other member exactly. Two failures
 are the same only when `kind` and every member agree; the same `kind` with one
 member different (same position and a different rejection cause, the same
-lasso kind and a different constraint, or equal row and position with a
-different `reason`) is a legal pair. A lasso failure is derived from the
-loop: the weak rule applies to a weak constraint and the strong rule to a
-strong one (FSL FR-899), so a strong constraint enabled at some mapped state
-of the fair loop and taken by no edge is `abstract-unfair` and the same under
-a weak constraint requires it enabled at every state.
+lasso kind and a different constraint, `undefined` rows of equal row and
+position differing only in `reason`, `state_key` or `time`, or
+`undefined-contract` failures of the same clause differing only in two
+distinct valid guarded `transition` values) is a legal pair. A lasso failure
+is derived in two separate steps. Strong versus weak fairness decides whether
+the constraint is violated: a strong constraint is violated when enabled at
+some mapped state of the fair loop and taken by no edge, a weak one when
+enabled at every state and taken by none (FSL FR-899). The kind is then
+selected independently: a loop of only stutter steps, including a fair
+concrete terminal stutter, is `divergence` (FR-379), a loop that takes abstract
+steps is `abstract-unfair`, and a hidden-candidate graph with no cycle
+satisfying `F_A` is `hidden-unfair`.
 
-A strict reader SHALL refuse, at `/disagreement`, a `failure` whose
+A strict reader SHALL refuse, `invalid_result` at `/disagreement`, a `failure` whose
 `expected` and `recomputed` are equal, with either missing, with a member
 missing or extra on the pair or on a failure object, with a member of another
 variant (for example `position` on `hidden-unfair`, `constraint` on
 `stutter-changed`, `transition` on an `undefined` mapping row, or a `where`
-with a missing or extra member), with an `undefined` or `undefined-contract`
-member whose `where.position` differs from its `position` (`invalid_result` at
-that member), with an unknown `kind`, or with a `proved`
-or `replayed` member. A `failure` disagreement is accepted only on a
+with a missing or extra member), with a `transition` on an `undefined` mapping
+row, with an unknown `kind`, or with a `proved` or `replayed` member. It SHALL
+refuse an `undefined` or `undefined-contract` member whose `where.position`
+differs from its `position`, `invalid_result` at
+`/disagreement/expected/where/position` for `expected` and at
+`/disagreement/recomputed/where/position` for `recomputed`. A `failure` disagreement is accepted only on a
 `refinement` row; a `witness`, `input`, `model-graph`, `hybrid` or
 `protocol-analysis` row carrying one is refused, and a `refinement` row with
 `disagreement.kind` `witness` or `hybrid-trace` is refused.
@@ -891,7 +910,7 @@ out-of-domain values and non-canonical encodings refuse before consumption.
 | FR-323-AC-50 | A function replay request's selected `Witness` or `Input` source arm carries its independently selected invocation `DocumentRef`; the request also carries `replay.invocation`, each with exactly `authority`, `identity`, `revision_namespace` and `revision`, and both references are equal. Parameter-binding value paths use that exact four-label reference as the FR-207 invocation root. A missing source reference is refused at decode with `invalid_runtime_input`/`missing-member` at `/replay/source/invocation`; a missing product reference is refused at `/replay/invocation`. `null`, incomplete or extra-label references are refused at their respective pointer with `invalid_runtime_input`/`invalid-value`. Two well-shaped but unequal references are refused at `/replay/invocation` with `invalid_runtime_input`/`invalid-value` before evaluation. A `frame_operation` or `state_clause` request omits both references; the decoder refuses either member on those target arms, and no invocation-rooted parameter path is synthesized for them. | Test |
 | FR-323-AC-51 | A function replay request carries `observation`, exactly the FR-207 `ObservationIdentity` `{authority, identity}` of the observation independently selected by the caller as the replay source's observation; the decoder compares it with the selected observation identity resolved from source metadata, not with a request echo. The identity is distinct from `invocation` and is carried unchanged to FR-207 path roots. A missing `observation` is refused with `invalid_runtime_input`/`missing-member` at `/replay/observation`; a `null`, malformed, extra-member or source-mismatched `observation` is refused with `invalid_runtime_input`/`invalid-value` at `/replay/observation`, each before evaluation. A frame-operation or state-clause replay request omits `observation`; the decoder refuses that member on those target arms. | Test |
 | FR-323-AC-52 | A function replay with an admitted FR-145 semantic-incomplete result for either `witness` or `input` writes a closed row with `settlement` and `category` `incomplete`, `value` `null`, and `semantic_incomplete` containing exactly the original typed `code`, `cause`, `fields`, `location` and FR-207 `value_path`; the FR-145 cause and actual value path retain their existing semantics. It carries no kernel `limit` or `disagreement`. A kernel accounting stop on a `witness` or `input` replay instead settles `inconclusive` with `limit` and no `semantic_incomplete`. Readers refuse a row missing any semantic-incomplete member, with an extra member, or with both `limit` and `semantic_incomplete`; they preserve the supplied cause and path without relabeling it as a kernel limit. | Test |
-| FR-323-AC-53 | A refinement replay whose recomputed failure differs from the recorded one settles `inconclusive` and its row is `{"arm": "refinement", "settlement": "inconclusive", "category": "inconclusive", "target": {"refinement": "HandoverRefinesLock"}, "disagreement": {"kind": "failure", "expected": {"kind": "stutter-changed", "position": "2"}, "recomputed": {"kind": "no-abstract-match", "position": "2"}}}`; an `undefined` pair of equal row and position whose `reason` differs, or whose `state_key`, `transition` or `time` alone differs, is a legal pair that reads back with both sides; a reader refuses a `failure` disagreement whose two members are equal, with a member missing or extra, with a member of another variant, with a `where` missing or carrying an extra member, with a `where.position` that differs from the member's `position`, and a `failure` disagreement on a `witness`, `input`, `model-graph`, `hybrid` or `protocol-analysis` row; a `refinement` row with `disagreement.kind` `witness` or `hybrid-trace` is refused; a refinement row stopped at a limit is `incomplete` with `limit`. | Test (TC-2010) |
+| FR-323-AC-53 | A refinement replay whose recomputed failure differs from the recorded one settles `inconclusive` and its row is `{"arm": "refinement", "settlement": "inconclusive", "category": "inconclusive", "target": {"refinement": "HandoverRefinesLock"}, "disagreement": {"kind": "failure", "expected": {"kind": "stutter-changed", "position": "2"}, "recomputed": {"kind": "no-abstract-match", "position": "2"}}}`; an `undefined` pair of equal row and position whose `reason`, `state_key` or `time` alone differs, and an `undefined-contract` pair of the same clause whose guarded `transition` alone differs (two distinct valid transitions), is a legal pair that reads back with both sides; a reader refuses a `failure` disagreement whose two members are equal, with a member missing or extra, with a member of another variant, with a `where` missing or carrying an extra member, with a `where.position` that differs from the member's `position` (refused at that side's `where/position` pointer), with a numeric or overflowing `position` or `initial`, and a `failure` disagreement on a `witness`, `input`, `model-graph`, `hybrid` or `protocol-analysis` row; a `refinement` row with `disagreement.kind` `witness` or `hybrid-trace` is refused; a refinement row stopped at a limit is `incomplete` with `limit`. | Test (TC-2010) |
 
 ## Dependencies
 
