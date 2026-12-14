@@ -633,6 +633,14 @@ fn composition_vectors_carry_the_discharge_record_and_the_interface_mismatch() {
         let items = outcome["items"].as_array().expect("items");
         let composition = &items[0];
         assert_eq!(composition["claim_name"], "SysAGRely", "{id}");
+        assert_eq!(
+            composition["axes"],
+            json!({
+                "activation": "active", "execution": "completed",
+                "truth": "true", "settlement": "decisive-witness",
+            }),
+            "{id}: a composition is proved by its discharged premise witnesses"
+        );
         let record = &composition["record"];
         assert_eq!(record["result"], "proved", "{id}");
         assert_eq!(record["backend"], "fsl-composition", "{id}");
@@ -695,6 +703,14 @@ fn composition_vectors_carry_the_discharge_record_and_the_interface_mismatch() {
     let diagnostic = &items[0]["record"]["diagnostic"];
     assert_eq!(items[0]["claim_name"], "SysCycleAG");
     assert_eq!(items[0]["record"]["result"], "unsupported");
+    assert_eq!(
+        items[0]["axes"],
+        json!({
+            "activation": "unavailable", "execution": null,
+            "truth": null, "settlement": "unavailable",
+        }),
+        "the unsupported cycle retains all four unavailable axes"
+    );
     assert_eq!(diagnostic["code"], "unsupported_projection");
     assert_eq!(diagnostic["cause"], "unsupported-requested-capability");
     assert_eq!(diagnostic["detail"]["form"], "fixed-point");
