@@ -135,6 +135,9 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
     assert_eq!(
         rollup_ids,
         [
+            "V1-BACK-001",
+            "V1-BACK-002",
+            "V1-BACK-014",
             "V1-BACK-015",
             "V1-BACK-016",
             "V1-EVID-001",
@@ -1652,6 +1655,38 @@ fn captured_backend_prove_values_preserve_selection_and_sibling_terminals() {
                 json!({"consumer_type":"tool","operation":"prove"})
             );
             assert_eq!(source["expected"]["disposition"], "value");
+            for vector in [source, package] {
+                let (_, document) = backend_request(vector);
+                let items = if class == "positive" {
+                    json!([{"claim":"VV01","kind":"value-validity","backend":"value-checker"}])
+                } else if capability == "V1-BACK-002" {
+                    json!([
+                        {"claim":"VV01","kind":"value-validity","backend":"value-checker"},
+                        {"claim":"VV01","kind":"value-validity","backend":"absent"}
+                    ])
+                } else {
+                    json!([{"claim":"VV01","kind":"value-validity","backend":"contract-checker"}])
+                };
+                assert_eq!(
+                    document["request"]["items"], items,
+                    "ordered actual prove items"
+                );
+                let returned = vector["expected"]["value"]["items"]
+                    .as_array()
+                    .expect("returned items");
+                assert_eq!(
+                    returned.len(),
+                    items.as_array().expect("requested items").len()
+                );
+                for item in returned {
+                    assert_eq!(item["claim_name"], "VV01");
+                }
+                if class == "positive" || capability == "V1-BACK-002" {
+                    assert_eq!(returned[0]["request_index"], 0);
+                    assert_eq!(returned[0]["accounting"]["request_index"], 0);
+                    assert_eq!(returned[0]["accounting"]["settled_by"], "result");
+                }
+            }
         }
     }
     let terminal = json!({"backend":"value-checker","basis":{"type":"exhaustive"},
@@ -1983,6 +2018,69 @@ fn captured_backend_vectors_list_the_exact_public_request_file_closure() {
     for vector in cases {
         let (request_path, document) = backend_request(vector);
         let request = &document["request"];
+        let capability = vector["capability_id"].as_str().expect("capability");
+        let id = vector["id"].as_str().expect("id");
+        let class = vector["class"].as_str().expect("class");
+        assert!(id.starts_with(&format!("{capability}-{class}-")));
+        let (consumer, operation, format) = match capability {
+            "V1-BACK-001" | "V1-BACK-002" | "V1-BACK-014" => {
+                ("tool", "prove", "native-prove/1")
+            }
+            "V1-BACK-004" => ("runtime", "run", "native-run/1"),
+            "V1-BACK-010" | "V1-BACK-011" => ("language", "export", "native-run/1"),
+            _ => panic!("unexpected captured capability {capability}"),
+        };
+        assert_eq!(
+            vector["subject"],
+            json!({"consumer_type":consumer,"operation":operation})
+        );
+        assert_eq!(document["format"], format);
+        if id.ends_with("-source") {
+            assert!(
+                request.get("package").is_none(),
+                "{id} is exclusively source"
+            );
+            assert!(
+                !request["program"]["source"]["file"]
+                    .as_str()
+                    .expect("source file")
+                    .is_empty()
+            );
+        } else {
+            assert!(id.ends_with("-package"), "{id} names its route");
+            assert!(
+                request.get("program").is_none(),
+                "{id} is exclusively package"
+            );
+            let package = request["package"].as_object().expect("package arm");
+            if operation == "prove" {
+                assert_eq!(package.len(), 1, "prove uses its directory handoff");
+                assert!(
+                    !package["directory"]
+                        .as_str()
+                        .expect("handoff directory")
+                        .is_empty()
+                );
+            } else {
+                assert!(
+                    !package["file"]
+                        .as_str()
+                        .expect("package file")
+                        .is_empty()
+                );
+                assert!(!package.contains_key("directory"));
+                if operation == "export" {
+                    assert!(
+                        !package["equality"]
+                            .as_str()
+                            .expect("package equality")
+                            .is_empty()
+                    );
+                } else {
+                    assert_eq!(package.len(), 1, "run uses the package-file arm");
+                }
+            }
+        }
         let directory = request_path.parent().expect("request directory");
         let paths: Vec<_> = vector["input"]["files"]
             .as_array()
