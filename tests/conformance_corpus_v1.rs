@@ -78,6 +78,8 @@ fn protocol_adverse_class<'a>(capability: &str, readme: &'a str) -> Option<&'a s
     }
 }
 
+const RECORDING_PROTOCOL_ADVERSE_CLASSES: [&str; 3] = ["refusal", "incomplete", "violation"];
+
 const WRONG_WIRE_ID: &str = "V1-TOOL-002-refusal-prove-wrong-wire";
 
 fn v1_evidenced_tool_capabilities() -> [&'static str; 4] {
@@ -3018,7 +3020,7 @@ fn protocol_loop_vectors_have_complete_oracles() {
 /// Every protocol capability is either a published positive/adverse pair or
 /// an explicit README gap, never silently omitted or claimed both ways.
 #[test]
-#[trace("FR-336-AC-1", "FR-059-AC-11")]
+#[trace("FR-336-AC-1", "FR-059-AC-9", "FR-059-AC-11")]
 fn every_protocol_capability_has_vectors_or_a_documented_gap() {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors are an array");
@@ -3030,6 +3032,12 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
     assert_eq!(capabilities.len(), 31, "protocol inventory count");
 
     for capability in capabilities {
+        let adverse_class = protocol_adverse_class(&capability, readme);
+        let required_adverse_class = adverse_class.unwrap_or("refusal");
+        assert!(
+            RECORDING_PROTOCOL_ADVERSE_CLASSES.contains(&required_adverse_class),
+            "{capability} uses a closed recording-protocol adverse class"
+        );
         let cases: Vec<_> = vectors
             .iter()
             .filter(|vector| vector["capability_id"] == capability)
@@ -3048,20 +3056,20 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
             assert_eq!(primary_count, 0, "{capability} gap has no primary row");
         } else {
             assert_eq!(primary_count, 1, "{capability} pair has one primary row");
-            let adverse_class = protocol_adverse_class(&capability, readme);
-            let required_adverse_class = adverse_class.unwrap_or("refusal");
             for class in ["positive", required_adverse_class] {
                 assert!(
                     cases.iter().any(|vector| vector["class"] == class),
                     "{capability} has a {class} vector"
                 );
             }
+            let adverse = cases
+                .iter()
+                .find(|vector| vector["class"] == required_adverse_class)
+                .expect("required adverse vector exists");
+            let outcome = &adverse["expected"]["value"];
             if let Some(adverse_class) = adverse_class {
-                let adverse = cases
-                    .iter()
-                    .find(|vector| vector["class"] == adverse_class)
-                    .expect("README adverse vector exists");
-                let outcome = &adverse["expected"]["value"];
+                assert_eq!(adverse["class"], adverse_class);
+                assert!(outcome["category"].is_string());
                 assert_eq!(outcome["category"], adverse_class);
                 match adverse_class {
                     "incomplete" => {
@@ -3095,13 +3103,14 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
 /// no criteria or consumer rollup entry. The prepared index identifies their
 /// draft cases and input routes independently of published coverage.
 #[test]
-#[trace("FR-336-AC-1")]
+#[trace("FR-336-AC-1", "FR-059-AC-9")]
 fn decided_recording_obligation_rows_are_held_for_their_consumer() {
     let corpus = parsed(FIXTURE);
     let prepared: Value = serde_json::from_str(include_str!(
         "../proposals/conformance-corpus-v1/drafts/recording/prepared/index.json"
     ))
     .expect("prepared index JSON");
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
     let mentions = |value: &Value, capability: &str| value.to_string().contains(capability);
     for capability in [
         "V1-PROT-017",
@@ -3134,6 +3143,36 @@ fn decided_recording_obligation_rows_are_held_for_their_consumer() {
             );
         }
     }
+
+    let adverse_id = "V1-PROT-019-adverse";
+    let authority = "QSL-4329 architecture ruling 2746d581: protocol adverse classes are refusal, incomplete, or violation; just-outside is a case name, not a class";
+    let adverse_case = prepared["cases"]
+        .as_array()
+        .expect("prepared cases")
+        .iter()
+        .find(|case| case["case_id"] == adverse_id)
+        .expect("PROT-019 adverse candidate exists");
+    assert_eq!(adverse_case["classification"], "violation");
+    assert_eq!(adverse_case["class_authority"], authority);
+    assert_eq!(adverse_case["output_qualification"], "UNEXECUTED");
+    for route in ["source", "package"] {
+        let inventory = prepared["inventory"]
+            .as_array()
+            .expect("prepared inventory")
+            .iter()
+            .find(|row| row["id"] == format!("{adverse_id}-{route}"))
+            .unwrap_or_else(|| panic!("{adverse_id}-{route} inventory row exists"));
+        assert_eq!(inventory["proposed_class"], "violation");
+        assert_eq!(inventory["class_authority"], authority);
+    }
+    assert_eq!(
+        protocol_adverse_class("V1-PROT-019", readme),
+        Some("violation")
+    );
+    assert!(readme
+        .lines()
+        .take_while(|line| *line != "## Decided recording-obligation wires")
+        .any(|line| line.starts_with("| V1-PROT-019 |")));
 }
 
 #[test]
