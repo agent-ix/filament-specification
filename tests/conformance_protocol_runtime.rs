@@ -117,15 +117,18 @@ fn supplied_protocol_trace_pair_preserves_property_settlement_and_stale_first_st
                 .unwrap(),
         );
         let native = &request["request"];
+        assert_eq!(request["format"], "native-analyze/1");
         let source = directory.join(native["program"]["source"]["file"].as_str().unwrap());
         assert!(listed.contains(&source.to_str().unwrap()));
         let source = std::fs::read_to_string(root.join(source)).unwrap();
         assert!(source.contains("requires temporal Holding;"));
         assert!(source.contains("eventually holds(k.v = k.v)"));
         assert!(source.contains("case yes when { got.ok } sequence Ship"));
-        for model in native["models"].as_array().unwrap() {
-            read(model["source"]["file"].as_str().unwrap());
-        }
+        assert_eq!(
+            native["models"],
+            serde_json::json!([{"format":"semantic-ir/2.0.0","source":{"authority":"test","document":"Fill","file":"run-012-model.json","formal_revision":1,"identity":"fill-model"}}])
+        );
+        read(native["models"][0]["source"]["file"].as_str().unwrap());
         let documents: Vec<_> = native["documents"]
             .as_array()
             .unwrap()
@@ -141,7 +144,10 @@ fn supplied_protocol_trace_pair_preserves_property_settlement_and_stale_first_st
             3,
             "closed carrier, omitted initial_state"
         );
-        assert_eq!(native["items"][0]["trace"], trace["identity"]);
+        assert_eq!(
+            native["items"],
+            serde_json::json!([{"claim":"Flow","kind":"finite-replay","trace":trace["identity"]}])
+        );
         assert_eq!(native["source_observation"], documents[0]["identity"]);
         let outcome = &row["expected"]["value"];
         assert_eq!(outcome["format"], "filament-outcome/1");
