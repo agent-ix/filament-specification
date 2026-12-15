@@ -20,6 +20,13 @@ remains a recorded gap. The Protocol section lists the grounded pairs;
 V1-PROT-003 includes its language compile pair and distinct-package
 linked-assembly tool pair.
 
+FR-336's separate `native-frame-replay/1` structural mapping is published as
+`$defs.FrameReplayRequest`. The explicitly
+[schema-only retained-frame examples](fixtures/frame-replay-structural/README.md)
+exercise its packet and change shapes without adding an authentic BACK-006
+capture or primary coverage row. Driver/Codegen retain semantic intake and
+public capture ownership.
+
 The corpus has four top-level members:
 
 - `contract_version` selects this exact contract.

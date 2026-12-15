@@ -1,0 +1,8 @@
+[
+  {"kind":"field_write","object":{"population":"ix://example/config-version/config_history","key":"version-1"},"field":"audit"},
+  {"kind":"created","object":{"population":"ix://example/config-version/config_history","key":"version-2"},"type_name":{"package":"example/config-version","node":"ix://example/config-version/ConfigVersion"}},
+  {"kind":"deleted","object":{"population":"ix://example/config-version/config_history","key":"version-1"},"type_name":{"package":"example/config-version","node":"ix://example/config-version/ConfigVersion"}},
+  {"kind":"retyped","object":{"population":"ix://example/config-version/config_history","key":"version-1"},"pre_type":{"package":"example/config-version","node":"ix://example/config-version/ConfigVersion"},"post_type":{"package":"example/config-version","node":"ix://example/config-version/SpecialVersion"}},
+  {"kind":"link","relationship":{"package":"example/config-version","node":"ix://example/config-version/parent"},"difference":{"kind":"added"},"source":{"population":"ix://example/config-version/config_history","key":"version-2"},"target":{"population":"ix://example/config-version/config_history","key":"version-1"}},
+  {"kind":"link","relationship":{"package":"example/config-version","node":"ix://example/config-version/parent"},"difference":{"kind":"removed"},"source":{"population":"ix://example/config-version/config_history","key":"version-2"},"target":{"population":"ix://example/config-version/config_history","key":"version-1"}}
+]
