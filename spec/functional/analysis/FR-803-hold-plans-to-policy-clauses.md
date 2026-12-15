@@ -55,6 +55,10 @@ states for the search node (FR-801).
   read elsewhere (FR-377 "Terminal states and deadlocks"). Under a
   step-counting profile each step is one position; under a timed profile the
   positions carry the plan's delays (FR-808).
+  This terminal stutter SHALL apply under every profile, including
+  event-position false-extension, whether `final` is terminal in the model
+  or the plan stops while an operation remains enabled; FR-361's closed
+  finite model-behaviour boundary SHALL NOT apply to a plan's behaviour.
 - A plan *keeps* a policy clause when the clause holds on its behaviour for
   every instance of the clause (below).
 
@@ -140,6 +144,7 @@ A rule whose evaluation is undefined at a position does not hold there.
 | FR-803-AC-10 | With the `counters` population holding no object, the policy list `["NotFour", "Nowhere"]`, where `Nowhere` names no declaration, refuses `missing_declaration`/`missing-name` at `/policy/1` and writes no plan outcome; it does not settle `no-instance`. | Test (TC-1953) |
 | FR-803-AC-11 | With the `counters` population listed `complete: false` and the policy `NotFour`, the request refuses `incomplete_population`/`incomplete-scope` at `/initial`, exit `22`, and writes no plan outcome. | Test (TC-1953) |
 | FR-803-AC-12 | Over the counter with a snapshot that omits the `counters` population, domain `Int[0, 0]`, goal `true` and the policy `NotFour`, the request refuses with FR-153's `incomplete_population`/`missing-required-artifact` at `/initial`, exit `22`, before any search and writes no plan outcome; it does not settle `no-instance`. | Test (TC-1953) |
+| FR-803-AC-13 | Under both event-position false-extension and infinite-trace, a one-step plan whose initial and final states satisfy the state predicate `P` keeps `always[0,4] holds(P)`; when the state predicate `Q` holds at neither state, it does not keep `eventually[0,4] holds(Q)`. Both results hold when the final state is terminal in the model and when an operation remains enabled there: the policy reads the final state's infinite stutter, not a closed finite boundary. | Test |
 
 ## Dependencies
 
