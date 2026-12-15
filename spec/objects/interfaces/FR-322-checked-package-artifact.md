@@ -1691,33 +1691,32 @@ A frame body refusal, meaning-join or canonical-order
   binding, which holds for a pure function, a predicate and an FSL FR-094
   clause function that carries one; a function node with no `body` binding
   has no body walk and no rows, and its `decreases` binding is never walked.
-  The walk starts at the node the `body` binding references and visits
-  nodes in pre-order. The producer and reader SHALL descend through a
-  `value`/`record_value`, `value`/`tuple_value`, `value`/`option_value` or
-  `value`/`map_value` node, including when the function's body binding references that value directly.
-  For an option value, the walk follows its sole `value` binding as its payload
-  component; the option-value node is a composite container, not a term. At
-  each visited
-  node the walk follows, in the order they
-  occur in a pre-order traversal of that node's `body` term (members, then
-  arguments, left to right), each `reference` leaf whose target is a
-  graph-carried expression or composite value admitted as part of that
-  exact function's body. For a local function the existing local-node
-  restriction applies. For an eligible foreign function this includes
-  admitted nodes of its selected model with full, unchanged identities.
-  The walk follows an `expression` node of any form or a `value`/`record_value`,
-  `value`/`tuple_value` or `value`/`option_value` or `value`/`map_value` node, and visits that node
-  next. For a record value, component references are followed in the node's
-  stored field order; for a tuple value, in ascending position order; for an
-  option value, its sole payload reference is followed. Each component
-  reference leaf
-  targeting an admitted expression in that body is followed just as an expression argument
-  leaf is. Composite values are walked through and are not terms. The walk
-  follows no other reference, so an atomic `value` node (a literal or a
-  parameter), a `function`
-  node (the callee of a `function.call`, whose own body is not entered), a
-  type node and any node outside the admitted body end the branch. A node reached
-  along two references is visited twice and walked in full each time. A
+  The first edge is the exact function node's `body` binding reference.
+  For a foreign dispatch body or guard, the admitted candidate's full
+  function handle selects that function node. Both this first edge and every
+  subsequent edge are subject to the same node scope. A local function can
+  reach nodes whose `node_id.package` equals the emitting package key. A
+  foreign function can reach nodes whose key equals either the emitting
+  package key or the selected function handle's package key. Every target
+  must resolve by its full `NodeRef` to a node carried in this package's
+  admitted semantic graph. A reference to an application of another package
+  key ends the walk, even if the package carries that node for another purpose.
+
+  The producer and reader SHALL visit the resulting body nodes in pre-order.
+  After the first edge, follow only `reference` leaves in a visited node's
+  `body` term, through aggregate members, binding values and application
+  arguments in stored order. Follow a reference only if its target is an
+  `expression` node or a `value`/`record_value`, `tuple_value`,
+  `option_value` or `map_value` node in the scope above. This same form
+  restriction applies to the first target. Follow record fields in stored
+  order, tuple positions in ascending order and an option's sole `value`
+  binding as its payload. Composite values contribute no terms of their own.
+  Dependency lists, semantic types, operation member declarations and
+  location rows contribute no edges. Atomic values and parameters end a
+  branch, as does a reference to a function from a call. The callee's body
+  is a separate walk. These rules define coverage independently of the
+  name and location rows. A node reached along two references is visited
+  twice and walked in full each time. A
   *term* of the walk is a visit of an `expression` node other than a
   reference, a let, a conditional or a case: an `expression`/`reference`
   node and an `expression`/`application` node whose operator is
@@ -2064,7 +2063,12 @@ Within each `bounds` list, preserve the checker's evaluation order. The
 producer orders the finite bounds by authored label, preserving checker
 order for ties. This order is carried by the list, independently of
 FR-825's and the census's domain ordering. The typed reader returns
-the admitted population identities and bounds in list order.
+the admitted population identities and bounds in list order. It checks
+each row against its own authority and checks identity coverage independently
+of that list order. Reordering complete, otherwise valid rows preserves
+structural admission and changes the declared check order. The source and
+package parity control verifies that the producer preserved the authored
+order. Label order is not derived from package data.
 
 The reader checks wire shape before joins. Either required array omitted
 from a present carrier, or a malformed group, row or primitive member,
@@ -8101,9 +8105,9 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-673 | Let A and B be two lock `temporal_profile` selections whose `definition.identity` is `filament.temporal.timestamped-event.finite-window/v1` and whose non-empty authorities differ. Two controls may name A and B respectively, each with its own timestamped-event row, in either lock order; admission and typed lending preserve each full authority/identity pair. Replacing only one body's authority with an unselected one refuses AC-669. Changing a body's reference from A to selected B changes its canonical body and package value even though the native interpretation and row configuration kind agree; no row copy or profile-kind enum replaces that identity. | Test |
 | FR-322-AC-674 | A protocol application whose sole `protocol_profile` operation law names B, with lock selections of that role A then B or B then A, resolves B by the full reference in both orders. An unrelated selection of that role does not change its envelope, member checks or temporal fairness interpretation. No matching selection preserves `invalid_package`/`operation-law-unselected`; a temporal-role operation law still refuses as FR-464 states. The control's separate body `temporal_profile` does not replace or add an operation law. | Test |
 | FR-322-AC-675 | Governing-profile capture, strict authentication, coverage and typed lending use their original caller work/storage owners. Selection visits, comparisons and retained-reference allocations are paid before work or storage; exact allowance admits, one short reports the first unpaid native locus and original outcome without publishing a partial profile reference or row; an already admitted package retains its facts. No fresh profile budget or refunded prefix is introduced. | Test |
-| FR-322-AC-676 | A covered state or temporal occurrence with no finite bounds carries an admitted empty `bounds` group. Missing carrier, missing array, missing group and missing finite row give their specified refusals. A same-type population swap, duplicate and a valid bound node carrying the wrong type or maximum each refuse at the offending entry. The admitted state group joins the exact FR-825 population keys and yields checker evaluation order independently of FR-825 record order. | Test |
+| FR-322-AC-676 | A covered occurrence with no finite bounds carries an admitted empty `bounds` group. Missing carrier, array, group and finite row give their specified refusals. Substituting a population outside the exact authority set, duplicating a population, or linking a valid node whose type or maximum differs from the entry's own authority refuses at the offending entry. Two distinct eligible populations may have the same type and maximum. Reversing their complete rows still admits and the typed read returns the supplied order. Separately, the source/package control compares checker-authored bound order independently of FR-825 record order. | Test |
 | FR-322-AC-677 | The required census accounts for every admitted population of a standalone temporal clause or a state constraint at its exact occurrence and distinguishes finite from unbounded declarations. Deleting a population from the census, deleting the census group, or removing a bound link while keeping its finite declaration refuses. Changing a census declaration to unbounded and removing its link admits when all other joins hold, recording a different package contract. An invariant and a constraint with equal conditions have separate bound groups and authority. The constraint has no FR-825 requirement record. | Test |
-| FR-322-AC-678 | With distinct emitting-unit and selected-model identities, all admitted executable candidate body and guard handles receive their exact checker name in `selected_function_names`, including a body with no terms. The typed read gives the selected-model body or guard's original location, and base and override controls produce different results. Removing every term row of a body or guard with terms refuses at `/checked_term_data/body_locations` and names the handle and its independently stored name. Wrong handles, a term row with a swapped name, extra rows and duplicated term keys refuse. Overlapping applications in distinct functions keep their own visit ranks and paths, including repeated visits. | Test |
+| FR-322-AC-678 | With distinct emitting-unit and selected-model identities, all admitted executable candidate body and guard handles receive their checker name, including a body with no terms. The typed read gives the selected body or guard's original location, and base and override produce different results. Deleting all term rows of a body or guard with terms refuses at `/checked_term_data/body_locations` and names the handle and its independently stored name. Wrong handles, swapped names, extra rows and duplicate term keys refuse. A foreign body reaches an emitting-package application twice and shares it with another function. All three visits require distinct rows and retain their owners' ranks and paths. A dependency listed beside that edge and a reference to an application with a third package key each contribute no visit to that body. Removing an eligible visit refuses even with the excluded dependencies present. | Test |
 
 
 ### FR-322-AC-467
