@@ -222,8 +222,10 @@ the original accounting, evidence and result axes.
 
 The depth bound yields `bound-reached`. The state limit yields `limit-reached`
 with `model_check.max_states` set to 1. Its `failed` execution axis supplies
-no evidence for a `failed` item result. That result still requires a separate
-owner control.
+no evidence for a `failed` item result. The separate FSL owner control is
+`a_request_whose_clause_root_does_not_resolve_settles_failed` in
+`fsl-analyze/tests/it/closure_certificate.rs`. Verification of that control
+is pending. The five public vectors claim no `failed` item result.
 
 `V1-TEMP-017` exercises revisioned replay of one finite-window obligation
 (FR-160-AC-3). [Seen](fixtures/inputs/temp-017-positive.native) requires a
@@ -674,12 +676,29 @@ qualification or a whole-envelope qualification verdict. The producer cohort
 retains its recorded Codegen fixture and Driver configured JIT helper failures.
 Existing results and criterion rollups remain unchanged.
 
+V1-PROT-007 exercises the `related by` guard in FR-051-AC-9 through
+`runtime/analyze`. Both [positive](fixtures/inputs/prot-007/positive/positive.json)
+and [refusal](fixtures/inputs/prot-007/refusal/positive.json) requests retain
+the captured filename `positive.json` and the same request-local trace identity
+`test/order-trace`. Each directory supplies its own snapshot and trace. Both
+traces record the same `Main/Placed` send and payload with distinct post-state
+keys. The declared relationship is `Owns = M::owns`, whose model identity is
+`ix://test/fill/relationship/Cell-owns-Cell`.
+
+With the complete extent containing `(c, c)`, the one-step replay is proved
+and certified at bounded-complete depth 1 (exit 0). With the complete extent
+empty, replay declines the send with `invalid_runtime_input` / `invalid-value`
+(exit 20). The item diagnostic identifies position 0, node `Main/Placed` and
+relationship `Owns`. The stale transition in V1-PROT-025 reports position
+alone. The corpus retains the two complete command-library outcomes. This
+source replay pair leaves successor enumeration, annotation order and
+checked-package equivalence to their separate controls.
+
 The inventory rows with a gap row below are explicit input or route gaps and have no primary
 coverage entry. The missing facts are:
 
 | Capability | Inputs and oracle still needed |
 | --- | --- |
-| V1-PROT-007 | QSL-4725: the canonical `Cell-owns-Cell` relationship identity required by FR-154-AC-9 admits, but `M::owns` names no export and its full hyphenated artifact cannot be selected by source syntax. The recipe's obsolete `/relationship/owns` identity is not a lawful workaround. No related-event success is claimed. |
 | V1-PROT-017 | The verdict wire is decided: see "Decided recording-obligation wires" below (`channel-premise` entry, FR-059-AC-8 to AC-14). Not published: the corpus has no qualified recording result. |
 | V1-PROT-018 | Missing: a producer-owned path from authored files through the admitted activation relation, selected trigger and genuine immutable capture result to the selected/offered assessment inputs. A legacy Binding JSON, capture identifier or Boolean activation carries no such authority. Inactive versus recovered recording scope remains distinct. |
 | V1-PROT-022 | The ordering-violation names and the `pending`/`awaiting` result are decided and implemented (FR-057-AC-9); FR-737 `commit` and `recovery` observations provide the route. Not published: no qualified recording result. |

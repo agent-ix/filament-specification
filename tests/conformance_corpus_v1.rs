@@ -3134,16 +3134,15 @@ fn decided_evidence_rows_are_held_for_their_consumer() {
     }
 }
 
-/// V1-PROT-007 and 018 have no vector or primary row (their expected
-/// values are not defined by the owning criteria or need an open wire
-/// decision) and each has a gap-table entry. V1-PROT-002,
-/// 003, 008 and 015 are grounded and are not gap rows.
+/// V1-PROT-018 still lacks a grounded activation oracle. The supplied
+/// relationship replay pair closes the former V1-PROT-007 input gap.
 #[test]
 #[trace("FR-336-AC-1", "FR-059-AC-2")]
 fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
     let corpus = parsed(FIXTURE);
     let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
-    for capability in ["V1-PROT-007", "V1-PROT-018"] {
+    {
+        let capability = "V1-PROT-018";
         assert!(
             corpus["vectors"]
                 .as_array()
@@ -3169,6 +3168,7 @@ fn protocol_rows_without_grounded_oracles_are_recorded_gaps() {
         "V1-PROT-002",
         "V1-PROT-003",
         "V1-PROT-006",
+        "V1-PROT-007",
         "V1-PROT-008",
         "V1-PROT-015",
     ] {

@@ -1,0 +1,23 @@
+language "ix:native" edition "1-draft";
+profile pp = "filament.protocol.finite-global/v1";
+profile t0 = "filament.temporal.infinite-trace/v1";
+model M = "test/fill";
+record Ack { ok: Boolean; }
+temporal Holding using t0 over (k: M::Cell) clock "model-steps" on origin { eventually holds(k.v = k.v) }
+temporal NotDone using t0 over (k: M::Cell) clock "model-steps" on origin { eventually holds(k.v != k.v) }
+protocol Flow using pp over (k: M::Cell) on origin {
+ role Buyer on M::Cell;
+ role Seller on M::Cell;
+ relationship Owns = M::owns;
+ channel Order from Buyer to Seller carries Ack ordering unordered delivery exactly-once-premise capacity 4 overflow reject;
+ requires temporal Holding;
+ run sequence Main {
+  send Placed via Order as (placed: Ack) related by Owns (k, k) { placed.ok };
+  receive Got via Order of Placed as (got: Ack) { false };
+  choice Decide by Seller visible (got.ok) {
+   case no when { not got.ok } sequence Cancel { }
+   case yes when { got.ok } sequence Ship { }
+  }
+ }
+ finish Done as (zz: Boolean) { true };
+}
