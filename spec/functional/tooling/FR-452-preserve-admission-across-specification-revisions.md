@@ -58,11 +58,23 @@ verdict as typed data and has no process exit status.
 Each run of a case against one revision has exactly one outcome, by the
 stage that settles it:
 
+When a compile refusal carries multiple causes, classify them in this
+precedence: tool failure, typed refusal, incomplete limit, implementation
+gap, then profile prohibition. A `runtime_invariant` cause or another
+internal/setup fault makes the run a tool failure even when an
+implementation-gap cause is also present. A typed refusal cause takes
+precedence over an implementation gap, and a caller limit takes precedence
+over an implementation gap. Only after those higher-priority classes are
+excluded does an implementation-gap cause classify the refusal
+`unsupported`; `prohibited` requires every cause to meet its profile
+definition below.
+
 - **admitted**: the revision compiles, the selection resolves, the input is
   admitted and the evaluation settles true (for a frame, no violation);
 - **absent**: the revision no longer declares the selected clause, function
   or frame;
-- **refused**: a typed compile, selection or admission refusal; an
+- **refused**: a typed compile, selection or admission refusal, unless a
+  higher-priority tool failure applies; an
   evaluation that settles false; or an evaluation that settles refuted,
   including an undefined evaluation, which settles refuted with cause
   `UndefinedEvaluation{where, cause}`;
@@ -71,9 +83,11 @@ stage that settles it:
   `expression-form` cause naming the selected profile;
 - **unsupported**: a compile refusal with an implementation-gap cause
   (`unsupported_construct` with cause `not-yet-implemented`, or
-  `unsupported_projection`), even if another cause is profile-caused. Such a
-  refusal is never `prohibited`;
-- **incomplete**: a run that reaches a caller-configurable limit;
+  `unsupported_projection`) after tool failure, typed refusal and incomplete
+  limit precedence has been applied. A profile-caused prohibition cause may
+  accompany the gap, but the refusal is never `prohibited`;
+- **incomplete**: a run that reaches a caller-configurable limit, unless a
+  higher-priority tool failure or typed refusal applies;
 - **tool failure**: the case's setup is broken (a missing input, an internal
   fault).
 
