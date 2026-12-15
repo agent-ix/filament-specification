@@ -299,7 +299,7 @@ It SHALL NOT widen the generic `native-replay/1` function entry or run a
 backend. R is the existing `$defs.ReplayRequest` mapping, restricted to:
 
 ```json
-{"members":{"frame_operation":{"object":"Object","operation":"step"}},"arguments":false,"occurrence_key":null,"over":null}
+{"members":{"frame_operation":{"object":"Config.ConfigVersion","operation":"attemptUpdate"}},"arguments":false,"occurrence_key":null,"over":null}
 ```
 
 The example is R's `replay_target`, not the whole R. Its four members are
@@ -367,16 +367,24 @@ source/proved package through existing operation-site/frame-identity
 selection. Missing or ambiguous selection refuses. It SHALL then compare E
 with that selected operation, frame, anchor and complete occurrence.
 
-This intake, not the existing FSL FR-116 executor, SHALL compare the raw R/E
-obligation identity, target, ordered profiles, every scalar limit, ordered
-declared domains, backend and complete source arm/content before dispatch.
+For a pair admitted under the reader ceilings, this intake, not the existing
+FSL FR-116 executor, SHALL compare raw R/E obligation identity, ordered
+profiles, every scalar limit, ordered declared domains, backend and complete
+source arm/content before dispatch. Target comparison SHALL require
+R.replay_target.members equal to E.replay_target, including the object and
+operation, after independently checking R's false/null/null sentinels.
+A matching pair passes this comparison; changing only E's operation refuses.
 R accounting limits correspond to E run limits. Witness comparison preserves
 admitted transcript bytes; Input comparison preserves ordered parameter keys
 and values. A mismatch refuses rather than selecting, inferring, filling or
 regenerating one side. R's stage/supplied limits stay R-owned. Only after
 these collision checks SHALL existing bounds admission deny requested stage
 or accounting budgets exceeding effective caller bounds with its typed owner
-failure. No min/overwrite may conceal a collision. Admitted R budgets reach
+failure. Bounded intake comes first: an early byte/read denial stops without
+comparing unread data. For an admitted pair, unequal raw scalar limits refuse
+as a collision even when clamping would make them equal; equal requested
+budgets above the caller grant instead receive typed budget denial.
+No min/overwrite may conceal a collision. Admitted R budgets reach
 the executor; effective replay-byte bounds reach its existing
 ReplayLimits.input_bytes. One operation-local Cancel covers intake through
 the final pre-dispatch check. Existing packet/witness, source, model and
@@ -725,9 +733,9 @@ assessment; the oracle derives from authored observations and normative rules.
 | FR-336-AC-22 | The recording subject retains actual request/publication order, duplicate-looking rows and optional-member presence after original-owner validation. Independent witness, cause, count, attempt outcome, violation order or summary mutations fail vector and capability. Both source and genuine package positives/adverses must qualify before any five-family primary/rollup is published; uncompiled candidate handoffs remain pending. | Test |
 | FR-336-AC-23 | RecordingProjection admits complete selected rows with mandatory empty witnesses, compensation attempts and separately keyed summaries, and explicit incomplete-input retaining known rows. It refuses missing/extra fields, invalid closed labels, textual instances, attempts on another kind, complete results without summaries and incomplete dispositions with summaries. The precisely typed post-admission lifecycle-evidence refusal uses the original declined InvalidRuntimeInput record with a closed three-cause pointer diagnostic and no summaries; original shared admission must establish its exact typed document/diagnostic correlation before projection. Generic invalid-input gains no retained-row exception. Ordinary pre-row refusals instead compare the unchanged native analyze outcome after full original shared-reader admission; projection/normal-envelope hybrids are refused. | Test |
 | FR-336-AC-24 | Every schema-admitted FrameReplayRequest has the closed three-member native-frame-replay/1 document, all eleven existing packet members and explicit null trace_position; the schema admits each of the five FrameCounterexample change variants. It refuses missing/unknown fields, other formats/families, function-only invocation/observation, malformed identity/value shapes, omitted R target false/null/null sentinels and separately wrongly populated sentinels. E's target contains only frame_operation. Original node/model/declaration/document identities and array order survive the mapping. | Test |
-| FR-336-AC-25 | Every fresh-process Witness or Input retained intake independently resolves the operation/item from R's admitted source/proved package and full obligation identity before checking E. Missing/ambiguous/wrong association and each raw R/E obligation, target, ordered profile/domain, backend, scalar-limit or complete source-content mismatch refuse before execution. Witness has no decoded shadow, Input uses no Playback and gains no backend-evidence credit; no backend is run or packet regenerated. | Test |
+| FR-336-AC-25 | Every fresh-process Witness or Input retained intake independently resolves the operation/item from R's admitted source/proved package and full obligation identity before checking E. After separately checking R's false/null/null sentinels, it requires R.replay_target.members equal to E.replay_target including object and operation: a matching pair passes and changing only E's operation refuses. Missing/ambiguous/wrong association and each admitted raw R/E obligation, ordered profile/domain, backend, scalar-limit or complete source-content mismatch refuse before execution. Witness has no decoded shadow, Input uses no Playback and gains no backend-evidence credit; no backend is run or packet regenerated. | Test |
 | FR-336-AC-26 | Direct typed and row-based document provision give the same frame replay, including after row permutation. The genuine ConfigVersion model package needs only its original package.identity, with no invented authority. Missing post, wrong state identity/role, duplicate outer source keys and duplicate package.identity under different outer labels refuse before recompile where applicable, including identical bytes for either duplicate identity domain. Model/state bytes reach the distinct document channel; outer labels never replace package.identity, and unselected packages retain FR-323-AC-26. | Test |
-| FR-336-AC-27 | Every retained intake detects raw pair collisions before applying effective caller bounds; it denies a requested stage/accounting budget above those bounds through existing typed bounds admission without min/overwrite masking. Admitted R budgets and effective ReplayLimits.input_bytes reach existing frame execution. Decode/read/work denial and cancellation at intake's final pre-dispatch check prevent dispatch; no cancellation-during-execution or new FSL Cancel interface is claimed. | Test |
+| FR-336-AC-27 | Every retained pair passes bounded intake before collision comparison: an early byte/read denial stops without comparing unread data. For an admitted pair, unequal raw scalar limits refuse as a collision even if clamping would make them equal; equal requested stage/accounting budgets above the effective caller grant receive the existing typed budget denial. No min/overwrite masks a collision. Admitted R budgets and effective ReplayLimits.input_bytes reach existing frame execution. Decode/read/work denial and cancellation at intake's final pre-dispatch check prevent dispatch; no cancellation-during-execution or new FSL Cancel interface is claimed. | Test |
 | FR-336-AC-28 | Every retained frame replay preserves FSL FR-116 settlement: a differing claimed/found change can reproduce with both retained, a permitted change is inconclusive/Verdicts and a decoded delta mismatch is inconclusive/NoValue. These are distinct from an independently selected request/package association refusal. No universal staleness or claim/found equality check is introduced; schema/synthetic passing vectors do not count as authentic backend public captures. | Test |
 
 ## Dependencies
