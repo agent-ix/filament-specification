@@ -289,6 +289,128 @@ resolution failures at product pointer `/replay/observation` map to
 content conflicts retain the FR-004 diagnosis. The corpus adapter SHALL NOT
 construct a source observation from the request's `observation` member.
 
+### Separate retained-frame replay request
+
+A retained frame request SHALL use the separate closed document
+`{"format":"native-frame-replay/1","request":R,"envelope":E}`. All three
+members are required. The corpus publishes this shape as
+`$defs.FrameReplayRequest`; the product frame entry uses the same mapping.
+It SHALL NOT widen the generic `native-replay/1` function entry or run a
+backend. R is the existing `$defs.ReplayRequest` mapping, restricted to:
+
+```json
+{"members":{"frame_operation":{"object":"Object","operation":"step"}},"arguments":false,"occurrence_key":null,"over":null}
+```
+
+The example is R's `replay_target`, not the whole R. Its four members are
+required; `object` and `operation` retain the FR-323 qualified-name and
+identifier domains. Function-only `invocation` and `observation` keys are
+absent. E's target has only the `frame_operation` member. The false/null/null
+sentinels do not introduce function arguments or a request occurrence.
+
+E SHALL encode the existing typed
+`WitnessPacket<FrameCounterexample>` for reconstruction as
+`WitnessEnvelope<FrameCounterexample>` (FSL FR-070/FR-116), not a second
+envelope contract. Its exactly eleven required members are:
+
+| Member | Existing typed value mapping |
+| --- | --- |
+| `obligation_identity` | The existing structural obligation identity, including its explicit nullable owning model. |
+| `occurrence_key` | The existing structural occurrence key. |
+| `clause_node` | The selected frame's FR-322 document-held NodeId. |
+| `replay_target` | Exactly `{frame_operation:{object,operation}}`. |
+| `profile_selections` | Ordered existing ProfileSelection objects. |
+| `run_limits` | Complete existing ScalarLimits, all eleven decimal-string members. |
+| `declared_domains` | Ordered existing DeclaredDomain objects. |
+| `backend` | The original backend identity string. |
+| `trace_position` | Explicit null for this family; omission is refused. |
+| `source` | Existing Witness or Input arm, without a function invocation reference. |
+| `family_payload` | The closed FrameCounterexample mapping below. |
+
+All values are present and non-null except the stated trace position and
+existing nullable nested members. A Witness retains only the admitted,
+trimmed assertion-block transcript, never decoded values beside it. Input
+retains the existing ordered canonical parameter-keyed assignments and does
+not qualify as backend witness evidence. ModelTrace is not a frame source.
+Unknown, missing and duplicate members SHALL be refused. Existing structural
+identity/value encodings, closed snake_case enum tags, decimal strings and
+ordered arrays apply unchanged. NodeIds resolve against R's proved checked
+package graph, never a graph selected by their owner labels or a dependency.
+
+`family_payload` has exactly `anchor`, `frame`, `occurrence`, `invocation`
+and `change`. Anchor/frame are NodeIds and occurrence is an OccurrenceKey.
+Invocation is the FR-106 state reference `{authority,identity}`, not the
+four-label function invocation reference. Operation travels in the target;
+frame permissions come only from the checked package. `change` is a closed
+`kind`-tagged variant with exactly these additional fields:
+
+| Kind | Fields |
+| --- | --- |
+| `field_write` | `object`, `field` |
+| `created`, `deleted` | `object`, `type_name` |
+| `retyped` | `object`, `pre_type`, `post_type` |
+| `link` | `relationship`, `difference`, `source`, `target` |
+
+A selected object is exactly `{population,key}` with original identity
+strings; type/relationship DeclarationKeys are exactly `{package,node}`.
+Link difference is `added` or `removed`. Neither effective identities nor
+names substitute for these original keys.
+
+The Driver SHALL admit this document and dispatch a new bounded Codegen
+retained-frame intake into the existing FSL frame executor. The producer's
+FrameReplay constructor remains unchanged: the reader SHALL NOT fabricate
+its retained harness, Playback or producer request position. Witness and
+Input both use the reader entry without regeneration or an extra selector
+file. Before reading E's selection, the intake SHALL independently resolve
+R's frame operation and full obligation identity against its admitted
+source/proved package through existing operation-site/frame-identity
+selection. Missing or ambiguous selection refuses. It SHALL then compare E
+with that selected operation, frame, anchor and complete occurrence.
+
+This intake, not the existing FSL FR-116 executor, SHALL compare the raw R/E
+obligation identity, target, ordered profiles, every scalar limit, ordered
+declared domains, backend and complete source arm/content before dispatch.
+R accounting limits correspond to E run limits. Witness comparison preserves
+admitted transcript bytes; Input comparison preserves ordered parameter keys
+and values. A mismatch refuses rather than selecting, inferring, filling or
+regenerating one side. R's stage/supplied limits stay R-owned. Only after
+these collision checks SHALL existing bounds admission deny requested stage
+or accounting budgets exceeding effective caller bounds with its typed owner
+failure. No min/overwrite may conceal a collision. Admitted R budgets reach
+the executor; effective replay-byte bounds reach its existing
+ReplayLimits.input_bytes. One operation-local Cancel covers intake through
+the final pre-dispatch check. Existing packet/witness, source, model and
+document intake limits bound their respective readers and comparisons.
+The existing FSL entry receives no caller Cancel; this mapping grants no
+cancellation-during-execution guarantee or new FSL cancellation interface.
+
+For this entry, byte-provision paths resolve relative to the request file's
+parent, or the corpus vector root, under existing safe-path/root containment
+and effective read/byte limits. Each row's admitted raw bytes SHALL populate
+both its source-keyed provision and, when a model/state document, the
+distinct document channel used by frame replay. Native source text remains
+a source entry. State documents retain their declared two-label agreement
+with outer row labels. Domain packages are instead keyed solely by
+`package.identity`, independent of version and outer authority/identity;
+no authority is invented in the package. Duplicate outer source keys refuse
+conflicting-definition even for identical bytes. Distinct outer labels
+carrying the same package.identity also refuse conflicting-definition,
+including identical bytes, before recompilation. One admitted row supplies
+one document entry, without silent deduplication or last-write-wins maps.
+Unselected packages retain FR-323-AC-26. Existing readers retain malformed
+document failures, and the payload invocation plus its referenced pre/post
+snapshots resolve through this document channel. Row order supplies no
+identity or missing artifact.
+
+Independent request/package association refusal SHALL remain distinct from
+evaluated disagreement. FSL FR-116-AC-2 permits reproduction with differing
+claimed and found changes and retains both. A permitted change remains
+inconclusive/Verdicts; a decoded pre/post delta mismatch remains
+inconclusive/NoValue. This mapping adds no claim/found equality or universal
+staleness check and does not restore retired FSL FR-116-AC-3/6. Schema and
+synthetic controls establish no authentic backend capture; that requires
+actual public producer-to-retained-reader evidence.
+
 ## Identity and validation
 
 Vector identity covers its complete input bytes and expected oracle; corpus
@@ -602,6 +724,11 @@ assessment; the oracle derives from authored observations and normative rules.
 | FR-336-AC-21 | A function Witness/Input corpus replay supplies the invocation document and its referenced pre snapshot through ordinary byte_provision rows and listed bytes files, without new fields or input kinds. It produces the same source-observation selection as the direct document provision under FR-197-AC-24 through AC-29. Missing, conflicting, wrongly bound or wrong-role source artifacts and a mismatched request observation refuse before evaluation; failures at the product /replay/observation pointer map to adapter /observation without constructing a request echo as source provenance. | Test |
 | FR-336-AC-22 | The recording subject retains actual request/publication order, duplicate-looking rows and optional-member presence after original-owner validation. Independent witness, cause, count, attempt outcome, violation order or summary mutations fail vector and capability. Both source and genuine package positives/adverses must qualify before any five-family primary/rollup is published; uncompiled candidate handoffs remain pending. | Test |
 | FR-336-AC-23 | RecordingProjection admits complete selected rows with mandatory empty witnesses, compensation attempts and separately keyed summaries, and explicit incomplete-input retaining known rows. It refuses missing/extra fields, invalid closed labels, textual instances, attempts on another kind, complete results without summaries and incomplete dispositions with summaries. The precisely typed post-admission lifecycle-evidence refusal uses the original declined InvalidRuntimeInput record with a closed three-cause pointer diagnostic and no summaries; original shared admission must establish its exact typed document/diagnostic correlation before projection. Generic invalid-input gains no retained-row exception. Ordinary pre-row refusals instead compare the unchanged native analyze outcome after full original shared-reader admission; projection/normal-envelope hybrids are refused. | Test |
+| FR-336-AC-24 | Every schema-admitted FrameReplayRequest has the closed three-member native-frame-replay/1 document, all eleven existing packet members and explicit null trace_position; the schema admits each of the five FrameCounterexample change variants. It refuses missing/unknown fields, other formats/families, function-only invocation/observation, malformed identity/value shapes, omitted R target false/null/null sentinels and separately wrongly populated sentinels. E's target contains only frame_operation. Original node/model/declaration/document identities and array order survive the mapping. | Test |
+| FR-336-AC-25 | Every fresh-process Witness or Input retained intake independently resolves the operation/item from R's admitted source/proved package and full obligation identity before checking E. Missing/ambiguous/wrong association and each raw R/E obligation, target, ordered profile/domain, backend, scalar-limit or complete source-content mismatch refuse before execution. Witness has no decoded shadow, Input uses no Playback and gains no backend-evidence credit; no backend is run or packet regenerated. | Test |
+| FR-336-AC-26 | Direct typed and row-based document provision give the same frame replay, including after row permutation. The genuine ConfigVersion model package needs only its original package.identity, with no invented authority. Missing post, wrong state identity/role, duplicate outer source keys and duplicate package.identity under different outer labels refuse before recompile where applicable, including identical bytes for either duplicate identity domain. Model/state bytes reach the distinct document channel; outer labels never replace package.identity, and unselected packages retain FR-323-AC-26. | Test |
+| FR-336-AC-27 | Every retained intake detects raw pair collisions before applying effective caller bounds; it denies a requested stage/accounting budget above those bounds through existing typed bounds admission without min/overwrite masking. Admitted R budgets and effective ReplayLimits.input_bytes reach existing frame execution. Decode/read/work denial and cancellation at intake's final pre-dispatch check prevent dispatch; no cancellation-during-execution or new FSL Cancel interface is claimed. | Test |
+| FR-336-AC-28 | Every retained frame replay preserves FSL FR-116 settlement: a differing claimed/found change can reproduce with both retained, a permitted change is inconclusive/Verdicts and a decoded delta mismatch is inconclusive/NoValue. These are distinct from an independently selected request/package association refusal. No universal staleness or claim/found equality check is introduced; schema/synthetic passing vectors do not count as authentic backend public captures. | Test |
 
 ## Dependencies
 
