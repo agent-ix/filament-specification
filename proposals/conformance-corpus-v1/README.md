@@ -6,7 +6,8 @@ the closed Draft 2020-12 structural schema identified by
 `fixtures/complete-v1.json` contains the formatter example and positive and
 refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
 section-2 V1-TYPE capabilities. Section 3 has pairs for all 29 V1-EXPR
-capabilities. Section 4 has 23 monitor/source pairs with three gaps listed below.
+capabilities. Section 4 has positive and refusal vectors for 24 temporal
+capabilities, with two gaps listed below.
 Captured backend pairs cover V1-BACK-001, 002, 004, 010, 011 and 014;
 the existing backend/tool pairs cover V1-BACK-015, V1-BACK-016,
 V1-BACK-025, V1-EVID-003, V1-EVID-004, V1-EVID-007, V1-EVID-008 (collection
