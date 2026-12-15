@@ -70,6 +70,14 @@ The models below are defined here in full; the citation names the FSL design rec
 | ZC-32 | A no-release source certificate wire shape retaining source LU rows, an operation guard part, an empty horizon fragment, and a delay-only edge with an exact horizon constraint | Schema-valid; a negative or null guard part, an unknown horizon operator, a zero rational denominator, an unknown edge member, or a guard part on the delay edge is refused by the schema. Semantic acceptance additionally requires the independent reader to recompute the source closure, bounds and fragments. |
 | ZC-33 | A refinement part over a timed abstract model with two candidates of one abstract state (blocks `b1`, `b2`); the same part with `candidate_blocks` of the wrong length and over an untimed abstract model; an undelayed failing edge written `failing`, `null` and `stutter` | Two entries sorted by (state, block); `malformed` at `positions` for the two bad ones; `failing` accepted where recomputed, `null` and `stutter` for it settle `inconclusive`, `certificate-rejected` (FR-418-AC-22) |
 | ZC-34 | The `CalmFp` fixed-work task-product certificate checked with `max_check_work` omitted, explicitly 100000, below its exhaustive checking work, and explicitly 100000000 | Omission and explicit 100000 use the same bound and settle `proved`, `zone-certified`, with the independent certificate checker accepting the certificate. An insufficient bound settles `incomplete` with `limit-reached` naming `max_check_work`, that effective bound and `zone_check.max_check_work`, never `proved`; the explicit raised bound also permits `proved` after all existing certificate checks complete (FR-418-AC-20) |
+| ZC-35 | A source operation with one `Clock` parameter bound to object `c`'s direct field `x` | Schema and checked binding accept. Reading and writing retain the object, field key and single field step. |
+| ZC-36 | Bind the same parameter to `c.t[2][0].x` | Schema and checked binding accept. The path retains field `t`, slots `"2"` then `"0"`, and field `x`. A JSON number for either slot or an extra step member fails the schema. |
+| ZC-37 | Use ZC-35's place unchanged for an operation whose sole parameter is `Integer` | Schema accepts the source argument. The checker refuses its binding. Moving the place into a receiver, a sequence element or a task template's `slot` fails the schema. |
+
+Use `source_argument_vectors` in `proposals/backend-provider-v1/zone-certificate-vectors.json`
+for ZC-35 to ZC-37. Insert each transition into the first edge of ZC-10
+for schema checks alone. Check binding against the stated operation and
+live places in the source model, independently of ZC-10's illustrative states.
 
 ## Expected Results
 

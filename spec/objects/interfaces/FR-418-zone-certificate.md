@@ -93,6 +93,28 @@ FR-331 schema carries and FSL FR-245 writes in its loci. A node is marked
 `locked` (FSL FR-244 "Locked nodes") by a `locked` member present, as `true`,
 on exactly that node.
 
+In a `SourceTransitionIdentity`, each argument bound by place to a
+`Clock` parameter (FR-415) SHALL be the `clock_place` of FR-725. The
+closed object has exactly `type: "clock_place"`, `object` (the FR-181
+reference with the object's nonempty identity bytes in lowercase hex),
+`field` (the original declaration key `{package, node}` of the object's
+field) and `path`. The path starts with that field and preserves every
+selector in traversal order. Each step has exactly one of these forms:
+
+| Step | Members |
+| --- | --- |
+| Field | `type: "field"`, `name` (nonempty text) |
+| Union case | `type: "union"`, `case` (nonempty text) |
+| Collection slot | `type: "slot"`, `index` (the resolved zero-based slot as a decimal string, `0` or `[1-9][0-9]*`) |
+
+The schema admits this shape only as a direct source operation argument.
+It adds no `TypedValue` variant, including in receivers, nested data or
+task-only members. FR-181's `clock_reference` remains the data value of
+`Reference<Clock>`. The checker SHALL resolve the operation and match
+arguments in FR-181 parameter order, refusing a place for any other
+parameter or a `Clock` argument that does not identify the bound place
+in the source state. Schema validity alone cannot establish that binding.
+
 For a task-automaton certificate, the reader resolves `identity` to the exact
 checked task claim and derives fixed-priority or EDF policy from that claim.
 The checked claim is the FR-322 `schedulability_claims` identity row joined to
@@ -299,7 +321,7 @@ and AC-5), and the encoding is a function of the value alone.
   certificate states: `nodes` in discovery order, `edges` in canonical
   transition order, `bounds` by the first node of its state then by clock
   index, `components`, `divergence` and `zone` rows by node or clock index.
-- **Number encoding.** An index, a count or a position (`node` and `target` of an `edges` entry,
+- **Number encoding.** A certificate index, count or position (`node` and `target` of an `edges` entry,
   `automaton`, `components` entries, `divergence` entries, `admitted`
   entries, `initials`) is a JSON integer from 0 to 2^53 − 1. A scaled constant
   (`scale`, every `bound`, every task-product ceiling, diagonal constant and
@@ -380,7 +402,7 @@ budget. Its cost is linear in the certificate's edges times the DBM operations.
 | FR-418-AC-4 | Constants are scaled to integers by the least common multiple of their denominators and DBM bounds are arbitrary-precision integers, so a constant of any size checks exactly. | Test (TC-371) |
 | FR-418-AC-5 | A time-lock-freedom certificate states a reachable time-divergent target for every node, and the checker verifies each. | Test (TC-371) |
 | FR-418-AC-6 | The bytes of a zone certificate are the RFC 8785 UTF-8 serialization of its `ZoneCertificate` value with members in ascending code-unit order and arrays in the stated order, and the bytes of ZC-10, ZC-11 and ZC-12 equal the published bytes, byte for byte, across two runs. | Test (TC-371) |
-| FR-418-AC-7 | An index is a JSON integer in 0 to 2^53 − 1 and a scale or a bound an integer string; a bound written as a JSON number, with a leading zero, a `+` or `-0`, or a scale `0`, is not a `ZoneCertificate`, and a bound of 27 digits is carried exactly. | Test (TC-371) |
+| FR-418-AC-7 | A certificate index is a JSON integer in 0 to 2^53 − 1 and a scale or a bound an integer string; a bound written as a JSON number, with a leading zero, a `+` or `-0`, or a scale `0`, is not a `ZoneCertificate`, and a bound of 27 digits is carried exactly. | Test (TC-371) |
 | FR-418-AC-8 | An absent optional member is omitted: `components`, `reasons`, `divergence`, `refinement` or `task_product` as `null` is not a `ZoneCertificate`, `locked` is present only as `true`, and a `taken` entry that is absent is `null`. | Test (TC-371) |
 | FR-418-AC-9 | `identity` is the structural obligation identity, and in a refinement form the part's `refinement_node` is a `node_id` and `concrete_package` and `abstract_package` are package identities; no member carries a digest, hash or checksum of the certificate or of another artifact. | Test (TC-371) |
 | FR-418-AC-10 | Every certificate lists `initials` (nonempty), and a refinement-form certificate lists, in its part, `positions` (nonempty) and `taken`, so a refinement part with empty `positions` is not a `ZoneCertificate`; ZC-12's first initial node (`initials[0]`) is a `locked` node with `automaton` equal to the number of positions and its `admitted` starts at the positioned `initials[1]`, a refinement form whose `initials[i]` does not cover concrete initial state `i` is `initial-missing` at that state's State record (the locus is the discrete state; two initial states sharing one discrete state share the locus, and the checker reports the lowest failing index first), `admitted` may start at any positioned `initials[i]`, and a certificate without `initials`, or with an `initial` member, is not a `ZoneCertificate`; a certificate without `admitted` is a `ZoneCertificate` (the wire does not name the item's form), and the checker rejects it `malformed` at `{member: admitted}` unless its item is a state-graph item (FR-418-AC-16); nor is a refinement part whose node-id member is named `refinement` or `node` rather than `refinement_node`. | Test (TC-371); the checker clauses by FSL TC-700 and TC-371 ZC-14 |
@@ -396,6 +418,7 @@ budget. Its cost is linear in the certificate's edges times the DBM operations.
 | FR-418-AC-20 | Checking TC-371's `CalmFp` fixed-work task-product certificate with `zone_check.max_check_work` omitted or explicitly 100000 work units (FR-461) settles `proved`, `zone-certified`, with the independent checker accepting the certificate. Setting the bound below the work its exhaustive exploration needs settles `incomplete` with `limit-reached` naming `max_check_work`, the effective bound and the setting `zone_check.max_check_work`, never `proved`. The same certificate settles `proved` with an explicit sufficient raised bound after every existing closure, successor and certificate check completes. Reference certificates needing more than 100000 work units declare a sufficient explicit raised bound. | Test (TC-371) |
 | FR-418-AC-21 | A dual-WCET task set with a mode switch whose product closes under `closed-finite-product/v1` settles `incomplete` with cause `{"type": "bounded-search-incomplete", "reason": "certificate-unchecked"}`, never `proved`. | Test (TC-371) |
 | FR-418-AC-22 | A refinement part over a timed abstract model whose position lists two candidates of one abstract state with clock blocks `b1` and `b2` carries `abstract_states` with that state twice and `candidate_blocks` with `b1` and `b2` in the same order, sorted by (state key, block key); a `candidate_blocks` of another length, or one over an untimed abstract model, is rejected `malformed` at `{"member": "positions"}`. An undelayed failing edge is written `taken` `{type: "failing"}`, an edge inside the locked region `null`, and each is accepted only where recomputation produces that edge; a `failing` entry for an edge that recomputation takes, or a `null` for the failing edge into the locked entry node, settles `inconclusive`, `certificate-rejected`. | Test (TC-371) |
+| FR-418-AC-23 | A source transition round-trips the exact flat and nested `clock_place` arguments of ZC-35 and ZC-36, including the ordered slot strings. The same flat argument for a non-`Clock` parameter (ZC-37) passes the schema and fails checked binding. A place in a receiver, nested data or task-only member, an extra member or a numeric slot fails the schema. | Test (TC-371) |
 
 ## Dependencies
 

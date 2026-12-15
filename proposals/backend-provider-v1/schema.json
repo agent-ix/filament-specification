@@ -195,15 +195,45 @@
         {"$ref": "#/$defs/TaskTransitionIdentity"}
       ]
     },
+    "ClockPlaceArgument": {
+      "description": "FR-418-AC-23: source operation argument bound by place (FR-415). The checker authenticates the parameter, object, field and resolved path against the source state.",
+      "type": "object",
+      "required": ["type", "object", "field", "path"],
+      "properties": {
+        "type": {"const": "clock_place"},
+        "object": {"$ref": "#/$defs/TypedValue", "properties": {"type": {"const": "reference"}, "identity": {"minLength": 2}}},
+        "field": {"$ref": "#/$defs/OriginalDeclarationKey"},
+        "path": {
+          "type": "array",
+          "minItems": 1,
+          "prefixItems": [{"$ref": "#/$defs/ClockPlaceField"}],
+          "items": {
+            "type": "object",
+            "oneOf": [
+              {"$ref": "#/$defs/ClockPlaceField"},
+              {"properties": {"type": {"const": "union"}, "case": {"$ref": "#/$defs/Nonempty"}}, "required": ["type", "case"], "additionalProperties": false},
+              {"properties": {"type": {"const": "slot"}, "index": {"$ref": "#/$defs/Decimal"}}, "required": ["type", "index"], "additionalProperties": false}
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "ClockPlaceField": {
+      "type": "object",
+      "required": ["type", "name"],
+      "properties": {"type": {"const": "field"}, "name": {"$ref": "#/$defs/Nonempty"}},
+      "additionalProperties": false
+    },
     "SourceTransitionIdentity": {
-      "description": "FR-419: the source model operation identity that releases or triggers a derived task action.",
+      "description": "FR-418/FR-419: source model operation identity, including one that releases or triggers a derived task action.",
       "type": "object",
       "required": ["type", "operation", "receiver", "arguments"],
       "properties": {
         "type": {"const": "transition"},
         "operation": {"$ref": "#/$defs/Nonempty"},
         "receiver": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/TypedValue"}]},
-        "arguments": {"type": "array", "items": {"$ref": "#/$defs/TypedValue"}}
+        "arguments": {"type": "array", "items": {"oneOf": [{"$ref": "#/$defs/TypedValue"}, {"$ref": "#/$defs/ClockPlaceArgument"}]}}
       },
       "additionalProperties": false
     },
