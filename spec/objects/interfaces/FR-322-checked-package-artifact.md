@@ -213,7 +213,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | semantic_graph | one `filament.checked-semantic-graph/v2` closed tagged-node union; tags scalar_type, composite_type, bounded_domain, value, expression, function, model, relation, state, temporal, protocol, claim, correspondence, extension, hybrid |
 | source_map | total semantic-occurrence to source-region mapping keyed (node_id, role, ordinal) |
 | refinement_step_rows | absent exactly when no relation/refinement node has a steps entry; else a nonempty array |
-| checked_term_data | optional closed carrier; absent means its arrays are empty, subject to required row coverage |
+| checked_term_data | closed carrier; required for the covered clause occurrences under "Clause population bounds" and whenever another family requires rows |
 | temporal_clause_names | absent exactly when the graph has no temporal/temporal_clause node; see Field sources |
 | claim_names | absent exactly when the graph has no name-eligible state/state_clause, relation/refinement, correspondence/component_composition or claim node other than a claim/value_validity or claim/operation_contract record node; imported-operation state clauses are not name-eligible (FR-341); see Field sources |
 | protocol_correlation_occurrences | optional array (FR-831); absent means the authored correlation provenance is unavailable, never empty; present is complete, and `[]` only when every eligible control occurrence has an empty `related`; outside every identity preimage |
@@ -1412,18 +1412,20 @@ A frame body refusal, meaning-join or canonical-order
   `invalid_package`/`invalid-value` at that `source_map` entry. These checks
   compare two wire carriers; the reader does not parse raw FSL source to
   verify that a producer supplied the true original row region.
-- `checked_term_data` — an optional, closed producer-captured carrier for facts
+- `checked_term_data` — a closed producer-captured carrier for facts
   that a later typed read must return without repeating the producer's check.
-  When present it has five required arrays, `equality_decisions`,
-  `protocol_locations`, `dispatch_tables`, `probabilistic_claims` and
-  `body_locations`, and the optional array `use_locations` specified in
-  "Consuming-use locations"; any may be empty. No other member is admitted.
-  When absent it means all arrays are empty; this does not waive any family's
-  required row coverage. It adds no semantic graph node and does not change any node id, so it
+  When present it has the required arrays `equality_decisions`,
+  `protocol_locations`, `dispatch_tables`, `probabilistic_claims`,
+  `body_locations`, `clause_population_bounds` and `temporal_population_domains`.
+  It also admits `selected_function_names` as specified below and
+  `use_locations` as specified in "Consuming-use locations". Empty arrays
+  are subject to each family's coverage rule. No other member is admitted.
+  Absence is allowed only where no family requires coverage. The carrier adds
+  no semantic graph node and does not change any node id, so it
   never changes the package identity `name` or a structural `NodeRef`; it is
   part of the package bytes, so a package with rows and one without them are
-  different bytes. `equality_decisions`, `protocol_locations`,
-  `dispatch_tables` and `body_locations` are rooted
+  different bytes. `equality_decisions`, `protocol_locations`
+  and `dispatch_tables` are rooted
   at a local application `node_id` and one exact occurrence key (`role`,
   `ordinal`) belonging to that application. The package name binds that key to
   this checked package; a node from another package cannot satisfy it. Each row
@@ -1569,7 +1571,7 @@ A frame body refusal, meaning-join or canonical-order
   mismatching row, and this rule assigns it no new code and does not widen
   `application`.
 
-  `body_locations` maps a local application occurrence to the semantic
+  `body_locations` maps an admitted application occurrence to the semantic
   location of each term of a function body that the package carries. An
   evaluator that reads a package records a value loss, and locates a stop, at
   the position in the body where the operation ran, and the location it
@@ -1588,9 +1590,10 @@ A frame body refusal, meaning-join or canonical-order
   stated over `body_locations` and its own locus
   `/checked_term_data/body_locations`. Its `location.origin` is closed to one
   variant, `{kind: "function_body", function, name, index}`: `function` is the
-  `NodeRef` of the local `function` node whose body holds the term, `index`
-  is the zero-based function index the producer's checker gave that body's
-  locations, and `name` is the function name the checker gave them, spelled
+  full `NodeRef` of the admitted `function` node whose body holds the term,
+  `index` is the zero-based index in the emitting checker's complete function
+  arena, shared by local and selected-model functions, and `name` is the
+  function name the checker gave them, spelled
   with source identities. A checker may name a function under a check-time
   package it assigns to the unit's own source model (a clause function of a
   source object type's operation, for example, named `ix://P/<path>` with `P`
@@ -1605,6 +1608,30 @@ A frame body refusal, meaning-join or canonical-order
   alike on both routes. The reader treats `name` as
   an opaque string, as it treats a protocol site name, and derives neither
   value from a declaration, a source-map region or node order.
+
+  *Selected-model body owners.* A function is eligible if it is local or if
+  its full handle is the executable body or effective precondition of a
+  candidate of an admitted dispatch table, the exact function node and body
+  terms being carried in this package graph. The reader SHALL consider every
+  admitted candidate, regardless of which candidate a particular execution
+  selects. A dependency reference alone establishes no eligibility. No
+  static-target fallback supplies the selected body, guard or name.
+
+  `selected_function_names` SHALL be absent for an empty set of eligible
+  foreign handles and otherwise SHALL contain one closed row
+  `{function, name}` for each distinct eligible foreign handle, sorted by
+  full function structural key. `function` is that exact full `NodeRef`,
+  and `name` is the nonempty checker-emitted name in the same spelling as
+  `body_locations`. The row is required even for a body with no application
+  visits. After admitting the dispatch tables, the reader SHALL validate the
+  complete name table before validating body locations. An extra or
+  ineligible handle refuses `invalid_package`/`invalid-value` at its
+  `function`; a repeated handle refuses `invalid_package`/
+  `conflicting-definition` at the later row; a missing handle or an array
+  out of order refuses `invalid_package`/`invalid-value` at
+  `/checked_term_data/selected_function_names`. A term row with a foreign
+  origin SHALL match its independently held name or refuse
+  `invalid_package`/`invalid-value` at `location/origin/name`.
   The term's *path* is the checker's child-index path from the body's root,
   empty exactly for the root term. A row does not write it whole: a body
   nested `d` deep would hold on the order of `d^2 / 2` path entries across
@@ -1632,6 +1659,11 @@ A frame body refusal, meaning-join or canonical-order
   so pairs its first visit with occurrence 0 and its second with
   occurrence 1. The "previous path" of a row is the rebuilt path of the row
   paired with the walk's preceding term, and the rebuild runs in walk order.
+  If different functions use the same application occurrence, its
+  `term_ordinal` values are consecutive across all owners. The producer
+  assigns them in owner structural-key order and then in each owner's visit
+  order for that occurrence. The reader checks that order. Each owner's
+  walk, visit rank and preceding path remain separate.
 
   *One encoding.* The encoding is canonical: `up` SHALL be the least number
   of entries to remove from the previous path that leaves a prefix of the
@@ -1659,7 +1691,7 @@ A frame body refusal, meaning-join or canonical-order
   binding, which holds for a pure function, a predicate and an FSL FR-094
   clause function that carries one; a function node with no `body` binding
   has no body walk and no rows, and its `decreases` binding is never walked.
-  The walk starts at the local node the `body` binding references and visits
+  The walk starts at the node the `body` binding references and visits
   nodes in pre-order. The producer and reader SHALL descend through a
   `value`/`record_value`, `value`/`tuple_value`, `value`/`option_value` or
   `value`/`map_value` node, including when the function's body binding references that value directly.
@@ -1668,19 +1700,23 @@ A frame body refusal, meaning-join or canonical-order
   each visited
   node the walk follows, in the order they
   occur in a pre-order traversal of that node's `body` term (members, then
-  arguments, left to right), each `reference` leaf whose target is a local
-  `expression` node of any form or a local `value`/`record_value`,
+  arguments, left to right), each `reference` leaf whose target is a
+  graph-carried expression or composite value admitted as part of that
+  exact function's body. For a local function the existing local-node
+  restriction applies. For an eligible foreign function this includes
+  admitted nodes of its selected model with full, unchanged identities.
+  The walk follows an `expression` node of any form or a `value`/`record_value`,
   `value`/`tuple_value` or `value`/`option_value` or `value`/`map_value` node, and visits that node
   next. For a record value, component references are followed in the node's
   stored field order; for a tuple value, in ascending position order; for an
   option value, its sole payload reference is followed. Each component
   reference leaf
-  targeting a local expression is followed just as an expression argument
+  targeting an admitted expression in that body is followed just as an expression argument
   leaf is. Composite values are walked through and are not terms. The walk
   follows no other reference, so an atomic `value` node (a literal or a
   parameter), a `function`
   node (the callee of a `function.call`, whose own body is not entered), a
-  type node and a node of another package end the branch. A node reached
+  type node and any node outside the admitted body end the branch. A node reached
   along two references is visited twice and walked in full each time. A
   *term* of the walk is a visit of an `expression` node other than a
   reference, a let, a conditional or a case: an `expression`/`reference`
@@ -1698,13 +1734,19 @@ A frame body refusal, meaning-join or canonical-order
   every application `A`, exactly as many rows whose origin `function` is `F`
   and whose `application` is `A` as `F`'s body walk has terms at `A`. The
   reader SHALL refuse, as `invalid_package`/`invalid-value`: a `function`
-  that resolves to no local `function` node with a `body` binding, at that
+  that resolves to no eligible `function` node with a `body` binding, at that
   `function` member; two rows of one `function` with different `name` or
   `index` values, at the later row's differing member; rows of two
   functions with one `index`, at the later row's `index`; a row of `F` and
   `A` beyond the count of `F`'s terms at `A`, at that row's `application`;
   and, after every row-level check passes, a function and application with
-  fewer rows than terms, at `/checked_term_data/body_locations`. So a package
+  fewer rows than terms, at `/checked_term_data/body_locations`. An application
+  row SHALL join the exact occurrence and its source-map entry, with the
+  same application and occurrence checks as a protocol row except for the
+  selected-model eligibility above. When foreign coverage is missing, the
+  refusal names the full function handle and its checker name from
+  `selected_function_names`, even when all term rows for that function
+  are absent. So a package
   the reader admits holds a row for every term of every body it can
   evaluate, and an evaluator never invents or omits a location. The reader
   does not check a rebuilt path against the walk's own positions, because
@@ -1941,6 +1983,94 @@ succeed. The reader has no depth limit: the body grammar and the operand
 segments of node ids ("Operand index segments") fix the JSON depth of every
 package
 ([FR-460](../../functional/foundation/FR-460-bound-every-stage-by-resource-limits.md)).
+
+### Clause population bounds
+
+The producer SHALL write one `clause_population_bounds` group for each exact
+`claim` occurrence of a local FR-341 invariant, precondition or postcondition,
+or of a standalone FR-370 `temporal_clause`. A state constraint is an FSL
+FR-158 method parameter with no FR-825 requirement record. It, synthetic
+imported-operation state clauses and FR-402 body wrappers receive no group.
+The producer SHALL
+write one `temporal_population_domains` group for each of those temporal
+occurrences. The presence of any covered occurrence requires
+`checked_term_data` even when it has no finite population bound.
+
+Both arrays are ordered by the clause's structural key, then occurrence
+ordinal. Each group carries the full clause `NodeRef` as `clause` and its
+exact `{role, ordinal}` as `occurrence`, with role `claim`. The key joins to
+the occurrence and its existing source map entry. The third member of a
+`clause_population_bounds` group is `bounds`, an array of closed rows
+`{model, population, bound}`. `model` and `population` are the original
+selected model document identity and its original population declaration
+identity, each a nonempty string. `bound` is the full `NodeRef` of an admitted
+finite `bounded_domain`/`model_population` node over
+`Set<Reference<T>>`, with `T` the population's canonical member type and
+the node's `max` equal to the authority's maximum. The declaration identity
+distinguishes populations that share this structural node. Existing
+reachability links keep their own walked type and bound, which can name a
+different node for the same population. The bound group neither changes those
+links nor changes the clause's arguments or `NodeRef`.
+
+A state group's authority is the exact admitted FR-825 operation-contract
+record for the same claim occurrence. Its finite population groups define
+the complete bound set. Resolve each sidecar population in its exact selected
+model's original population declarations. Its zero-based ordinal is its
+position in that document's population declarations sorted by original
+declaration identity, before filtering for this clause. The canonical member
+type is the type of the smallest original member identity in the population.
+Join both values to the FR-825 population key and require the bound node's
+maximum to equal that record's maximum. Each finite group has exactly one
+sidecar row, and each row resolves to exactly one finite group. The sidecar
+adds original declaration identity, a node link and evaluation order. The
+FR-825 record retains its own domain-key order and remains the only scalar
+maximum authority.
+
+The third member of a `temporal_population_domains` group is `domains`,
+an array of closed rows `{model, population, maximum}` in ascending original
+declaration-key order. The identity members have the same meaning as in
+`bounds`. `maximum` is the finite maximum as canonical unsigned decimal
+text in the range of `u64`, or `null` for an unbounded population. The
+producer SHALL capture the complete checked census, including unbounded
+populations. The reader SHALL verify the census by comparing the original
+identities with the selected populations whose member types equal, subtype
+or supertype the admitted `over` type, as specified in FSL FR-336. Additional
+domains are eligible only when an owning temporal rule identifies them
+through admitted clause terms. For a clause with no model population domain
+this check yields the empty census. The census is the package authority for
+boundedness and the maximum. The model declarations establish identity and
+coverage. The reader SHALL require exactly one bound link for each finite
+census entry and none for an unbounded entry, with the node's canonical type
+and maximum as specified above. Changing a finite declaration to
+`null` and removing its link changes the package's declared contract. The
+reader checks that contract for internal consistency. Source and package
+parity checks the producer's fidelity to the authored bound.
+
+Within each `bounds` list, preserve the checker's evaluation order. The
+producer orders the finite bounds by authored label, preserving checker
+order for ties. This order is carried by the list, independently of
+FR-825's and the temporal census's domain ordering. The typed reader returns
+the admitted population identities and bounds in list order.
+
+The reader checks wire shape before joins. Either required array omitted
+from a present carrier, or a malformed group, row or primitive member,
+refuses `malformed_wire` at the missing or malformed member. Older bytes
+are subject to the same mandatory fields under the existing document type.
+In the `checked_term_data` stage, after FR-825 admission, the reader SHALL
+check the temporal census before the bound links. A missing carrier for a
+covered occurrence refuses `invalid_package`/`invalid-value` at
+`/checked_term_data`. A missing group or group out of order refuses at its
+required array, and a missing state authority at `/requirement_items`, with
+the same code and cause and the exact occurrence in the detail. A missing
+domain or missing finite link in a present group refuses with the same
+pair at its `domains` or `bounds` list. An extra or ineligible occurrence,
+unresolved model or population, duplicate group or population identity,
+maximum greater than `u64::MAX`, or mismatched bound type or maximum
+refuses at the offending group or
+member (`clause`, `occurrence`, `model`, `population`, `maximum` or
+`bound` as applicable) with that pair. A genuine empty list admits only
+after validating its authority. The reader charges the rows and validation
+visits through the existing read budget before inspection.
 
 ### Consuming-use locations
 
@@ -6371,7 +6501,9 @@ the `operation_bodies` carrier; then FR-640's `probabilistic` reader
 checks; then FR-825's requirement-record step (`path_condition_frames`,
 `claim`/`value_validity` and `claim`/`operation_contract` nodes, then
 `requirement_items`); then the
-`checked_term_data` records; then the `type_invariant_forms` rows and coverage
+`checked_term_data` records, with temporal population domains before clause
+bound links and admitted dispatch tables before selected function names and
+body location rows; then the `type_invariant_forms` rows and coverage
 ([FR-832](FR-832-carry-checked-type-invariant-facts.md)); then the `protocol_correlation_occurrences`
 rows, the last carrier step ([FR-831](FR-831-carry-the-authored-correlation-clauses-of-protocol-controls.md)). The owner
 join therefore outranks every carrier check: a clause function whose owner names
@@ -6713,7 +6845,7 @@ path step: the `resolved_path` row of the field carries the rendered declared
 type `Option<T>`, and the terminal row is the one whose type is `Clock` once
 the wrapper is removed.
 
-**Size.** `size(p)` over a clock collection place is the application of
+**Size.** In a timed-model predicate, `size(p)` over a clock collection place is the application of
 `filament.op.collection.size` in the place form `size_read`, parallel to
 `presence_read`. Its arguments are, in order: a reference to the
 `clock_place` template node of the element place of `p`, whose path is the
@@ -6738,6 +6870,12 @@ ordinary `filament.op.collection.size` over a data read of the field. A
 `field` application that resolves to a clock collection still refuses
 `invalid_timed_model`/`clock-read-outside-constraint` in every value position
 other than these place forms (`presence_read` and `size_read`).
+
+An executable expression outside that timed-predicate form uses
+[FR-772](FR-772-range-a-presence-quantifier-over-the-slot-domain-of-its-clock-collection.md):
+ordinary unary `filament.op.collection.size` directly references the
+admitted `filament.op.option.slots` application as operand 0. This use
+takes its live count from the admitted observation.
 
 **Clause nodes.** The five clause forms are closed, and every field is
 authored on the wire: no member is derived from another node and no node
@@ -7715,7 +7853,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-286 | Two `protocol_reference` carriers with one body target refuse `invalid_semantic_graph`, with no cause, at the later carrier's `/semantic_graph/nodes/{n}/node_id`, in node-id order, in the graph-shape step before the cycle check: `K23`, the `K16` node set plus a second carrier of `Flow` at path `["R"]`, ordinal `1`, is refused at that second carrier even though its `node_id` differs from the first's. A grouped carrier and an acyclic carrier to different targets are not refused. | Test (TC-946; K23) |
 | FR-322-AC-244 | TC-971 resolves OV-01 and OV-02's option element type and checked-payload selectors against the published integer-literal fixture. The closed body has exactly one `value` binding to a payload reference; changing the selected type or payload changes the node. OV-SR1..OV-SR4 (empty members, wrong binding name, inline literal instead of a reference, and multiple bindings) fail the closed body schema. The strict reader admits each positive package and refuses OV-R1's non-composite semantic type and OV-R2's non-option composite semantic type as `invalid_semantic_graph` at `semantic_type`; OV-R3's boolean payload and OV-R4's option-type node used as a payload as `ill_typed`/`type-mismatch` at `body/members/0/value`; and OV-R5's dependency list with an extra target as `invalid_semantic_graph` at `dependencies`. | Test (TC-971) |
 | FR-322-AC-287 | A source that declares the dimension equivalences `E0` = `B ~ C` then `E1` = `A ~ B` (so source order is the reverse of the order of their node ids) is emitted with two `scalar_type`/`dimension_equivalence` nodes, each with exactly one occurrence, role `anchor`: `E0`'s at ordinal `0` and `E1`'s at ordinal `1`, each with its own declaration's region. A third equivalence declared between them in the source moves the later one's ordinal to `2`. | Test (TC-233) |
-| FR-322-AC-288 | `checked_term_data` is absent when no facts are retained and otherwise has the required `equality_decisions`, `protocol_locations`, `dispatch_tables`, `probabilistic_claims` and `body_locations` arrays and may also carry `use_locations` under "Consuming-use locations"; each may be empty, subject to that family's required row coverage. Each equality record identifies the exact equality application `NodeRef` and occurrence; its `term_path` is empty because every composite application is a separate graph node. When an equality occurs beneath an `and`, `or`, aggregate or binding form, that parent body references the equality application node by its `NodeRef`, and the equality row is keyed to that child node. Positive equality vectors include the four TC-1070 Fixture E expressions at rows 8, 12, 15 and 17 as four separate equality rows. Records preserve operator, ordered operand positions, source types, nullable conversion targets and selected schedule. The enum record carries the compared enum's exact declaration and member identities, case, ordinal and ordered flag. Quantity records carry normalized dimension terms and either a declared unit's exact root and conversion-edge path or a compound unit's canonical root terms and exponents. A dispatch record preserves the selected operation witness `{declaring, operation}`, receiver context and candidates in producer order. Every candidate carries that same exact selected-operation witness, its FR-150 structural `EffectiveId` selection key, operation-body handle and nullable effective-precondition body handle. A protocol location preserves its application/occurrence, per-term ordinal, named type-declaration or protocol-attempt origin and child-index path. A probabilistic-claim row preserves the local claim declaration `NodeRef` and its exact `claim` occurrence. These records do not alter semantic graph nodes or ids, and readers do not infer identity from path, name or source span. A top-level pair of one float type carries the `float` schedule with no conversion target, unit row or enum member (`EQ-11-float32`, `EQ-12-float64`), and a float leaf of a composite stays `plan`; a float pair under `plan`, and `float` over a composite, over two different float types or over a non-float pair, refuse `invalid_package`/`invalid-value` at `schedule` (`EQ-R8` to `EQ-R11`). | Test (TC-1926) |
+| FR-322-AC-288 | `checked_term_data` has the required arrays listed in its field definition when present, including the clause population arrays. Every required family has its complete coverage even in a package with no finite bounds. `use_locations` and `selected_function_names` follow their own presence rules. Each equality record identifies the exact equality application `NodeRef` and occurrence; its `term_path` is empty because every composite application is a separate graph node. When an equality occurs beneath an `and`, `or`, aggregate or binding form, that parent body references the equality application node by its `NodeRef`, and the equality row is keyed to that child node. Positive equality vectors include the four TC-1070 Fixture E expressions at rows 8, 12, 15 and 17 as four separate equality rows. Records preserve operator, ordered operand positions, source types, nullable conversion targets and selected schedule. The enum record carries the compared enum's exact declaration and member identities, case, ordinal and ordered flag. Quantity records carry normalized dimension terms and either a declared unit's exact root and conversion-edge path or a compound unit's canonical root terms and exponents. A dispatch record preserves the selected operation witness `{declaring, operation}`, receiver context and candidates in producer order. Every candidate carries that same exact selected-operation witness, its FR-150 structural `EffectiveId` selection key, operation-body handle and nullable effective-precondition body handle. A protocol location preserves its application/occurrence, per-term ordinal, named type-declaration or protocol-attempt origin and child-index path. A probabilistic-claim row preserves the local claim declaration `NodeRef` and its exact `claim` occurrence. These records do not alter semantic graph nodes or ids, and readers do not infer identity from path, name or source span. A top-level pair of one float type carries the `float` schedule with no conversion target, unit row or enum member (`EQ-11-float32`, `EQ-12-float64`), and a float leaf of a composite stays `plan`; a float pair under `plan`, and `float` over a composite, over two different float types or over a non-float pair, refuse `invalid_package`/`invalid-value` at `schedule` (`EQ-R8` to `EQ-R11`). | Test (TC-1926) |
 | FR-322-AC-289 | The reader joins each equality row to exactly one local equality application `NodeRef` and source occurrence. The row has an empty `term_path`, which selects that application node as the equality root; a non-empty path refuses `invalid_package`/`invalid-value` at the first path segment. The reader does not follow a `reference` term to another graph node and does not infer an equality identity from a path or name. It checks the selected operator, both original argument positions and source types. A row targeting an absent or foreign node, non-application root, missing/wrong occurrence, non-empty path, different operator, or changed operand/type refuses `invalid_package`/`invalid-value` at the first mismatching sidecar member. Duplicate (`application`, `occurrence`, `term_path`) keys refuse `invalid_package`/`conflicting-definition` at the later row with both loci. An equality application without a captured row remains admitted and has no fabricated decision. | Test |
 | FR-322-AC-290 | A dispatch record joins to exactly one local call application and its exact occurrence, selected-operation witness and receiver context; the witness is `{declaring: <eligible model NodeRef>, operation: <original member name>}`, where `declaring` resolves to an admitted `model` node whose `semantic_form` is `object_type`, `process`, `state_machine` or `persistence_interface` (FR-322-AC-25), and `operation` exactly names an operation member exposed by that type under FR-322-AC-30 and FR-154. A relationship declaring node, absent or foreign declaring type, field or absent operation member, or invented operation-path `NodeRef` is refused at the operation witness with the applicable typed outcome; identity is never inferred from a name or path. Each candidate row repeats the exact `SelectedOperationWitness` as `selected_operation`; it must be wire-equal to its table's `operation`. This explicit per-candidate witness forms the producer-owned mapping `(selected_operation, selection_key) -> (operation_body, effective_precondition)`, tying each candidate-specific body and nullable precondition to both the selected operation and candidate. Every handle joins to the admitted package, and each candidate selection key is the exact FR-150 structural `EffectiveId` (`owner_effective_type`, `original`) supplied by the producer and matches the candidate's admitted effective declaration identity. It is not a `NodeRef` and is never inferred from a name or reverse-mapped from a graph node. Selection keys are unique. The reader preserves candidate array order. A foreign context/body/effective identity, mismatched effective identity or selected-operation witness, wrong call application or occurrence, duplicate dispatch key or duplicate selection key refuses with a named typed outcome at the first mismatching row; it neither selects a candidate nor evaluates a precondition. An absent table is unavailable, while a present empty table is the captured empty candidate set. | Test |
 | FR-322-AC-291 | Each protocol location row joins to one local expression/application node and one of its exact source occurrences; two terms sharing that application and occurrence have distinct `term_ordinal` values and preserve their different semantic locations. Each captured application/occurrence group has consecutive ordinals starting at zero. PL-01-root's lone ordinal-zero row admits; PL-R2's lone ordinal-one row witnesses the missing ordinal-zero mapping and refuses `invalid_package`/`invalid-value` at `/checked_term_data/protocol_locations`. A foreign or absent node, non-application, missing occurrence, duplicate per-term key, duplicate term ordinal or malformed origin refuses at the first mismatching row; no location is inferred from a source region, display name or selected dependency. | Test |
@@ -7949,6 +8087,9 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-673 | Let A and B be two lock `temporal_profile` selections whose `definition.identity` is `filament.temporal.timestamped-event.finite-window/v1` and whose non-empty authorities differ. Two controls may name A and B respectively, each with its own timestamped-event row, in either lock order; admission and typed lending preserve each full authority/identity pair. Replacing only one body's authority with an unselected one refuses AC-669. Changing a body's reference from A to selected B changes its canonical body and package value even though the native interpretation and row configuration kind agree; no row copy or profile-kind enum replaces that identity. | Test |
 | FR-322-AC-674 | A protocol application whose sole `protocol_profile` operation law names B, with lock selections of that role A then B or B then A, resolves B by the full reference in both orders. An unrelated selection of that role does not change its envelope, member checks or temporal fairness interpretation. No matching selection preserves `invalid_package`/`operation-law-unselected`; a temporal-role operation law still refuses as FR-464 states. The control's separate body `temporal_profile` does not replace or add an operation law. | Test |
 | FR-322-AC-675 | Governing-profile capture, strict authentication, coverage and typed lending use their original caller work/storage owners. Selection visits, comparisons and retained-reference allocations are paid before work or storage; exact allowance admits, one short reports the first unpaid native locus and original outcome without publishing a partial profile reference or row; an already admitted package retains its facts. No fresh profile budget or refunded prefix is introduced. | Test |
+| FR-322-AC-676 | A covered state or temporal occurrence with no finite bounds carries an admitted empty `bounds` group. Missing carrier, missing array, missing group and missing finite row give their specified refusals. A same-type population swap, duplicate and a valid bound node carrying the wrong type or maximum each refuse at the offending entry. The admitted state group joins the exact FR-825 population keys and yields checker evaluation order independently of FR-825 record order. | Test |
+| FR-322-AC-677 | The temporal census accounts for every admitted overlapping population at the exact occurrence and distinguishes finite from unbounded declarations. Deleting a population from the census, deleting the census group, or removing a bound link while keeping its finite declaration refuses. Changing a census declaration to unbounded and removing its link admits when all other joins hold, recording a different package contract. | Test |
+| FR-322-AC-678 | With distinct emitting-unit and selected-model identities, all admitted executable candidate body and guard handles receive their exact checker name in `selected_function_names`, including a body with no terms. The typed read gives the selected-model body or guard's original location, and base and override controls produce different results. Removing every term row of a body or guard with terms refuses at `/checked_term_data/body_locations` and names the handle and its independently stored name. Wrong handles, a term row with a swapped name, extra rows and duplicated term keys refuse. Overlapping applications in distinct functions keep their own visit ranks and paths, including repeated visits. | Test |
 
 
 ### FR-322-AC-467

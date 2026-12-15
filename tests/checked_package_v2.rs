@@ -20672,7 +20672,9 @@ fn tc_2090_use_location_schema_rows() {
     }
     let carrier = json!({
         "equality_decisions": [], "protocol_locations": [], "dispatch_tables": [],
-        "probabilistic_claims": [], "body_locations": [], "use_locations": [row]
+        "probabilistic_claims": [], "body_locations": [],
+        "clause_population_bounds": [], "temporal_population_domains": [],
+        "use_locations": [row]
     });
     assert!(
         carrier_schema.is_valid(&carrier),
@@ -22241,10 +22243,12 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
             })
             .collect::<Vec<_>>(),
         "body_locations": [],
+        "clause_population_bounds": [],
+        "temporal_population_domains": [],
     });
     assert!(
         carrier.is_valid(&package_carrier),
-        "all five arrays share one closed carrier"
+        "all required arrays share one closed carrier"
     );
 
     let candidates = vectors["positive"]["dispatch_tables"][0]["candidates"]

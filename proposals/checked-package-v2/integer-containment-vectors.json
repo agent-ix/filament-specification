@@ -7352,6 +7352,8 @@
           }
         ],
         "checked_term_data": {
+          "clause_population_bounds": [],
+          "temporal_population_domains": [],
           "body_locations": [
             {
               "application": {
@@ -10811,6 +10813,8 @@
           }
         ],
         "checked_term_data": {
+          "clause_population_bounds": [],
+          "temporal_population_domains": [],
           "body_locations": [
             {
               "application": {
@@ -15788,6 +15792,8 @@
           }
         ],
         "checked_term_data": {
+          "clause_population_bounds": [],
+          "temporal_population_domains": [],
           "body_locations": [
             {
               "application": {
@@ -18833,6 +18839,8 @@
           }
         ],
         "checked_term_data": {
+          "clause_population_bounds": [],
+          "temporal_population_domains": [],
           "body_locations": [
             {
               "application": {

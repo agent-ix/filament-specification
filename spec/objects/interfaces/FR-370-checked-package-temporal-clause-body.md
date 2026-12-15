@@ -3,6 +3,8 @@ id: FR-370
 title: "Checked-package temporal clause body and temporal operation identities"
 type: FR
 relationships:
+  - target: ix://agent-ix/filament-spec-language/FR-336
+    type: references
   - target: ix://agent-ix/filament-specification/FR-322
     type: specifies
   - target: ix://agent-ix/filament-specification/FR-048
@@ -455,10 +457,46 @@ node referenced from a hyperproperty quantifier Group is resolved, and its
 Group's fairness checked against the profile, by FR-402's hyperproperty step,
 not here.
 
+### Temporal population bounds
+
+Every standalone temporal clause occurrence carries the FR-322
+`temporal_population_domains` and `clause_population_bounds` groups.
+The definite population inventory and bounds apply to admitted live
+observations. The universes of FSL FR-336 continue to enumerate possible
+identities and may be larger than the maximum for a live observation.
+FR-402 body wrappers carry neither group.
+
+For an explicit object trace, preserve the existing whole-input trace shape,
+observation admission and subject binding before checking bounds. At each
+position's evaluation entry, check the admitted environment before guard,
+capture or atom evaluation, including a position whose formula would read
+no atom. A record-sample position with no object observation has no
+population count. For monitoring, preserve progress, stamp, cancellation,
+snapshot admission and role checks. Check the admitted position before
+reading its temporal letter or advancing the session. A refused position
+leaves the committed session as it was. For generated or replayed states,
+use the admitted live observation for each state entering the existing
+evaluation sequence. State construction, reconstruction, identity and
+admission keep their work charges and existing stops.
+
+Check positions in the route's existing evaluation order. At each
+position, check the sole current observation, or Before then After when
+the route supplies both as distinct observations to the clause. Apply the
+carried bound order within each observation, including a population that
+occurs in both phases. An earlier terminal stop wins over an excess at a
+later position. Existing cancellation, funding, identity and admission
+stops before the admitted-position boundary keep precedence at that
+position. Once admitted, the first count above its maximum refuses
+`cardinality_out_of_bound`/`above-maximum` with the count, `bound` of
+`[0, N]` and `collection` of `set`, before evaluating that position.
+Prior charges remain accounted. A count equal to the maximum passes this
+check.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
+| FR-370-AC-23 | Source and strict package evaluation check the same live population at each applicable observation. They agree at `N` and at `N + 1`, with two exceeded bounds, with excess only at a later position, with different Before and After counts, and with a possible-identity universe larger than every live population. Earlier cancellation, funding and semantic stops beat a later excess. At the admitted-position boundary the excess precedes guard, capture and atom work, including for a constant formula, and a refused monitored position does not advance the session. | Test |
 | FR-370-AC-1 | A `temporal`/`temporal_clause` node's body is a `filament.op.temporal.clause` application with one `temporal_profile` law, a `null` member and the six arguments over, clock, activation, captures, fairness and formula in that order; a body with arguments reordered, missing or of another term shape fails the published schema. | Test (TC-303) |
 | FR-370-AC-2 | Each of the eight interval-capable operators, `holds`, the two temporal constants and the four connectives is encoded with its own `filament.op.temporal.*` identity, the V2 schema enumerates those identities, the `temporal_formula` and `temporal_fairness` operator classes and the `temporal_interval` and `fairness` member kinds, and the operation catalog lists the `temporal` family. | Test (TC-303) |
 | FR-370-AC-3 | An interval operator carries `{lower, upper}`; a lower-bounded operator carries `{lower, upper: null}` and an unbounded operator `{kind: "temporal_interval", interval: null}`; under `filament.temporal.infinite-trace/v1` all three are admitted; under `filament.temporal.timed/v1` `null` and a timed `[a,b]` are admitted and `[a,*]` and an integer-form `[a,b]` refuse `operation-member-mismatch`; under each of the three bounded profiles only an integer `[a,b]` is admitted and `null` or `[a,*]` refuses `operation-member-mismatch`; a `null` member on an interval-capable operator refuses `operation-member-mismatch`; and `lower > upper` refuses `invalid-value` after the profile fit. | Test (TC-303) |

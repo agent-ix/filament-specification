@@ -15809,7 +15809,9 @@
         "protocol_locations",
         "dispatch_tables",
         "probabilistic_claims",
-        "body_locations"
+        "body_locations",
+        "clause_population_bounds",
+        "temporal_population_domains"
       ],
       "properties": {
         "equality_decisions": {
@@ -15842,12 +15844,100 @@
             "$ref": "#/$defs/BodySemanticLocation"
           }
         },
+        "clause_population_bounds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ClausePopulationBoundGroup"
+          }
+        },
+        "temporal_population_domains": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TemporalPopulationDomainGroup"
+          }
+        },
+        "selected_function_names": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/SelectedFunctionName"
+          }
+        },
         "use_locations": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/UseSemanticLocation"
           }
         }
+      },
+      "additionalProperties": false
+    },
+    "ClausePopulationBoundGroup": {
+      "type": "object",
+      "required": ["clause", "occurrence", "bounds"],
+      "properties": {
+        "clause": { "$ref": "#/$defs/NodeRef" },
+        "occurrence": { "$ref": "#/$defs/PopulationClaimOccurrence" },
+        "bounds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ClausePopulationBound" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "PopulationClaimOccurrence": {
+      "type": "object",
+      "required": ["role", "ordinal"],
+      "properties": {
+        "role": { "const": "claim" },
+        "ordinal": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "ClausePopulationBound": {
+      "type": "object",
+      "required": ["model", "population", "bound"],
+      "properties": {
+        "model": { "$ref": "#/$defs/Nonempty" },
+        "population": { "$ref": "#/$defs/Nonempty" },
+        "bound": { "$ref": "#/$defs/NodeRef" }
+      },
+      "additionalProperties": false
+    },
+    "TemporalPopulationDomainGroup": {
+      "type": "object",
+      "required": ["clause", "occurrence", "domains"],
+      "properties": {
+        "clause": { "$ref": "#/$defs/NodeRef" },
+        "occurrence": { "$ref": "#/$defs/PopulationClaimOccurrence" },
+        "domains": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/TemporalPopulationDomain" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "TemporalPopulationDomain": {
+      "type": "object",
+      "required": ["model", "population", "maximum"],
+      "properties": {
+        "model": { "$ref": "#/$defs/Nonempty" },
+        "population": { "$ref": "#/$defs/Nonempty" },
+        "maximum": {
+          "oneOf": [
+            { "type": "string", "pattern": "^(0|[1-9][0-9]{0,19})$" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "SelectedFunctionName": {
+      "type": "object",
+      "required": ["function", "name"],
+      "properties": {
+        "function": { "$ref": "#/$defs/NodeRef" },
+        "name": { "$ref": "#/$defs/Nonempty" }
       },
       "additionalProperties": false
     },

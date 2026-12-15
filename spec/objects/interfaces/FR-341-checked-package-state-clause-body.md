@@ -3,6 +3,8 @@ id: FR-341
 title: "Checked-package state clause body"
 type: FR
 relationships:
+  - target: ix://agent-ix/filament-specification/FR-825
+    type: references
   - target: ix://agent-ix/filament-specification/FR-322
     type: specifies
   - target: ix://agent-ix/filament-specification/FR-340
@@ -545,10 +547,33 @@ application's catalog checks, reported at the operation step in FR-322's
 order: a condition of a non-Boolean family and a `result_type` naming a
 non-Boolean node each refuse `ill_typed`/`operator-ineligible`.
 
+### Clause population bounds
+
+For each local invariant, precondition or postcondition occurrence, the producer SHALL carry
+the FR-322 "Clause population bounds" group, including the context
+population and each walked population that has a finite maximum in the
+exact FR-825 operation-contract requirement record. A context population
+can contribute a bound even if the clause has no reachability term.
+There is no additional argument to the state clause application. A state
+constraint is a method parameter under FSL FR-158 and has no FR-825 record.
+State constraints and synthetic imported-operation state nodes do not
+carry these groups.
+
+Before charging clause evaluation, the evaluator SHALL check the admitted
+observation environments in the order of the carried bounds. For each
+bound it checks current, pre and post, in that order, when those phases
+provide a distinct admitted environment. It counts the original selected
+population, independently of whether evaluation would visit a
+reachability. The first count above the maximum refuses
+`cardinality_out_of_bound`/`above-maximum`, with the count, `bound` of
+`[0, N]` and `collection` of `set`. A count equal to `N` passes this
+check. Existing intake and identity checks precede observation evaluation.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
+| FR-341-AC-29 | Through source and strict package execution, a clause over an authored context bound with no reachability evaluates alike at `N`, and at `N + 1` both routes refuse `cardinality_out_of_bound`/`above-maximum` with the same bound and count before clause evaluation. A second control has context and walked bounds, including both exceeded at once. Both routes report the same first bound and phase using the captured bound order and current/pre/post order. | Test |
 | FR-341-AC-21 | An imported operation with two kept requires and one kept ensures emits precondition positions 0 and 1 and postcondition position 0 through the existing state-clause and no-point anchor shapes. The exact selected model, original own operation, checked Boolean condition, parameter types/order and result binder survive reading and writing; no raw source parsing supplies them. Equal conditions at requires positions 0 and 1 remain different structural nodes. | Test |
 | FR-341-AC-22 | The schema admits imported_operation exactly as the closed object {position: u64}. A missing position, additional member, negative, fractional or greater-than-u64 position is malformed_wire; no implicit position is admitted. An ordinary clause without this member retains its existing shape and means no imported membership. | Test |
 | FR-341-AC-23 | An imported clause naming no operation refuses missing_declaration/missing-name through the anchor join. Imported membership on an invariant or constraint, a source-declared context, or any point-bearing clause/anchor refuses invalid_model_binding/malformed-declaration at the clause node, after earlier joins. No failure returns an admitted package. | Test |
