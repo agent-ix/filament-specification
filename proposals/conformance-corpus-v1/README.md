@@ -660,8 +660,6 @@ coverage entry. The missing facts are:
 | V1-PROT-007 | QSL-4725: the canonical `Cell-owns-Cell` relationship identity required by FR-154-AC-9 admits, but `M::owns` names no export and its full hyphenated artifact cannot be selected by source syntax. The recipe's obsolete `/relationship/owns` identity is not a lawful workaround. No related-event success is claimed. |
 | V1-PROT-017 | The verdict wire is decided: see "Decided recording-obligation wires" below (`channel-premise` entry, FR-059-AC-8 to AC-14). Not published: the corpus has no qualified recording result. |
 | V1-PROT-018 | Missing: a producer-owned path from authored files through the admitted activation relation, selected trigger and genuine immutable capture result to the selected/offered assessment inputs. A legacy Binding JSON, capture identifier or Boolean activation carries no such authority. Inactive versus recovered recording scope remains distinct. |
-| V1-PROT-019 | The `window` entry wire is decided: see "Decided recording-obligation wires" below. Per-observation `clocks` are FR-737. Native protocol capture-order and await exploration outcomes use FR-336's comparison rule below. Recording-mode vectors need a qualified result. |
-| V1-PROT-021 | The identity-contradiction pointer and `retry-bound-exceeded` violation wire are decided and implemented (FR-737-AC-3, FR-051-AC-8, FR-058-AC-7, AC-11, AC-12). Not published: no qualified recording result. |
 | V1-PROT-022 | The ordering-violation names and the `pending`/`awaiting` result are decided and implemented (FR-057-AC-9); FR-737 `commit` and `recovery` observations provide the route. Not published: no qualified recording result. |
 | V1-PROT-023 | FR-059-AC-15 and FR-736 specify each compensation attempt outcome and the separate instance recovery summary. Missing: a qualified corpus result for the full untriggered, failed-saga, retry and recovery cases. |
 | V1-PROT-024 | The `duplicate-effect` obligation kind, `duplicated` cause, deterministic witness and identity-contradiction refusal pointer are specified. Missing: a qualified corpus result for duplicate-effect and reused-key cases. |
@@ -1022,16 +1020,19 @@ The verdicts of V1-PROT-017, 019, 020, 021 and 022 are serialized by FR-059 "Rec
 (FR-059-AC-8 to AC-14, FR-056-AC-6, FR-057-AC-9, FR-058-AC-11, AC-12). The
 entries extend FSL FR-990's `obligations` of a recording-mode
 `global-conformance` item of `filament-outcome/1`; no diagnostic code is added.
-No qualified vectors for V1-PROT-017, 019, 021 and 022 are published. V1-PROT-020 has qualified positive and adverse vectors below.
+No qualified vectors for V1-PROT-017 and 022 are published. V1-PROT-019 and V1-PROT-021 have cohort-E qualified source/package pairs: PROT-019 publishes the inclusive-bound and one-over window rows, and PROT-021 publishes the retained retry labels and typed retry-bound refusal. V1-PROT-020 has qualified positive and adverse vectors below.
 [Candidate inputs and oracles](drafts/recording/README.md) are kept outside
-`complete-v1.json`. The adverse-class column records the generic protocol
-corpus rule: `refusal` by default, or the outcome category explicitly decided
-for a capability. These rows take precedence over any general class assumption.
+`complete-v1.json`. The adverse-vector-class column records the generic
+protocol corpus rule: `refusal` by default, or the vector class explicitly
+decided for a capability. The corpus class and captured CLI outcome category
+are separate fields; PROT-019's `just-outside` case, for example, captures a
+CLI outcome category of `violation`. These rows take precedence over any
+general class assumption.
 
-| Capability | Adverse outcome class | Decided wire |
+| Capability | Adverse vector class | Decided wire |
 | --- | --- | --- |
 | V1-PROT-017 | `refusal` | `channel-premise` entry at the channel's checked identity: `pending` (open), `satisfied` (closed, premise held), or `violated` with `duplicated`, `misordered`, `unexpected`, `missing` or `wrongly-correlated` by FR-059's precedence, witness ordered `[receiving, sending]`. |
-| V1-PROT-019 | `violation` | `window` entry: inside the inclusive interval `satisfied`, outside `violated` with `unexpected`, witness the one observation index; no reading `pending` (open) or `violated`/`missing` (closed). |
+| V1-PROT-019 | `just-outside` | The just-outside vector's captured CLI outcome category is `violation`; its `window` entry is inside the inclusive interval `satisfied`, outside `violated` with `unexpected`, witnessing the one observation index. Do not read `pending` (open) or `violated`/`missing` (closed). |
 | V1-PROT-020 | `incomplete` | One `compensation` entry per registration key; replay adds no entry; no `created` flag. One definition over `max_compensation_definitions` is `incomplete` with `limit-reached`, naming `conformance.max_compensation_definitions` (FR-059-AC-11). |
 | V1-PROT-021 | `refusal` | `violations` `retry-bound-exceeded` with `cause` `unexpected`; the six algebra limits as `limit-reached` over `temporal.limits.max_compensation_*`. |
 | V1-PROT-022 | `refusal` | `violations` `registration-after-commit`, `compensation-before-forward-effect`, `compensation-after-commit` with `cause` `misordered`; an open recording with a missing input is `pending` with `awaiting`, a closed one settles by absence. |

@@ -3,7 +3,8 @@
   "package": {
     "contract_version": "filament.checked-package/v2",
     "package_name": "analyze-unit",
-    "unit": "sources/source:program.fsl",
+    "unit": "sources/source/program.fsl",
+    "unit_sha256": "646b3aa0a9a0d342ca759e38254136ab23ab8c6a31a7d9d29ea49fa5be1e4771",
     "source_identity": {
       "authority": "test",
       "identity": "analyze-unit"

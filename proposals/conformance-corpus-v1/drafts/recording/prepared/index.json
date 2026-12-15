@@ -4,7 +4,7 @@
   "currently_materialized_vectors": 88,
   "results": [],
   "native_adverse_reconciliation": "NOT ACCEPTED: see sidecar; original raw criteria preserved. No active/sourceprimary/release claim.",
-  "required_class_gap": "PROT019 has no authored refusal vector. Its existing adverse case is a window violation; just-outside names the case, not the outcome class. No refusal relabel.",
+  "required_class_gap": "PROT-019 has no refusal vector. Its authored adverse vector class is just-outside; the qualified captured CLI outcome category is violation. Preserve these as separate values; no refusal relabel.",
   "inventory": [
     {
       "id": "V1-PROT-017-positive-source",
@@ -192,7 +192,7 @@
       "case": "V1-PROT-019-positive",
       "route": "source",
       "proposed_class": "positive",
-      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-COHORT-E-OUTPUT-QUALIFIED",
       "metadata_acceptance": "original-criterion-goal-preserved",
       "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
     },
@@ -202,7 +202,7 @@
       "case": "V1-PROT-019-positive",
       "route": "package",
       "proposed_class": "positive",
-      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-COHORT-E-OUTPUT-QUALIFIED",
       "metadata_acceptance": "original-criterion-goal-preserved",
       "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
     },
@@ -211,20 +211,20 @@
       "capability_id": "V1-PROT-019",
       "case": "V1-PROT-019-adverse",
       "route": "source",
-      "proposed_class": "violation",
-      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "proposed_class": "just-outside",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-COHORT-E-OUTPUT-QUALIFIED",
       "metadata_acceptance": "original-criterion-goal-preserved",
-      "class_authority": "QSL-4329 architecture ruling 2746d581: protocol adverse classes are refusal, incomplete, or violation; just-outside is a case name, not a class"
+      "class_authority": "QSL-4329 architecture ruling 532b521c: protocol adverse vector classes are refusal, incomplete, or just-outside; PROT-019 captured CLI category is violation"
     },
     {
       "id": "V1-PROT-019-adverse-package",
       "capability_id": "V1-PROT-019",
       "case": "V1-PROT-019-adverse",
       "route": "package",
-      "proposed_class": "violation",
-      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "proposed_class": "just-outside",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-COHORT-E-OUTPUT-QUALIFIED",
       "metadata_acceptance": "original-criterion-goal-preserved",
-      "class_authority": "QSL-4329 architecture ruling 2746d581: protocol adverse classes are refusal, incomplete, or violation; just-outside is a case name, not a class"
+      "class_authority": "QSL-4329 architecture ruling 532b521c: protocol adverse vector classes are refusal, incomplete, or just-outside; PROT-019 captured CLI category is violation"
     },
     {
       "id": "V1-PROT-019-unread-open-source",
@@ -392,7 +392,7 @@
       "case": "V1-PROT-021-retained-retry-labels",
       "route": "source",
       "proposed_class": "positive",
-      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-COHORT-E-OUTPUT-QUALIFIED",
       "metadata_acceptance": "original-criterion-goal-preserved",
       "class_authority": "unchanged compensation-candidates.json classification"
     },
@@ -402,7 +402,7 @@
       "case": "V1-PROT-021-retained-retry-labels",
       "route": "package",
       "proposed_class": "positive",
-      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-COHORT-E-OUTPUT-QUALIFIED",
       "metadata_acceptance": "original-criterion-goal-preserved",
       "class_authority": "unchanged compensation-candidates.json classification"
     },
@@ -412,8 +412,8 @@
       "case": "V1-PROT-021-third-distinct-attempt",
       "route": "source",
       "proposed_class": "refusal",
-      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
-      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-COHORT-E-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
       "class_authority": "unchanged compensation-candidates.json classification"
     },
     {
@@ -422,8 +422,8 @@
       "case": "V1-PROT-021-third-distinct-attempt",
       "route": "package",
       "proposed_class": "refusal",
-      "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
-      "metadata_acceptance": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION",
+      "status": "genuine-input-independent-oracle-preparation-PASSED-COHORT-E-OUTPUT-QUALIFIED",
+      "metadata_acceptance": "original-criterion-goal-preserved",
       "class_authority": "unchanged compensation-candidates.json classification"
     },
     {
@@ -1235,27 +1235,27 @@
       },
       "routes": {
         "source": {
-          "request": "inputs/V1-PROT-019-positive/source/analyze.json",
-          "recording": "inputs/V1-PROT-019-positive/source/recording.json",
-          "independent_oracle": "inputs/V1-PROT-019-positive/source/oracle.json"
+          "request": "../../../fixtures/inputs/V1-PROT-019-positive/source/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-019-positive/source/recording.json",
+          "independent_oracle": "oracles/V1-PROT-019-positive-source.json"
         },
         "package": {
-          "request": "inputs/V1-PROT-019-positive/package/analyze.json",
-          "recording": "inputs/V1-PROT-019-positive/package/recording.json",
-          "independent_oracle": "inputs/V1-PROT-019-positive/package/oracle.json",
+          "request": "../../../fixtures/inputs/V1-PROT-019-positive/package/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-019-positive/package/recording.json",
+          "independent_oracle": "oracles/V1-PROT-019-positive-package.json",
           "source_deleted": true
         }
       },
       "input_preparation": "passed both original native fixture routes",
-      "output_qualification": "UNEXECUTED",
+      "output_qualification": "QUALIFIED-COHORT-E-EXACT-CLI-STDOUT-SOURCE-PACKAGE-BYTE-IDENTICAL; see QSL-4329 comment 08900407",
       "native_goal_reconciliation": "original-criterion-goal-preserved"
     },
     {
       "case_id": "V1-PROT-019-adverse",
       "capability_id": "V1-PROT-019",
       "name": "adverse",
-      "classification": "violation",
-      "class_authority": "QSL-4329 architecture ruling 2746d581: protocol adverse classes are refusal, incomplete, or violation; just-outside is a case name, not a class",
+      "classification": "just-outside",
+      "class_authority": "QSL-4329 architecture ruling 532b521c: protocol adverse vector classes are refusal, incomplete, or just-outside; PROT-019 captured CLI category is violation",
       "authored": {
         "manifest": "prot-019/cases.json",
         "criteria": [
@@ -1268,19 +1268,19 @@
       },
       "routes": {
         "source": {
-          "request": "inputs/V1-PROT-019-adverse/source/analyze.json",
-          "recording": "inputs/V1-PROT-019-adverse/source/recording.json",
-          "independent_oracle": "inputs/V1-PROT-019-adverse/source/oracle.json"
+          "request": "../../../fixtures/inputs/V1-PROT-019-adverse/source/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-019-adverse/source/recording.json",
+          "independent_oracle": "oracles/V1-PROT-019-adverse-source.json"
         },
         "package": {
-          "request": "inputs/V1-PROT-019-adverse/package/analyze.json",
-          "recording": "inputs/V1-PROT-019-adverse/package/recording.json",
-          "independent_oracle": "inputs/V1-PROT-019-adverse/package/oracle.json",
+          "request": "../../../fixtures/inputs/V1-PROT-019-adverse/package/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-019-adverse/package/recording.json",
+          "independent_oracle": "oracles/V1-PROT-019-adverse-package.json",
           "source_deleted": true
         }
       },
       "input_preparation": "passed both original native fixture routes",
-      "output_qualification": "UNEXECUTED",
+      "output_qualification": "QUALIFIED-COHORT-E-EXACT-CLI-STDOUT-SOURCE-PACKAGE-BYTE-IDENTICAL; see QSL-4329 comment 08900407",
       "native_goal_reconciliation": "original-criterion-goal-preserved"
     },
     {
@@ -1589,19 +1589,19 @@
       },
       "routes": {
         "source": {
-          "request": "inputs/V1-PROT-021-retained-retry-labels/source/analyze.json",
-          "recording": "inputs/V1-PROT-021-retained-retry-labels/source/recording.json",
-          "independent_oracle": "inputs/V1-PROT-021-retained-retry-labels/source/oracle.json"
+          "request": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/source/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/source/recording.json",
+          "independent_oracle": "oracles/V1-PROT-021-retained-retry-labels-source.json"
         },
         "package": {
-          "request": "inputs/V1-PROT-021-retained-retry-labels/package/analyze.json",
-          "recording": "inputs/V1-PROT-021-retained-retry-labels/package/recording.json",
-          "independent_oracle": "inputs/V1-PROT-021-retained-retry-labels/package/oracle.json",
+          "request": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/package/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/package/recording.json",
+          "independent_oracle": "oracles/V1-PROT-021-retained-retry-labels-package.json",
           "source_deleted": true
         }
       },
       "input_preparation": "passed both original native fixture routes",
-      "output_qualification": "UNEXECUTED",
+      "output_qualification": "QUALIFIED-COHORT-E-EXACT-CLI-STDOUT-SOURCE-PACKAGE-BYTE-IDENTICAL; see QSL-4329 comment 08900407",
       "native_goal_reconciliation": "original-criterion-goal-preserved"
     },
     {
@@ -1644,20 +1644,20 @@
       },
       "routes": {
         "source": {
-          "request": "inputs/V1-PROT-021-third-distinct-attempt/source/analyze.json",
-          "recording": "inputs/V1-PROT-021-third-distinct-attempt/source/recording.json",
-          "independent_oracle": "inputs/V1-PROT-021-third-distinct-attempt/source/oracle.json"
+          "request": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/source/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/source/recording.json",
+          "independent_oracle": "oracles/V1-PROT-021-third-distinct-attempt-source.json"
         },
         "package": {
-          "request": "inputs/V1-PROT-021-third-distinct-attempt/package/analyze.json",
-          "recording": "inputs/V1-PROT-021-third-distinct-attempt/package/recording.json",
-          "independent_oracle": "inputs/V1-PROT-021-third-distinct-attempt/package/oracle.json",
+          "request": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/package/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/package/recording.json",
+          "independent_oracle": "oracles/V1-PROT-021-third-distinct-attempt-package.json",
           "source_deleted": true
         }
       },
       "input_preparation": "passed both original native fixture routes",
-      "output_qualification": "UNEXECUTED",
-      "native_goal_reconciliation": "PENDING-EXPLICIT-NATIVE-ADVERSE-RECONCILIATION"
+      "output_qualification": "QUALIFIED-COHORT-E-EXACT-CLI-STDOUT-SOURCE-PACKAGE-BYTE-IDENTICAL; see QSL-4329 comment 08900407",
+      "native_goal_reconciliation": "original-criterion-goal-preserved"
     },
     {
       "case_id": "V1-PROT-021-interleaving",
