@@ -43,6 +43,9 @@ code. Each expected result is a literal in the test.
 | PL-08 | Each edge's distinguishing unit compiled under its parent and its child | Holds on each edge: the parent gives `unsupported_construct` naming the parent layer and the child admits |
 | PL-09 | E1's distinguishing unit with a test-only fault that makes state core admit named predicates | Regression naming E1; verdict violation, exit 10 |
 | PL-10 | E6's distinguishing unit, a state model that writes `time M dense unit ms;`, compiled under `filament.model.complete/v1` and under `filament.temporal.complete/v1` | The parent gives `unsupported_construct`/`declaration-form` naming `filament.model.complete/v1`; the child admits; E6 holds |
+| PL-11 | A case on each of E1 to E6 whose parent result is a `not-yet-implemented` implementation gap | Unresolved on each edge; verdict unsupported, exit 21, even if the child admits |
+| PL-12 | Two cases on each of E1 to E6 with a typed-refused parent: one whose child result is a `not-yet-implemented` gap, and one whose child result is an `unsupported_projection` gap | Both cases are unresolved on each edge; verdict unsupported, exit 21 |
+| PL-13 | A case on each of E1 to E6 whose parent gives a typed refusal and whose child prohibits the form with `unsupported_construct` caused by a profile `declaration-form` or `expression-form` | Regression on each edge naming the case, edge and parent codes; verdict violation, exit 10 |
 
 ## Expected Results
 

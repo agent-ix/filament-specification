@@ -94,6 +94,12 @@ refuses with a typed refusal stays refused under the child.
 For each case, with parent result `R` and child result `C`, the first
 matching rule gives the case result:
 
+The outcome `prohibited` applies only when a side's compile refusal has
+`unsupported_construct` with a profile-caused `declaration-form` or
+`expression-form` cause naming that side's selected layer. A cause
+`not-yet-implemented` or `unsupported_projection` is an implementation gap
+classified `unsupported`, never `prohibited`.
+
 1. either side is a tool failure: tool failure;
 2. `R` is a typed refusal and `C` is a typed refusal: holds, reporting both
    sides' codes;
@@ -101,13 +107,18 @@ matching rule gives the case result:
    naming the case, the edge and `R`'s codes;
 4. `R` is a typed refusal and `C` is unsupported or incomplete: unresolved;
 5. `R` is incomplete: unresolved;
-6. otherwise: not applicable.
+6. `R` is unsupported: unresolved, because the gate cannot determine whether
+   the parent admits or refuses the unit;
+7. otherwise: not applicable.
 
-A parent that prohibits a form (`unsupported_construct` with a catalog
-cause) is FR-452's `prohibited` outcome and gives not applicable: a child may
-add forms its parent prohibits (AD-003), so this is not a typed refusal the
-child preserves. This parent prohibition is distinct from an `unsupported`
-implementation gap in FR-452, which makes a prior-run case unresolved.
+A parent prohibits a form only when it refuses with
+`unsupported_construct` caused by profile-caused `declaration-form` or
+`expression-form` naming that parent layer. Causes `not-yet-implemented` and
+`unsupported_projection` are implementation gaps, never prohibitions. A
+profile prohibition gives not applicable because a child may add forms its
+parent prohibits (AD-003). A parent implementation gap is unresolved, as is a
+child implementation gap after a typed parent refusal; in either case the
+gate cannot establish that the child preserves the parent's refusals.
 Verdict and evidence status are FR-452's; a reporting command uses its
 FR-301 exit code.
 
@@ -153,13 +164,14 @@ filament-spec-language FR-345 implements this gate.
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-453-AC-1 | On each of E1 to E6, a case whose unit the parent layer refuses with a typed refusal and the child layer admits is a regression naming the case, the edge and the parent's codes; verdict violation, exit 10. | Test (TC-414) |
-| FR-453-AC-2 | On each of E1 to E6, a case both layers refuse holds and reports both codes, and a case whose unit uses a form the parent prohibits with `unsupported_construct` and a catalog cause, then the child admits, is `prohibited` and not applicable; this does not turn a prior-run `unsupported` implementation gap into a holding result. | Test (TC-414) |
+| FR-453-AC-2 | On each of E1 to E6, a case both layers refuse holds and reports both codes, and a profile prohibition (`unsupported_construct` caused by `declaration-form` or `expression-form` naming the parent layer), then the child admits, is `prohibited` and not applicable. Causes `not-yet-implemented` and `unsupported_projection` are implementation gaps, never prohibitions. | Test (TC-414) |
 | FR-453-AC-3 | A case whose two units differ outside the identity string of their `profile` declaration is a tool failure, verdict tool failure, exit 30. | Test (TC-414) |
 | FR-453-AC-4 | A case naming a pair of layers that is not one of E1 to E6, such as state core and complete model, is a tool failure naming the case. | Test (TC-414) |
 | FR-453-AC-5 | Each of the six layers, selected alone by a `profile` declaration, admits its witness unit, and its witness item, requested with the layer's `witness_request` kind and extent once from each candidate backend by name, settles `supported` under at least one candidate; with two candidates of which one supports and one does not, the layer holds. A layer that refuses its witness, or whose item settles `supported` under no candidate, gives a regression naming the layer and the stage, or each candidate's backend identity and disposition. | Test (TC-414) |
-| FR-453-AC-6 | On each of E1 to E6, the parent prohibits the edge's distinguishing unit with `unsupported_construct` naming the parent layer and the child admits it; a parent that admits it gives a regression naming the edge, verdict violation, exit 10. | Test (TC-414) |
-| FR-453-AC-7 | On E6, the distinguishing unit, a state model whose source writes `time M dense unit ms;`, is prohibited by `filament.model.complete/v1` with `unsupported_construct`/`declaration-form` naming `filament.model.complete/v1` and the required layer `filament.temporal.complete/v1`, and is admitted under `filament.temporal.complete/v1`; E6's case over a unit both layers refuse holds, and E6's case over a unit that a fault makes the child admit gives a regression naming E6. | Test (TC-414) |
+| FR-453-AC-6 | On each of E1 to E6, the parent prohibits the edge's distinguishing unit with `unsupported_construct` caused by a profile `declaration-form` or `expression-form` naming the parent layer and the child admits it; a parent that admits it gives a regression naming the edge, verdict violation, exit 10. | Test (TC-414) |
+| FR-453-AC-7 | On E6, the distinguishing unit, a state model whose source writes `time M dense unit ms;`, is prohibited by `filament.model.complete/v1` with `unsupported_construct`/`declaration-form` caused by its profile, naming `filament.model.complete/v1` and the required layer `filament.temporal.complete/v1`, and is admitted under `filament.temporal.complete/v1`; E6's case over a unit both layers refuse holds, and E6's case over a unit that a fault makes the child admit gives a regression naming E6. | Test (TC-414) |
 | FR-453-AC-8 | `filament.temporal.complete/v1`, selected alone by a `profile` declaration, admits its witness unit, a state model with `time M dense unit ms;`, a clock field, a reset, a guard `x >= 1 ms`, a time invariant and one `invariant` clause, and the invariant clause, requested with `operation-contract` and `bounded` from each candidate backend by name, settles `supported` under at least one candidate; an empty candidate set, or a set in which every candidate settles it `unsupported`, gives a regression naming `filament.temporal.complete/v1` and the empty set or each candidate's identity and disposition. | Test (TC-414) |
+| FR-453-AC-9 | A typed-refused parent with a child compile refusal caused by a profile `declaration-form` or `expression-form` naming the child layer is a regression; a child `not-yet-implemented` or `unsupported_projection` implementation gap after a typed-refused parent is unresolved; and a parent `not-yet-implemented` implementation gap is unresolved with verdict unsupported and exit 21. A profile-prohibiting parent is not applicable. | Test (TC-414) |
 
 ## Dependencies
 

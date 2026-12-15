@@ -42,7 +42,7 @@ In machine mode, one `filament.build-inventory/v1` document on stdout:
 
 ```json
 {"format": "filament.build-inventory/v1",
- "application": {"name": "filament-specification", "version": "0.2.0"},
+ "application": {"name": "filament-spec-language", "version": "0.2.0"},
  "editions": ["1-draft"],
  "profiles": [{"identity": "filament.value.complete/v1", "requires": []}],
  "families": [{"family": "SRC", "features": ["V1-SRC-001", "V1-SRC-002"]}],
@@ -55,12 +55,16 @@ In machine mode, one `filament.build-inventory/v1` document on stdout:
 - `families`: every capability family in normative order. Each member has a
   `family` name and its `features` in ordinal order.
 - `features`: every atomic capability id in the vocabulary the build knows, in
-  normative family and ordinal order.
+  normative family and ordinal order. This is the complete known vocabulary;
+  it can include a feature the current build does not admit.
 - `consumers`: only the descriptors of providers linked into the binary, in
   ascending `backend` identity order. Each member names its `backend` and its
-  advertised `capabilities` as `(kind, mode)` pairs. A listed descriptor is
-  not a claim that the provider is available or can successfully serve a
-  request.
+  advertised `capabilities` as `(kind, mode)` pairs. This reports linked
+  descriptors only and makes no claim that a provider is available or can
+  successfully serve a request.
+
+`application.name` identifies the language implementation build, not the
+standard package. For this application it is `filament-spec-language`.
 
 With `--kind K` the document holds `format`, `application` and the one list
 `K`. In text mode each list is a heading followed by one entry per line, in
@@ -68,9 +72,11 @@ the same order. The exit status is `0`.
 
 ## Behavior
 
-The inventory is read from the tables the compiler and the registry use,
-so an entry appears exactly when the build admits it. Two invocations of
-one binary write equal bytes. A `--kind` value that names no list refuses
+The `editions` and `profiles` lists report the declarations admitted by the
+build. `features` reports the complete known vocabulary, whether or not each
+feature is admitted by this build. `consumers` reports linked descriptors and
+does not imply provider availability. Two invocations of one binary write
+equal bytes. A `--kind` value that names no list refuses
 before any output. The `version:` refusal diagnostic is written to stderr,
 stdout is empty, and the exit status is `20`; JSON mode does not move the
 diagnostic to stdout or encode it as an inventory document.
@@ -81,7 +87,7 @@ listed is refused `unknown_profile` (FR-301-AC-3).
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-560-AC-1 | `version --format json` writes one `filament.build-inventory/v1` document holding the application version and the five lists, whose `features` equal the build's complete known capability vocabulary in order and whose `families` group exactly those ids; each family member names `family`, and each consumer member names `backend` and `capabilities`; `consumers` contains only linked descriptors and does not assert availability; two invocations write equal bytes; exit `0`. | Test (TC-1240) |
+| FR-560-AC-1 | `version --format json` writes one `filament.build-inventory/v1` document holding the language implementation build identity in `application.name` and the five lists; `editions` and `profiles` equal the declarations admitted by the build; `features` equal the complete known capability vocabulary in order, including a known feature not admitted by the current build; `families` group exactly those ids; each family member names `family`, and each consumer member names `backend` and `capabilities`; `consumers` contains only linked descriptors and includes a linked-but-unavailable provider without asserting availability; two invocations write equal bytes; exit `0`. | Test (TC-1240) |
 | FR-560-AC-2 | Every identity in `profiles` is accepted by `check` when a unit's header selects it with its `requires` profiles, and no listed identity begins with `quire.`. | Test (TC-1240) |
 | FR-560-AC-3 | `version --kind profiles` writes only `format`, `application` and `profiles`; `version --kind widgets` writes a refusal diagnostic headed `version:` to stderr naming `widgets` and the five list names, writes no stdout bytes, and exits `20`, including when `--format json` is selected. | Test (TC-1240) |
 

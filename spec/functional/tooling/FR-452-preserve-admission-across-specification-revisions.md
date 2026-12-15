@@ -67,7 +67,10 @@ stage that settles it:
   including an undefined evaluation, which settles refuted with cause
   `UndefinedEvaluation{where, cause}`;
 - **prohibited**: a compile refusal whose every cause is
-  `unsupported_construct` with a catalog cause;
+  `unsupported_construct` with a profile-caused `declaration-form` or
+  `expression-form` cause naming the selected profile. Causes
+  `not-yet-implemented` and `unsupported_projection` are implementation gaps,
+  never profile prohibitions;
 - **unsupported**: an implementation gap (`unsupported_construct` with cause
   `not-yet-implemented`, or `unsupported_projection`);
 - **incomplete**: a run that reaches a caller-configurable limit;

@@ -15,10 +15,10 @@ Verify that a consumer of the standard's published files resolves the standard a
 
 ## Test Procedure
 
-In a consumer repository, run `cargo metadata --locked --format-version 1` and find the package `filament-specification-qualification`. Search the consumer's Makefile, build scripts, sources and tests for an environment-variable or filesystem-path lookup of the standard. Run the consumer's vector tests with no checkout of the standard next to the consumer.
+In consumer fixtures, run `cargo metadata --locked --format-version 1` and find the package `filament-specification-qualification` for each supported source form: a git release `tag`, a git dependency pinned to a full commit SHA with `rev`, and a registry dependency with a version requirement. Search the consumer's Makefile, build scripts, sources and tests for an environment-variable or filesystem-path lookup of the standard. Run the consumer's vector tests with no checkout of the standard next to the consumer.
 
 ## Expected Results
 
-- The package's source is a git source carrying a `tag`, or a registry.
+- The package's source is a git source carrying a release `tag`, a git source pinned by a full commit SHA with `rev`, or a registry source whose resolved package version satisfies the manifest's version requirement.
 - No lookup of the standard by environment variable or path exists.
 - The vector tests run and read every published file through the library.
