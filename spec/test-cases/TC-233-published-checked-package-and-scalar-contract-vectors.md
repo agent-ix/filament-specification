@@ -25,6 +25,8 @@ relationships:
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-271-AC-7
     type: verifies
+  - target: ix://agent-ix/filament-specification/FR-272-AC-10
+    type: verifies
   - target: ix://agent-ix/filament-specification/FR-272-AC-22
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-272-AC-23
@@ -278,7 +280,10 @@ nested application;
 and parse the native-diagnostics rows to require each cause in
 exactly its code's row and the Diagnostic schema pairing. Parse the
 `stage_limit_exceeded` and `duplicate_selection` rows of both native-diagnostics
-and FR-272 and require each to list exactly FR-272-AC-10's causes. Parse the FR-272 rows of `unknown_wire`, `unknown_required_feature`, `unknown_contract_version` and `unknown_required_capability` and the `Diagnostic` schema's pairing of `unsupported-wire` and `unsupported-feature`, and require FR-322-AC-78's one pairing. Parse the `invalid_package` cause row in FR-272 and the `Diagnostic` schema, and require `stale-node-key` in both with pairing only to `invalid_package`; a schema-valid `Diagnostic` with that cause and code admits, while the same cause paired with `invalid_semantic_graph` fails the schema (FR-272-AC-33, FR-322-AC-78). Parse the rows of the eight FR-322 reader codes in both and require FR-272-AC-22's causes and payload names, and FR-271 to hold one row for each (FR-271-AC-7). Parse
+and FR-272 and require each to list exactly FR-272-AC-10's causes. Check
+the four stage-limit payload keys and the cause each row assigns to output
+retention, E4 use-location work and storage, and I2 native-join storage.
+Parse the FR-272 rows of `unknown_wire`, `unknown_required_feature`, `unknown_contract_version` and `unknown_required_capability` and the `Diagnostic` schema's pairing of `unsupported-wire` and `unsupported-feature`, and require FR-322-AC-78's one pairing. Parse the `invalid_package` cause row in FR-272 and the `Diagnostic` schema, and require `stale-node-key` in both with pairing only to `invalid_package`; a schema-valid `Diagnostic` with that cause and code admits, while the same cause paired with `invalid_semantic_graph` fails the schema (FR-272-AC-33, FR-322-AC-78). Parse the rows of the eight FR-322 reader codes in both and require FR-272-AC-22's causes and payload names, and FR-271 to hold one row for each (FR-271-AC-7). Parse
 the `resource_exhausted` and `cancelled` rows of both and require each to list
 exactly FR-272-AC-16's causes and payload keys, and the `conflicting_declaration`
 rows to list exactly FR-272-AC-17's cause and payload keys. Parse the
@@ -824,7 +829,12 @@ machine as the declaring type is admitted with its frame, anchor and clauses,
 and a frame of either refuses each receiver-scoped member; the identical
 defect set sorted from two different collection orders yields the identical
 diagnostic; and the `stage_limit_exceeded` and `duplicate_selection` rows of
-native-diagnostics and FR-272 each list exactly FR-272-AC-10's causes, and
+native-diagnostics and FR-272 each list exactly FR-272-AC-10's causes.
+The ten stage-limit causes distinguish `output-bytes-exceeded` for
+`emit.output_bytes` from `input-bytes-exceeded`. E4 use-location work
+carries `work-budget-exceeded`. E4 use-location storage and I2 native-join
+storage carry `logical-storage-exceeded`. Both rows name `kind`, `bound`,
+`actual` and `setting` as payload keys, and
 the `resource_exhausted` and `cancelled` rows of both each list exactly
 FR-272-AC-16's causes and payload keys; the `conflicting_declaration` rows each list
 exactly FR-272-AC-17's cause and payload keys; the `invalid_capability` rows each list FR-272-AC-27's two causes and payload keys; the `runtime_invariant` rows each

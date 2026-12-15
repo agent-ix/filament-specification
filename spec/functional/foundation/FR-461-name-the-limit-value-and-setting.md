@@ -55,7 +55,7 @@ setting.
 2. **One setting name per limit.** Every configurable stage limit has one
    stable dotted name: the stage, a dot and the counter, for example
    `s1.tokens`, `s3.nodes`, `s3.work_units` or `intake.input_bytes`. The
-   counter names a resource (bytes, tokens, nodes, edges, occurrences,
+   counter names a resource (bytes, logical storage, tokens, nodes, edges, occurrences,
    diagnostics, work units or rational bits), never a depth (FR-460).
    A byte-emitting lifecycle operation names its output-byte budget with the
    operation name and the `output_bytes` counter, for example
