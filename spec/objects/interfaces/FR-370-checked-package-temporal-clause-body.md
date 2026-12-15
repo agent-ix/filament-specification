@@ -460,7 +460,7 @@ not here.
 ### Temporal population bounds
 
 Every standalone temporal clause occurrence carries the FR-322
-`temporal_population_domains` and `clause_population_bounds` groups.
+`clause_population_domains` and `clause_population_bounds` groups.
 The definite population inventory and bounds apply to admitted live
 observations. The universes of FSL FR-336 continue to enumerate possible
 identities and may be larger than the maximum for a live observation.

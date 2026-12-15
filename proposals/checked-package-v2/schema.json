@@ -15811,7 +15811,7 @@
         "probabilistic_claims",
         "body_locations",
         "clause_population_bounds",
-        "temporal_population_domains"
+        "clause_population_domains"
       ],
       "properties": {
         "equality_decisions": {
@@ -15850,10 +15850,10 @@
             "$ref": "#/$defs/ClausePopulationBoundGroup"
           }
         },
-        "temporal_population_domains": {
+        "clause_population_domains": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/TemporalPopulationDomainGroup"
+            "$ref": "#/$defs/ClausePopulationDomainGroup"
           }
         },
         "selected_function_names": {
@@ -15904,7 +15904,7 @@
       },
       "additionalProperties": false
     },
-    "TemporalPopulationDomainGroup": {
+    "ClausePopulationDomainGroup": {
       "type": "object",
       "required": ["clause", "occurrence", "domains"],
       "properties": {
@@ -15912,12 +15912,12 @@
         "occurrence": { "$ref": "#/$defs/PopulationClaimOccurrence" },
         "domains": {
           "type": "array",
-          "items": { "$ref": "#/$defs/TemporalPopulationDomain" }
+          "items": { "$ref": "#/$defs/ClausePopulationDomain" }
         }
       },
       "additionalProperties": false
     },
-    "TemporalPopulationDomain": {
+    "ClausePopulationDomain": {
       "type": "object",
       "required": ["model", "population", "maximum"],
       "properties": {

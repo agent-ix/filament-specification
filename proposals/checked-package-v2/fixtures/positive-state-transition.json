@@ -7,7 +7,7 @@
   ],
   "checked_term_data": {
     "clause_population_bounds": [],
-    "temporal_population_domains": [],
+    "clause_population_domains": [],
     "body_locations": [],
     "dispatch_tables": [],
     "equality_decisions": [],

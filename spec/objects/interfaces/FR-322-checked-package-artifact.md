@@ -1416,7 +1416,7 @@ A frame body refusal, meaning-join or canonical-order
   that a later typed read must return without repeating the producer's check.
   When present it has the required arrays `equality_decisions`,
   `protocol_locations`, `dispatch_tables`, `probabilistic_claims`,
-  `body_locations`, `clause_population_bounds` and `temporal_population_domains`.
+  `body_locations`, `clause_population_bounds` and `clause_population_domains`.
   It also admits `selected_function_names` as specified below and
   `use_locations` as specified in "Consuming-use locations". Empty arrays
   are subject to each family's coverage rule. No other member is admitted.
@@ -1987,13 +1987,15 @@ package
 ### Clause population bounds
 
 The producer SHALL write one `clause_population_bounds` group for each exact
-`claim` occurrence of a local FR-341 invariant, precondition or postcondition,
-or of a standalone FR-370 `temporal_clause`. A state constraint is an FSL
-FR-158 method parameter with no FR-825 requirement record. It, synthetic
-imported-operation state clauses and FR-402 body wrappers receive no group.
-The producer SHALL
-write one `temporal_population_domains` group for each of those temporal
-occurrences. The presence of any covered occurrence requires
+`claim` occurrence of a local FR-341 state clause or standalone FR-370
+`temporal_clause`. Synthetic imported-operation state clauses and FR-402
+body wrappers receive no group. The producer SHALL also write a
+`clause_population_domains` group for every standalone temporal clause
+and every state constraint. Those families use the census as their
+authority. A missing mandatory FR-825 record for a different clause kind
+fails admission. A state constraint is an FSL FR-158
+method parameter and gains no FR-825 record, request or obligation.
+The presence of any covered occurrence requires
 `checked_term_data` even when it has no finite population bound.
 
 Both arrays are ordered by the clause's structural key, then occurrence
@@ -2012,8 +2014,9 @@ reachability links keep their own walked type and bound, which can name a
 different node for the same population. The bound group neither changes those
 links nor changes the clause's arguments or `NodeRef`.
 
-A state group's authority is the exact admitted FR-825 operation-contract
-record for the same claim occurrence. Its finite population groups define
+A covered invariant, precondition or postcondition has exactly one admitted
+FR-825 operation-contract record for the same claim occurrence. Its finite
+population groups define
 the complete bound set. Resolve each sidecar population in its exact selected
 model's original population declarations. Its zero-based ordinal is its
 position in that document's population declarations sorted by original
@@ -2026,18 +2029,29 @@ adds original declaration identity, a node link and evaluation order. The
 FR-825 record retains its own domain-key order and remains the only scalar
 maximum authority.
 
-The third member of a `temporal_population_domains` group is `domains`,
+The third member of a `clause_population_domains` group is `domains`,
 an array of closed rows `{model, population, maximum}` in ascending original
 declaration-key order. The identity members have the same meaning as in
 `bounds`. `maximum` is the finite maximum as canonical unsigned decimal
 text in the range of `u64`, or `null` for an unbounded population. The
 producer SHALL capture the complete checked census, including unbounded
-populations. The reader SHALL verify the census by comparing the original
-identities with the selected populations whose member types equal, subtype
-or supertype the admitted `over` type, as specified in FSL FR-336. Additional
-domains are eligible only when an owning temporal rule identifies them
-through admitted clause terms. For a clause with no model population domain
-this check yields the empty census. The census is the package authority for
+populations. The reader SHALL verify the original identity coverage
+against the admitted clause and selected model declarations:
+
+- For a temporal clause, include the selected populations whose member types
+  equal, subtype or supertype the admitted `over` type, as specified in FSL
+  FR-336. Additional domains are eligible only when an owning temporal rule
+  identifies them through admitted clause terms.
+- For a state constraint, include the selected population that covers
+  its anchor context and each selected population walked or named by its
+  admitted condition. Use the same covering-population joins and
+  ambiguity rules as for an invariant (FSL FR-104, FR-365 and FR-391).
+  Include each original population identity only once. A constraint and
+  an invariant with equal conditions still have separate occurrence
+  keys and use their own authority.
+
+For a clause with no model population domain, identity coverage yields the
+empty census. The census is the package authority for
 boundedness and the maximum. The model declarations establish identity and
 coverage. The reader SHALL require exactly one bound link for each finite
 census entry and none for an unbounded entry, with the node's canonical type
@@ -2049,7 +2063,7 @@ parity checks the producer's fidelity to the authored bound.
 Within each `bounds` list, preserve the checker's evaluation order. The
 producer orders the finite bounds by authored label, preserving checker
 order for ties. This order is carried by the list, independently of
-FR-825's and the temporal census's domain ordering. The typed reader returns
+FR-825's and the census's domain ordering. The typed reader returns
 the admitted population identities and bounds in list order.
 
 The reader checks wire shape before joins. Either required array omitted
@@ -2057,7 +2071,7 @@ from a present carrier, or a malformed group, row or primitive member,
 refuses `malformed_wire` at the missing or malformed member. Older bytes
 are subject to the same mandatory fields under the existing document type.
 In the `checked_term_data` stage, after FR-825 admission, the reader SHALL
-check the temporal census before the bound links. A missing carrier for a
+check the census before the bound links. A missing carrier for a
 covered occurrence refuses `invalid_package`/`invalid-value` at
 `/checked_term_data`. A missing group or group out of order refuses at its
 required array, and a missing state authority at `/requirement_items`, with
@@ -6501,7 +6515,7 @@ the `operation_bodies` carrier; then FR-640's `probabilistic` reader
 checks; then FR-825's requirement-record step (`path_condition_frames`,
 `claim`/`value_validity` and `claim`/`operation_contract` nodes, then
 `requirement_items`); then the
-`checked_term_data` records, with temporal population domains before clause
+`checked_term_data` records, with clause population domains before clause
 bound links and admitted dispatch tables before selected function names and
 body location rows; then the `type_invariant_forms` rows and coverage
 ([FR-832](FR-832-carry-checked-type-invariant-facts.md)); then the `protocol_correlation_occurrences`
@@ -8088,7 +8102,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-674 | A protocol application whose sole `protocol_profile` operation law names B, with lock selections of that role A then B or B then A, resolves B by the full reference in both orders. An unrelated selection of that role does not change its envelope, member checks or temporal fairness interpretation. No matching selection preserves `invalid_package`/`operation-law-unselected`; a temporal-role operation law still refuses as FR-464 states. The control's separate body `temporal_profile` does not replace or add an operation law. | Test |
 | FR-322-AC-675 | Governing-profile capture, strict authentication, coverage and typed lending use their original caller work/storage owners. Selection visits, comparisons and retained-reference allocations are paid before work or storage; exact allowance admits, one short reports the first unpaid native locus and original outcome without publishing a partial profile reference or row; an already admitted package retains its facts. No fresh profile budget or refunded prefix is introduced. | Test |
 | FR-322-AC-676 | A covered state or temporal occurrence with no finite bounds carries an admitted empty `bounds` group. Missing carrier, missing array, missing group and missing finite row give their specified refusals. A same-type population swap, duplicate and a valid bound node carrying the wrong type or maximum each refuse at the offending entry. The admitted state group joins the exact FR-825 population keys and yields checker evaluation order independently of FR-825 record order. | Test |
-| FR-322-AC-677 | The temporal census accounts for every admitted overlapping population at the exact occurrence and distinguishes finite from unbounded declarations. Deleting a population from the census, deleting the census group, or removing a bound link while keeping its finite declaration refuses. Changing a census declaration to unbounded and removing its link admits when all other joins hold, recording a different package contract. | Test |
+| FR-322-AC-677 | The required census accounts for every admitted population of a standalone temporal clause or a state constraint at its exact occurrence and distinguishes finite from unbounded declarations. Deleting a population from the census, deleting the census group, or removing a bound link while keeping its finite declaration refuses. Changing a census declaration to unbounded and removing its link admits when all other joins hold, recording a different package contract. An invariant and a constraint with equal conditions have separate bound groups and authority. The constraint has no FR-825 requirement record. | Test |
 | FR-322-AC-678 | With distinct emitting-unit and selected-model identities, all admitted executable candidate body and guard handles receive their exact checker name in `selected_function_names`, including a body with no terms. The typed read gives the selected-model body or guard's original location, and base and override controls produce different results. Removing every term row of a body or guard with terms refuses at `/checked_term_data/body_locations` and names the handle and its independently stored name. Wrong handles, a term row with a swapped name, extra rows and duplicated term keys refuse. Overlapping applications in distinct functions keep their own visit ranks and paths, including repeated visits. | Test |
 
 
