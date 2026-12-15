@@ -43,6 +43,13 @@ code. Each expected result is a literal in the test.
 | PL-08 | Each edge's distinguishing unit compiled under its parent and its child | Holds on each edge: the parent gives `unsupported_construct` naming the parent layer and the child admits |
 | PL-09 | E1's distinguishing unit with a test-only fault that makes state core admit named predicates | Regression naming E1; verdict violation, exit 10 |
 | PL-10 | E6's distinguishing unit, a state model that writes `time M dense unit ms;`, compiled under `filament.model.complete/v1` and under `filament.temporal.complete/v1` | The parent gives `unsupported_construct`/`declaration-form` naming `filament.model.complete/v1`; the child admits; E6 holds |
+| PL-11 | A case on each of E1 to E6 whose parent result is a `not-yet-implemented` implementation gap | Unresolved on each edge; verdict unsupported, exit 21, even if the child admits |
+| PL-12 | Two cases on each of E1 to E6 with a typed-refused parent: one whose child result is a `not-yet-implemented` gap, and one whose child result is an `unsupported_projection` gap | Both cases are unresolved on each edge; verdict unsupported, exit 21 |
+| PL-13 | A case on each of E1 to E6 whose parent gives a typed refusal and whose child refusal has only profile-caused `unsupported_construct`/`declaration-form` or `expression-form` causes naming the child layer | Regression on each edge naming the case, edge and parent codes; verdict violation, exit 10 |
+| PL-14 | Two cases on E1 with a typed-refused parent and a child refusal containing both a profile-caused `declaration-form` cause and a `not-yet-implemented` cause, once in each cause order | Both cases are unresolved; verdict unsupported, exit 21, regardless of cause order |
+| PL-15 | Two cases on E1 with a typed-refused parent and a child refusal containing both `not-yet-implemented` and `ill_typed`, once in each cause order | Both cases hold and report the parent and child typed-refusal codes; the child preserves both causes; verdict success, exit 0 |
+| PL-16 | Two cases on E1 with a typed-refused parent and a child refusal containing both `not-yet-implemented` and `runtime_invariant`, once in each cause order | Both cases are tool failures; verdict tool failure, exit 30 |
+| PL-17 | Two cases on E1 with a typed-refused parent and a child result containing both `not-yet-implemented` and a caller `stage_limit_exceeded` cause, once in each cause order | Both cases are unresolved as incomplete; verdict incomplete, exit 22 |
 
 ## Expected Results
 

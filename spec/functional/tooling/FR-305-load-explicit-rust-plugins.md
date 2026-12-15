@@ -40,7 +40,9 @@ implementation of the provider trait, linked into the binary, or an executable t
 operating-system process and speaks the `filament.plugin-wire/v1` wire
 ([FR-462](FR-462-speak-the-plugin-wire.md)). The host loads no dynamic
 library. An installed plugin is a trusted program, like any program the user
-installs, and runs with the user's own authority. A first-party provider,
+installs, and runs with the user's own authority. This requirement does not
+promise plugin purity or sandboxing; FR-331's tool classification governs the
+provider's declared tool properties. A first-party provider,
 one the producer runs as its own engine, such as a FSL engine or the Kani
 backend that `filament-contract-codegen` implements, registers through the same
 provider boundary, linked or as a process, and is not a plugin.
@@ -49,8 +51,11 @@ provider boundary, linked or as a process, and is not a plugin.
 
 - **Registration.** The registry is built from the compile-time providers
   linked into the binary and the plugin processes the caller names, each
-  giving its FR-331 manifest (a process plugin in its `hello` frame). Every
-  manifest becomes a backend descriptor by the same conversion. A plugin
+  giving its FR-331 manifest (a process plugin in its `hello` frame). The
+  host's registration call states the provider party, including whether it is
+  first-party or a third-party plugin; the manifest does not declare its
+  author or party. Every manifest becomes a backend descriptor by the same
+  conversion. A plugin
   cannot alter admission, source identity or native meaning: the front end
   takes no registry (FR-339-AC-3).
 - **Negotiation.** An item reaches a process plugin only when FR-290
@@ -82,6 +87,8 @@ provider boundary, linked or as a process, and is not a plugin.
 | FR-305-AC-2 | A plugin `proved` result settles `proved` with the plugin's backend identity and the certification `trusted`, and the rendered outcome shows `trusted` beside the verdict. | Test (TC-225) |
 | FR-305-AC-3 | Malformed, oversized, timed-out or crashing plugin output settles each affected item `failed` or `incomplete` with its typed cause, never a verdict, and items routed elsewhere are unaffected. | Test (TC-225) |
 | FR-305-AC-4 | A plugin counterexample settles `refuted` only when replay reproduces it; a counterexample replay does not reproduce settles `inconclusive`. | Test (TC-225) |
+| FR-305-AC-5 | FR-331 tool classification describes a provider's declared tool properties; neither registration nor process execution promises plugin purity or sandboxing, and the plugin runs with the user's authority. | Inspection |
+| FR-305-AC-6 | The host-side registration call identifies whether a provider is first-party or a third-party plugin, and the FR-331 manifest carries no author or party field from which a plugin can identify itself. | Inspection |
 
 ## Dependencies
 
