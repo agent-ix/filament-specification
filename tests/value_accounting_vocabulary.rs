@@ -1,16 +1,82 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Agent-IX
 
-//! The complete charge-point vocabulary of `filament.value.accounting/v1`
-//! (FR-461-AC-9): the published spelling list equals the spellings the
-//! definition's ordered table declares, so a one-sided change fails.
+//! The published charge-point vocabulary and the diagnostic causes that
+//! distinguish stage limits from accounting charges.
 
-use ix_trace_rs::trace;
 use filament_specification::VALUE_ACCOUNTING_CHARGE_POINT_VECTORS;
+use ix_trace_rs::trace;
 use serde_json::Value;
 use std::collections::BTreeSet;
 
 const DEFINITION: &str = include_str!("../proposals/filament-v1/definitions/value-accounting.md");
+
+#[trace("TC-233", "FR-272-AC-10")]
+#[test]
+fn tc_233_stage_limits_keep_distinct_output_and_storage_causes() {
+    const REQUIREMENT: &str =
+        include_str!("../spec/objects/foundation/FR-272-typed-diagnostic-cause.md");
+    let expected = [
+        "diagnostic-count-exceeded",
+        "edge-count-exceeded",
+        "input-bytes-exceeded",
+        "logical-storage-exceeded",
+        "node-count-exceeded",
+        "occurrence-count-exceeded",
+        "output-bytes-exceeded",
+        "rational-bits-exceeded",
+        "token-count-exceeded",
+        "work-budget-exceeded",
+    ];
+    let criterion = REQUIREMENT
+        .lines()
+        .find(|line| line.starts_with("| FR-272-AC-10 |"))
+        .expect("stage-limit criterion");
+    let mut listed: Vec<_> = criterion
+        .split_once("list exactly ")
+        .unwrap()
+        .1
+        .split_once(" and name ")
+        .unwrap()
+        .0
+        .split('`')
+        .skip(1)
+        .step_by(2)
+        .collect();
+    listed.sort_unstable();
+    assert_eq!(listed, expected);
+
+    // The definition starts its payload after a semicolon, FR-272 in a
+    // separate column. Mentions in examples cannot supply a missing cause.
+    for text in [filament_specification::NATIVE_DIAGNOSTICS, REQUIREMENT] {
+        let row = |code: &str| {
+            let prefix = format!("| `{code}` |");
+            let mut rows = text.lines().filter_map(|line| line.strip_prefix(&prefix));
+            let row = rows.next().unwrap_or_else(|| panic!("missing {code}"));
+            assert!(rows.next().is_none(), "duplicate {code}");
+            row.split_once([';', '|']).expect("cause and payload")
+        };
+        let (causes, payload) = row("stage_limit_exceeded");
+        let mut actual: Vec<_> = causes.split('`').skip(1).step_by(2).collect();
+        actual.sort_unstable();
+        assert_eq!(actual, expected);
+        assert_eq!(row("duplicate_selection").0.trim(), "`duplicate-identity`");
+        for field in ["kind", "bound", "actual", "setting"] {
+            assert!(payload.contains(&format!("`{field}`:")), "missing {field}");
+        }
+        for (cause, setting) in [
+            ("output-bytes-exceeded", "emit.output_bytes"),
+            ("logical-storage-exceeded", "emit.use_location_storage"),
+            ("logical-storage-exceeded", "i2.native_join_storage"),
+            ("work-budget-exceeded", "emit.use_location_work_units"),
+        ] {
+            assert!(
+                payload.contains(&format!("`{cause}` for `{setting}`")),
+                "{setting}"
+            );
+        }
+    }
+}
 
 #[trace("TC-233", "FR-272-AC-19")]
 #[test]
