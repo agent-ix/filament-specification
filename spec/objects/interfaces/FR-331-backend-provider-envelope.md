@@ -1273,6 +1273,23 @@ probabilistic engine's is `exact_prob`.
   `contract-counterexample` ([FR-485](../../functional/ir-proof/FR-485-check-operation-contract-items.md)
   "Counterexample"): `{type, obligation, violated, bound, executions}`. `backend` and `request_index` are the originating
   run identity.
+- For an [FR-347](../../functional/analysis/FR-347-admit-inductive-verification.md)
+  induction of property `P` with base `B`, step `S` and rank `O`, the item
+  SHALL retain the claim locus of `P`. The counterexample SHALL retain its
+  selected `backend` and original `request_index` and use FR-197
+  `assignments`. The reader SHALL resolve the parameter nodes from the
+  selected checked induction's declaration references. Exactly the sole
+  parameter node of `B` identifies a base failure. Exactly the two parameter
+  nodes of `S` identify a step failure. The reader SHALL bind each value by
+  node identity, regardless of assignment order. Any other node set is
+  invalid, including the parameter of `P`. The reader SHALL reject it
+  without repairing or rebinding the assignments. No further field
+  identifies the part.
+  Before settling `refuted`, native replay SHALL validate the typed values
+  in their declared domains and establish `B(x) ∧ ¬P(x)` for the base, or
+  `S(x,y) ∧ P(x) ∧ ¬P(y)` with `O(x) < O(y)` for the step, where `x` is
+  the smaller argument and `y` the next. A false property at `y` alone
+  cannot establish a step failure.
 - A state-graph item has one result entry over all of its claim's instances
   (FR-390). When that entry is not `proved` and is the record of an instance of
   a clause with an `over` parameter, it carries `instance`, the FR-393

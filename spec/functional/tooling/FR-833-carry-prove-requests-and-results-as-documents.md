@@ -128,6 +128,14 @@ outcomes under FR-300.
   kind, backend and unavailable emission, with no request frame written.
   Generation alone never establishes a proof; counterexamples are replayed
   before a `refuted` settlement as FR-331 requires.
+- **Induction counterexamples.** For source and checked-package requests,
+  `prove` SHALL preserve the selected property claim locus, backend and
+  original request index through the same FR-347 replay as `analyze`.
+  [FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md)
+  "Artifacts, counterexamples and accounting" determines the failed part
+  from the exact base or step parameter nodes. A counterexample from a
+  different selection or one that fails that replay SHALL NOT settle the
+  item `refuted`.
 - **Limits and configuration.** Request `limits`, item limits, diagnostic
   grants and `deadline_ms` retain FR-520's ownership and defaults.
   `--provider-config` names only
