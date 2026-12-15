@@ -1636,7 +1636,24 @@
     "FrameTargetMembers": {
       "allOf": [
         {"$ref": "#/$defs/ReplayTargetMembers"},
-        {"required": ["frame_operation"]}
+        {
+          "required": ["frame_operation"],
+          "properties": {
+            "frame_operation": {
+              "properties": {
+                "object": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$",
+                  "not": {"pattern": "\\s"}
+                },
+                "operation": {
+                  "$ref": "urn:filament:checked-package:v2#/$defs/Identifier",
+                  "not": {"pattern": "\\s"}
+                }
+              }
+            }
+          }
+        }
       ]
     },
     "FrameRequestTarget": {

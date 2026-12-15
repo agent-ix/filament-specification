@@ -8,7 +8,10 @@ that function package does not establish a checked frame. The transcript is
 synthetic and the zero budgets are structural values only.
 
 `packet.json` spells all eleven retained packet members and all five payload
-members. `changes.json` spells every change variant and both link differences.
+members, with two distinct ordered profiles and declared domains.
+`changes.json` spells every change variant and both link differences.
+`input-source.json` carries two ordered canonical parameter-keyed assignments;
+their NodeId shapes do not establish semantic parameter binding.
 The tests mutate one valid shape at a time for structural refusals, preserve
 every output member and canonicalize through the existing JCS owner.
 

@@ -1,0 +1,7 @@
+{
+  "kind": "input",
+  "assignments": [
+    {"parameter":{"package":"test/predicates","path":["scalar_type","integer"],"ordinal":0},"value":{"kind":"integer","decimal":"-7"}},
+    {"parameter":{"package":"test/predicates","path":["scalar_type","boolean"],"ordinal":0},"value":{"kind":"boolean","value":true}}
+  ]
+}

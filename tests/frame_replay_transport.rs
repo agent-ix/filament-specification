@@ -17,6 +17,9 @@ const PACKET: &str =
 const CHANGES: &str = include_str!(
     "../proposals/conformance-corpus-v1/fixtures/frame-replay-structural/changes.json"
 );
+const INPUT_SOURCE: &str = include_str!(
+    "../proposals/conformance-corpus-v1/fixtures/frame-replay-structural/input-source.json"
+);
 const DUPLICATE: &[u8] = include_bytes!(
     "../proposals/conformance-corpus-v1/fixtures/frame-replay-structural/duplicate-member.json"
 );
@@ -55,7 +58,16 @@ fn fixture() -> Value {
     request["source"] = packet["source"].clone();
     request["obligation_identity"] = packet["obligation_identity"].clone();
     request["backend"] = json!("structural-fixture-only");
-    request["declared_domains"] = json!([]);
+    request["profile_selections"] = packet["profile_selections"].clone();
+    assert_eq!(
+        request["declared_domains"][0],
+        packet["declared_domains"][0]
+    );
+    request["declared_domains"]
+        .as_array_mut()
+        .unwrap()
+        .push(packet["declared_domains"][1].clone());
+    assert_eq!(request["declared_domains"], packet["declared_domains"]);
     request["byte_provision"] = json!([
         {"authority":"outer-model-label","identity":"not-the-package-key","bytes_path":"frame-replay-structural/model.semantic-ir.json"},
         {"authority":"frame-structural","identity":"attemptUpdate","bytes_path":"frame-replay-structural/invocation.json"},
@@ -95,7 +107,7 @@ fn every_change_and_source_preserves_the_complete_packet_shape() {
     for change in changes.as_array().unwrap() {
         for source in [
             json!({"kind":"witness","transcript":"<<<assertion|structural_frame|wire_shape_only|>>>"}),
-            json!({"kind":"input","assignments":[]}),
+            parsed(INPUT_SOURCE),
         ] {
             let mut value = fixture();
             value["envelope"]["family_payload"]["change"] = change.clone();
@@ -120,6 +132,38 @@ fn every_change_and_source_preserves_the_complete_packet_shape() {
                 roundtrip, value,
                 "original keys, optional presence and order survive JCS"
             );
+            for side in ["request", "envelope"] {
+                assert_eq!(
+                    roundtrip[side]["profile_selections"],
+                    json!([
+                        {"profile":"zeta","value":"filament.model.complete/v1"},
+                        {"profile":"alpha","value":"filament.value.complete/v1"}
+                    ])
+                );
+                let domains = &roundtrip[side]["declared_domains"];
+                assert_eq!(domains.as_array().unwrap().len(), 2);
+                assert_eq!(domains[0]["domain"]["kind"], "node");
+                assert_eq!(domains[0]["domain"]["node"]["package"], "test/predicates");
+                assert_eq!(
+                    domains[0]["bound"],
+                    json!({"kind":"integer_range","lower":"0","upper":"9"})
+                );
+                assert_eq!(domains[1]["domain"]["kind"], "population");
+                assert_eq!(domains[1]["domain"]["ordinal"], "1");
+                assert_eq!(
+                    domains[1]["bound"],
+                    json!({"kind":"cardinality","maximum":"17"})
+                );
+                if roundtrip[side]["source"]["kind"] == "input" {
+                    assert_eq!(
+                        roundtrip[side]["source"]["assignments"],
+                        json!([
+                            {"parameter":{"package":"test/predicates","path":["scalar_type","integer"],"ordinal":0},"value":{"kind":"integer","decimal":"-7"}},
+                            {"parameter":{"package":"test/predicates","path":["scalar_type","boolean"],"ordinal":0},"value":{"kind":"boolean","value":true}}
+                        ])
+                    );
+                }
+            }
         }
     }
 }
@@ -203,6 +247,32 @@ fn target_sentinels_and_family_specific_members_refuse_wrong_shapes() {
     let schema = validator("FrameReplayRequest");
     let base = fixture();
     assert!(schema.is_valid(&base), "the unmutated request must admit");
+    for (member, malformed) in [
+        ("operation", "bad.name"),
+        ("operation", "step\n"),
+        ("operation", ""),
+        ("object", "Config..ConfigVersion"),
+        ("object", ".ConfigVersion"),
+        ("object", "ConfigVersion."),
+        ("object", "Config.ConfigVersion\n"),
+        ("object", "9Config.Version"),
+    ] {
+        for (request, envelope) in [(true, false), (false, true), (true, true)] {
+            let mut value = base.clone();
+            if request {
+                value["request"]["replay_target"]["members"]["frame_operation"][member] =
+                    json!(malformed);
+            }
+            if envelope {
+                value["envelope"]["replay_target"]["frame_operation"][member] = json!(malformed);
+            }
+            assert_refuses(
+                &schema,
+                &value,
+                &format!("{member}={malformed:?}, R={request}, E={envelope}"),
+            );
+        }
+    }
     for (path, wrong) in [
         ("/format", json!("native-replay/1")),
         ("/request/replay_target/arguments", json!(true)),
@@ -285,6 +355,27 @@ fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
     for wrong in [json!("added"), json!({"kind":"changed"})] {
         link["envelope"]["family_payload"]["change"]["difference"] = wrong;
         assert_refuses(&schema, &link, "closed tagged link difference");
+    }
+    let mut input = base;
+    input["request"]["source"] = parsed(INPUT_SOURCE);
+    input["envelope"]["source"] = parsed(INPUT_SOURCE);
+    assert!(
+        schema.is_valid(&input),
+        "the populated Input pair must admit"
+    );
+    for side in ["request", "envelope"] {
+        for (member, malformed) in [
+            ("value", json!({"kind":"integer","decimal":"-07"})),
+            ("parameter", json!("positional-0")),
+        ] {
+            let mut value = input.clone();
+            value[side]["source"]["assignments"][0][member] = malformed;
+            assert_refuses(
+                &schema,
+                &value,
+                &format!("{side} malformed assignment {member}"),
+            );
+        }
     }
 }
 
