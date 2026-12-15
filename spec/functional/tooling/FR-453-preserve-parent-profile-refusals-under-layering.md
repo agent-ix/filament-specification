@@ -47,10 +47,11 @@ distinguishing unit and each layer one witness unit.
 ## Outputs
 
 One case result per case, one result per edge for its distinguishing unit,
-one result per layer for its witness unit, one verdict for the run and its
-FR-301 exit code, as
+one result per layer for its witness unit, and one typed verdict for the run,
+as
 [FR-452](FR-452-preserve-admission-across-specification-revisions.md)
-reports them.
+reports them. A command that reports the verdict uses FR-301's exit code;
+the library returns typed result data and has no process exit status.
 
 ## Behavior
 
@@ -103,9 +104,12 @@ matching rule gives the case result:
 6. otherwise: not applicable.
 
 A parent that prohibits a form (`unsupported_construct` with a catalog
-cause) gives not applicable: a child may add forms its parent prohibits
-(AD-003), so a prohibition is not a refusal the child preserves. Verdict,
-exit code and evidence status are FR-452's.
+cause) is FR-452's `prohibited` outcome and gives not applicable: a child may
+add forms its parent prohibits (AD-003), so this is not a typed refusal the
+child preserves. This parent prohibition is distinct from an `unsupported`
+implementation gap in FR-452, which makes a prior-run case unresolved.
+Verdict and evidence status are FR-452's; a reporting command uses its
+FR-301 exit code.
 
 ### Each layer is a subset users pick
 
@@ -149,7 +153,7 @@ filament-spec-language FR-345 implements this gate.
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-453-AC-1 | On each of E1 to E6, a case whose unit the parent layer refuses with a typed refusal and the child layer admits is a regression naming the case, the edge and the parent's codes; verdict violation, exit 10. | Test (TC-414) |
-| FR-453-AC-2 | On each of E1 to E6, a case both layers refuse holds and reports both codes, and a case whose unit uses a form the parent prohibits and the child admits is not applicable. | Test (TC-414) |
+| FR-453-AC-2 | On each of E1 to E6, a case both layers refuse holds and reports both codes, and a case whose unit uses a form the parent prohibits with `unsupported_construct` and a catalog cause, then the child admits, is `prohibited` and not applicable; this does not turn a prior-run `unsupported` implementation gap into a holding result. | Test (TC-414) |
 | FR-453-AC-3 | A case whose two units differ outside the identity string of their `profile` declaration is a tool failure, verdict tool failure, exit 30. | Test (TC-414) |
 | FR-453-AC-4 | A case naming a pair of layers that is not one of E1 to E6, such as state core and complete model, is a tool failure naming the case. | Test (TC-414) |
 | FR-453-AC-5 | Each of the six layers, selected alone by a `profile` declaration, admits its witness unit, and its witness item, requested with the layer's `witness_request` kind and extent once from each candidate backend by name, settles `supported` under at least one candidate; with two candidates of which one supports and one does not, the layer holds. A layer that refuses its witness, or whose item settles `supported` under no candidate, gives a regression naming the layer and the stage, or each candidate's backend identity and disposition. | Test (TC-414) |

@@ -28,8 +28,10 @@ revision refuses, and SHALL never report an unresolved case as holding.
 
 A corpus of revision pairs. Each pair is two complete-V1 source revisions of
 one specification, with equal FR-202 document identity, one named `prior`
-and the other `superseding` by the corpus, and a set of cases. The two
-revision labels may be equal or differ; the gate does not read them. A case
+and the other `superseding` by the corpus, and a set of cases. A
+source-provision label, such as a `RawSourceRef` path, locates a revision but
+is not its FR-202 document identity. The gate does not read that metadata or
+use it to determine the `prior` and `superseding` roles. A case
 is one selected clause, Boolean function or operation frame with its input,
 run against each revision in one build, against the same domain packages and
 libraries.
@@ -37,7 +39,9 @@ libraries.
 ## Outputs
 
 One case result per case (holds, regression, unresolved, not applicable or
-tool failure), one verdict for the run and its FR-301 exit code.
+tool failure) and one typed verdict for the run. A command that reports the
+verdict uses FR-301's exit code for it; a library operation returns the
+verdict as typed data and has no process exit status.
 
 ## Behavior
 
@@ -112,7 +116,7 @@ classification of each compile and run result into the outcomes above.
 | FR-452-AC-1 | A pair whose superseding revision tightens one clause, with one case the prior admits and the superseding refuses, reports exactly that case as a regression, verdict violation, exit 10; the pair's other cases hold. | Test (TC-413) |
 | FR-452-AC-2 | A pair whose superseding revision drops the selected clause reports the case as holding; a pair whose superseding revision drops a selected function reports a regression. | Test (TC-413) |
 | FR-452-AC-3 | A case whose superseding result is unsupported, and one whose superseding run reaches its work limit, are reported unresolved, with verdicts unsupported (exit 21) and incomplete (exit 22), and neither is reported as holding. | Test (TC-413) |
-| FR-452-AC-4 | Swapping a pair's revision labels while keeping its `prior` and `superseding` naming gives the same case results. | Test (TC-413) |
+| FR-452-AC-4 | Swapping the pair's `RawSourceRef` paths while keeping the same revision contents and its `prior` and `superseding` roles gives the same case results. | Test (TC-413) |
 | FR-452-AC-5 | A case whose prior revision fails to compile with a typed refusal, and a pair whose two revisions differ in document identity, are each a tool failure naming the case or pair; verdict tool failure, exit 30. A case whose prior compile is unsupported is unresolved, not a tool failure. | Test (TC-413) |
 | FR-452-AC-6 | A case whose prior run is refused at evaluation is not applicable, whatever the superseding run gives. | Test (TC-413) |
 | FR-452-AC-7 | A case the prior revision admits and whose superseding evaluation is undefined (settled refuted with cause `UndefinedEvaluation`) is a regression. | Test (TC-413) |
