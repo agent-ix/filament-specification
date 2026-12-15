@@ -33,6 +33,7 @@ const TOOL: &[&str] = &["V1-PROT-027", "V1-PROT-028"];
 /// Public `fsl analyze` pairs asserted by the corpus and runtime readers.
 const ANALYZED: &[&str] = &[
     "V1-PROT-006",
+    "V1-PROT-007",
     "V1-PROT-012",
     "V1-PROT-013",
     "V1-PROT-014",

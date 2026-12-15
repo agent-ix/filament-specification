@@ -57,9 +57,10 @@ fn request(row: &Value, files: &[(&str, &str)], format: &str) -> Value {
 
 #[test]
 #[trace("FR-311-AC-1", "FR-336-AC-1", "FR-336-AC-18")]
-fn four_command_routes_have_exact_runtime_coverage() {
+fn command_routes_have_exact_runtime_coverage() {
     let corpus = fixture();
     for (capability, operation, count) in [
+        ("V1-PROT-007", "analyze", 2),
         ("V1-RUN-004", "monitor", 2),
         ("V1-RUN-021", "run", 2),
         ("V1-TEMP-019", "run", 2),
@@ -72,6 +73,23 @@ fn four_command_routes_have_exact_runtime_coverage() {
             .filter(|p| p["capability_id"] == capability)
             .collect();
         assert_eq!(primary.len(), 1, "{capability}");
+        assert!(
+            corpus["coverage"]["consumer_rollups"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|rollup| {
+                    rollup["consumer_type"] == "runtime"
+                        && rollup["capability_ids"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .filter(|id| *id == capability)
+                            .count()
+                            == 1
+                }),
+            "{capability} belongs to the runtime rollup"
+        );
         assert_eq!(
             primary[0]["applicability"]["consumer_types"],
             json!(["runtime"])
@@ -261,11 +279,116 @@ fn document<'a>(row: &'a Value, id: &str) -> &'a Value {
     // Plan and lowering were captured with the outer stdout LF, while
     // analyze was captured directly from the command's byte result.
     let mut bytes = jcs_canonicalize(value).unwrap();
-    if !id.starts_with("V1-TEMP-025-") {
+    if row["subject"]["operation"] == "run" {
         bytes.push(b'\n');
     }
     assert_eq!(std::str::from_utf8(&bytes).unwrap(), captured, "{id}");
     value
+}
+
+#[test]
+#[trace("FR-336-AC-1", "FR-051-AC-9", "FR-836-AC-1")]
+fn related_send_replay_retains_the_failed_node_and_annotation() {
+    let corpus = fixture();
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("proposals/conformance-corpus-v1/fixtures/inputs");
+    let mut traces = Vec::new();
+    for class in ["positive", "refusal"] {
+        let id = format!("V1-PROT-007-{class}");
+        let row = vector(&corpus, &id);
+        let dir = format!("prot-007/{class}");
+        let body = request(
+            row,
+            &[
+                ("source", &format!("{dir}/order.native")),
+                ("input", &format!("{dir}/positive.json")),
+                ("model", &format!("{dir}/run-012-model.json")),
+                ("object-context", &format!("{dir}/run-012-start.json")),
+                ("bytes", &format!("{dir}/trace.json")),
+            ],
+            "native-analyze/1",
+        );
+        let read = |name: &str| std::fs::read(root.join(&dir).join(name)).unwrap();
+        let json = |name: &str| serde_json::from_slice::<Value>(&read(name)).unwrap();
+        assert_eq!(body["models"][0]["source"]["file"], "run-012-model.json");
+        assert_eq!(
+            body["documents"],
+            json!([{"file":"run-012-start.json"},{"file":"trace.json"}])
+        );
+        let source = String::from_utf8(read("order.native")).unwrap();
+        assert!(source.contains("relationship Owns = M::owns;"));
+        assert!(source.contains("send Placed via Order as (placed: Ack) related by Owns (k, k)"));
+        let snapshot = json("run-012-start.json");
+        assert_eq!(snapshot["identity"], body["source_observation"]);
+        let extent = &snapshot["relationships"][0];
+        assert_eq!(
+            extent["relationship"],
+            "ix://test/fill/relationship/Cell-owns-Cell"
+        );
+        assert_eq!(extent["complete"], true);
+        let model = json("run-012-model.json");
+        assert!(model["types"].as_array().unwrap().iter().any(|ty| {
+            ty["relationships"].as_array().is_some_and(|links| {
+                links
+                    .iter()
+                    .any(|link| link["identity"] == extent["relationship"])
+            })
+        }));
+        let cell = &body["subject"]["protocol"]["over"]["reference"];
+        assert_eq!(
+            cell,
+            &json!({"key":"c","population":"ix://test/fill/cells"})
+        );
+        let trace = json("trace.json");
+        assert_eq!(trace["format"], "filament.protocol-trace/v1");
+        assert_eq!(
+            trace["identity"],
+            json!({"authority":"test","identity":"order-trace"})
+        );
+        assert_eq!(
+            body["items"],
+            json!([{"claim":"Flow","kind":"finite-replay","trace":trace["identity"]}])
+        );
+        assert_eq!(trace["prefix"].as_array().unwrap().len(), 1);
+        assert_eq!(trace["prefix"][0]["transition"]["node"], "Main/Placed");
+        let outcome = document(row, &id);
+        let item = &outcome["items"][0];
+        assert_eq!(item["request"]["trace"], trace["identity"]);
+        let record = &item["record"];
+        if class == "positive" {
+            assert_eq!(extent["instances"], json!([{"source":cell,"target":cell}]));
+            assert_eq!(outcome["category"], "success");
+            assert_eq!(record["result"], "proved");
+            assert_eq!(record["certification"], "certified");
+            assert_eq!(record["steps"], 1);
+            assert_eq!(
+                record["basis"],
+                json!({"type":"bounded-complete","depth":1})
+            );
+        } else {
+            assert_eq!(extent["instances"], json!([]));
+            assert_eq!(outcome["category"], "refusal");
+            assert_eq!(record["result"], "declined");
+            assert_eq!(
+                record["diagnostic"],
+                json!({
+                    "code":"invalid_runtime_input","cause":"invalid-value",
+                    "detail":{"position":0,"node":"Main/Placed","relationship":"Owns"}
+                })
+            );
+            let stale = vector(&corpus, "V1-PROT-025-refusal");
+            assert_eq!(
+                stale["expected"]["value"]["items"][0]["record"]["diagnostic"]["detail"],
+                json!({"position":0})
+            );
+        }
+        traces.push(trace);
+    }
+    let positive = &traces[0]["prefix"][0];
+    let refusal = &traces[1]["prefix"][0];
+    assert_eq!(positive["transition"], refusal["transition"]);
+    assert_eq!(positive["send_record"], refusal["send_record"]);
+    assert_ne!(positive["post_state"]["key"], refusal["post_state"]["key"]);
 }
 
 #[test]
