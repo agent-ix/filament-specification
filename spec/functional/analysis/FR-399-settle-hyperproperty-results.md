@@ -50,7 +50,7 @@ stopped, settlement method, and counterexample where refuted.
 
 ## The witness set of a `∀∃` clause
 
-For an HP-3 clause and a tuple of universal paths, the witness set `X_j` at
+For an infinite-trace HP-3 clause and a tuple of universal paths, the witness set `X_j` at
 joint position `j` holds every pair (existential tuple of model states, state
 of the body's safety automaton) reachable along a matched existential prefix.
 The safety automaton is the Büchi automaton of the body with every state of
@@ -71,6 +71,30 @@ closed computation that replay repeats.
 
 ## Verdicts
 
+For event-position false-extension the following finite search rules take
+precedence over the fair-tuple, cycle, induction and witness-set conditions
+below. Admission, instancing, limits, undefined evaluation and replay failure
+keep their usual outcomes. HP-4 remains unsupported.
+
+- For HP-2 and HP-6, the analyzer SHALL check the body on every matched
+  tuple of closed finite executions, using visible positions for HP-6.
+  For HP-3 it SHALL check that each universal tuple satisfying `μ_U` has a
+  closed existential completion satisfying `μ_E` and the body. The match
+  reads only the steps specified by
+  [FR-395](FR-395-analyze-hyperproperties-over-behaviours.md#semantics).
+- For HP-2 and HP-3 a non-empty `μ_U` with no matching closed universal tuple
+  settles `inconclusive`, `unsettled`, `vacuous-match`. HP-6 retains its
+  position-0 prefix. For HP-2, HP-3 and HP-6 a completed nonvacuous search without a
+  violation settles `proved`, `closed-scope`. Covering the body's horizon
+  closes a path. A search depth that leaves the decision open gives
+  `bound-reached` when no refutation was found.
+- A false matched tuple for HP-2 or HP-6, or a matched universal tuple for
+  HP-3 for which the search exhausts all completions without success,
+  settles `refuted`, `decisive-counterexample` only after replay. Replay
+  reads the closed traces without loops and repeats the failed completion
+  search for HP-3. HP-5 instead uses the closed witness and trap rules of
+  [FR-396](FR-396-classify-hyperproperty-forms.md#single-existential-claims).
+
 | Outcome | FR-360 label | FR-243 basis | Cause or evidence |
 | --- | --- | --- | --- |
 | Exhaustive check completed with no violation: HP-1 every tuple true; HP-2 no fair accepting cycle of the self-composition; HP-3 no reachable empty `X` with a cycle fair for every universal variable; HP-6 no reachable bad projected prefix | `proved` | `closed-scope` | exhaustive, or reduced with its reductions |
@@ -84,9 +108,9 @@ closed computation that replay repeats.
 | A run limit, meter or time budget stopped the run | `failed` with execution `resource-incomplete` | `unavailable` | FR-331 result `incomplete` with cause `limit-reached{limit, value, setting}` |
 | The caller cancelled the run | `failed` with execution `resource-incomplete` | `unavailable` | FR-331 result `incomplete` with cause `cancelled{source}` |
 | The backend's own wall-clock limit expired, or the backend overran the request's `deadline_ms` | `failed` with execution `resource-incomplete` | `unavailable` | FR-331 result `incomplete` with cause `timed-out` |
-| HP-4, or a clause over `behaviours` under a profile other than infinite-trace | `unsupported` | `unavailable` | `unsupported_projection`/`unsupported-requested-capability` |
+| HP-4, or a clause over `behaviours` under a profile other than infinite-trace or event-position false-extension | `unsupported` | `unavailable` | `unsupported_projection`/`unsupported-requested-capability` |
 
-A **matched fair universal tuple of an instance is established** exactly when the
+Under infinite-trace a **matched fair universal tuple of an instance is established** exactly when the
 run carries, for that instance, a tuple of fair lasso behaviours, one per
 universal variable, that `μ_U` matches at every joint step, and that tuple
 replays: each lasso replays as a behaviour of its subject, every conjunct of
@@ -154,7 +178,7 @@ quantifier order and then by the automaton or witness-set component. At one
 tuple or product state, an undefined evaluation precedes a false body, since
 the evaluation that has no value is reached first.
 
-`bound-reached` means: for HP-2 and HP-3, no counterexample whose universal
+`bound-reached` means: for infinite-trace HP-2 and HP-3, no counterexample whose universal
 lasso has at most the maximum depth of joint steps; for HP-1, no
 counterexample whose executions all leave states at depth below it; for HP-6,
 no counterexample of at most that many moves. `match-undetermined` and
@@ -203,11 +227,11 @@ steps and automaton states for hyper items.
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-399-AC-1 | Each outcome row settles exactly its listed FR-360 label, FR-243 basis and cause, a stopped run `incomplete` with `limit-reached` and a cancelled run `incomplete` with `cancelled{source}`, and each label matches exactly one FR-360 member with its FR-241, FR-242 and FR-243 combination. | Test (TC-338, TC-339, TC-340, TC-342) |
-| FR-399-AC-2 | An HP-3 clause is refuted exactly when a fair universal tuple reaches an empty witness set; on the leaky vault `X_1` is empty, and on the secure vault every `X` is a singleton and the clause is proved. | Test (TC-339) |
+| FR-399-AC-2 | Under infinite-trace an HP-3 clause is refuted exactly when a fair universal tuple reaches an empty witness set. On the leaky vault `X_1` is empty, and on the secure vault every `X` is a singleton and the clause is proved. | Test |
 | FR-399-AC-3 | An HP-3 run whose witness set reaches `max_witness_set` stops and settles `incomplete` with cause `limit-reached` naming `max_witness_set`, its value and its setting, the engine's stop record exposing the count reached, one past the value; a request that sets none runs under the provider's published default. | Test (TC-339) |
 | FR-399-AC-4 | An HP-1 run that reaches `max_relation_tuples` stops and settles `incomplete` with cause `limit-reached` naming the limit, its value and its setting, the engine's stop record exposing the count reached, one past the value; a request that sets none runs under the provider's published default. | Test (TC-343) |
-| FR-399-AC-5 | A match refused at a reachable joint step settles `inconclusive` with `match-undetermined`. A clause with a non-empty `μ_U` and no matched fair universal tuple established settles `inconclusive` with `vacuous-match`, both when no such tuple exists and when an inductive HP-2 proof closes for an instance with no matched tuple established; with a matched tuple of that instance established, the same inductive proof settles `proved`, `decisive-witness`. Neither cause settles `proved`. | Test (TC-340) |
-| FR-399-AC-6 | A run that completes every depth up to the maximum with no violation settles `inconclusive` with `bound-reached` naming the depth, never `proved`. | Test (TC-338) |
+| FR-399-AC-5 | A match refused at a reachable joint step settles `inconclusive` with `match-undetermined`. Under infinite-trace a clause with a non-empty `μ_U` and no matched fair universal tuple established settles `inconclusive` with `vacuous-match`, both when no such tuple exists and when an inductive HP-2 proof closes for an instance with no matched tuple established. With a matched tuple of that instance established, the same inductive proof settles `proved`, `decisive-witness`. Neither cause settles `proved`. | Test |
+| FR-399-AC-6 | A run that completes every depth up to the maximum with no violation but leaves the decision open settles `inconclusive` with `bound-reached` naming the depth, never `proved`. | Test |
 | FR-399-AC-7 | A refutation settles only after its counterexample replays; a counterexample that fails replay settles `inconclusive` with `replay-parity` or `replay-refused`. | Test (TC-345) |
 | FR-399-AC-8 | A body that evaluates undefined at a reachable joint step settles `refuted`, basis `decisive-counterexample`, cause `undefined-evaluation` whose `where` names the variable tuple, the joint position, each component's state key and the expression's locus and whose `cause` names the catalogued reason, after its `undefined` counterexample replays to the same undefined value. | Test (TC-348) |
 | FR-399-AC-9 | With a violation and an undefined evaluation both reachable, the reported refutation is the first in canonical order: the first false or undefined tuple in the product of canonical edge orders for HP-1, and the first violating or undefined product state in canonical breadth-first order for HP-2, HP-3 and HP-6. | Test (TC-348) |
@@ -216,6 +240,7 @@ steps and automaton states for hyper items.
 | FR-399-AC-12 | An HP-2 k-induction outcome at depth 1 whose step query has a counterexample, one whose solver returns `unknown` at depth 1, and one whose solver stops for a resource internal to it that no request limit names each settle `inconclusive`, `unsettled`, cause `induction-not-closed{depth: 1}`, never `proved`; a run stopped by a limit the request names settles `failed` with execution `resource-incomplete`, FR-331 `incomplete`, `limit-reached` naming that limit, one ended by the caller's own deadline settles `incomplete`, `cancelled{source: deadline}`, and one whose backend overruns the request's `deadline_ms` settles `incomplete`, `timed-out`, each never `induction-not-closed` (the order of FR-363 "Undecided k-induction runs"). | Test (TC-340) |
 | FR-399-AC-13 | An HP-2 k-induction outcome at depth 1 whose solver stops at `max_solver_steps` 1000 settles `failed` with execution `resource-incomplete`, FR-331 `incomplete`, `limit-reached{limit: max_solver_steps, value: 1000, setting: smt.max_solver_steps}`; one stopped at `max_solver_time` 5 settles `limit-reached{limit: max_solver_time, value: 5, setting: smt.max_solver_time}`, never `timed-out`; neither is ever `induction-not-closed`. | Test (TC-340) |
 | FR-399-AC-14 | The instancing outcomes come in order across all parameters: a missing universe with an empty list of initial states returns `requires-bound`; bounded universes with an empty list settle `no-initial-state`, never `no-instance`, also when only one of two aliases' subjects has the empty list; two records of one universe key with different types in one parameter's overlapping populations refuse `invalid_runtime_input`/`conflicting-identity`, also when another parameter has no admitted key, while a subject with an empty list settles `no-initial-state` before it; and a subject with an initial state, no conflicting identity and no admitted key settles `no-instance`. | Test (TC-340) |
+| FR-399-AC-15 | Under event-position false-extension, a nonvacuous HP-3 clause settles `proved`, `closed-scope` when every matched universal tuple has a satisfying matched completion. A matched universal tuple with no such completion settles `refuted`, `decisive-counterexample` after replay confirms exhaustion. No fair cycle is required. | Test |
 
 ## Dependencies
 
