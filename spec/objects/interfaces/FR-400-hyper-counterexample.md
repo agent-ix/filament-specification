@@ -25,7 +25,7 @@ relationships:
 
 ## Description
 
-When a hyper or step-relation model claim is refuted, the producer SHALL
+When a hyper or step-relation model claim is refuted by a trace tuple, the producer SHALL
 encode its counterexample as one `HyperCounterexample` value below, serialized
 with RFC 8785 JCS, and the reader SHALL refuse a value that breaks a rule
 below before any replay runs.
@@ -43,7 +43,8 @@ below before any replay runs.
   terminal stutter step is instead the whole object
   `{"type":"terminal-stutter"}`, with no `transition` or `post_state` member;
   its post-state is its pre-state.
-  In a `projected` counterexample every step, of either form, also carries
+  In a `projected` counterexample or a `closed` counterexample with
+  `align skip`, every step also carries
   `"mark":"skipped"` or `"mark":"visible"`.
 - **HyperTrace** — `{"type":"hyper-trace","variable":"<ident>","alias":"<ident>","initial":"<decimal>","steps":[<HyperStep>, ...]}`:
   the trace variable (or execution variable), its subject's model alias, the
@@ -58,9 +59,10 @@ below before any replay runs.
 
 | `kind` | Form | `traces` | Extra members |
 | --- | --- | --- | --- |
-| `lockstep` | HP-2 | one per universal variable, in quantifier order, all with the same number of steps | `loop_entry`: the joint position at which every component's loop re-enters |
-| `witness-exhausted` | HP-3 | one per universal variable, in quantifier order, all with the same number of steps | `loop_entry` as above; `position`: the first joint position at which the witness set is empty |
-| `projected` | HP-6 | one per universal variable, in quantifier order, every trace with the same number `L` of visible steps, total lengths free | none; `trace_position` is projected position `L` |
+| `lockstep` | infinite-trace HP-2 | one per universal variable, in quantifier order, all with the same number of steps | `loop_entry`: the joint position at which every component's loop re-enters |
+| `witness-exhausted` | infinite-trace HP-3 | one per universal variable, in quantifier order, all with the same number of steps | `loop_entry` as above; `position`: the first joint position at which the witness set is empty |
+| `projected` | infinite-trace HP-6 | one per universal variable, in quantifier order, every trace with the same number `L` of visible steps, total lengths free | none; `trace_position` is projected position `L` |
+| `closed` | event-position false-extension HP-2, HP-3 and HP-6 | one closed finite trace per universal variable in quantifier order, with no existential traces. Step counts may differ. HP-6 retains every step with its mark. | none |
 | `step-tuple` | HP-1 | one per execution variable, in binding order: a finite path from an initial state to the execution's pre-state, then the execution's transition as its last step | none |
 | `undefined` | any | one per trace or execution variable of the clause, universal and existential, in quantifier or binding order: a finite path from an initial state to the state the undefined evaluation reads | `undefined`: the `UndefinedEvaluation` below; `trace_position` is the joint position at which the body, a match, or a guard, the `terminal when` predicate or a state constraint of a component's subject evaluates undefined |
 
@@ -87,6 +89,17 @@ below before any replay runs.
 
 `trace_position` names the failing joint position. Every decimal is `0` or
 `[1-9][0-9]*`.
+
+**Closed finite executions.** In V1 the native boundary alone carries
+`closed` evidence. The external provider contract has no such kind. The
+producer SHALL write exactly `type`, `kind`, `instance`, `traces` and
+`trace_position`. Every binding remains in `instance`, including those for
+existential subjects, with the universe key encoded as
+`{"type":"string","value":"<key>"}`. For HP-2 and HP-6, `trace_position`
+is the position of the violation, counting visible steps for HP-6. For HP-3
+it is the greatest failure position among matched completions, or `"0"`
+when none matched. A single-existential witness or trap uses
+[FR-393](FR-393-state-graph-evidence.md) instead.
 
 **Paths of an `undefined` counterexample.** The paths need not have equal step
 counts. When a `μ_U` has no value on a joint step out of a state of an HP-3
@@ -124,8 +137,11 @@ member:
   name or alias;
 - `lockstep` or `witness-exhausted` traces of unequal step counts, or a
   `loop_entry` or `position` beyond them;
-- a `projected` trace with a step that has no `mark`, or traces with unequal
-  visible counts; a `mark` on a step of any other kind;
+- a `closed` counterexample outside the listed profile and forms, or one
+  containing a terminal-stutter step, `loop_entry` or `position`;
+- unequal visible counts in a `projected` tuple, a missing `mark` on any
+  step of a `projected` or projection-aligned `closed` tuple, or a `mark`
+  on a step of any other tuple;
 - a malformed stutter: a terminal-stutter step followed by a step that is not
   a terminal-stutter step, or a terminal-stutter step in a `step-tuple`
   trace. Whether a terminal-stutter step's pre-state is terminal is a replay
@@ -146,12 +162,13 @@ member:
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-400-AC-1 | Each of the five kinds serializes and reads back byte-identically under RFC 8785 JCS with exactly its members. | Test (TC-345, TC-348) |
+| FR-400-AC-1 | Each of the six kinds serializes and reads back byte-identically under RFC 8785 JCS with exactly its members at the native boundary. | Test |
 | FR-400-AC-2 | A `lockstep` and a `witness-exhausted` counterexample carry equal step counts and one `loop_entry`; a `witness-exhausted` one also carries `position`; a `projected` one carries per-step marks and equal visible counts; a `step-tuple` one carries one prefix-plus-transition trace per execution and no `loop_entry`. | Test (TC-338, TC-339, TC-343, TC-344) |
 | FR-400-AC-4 | An `undefined` counterexample carries its `undefined-evaluation` value (variables, joint position, state keys, locus and catalogued reason, with one component and, for a guard, its transition identity when a subject's expression has no value) and reads back with it. `variables` and `state_keys` hold one entry per trace for a body or match locus, however many universal variables the clause has, and one entry for a guard, `terminal when` predicate or state constraint locus. | Test (TC-345, TC-348) |
 | FR-400-AC-3 | `lockstep` or `witness-exhausted` traces of unequal step count, mismatched variables or aliases, a misplaced or out-of-range `loop_entry` or `position`, a missing or misplaced `mark`, a terminal-stutter step followed by a non-stutter step or placed in a `step-tuple` trace, an `undefined` kind whose carried value is missing or mismatched, and an out-of-range `initial` each refuse as `invalid_runtime_input`/`invalid-value` before replay. | Test (TC-345) |
 | FR-400-AC-5 | The paths of an `undefined` counterexample may differ in step count. For an undefined `μ_U` on an HP-3 joint step the universal paths include the step and the existential paths end at its pre-state, one step short, with `trace_position` the position the step enters; for an HP-6 clause the unmarked paths hold their skipped steps and `trace_position` is the projected position; each `state_keys` entry is the key of the last state of its path, a short existential path's being its pre-state's. | Test (TC-348) |
 | FR-400-AC-6 | A counterexample whose `instance` names a key that is not admitted for its parameter, omits or adds a parameter, misnames one or lists two parameters in the wrong order refuses as `invalid_runtime_input`/`invalid-value` before replay. | Test (TC-345) |
+| FR-400-AC-7 | A native event-position HP-3 counterexample with one universal and one existential variable carries `kind` `closed`, all instance bindings, only the universal trace and a decimal `trace_position`. Adding `loop_entry` or `position` is refused. Removing `loop_entry` from an infinite-trace `lockstep` or `witness-exhausted` counterexample is also refused. | Test |
 
 ## Dependencies
 

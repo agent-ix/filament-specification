@@ -54,25 +54,29 @@ runs.
   `{"type":"instance","parameter":<parameter>,"key":<key>}`. For a clause with
   one object parameter (a state-graph clause's `over` parameter, or the one
   object parameter of a single-existential claim (FR-396)), `parameter` is
-  that parameter's identifier and `key` is the bound object's universe key in
+  that parameter's identifier and `key` is the bound object's reference in
   FR-181 typed canonical form. For a clause with no object parameter,
   `parameter` and `key` are both `null`; neither member is ever `null` without
   the other, and neither is omitted. For a single-existential claim with two
-  or more object parameters, `instance` is instead the FR-400 `Instance` list,
-  one entry per object parameter in declaration order.
+  or more object parameters, `instance` is instead a list of
+  `{"parameter":<parameter>,"key":<key>}` bindings in declaration order,
+  each with the same typed reference spelling.
 - **WitnessSource** — exactly one of
   `{"type":"sampled","seed":"<decimal>","trace_index":"<decimal>"}`,
   `{"type":"explored"}` or `{"type":"unrolled","depth":"<decimal>"}`.
 - **GraphEvidence** — exactly one of four arms, each carrying `instance`:
   - `{"type":"graph-evidence","arm":"witness","instance":<Instance>,"paths":[{"path":<ModelPath>,"source":<WitnessSource>}, ...]}`
-    — one entry per initial state of the subject, ordered by `initial`, each
-    path ending at a node where `P` holds. For a single-existential claim
-    with a temporal body ([FR-396](../../functional/analysis/FR-396-classify-hyperproperty-forms.md))
-    each entry also carries `"loop_entry":"<decimal>"`, the position at which
-    the path's last step closes its loop, so the path is a lasso; no other
-    form carries `loop_entry`;
+    — one entry per initial state of the subject, ordered by `initial`.
+    A state predicate `P` holds at the end of its path. A single-existential
+    claim ([FR-396](../../functional/analysis/FR-396-classify-hyperproperty-forms.md))
+    reads the body over the path. Under infinite-trace each such entry also
+    carries `"loop_entry":"<decimal>"`, the position at which the path's last
+    step closes its loop. Only that form carries `loop_entry`. Under
+    event-position false-extension each entry contains exactly a closed
+    finite `path` and `"source":{"type":"explored"}`.
   - `{"type":"graph-evidence","arm":"trap","instance":<Instance>,"stem":<ModelPath>}`
-    — `stem` ends at the trap node;
+    — `stem` ends at the trap node. For an event-position single-existential
+    trap it names the initial state and carries `"steps":[]`.
   - `{"type":"graph-evidence","arm":"path-pair","instance":<Instance>,"stem":<ModelPath>,"first":[<step>, ...],"second":[<step>, ...]}`
     — `stem` ends at a node where `X` holds, and `first` and `second` are two
     step sequences from that node, each ending at its first `Y` node;
@@ -128,6 +132,9 @@ runs.
 Every decimal is `0` or `[1-9][0-9]*`.
 
 ## Envelope and identity
+
+Event-position single-existential witnesses and traps are native evidence
+only in V1. They use the same `instance` and item evidence rules above.
 
 `GraphEvidence` travels in the witness envelope of the replay boundary with
 its own model-graph replay-source arm, distinct from the backend-transcript
@@ -188,6 +195,7 @@ member:
 | FR-393-AC-6 | The evidence of a single-existential claim with two object parameters carries `instance` as a two-entry list in declaration order and reads back byte-identically; a one-entry list, the single-parameter form, a swapped order and a tuple that is not an instance of the item each refuse `invalid_runtime_input`/`invalid-value` before replay. | Test (TC-335) |
 | FR-393-AC-7 | A `proved` single-existential item with two instances `p` then `q` carries `evidence` as an array of exactly two `witness` arms, the first with `instance` `{"type":"instance","parameter":"v","key":<p's key>}` and the second with `<q's key>`, and the array reads back byte-identically; an empty array, a bare object, an array of one, an array in the order `q`, `p`, an array repeating `p`, an array holding a `trap` arm, and an array on a `refuted` item each refuse `invalid_runtime_input`/`invalid-value` before replay. | Test (TC-335, TC-431) |
 | FR-393-AC-8 | The evidence of a clause with no object parameter carries `instance` as `{"type":"instance","parameter":null,"key":null}` and reads back byte-identically. An `instance` with a null `parameter` and a typed `key`, and one with a `parameter` identifier and a null `key`, are refused by the `GraphEvidence` schema and by the reader; the null pair on a clause with an object parameter is refused by the reader. Each reader refusal is `invalid_runtime_input`/`invalid-value` before replay. | Test (TC-335, TC-431) |
+| FR-393-AC-9 | A native event-position single-existential proof from a sole initial state carries one explored path with `initial` `"0"` and no `loop_entry`. A trap there has a stem with `initial` `"0"` and empty steps. The reader refuses a loop on the finite path or a missing loop on an infinite-trace single-existential witness. | Test |
 
 ## Dependencies
 

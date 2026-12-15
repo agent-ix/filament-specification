@@ -44,8 +44,9 @@ cause `limit-reached{limit, value, setting}` or `cancelled`, or a refusal
 
 Replay recompiles the package, re-admits each subject and refuses, before any
 trace re-executes, a counterexample whose `instance` is not one of the clause's
-instances over those subjects (FR-400). It checks the match and
-each trace's fairness, and runs with no engine or solver present. Each trace re-executes from the initial state its `initial` index names
+instances over those subjects (FR-400). It checks the match and, under
+infinite-trace, each trace's fairness. Replay runs with no engine or solver
+present. Each trace re-executes from the initial state its `initial` index names
 through its subject's FR-181 transition relation. A step is refused when its
 transition is not enabled, or when a terminal-stutter step appears at a
 state that is not terminal; a `lockstep` or `witness-exhausted` trace is refused when its
@@ -58,8 +59,20 @@ pre-state proves not to be terminal is a refused step here.
 
 ## Replay rules
 
+For a native `closed` tuple, replay SHALL check each path independently
+under its trace variable's event-position binding. The path ends at a terminal
+state before the body's horizon or exactly at the horizon. Under `align skip`
+the marks must agree with the listed operations, the horizon counts visible
+steps and the path ends as soon as it covers that horizon. Replay refuses
+a path cut short at an enabled state or prolonged beyond the horizon. It
+applies false extension and the missing-step match rule of
+[FR-395](FR-395-analyze-hyperproperties-over-behaviours.md#semantics) without
+adding steps, closing a loop or checking fairness.
+
 | Kind | Checks after re-execution | Reproduces when |
 | --- | --- | --- |
+| `closed` HP-2 or HP-6 | Check the universal match and evaluate the bounded body on the closed tuple, projected for HP-6. | The body is false at the carried `trace_position`. |
+| `closed` HP-3 | Check the universal match and repeat the search over closed existential executions under `max_states` and `max_witness_set`, checking the existential match and the body. | No satisfying matched completion exists and the recomputed failure position equals `trace_position`. |
 | `lockstep` | `μ_U` at every joint step, the loop's closing step included; each trace's fairness set on its own loop | the body, evaluated over the tuple by tuple evaluation, is false |
 | `witness-exhausted` | as `lockstep`, without evaluating the body; then recompute `X_0` to `X_position` along the universal traces from the existential subjects and the safety automaton, under the request's `max_witness_set` | `X_position` is empty and every earlier `X` is non-empty |
 | `projected` | each `skipped` mark names a listed operation and each `visible` mark an unlisted one; the visible counts are equal; `μ_U` at every joint visible step | the body, evaluated three-valued over the joint projected prefix, is false |
@@ -71,7 +84,8 @@ pre-state proves not to be terminal is a refused step here.
   `invalid_runtime_input`/`invalid-value`, naming the joint position or the
   trace, and SHALL settle the item `inconclusive` with `replay-refused`.
 - When the reproducing condition fails after every check passes (the body
-  true, a recomputed `X_position` non-empty, a projected prefix not false, or
+  true, a satisfying closed completion found, a different closed failure
+  position, a recomputed `X_position` non-empty, a projected prefix not false, or
   an `undefined` evaluation that is defined or differs from the carried value
   in state, locus or reason),
   the replay boundary SHALL settle the item `inconclusive` with
@@ -125,6 +139,7 @@ reachability prefix is involved.
 | FR-401-AC-9 | A well-formed terminal-stutter step whose pre-state is not terminal settles `inconclusive` with `replay-parity`. | Test (TC-345) |
 | FR-401-AC-10 | An `undefined` counterexample whose paths differ in step count, that of an `align skip` clause with unmarked paths that each hold a skipped step and a position that counts visible steps and that of an HP-3 `μ_U` with its existential paths one step short, is refused as `unsupported_construct`/`not-yet-implemented`, settles no result and is not replayed as a lockstep counterexample. | Test (TC-345) |
 | FR-401-AC-11 | A counterexample whose `instance` is not one of the clause's instances over the supplied subjects is refused as `invalid_runtime_input`/`invalid-value` before any trace re-executes, and settles no `refuted` item. | Test (TC-345) |
+| FR-401-AC-12 | Native replay reproduces a closed universal refutation from two traces and a closed HP-3 refutation from its universal trace alone. A shortened path that still enables steps before the horizon is refused. A satisfying completion or a different failure position gives `inconclusive`, `replay-parity`. | Test |
 
 ## Dependencies
 

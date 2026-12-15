@@ -5,11 +5,19 @@ type: TC
 relationships:
   - target: ix://agent-ix/filament-specification/FR-191
     type: verifies
+  - target: ix://agent-ix/filament-specification/FR-393
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-394
+    type: verifies
   - target: ix://agent-ix/filament-specification/FR-395
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-396
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-399
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-400
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-401
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-397
     type: verifies
@@ -32,7 +40,9 @@ before engine selection. For HB-14 through HB-18, bind `ep` to
 `filament.temporal.event-position.false-extension/v1`, use the secure vault
 with the sole initial state `(1, 0)` unless specified, and run the negotiated
 item to completion. Record its form, extent and verdict. Replay each witness,
-trap and refutation under the same profile.
+trap and refutation under the same profile. Round-trip the native evidence
+through the canonical reader and compare the bytes. Check each mutation
+below against a fresh copy.
 
 ## Vectors
 
@@ -63,3 +73,23 @@ Every admitted vector binds exactly its aliases, variables, instances and
 fairness sets. HB-08 settles unsupported at negotiation without an engine run.
 The closed cases reproduce their verdicts without a loop or terminal stutter.
 Every source refusal reports its specified location.
+
+### Native event-position evidence
+
+- HB-15's refutation carries `type` `hyper-counterexample`, `kind` `closed`,
+  `instance` `[{"parameter":"v","key":{"type":"string","value":"v"}}]`
+  and `traces` for `a` then `b`, both with alias `V` and initial index
+  `"0"`. The traces ending after `step(1)` replay without a terminal stutter.
+- HB-17's refutation carries the same instance, only the `a` trace with
+  two steps and `trace_position` `"0"`. Replay exhausts the completions.
+  Removing its last step leaves an enabled state and replay refuses the
+  shortened trace. Changing only `trace_position` to `"1"` gives
+  `replay-parity`. Adding `position` or `loop_entry` fails the shape check.
+- HB-18's proof carries an array of one `graph-evidence` witness with
+  `instance` `{"type":"instance","parameter":"v","key":<typed reference to v>}`.
+  Its sole `paths` entry has `source` `{"type":"explored"}` and a
+  `model-path` with `initial` `"0"` and two steps. The refutation instead
+  carries one `graph-evidence` trap with that instance and
+  `stem` `{"type":"model-path","initial":"0","steps":[]}`. Both reproduce.
+  Adding `loop_entry` to the witness entry fails the shape check, as does
+  removing it from an infinite-trace single-existential witness.
