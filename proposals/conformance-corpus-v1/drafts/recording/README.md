@@ -128,10 +128,11 @@ validation on both routes.
 
 The published PROT-020 equal-replay and definitions-one-over vectors use the
 same input tree as their cohort-C producer receipts: the corpus-owned files in
-`../../fixtures/inputs/V1-PROT-020-*`. In `prepared/corpus.json`, those vector
-paths resolve from the prepared root through `../../../fixtures/inputs/`; the
-prepared `SHA256SUMS` records hashes for those exact paths. The independent
-oracle sidecars remain under `prepared/oracles/`.
+`../../fixtures/inputs/V1-PROT-020-*`. The corresponding `prepared/corpus.json`
+vectors and `prepared/index.json` routes resolve these input paths from the
+prepared root through `../../../fixtures/inputs/`; the index routes reference
+the independent oracle sidecars under `prepared/oracles/`. The prepared
+`SHA256SUMS` records hashes for the shared input paths and oracle sidecars.
 
 ## Qualification work
 

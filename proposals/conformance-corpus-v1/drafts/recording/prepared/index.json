@@ -1434,14 +1434,14 @@
       },
       "routes": {
         "source": {
-          "request": "inputs/V1-PROT-020-equal-replay/source/analyze.json",
-          "recording": "inputs/V1-PROT-020-equal-replay/source/recording.json",
-          "independent_oracle": "inputs/V1-PROT-020-equal-replay/source/oracle.json"
+          "request": "../../../fixtures/inputs/V1-PROT-020-equal-replay/source/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-020-equal-replay/source/recording.json",
+          "independent_oracle": "oracles/V1-PROT-020-equal-replay-source.json"
         },
         "package": {
-          "request": "inputs/V1-PROT-020-equal-replay/package/analyze.json",
-          "recording": "inputs/V1-PROT-020-equal-replay/package/recording.json",
-          "independent_oracle": "inputs/V1-PROT-020-equal-replay/package/oracle.json",
+          "request": "../../../fixtures/inputs/V1-PROT-020-equal-replay/package/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-020-equal-replay/package/recording.json",
+          "independent_oracle": "oracles/V1-PROT-020-equal-replay-package.json",
           "source_deleted": true
         }
       },
@@ -1534,14 +1534,14 @@
       },
       "routes": {
         "source": {
-          "request": "inputs/V1-PROT-020-definitions-one-over/source/analyze.json",
-          "recording": "inputs/V1-PROT-020-definitions-one-over/source/recording.json",
-          "independent_oracle": "inputs/V1-PROT-020-definitions-one-over/source/oracle.json"
+          "request": "../../../fixtures/inputs/V1-PROT-020-definitions-one-over/source/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-020-definitions-one-over/source/recording.json",
+          "independent_oracle": "oracles/V1-PROT-020-definitions-one-over-source.json"
         },
         "package": {
-          "request": "inputs/V1-PROT-020-definitions-one-over/package/analyze.json",
-          "recording": "inputs/V1-PROT-020-definitions-one-over/package/recording.json",
-          "independent_oracle": "inputs/V1-PROT-020-definitions-one-over/package/oracle.json",
+          "request": "../../../fixtures/inputs/V1-PROT-020-definitions-one-over/package/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-020-definitions-one-over/package/recording.json",
+          "independent_oracle": "oracles/V1-PROT-020-definitions-one-over-package.json",
           "source_deleted": true
         }
       },

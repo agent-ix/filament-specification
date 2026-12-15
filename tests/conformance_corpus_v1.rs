@@ -272,6 +272,10 @@ fn prepared_prot020_receipts_reuse_portable_corpus_inputs() {
         "../proposals/conformance-corpus-v1/drafts/recording/prepared/corpus.json"
     ))
     .expect("prepared corpus JSON");
+    let index: Value = serde_json::from_str(include_str!(
+        "../proposals/conformance-corpus-v1/drafts/recording/prepared/index.json"
+    ))
+    .expect("prepared index JSON");
     let prepared_root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("proposals/conformance-corpus-v1/drafts/recording/prepared");
     let fixture_inputs = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -313,6 +317,44 @@ fn prepared_prot020_receipts_reuse_portable_corpus_inputs() {
                 .join(format!("inputs/V1-PROT-020-{case}"))
                 .exists(),
             "PROT-020 {case} has no copied prepared input tree"
+        );
+    }
+
+    for (case_id, route_name) in [
+        ("V1-PROT-020-equal-replay", "source"),
+        ("V1-PROT-020-equal-replay", "package"),
+        ("V1-PROT-020-definitions-one-over", "source"),
+        ("V1-PROT-020-definitions-one-over", "package"),
+    ] {
+        let case = index["cases"]
+            .as_array()
+            .expect("prepared case index")
+            .iter()
+            .find(|case| case["case_id"] == case_id)
+            .unwrap_or_else(|| panic!("{case_id} index record exists"));
+        let route = &case["routes"][route_name];
+        for field in ["request", "recording"] {
+            let path = Path::new(route[field].as_str().expect("route path"));
+            let fixture_relative = path
+                .strip_prefix("../../../fixtures/inputs")
+                .unwrap_or_else(|_| panic!("{case_id}/{route_name} {field} uses shared fixtures"));
+            let resolved = prepared_root.join(path);
+            let published = fixture_inputs.join(fixture_relative);
+            assert!(resolved.is_file(), "{case_id}/{route_name} {field} exists");
+            assert_eq!(
+                resolved.canonicalize().expect("index route resolves"),
+                published.canonicalize().expect("published fixture exists")
+            );
+        }
+        let oracle_path = Path::new(
+            route["independent_oracle"]
+                .as_str()
+                .expect("independent oracle path"),
+        );
+        assert!(oracle_path.starts_with("oracles"));
+        assert!(
+            prepared_root.join(oracle_path).is_file(),
+            "{case_id}/{route_name} oracle sidecar exists"
         );
     }
 }
