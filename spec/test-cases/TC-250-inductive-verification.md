@@ -38,6 +38,11 @@ sibling with distinct parameter nodes of the same types.
    parameter, add an extra node, substitute the parameter of `P` for that
    of `B`, supply a Boolean for an integer, and substitute the sibling's
    evidence. Also vary the backend and original request index independently.
+5. Keep the valid step bindings `x = 0` and `y = 1` from case 2 and change
+   only the rank of 1 to zero. Both arguments now have rank zero.
+6. Restore case 2's rank and bindings. Repeat the assignment of 0 to the
+   smaller parameter node of `S`, retaining the assignment of 1 to the next
+   parameter node.
 
 ## Expected Results
 
@@ -55,3 +60,7 @@ assignment order. Both preserve the locus of `P`, the selected backend and
 the original request index. Neither `(2,1)` nor `(1,0)` replays the step.
 Each malformed or foreign assignment is rejected without repair. None of
 the mutations establishes a refutation or changes the sibling's result.
+In case 5, `S(0,1) ∧ P(0) ∧ ¬P(1)` still holds, but replay fails because
+the rank does not strictly decrease from 1 to its predecessor. In case 6,
+the reader rejects the duplicate binding before replay even though the two
+values assigned to the repeated node agree.
