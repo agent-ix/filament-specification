@@ -347,13 +347,13 @@ vector:
 
 ## Backend coverage and decisions V1-BACK-001 to 024
 
-The corpus publishes 44 new vector rows for BACK-001, 002, 004, 010, 011 and
-014, from 38 selected command invocations. All input bytes are the original
+The corpus publishes 46 captured vector rows for BACK-001, 002, 004, 010, 011,
+014 and 021, from 40 selected command invocations. All input bytes are the original
 executed requests and their complete file closures. Source/package outputs
 were compared byte-for-byte. BACK-001 and 014 share the same two supported
 and two known-unsupported captures; BACK-002 reuses those supported baselines
 and adds the two ordered sibling requests. Shared output is not counted as
-another command execution. The other 16 rows in the 001..024 range have no
+another command execution. The other 15 rows in the 001..024 range have no
 vector; the table records their gaps or ruled library, audit and IR-phase
 decisions. BACK-025 retains its existing pair outside this range.
 
@@ -368,6 +368,24 @@ The commands are `fsl prove inputs/backend-prove/<request>.json --format json`,
 `fsl run inputs/backend-values/<request>.json --format json` and
 `fsl export inputs/backend-{export,fidelity}/<request>.json --format json`.
 No provider configuration, observer or external prover/solver process was used.
+
+BACK-021's additional pair uses cohort E: Driver
+`e863fce536dcca0e8a70d06b07a71db3f486ed0a`, FSL
+`0a7e855b7d339e94c5845d81459372b3c7600022`, Codegen
+`6922de2ac8178b49fc6d1d5872003c1cec4e564f`, model/IR
+`a6398b2c092fcd9b08204c1e53d25fc201dc4123`, standard/schema
+`6ae176ebd8d8812aa8bc53dde311b9b34210d7d2`, eval
+`84326a0eab4f6bf5d961f37e9056f7cf1ee1b232`; binary SHA256
+`3a482c1acfce9fb69a12aa8c60ac9fd9a412943126472dc63fb7e08f271b4029`.
+In each `inputs/backend-abstraction/{positive,refusal}` directory the command
+is `fsl compile compile.json --output checked.json --format json`.
+The positive oracle is the complete 53,656-byte checked-package artifact,
+including its source map and checked term data; stdout only reports lifecycle
+and package path/length metadata. The refusal oracle follows the existing
+`language/compile` code/cause/locus contract. Raw stdout, empty stderr, actual
+exits 0/20, inputs, artifact and lock provenance were archived before authoring
+the expectations. Cohort E retains the separately recorded Codegen fixture
+and configured JIT helper failures; these captures claim no whole-suite pass.
 
 The prove and run expected values are the complete printed
 `filament-outcome/1` documents. Export values are the complete printed
@@ -415,7 +433,7 @@ unsupported capability/fidelity outcomes below retain their own meanings.
 | V1-BACK-018 | No vector: real process registration and the bounded Kani provider are deferred with the IR phase. Cohort-C Driver `cli/commands.rs` accepts process engines only for unbounded value-validity/temporal-satisfaction (or the corresponding hybrid arm), excluding a bounded-only Kani hello. Existing internal `backend_provider::tests::invalid_domains_reach_fsl_admission_without_driver_reclassification` checks `invalid_capability` / `invalid-domains` with `[quantity]`, not the recipe's empty-array mutation or a real provider process. |
 | V1-BACK-019 | The positive recipe is a `native-prove/1` request against an SMT backend registration (cvc5 with Z3 cross-check); the adapter rejects claim-item negotiation, no cvc5 backend is registered and no request document is authored. |
 | V1-BACK-020 | No public Verus export profile or request exists. The ConfigVersion Verus emission and missing-binding disposition therefore have no consumer route. |
-| V1-BACK-021 | Held on QSL-4739 until a producer cohort carries the fix. FR-146-AC-17 allows the original same-operation precondition to bound its postcondition difference; the current library test bypasses S3 and does not establish command admission. The original SHOP model is unchanged, with no second fixture or workaround. |
+| V1-BACK-021 | Captured native-compile pair over the SHOP model and singleton `Link` object binding: Order maps to Rust `store::Order`, field `id` to `id`, with no population/frame bindings. Paid has its own `pre(self.id) > 0 implies self.id = pre(self.id) - 1` guard: a model's kept CanPay gives no facts to kept Paid under FR-146 item 6. Changing only the quoted Rust type to `9lives` refuses `invalid_model_binding` / `malformed-declaration` at source `test:abstraction-rust-unit` region `[153,159)`, naming that segment; no checked artifact is emitted. This covers FR-450-AC-5 lexical binding and FR-353-AC-1's object portion, not triple/duplicate bindings or proof emission. |
 | V1-BACK-022 | The ordinary `language/export` adapter does not expose item-local implementation-binding results or a Verus emission route. Thus it cannot return the FR-353 `ExportRefusal::Unbound` result for the ParentOrder implementation item. |
 | V1-BACK-023 | The refinement certificate check is a Rust test construction (`World::new`, `certificate(request, 7)`); no adapter or input bytes. |
 | V1-BACK-024 | The comparator's 256 recorded member verdicts have no corpus form or adapter; the `VV-01` model exists only as a provider vector. |

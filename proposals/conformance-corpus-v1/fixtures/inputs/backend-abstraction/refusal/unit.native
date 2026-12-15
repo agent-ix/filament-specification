@@ -1,0 +1,4 @@
+language "ix:native" edition "1-draft";
+profile P = "filament.model.complete/v1";
+model M = "example/shop";
+abstraction Link using P { type M::Order to "9lives" { id to "id"; }; }
