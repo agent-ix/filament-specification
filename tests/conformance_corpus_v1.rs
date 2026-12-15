@@ -874,7 +874,7 @@ fn composition_vectors_carry_the_discharge_record_and_the_interface_mismatch() {
 #[test]
 #[trace("FR-336-AC-1")]
 fn temporal_vectors_cover_grounded_inventory_and_record_observation_gaps() {
-    let gaps = ["V1-TEMP-017", "V1-TEMP-019", "V1-TEMP-025"];
+    let gaps = ["V1-TEMP-019", "V1-TEMP-025"];
     assert_capability_vectors_cover_inventory("V1-TEMP-", 26, &gaps);
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors");
@@ -886,6 +886,142 @@ fn temporal_vectors_cover_grounded_inventory_and_record_observation_gaps() {
             "{gap} has no guessed vector"
         );
     }
+}
+
+#[test]
+#[trace("FR-336-AC-1", "FR-160-AC-3")]
+fn captured_late_repairs_share_the_printed_predecessor() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("proposals/conformance-corpus-v1/fixtures/inputs");
+    let read = |suffix: &str| {
+        let bytes = std::fs::read(root.join(format!("temp-017-{suffix}.json"))).unwrap();
+        let value: Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(jcs_canonicalize(&value).unwrap(), bytes, "{suffix}");
+        value
+    };
+    let original_request = read("original-request");
+    let trace =
+        &original_request["request"]["clause"]["selection"]["temporal"]["trace"]["timestamped"];
+    assert_eq!(trace["late_data_cutoff"], json!({"allowed_lateness":2}));
+    assert_eq!(
+        trace["observations"],
+        json!([
+            {"arrival":0,"stamp":0,"position":{"sample":{"level":{"integer":"0"}}}},
+            {"arrival":6,"stamp":4,"position":{"sample":{"level":{"integer":"0"}}}},
+            {"arrival":6,"stamp":3,"position":{"sample":{"level":{"integer":"2"}}}},
+            {"arrival":6,"stamp":2,"position":{"sample":{"level":{"integer":"1"}}}}
+        ])
+    );
+    let original = read("original-expected");
+    let predecessor = late_repair_item(&original, false);
+    assert_eq!(predecessor["relation"], "original");
+    assert_eq!(predecessor["lineage"], 0);
+    assert_eq!(
+        predecessor["counterexample"]["prefix"],
+        json!([{"sample":"0"},{"sample":"1"}])
+    );
+    let ledger = read("evidence-ledger");
+    assert_eq!(ledger, predecessor["evidence_ledger"]);
+    assert_eq!(ledger["format"], "filament.finite-window-evidence-ledger/1");
+    assert_eq!(ledger["results"].as_array().unwrap().len(), 1);
+    let entry = &ledger["results"][0];
+    assert_eq!(entry["lineage"], 0);
+    assert_eq!(entry["superseded"], json!([]));
+    assert_eq!(entry["key"]["package"], "inputs/temp-017-positive.native");
+    assert_eq!(
+        entry["key"]["occurrence"],
+        json!({"role":"claim","ordinal":0})
+    );
+    assert_eq!(entry["key"].get("trigger"), Some(&Value::Null));
+    let corpus = parsed(FIXTURE);
+    let rows: Vec<_> = corpus["vectors"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|row| row["capability_id"] == "V1-TEMP-017")
+        .collect();
+    assert_eq!(rows.len(), 2);
+    let relation = json!({"superseding":predecessor["result_identity"]});
+    let mut identities = BTreeSet::new();
+    for name in ["input_identity", "result_identity"] {
+        assert_eq!(entry[name], predecessor[name]);
+        assert!(identities.insert(predecessor[name].as_str().unwrap()));
+    }
+    for (class, sample) in [
+        ("positive", "13:record-sample1:2"),
+        ("refusal", "13:record-sample1:1"),
+    ] {
+        let row = rows.iter().find(|row| row["class"] == class).unwrap();
+        assert_eq!(row["id"], format!("V1-TEMP-017-{class}"));
+        assert_eq!(
+            row["subject"],
+            json!({"consumer_type":"runtime","operation":"run"})
+        );
+        assert_eq!(
+            row["input"]["files"],
+            json!([
+                {"kind":"source","path":"inputs/temp-017-positive.native"},
+                {"kind":"input","path":format!("inputs/temp-017-{class}-request.json")},
+                {"kind":"bytes","path":"inputs/temp-017-evidence-ledger.json"}
+            ])
+        );
+        // Each repair starts from the same trace, clock, progress and predecessor.
+        let mut expected = original_request.clone();
+        let selection = &mut expected["request"]["clause"]["selection"]["temporal"];
+        selection["relation"] = relation.clone();
+        selection["evidence_ledger"] = json!("temp-017-evidence-ledger.json");
+        selection["admit_late"] = json!([sample]);
+        assert_eq!(read(&format!("{class}-request")), expected);
+        assert_eq!(row["expected"]["disposition"], "value");
+        let item = late_repair_item(&row["expected"]["value"], class == "positive");
+        assert_eq!(item["relation"], relation);
+        assert_eq!(item["lineage"], 1);
+        let mut updated = ledger.clone();
+        let replacement = &mut updated["results"][0];
+        replacement["lineage"] = json!(1);
+        replacement["superseded"] = json!([predecessor["result_identity"]]);
+        for name in ["input_identity", "result_identity"] {
+            assert!(
+                identities.insert(item[name].as_str().unwrap()),
+                "{class}: {name}"
+            );
+            replacement[name] = item[name].clone();
+        }
+        assert_eq!(item["evidence_ledger"], updated);
+        if class == "refusal" {
+            assert_eq!(
+                item["counterexample"]["prefix"],
+                json!([{"sample":"0"},{"sample":"1"},{"sample":"2"}])
+            );
+        }
+    }
+}
+
+fn late_repair_item(outcome: &Value, holds: bool) -> &Value {
+    assert_eq!(outcome["format"], "filament-outcome/1");
+    assert_eq!(outcome["operation"], "monitor");
+    assert_eq!(
+        outcome["category"],
+        if holds { "success" } else { "violation" }
+    );
+    assert_eq!(outcome["diagnostics"], json!([]));
+    assert_eq!(outcome.get("result"), Some(&Value::Null));
+    let [item] = outcome["items"].as_array().unwrap().as_slice() else {
+        panic!("one Seen obligation")
+    };
+    assert_eq!(item["clause"], "Seen");
+    assert_eq!(item["result"], if holds { "tested" } else { "refuted" });
+    assert_eq!(item["axes"]["truth"], if holds { "true" } else { "false" });
+    assert_eq!(item["axes"]["settlement"], "closed-scope");
+    if holds {
+        assert!(item.get("counterexample").is_none());
+    } else {
+        let witness = &item["counterexample"];
+        assert_eq!(witness["trace"], "observed");
+        assert_eq!(witness["trace_position"], 0);
+        assert_eq!(witness["interval"], json!({"lower":"0","upper":"5"}));
+    }
+    item
 }
 
 #[test]
@@ -1021,6 +1157,13 @@ fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize, gaps: &
                     assert_eq!(outcome["category"], "refusal", "{id}");
                     assert_eq!(outcome["items"], json!([]), "{id}");
                     assert_eq!(outcome["diagnostics"][0]["code"], "invalid-request", "{id}");
+                }
+            } else if capability == "V1-TEMP-017" {
+                assert_eq!(expected["disposition"], "value", "{id}");
+                assert_eq!(expected["value"]["operation"], "monitor", "{id}");
+                if vector["class"] == "refusal" {
+                    assert_eq!(expected["value"]["category"], "violation", "{id}");
+                    assert_eq!(expected["value"]["items"][0]["result"], "refuted", "{id}");
                 }
             } else if vector["class"] == "refusal" {
                 assert_eq!(expected["disposition"], "refusal", "{id}");

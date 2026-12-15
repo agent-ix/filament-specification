@@ -186,17 +186,13 @@ Source refusals cover profile, clock-role, capture and atom admission.
 False traces are violations; unresolved prefixes stay pending.
 Infinite-profile trace success is tested, never proved.
 
-Lineage and runtime binding-refusal projection remain gaps. Completeness uses record traces;
-uncertainty controls cover bounded points, half-open counter covers and interval
-overrides.
+Completeness uses record traces. Uncertainty controls cover bounded points,
+half-open counter covers and interval overrides. Runtime binding-refusal
+projection remains a gap.
 
-Three pairs have no primary coverage; the other 23 capabilities have published
-positive and refusal vectors:
+Twenty-four temporal capabilities have positive and refusal vectors.
+Two still lack primary coverage.
 
-- `V1-TEMP-017`: the CLI omits the repair ledger and predecessor
-  identity needed by FR-160-AC-3. The counterexample `lineage` consumer does
-  not expose observation repair or its affected result region. QSL-4727 owns
-  the public outcome projection.
 - `V1-TEMP-019`: the corpus consumer does not admit the public TL-lowering
   result family and FR-259 correspondence record. The corpus has no temporal
   lowering subject; QSL-4728 owns this adapter boundary.
@@ -204,6 +200,31 @@ positive and refusal vectors:
   result label remain unserved. An explicit `max_states: 1` public request
   prints `incomplete`, with active/failed/null/unsettled axes, rather than
   `inconclusive`. No internal failure is manufactured for a vector.
+
+`V1-TEMP-017` exercises revisioned replay of one finite-window obligation
+(FR-160-AC-3). [Seen](fixtures/inputs/temp-017-positive.native) requires a
+level of 2 within the inclusive window from 0 to 5 ms. The records at stamps
+0 and 4 both have level 0. Two out-of-order samples arrive at 6 ms, after
+the allowed lateness of 2 ms for their stamps of 3 and 2. The
+[original outcome](fixtures/inputs/temp-017-original-expected.json) refutes
+the clause at lineage 0. Its first item's `evidence_ledger` is the complete
+[shared ledger](fixtures/inputs/temp-017-evidence-ledger.json). Both repair
+requests name that item's `result_identity` in `relation.superseding`.
+
+Run these commands from `fixtures/inputs/` with the cohort E binary recorded
+under [Runtime vector inputs](#runtime-vector-inputs).
+
+| Command | Exit | Result |
+| --- | --- | --- |
+| `fsl run temp-017-original-request.json --format json` | 10 | Shared predecessor, refuted. |
+| `fsl run temp-017-positive-request.json --format json` | 0 | Admit the sample at stamp 3, level 2. The clause holds and the result is `tested`. |
+| `fsl run temp-017-refusal-request.json --format json` | 10 | Admit only the sample at stamp 2, level 1. The clause remains `refuted`. |
+
+Only `admit_late[0]` changes between the repairs. In event-time order
+0, 2, 3, 4 the admitted samples have indices 2 and 1 respectively. Both
+repairs retain the obligation key and replace the original result at lineage
+1. The corpus class `refusal` identifies the adverse replay. Its complete
+`filament-outcome/1` value records a violation and the observed counterexample.
 
 `V1-TEMP-023` has independently executed infinite-trace model-analysis
 requests over the Counter cycle 0,1,2,3,0. `Bounded` (`always value <= 3`)
@@ -783,11 +804,25 @@ relationships. The clause captures `p1` and its amount of 10. Under
 The refund must be complete, equal the captured amount and compensate that
 same payment attempt. Exact observation stamps supply the clock readings.
 
-Run the five batch requests from `fixtures/inputs/` with Driver
-`db39f7350c18235e1af3e77fb8079d8dd3883cb1`. The [RUN011 packet](fixtures/inputs/run-011-expected.json)
+Driver `db39f7350c18235e1af3e77fb8079d8dd3883cb1` produced the original
+captures. The [RUN011 packet](fixtures/inputs/run-011-expected.json)
 keeps each exit code alongside the complete batch document. Each vector
 compares the ordered events and final summary from `fsl run` (FR-350 and
 FSL FR-644).
+
+Repeating the five commands below from `fixtures/inputs/` with cohort E
+reproduced every JSON document and exit code exactly. Build `r1392` produced
+the `fsl` binary with SHA-256
+`b91cffcd39c01a897211c53b024264d9d33b81e502905841aef28774904aa899`.
+
+| Cohort E component | Revision |
+| --- | --- |
+| Driver | `e863fce536dcca0e8a70d06b07a71db3f486ed0a` |
+| Codegen and process runner | `6922de2ac8178b49fc6d1d5872003c1cec4e564f` |
+| FSL | `0a7e855b7d339e94c5845d81459372b3c7600022` |
+| Contract model and Contract IR | `a6398b2c092fcd9b08204c1e53d25fc201dc4123` |
+| Standard and schemas | `6ae176ebd8d8812aa8bc53dde311b9b34210d7d2` |
+| Checked and eval | `84326a0eab4f6bf5d961f37e9056f7cf1ee1b232` |
 
 ```sh
 fsl run run-011-positive-monitor.json --format json
