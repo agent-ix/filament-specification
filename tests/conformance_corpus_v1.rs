@@ -391,6 +391,7 @@ fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
             "V1-BACK-014",
             "V1-BACK-015",
             "V1-BACK-016",
+            "V1-BACK-021",
             "V1-BACK-025",
         ]
     );
@@ -408,7 +409,10 @@ fn grounded_backend_capabilities_have_positive_and_refusal_vectors() {
         .filter_map(Value::as_str)
         .filter(|id| id.starts_with("V1-BACK-"))
         .collect();
-    assert_eq!(rollup_back, ["V1-BACK-010", "V1-BACK-011", "V1-BACK-025"]);
+    assert_eq!(
+        rollup_back,
+        ["V1-BACK-010", "V1-BACK-011", "V1-BACK-021", "V1-BACK-025"]
+    );
 
     for capability in capabilities {
         let cases: Vec<_> = vectors
@@ -1835,7 +1839,6 @@ const BACK_GAP_IDS: &[&str] = &[
     "V1-BACK-018",
     "V1-BACK-019",
     "V1-BACK-020",
-    "V1-BACK-021",
     "V1-BACK-022",
     "V1-BACK-023",
     "V1-BACK-024",
@@ -1865,6 +1868,7 @@ const BACK_PAIR_IDS: &[&str] = &[
     "V1-BACK-014",
     "V1-BACK-015",
     "V1-BACK-016",
+    "V1-BACK-021",
 ];
 
 const CAPTURED_BACKEND_IDS: &[&str] = &[
@@ -1900,6 +1904,147 @@ fn backend_request(vector: &Value) -> (PathBuf, Value) {
         serde_json::from_slice(&std::fs::read(root.join(&relative)).expect("request bytes"))
             .expect("request JSON");
     (relative, document)
+}
+
+/// The declaration pair retains the public compile request, corrected model,
+/// whole checked artifact, and the sole malformed Rust-path mutation.
+#[test]
+#[trace("FR-336-AC-1", "FR-336-AC-18", "FR-450-AC-5", "FR-353-AC-1")]
+fn captured_backend_abstraction_pair_keeps_whole_package_and_exact_rust_binding() {
+    let corpus = parsed(FIXTURE);
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    let cases: Vec<_> = corpus["vectors"]
+        .as_array()
+        .expect("vectors")
+        .iter()
+        .filter(|vector| vector["capability_id"] == "V1-BACK-021")
+        .collect();
+    assert_eq!(cases.len(), 2, "exactly the two required classes");
+    let model = r#"language "ix:native" edition "1-draft";
+domain "example/shop";
+object Order identity (id) {
+  id: Int[0, 999];
+  operation pay(): Boolean modifies self.id {
+    pre CanPay { self.id > 0 };
+    post Paid { pre(self.id) > 0 implies self.id = pre(self.id) - 1 };
+  }
+}
+"#;
+    let positive_unit = "language \"ix:native\" edition \"1-draft\";\n\
+profile P = \"filament.model.complete/v1\";\n\
+model M = \"example/shop\";\n\
+abstraction Link using P { type M::Order to \"store::Order\" { id to \"id\"; }; }\n";
+    for class in ["positive", "refusal"] {
+        let vector = captured_backend(&corpus, &format!("V1-BACK-021-{class}"));
+        assert_eq!(vector["class"], class);
+        assert_eq!(
+            vector["applicability"],
+            json!({"consumer_types":["language"]})
+        );
+        assert_eq!(
+            vector["subject"],
+            json!({"consumer_type":"language","operation":"compile"})
+        );
+        let directory = format!("inputs/backend-abstraction/{class}");
+        assert_eq!(
+            vector["input"],
+            json!({"files":[
+                {"kind":"input","path":format!("{directory}/compile.json")},
+                {"kind":"source","path":format!("{directory}/unit.native")},
+                {"kind":"model","path":format!("{directory}/shop.fsl")}
+            ]}),
+            "the complete three-file closure, with no output as input"
+        );
+        let (_, request) = backend_request(vector);
+        assert_eq!(
+            request,
+            json!({"format":"native-compile/1","request":{
+                "program":{"source":{"file":"unit.native","authority":"test","identity":"abstraction-rust-unit","document":"Abstraction","formal_revision":1}},
+                "models":[{"format":"native-model-unit/1","source":{"file":"shop.fsl","authority":"test","identity":"abstraction-rust-model","document":"Shop","formal_revision":1}}]
+            }})
+        );
+        assert_eq!(
+            std::fs::read_to_string(root.join(&directory).join("shop.fsl")).expect("model"),
+            model
+        );
+        let unit =
+            std::fs::read_to_string(root.join(&directory).join("unit.native")).expect("unit");
+        assert_eq!(
+            unit,
+            if class == "positive" {
+                positive_unit.to_owned()
+            } else {
+                positive_unit.replace("store::Order", "9lives")
+            },
+            "only the quoted type path differs"
+        );
+    }
+    let positive = captured_backend(&corpus, "V1-BACK-021-positive");
+    assert_eq!(positive["expected"]["disposition"], "value");
+    let package = &positive["expected"]["value"];
+    assert_eq!(package["contract_version"], "filament.checked-package/v2");
+    assert_eq!(package["name"], "abstraction-rust-unit");
+    assert!(
+        package.get("result").is_none(),
+        "the oracle is the artifact, not stdout metadata"
+    );
+    assert!(
+        compile(&parsed(CHECKED_PACKAGE_SCHEMA)).is_valid(package),
+        "the whole artifact follows its owning schema"
+    );
+    let relations: Vec<_> = package["semantic_graph"]["nodes"]
+        .as_array()
+        .expect("nodes")
+        .iter()
+        .filter(|node| node["semantic_form"] == "abstraction_relation")
+        .collect();
+    assert_eq!(relations.len(), 1);
+    let relation = relations[0];
+    let order = json!({"ordinal":0,"package":"example/shop","path":["model","object_type","ix://example/shop/Order"]});
+    assert_eq!(relation["node_tag"], "correspondence");
+    assert_eq!(relation["node_id"]["package"], "abstraction-rust-unit");
+    assert_eq!(relation["dependencies"], json!([order]));
+    assert_eq!(
+        relation["body"],
+        json!({"term":"abstraction_relation","objects":[{
+        "type":order,"rust_type":["store","Order"],"fields":[{"name":"id","rust_field":"id"}]
+    }],"populations":[],"frames":[]})
+    );
+    let locations: Vec<_> = package["source_map"]
+        .as_array()
+        .expect("source map")
+        .iter()
+        .filter(|location| location["node_id"] == relation["node_id"])
+        .collect();
+    assert_eq!(
+        locations.len(),
+        1,
+        "Link's exact authored name locates the relation"
+    );
+    assert_eq!(locations[0]["role"], "declaration");
+    assert_eq!(
+        locations[0]["regions"],
+        json!([{"start":120,"end":124,"source":{"authority":"test","identity":"abstraction-rust-unit"}}])
+    );
+    assert_eq!(&positive_unit[120..124], "Link");
+    let refusal = captured_backend(&corpus, "V1-BACK-021-refusal");
+    assert_eq!(
+        refusal["expected"],
+        json!({"disposition":"refusal","code":"invalid_model_binding","cause":"malformed-declaration","details":{"locus":{
+            "kind":"region","source":{"authority":"test","identity":"abstraction-rust-unit"},"start":153,"end":159
+        }}})
+    );
+    let refusal_unit = positive_unit.replace("store::Order", "9lives");
+    assert_eq!(
+        &refusal_unit[153..159],
+        "9lives",
+        "the malformed segment itself, excluding quotes"
+    );
+    assert!(
+        refusal["expected"].get("value").is_none(),
+        "no checked relation accompanies the refusal"
+    );
 }
 
 #[test]

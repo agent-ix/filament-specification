@@ -1,0 +1,1 @@
+{"format":"native-compile/1","request":{"models":[{"format":"native-model-unit/1","source":{"file":"shop.fsl","authority":"test","identity":"abstraction-rust-model","document":"Shop","formal_revision":1}}],"program":{"source":{"file":"unit.native","authority":"test","identity":"abstraction-rust-unit","document":"Abstraction","formal_revision":1}}}}
