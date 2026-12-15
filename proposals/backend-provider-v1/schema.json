@@ -391,7 +391,7 @@
         "fingerprint": {"description": "FR-331: opt-in fingerprint identity for an FR-126 state-key search; the caller-sampled seed and width are part of request identity.", "$ref": "#/$defs/Fingerprint"},
         "spill_memory_ceiling_bytes": {"description": "FR-331: caller-selected positive memory ceiling for the FR-126 state-search frontier and seen set; part of request identity.", "$ref": "#/$defs/PositiveCount"},
         "reductions": {"$ref": "#/$defs/Reductions"},
-        "temporal": {"$ref": "#/$defs/Temporal"},
+        "temporal": {"description": "FR-331: the item conditions below select protocol search, compensation-only or ordinary temporal members."},
         "probabilistic": {"$ref": "#/$defs/Probabilistic"},
         "requirements": {"description": "FR-193 Routing a hybrid item, FR-290: the item's routing requirements; hybrid-dynamics on the item of every hybrid claim. Part of request identity (FR-306).", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["hybrid-dynamics"]}},
         "hybrid": {"$ref": "#/$defs/Hybrid"},
@@ -410,7 +410,33 @@
         {"description": "FR-490: correspondence belongs to an operation-contract item only, and names an operation exactly when its role is not initialization.", "if": {"required": ["correspondence"]}, "then": {"required": ["kind"], "properties": {"kind": {"const": "operation-contract"}, "correspondence": {"if": {"properties": {"role": {"const": "initialization"}}}, "then": {"not": {"required": ["operation"]}}, "else": {"required": ["operation"]}}}}},
         {"description": "FR-368 Extent and domains of a derived or refinement item: unbounded, with an infinite-trace domain. That the domain's node is the claim's node is a producer obligation.", "if": {"properties": {"temporal": {"properties": {"item_kind": {"enum": ["deadlock-freedom", "time-lock-freedom", "race-freedom", "loop-invariant", "loop-termination", "refinement"]}}, "required": ["item_kind"]}}, "required": ["temporal"]}, "then": {"properties": {"extent": {"properties": {"classification": {"const": "unbounded"}, "domains": {"contains": {"properties": {"kind": {"const": "infinite-trace"}}, "required": ["kind"]}}}}}}},
         {"description": "FR-193: requirements belong to a temporal-satisfaction item only.", "if": {"required": ["requirements"]}, "then": {"required": ["kind"], "properties": {"kind": {"const": "temporal-satisfaction"}}}},
-        {"description": "FR-331: fingerprint and spill options are available only to temporal-satisfaction searches and operation-contract state-model invariants routed to EN-1; ordinary operation-contract checks do not admit them.", "if": {"anyOf": [{"required": ["fingerprint"]}, {"required": ["spill_memory_ceiling_bytes"]}]}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["temporal-satisfaction", "operation-contract"]}}}},
+        {
+          "description": "FR-331: only a global-conformance protocol search adds a subject binding. Readers verify that the resolved item actually searches, including the EN-1 invariant route for operation-contract.",
+          "if": {
+            "required": ["temporal"],
+            "properties": {"temporal": {"required": ["subject"], "properties": {"subject": {"required": ["protocol"]}}}}
+          },
+          "then": {
+            "required": ["kind", "temporal"],
+            "properties": {
+              "kind": {"const": "global-conformance"},
+              "temporal": {"$ref": "#/$defs/GlobalSearchTemporal"},
+              "options": {"not": {"required": ["recording"]}}
+            }
+          },
+          "else": {
+            "if": {"required": ["kind"], "properties": {"kind": {"const": "global-conformance"}}},
+            "then": {
+              "properties": {"temporal": {"$ref": "#/$defs/CompensationTemporal"}},
+              "not": {"anyOf": [{"required": ["fingerprint"]}, {"required": ["spill_memory_ceiling_bytes"]}]}
+            },
+            "else": {
+              "properties": {"temporal": {"$ref": "#/$defs/Temporal"}},
+              "if": {"anyOf": [{"required": ["fingerprint"]}, {"required": ["spill_memory_ceiling_bytes"]}]},
+              "then": {"required": ["kind"], "properties": {"kind": {"enum": ["temporal-satisfaction", "operation-contract"]}}}
+            }
+          }
+        },
         {"description": "FR-193: an item carrying hybrid solver budgets carries the hybrid-dynamics requirement.", "if": {"required": ["hybrid"]}, "then": {"required": ["requirements"], "properties": {"requirements": {"contains": {"const": "hybrid-dynamics"}}}}},
         {"description": "FR-483: the case budget belongs to a value-validity or operation-contract item only.", "if": {"required": ["check"]}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["value-validity", "operation-contract"]}}}}
       ],
@@ -556,6 +582,49 @@
         "bits": {"enum": [64, 128]},
         "seed": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
         "key_inputs": {"$ref": "#/$defs/U64String"}
+      },
+      "additionalProperties": false
+    },
+    "CompensationTemporal": {
+      "description": "FR-331, FR-059: only compensation limits apply here. The reader checks each positive count against its owner maximum before assessment.",
+      "type": "object",
+      "required": ["limits"],
+      "properties": {
+        "limits": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "max_compensation_definitions": {"$ref": "#/$defs/PositiveCount"},
+            "max_compensation_registrations": {"$ref": "#/$defs/PositiveCount"},
+            "max_compensation_order_nodes": {"$ref": "#/$defs/PositiveCount"},
+            "max_compensation_order_edges": {"$ref": "#/$defs/PositiveCount"},
+            "max_compensation_attempts": {"$ref": "#/$defs/PositiveCount"},
+            "max_compensation_identity_bytes": {"$ref": "#/$defs/PositiveCount"}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "GlobalSearchTemporal": {
+      "description": "FR-331: a global-conformance behaviour or deadlock search over a resolved protocol subject. The reader checks the selected declaration and route.",
+      "type": "object",
+      "required": ["subject", "item_kind", "fairness"],
+      "properties": {
+        "subject": {
+          "type": "object",
+          "required": ["initial_states", "universes", "proof_bounds", "protocol"],
+          "properties": {
+            "initial_states": {"$ref": "#/$defs/Temporal/properties/subject/properties/initial_states"},
+            "universes": {"$ref": "#/$defs/Temporal/properties/subject/properties/universes"},
+            "proof_bounds": {"$ref": "#/$defs/Temporal/properties/subject/properties/proof_bounds"},
+            "protocol": {"$ref": "#/$defs/ProtocolSelection"}
+          },
+          "additionalProperties": false
+        },
+        "item_kind": {"enum": ["formula", "deadlock-freedom"]},
+        "fairness": {"type": "array", "maxItems": 0},
+        "limits": {"$ref": "#/$defs/TemporalLimits"}
       },
       "additionalProperties": false
     },
@@ -1891,6 +1960,10 @@
       "additionalProperties": false
     },
 
+    "StateSearchKind": {
+      "description": "FR-331: readers require an actual FR-126 search, checking the EN-1 state-model invariant or resolved protocol binding where applicable. Recording and compensation-only assessments cannot report search causes.",
+      "enum": ["temporal-satisfaction", "operation-contract", "global-conformance"]
+    },
     "Result": {
       "description": "FR-331 result entry. basis and certification belong to proved; cause is the closed cause; diagnostic is an FR-272 typed cause.",
       "type": "object",
@@ -1941,9 +2014,9 @@
         {"description": "FR-331: replay-disagreed belongs to a local-projection or realizability entry only.", "if": {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"const": "replay-disagreed"}}, "required": ["type"]}}}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["local-projection", "realizability"]}}}},
         {"description": "FR-331, FR-059: open-history and incomplete-closure-scope belong to a global-conformance entry only.", "if": {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"enum": ["open-history", "incomplete-closure-scope"]}}, "required": ["type"]}}}, "then": {"required": ["kind"], "properties": {"kind": {"const": "global-conformance"}}}},
         {"description": "FR-331, FR-175: these five causes belong to a realizability entry only.", "if": {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"enum": ["premise-not-stated", "unforced-refutation", "strategy-replay-failed", "cut-count", "undecided-evaluation"]}}, "required": ["type"]}}}, "then": {"required": ["kind"], "properties": {"kind": {"const": "realizability"}}}},
-        {"description": "FR-331: fingerprint-collision-bound is an inconclusive result only for an FR-126 temporal-satisfaction search or an operation-contract state-model invariant routed to EN-1; route and claim-family matching are reader obligations.", "if": {"required": ["cause", "result"], "properties": {"result": {"const": "inconclusive"}, "cause": {"properties": {"type": {"const": "fingerprint-collision-bound"}}, "required": ["type"]}}}, "then": {"required": ["kind", "cause"], "properties": {"kind": {"enum": ["temporal-satisfaction", "operation-contract"]}, "cause": {"required": ["bits", "seed", "key_inputs"]}}}},
-        {"description": "FR-331: spill-storage-failed is a failed result only for a temporal-satisfaction search or an operation-contract state-model invariant routed to EN-1; the matching spill request option is a reader obligation.", "if": {"required": ["cause", "result"], "properties": {"result": {"const": "failed"}, "cause": {"properties": {"type": {"const": "spill-storage-failed"}}, "required": ["type"]}}}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["temporal-satisfaction", "operation-contract"]}}}},
-        {"description": "FR-331: the spill resident-ceiling stop uses the closed name and setting; it belongs to a temporal-satisfaction search or an operation-contract state-model invariant routed to EN-1.", "if": {"required": ["cause", "result"], "properties": {"result": {"const": "incomplete"}, "cause": {"properties": {"type": {"const": "limit-reached"}, "limit": {"const": "spill_memory_bytes"}}, "required": ["type", "limit"]}}}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["temporal-satisfaction", "operation-contract"]}, "cause": {"properties": {"setting": {"const": "model_check.spill_memory_ceiling_bytes"}}}}}},
+        {"description": "FR-331: readers match the fingerprint search and its accounting to the originating request.", "if": {"required": ["cause", "result"], "properties": {"result": {"const": "inconclusive"}, "cause": {"properties": {"type": {"const": "fingerprint-collision-bound"}}, "required": ["type"]}}}, "then": {"required": ["kind", "cause"], "properties": {"kind": {"$ref": "#/$defs/StateSearchKind"}, "cause": {"required": ["bits", "seed", "key_inputs"]}}}},
+        {"description": "FR-331: readers match the failed store to a spill-backed search.", "if": {"required": ["cause", "result"], "properties": {"result": {"const": "failed"}, "cause": {"properties": {"type": {"const": "spill-storage-failed"}}, "required": ["type"]}}}, "then": {"required": ["kind"], "properties": {"kind": {"$ref": "#/$defs/StateSearchKind"}}}},
+        {"description": "FR-331: readers match the stopped search to its original ceiling.", "if": {"required": ["cause", "result"], "properties": {"result": {"const": "incomplete"}, "cause": {"properties": {"type": {"const": "limit-reached"}, "limit": {"const": "spill_memory_bytes"}}, "required": ["type", "limit"]}}}, "then": {"required": ["kind"], "properties": {"kind": {"$ref": "#/$defs/StateSearchKind"}, "cause": {"properties": {"setting": {"const": "model_check.spill_memory_ceiling_bytes"}}}}}},
         {"if": {"properties": {"result": {"const": "incomplete"}}}, "then": {"required": ["cause"], "properties": {"cause": {"$ref": "#/$defs/IncompleteCause"}, "diagnostic": false, "counterexample": false, "evidence": false}}},
         {"if": {"properties": {"result": {"const": "unsupported"}}}, "then": {"oneOf": [{"required": ["cause"], "properties": {"diagnostic": false}}, {"required": ["diagnostic"], "properties": {"cause": false}}], "properties": {"cause": {"$ref": "#/$defs/UnsupportedCause"}, "counterexample": false, "evidence": false}}},
         {"if": {"properties": {"result": {"const": "declined"}}}, "then": {"required": ["cause", "diagnostic"], "properties": {"cause": {"$ref": "#/$defs/DeclinedCause"}, "counterexample": false, "evidence": false}}},

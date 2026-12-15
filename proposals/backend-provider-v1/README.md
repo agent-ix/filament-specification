@@ -106,6 +106,29 @@ such item `invalid-request` on its own. A present `extent` is closed, so an
 unknown classification or bound kind is refused, as is an item without
 `candidates` (FR-331-AC-4).
 
+BP-80 exercises the two state-search options and their three special result
+causes. A `global-conformance` behaviour or deadlock search carries the
+resolved `temporal.subject.protocol` selection. The all-instance vector
+uses a null `over`. The single-instance vector carries the reference, role
+and capacity bindings. An explicit FR-520 selection retains its required
+`over` reference. The ordinary `Temporal` schema retains its existing
+closed subject. A global search requires the binding with or without search
+options. A non-search global item may omit `temporal` or supply only FR-059
+compensation limits.
+
+Both spill fixtures select fingerprint mode. The 37-byte stop precedes
+the first key input. The failed seen-set write occurs on the first initial
+key, before any successor attempt. Their accounting therefore echoes the
+requested width and seed with `key_inputs` of `"0"` and `"1"` respectively.
+These are authored fixture inputs for checking the wire contract.
+
+The reader checks the selected route and the originating request before
+accepting a fingerprint or spill result. In FR331-R5 through FR331-R14,
+`context` supplies the reader fixture's assessment and request index
+outside the wire document. Each mutation leaves a schema-valid document.
+The reader must refuse it for a recording or compensation-only assessment
+even though its item kind can also name a protocol search.
+
 A `hello` the manifest stage refuses only for FR-290 registration causes is
 an FR-290 registration refusal keyed by backend identity, not an FR-462
 `malformed-body` failure. FR-290 owns the list of those causes.

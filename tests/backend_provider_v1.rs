@@ -36,6 +36,9 @@ mod diagnostic_stream;
 #[path = "support/model_transition.rs"]
 mod model_transition;
 
+#[path = "support/state_search.rs"]
+mod state_search;
+
 const SCHEMA: &str = include_str!("../proposals/backend-provider-v1/schema.json");
 const VECTORS: &str = include_str!("../proposals/backend-provider-v1/vectors.json");
 const LOOP_VECTORS: &str = include_str!("../proposals/backend-provider-v1/loop-proof-vectors.json");
