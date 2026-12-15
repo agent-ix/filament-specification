@@ -2,6 +2,7 @@
 //! Structural transport controls only; no frame execution or backend evidence.
 
 use filament_verification_contracts::jcs_canonicalize;
+use ix_trace_rs::trace;
 use serde_json::{Value, json};
 
 #[path = "support/operand_slots.rs"]
@@ -69,6 +70,7 @@ fn assert_refuses(schema: &jsonschema::Validator, value: &Value, case: &str) {
 }
 
 #[test]
+#[trace("FR-336-AC-24")]
 fn every_change_and_source_preserves_the_complete_packet_shape() {
     let schema = validator("FrameReplayRequest");
     let expected_members = [
@@ -123,6 +125,7 @@ fn every_change_and_source_preserves_the_complete_packet_shape() {
 }
 
 #[test]
+#[trace("FR-336-AC-24")]
 fn missing_and_extra_members_refuse_each_closed_frame_object() {
     let schema = validator("FrameReplayRequest");
     for change in parsed(CHANGES).as_array().unwrap() {
@@ -194,6 +197,7 @@ fn missing_and_extra_members_refuse_each_closed_frame_object() {
 }
 
 #[test]
+#[trace("FR-336-AC-24")]
 fn target_sentinels_and_family_specific_members_refuse_wrong_shapes() {
     let schema = validator("FrameReplayRequest");
     let base = fixture();
@@ -246,6 +250,7 @@ fn target_sentinels_and_family_specific_members_refuse_wrong_shapes() {
 }
 
 #[test]
+#[trace("FR-336-AC-24")]
 fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
     let schema = validator("FrameReplayRequest");
     let base = fixture();
@@ -281,6 +286,7 @@ fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
 }
 
 #[test]
+#[trace("FR-336-AC-24")]
 fn structural_admission_does_not_claim_pair_or_duplicate_reader_validation() {
     let schema = validator("FrameReplayRequest");
     let base = fixture();
@@ -315,6 +321,7 @@ fn structural_admission_does_not_claim_pair_or_duplicate_reader_validation() {
 }
 
 #[test]
+#[trace("FR-336-AC-24")]
 fn published_document_examples_preserve_the_two_identity_domains() {
     let value = fixture();
     assert!(validator("FrameReplayRequest").is_valid(&value));
