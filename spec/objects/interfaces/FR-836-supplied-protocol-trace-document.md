@@ -99,7 +99,7 @@ unknown format values, invalid State locus encodings and duplicate JSON
 member names. Both identity labels SHALL be non-empty.
 
 A structural trace refusal uses the existing `invalid_runtime_input`
-diagnostic and the applicable `missing-member`, `unknown-member`,
+diagnostic and the applicable `missing-member`, `duplicate-member`, `unknown-member`,
 `wrong-value-kind` or `invalid-value` cause. An invalid initial-state number
 is a shape refusal; a well-formed index with no corresponding admitted
 initial state is a replay decline. Whole-request provision failures remain
