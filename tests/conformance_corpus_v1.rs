@@ -10,6 +10,8 @@ use filament_verification_contracts::jcs_canonicalize;
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
 
+#[path = "support/command_routes.rs"]
+mod command_routes;
 #[path = "support/operand_slots.rs"]
 mod operand_slots;
 
@@ -759,13 +761,13 @@ fn source_capability_vectors_cover_each_v1_src_capability() {
 #[test]
 #[trace("FR-336-AC-1")]
 fn type_capability_vectors_cover_each_v1_type_capability() {
-    assert_capability_vectors_cover_inventory("V1-TYPE-", 34, &[]);
+    assert_capability_vectors_cover_inventory("V1-TYPE-", 34);
 }
 
 #[test]
 #[trace("FR-336-AC-1")]
 fn expression_vectors_cover_grounded_inventory() {
-    assert_capability_vectors_cover_inventory("V1-EXPR-", 29, &[]);
+    assert_capability_vectors_cover_inventory("V1-EXPR-", 29);
 }
 
 /// The number of source libraries an analyze vector's request file lists;
@@ -916,19 +918,8 @@ fn composition_vectors_carry_the_discharge_record_and_the_interface_mismatch() {
 
 #[test]
 #[trace("FR-336-AC-1")]
-fn temporal_vectors_cover_grounded_inventory_and_record_observation_gaps() {
-    let gaps = ["V1-TEMP-019", "V1-TEMP-025"];
-    assert_capability_vectors_cover_inventory("V1-TEMP-", 26, &gaps);
-    let corpus = parsed(FIXTURE);
-    let vectors = corpus["vectors"].as_array().expect("vectors");
-    let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
-    for gap in gaps {
-        assert_gap_bullet(tracking, gap);
-        assert!(
-            vectors.iter().all(|vector| vector["capability_id"] != gap),
-            "{gap} has no guessed vector"
-        );
-    }
+fn temporal_vectors_cover_grounded_inventory() {
+    assert_capability_vectors_cover_inventory("V1-TEMP-", 26);
 }
 
 #[test]
@@ -1094,27 +1085,14 @@ fn captured_infinite_pair_retains_certification_and_reproduced_counterexample() 
     assert!(source.contains("always holds(c.value <= 2)"));
 }
 
-fn assert_gap_bullet(tracking: &str, gap: &str) {
-    let marker = format!("- `{gap}`:");
-    assert!(
-        tracking.lines().any(|line| line.starts_with(&marker)),
-        "{gap} has a gap bullet"
-    );
-}
-
-fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize, gaps: &[&str]) {
+fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize) {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors are an array");
     let primary = corpus["coverage"]["primary"]
         .as_array()
         .expect("primary coverage is an array");
-    let inventory = v1_capabilities(prefix);
-    assert_eq!(inventory.len(), count, "{prefix} inventory count");
-    assert!(gaps.iter().all(|gap| inventory.iter().any(|id| id == gap)));
-    let capabilities: Vec<_> = inventory
-        .into_iter()
-        .filter(|id| !gaps.contains(&id.as_str()))
-        .collect();
+    let capabilities = v1_capabilities(prefix);
+    assert_eq!(capabilities.len(), count, "{prefix} inventory count");
     let primary_ids: Vec<_> = primary
         .iter()
         .filter_map(|row| row["capability_id"].as_str())
@@ -1196,11 +1174,32 @@ fn assert_capability_vectors_cover_inventory(prefix: &str, count: usize, gaps: &
                 if vector["class"] == "refusal" && outcome["category"] == "violation" {
                     let refuted = outcome["items"][0]["record"]["result"] == "refuted";
                     assert!(refuted, "{id} refutes its selected claim");
+                } else if id == "V1-TEMP-025-unsupported" {
+                    assert_eq!(outcome["category"], "unsupported", "{id}");
+                    assert_eq!(
+                        outcome["items"][0]["record"]["result"], "unsupported",
+                        "{id}"
+                    );
                 } else if vector["class"] == "refusal" {
                     assert_eq!(outcome["category"], "refusal", "{id}");
                     assert_eq!(outcome["items"], json!([]), "{id}");
                     assert_eq!(outcome["diagnostics"][0]["code"], "invalid-request", "{id}");
                 }
+            } else if capability == "V1-TEMP-019" {
+                assert_eq!(expected["disposition"], "value", "{id}");
+                assert_eq!(
+                    expected["value"]["format"], "native-tl-lowering-result/1",
+                    "{id}"
+                );
+                let disposition = if vector["class"] == "refusal" {
+                    "unsupported"
+                } else {
+                    "supported"
+                };
+                assert_eq!(
+                    expected["value"]["tl_lowering"]["disposition"], disposition,
+                    "{id}"
+                );
             } else if capability == "V1-TEMP-017" {
                 assert_eq!(expected["disposition"], "value", "{id}");
                 assert_eq!(expected["value"]["operation"], "monitor", "{id}");

@@ -19,6 +19,7 @@ const CAPABILITIES: &[&str] = &[
     "V1-RUN-001",
     "V1-RUN-002",
     "V1-RUN-003",
+    "V1-RUN-004",
     "V1-RUN-005",
     "V1-RUN-006",
     "V1-RUN-007",
@@ -34,9 +35,10 @@ const CAPABILITIES: &[&str] = &[
     "V1-RUN-017",
     "V1-RUN-018",
     "V1-RUN-019",
+    "V1-RUN-021",
 ];
 /// Positives whose expected value is the operation's public native record, not a `filament-outcome/1` envelope.
-const SPECIALIZED: &[&str] = &["V1-RUN-014", "V1-RUN-017", "V1-RUN-019"];
+const SPECIALIZED: &[&str] = &["V1-RUN-014", "V1-RUN-017", "V1-RUN-019", "V1-RUN-021"];
 
 fn corpus() -> Value {
     serde_json::from_str(CORPUS).expect("published corpus JSON")
@@ -233,6 +235,15 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
             assert_eq!(row["class"], class);
             assert_eq!(row["subject"]["consumer_type"], "runtime");
             assert_eq!(row["expected"]["disposition"], "value");
+            if *capability == "V1-RUN-004" {
+                assert_eq!(row["subject"]["operation"], "monitor");
+                assert!(row["expected"]["value"]["jsonl"].is_string());
+                assert_eq!(
+                    row["expected"]["value"]["exit_code"],
+                    if class == "positive" { 10 } else { 0 }
+                );
+                continue;
+            }
             if *capability == "V1-RUN-011" {
                 assert_eq!(
                     primary[0]["applicability"]["semantic_profiles"],
@@ -1419,8 +1430,6 @@ fn timed_refund_reversed_endpoints_refuse_the_record_without_advancing_the_trace
     );
 }
 
-const HELD: &[&str] = &["V1-RUN-004", "V1-RUN-021"];
-
 fn records(name: &str) -> Vec<Value> {
     std::fs::read_to_string(root().join("inputs").join(name))
         .expect("records")
@@ -1447,55 +1456,6 @@ fn collect_pending<'a>(value: &'a Value, found: &mut Vec<&'a Value>) {
         }
         Value::Array(items) => items.iter().for_each(|item| collect_pending(item, found)),
         _ => {}
-    }
-}
-
-#[test]
-#[trace("FR-336-AC-1")]
-fn held_runtime_packets_have_no_vector_or_primary_row_and_say_why() {
-    let corpus = corpus();
-    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
-    for id in HELD {
-        assert!(
-            corpus["vectors"]
-                .as_array()
-                .expect("vectors")
-                .iter()
-                .all(|row| row["capability_id"] != *id),
-            "{id} has no vector"
-        );
-        assert!(
-            corpus["coverage"]["primary"]
-                .as_array()
-                .expect("primary")
-                .iter()
-                .all(|row| row["capability_id"] != *id),
-            "{id} has no primary row"
-        );
-        let row = readme
-            .lines()
-            .find(|line| {
-                line.starts_with(&format!("| {} |", id.replace("V1-", "").replace('-', "")))
-            })
-            .unwrap_or_else(|| panic!("README row for {id}"));
-        assert!(
-            row.contains("held, not published"),
-            "{id} is recorded as held"
-        );
-    }
-    for id in HELD {
-        let rolled = corpus["coverage"]["consumer_rollups"]
-            .as_array()
-            .expect("rollups")
-            .iter()
-            .any(|row| {
-                row["capability_ids"]
-                    .as_array()
-                    .expect("ids")
-                    .iter()
-                    .any(|value| value == *id)
-            });
-        assert!(!rolled, "{id} is in no consumer rollup");
     }
 }
 
