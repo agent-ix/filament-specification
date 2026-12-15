@@ -1618,6 +1618,162 @@
         }
       ]
     },
+    "FrameReplayRequest": {
+      "type": "object",
+      "required": ["format", "request", "envelope"],
+      "properties": {
+        "format": {"const": "native-frame-replay/1"},
+        "request": {
+          "allOf": [
+            {"$ref": "#/$defs/ReplayRequest"},
+            {"properties": {"replay_target": {"$ref": "#/$defs/FrameRequestTarget"}}}
+          ]
+        },
+        "envelope": {"$ref": "#/$defs/FrameWitnessPacket"}
+      },
+      "additionalProperties": false
+    },
+    "FrameTargetMembers": {
+      "allOf": [
+        {"$ref": "#/$defs/ReplayTargetMembers"},
+        {"required": ["frame_operation"]}
+      ]
+    },
+    "FrameRequestTarget": {
+      "allOf": [
+        {"$ref": "#/$defs/RequestTargetWire"},
+        {
+          "properties": {
+            "members": {"$ref": "#/$defs/FrameTargetMembers"},
+            "arguments": {"const": false},
+            "occurrence_key": {"type": "null"},
+            "over": {"type": "null"}
+          }
+        }
+      ]
+    },
+    "FrameReplaySource": {
+      "allOf": [
+        {"$ref": "#/$defs/ReplaySource"},
+        {"not": {"required": ["invocation"]}}
+      ]
+    },
+    "FrameWitnessPacket": {
+      "type": "object",
+      "required": [
+        "obligation_identity", "occurrence_key", "clause_node", "replay_target",
+        "profile_selections", "run_limits", "declared_domains", "backend",
+        "trace_position", "source", "family_payload"
+      ],
+      "properties": {
+        "obligation_identity": {"$ref": "#/$defs/ObligationIdentity"},
+        "occurrence_key": {"$ref": "#/$defs/OccurrenceKey"},
+        "clause_node": {"$ref": "#/$defs/NodeId"},
+        "replay_target": {"$ref": "#/$defs/FrameTargetMembers"},
+        "profile_selections": {"type": "array", "items": {"$ref": "#/$defs/ProfileSelection"}},
+        "run_limits": {"$ref": "#/$defs/ScalarLimits"},
+        "declared_domains": {"type": "array", "items": {"$ref": "#/$defs/DeclaredDomain"}},
+        "backend": {"$ref": "#/$defs/Nonempty"},
+        "trace_position": {"type": "null"},
+        "source": {"$ref": "#/$defs/FrameReplaySource"},
+        "family_payload": {"$ref": "#/$defs/FrameCounterexample"}
+      },
+      "additionalProperties": false
+    },
+    "FrameDeclarationKey": {
+      "type": "object",
+      "required": ["package", "node"],
+      "properties": {
+        "package": {"$ref": "#/$defs/Nonempty"},
+        "node": {"$ref": "#/$defs/Nonempty"}
+      },
+      "additionalProperties": false
+    },
+    "FrameCounterexample": {
+      "type": "object",
+      "required": ["anchor", "frame", "occurrence", "invocation", "change"],
+      "properties": {
+        "anchor": {"$ref": "#/$defs/NodeId"},
+        "frame": {"$ref": "#/$defs/NodeId"},
+        "occurrence": {"$ref": "#/$defs/OccurrenceKey"},
+        "invocation": {"$ref": "#/$defs/SourceRef"},
+        "change": {"$ref": "#/$defs/ClaimedFrameChange"}
+      },
+      "additionalProperties": false
+    },
+    "FrameLinkDifference": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {"kind": {"const": "added"}},
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {"kind": {"const": "removed"}},
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ClaimedFrameChange": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["kind", "object", "field"],
+          "properties": {
+            "kind": {"const": "field_write"},
+            "object": {"$ref": "#/$defs/ReplayOverBinding"},
+            "field": {"type": "string"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "object", "type_name"],
+          "properties": {
+            "kind": {"const": "created"},
+            "object": {"$ref": "#/$defs/ReplayOverBinding"},
+            "type_name": {"$ref": "#/$defs/FrameDeclarationKey"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "object", "type_name"],
+          "properties": {
+            "kind": {"const": "deleted"},
+            "object": {"$ref": "#/$defs/ReplayOverBinding"},
+            "type_name": {"$ref": "#/$defs/FrameDeclarationKey"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "object", "pre_type", "post_type"],
+          "properties": {
+            "kind": {"const": "retyped"},
+            "object": {"$ref": "#/$defs/ReplayOverBinding"},
+            "pre_type": {"$ref": "#/$defs/FrameDeclarationKey"},
+            "post_type": {"$ref": "#/$defs/FrameDeclarationKey"}
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": ["kind", "relationship", "difference", "source", "target"],
+          "properties": {
+            "kind": {"const": "link"},
+            "relationship": {"$ref": "#/$defs/FrameDeclarationKey"},
+            "difference": {"$ref": "#/$defs/FrameLinkDifference"},
+            "source": {"$ref": "#/$defs/ReplayOverBinding"},
+            "target": {"$ref": "#/$defs/ReplayOverBinding"}
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
     "WitnessValue": {
       "oneOf": [
         {
