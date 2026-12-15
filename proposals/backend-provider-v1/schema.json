@@ -391,7 +391,7 @@
         "fingerprint": {"description": "FR-331: opt-in fingerprint identity for an FR-126 state-key search; the caller-sampled seed and width are part of request identity.", "$ref": "#/$defs/Fingerprint"},
         "spill_memory_ceiling_bytes": {"description": "FR-331: caller-selected positive memory ceiling for the FR-126 state-search frontier and seen set; part of request identity.", "$ref": "#/$defs/PositiveCount"},
         "reductions": {"$ref": "#/$defs/Reductions"},
-        "temporal": {"description": "FR-331: the item conditions below select the protocol search or ordinary temporal shape."},
+        "temporal": {"description": "FR-331: the item conditions below select protocol search, compensation-only or ordinary temporal members."},
         "probabilistic": {"$ref": "#/$defs/Probabilistic"},
         "requirements": {"description": "FR-193 Routing a hybrid item, FR-290: the item's routing requirements; hybrid-dynamics on the item of every hybrid claim. Part of request identity (FR-306).", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["hybrid-dynamics"]}},
         "hybrid": {"$ref": "#/$defs/Hybrid"},
@@ -413,17 +413,8 @@
         {
           "description": "FR-331: only a global-conformance protocol search adds a subject binding. Readers verify that the resolved item actually searches, including the EN-1 invariant route for operation-contract.",
           "if": {
-            "anyOf": [
-              {
-                "required": ["temporal"],
-                "properties": {"temporal": {"required": ["subject"], "properties": {"subject": {"required": ["protocol"]}}}}
-              },
-              {
-                "required": ["kind"],
-                "properties": {"kind": {"const": "global-conformance"}},
-                "anyOf": [{"required": ["fingerprint"]}, {"required": ["spill_memory_ceiling_bytes"]}]
-              }
-            ]
+            "required": ["temporal"],
+            "properties": {"temporal": {"required": ["subject"], "properties": {"subject": {"required": ["protocol"]}}}}
           },
           "then": {
             "required": ["kind", "temporal"],
@@ -434,9 +425,16 @@
             }
           },
           "else": {
-            "properties": {"temporal": {"$ref": "#/$defs/Temporal"}},
-            "if": {"anyOf": [{"required": ["fingerprint"]}, {"required": ["spill_memory_ceiling_bytes"]}]},
-            "then": {"required": ["kind"], "properties": {"kind": {"enum": ["temporal-satisfaction", "operation-contract"]}}}
+            "if": {"required": ["kind"], "properties": {"kind": {"const": "global-conformance"}}},
+            "then": {
+              "properties": {"temporal": {"$ref": "#/$defs/CompensationTemporal"}},
+              "not": {"anyOf": [{"required": ["fingerprint"]}, {"required": ["spill_memory_ceiling_bytes"]}]}
+            },
+            "else": {
+              "properties": {"temporal": {"$ref": "#/$defs/Temporal"}},
+              "if": {"anyOf": [{"required": ["fingerprint"]}, {"required": ["spill_memory_ceiling_bytes"]}]},
+              "then": {"required": ["kind"], "properties": {"kind": {"enum": ["temporal-satisfaction", "operation-contract"]}}}
+            }
           }
         },
         {"description": "FR-193: an item carrying hybrid solver budgets carries the hybrid-dynamics requirement.", "if": {"required": ["hybrid"]}, "then": {"required": ["requirements"], "properties": {"requirements": {"contains": {"const": "hybrid-dynamics"}}}}},
@@ -584,6 +582,27 @@
         "bits": {"enum": [64, 128]},
         "seed": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
         "key_inputs": {"$ref": "#/$defs/U64String"}
+      },
+      "additionalProperties": false
+    },
+    "CompensationTemporal": {
+      "description": "FR-331, FR-059: only compensation limits apply here. The reader checks each positive count against its owner maximum before assessment.",
+      "type": "object",
+      "required": ["limits"],
+      "properties": {
+        "limits": {
+          "type": "object",
+          "minProperties": 1,
+          "properties": {
+            "max_compensation_definitions": {"$ref": "#/$defs/PositiveCount"},
+            "max_compensation_registrations": {"$ref": "#/$defs/PositiveCount"},
+            "max_compensation_order_nodes": {"$ref": "#/$defs/PositiveCount"},
+            "max_compensation_order_edges": {"$ref": "#/$defs/PositiveCount"},
+            "max_compensation_attempts": {"$ref": "#/$defs/PositiveCount"},
+            "max_compensation_identity_bytes": {"$ref": "#/$defs/PositiveCount"}
+          },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     },

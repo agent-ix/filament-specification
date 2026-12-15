@@ -10365,6 +10365,72 @@
       }
     },
     {
+      "name": "global-conformance-unconfigured-search-request",
+      "stage": "request",
+      "owners": {
+        "/request/items/0/temporal/subject/protocol": "FR-331",
+        "/request/items/0/temporal/item_kind": "FR-368"
+      },
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "manifest": [{
+          "backend": "fsl-protocol",
+          "tool": {"name": "fsl-analyze", "version": "0.1.0"},
+          "advertises": [{"kind": "global-conformance", "mode": "unbounded"}]
+        }],
+        "request": {
+          "deadline_ms": 600000,
+          "provision": [{"authority": "example", "identity": "initial-states-1", "bytes": "e30"}],
+          "items": [{
+            "request_index": 0,
+            "kind": "global-conformance",
+            "claim": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "Review"]}, "occurrence": {"role": "claim", "ordinal": 0}},
+            "extent": {"classification": "unbounded", "domains": [{"domain": {"type": "node", "node": {"ordinal": 0, "package": "example", "path": ["Example", "Review"]}, "path": []}, "kind": "infinite-trace"}], "finite_bound_available": false},
+            "candidates": {"type": "set", "backends": ["fsl-protocol"]},
+            "temporal": {
+              "item_kind": "formula",
+              "subject": {
+                "initial_states": [{"authority": "example", "identity": "initial-states-1"}],
+                "universes": [],
+                "proof_bounds": [],
+                "protocol": {"protocol": "Review", "over": null, "roles": {}, "capacities": {}}
+              },
+              "fairness": []
+            }
+          }]
+        }
+      }
+    },
+    {
+      "name": "global-conformance-compensation-request",
+      "stage": "request",
+      "owners": {
+        "/request/items/0/temporal": "FR-331",
+        "/request/items/0/temporal/limits/max_compensation_definitions": "FR-059"
+      },
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "manifest": [{
+          "backend": "fsl-protocol",
+          "tool": {"name": "fsl-analyze", "version": "0.1.0"},
+          "advertises": [{"kind": "global-conformance", "mode": "unbounded"}]
+        }],
+        "request": {
+          "deadline_ms": 600000,
+          "items": [{
+            "request_index": 0,
+            "kind": "global-conformance",
+            "claim": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "Review"]}, "occurrence": {"role": "claim", "ordinal": 0}},
+            "extent": {"classification": "unbounded", "domains": [{"domain": {"type": "node", "node": {"ordinal": 0, "package": "example", "path": ["Example", "Review"]}, "path": []}, "kind": "infinite-trace"}], "finite_bound_available": false},
+            "candidates": {"type": "set", "backends": ["fsl-protocol"]},
+            "temporal": {"limits": {"max_compensation_definitions": 1}}
+          }]
+        }
+      }
+    },
+    {
       "name": "global-conformance-deadlock-request",
       "stage": "request",
       "owners": {
@@ -10428,7 +10494,8 @@
     {
       "name": "global-conformance-spill-reached",
       "stage": "outcome",
-      "owners": {"/results/0/cause": "FR-331", "/accounting/0/spill_memory_ceiling_bytes": "FR-331"},
+      "description": "Authored boundary for global-conformance-deadlock-request. The 37-byte ceiling stops the search before the first initial key input.",
+      "owners": {"/results/0/cause": "FR-331", "/accounting/0/fingerprint": "FR-331", "/accounting/0/spill_memory_ceiling_bytes": "FR-331"},
       "document": {
         "contract_version": "filament.backend-provider/v1",
         "capability_vocabulary": "filament.capability-kind/v1",
@@ -10436,21 +10503,22 @@
         "artifacts": [],
         "results": [{"request_index": 0, "backend": "fsl-protocol", "kind": "global-conformance", "result": "incomplete", "cause": {"type": "limit-reached", "limit": "spill_memory_bytes", "value": 37, "setting": "model_check.spill_memory_ceiling_bytes"}}],
         "counterexamples": [],
-        "accounting": [{"request_index": 0, "settled_by": "result", "spill_memory_ceiling_bytes": 37}]
+        "accounting": [{"request_index": 0, "settled_by": "result", "fingerprint": {"bits": 64, "seed": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789", "key_inputs": "0"}, "spill_memory_ceiling_bytes": 37}]
       }
     },
     {
       "name": "global-conformance-spill-failed",
       "stage": "outcome",
-      "owners": {"/results/0/cause": "FR-331", "/accounting/0/spill_memory_ceiling_bytes": "FR-331"},
+      "description": "Authored boundary for global-conformance-search-request. The first seen-set write fails on the first initial key after fingerprinting it and before any successor candidate.",
+      "owners": {"/results/0/cause": "FR-331", "/accounting/0/fingerprint": "FR-331", "/accounting/0/spill_memory_ceiling_bytes": "FR-331"},
       "document": {
         "contract_version": "filament.backend-provider/v1",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index": 0, "disposition": "supported"}],
         "artifacts": [],
-        "results": [{"request_index": 0, "backend": "fsl-protocol", "kind": "global-conformance", "result": "failed", "cause": {"type": "spill-storage-failed", "store": "seen-set", "operation": "write", "category": "no-space", "segment": "3"}}],
+        "results": [{"request_index": 0, "backend": "fsl-protocol", "kind": "global-conformance", "result": "failed", "cause": {"type": "spill-storage-failed", "store": "seen-set", "operation": "write", "category": "no-space", "segment": "0"}}],
         "counterexamples": [],
-        "accounting": [{"request_index": 0, "settled_by": "result", "spill_memory_ceiling_bytes": 1024}]
+        "accounting": [{"request_index": 0, "settled_by": "result", "fingerprint": {"bits": 128, "seed": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", "key_inputs": "1"}, "spill_memory_ceiling_bytes": 1024}]
       }
     },
     {
@@ -15518,6 +15586,9 @@
       ]
     },
     {"name":"global-conformance-search-without-protocol","base":"global-conformance-search-request","owner":"FR-331","patch":[{"op":"remove","path":"/request/items/0/temporal/subject/protocol"}]},
+    {"name":"global-conformance-unconfigured-search-without-protocol","base":"global-conformance-unconfigured-search-request","owner":"FR-331","patch":[{"op":"remove","path":"/request/items/0/temporal/subject/protocol"}]},
+    {"name":"global-conformance-compensation-with-fingerprint","base":"global-conformance-compensation-request","owner":"FR-331","patch":[{"op":"add","path":"/request/items/0/fingerprint","value":{"bits":128,"seed":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"}}]},
+    {"name":"global-conformance-compensation-with-spill","base":"global-conformance-compensation-request","owner":"FR-331","patch":[{"op":"add","path":"/request/items/0/spill_memory_ceiling_bytes","value":1024}]},
     {"name":"global-conformance-search-without-temporal","base":"global-conformance-search-request","owner":"FR-331","patch":[{"op":"remove","path":"/request/items/0/temporal"}]},
     {"name":"global-conformance-search-wrong-item","base":"global-conformance-search-request","owner":"FR-331","patch":[{"op":"replace","path":"/request/items/0/temporal/item_kind","value":"race-freedom"}]},
     {"name":"global-conformance-search-with-recording","base":"global-conformance-search-request","owner":"FR-331","patch":[{"op":"add","path":"/request/items/0/options","value":{"recording":"review-history"}}]},
