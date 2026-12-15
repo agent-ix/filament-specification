@@ -579,6 +579,36 @@ Run from `proposals/conformance-corpus-v1/fixtures/inputs`:
 | `fsl analyze temp-023-positive-analyze.json` | 0 | TEMP-023 positive: proved, exhaustive, certified. |
 | `fsl analyze temp-023-refusal-analyze.json` | 10 | TEMP-023 adverse: refuted with decisive counterexample. |
 
+V1-PROT-025 adds a supplied finite protocol trace pair through public
+`fsl analyze prot-025/positive.json --format json` (exit 0) and
+`fsl analyze prot-025/refusal.json --format json` (exit 20), from the inputs
+directory. The positive replays three genuine `Placed`, `Got` and finish
+steps through the `Ship` branch; required temporal clause `Holding` settles
+`holds`, with trace identity `test/order-trace` and bounded-complete depth 3.
+The adverse retains the complete genuine `Got` wrapper as its first step:
+it declines `invalid_runtime_input` / `invalid-value` at position 0. It is
+well-formed input with a stale transition, rather than a carrier-shape refusal.
+The steps and post-state keys came from a public counterexample over the same
+authored source, model and source identity; no encoded state keys were authored.
+Omitted and explicit initial-state index 0 produce equal complete outcomes;
+both pair members also retain identical outcomes under changed relative
+request paths and working directories, without path normalization.
+
+These two complete printed outcomes use Driver
+`e863fce536dcca0e8a70d06b07a71db3f486ed0a`, FSL
+`0a7e855b7d339e94c5845d81459372b3c7600022`, Codegen
+`6922de2ac8178b49fc6d1d5872003c1cec4e564f`, model/IR
+`a6398b2c092fcd9b08204c1e53d25fc201dc4123`, standard/schema
+`6ae176ebd8d8812aa8bc53dde311b9b34210d7d2` and checked/eval
+`84326a0eab4f6bf5d961f37e9056f7cf1ee1b232`. The frozen CLI SHA256 is
+`3a482c1acfce9fb69a12aa8c60ac9fd9a412943126472dc63fb7e08f271b4029`.
+The request explicitly selects the provisioned `s0` source observation, as
+required by the current public replay route. This source-route pair does not
+claim admitted-package parity, exhaustive protocol proof, full strict-reader
+qualification or a whole-envelope qualification verdict. The producer cohort
+retains its recorded Codegen fixture and Driver configured JIT helper failures.
+Existing results and criterion rollups remain unchanged.
+
 The inventory rows with a gap row below are explicit input or route gaps and have no primary
 coverage entry. The missing facts are:
 
@@ -592,7 +622,6 @@ coverage entry. The missing facts are:
 | V1-PROT-022 | The ordering-violation names and the `pending`/`awaiting` result are decided and implemented (FR-057-AC-9); FR-737 `commit` and `recovery` observations provide the route. Not published: no qualified recording result. |
 | V1-PROT-023 | FR-059-AC-15 and FR-736 specify each compensation attempt outcome and the separate instance recovery summary. Missing: a qualified corpus result for the full untriggered, failed-saga, retry and recovery cases. |
 | V1-PROT-024 | The `duplicate-effect` obligation kind, `duplicated` cause, deterministic witness and identity-contradiction refusal pointer are specified. Missing: a qualified corpus result for duplicate-effect and reused-key cases. |
-| V1-PROT-025 | QSL-4726: the FR-520 `finite-replay` request and stale-first-step refusal are defined (FR-433-AC-2, FSL FR-636-AC-3), but its separate named trace-document carrier (`filament.protocol-trace/v1`) remains unspecified. FR-433 spells counterexample steps and post-state keys, not that document. No carrier or Placed/Got/Ship positive is invented. |
 
 V1-PROT-014 has primary coverage with five public analyze vectors: proved
 invariant and termination, each refuted obligation, a state-limited incomplete
