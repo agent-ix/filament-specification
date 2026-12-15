@@ -61,10 +61,29 @@ fn v1_capabilities(prefix: &str) -> Vec<String> {
         .collect()
 }
 
+fn protocol_adverse_class<'a>(capability: &str, readme: &'a str) -> Option<&'a str> {
+    let section = readme
+        .split("## Decided recording-obligation wires")
+        .nth(1)
+        .expect("recording-obligation decisions table exists");
+    let row = section
+        .lines()
+        .find(|line| line.starts_with(&format!("| {capability} |")));
+    let row = row?;
+    match row.split('|').nth(2).map(str::trim) {
+        Some("`refusal`") => Some("refusal"),
+        Some("`incomplete`") => Some("incomplete"),
+        Some("`violation`") => Some("violation"),
+        other => panic!("{capability} has unsupported README adverse class {other:?}"),
+    }
+}
+
+const RECORDING_PROTOCOL_ADVERSE_CLASSES: [&str; 3] = ["refusal", "incomplete", "violation"];
+
 const WRONG_WIRE_ID: &str = "V1-TOOL-002-refusal-prove-wrong-wire";
 
-fn v1_evidenced_tool_capabilities() -> [&'static str; 3] {
-    ["V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"]
+fn v1_evidenced_tool_capabilities() -> [&'static str; 4] {
+    ["V1-PROT-020", "V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"]
 }
 
 /// FR-833-AC-21: `prove` given a request document of another format refuses
@@ -105,13 +124,13 @@ fn prove_wrong_wire_vector_is_the_invalid_request_outcome() {
     );
 }
 
-/// Each evidenced tool capability has a positive and refusal case.
+/// Each evidenced tool capability has a positive and README-decided adverse case.
 /// `V1-TOOL-010-refusal-generate-empty-items` compares the complete CLI
 /// outcome document because FR-834 defines the request refusal but no
 /// diagnostic cause or source locus.
 #[test]
-#[trace("FR-336-AC-1")]
-fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
+#[trace("FR-336-AC-1", "FR-059-AC-11")]
+fn evidenced_tool_capability_vectors_have_positive_and_adverse_cases() {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors are an array");
     let primary = corpus["coverage"]["primary"]
@@ -119,6 +138,7 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
         .expect("primary coverage is an array");
     let fixture_root =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
 
     let tool_rollup = corpus["coverage"]["consumer_rollups"]
         .as_array()
@@ -149,6 +169,7 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
             "V1-EVID-009",
             "V1-PROT-003",
             "V1-PROT-014",
+            "V1-PROT-020",
             "V1-PROT-027",
             "V1-PROT-028",
             "V1-TOOL-001",
@@ -167,7 +188,8 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
     );
 
     for capability in v1_evidenced_tool_capabilities() {
-        let classes = ["positive", "refusal"];
+        let adverse_class = protocol_adverse_class(capability, readme).unwrap_or("refusal");
+        let route_count = if capability == "V1-PROT-020" { 2 } else { 1 };
         assert_eq!(
             primary
                 .iter()
@@ -182,13 +204,13 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
             .iter()
             .filter(|vector| vector["capability_id"] == capability)
             .collect();
-        for class in ["positive", "refusal"] {
+        for class in ["positive", "refusal", "incomplete", "violation"] {
             assert_eq!(
                 cases
                     .iter()
                     .filter(|vector| vector["class"] == class)
                     .count(),
-                usize::from(classes.contains(&class)),
+                route_count * usize::from(class == "positive" || class == adverse_class),
                 "{capability} vector count for {class}"
             );
         }
@@ -226,7 +248,116 @@ fn evidenced_tool_capability_vectors_have_positive_and_refusal_cases() {
                     Some("region" | "invocation")
                 ));
             }
+            if vector["class"] == "incomplete" {
+                let outcome = &vector["expected"]["value"];
+                assert_eq!(outcome["category"], "incomplete");
+                assert_eq!(
+                    outcome["items"][0]["record"]["cause"],
+                    json!({
+                        "kind": "limit-reached",
+                        "limit": "max_compensation_definitions",
+                        "setting": "conformance.max_compensation_definitions",
+                        "value": 1
+                    })
+                );
+            }
         }
+    }
+}
+
+/// The published PROT-020 vectors and their prepared producer records resolve
+/// to one portable fixture tree; prepared oracle sidecars stay separate.
+#[test]
+#[trace("FR-336-AC-1")]
+fn prepared_prot020_receipts_reuse_portable_corpus_inputs() {
+    let prepared: Value = serde_json::from_str(include_str!(
+        "../proposals/conformance-corpus-v1/drafts/recording/prepared/corpus.json"
+    ))
+    .expect("prepared corpus JSON");
+    let index: Value = serde_json::from_str(include_str!(
+        "../proposals/conformance-corpus-v1/drafts/recording/prepared/index.json"
+    ))
+    .expect("prepared index JSON");
+    let prepared_root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("proposals/conformance-corpus-v1/drafts/recording/prepared");
+    let fixture_inputs = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("proposals/conformance-corpus-v1/fixtures/inputs");
+    let vectors = prepared["vectors"].as_array().expect("prepared vectors");
+
+    for id in [
+        "V1-PROT-020-equal-replay-source",
+        "V1-PROT-020-equal-replay-package",
+        "V1-PROT-020-definitions-one-over-source",
+        "V1-PROT-020-definitions-one-over-package",
+    ] {
+        let vector = vectors
+            .iter()
+            .find(|vector| vector["id"] == id)
+            .unwrap_or_else(|| panic!("{id} prepared vector exists"));
+        for file in vector["input"]["files"]
+            .as_array()
+            .expect("prepared input files")
+        {
+            let path = Path::new(file["path"].as_str().expect("input path"));
+            let fixture_relative = path
+                .strip_prefix("../../../fixtures/inputs")
+                .unwrap_or_else(|_| panic!("{id} input resolves through shared fixtures"));
+            let resolved = prepared_root.join(path);
+            let published = fixture_inputs.join(fixture_relative);
+            assert!(resolved.is_file(), "{id} input {path:?} exists");
+            assert_eq!(
+                resolved.canonicalize().expect("prepared input resolves"),
+                published.canonicalize().expect("published fixture exists"),
+                "{id} resolves to the corpus-owned input"
+            );
+        }
+    }
+
+    for case in ["equal-replay", "definitions-one-over"] {
+        assert!(
+            !prepared_root
+                .join(format!("inputs/V1-PROT-020-{case}"))
+                .exists(),
+            "PROT-020 {case} has no copied prepared input tree"
+        );
+    }
+
+    for (case_id, route_name) in [
+        ("V1-PROT-020-equal-replay", "source"),
+        ("V1-PROT-020-equal-replay", "package"),
+        ("V1-PROT-020-definitions-one-over", "source"),
+        ("V1-PROT-020-definitions-one-over", "package"),
+    ] {
+        let case = index["cases"]
+            .as_array()
+            .expect("prepared case index")
+            .iter()
+            .find(|case| case["case_id"] == case_id)
+            .unwrap_or_else(|| panic!("{case_id} index record exists"));
+        let route = &case["routes"][route_name];
+        for field in ["request", "recording"] {
+            let path = Path::new(route[field].as_str().expect("route path"));
+            let fixture_relative = path
+                .strip_prefix("../../../fixtures/inputs")
+                .unwrap_or_else(|_| panic!("{case_id}/{route_name} {field} uses shared fixtures"));
+            let resolved = prepared_root.join(path);
+            let published = fixture_inputs.join(fixture_relative);
+            assert!(resolved.is_file(), "{case_id}/{route_name} {field} exists");
+            assert_eq!(
+                resolved.canonicalize().expect("index route resolves"),
+                published.canonicalize().expect("published fixture exists")
+            );
+        }
+        let oracle_path = Path::new(
+            route["independent_oracle"]
+                .as_str()
+                .expect("independent oracle path"),
+        );
+        assert!(oracle_path.starts_with("oracles"));
+        assert!(
+            prepared_root.join(oracle_path).is_file(),
+            "{case_id}/{route_name} oracle sidecar exists"
+        );
     }
 }
 
@@ -2886,10 +3017,10 @@ fn protocol_loop_vectors_have_complete_oracles() {
     assert_eq!(ill_typed["diagnostics"][0]["locus"]["kind"], "region");
 }
 
-/// Every protocol capability is either a published positive/refusal pair or
+/// Every protocol capability is either a published positive/adverse pair or
 /// an explicit README gap, never silently omitted or claimed both ways.
 #[test]
-#[trace("FR-336-AC-1")]
+#[trace("FR-336-AC-1", "FR-059-AC-9", "FR-059-AC-11")]
 fn every_protocol_capability_has_vectors_or_a_documented_gap() {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors are an array");
@@ -2901,6 +3032,12 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
     assert_eq!(capabilities.len(), 31, "protocol inventory count");
 
     for capability in capabilities {
+        let adverse_class = protocol_adverse_class(&capability, readme);
+        let required_adverse_class = adverse_class.unwrap_or("refusal");
+        assert!(
+            RECORDING_PROTOCOL_ADVERSE_CLASSES.contains(&required_adverse_class),
+            "{capability} uses a closed recording-protocol adverse class"
+        );
         let cases: Vec<_> = vectors
             .iter()
             .filter(|vector| vector["capability_id"] == capability)
@@ -2911,6 +3048,7 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
             .count();
         let gap = readme
             .lines()
+            .take_while(|line| *line != "## Decided recording-obligation wires")
             .find(|line| line.starts_with(&format!("| {capability} |")));
 
         if gap.is_some() {
@@ -2918,33 +3056,65 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
             assert_eq!(primary_count, 0, "{capability} gap has no primary row");
         } else {
             assert_eq!(primary_count, 1, "{capability} pair has one primary row");
-            for class in ["positive", "refusal"] {
+            for class in ["positive", required_adverse_class] {
                 assert!(
                     cases.iter().any(|vector| vector["class"] == class),
                     "{capability} has a {class} vector"
                 );
             }
+            let adverse = cases
+                .iter()
+                .find(|vector| vector["class"] == required_adverse_class)
+                .expect("required adverse vector exists");
+            let outcome = &adverse["expected"]["value"];
+            if let Some(adverse_class) = adverse_class {
+                assert_eq!(adverse["class"], adverse_class);
+                assert!(outcome["category"].is_string());
+                assert_eq!(outcome["category"], adverse_class);
+                match adverse_class {
+                    "incomplete" => {
+                        let cause = &outcome["items"][0]["record"]["cause"];
+                        assert_eq!(cause["kind"], "limit-reached");
+                        assert_eq!(cause["limit"], "max_compensation_definitions");
+                        assert_eq!(cause["setting"], "conformance.max_compensation_definitions");
+                        assert_eq!(cause["value"], 1);
+                    }
+                    "violation" => {
+                        let window = outcome["items"][0]["obligations"]
+                            .as_array()
+                            .expect("violation obligations are an array")
+                            .iter()
+                            .find(|entry| entry["obligation"]["kind"] == "window")
+                            .expect("decided window entry exists");
+                        assert_eq!(window["verdict"], "violated");
+                        assert_eq!(window["cause"], "unexpected");
+                        assert_eq!(window["witness"], json!([1]));
+                    }
+                    "refusal" => {}
+                    _ => unreachable!("README adverse class was validated above"),
+                }
+            }
         }
     }
 }
 
-/// V1-PROT-017, 019, 020, 021 and 022 have decided wires (FR-059, STD-779 and
+/// V1-PROT-017, 019, 021 and 022 have decided wires (FR-059, STD-779 and
 /// STD-780) but no qualified vector on main, so they carry no primary row and
 /// no criteria or consumer rollup entry. The prepared index identifies their
 /// draft cases and input routes independently of published coverage.
 #[test]
-#[trace("FR-336-AC-1")]
+#[trace("FR-336-AC-1", "FR-059-AC-9")]
 fn decided_recording_obligation_rows_are_held_for_their_consumer() {
     let corpus = parsed(FIXTURE);
     let prepared: Value = serde_json::from_str(include_str!(
         "../proposals/conformance-corpus-v1/drafts/recording/prepared/index.json"
     ))
     .expect("prepared index JSON");
+    let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
     let mentions = |value: &Value, capability: &str| value.to_string().contains(capability);
     for capability in [
         "V1-PROT-017",
         "V1-PROT-019",
-        "V1-PROT-020",
         "V1-PROT-021",
         "V1-PROT-022",
     ] {
@@ -2972,6 +3142,111 @@ fn decided_recording_obligation_rows_are_held_for_their_consumer() {
                 "{capability} has prepared {list}"
             );
         }
+    }
+
+    let adverse_id = "V1-PROT-019-adverse";
+    let authority = "QSL-4329 architecture ruling 2746d581: protocol adverse classes are refusal, incomplete, or violation; just-outside is a case name, not a class";
+    let adverse_case = prepared["cases"]
+        .as_array()
+        .expect("prepared cases")
+        .iter()
+        .find(|case| case["case_id"] == adverse_id)
+        .expect("PROT-019 adverse candidate exists");
+    assert_eq!(adverse_case["classification"], "violation");
+    assert_eq!(adverse_case["class_authority"], authority);
+    assert_eq!(adverse_case["output_qualification"], "UNEXECUTED");
+    for route in ["source", "package"] {
+        let inventory = prepared["inventory"]
+            .as_array()
+            .expect("prepared inventory")
+            .iter()
+            .find(|row| row["id"] == format!("{adverse_id}-{route}"))
+            .unwrap_or_else(|| panic!("{adverse_id}-{route} inventory row exists"));
+        assert_eq!(inventory["proposed_class"], "violation");
+        assert_eq!(inventory["class_authority"], authority);
+    }
+    assert_eq!(
+        protocol_adverse_class("V1-PROT-019", readme),
+        Some("violation")
+    );
+    assert!(readme
+        .lines()
+        .take_while(|line| *line != "## Decided recording-obligation wires")
+        .any(|line| line.starts_with("| V1-PROT-019 |")));
+}
+
+#[test]
+#[trace("FR-056-AC-6", "FR-059-AC-10", "FR-059-AC-11")]
+fn recording_compensation_vectors_preserve_replay_and_definition_limit_wires() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let vector = |id: &str| {
+        vectors
+            .iter()
+            .find(|vector| vector["id"] == id)
+            .unwrap_or_else(|| panic!("{id} vector exists"))
+    };
+
+    for route in ["source", "package"] {
+        let positive = vector(&format!("V1-PROT-020-equal-replay-{route}"));
+        assert_eq!(positive["class"], "positive");
+        let projection = &positive["expected"]["value"];
+        let projected_items = projection["items"]
+            .as_array()
+            .expect("positive projection items are an array");
+        assert_eq!(projected_items.len(), 1);
+        let selected = &projected_items[0];
+        assert_eq!(selected["request_index"], 0);
+        assert_eq!(selected["claim_name"], "Pay");
+        assert_eq!(
+            selected["recording"],
+            json!({"authority":"test","identity":"recording"})
+        );
+        let instance = json!({
+            "authority":"test/workflow",
+            "identity":[119,45,49],
+            "kind":"workflow-instance"
+        });
+        assert_eq!(
+            selected["instance_recovery"],
+            json!([{"instance":instance,"outcome":"untriggered"}])
+        );
+        let obligations = selected["obligations"]
+            .as_array()
+            .expect("positive obligations are an array");
+        let compensation: Vec<_> = obligations
+            .iter()
+            .filter(|entry| entry["obligation"]["kind"] == "compensation")
+            .collect();
+        assert_eq!(compensation.len(), 1);
+        assert_eq!(
+            compensation[0],
+            &json!({
+                "attempt_outcomes":[],
+                "basis":"observed",
+                "obligation":{
+                    "instance":instance,
+                    "kind":"compensation",
+                    "node":"Pay::Main::Paid"
+                },
+                "verdict":"satisfied",
+                "witness":[0]
+            })
+        );
+
+        let adverse = vector(&format!("V1-PROT-020-definitions-one-over-{route}"));
+        assert_eq!(adverse["class"], "incomplete");
+        let outcome = &adverse["expected"]["value"];
+        assert_eq!(outcome["category"], "incomplete");
+        assert_eq!(
+            outcome["items"][0]["record"]["cause"],
+            json!({
+                "kind": "limit-reached",
+                "limit": "max_compensation_definitions",
+                "setting": "conformance.max_compensation_definitions",
+                "value": 1
+            })
+        );
     }
 }
 

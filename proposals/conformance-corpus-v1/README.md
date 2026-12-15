@@ -588,7 +588,6 @@ coverage entry. The missing facts are:
 | V1-PROT-017 | The verdict wire is decided: see "Decided recording-obligation wires" below (`channel-premise` entry, FR-059-AC-8 to AC-14). Not published: the corpus has no qualified recording result. |
 | V1-PROT-018 | Missing: a producer-owned path from authored files through the admitted activation relation, selected trigger and genuine immutable capture result to the selected/offered assessment inputs. A legacy Binding JSON, capture identifier or Boolean activation carries no such authority. Inactive versus recovered recording scope remains distinct. |
 | V1-PROT-019 | The `window` entry wire is decided: see "Decided recording-obligation wires" below. Per-observation `clocks` are FR-737. Native protocol capture-order and await exploration outcomes use FR-336's comparison rule below. Recording-mode vectors need a qualified result. |
-| V1-PROT-020 | The `compensation` entry wire and `limit-reached` refusal are decided and implemented (FR-056-AC-6). Not published: no qualified recording result. |
 | V1-PROT-021 | The identity-contradiction pointer and `retry-bound-exceeded` violation wire are decided and implemented (FR-737-AC-3, FR-051-AC-8, FR-058-AC-7, AC-11, AC-12). Not published: no qualified recording result. |
 | V1-PROT-022 | The ordering-violation names and the `pending`/`awaiting` result are decided and implemented (FR-057-AC-9); FR-737 `commit` and `recovery` observations provide the route. Not published: no qualified recording result. |
 | V1-PROT-023 | FR-059-AC-15 and FR-736 specify each compensation attempt outcome and the separate instance recovery summary. Missing: a qualified corpus result for the full untriggered, failed-saga, retry and recovery cases. |
@@ -937,16 +936,16 @@ The verdicts of V1-PROT-017, 019, 020, 021 and 022 are serialized by FR-059 "Rec
 (FR-059-AC-8 to AC-14, FR-056-AC-6, FR-057-AC-9, FR-058-AC-11, AC-12). The
 entries extend FSL FR-990's `obligations` of a recording-mode
 `global-conformance` item of `filament-outcome/1`; no diagnostic code is added.
-No qualified vectors for these five capabilities are published.
+No qualified vectors for V1-PROT-017, 019, 021 and 022 are published. V1-PROT-020 has qualified positive and adverse vectors below.
 [Candidate inputs and oracles](drafts/recording/README.md) are kept outside
-`complete-v1.json`. These rows have no primary row or rollup entry. For these
-five capabilities the row below takes precedence over the input-gap row of the
-same capability in the table above.
+`complete-v1.json`. The adverse-class column records the generic protocol
+corpus rule: `refusal` by default, or the outcome category explicitly decided
+for a capability. These rows take precedence over any general class assumption.
 
-| Capability | Decided wire (held, no vector) |
-| --- | --- |
-| V1-PROT-017 | `channel-premise` entry at the channel's checked identity: `pending` (open), `satisfied` (closed, premise held), or `violated` with `duplicated`, `misordered`, `unexpected`, `missing` or `wrongly-correlated` by FR-059's precedence, witness ordered `[receiving, sending]`. |
-| V1-PROT-019 | `window` entry: inside the inclusive interval `satisfied`, outside `violated` with `unexpected`, witness the one observation index; no reading `pending` (open) or `violated`/`missing` (closed). |
-| V1-PROT-020 | One `compensation` entry per registration key; replay adds no entry; no `created` flag. The definitions-population refusal is `limit-reached` with `limit` `max_compensation_definitions`, setting `conformance.max_compensation_definitions`. |
-| V1-PROT-021 | `violations` `retry-bound-exceeded` with `cause` `unexpected`; the six algebra limits as `limit-reached` over `temporal.limits.max_compensation_*`. |
-| V1-PROT-022 | `violations` `registration-after-commit`, `compensation-before-forward-effect`, `compensation-after-commit` with `cause` `misordered`; an open recording with a missing input is `pending` with `awaiting`, a closed one settles by absence. |
+| Capability | Adverse outcome class | Decided wire |
+| --- | --- | --- |
+| V1-PROT-017 | `refusal` | `channel-premise` entry at the channel's checked identity: `pending` (open), `satisfied` (closed, premise held), or `violated` with `duplicated`, `misordered`, `unexpected`, `missing` or `wrongly-correlated` by FR-059's precedence, witness ordered `[receiving, sending]`. |
+| V1-PROT-019 | `violation` | `window` entry: inside the inclusive interval `satisfied`, outside `violated` with `unexpected`, witness the one observation index; no reading `pending` (open) or `violated`/`missing` (closed). |
+| V1-PROT-020 | `incomplete` | One `compensation` entry per registration key; replay adds no entry; no `created` flag. One definition over `max_compensation_definitions` is `incomplete` with `limit-reached`, naming `conformance.max_compensation_definitions` (FR-059-AC-11). |
+| V1-PROT-021 | `refusal` | `violations` `retry-bound-exceeded` with `cause` `unexpected`; the six algebra limits as `limit-reached` over `temporal.limits.max_compensation_*`. |
+| V1-PROT-022 | `refusal` | `violations` `registration-after-commit`, `compensation-before-forward-effect`, `compensation-after-commit` with `cause` `misordered`; an open recording with a missing input is `pending` with `awaiting`, a closed one settles by absence. |

@@ -4,7 +4,7 @@
   "currently_materialized_vectors": 88,
   "results": [],
   "native_adverse_reconciliation": "NOT ACCEPTED: see sidecar; original raw criteria preserved. No active/sourceprimary/release claim.",
-  "required_class_gap": "PROT019 has no authored refusal vector. Existing adverse is acquired violation, class just-outside; no refusal relabel.",
+  "required_class_gap": "PROT019 has no authored refusal vector. Its existing adverse case is a window violation; just-outside names the case, not the outcome class. No refusal relabel.",
   "inventory": [
     {
       "id": "V1-PROT-017-positive-source",
@@ -211,20 +211,20 @@
       "capability_id": "V1-PROT-019",
       "case": "V1-PROT-019-adverse",
       "route": "source",
-      "proposed_class": "just-outside",
+      "proposed_class": "violation",
       "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
       "metadata_acceptance": "original-criterion-goal-preserved",
-      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+      "class_authority": "QSL-4329 architecture ruling 2746d581: protocol adverse classes are refusal, incomplete, or violation; just-outside is a case name, not a class"
     },
     {
       "id": "V1-PROT-019-adverse-package",
       "capability_id": "V1-PROT-019",
       "case": "V1-PROT-019-adverse",
       "route": "package",
-      "proposed_class": "just-outside",
+      "proposed_class": "violation",
       "status": "genuine-input-independent-oracle-preparation-PASSED-NOT-OUTPUT-QUALIFIED",
       "metadata_acceptance": "original-criterion-goal-preserved",
-      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification"
+      "class_authority": "QSL-4329 architecture ruling 2746d581: protocol adverse classes are refusal, incomplete, or violation; just-outside is a case name, not a class"
     },
     {
       "id": "V1-PROT-019-unread-open-source",
@@ -1254,8 +1254,8 @@
       "case_id": "V1-PROT-019-adverse",
       "capability_id": "V1-PROT-019",
       "name": "adverse",
-      "classification": "just-outside",
-      "class_authority": "inactive query inventory proposal; original delivery/window manifests have no classification",
+      "classification": "violation",
+      "class_authority": "QSL-4329 architecture ruling 2746d581: protocol adverse classes are refusal, incomplete, or violation; just-outside is a case name, not a class",
       "authored": {
         "manifest": "prot-019/cases.json",
         "criteria": [
@@ -1434,14 +1434,14 @@
       },
       "routes": {
         "source": {
-          "request": "inputs/V1-PROT-020-equal-replay/source/analyze.json",
-          "recording": "inputs/V1-PROT-020-equal-replay/source/recording.json",
-          "independent_oracle": "inputs/V1-PROT-020-equal-replay/source/oracle.json"
+          "request": "../../../fixtures/inputs/V1-PROT-020-equal-replay/source/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-020-equal-replay/source/recording.json",
+          "independent_oracle": "oracles/V1-PROT-020-equal-replay-source.json"
         },
         "package": {
-          "request": "inputs/V1-PROT-020-equal-replay/package/analyze.json",
-          "recording": "inputs/V1-PROT-020-equal-replay/package/recording.json",
-          "independent_oracle": "inputs/V1-PROT-020-equal-replay/package/oracle.json",
+          "request": "../../../fixtures/inputs/V1-PROT-020-equal-replay/package/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-020-equal-replay/package/recording.json",
+          "independent_oracle": "oracles/V1-PROT-020-equal-replay-package.json",
           "source_deleted": true
         }
       },
@@ -1534,14 +1534,14 @@
       },
       "routes": {
         "source": {
-          "request": "inputs/V1-PROT-020-definitions-one-over/source/analyze.json",
-          "recording": "inputs/V1-PROT-020-definitions-one-over/source/recording.json",
-          "independent_oracle": "inputs/V1-PROT-020-definitions-one-over/source/oracle.json"
+          "request": "../../../fixtures/inputs/V1-PROT-020-definitions-one-over/source/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-020-definitions-one-over/source/recording.json",
+          "independent_oracle": "oracles/V1-PROT-020-definitions-one-over-source.json"
         },
         "package": {
-          "request": "inputs/V1-PROT-020-definitions-one-over/package/analyze.json",
-          "recording": "inputs/V1-PROT-020-definitions-one-over/package/recording.json",
-          "independent_oracle": "inputs/V1-PROT-020-definitions-one-over/package/oracle.json",
+          "request": "../../../fixtures/inputs/V1-PROT-020-definitions-one-over/package/analyze.json",
+          "recording": "../../../fixtures/inputs/V1-PROT-020-definitions-one-over/package/recording.json",
+          "independent_oracle": "oracles/V1-PROT-020-definitions-one-over-package.json",
           "source_deleted": true
         }
       },
