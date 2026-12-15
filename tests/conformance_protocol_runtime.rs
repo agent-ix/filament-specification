@@ -36,6 +36,7 @@ const ANALYZED: &[&str] = &[
     "V1-PROT-012",
     "V1-PROT-013",
     "V1-PROT-014",
+    "V1-PROT-020",
     "V1-PROT-025",
     "V1-PROT-029",
     "V1-PROT-030",
