@@ -812,15 +812,17 @@ named. Protocol paths are in filament-protocol. Observation paths are in
   ```fsl
   language "ix:native" edition "1-draft";
   profile v = "filament.model.complete/v1";
-  profile w = "filament.temporal.timestamped-event.finite-window/v1";
+  profile t = "filament.temporal.complete/v1";
+  profile w = "filament.temporal.timed/v1";
   model Workflow = "test/workflow-relationships";
   dimension Time;
   unit ms : Time = rational(1,1);
+  time Workflow::Order dense unit ms;
   temporal RefundDue using w over (o: Workflow::Order)
-    clock "plant-ms" on origin {
+    clock "model-time" on origin {
       capture paid: Reference<Workflow::PaymentAttempt> = o.paymentAttempts;
       capture amount0: Int[0,1000] = deref(paid).amount;
-      eventually[0,120] holds(deref(o.refunds).done = 1 and
+      eventually[0 ms,120 ms] holds(deref(o.refunds).done = 1 and
         deref(o.refunds).amount = amount0 and
         o.refunds.compensates = paid)
     }
@@ -831,23 +833,29 @@ named. Protocol paths are in filament-protocol. Observation paths are in
   bytes above and package_input([the model's exact serialized bytes]) in place
   of that helper's empty model input; retain identity agent-ix/monitor-incremental,
   path monitor-incremental.native, package fixture, default SpineLimits,
-  no dependencies, exact TemporalClockSelection TimestampedEvent unit ms
-  on RefundDue's source span. This is an explicitly parameterized constructor
+  no dependencies and no external clock selection. RefundDue uses the dense
+  model time declared on Workflow::Order. This is a parameterized constructor
   recipe, not an added implementation API.
 
   Open the existing MonitorSession::open API as in
   `snapshots_fed_one_at_a_time_equal_the_batch_with_settled_clauses_frozen`:
   clause RefundDue, over Some(OverObject{population:
-  "ix://test/workflow-relationships/records",key:"o1"}), kind Timestamped,
-  lower_boundary AuthoritativeOrigin, binding Some(stamped_binding()),
+  "ix://test/workflow-relationships/records",key:"o1"}), kind Timed,
+  lower_boundary AuthoritativeOrigin, binding None,
   cover=None, ledger=None, packages the model PackageInput, sources the
-  exact source, temporal_selections the exact clock selection, limits
-  limits(DEFAULT_RETAINED_POSITIONS), fresh Cancel. Feed
-  MonitorObservation{position:Snapshot(snapshot0 bytes),stamp:Some(Tick(0)),
-  order_key:None,missing:[]} then the same shape Snapshot(snapshot120) at
-  Tick(120); apply progress(120) and finish. The corresponding batch request
+  exact source, empty temporal_selections, limits
+  limits(DEFAULT_RETAINED_POSITIONS), fresh Cancel. Feed snapshot0 at 0 ms
+  and snapshot120 at 120 ms with no order key or missing items. Advance
+  through 120 ms and finish. The corresponding batch request
   is the same constructor's PackageTemporalRequest with these two exact
-  documents and Timestamped trace, same receiver and progress; it must agree.
+  documents and Timed trace, same receiver and progress; it must agree.
+  The `native-monitor/1` request uses the following records in order.
+
+  ```jsonl
+  {"observation":"s0","stamp":"0"}
+  {"observation":"s120","stamp":"120"}
+  {"through":"120"}
+  ```
 
   Independent expected observations: payment captured at origin is p1, amount10;
   o1's refund is explicitly r1 and r1 explicitly compensates p1; at120 r1.done1
@@ -855,7 +863,7 @@ named. Protocol paths are in filament-protocol. Observation paths are in
   contributes correlation. With identical complete relation graph, changing
   only r2.done to1 while r1.done stays0 cannot satisfy o1: r2 belongs to o2.
   Change r1.amount to9: amount violation. Keep all values but move r1.done1
-  snapshot to tick121: inclusive120 deadline misses. Omit response and omit
+  snapshot to 121 ms: inclusive120 deadline misses. Omit response and omit
   authoritative progress: pending; progress through120 with complete window
   and no matching refund establishes missed deadline. Mark the required
   Refund-compensates extent incomplete: incomplete input, never success.
