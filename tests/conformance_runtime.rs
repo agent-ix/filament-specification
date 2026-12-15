@@ -25,6 +25,7 @@ const CAPABILITIES: &[&str] = &[
     "V1-RUN-008",
     "V1-RUN-009",
     "V1-RUN-010",
+    "V1-RUN-011",
     "V1-RUN-012",
     "V1-RUN-013",
     "V1-RUN-014",
@@ -232,6 +233,14 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
             assert_eq!(row["class"], class);
             assert_eq!(row["subject"]["consumer_type"], "runtime");
             assert_eq!(row["expected"]["disposition"], "value");
+            if *capability == "V1-RUN-011" {
+                assert_eq!(
+                    primary[0]["applicability"]["semantic_profiles"],
+                    json!(["filament.temporal.timed/v1"])
+                );
+                assert_eq!(row["expected"]["value"]["format"], "filament.monitor-run/1");
+                continue;
+            }
             if matches!(*capability, "V1-RUN-006" | "V1-RUN-007") {
                 // Typed packet provisions and owner values are checked below.
                 assert_eq!(row["subject"]["operation"], "run");
@@ -277,6 +286,14 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
                     bytes,
                     "{path}"
                 );
+            } else if path.ends_with(".jsonl") && row["capability_id"] == "V1-RUN-011" {
+                let mut canonical = Vec::new();
+                for line in std::str::from_utf8(&bytes).unwrap().lines() {
+                    let record: Value = serde_json::from_str(line).expect("monitor record");
+                    canonical.extend(jcs_canonicalize(&record).unwrap());
+                    canonical.push(b'\n');
+                }
+                assert_eq!(canonical, bytes, "{path}");
             }
         }
         let request_file = row["input"]["files"]
@@ -1102,7 +1119,307 @@ fn finite_hyper_refusal_keeps_the_caller_path_and_population_pointer() {
     );
 }
 
-const HELD: &[&str] = &["V1-RUN-004", "V1-RUN-011", "V1-RUN-021"];
+const REFUND_POPULATION: &str = "ix://test/workflow-relationships/records";
+const COMPENSATES: &str =
+    "ix://test/workflow-relationships/relationship/Refund-compensates-PaymentAttempt";
+
+#[test]
+#[trace("FR-336-AC-1", "FR-180-AC-5", "FR-352-AC-11")]
+fn timed_refund_batches_bind_the_whole_request_and_captured_result() {
+    let corpus = corpus();
+    let packet = input("run-011-expected.json");
+    let cases = [
+        ("positive", "positive", 0),
+        ("wrong-amount", "metamorphic", 10),
+        ("late", "just-outside", 10),
+        ("pending", "incomplete", 0),
+        ("refusal", "refusal", 0),
+    ];
+    assert_eq!(packet.as_object().unwrap().len(), cases.len());
+    assert_eq!(
+        corpus["vectors"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|row| row["capability_id"] == "V1-RUN-011")
+            .count(),
+        cases.len()
+    );
+    let source = std::fs::read_to_string(root().join("inputs/run-011.native")).unwrap();
+    for fragment in [
+        "time Workflow::Order dense unit ms;",
+        "clock \"model-time\" on origin",
+        "eventually[0 ms,120 ms]",
+        "deref(o.refunds).amount = amount0",
+        "o.refunds.compensates = paid",
+    ] {
+        assert!(source.contains(fragment), "{fragment}");
+    }
+    for (case, class, exit) in cases {
+        let row = vector(&corpus, &format!("V1-RUN-011-{case}"));
+        assert_eq!(row["capability_id"], "V1-RUN-011");
+        assert_eq!(row["class"], class);
+        if case == "wrong-amount" {
+            assert_eq!(row["mutation_of"], "V1-RUN-011-positive");
+        }
+        assert_eq!(
+            row["subject"],
+            json!({"consumer_type":"runtime","operation":"run"})
+        );
+        assert_eq!(row["applicability"]["consumer_types"], json!(["runtime"]));
+        let record_count = check_refund_inputs(case, row);
+        let captured = &packet[case.replace('-', "_")];
+        assert_eq!(captured["expected_exit_code"], exit);
+        assert_eq!(row["expected"]["disposition"], "value");
+        assert_eq!(row["expected"]["value"], captured["value"]);
+        check_refund_batch(case, &captured["value"], record_count);
+    }
+}
+
+fn check_refund_inputs(case: &str, row: &Value) -> usize {
+    let name = format!("run-011-{case}-monitor.json");
+    let request = input(&name);
+    assert_eq!(request["format"], "native-monitor/1");
+    let native = &request["request"];
+    // Every reference in this six-member request must be in the listed closure.
+    assert_eq!(native.as_object().unwrap().len(), 6);
+    assert_eq!(
+        native["trace"],
+        json!({"kind":"timed","lower_boundary":"authoritative-origin"})
+    );
+    assert_eq!(
+        native["clauses"],
+        json!([{"name":"RefundDue","over":{"reference":{
+            "key":"o1","population":REFUND_POPULATION
+        }}}])
+    );
+    assert_eq!(
+        native["program"],
+        json!({"source":{"file":"run-011.native","authority":"agent-ix",
+            "document":"IncrementalMonitor","formal_revision":1,"identity":"monitor-incremental"}})
+    );
+    assert_eq!(
+        native["models"],
+        json!([{"format":"semantic-ir/2.0.0","source":{"file":"run-011-model.json",
+            "authority":"agent-ix","document":"WorkflowModel","formal_revision":1,
+            "identity":"test:qsl-2740:model.semantic-ir.json"}}])
+    );
+    let stream = if case == "wrong-amount" {
+        "positive"
+    } else {
+        case
+    };
+    let record_file = format!("run-011-{stream}-records.jsonl");
+    assert_eq!(native["records"], record_file);
+    let mut files = vec![
+        json!({"kind":"input","path":format!("inputs/{name}")}),
+        json!({"kind":"source","path":"inputs/run-011.native"}),
+        json!({"kind":"model","path":"inputs/run-011-model.json"}),
+        json!({"kind":"bytes","path":format!("inputs/{record_file}")}),
+    ];
+    let mut observations = json!({"s0":"run-011-s0.json"});
+    let mut lines = vec![json!({"observation":"s0","stamp":"0"})];
+    if case != "pending" {
+        observations["s120"] = json!(match case {
+            "refusal" => "run-011-s120-reversed.json",
+            "wrong-amount" => "run-011-s120-wrong-amount.json",
+            _ => "run-011-s120.json",
+        });
+        let stamp = if case == "late" { "121" } else { "120" };
+        lines.push(json!({"observation":"s120","stamp":stamp}));
+        if case != "refusal" {
+            lines.push(json!({"through":stamp}));
+        }
+    }
+    assert_eq!(native["observations"], observations);
+    assert_eq!(records(&record_file), lines);
+    for observation in observations.as_object().unwrap().values() {
+        files.push(
+            json!({"kind":"input","path":format!("inputs/{}", observation.as_str().unwrap())}),
+        );
+    }
+    assert_eq!(row["input"]["files"], Value::Array(files), "{case}");
+
+    lines.len()
+}
+
+fn check_refund_batch(case: &str, batch: &Value, record_count: usize) {
+    assert_eq!(batch["format"], "filament.monitor-run/1");
+    assert_eq!(batch["summary"]["format"], "filament.monitor-summary/1");
+    assert_eq!(batch["summary"]["records"], record_count);
+    assert_eq!(batch["summary"]["refused"], usize::from(case == "refusal"));
+    assert!(batch["summary"].get("ledger").is_none());
+    let events = batch["events"].as_array().unwrap();
+    assert_eq!(events.len(), if case == "pending" { 1 } else { 2 });
+    assert!(
+        events
+            .iter()
+            .all(|event| event["format"] == "filament.monitor-event/1")
+    );
+    assert_eq!(events[0]["record"], 0);
+    assert_eq!(events[0]["position"], 0);
+    assert_pending_refund(&events[0]);
+    let [clause] = batch["summary"]["clauses"].as_array().unwrap().as_slice() else {
+        panic!("one RefundDue summary")
+    };
+    assert_eq!(clause["clause"], "RefundDue");
+    if matches!(case, "pending" | "refusal") {
+        assert_pending_refund(clause);
+        assert_eq!(clause["settlement"], json!({"trigger":"finish","step":"1"}));
+    } else {
+        assert_eq!(events[1]["position"], 1);
+        assert_eq!(
+            events[1]["record"],
+            if case == "wrong-amount" { 2 } else { 1 }
+        );
+        for key in ["clause", "category", "basis", "settled", "disposition"] {
+            assert_eq!(events[1][key], clause[key], "{case}: {key}");
+        }
+    }
+}
+
+fn assert_pending_refund(result: &Value) {
+    assert_eq!(result["clause"], "RefundDue");
+    assert_eq!(result["category"], "pending");
+    assert_eq!(result["basis"], "unsettled");
+    assert_eq!(result["settled"], false);
+    assert_eq!(result["disposition"]["temporal"]["kind"], "pending");
+    assert!(result["disposition"].get("truth").is_none());
+}
+
+#[test]
+#[trace("FR-180-AC-2")]
+fn timed_refund_requires_the_captured_amount_within_the_inclusive_deadline() {
+    let mut origin = input("run-011-s0.json");
+    let mut response = input("run-011-s120.json");
+    let population = &origin["populations"][0];
+    assert_eq!(population["population"], REFUND_POPULATION);
+    assert_eq!(population["complete"], true);
+    for (name, source, target) in [
+        ("Order-hasPaymentAttempt-PaymentAttempt", "o1", "p1"),
+        ("Order-hasRefund-Refund", "o1", "r1"),
+        ("Refund-compensates-PaymentAttempt", "r1", "p1"),
+    ] {
+        let id = format!("ix://test/workflow-relationships/relationship/{name}");
+        let extent = origin["relationships"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["relationship"] == id)
+            .unwrap();
+        assert_eq!(extent["complete"], true);
+        assert_eq!(
+            extent["instances"][0],
+            json!({
+                "source":{"key":source,"population":REFUND_POPULATION},
+                "target":{"key":target,"population":REFUND_POPULATION}
+            })
+        );
+    }
+    let objects = population["objects"].as_array().unwrap();
+    let payment = objects.iter().find(|object| object["key"] == "p1").unwrap();
+    let refund = objects
+        .iter()
+        .position(|object| object["key"] == "r1")
+        .unwrap();
+    assert_eq!(payment["fields"]["amount"]["integer"], "10");
+    assert_eq!(
+        objects[refund]["fields"],
+        json!({"amount":{"integer":"10"},"done":{"integer":"0"}})
+    );
+    assert_eq!(
+        origin["identity"],
+        json!({"authority":"agent-ix","identity":"timed-refund:s0"})
+    );
+    let prefix = json!([{"document":origin["identity"]},{"document":response["identity"]}]);
+    origin["identity"]["identity"] = json!("timed-refund:s120");
+    origin["populations"][0]["objects"][refund]["fields"]["done"]["integer"] = json!("1");
+    assert_eq!(response, origin);
+    response["populations"][0]["objects"][refund]["fields"]["amount"]["integer"] = json!("9");
+    assert_eq!(input("run-011-s120-wrong-amount.json"), response);
+
+    let packet = input("run-011-expected.json");
+    let success = &packet["positive"]["value"]["summary"]["clauses"][0];
+    assert_eq!(success["category"], "success");
+    assert_eq!(success["basis"], "closed-scope");
+    assert_eq!(success["settled"], false);
+    assert_eq!(success["disposition"]["truth"], true);
+    assert_eq!(success["disposition"]["temporal"]["kind"], "holds");
+    assert_eq!(
+        success["settlement"],
+        json!({"step":"3","trigger":"finish"})
+    );
+    for (case, horizon, step) in [("wrong_amount", "120", "3"), ("late", "121", "2")] {
+        let value = &packet[case]["value"];
+        let clause = &value["summary"]["clauses"][0];
+        assert_eq!(clause["category"], "violation");
+        assert_eq!(clause["basis"], "closed-scope");
+        assert_eq!(clause["settled"], true);
+        assert_eq!(clause["disposition"]["truth"], false);
+        let temporal = &clause["disposition"]["temporal"];
+        assert_eq!(temporal["kind"], "violated");
+        assert_eq!(temporal["counterexample"]["trace"], "observed");
+        assert_eq!(temporal["counterexample"]["trace_position"], 0);
+        assert_eq!(temporal["counterexample"]["prefix"], prefix);
+        // The wrong amount needs progress. A late observation itself closes the window.
+        let mut settlement = json!({"trigger":"decided","basis":"closed-scope",
+            "position":"0","horizon":horizon,"step":step});
+        if case == "wrong_amount" {
+            settlement["through"] = json!("120");
+        }
+        assert_eq!(clause["settlement"], settlement);
+        assert_eq!(value["events"][1]["settlement"], settlement);
+    }
+}
+
+#[test]
+#[trace("FR-111-AC-5", "FR-180-AC-2")]
+fn timed_refund_reversed_endpoints_refuse_the_record_without_advancing_the_trace() {
+    let mut reversed = input("run-011-s120.json");
+    let relation = reversed["relationships"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|row| row["relationship"] == COMPENSATES)
+        .unwrap();
+    let instance = &mut relation["instances"][0];
+    assert_eq!(instance["source"]["key"], "r1");
+    assert_eq!(instance["target"]["key"], "p1");
+    let source = instance["source"].take();
+    instance["source"] = instance["target"].take();
+    instance["target"] = source;
+    assert_eq!(input("run-011-s120-reversed.json"), reversed);
+
+    let packet = input("run-011-expected.json");
+    let batch = &packet["refusal"]["value"];
+    let event = &batch["events"][1];
+    assert_eq!(event["category"], "refusal");
+    assert_eq!(event["record"], 1);
+    assert_eq!(event["position"], 0);
+    assert_eq!(event["settled"], false);
+    assert_eq!(event["basis"], "unavailable");
+    let disposition = &event["disposition"];
+    assert_eq!(disposition["last_stage"], "S6a");
+    assert!(disposition.get("truth").is_none());
+    let [diagnostic] = disposition["diagnostics"].as_array().unwrap().as_slice() else {
+        panic!("one reversed relationship diagnostic")
+    };
+    assert_eq!(diagnostic["code"], "invalid_runtime_input");
+    assert_eq!(diagnostic["cause"], "wrong-value-kind");
+    assert_eq!(
+        diagnostic["details"],
+        json!({
+            "relationship":COMPENSATES,"instance":"0","end":"source",
+            "population":REFUND_POPULATION,"object":"p1"
+        })
+    );
+    assert_eq!(
+        batch["summary"]["clauses"],
+        packet["pending"]["value"]["summary"]["clauses"]
+    );
+}
+
+const HELD: &[&str] = &["V1-RUN-004", "V1-RUN-021"];
 
 fn records(name: &str) -> Vec<Value> {
     std::fs::read_to_string(root().join("inputs").join(name))
@@ -1118,7 +1435,9 @@ fn collect_pending<'a>(value: &'a Value, found: &mut Vec<&'a Value>) {
             if members
                 .get("temporal")
                 .and_then(|temporal| temporal["kind"].as_str())
-                .is_some_and(|kind| matches!(kind, "pending-window" | "pending-next-event"))
+                .is_some_and(|kind| {
+                    matches!(kind, "pending" | "pending-window" | "pending-next-event")
+                })
             {
                 found.push(value);
             }
@@ -1181,7 +1500,7 @@ fn held_runtime_packets_have_no_vector_or_primary_row_and_say_why() {
 }
 
 #[test]
-#[trace("FR-352-AC-16")]
+#[trace("FR-352-AC-11", "FR-352-AC-16")]
 fn monitor_packets_write_no_truth_member_on_pending_dispositions() {
     let mut checked = 0;
     for name in [

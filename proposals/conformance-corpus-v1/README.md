@@ -624,8 +624,10 @@ runner, remains outstanding.
 
 ## Runtime vector inputs
 
-The corpus covers 17 runtime capabilities in 39 vectors. RUN006 and RUN007
-use seven typed qualification packets described below. The other 32 vectors
+The corpus covers 18 runtime capabilities in 44 vectors. RUN006 and RUN007
+use seven typed qualification packets described below. RUN011 uses five
+batch monitor requests and compares the complete `filament.monitor-run/1`
+document under `expected.value`. The other 32 vectors
 cover RUN001, RUN002, RUN003, RUN005, RUN008, RUN009, RUN010, RUN012, RUN013, RUN014, RUN015,
 RUN016, RUN017, RUN018 and RUN019, including two extra RUN010 boundary rows.
 These 32 vectors select the existing `run` or `analyze` operation and compare the
@@ -633,15 +635,15 @@ native value under `expected.value`: the `filament-outcome/1` envelope, or for t
 specialized RUN017 and RUN019 positives the public native result record
 (the verification-plan record, the synthesis outcome).
 The packet exit codes (RUN017 22 and 20, RUN019 0 and 20, RUN014 positive 10 and refusal 20) are not vector members; they follow from the category
-(FR-301, FR-824-AC-1: the highest severity wins, so refuted alone is 10 and refuted with a blocked step is 22). The root `result` is
+(FR-301, FR-824-AC-1: the highest severity wins, so refuted alone is 10 and refuted with a blocked step is 22). In a `filament-outcome/1` envelope the root `result` is
 present, including `null` when the operation has no value. Clause refusals and item dispositions carry their own causes;
 a native request-reader diagnostic may have null cause and locus.
 
-RUN004 and RUN011 have dedicated packets under `fixtures/inputs/`
-but no corpus vectors. RUN002 now uses the admitted finite clause-run request.
+RUN004 has a dedicated packet under `fixtures/inputs/` but no corpus vectors.
+RUN002 now uses the admitted finite clause-run request.
 Its older monitor packets remain separate. The table identifies the remaining gaps.
 
-The input constructors and owning requirements for all twenty pairs remain in
+The input constructors and owning requirements are in
 [the runtime recipes](../../docs/protocol-runtime-conformance-inputs.md#runtime-pairs).
 The following table distinguishes authored pairs from remaining work. A primary
 row records authored applicability; it does not record a candidate pass or
@@ -659,7 +661,7 @@ qualification of every criterion in that capability family.
 | RUN008 | FR-180-AC-5, FR-049-AC-2, AC-8; o1 has reservations2+2 and distinct refunds2+2; d1,d2 reference r1 and d3 references r2. The function completes Boolean true: effect total4, not receipt total6 or amount-deduplicated2. Incomplete refunds refuse `incomplete_population` / `incomplete-scope` at the source population query. | Authored native execute pair. The `fsl` CLI completes the positive with Boolean `true` and refuses the incomplete input with `incomplete_population` / `incomplete-scope`. |
 | RUN009 | FR-111-AC-1, AC-2, AC-4 through AC-8; declared Order-hasRefund-Refund links o1 to r1 and o2 to r2, despite their shared provider. Native refunds(o1) completes canonical Option(Some(r1)). Marking only that extent incomplete refuses `incomplete_population` / `incomplete-scope` at order.refunds even though its known edge remains. | Authored native execute pair. Required-slot correlation outcomes and optional complete-empty navigation remain distinct; no full criterion-family qualification is claimed. |
 | RUN010 | FR-180-AC-1, AC-4, AC-5; ParentOrder is true for 0<1 and 999<1000. Values -1 and 1001 refuse at their exact snapshot object/member pointers. The structural expression identity is preserved across bounds. | No feature staging is asserted. |
-| RUN011 | FR-180-AC-2, AC-5, FR-111-AC-1, AC-2, AC-4 to AC-8 and FR-113. The timed-refund packet is held, not published. | A trace subject cannot admit the related objects. The model-time route needs an explicit time owner, and the parser rejects `::` in `time Workflow::Order dense unit ms` (QSL-4720). Event-time settlement remains unverified. |
+| RUN011 | FR-180-AC-2, AC-5, FR-111-AC-1, AC-2, AC-4 to AC-8 and FR-113. The refund for the selected payment must match its amount by the inclusive 120 ms deadline. The five vectors cover success, wrong amount, late arrival, an open prefix and a reversed relationship. | A reversed endpoint refuses the second record and leaves the clause pending. The two violations retain their observed counterexamples. |
 | RUN012 | FR-180-AC-3, AC-5; the full Pay branching/compensated world has80 states,237 proper edges and1 carried automaton state. The native deadlock proof is exhaustive/certified with a structural Pay certificate identity; its request holds Cell at graph index19. Changing only the receiver key to absent declines `invalid_runtime_input` / `invalid-value`, with unavailable axes and no exploration. Naming the absent receiver is not part of the contract: FR-180-AC-3 and AC-5 and the FR-058 and FR-061 text require only the code and cause, so the expected value carries no receiver name. | Authored native analyze pair; official whole-envelope qualification remains separate. Recovery-false and retry-boundary paths remain the distinct semantic recipe cases. |
 | RUN013 | FR-181-AC-21 and the finite simulation contract; the independent four-state 0→1→2→3 oracle has three inc transitions, no choice, no frontier and current effective receiver identities. The zero-step sample refuses at the outer native reader with `invalid-request`, null cause/locus and no items. | The `fsl` CLI writes `receiver.object_type` in the effective-type form (`original` package and node), and refuses the zero-step sample with `invalid-request`, null cause and locus, and no items. |
 | RUN014 | FR-190-AC-6 and AC-32's four-increment counterexample, plus AC-9's zero-case refusal, are both published. The positive packet's absent presence-optional `next` field uses the FR-181 record form `null`; its refuted result exits 10 under FR-301-AC-2. | The packet matches the normative record encoding and refuted exit classification. The shared AC26 guard rejects the `model_based_test` selector, so a consumer needs an explicit result mapping. |
@@ -774,22 +776,38 @@ positive outputs match the independently authored FSL
 The older [protocol-membership packet](fixtures/inputs/run-007-expected.json)
 remains separate. Its analyze requests lack the required execution instance.
 
-RUN011's [packet](fixtures/inputs/run-011-expected.json) requires payment
-and refund to share the same order through declared relationships. At the
-inclusive 120 ms deadline the packet expects a refund of 10 to satisfy the
-claim and a refund of 9 to violate it. FR-090 excludes `plant-ms` over a
-model subject. The trace-subject variant checks, but FSL FR-330 excludes
-object references and model populations. The monitor refuses both reference
-samples and direct snapshots with `invalid_runtime_input` / `wrong-value-kind`.
+RUN011's [RefundDue clause](fixtures/inputs/run-011.native) selects the dense
+time owner with `time Workflow::Order dense unit ms;`. At the origin, order
+`o1` identifies payment attempt `p1` and refund `r1` through declared
+relationships. The clause captures `p1` and its amount of 10. Under
+`clock "model-time"`, `eventually[0 ms,120 ms]` includes the deadline.
+The refund must be complete, equal the captured amount and compensate that
+same payment attempt. Exact observation stamps supply the clock readings.
 
-With `filament.temporal.timed/v1` and `clock "model-time"`, the existing
-model produces `model-time-on-untimed-model`. Bare `time Workflow` is
-ambiguous across five object types. Under `filament.temporal.complete/v1`,
-FR-415-AC-29 defines the explicit owner
-form `time Workflow::Order dense unit ms`. The parser expects `dense` or
-`tick` after `Workflow` and reports `unexpected-token` at `::` before
-evaluating any snapshot. FSL FR-642 requires exact rational stamps from
-the recorded trace. Snapshot names and step counts cannot supply them.
+Run the five batch requests from `fixtures/inputs/` with Driver
+`db39f7350c18235e1af3e77fb8079d8dd3883cb1`. The [RUN011 packet](fixtures/inputs/run-011-expected.json)
+keeps each exit code alongside the complete batch document. Each vector
+compares the ordered events and final summary from `fsl run` (FR-350 and
+FSL FR-644).
+
+```sh
+fsl run run-011-positive-monitor.json --format json
+fsl run run-011-wrong-amount-monitor.json --format json
+fsl run run-011-late-monitor.json --format json
+fsl run run-011-pending-monitor.json --format json
+fsl run run-011-refusal-monitor.json --format json
+```
+
+Every case starts pending at stamp 0. The records that follow distinguish
+the five outcomes.
+
+| Case | Class | Observation and result | Exit |
+| --- | --- | --- | --- |
+| `positive` | `positive` | A refund of 10 at 120 ms satisfies the clause. After `{"through":"120"}`, the summary records `finish` at step 3 with `settled:false`. | 0 |
+| `wrong-amount` | `metamorphic` | Only the refund amount changes to 9. Progress through 120 ms decides a violation at step 3. | 10 |
+| `late` | `just-outside` | The positive snapshot arrives at 121 ms. Its stamp decides a violation at step 2, before the progress record. | 10 |
+| `pending` | `incomplete` | The origin is the only record. The clause finishes pending at step 1 with no truth value. | 0 |
+| `refusal` | `refusal` | Reversing the first `Refund-compensates-PaymentAttempt` instance places `p1` at the source end. S6a refuses record 1 with `invalid_runtime_input` / `wrong-value-kind`. The summary counts one refusal and the clause remains pending at step 1. | 0 |
 
 RUN019's dedicated [packet](fixtures/inputs/run-019-expected.json) uses the
 public native synthesis selector. Digit0..9 reaches candidate7 for square49
@@ -839,7 +857,7 @@ names `run-016-refusal-population.json` and points to `/traces/3/identity`.
 The terminal diagnostic carries that pointer in `detail.path`. The root
 diagnostics array stays empty.
 
-The runtime consumer rollup includes RUN006, RUN007 and RUN016. The criterion rollups
+The runtime consumer rollup includes RUN006, RUN007, RUN011 and RUN016. The criterion rollups
 and prior results are unchanged. This records no new qualification result, generic feature
 unsupported row, invented flip ticket or spec decision. The remaining typed API
 or adapter work above has defined product semantics; absent corpus integration
