@@ -36,11 +36,15 @@
       {
         "observation": 2,
         "transition": 2
+      },
+      {
+        "observation": 3,
+        "transition": 3
       }
     ],
     "horizon": {
-      "checkpoint": 3,
-      "observations": 3
+      "checkpoint": 4,
+      "observations": 4
     },
     "initial_state": 0,
     "prefix": [
@@ -100,6 +104,26 @@
           },
           "type": "protocol-transition"
         }
+      },
+      {
+        "post_state": {
+          "key": "eyJib3VuZHMiOnsiZW50cmllcyI6W10sInR5cGUiOiJtYXAifSwiY29udHJvbCI6eyJlbnRyaWVzIjpbXSwidHlwZSI6Im1hcCJ9LCJtZW1vcnkiOnsiZW50cmllcyI6W10sInR5cGUiOiJtYXAifSwib2JzZXJ2YXRpb25zIjp7ImVudHJpZXMiOltdLCJ0eXBlIjoibWFwIn0sInF1ZXVlcyI6eyJlbnRyaWVzIjpbXSwidHlwZSI6Im1hcCJ9LCJyb2xlcyI6eyJlbnRyaWVzIjpbXSwidHlwZSI6Im1hcCJ9LCJzZW1hbnRpYyI6eyJlbnRyaWVzIjpbeyJrZXkiOnsidHlwZSI6InRleHQiLCJ2YWx1ZSI6IntcIm5vZGVcIjpcIml4Oi8vdGVzdC9maWxsL2NlbGxzXCIsXCJwYWNrYWdlXCI6XCJ0ZXN0L2ZpbGxcIn0ifSwidmFsdWUiOnsiZW50cmllcyI6W3sia2V5Ijp7ImlkZW50aXR5IjoiYyIsIm9iamVjdF90eXBlIjp7Im9yaWdpbmFsIjp7Im5vZGUiOiJpeDovL3Rlc3QvZmlsbC9DZWxsIiwicGFja2FnZSI6InRlc3QvZmlsbCJ9LCJvd25lcl9lZmZlY3RpdmVfdHlwZSI6bnVsbH0sInR5cGUiOiJyZWZlcmVuY2UiLCJ1bml2ZXJzZSI6eyJvcmRpbmFsIjowLCJwYWNrYWdlIjoidGVzdC9maWxsIiwicGF0aCI6WyJtb2RlbCIsIm9iamVjdF90eXBlIiwiaXg6Ly90ZXN0L2ZpbGwvQ2VsbCJdfX0sInZhbHVlIjp7ImZpZWxkcyI6W3sibmFtZSI6InYiLCJ2YWx1ZSI6eyJ0eXBlIjoiaW50ZWdlciIsInZhbHVlIjoiMCJ9fSx7Im5hbWUiOiJ3IiwidmFsdWUiOnsidHlwZSI6ImludGVnZXIiLCJ2YWx1ZSI6IjAifX1dLCJuYW1lIjoie1wibm9kZVwiOlwiaXg6Ly90ZXN0L2ZpbGwvQ2VsbFwiLFwicGFja2FnZVwiOlwidGVzdC9maWxsXCJ9IiwidHlwZSI6InJlY29yZCJ9fV0sInR5cGUiOiJtYXAifX0seyJrZXkiOnsidHlwZSI6InRleHQiLCJ2YWx1ZSI6IntcIm5vZGVcIjpcIml4Oi8vdGVzdC9maWxsL2lkbGVzXCIsXCJwYWNrYWdlXCI6XCJ0ZXN0L2ZpbGxcIn0ifSwidmFsdWUiOnsiZW50cmllcyI6W10sInR5cGUiOiJtYXAifX1dLCJ0eXBlIjoibWFwIn0sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn0"
+        },
+        "recovery_summary": "untriggered",
+        "transition": {
+          "node": "Done",
+          "record": {
+            "type": "boolean",
+            "value": true
+          },
+          "step": "finish",
+          "thread": {
+            "instance": "0",
+            "steps": [],
+            "type": "thread-path"
+          },
+          "type": "protocol-transition"
+        }
       }
     ]
   },
@@ -107,7 +131,8 @@
     "w": [
       0,
       1,
-      2
+      2,
+      3
     ]
   },
   "observations": [
@@ -159,6 +184,22 @@
       "keys": {},
       "kind": "event",
       "node": "P::Main::End",
+      "record": true,
+      "role": "w"
+    },
+    {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "keys": {},
+      "kind": "finish",
+      "node": "P::Done",
       "record": true,
       "role": "w"
     }

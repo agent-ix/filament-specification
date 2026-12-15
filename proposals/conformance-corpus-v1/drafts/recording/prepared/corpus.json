@@ -1700,23 +1700,23 @@
         "files": [
           {
             "kind": "input",
-            "path": "inputs/V1-PROT-019-positive/source/analyze.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/source/analyze.json"
           },
           {
             "kind": "model",
-            "path": "inputs/V1-PROT-019-positive/source/model.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/source/model.json"
           },
           {
             "kind": "source",
-            "path": "inputs/V1-PROT-019-positive/source/program.fsl"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/source/program.fsl"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-positive/source/recording.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/source/recording.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-positive/source/snapshot-0.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/source/snapshot-0.json"
           }
         ]
       },
@@ -1789,47 +1789,47 @@
         "files": [
           {
             "kind": "input",
-            "path": "inputs/V1-PROT-019-positive/package/analyze.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/package/analyze.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-positive/package/handoff/checked-package.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/package/handoff/checked-package.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-positive/package/handoff/dependencies.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/package/handoff/dependencies.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-positive/package/handoff/equality.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/package/handoff/equality.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-positive/package/handoff/identities.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/package/handoff/identities.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-positive/package/handoff/inventory.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/package/handoff/inventory.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-positive/package/handoff/models/0.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/package/handoff/models/0.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-positive/package/handoff/selection.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/package/handoff/selection.json"
           },
           {
             "kind": "model",
-            "path": "inputs/V1-PROT-019-positive/package/model.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/package/model.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-positive/package/recording.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/package/recording.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-positive/package/snapshot-0.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-positive/package/snapshot-0.json"
           }
         ]
       },
@@ -1902,23 +1902,23 @@
         "files": [
           {
             "kind": "input",
-            "path": "inputs/V1-PROT-019-adverse/source/analyze.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/source/analyze.json"
           },
           {
             "kind": "model",
-            "path": "inputs/V1-PROT-019-adverse/source/model.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/source/model.json"
           },
           {
             "kind": "source",
-            "path": "inputs/V1-PROT-019-adverse/source/program.fsl"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/source/program.fsl"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-adverse/source/recording.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/source/recording.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-adverse/source/snapshot-0.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/source/snapshot-0.json"
           }
         ]
       },
@@ -1992,47 +1992,47 @@
         "files": [
           {
             "kind": "input",
-            "path": "inputs/V1-PROT-019-adverse/package/analyze.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/package/analyze.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-adverse/package/handoff/checked-package.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/package/handoff/checked-package.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-adverse/package/handoff/dependencies.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/package/handoff/dependencies.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-adverse/package/handoff/equality.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/package/handoff/equality.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-adverse/package/handoff/identities.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/package/handoff/identities.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-adverse/package/handoff/inventory.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/package/handoff/inventory.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-adverse/package/handoff/models/0.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/package/handoff/models/0.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-adverse/package/handoff/selection.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/package/handoff/selection.json"
           },
           {
             "kind": "model",
-            "path": "inputs/V1-PROT-019-adverse/package/model.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/package/model.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-adverse/package/recording.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/package/recording.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-019-adverse/package/snapshot-0.json"
+            "path": "../../../fixtures/inputs/V1-PROT-019-adverse/package/snapshot-0.json"
           }
         ]
       },
@@ -4458,23 +4458,23 @@
         "files": [
           {
             "kind": "input",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/source/analyze.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/source/analyze.json"
           },
           {
             "kind": "model",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/source/model.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/source/model.json"
           },
           {
             "kind": "source",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/source/program.fsl"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/source/program.fsl"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/source/recording.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/source/recording.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/source/snapshot-0.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/source/snapshot-0.json"
           }
         ]
       },
@@ -4600,47 +4600,47 @@
         "files": [
           {
             "kind": "input",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/package/analyze.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/package/analyze.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/package/handoff/checked-package.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/package/handoff/checked-package.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/package/handoff/dependencies.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/package/handoff/dependencies.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/package/handoff/equality.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/package/handoff/equality.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/package/handoff/identities.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/package/handoff/identities.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/package/handoff/inventory.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/package/handoff/inventory.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/package/handoff/models/0.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/package/handoff/models/0.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/package/handoff/selection.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/package/handoff/selection.json"
           },
           {
             "kind": "model",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/package/model.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/package/model.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/package/recording.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/package/recording.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-retained-retry-labels/package/snapshot-0.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-retained-retry-labels/package/snapshot-0.json"
           }
         ]
       },
@@ -4766,23 +4766,23 @@
         "files": [
           {
             "kind": "input",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/source/analyze.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/source/analyze.json"
           },
           {
             "kind": "model",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/source/model.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/source/model.json"
           },
           {
             "kind": "source",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/source/program.fsl"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/source/program.fsl"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/source/recording.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/source/recording.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/source/snapshot-0.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/source/snapshot-0.json"
           }
         ]
       },
@@ -4939,47 +4939,47 @@
         "files": [
           {
             "kind": "input",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/package/analyze.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/package/analyze.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/package/handoff/checked-package.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/package/handoff/checked-package.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/package/handoff/dependencies.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/package/handoff/dependencies.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/package/handoff/equality.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/package/handoff/equality.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/package/handoff/identities.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/package/handoff/identities.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/package/handoff/inventory.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/package/handoff/inventory.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/package/handoff/models/0.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/package/handoff/models/0.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/package/handoff/selection.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/package/handoff/selection.json"
           },
           {
             "kind": "model",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/package/model.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/package/model.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/package/recording.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/package/recording.json"
           },
           {
             "kind": "bytes",
-            "path": "inputs/V1-PROT-021-third-distinct-attempt/package/snapshot-0.json"
+            "path": "../../../fixtures/inputs/V1-PROT-021-third-distinct-attempt/package/snapshot-0.json"
           }
         ]
       },

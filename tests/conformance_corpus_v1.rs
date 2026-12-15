@@ -73,17 +73,24 @@ fn protocol_adverse_class<'a>(capability: &str, readme: &'a str) -> Option<&'a s
     match row.split('|').nth(2).map(str::trim) {
         Some("`refusal`") => Some("refusal"),
         Some("`incomplete`") => Some("incomplete"),
-        Some("`violation`") => Some("violation"),
+        Some("`just-outside`") => Some("just-outside"),
         other => panic!("{capability} has unsupported README adverse class {other:?}"),
     }
 }
 
-const RECORDING_PROTOCOL_ADVERSE_CLASSES: [&str; 3] = ["refusal", "incomplete", "violation"];
+const RECORDING_PROTOCOL_ADVERSE_CLASSES: [&str; 3] = ["refusal", "incomplete", "just-outside"];
 
 const WRONG_WIRE_ID: &str = "V1-TOOL-002-refusal-prove-wrong-wire";
 
-fn v1_evidenced_tool_capabilities() -> [&'static str; 4] {
-    ["V1-PROT-020", "V1-TOOL-002", "V1-TOOL-004", "V1-TOOL-010"]
+fn v1_evidenced_tool_capabilities() -> [&'static str; 6] {
+    [
+        "V1-PROT-019",
+        "V1-PROT-020",
+        "V1-PROT-021",
+        "V1-TOOL-002",
+        "V1-TOOL-004",
+        "V1-TOOL-010",
+    ]
 }
 
 /// FR-833-AC-21: `prove` given a request document of another format refuses
@@ -169,7 +176,9 @@ fn evidenced_tool_capability_vectors_have_positive_and_adverse_cases() {
             "V1-EVID-009",
             "V1-PROT-003",
             "V1-PROT-014",
+            "V1-PROT-019",
             "V1-PROT-020",
+            "V1-PROT-021",
             "V1-PROT-027",
             "V1-PROT-028",
             "V1-TOOL-001",
@@ -189,7 +198,11 @@ fn evidenced_tool_capability_vectors_have_positive_and_adverse_cases() {
 
     for capability in v1_evidenced_tool_capabilities() {
         let adverse_class = protocol_adverse_class(capability, readme).unwrap_or("refusal");
-        let route_count = if capability == "V1-PROT-020" { 2 } else { 1 };
+        let route_count = if ["V1-PROT-019", "V1-PROT-020", "V1-PROT-021"].contains(&capability) {
+            2
+        } else {
+            1
+        };
         assert_eq!(
             primary
                 .iter()
@@ -204,7 +217,7 @@ fn evidenced_tool_capability_vectors_have_positive_and_adverse_cases() {
             .iter()
             .filter(|vector| vector["capability_id"] == capability)
             .collect();
-        for class in ["positive", "refusal", "incomplete", "violation"] {
+        for class in ["positive", "refusal", "incomplete", "just-outside"] {
             assert_eq!(
                 cases
                     .iter()
@@ -227,6 +240,11 @@ fn evidenced_tool_capability_vectors_have_positive_and_adverse_cases() {
                 assert!(fixture_root.join(relative).is_file(), "{relative} exists");
             }
             if vector["class"] == "refusal" {
+                if ["V1-PROT-019", "V1-PROT-021"].contains(&capability) {
+                    assert_eq!(vector["expected"]["disposition"], "value");
+                    assert!(vector["expected"]["value"]["items"].is_array());
+                    continue;
+                }
                 if vector["id"] == "V1-TOOL-010-refusal-generate-empty-items" {
                     let value = &vector["expected"]["value"];
                     assert_eq!(vector["expected"]["disposition"], "value");
@@ -265,11 +283,11 @@ fn evidenced_tool_capability_vectors_have_positive_and_adverse_cases() {
     }
 }
 
-/// The published PROT-020 vectors and their prepared producer records resolve
-/// to one portable fixture tree; prepared oracle sidecars stay separate.
+/// Published recording vectors and their prepared producer records resolve to
+/// one portable fixture tree; prepared oracle sidecars stay separate.
 #[test]
 #[trace("FR-336-AC-1")]
-fn prepared_prot020_receipts_reuse_portable_corpus_inputs() {
+fn prepared_recording_receipts_reuse_portable_corpus_inputs() {
     let prepared: Value = serde_json::from_str(include_str!(
         "../proposals/conformance-corpus-v1/drafts/recording/prepared/corpus.json"
     ))
@@ -285,10 +303,18 @@ fn prepared_prot020_receipts_reuse_portable_corpus_inputs() {
     let vectors = prepared["vectors"].as_array().expect("prepared vectors");
 
     for id in [
+        "V1-PROT-019-positive-source",
+        "V1-PROT-019-positive-package",
+        "V1-PROT-019-adverse-source",
+        "V1-PROT-019-adverse-package",
         "V1-PROT-020-equal-replay-source",
         "V1-PROT-020-equal-replay-package",
         "V1-PROT-020-definitions-one-over-source",
         "V1-PROT-020-definitions-one-over-package",
+        "V1-PROT-021-retained-retry-labels-source",
+        "V1-PROT-021-retained-retry-labels-package",
+        "V1-PROT-021-third-distinct-attempt-source",
+        "V1-PROT-021-third-distinct-attempt-package",
     ] {
         let vector = vectors
             .iter()
@@ -313,20 +339,33 @@ fn prepared_prot020_receipts_reuse_portable_corpus_inputs() {
         }
     }
 
-    for case in ["equal-replay", "definitions-one-over"] {
+    for case in [
+        "V1-PROT-019-positive",
+        "V1-PROT-019-adverse",
+        "V1-PROT-020-equal-replay",
+        "V1-PROT-020-definitions-one-over",
+        "V1-PROT-021-retained-retry-labels",
+        "V1-PROT-021-third-distinct-attempt",
+    ] {
         assert!(
-            !prepared_root
-                .join(format!("inputs/V1-PROT-020-{case}"))
-                .exists(),
-            "PROT-020 {case} has no copied prepared input tree"
+            !prepared_root.join(format!("inputs/{case}")).exists(),
+            "{case} has no copied prepared input tree"
         );
     }
 
     for (case_id, route_name) in [
+        ("V1-PROT-019-positive", "source"),
+        ("V1-PROT-019-positive", "package"),
+        ("V1-PROT-019-adverse", "source"),
+        ("V1-PROT-019-adverse", "package"),
         ("V1-PROT-020-equal-replay", "source"),
         ("V1-PROT-020-equal-replay", "package"),
         ("V1-PROT-020-definitions-one-over", "source"),
         ("V1-PROT-020-definitions-one-over", "package"),
+        ("V1-PROT-021-retained-retry-labels", "source"),
+        ("V1-PROT-021-retained-retry-labels", "package"),
+        ("V1-PROT-021-third-distinct-attempt", "source"),
+        ("V1-PROT-021-third-distinct-attempt", "package"),
     ] {
         let case = index["cases"]
             .as_array()
@@ -3357,8 +3396,14 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
             let outcome = &adverse["expected"]["value"];
             if let Some(adverse_class) = adverse_class {
                 assert_eq!(adverse["class"], adverse_class);
-                assert!(outcome["category"].is_string());
-                assert_eq!(outcome["category"], adverse_class);
+                if outcome["category"].is_string() {
+                    assert_eq!(outcome["category"], adverse_class);
+                } else {
+                    assert!(
+                        outcome["items"].is_array(),
+                        "{capability} uses its schema-defined recording projection"
+                    );
+                }
                 match adverse_class {
                     "incomplete" => {
                         let cause = &outcome["items"][0]["record"]["cause"];
@@ -3367,7 +3412,7 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
                         assert_eq!(cause["setting"], "conformance.max_compensation_definitions");
                         assert_eq!(cause["value"], 1);
                     }
-                    "violation" => {
+                    "just-outside" => {
                         let window = outcome["items"][0]["obligations"]
                             .as_array()
                             .expect("violation obligations are an array")
@@ -3386,13 +3431,12 @@ fn every_protocol_capability_has_vectors_or_a_documented_gap() {
     }
 }
 
-/// V1-PROT-017, 019, 021 and 022 have decided wires (FR-059, STD-779 and
-/// STD-780) but no qualified vector on main, so they carry no primary row and
-/// no criteria or consumer rollup entry. The prepared index identifies their
-/// draft cases and input routes independently of published coverage.
+/// V1-PROT-017 and 022 remain gaps; 019 and 021 have qualified captured pairs.
+/// The prepared index keeps the selected candidate classes and qualification
+/// status bound to the shared fixture inputs and independent oracle sidecars.
 #[test]
-#[trace("FR-336-AC-1", "FR-059-AC-9")]
-fn decided_recording_obligation_rows_are_held_for_their_consumer() {
+#[trace("FR-336-AC-1", "FR-059-AC-9", "FR-058-AC-11")]
+fn decided_recording_obligation_rows_have_vectors_or_documented_gaps() {
     let corpus = parsed(FIXTURE);
     let prepared: Value = serde_json::from_str(include_str!(
         "../proposals/conformance-corpus-v1/drafts/recording/prepared/index.json"
@@ -3400,12 +3444,7 @@ fn decided_recording_obligation_rows_are_held_for_their_consumer() {
     .expect("prepared index JSON");
     let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
     let mentions = |value: &Value, capability: &str| value.to_string().contains(capability);
-    for capability in [
-        "V1-PROT-017",
-        "V1-PROT-019",
-        "V1-PROT-021",
-        "V1-PROT-022",
-    ] {
+    for capability in ["V1-PROT-017", "V1-PROT-022"] {
         assert!(
             corpus["vectors"]
                 .as_array()
@@ -3433,16 +3472,19 @@ fn decided_recording_obligation_rows_are_held_for_their_consumer() {
     }
 
     let adverse_id = "V1-PROT-019-adverse";
-    let authority = "QSL-4329 architecture ruling 2746d581: protocol adverse classes are refusal, incomplete, or violation; just-outside is a case name, not a class";
+    let authority = "QSL-4329 architecture ruling 532b521c: protocol adverse vector classes are refusal, incomplete, or just-outside; PROT-019 captured CLI category is violation";
     let adverse_case = prepared["cases"]
         .as_array()
         .expect("prepared cases")
         .iter()
         .find(|case| case["case_id"] == adverse_id)
         .expect("PROT-019 adverse candidate exists");
-    assert_eq!(adverse_case["classification"], "violation");
+    assert_eq!(adverse_case["classification"], "just-outside");
     assert_eq!(adverse_case["class_authority"], authority);
-    assert_eq!(adverse_case["output_qualification"], "UNEXECUTED");
+    assert_eq!(
+        adverse_case["output_qualification"],
+        "QUALIFIED-COHORT-E-EXACT-CLI-STDOUT-SOURCE-PACKAGE-BYTE-IDENTICAL; see QSL-4329 comment 08900407"
+    );
     for route in ["source", "package"] {
         let inventory = prepared["inventory"]
             .as_array()
@@ -3450,17 +3492,48 @@ fn decided_recording_obligation_rows_are_held_for_their_consumer() {
             .iter()
             .find(|row| row["id"] == format!("{adverse_id}-{route}"))
             .unwrap_or_else(|| panic!("{adverse_id}-{route} inventory row exists"));
-        assert_eq!(inventory["proposed_class"], "violation");
+        assert_eq!(inventory["proposed_class"], "just-outside");
         assert_eq!(inventory["class_authority"], authority);
+        assert_eq!(
+            inventory["status"],
+            "genuine-input-independent-oracle-preparation-PASSED-COHORT-E-OUTPUT-QUALIFIED"
+        );
     }
     assert_eq!(
         protocol_adverse_class("V1-PROT-019", readme),
-        Some("violation")
+        Some("just-outside")
     );
-    assert!(readme
-        .lines()
-        .take_while(|line| *line != "## Decided recording-obligation wires")
-        .any(|line| line.starts_with("| V1-PROT-019 |")));
+    assert!(
+        !readme
+            .lines()
+            .take_while(|line| *line != "## Decided recording-obligation wires")
+            .any(|line| line.starts_with("| V1-PROT-019 |"))
+    );
+
+    let adverse_021 = prepared["cases"]
+        .as_array()
+        .expect("prepared cases")
+        .iter()
+        .find(|case| case["case_id"] == "V1-PROT-021-third-distinct-attempt")
+        .expect("PROT-021 adverse candidate exists");
+    assert_eq!(adverse_021["classification"], "refusal");
+    assert_eq!(
+        adverse_021["output_qualification"],
+        "QUALIFIED-COHORT-E-EXACT-CLI-STDOUT-SOURCE-PACKAGE-BYTE-IDENTICAL; see QSL-4329 comment 08900407"
+    );
+    for route in ["source", "package"] {
+        let inventory = prepared["inventory"]
+            .as_array()
+            .expect("prepared inventory")
+            .iter()
+            .find(|row| row["id"] == format!("V1-PROT-021-third-distinct-attempt-{route}"))
+            .expect("PROT-021 adverse route inventory row exists");
+        assert_eq!(inventory["proposed_class"], "refusal");
+        assert_eq!(
+            inventory["status"],
+            "genuine-input-independent-oracle-preparation-PASSED-COHORT-E-OUTPUT-QUALIFIED"
+        );
+    }
 }
 
 #[test]
@@ -3534,6 +3607,168 @@ fn recording_compensation_vectors_preserve_replay_and_definition_limit_wires() {
                 "setting": "conformance.max_compensation_definitions",
                 "value": 1
             })
+        );
+    }
+}
+
+/// Cohort-E source/package projections preserve the decided window and retry
+/// wires; captured full outcomes remain attached to the QSL-4329 evidence.
+#[test]
+#[trace("FR-059-AC-9", "FR-058-AC-11", "FR-059-AC-15", "FR-059-AC-18")]
+fn recording_window_and_retry_vectors_match_captured_projections() {
+    let corpus = parsed(FIXTURE);
+    let vectors = corpus["vectors"].as_array().expect("vectors are an array");
+    let vector = |id: &str| {
+        vectors
+            .iter()
+            .find(|vector| vector["id"] == id)
+            .unwrap_or_else(|| panic!("{id} vector exists"))
+    };
+    let instance = json!({
+        "authority":"test/workflow",
+        "identity":[119,45,49],
+        "kind":"workflow-instance"
+    });
+    let recording = json!({"authority":"test","identity":"recording"});
+
+    for route in ["source", "package"] {
+        let positive_019 = vector(&format!("V1-PROT-019-positive-{route}"));
+        let adverse_019 = vector(&format!("V1-PROT-019-adverse-{route}"));
+        assert_eq!(positive_019["class"], "positive");
+        assert_eq!(adverse_019["class"], "just-outside");
+        let positive_item = &positive_019["expected"]["value"]["items"][0];
+        let adverse_item = &adverse_019["expected"]["value"]["items"][0];
+        assert_eq!(positive_item["request_index"], 0);
+        assert_eq!(positive_item["claim_name"], "P");
+        assert_eq!(positive_item["recording"], recording);
+        assert_eq!(
+            positive_item["instance_recovery"],
+            json!([{"instance":instance,"outcome":"untriggered"}])
+        );
+        assert_eq!(
+            positive_item["obligations"],
+            json!([{
+                "basis":"observed",
+                "obligation":{"instance":instance,"kind":"window","node":"P::Main::W1"},
+                "verdict":"satisfied",
+                "witness":[1]
+            }])
+        );
+        assert_eq!(adverse_item["request_index"], 0);
+        assert_eq!(adverse_item["claim_name"], "P");
+        assert_eq!(adverse_item["recording"], recording);
+        assert_eq!(
+            adverse_item["instance_recovery"],
+            json!([{"instance":instance,"outcome":"untriggered"}])
+        );
+        assert_eq!(
+            adverse_item["obligations"],
+            json!([{
+                "basis":"observed",
+                "cause":"unexpected",
+                "obligation":{"instance":instance,"kind":"window","node":"P::Main::W1"},
+                "verdict":"violated",
+                "witness":[1]
+            }])
+        );
+        assert_eq!(
+            positive_019["expected"],
+            vector("V1-PROT-019-positive-package")["expected"]
+        );
+        assert_eq!(
+            adverse_019["expected"],
+            vector("V1-PROT-019-adverse-package")["expected"]
+        );
+
+        let positive_021 = vector(&format!("V1-PROT-021-retained-retry-labels-{route}"));
+        let adverse_021 = vector(&format!("V1-PROT-021-third-distinct-attempt-{route}"));
+        assert_eq!(positive_021["class"], "positive");
+        assert_eq!(adverse_021["class"], "refusal");
+        let positive_item = &positive_021["expected"]["value"]["items"][0];
+        let adverse_item = &adverse_021["expected"]["value"]["items"][0];
+        assert_eq!(positive_item["request_index"], 0);
+        assert_eq!(positive_item["claim_name"], "Pay");
+        assert_eq!(positive_item["recording"], recording);
+        assert_eq!(
+            positive_item["instance_recovery"],
+            json!([{"instance":instance,"outcome":"recovered"}])
+        );
+        assert_eq!(
+            positive_item["obligations"],
+            json!([
+                {
+                    "basis":"observed",
+                    "obligation":{"instance":instance,"kind":"window","node":"Pay::Main::Paid"},
+                    "verdict":"satisfied",
+                    "witness":[1]
+                },
+                {
+                    "basis":"observed",
+                    "obligation":{"instance":instance,"kind":"window","node":"Pay::Main::Paid"},
+                    "verdict":"satisfied",
+                    "witness":[2]
+                },
+                {
+                    "attempt_outcomes":[{"observation":1,"outcome":"failed"},{"observation":2,"outcome":"successful"}],
+                    "basis":"observed",
+                    "obligation":{"instance":instance,"kind":"compensation","node":"Pay::Main::Paid"},
+                    "verdict":"satisfied",
+                    "witness":[0,1,2,4]
+                }
+            ])
+        );
+        assert_eq!(adverse_item["request_index"], 0);
+        assert_eq!(adverse_item["claim_name"], "Pay");
+        assert_eq!(adverse_item["recording"], recording);
+        assert_eq!(
+            adverse_item["obligations"],
+            json!([
+                {
+                    "basis":"observed",
+                    "obligation":{"instance":instance,"kind":"window","node":"Pay::Main::Paid"},
+                    "verdict":"satisfied",
+                    "witness":[1]
+                },
+                {
+                    "basis":"observed",
+                    "obligation":{"instance":instance,"kind":"window","node":"Pay::Main::Paid"},
+                    "verdict":"satisfied",
+                    "witness":[2]
+                },
+                {
+                    "basis":"observed",
+                    "obligation":{"instance":instance,"kind":"window","node":"Pay::Main::Paid"},
+                    "verdict":"satisfied",
+                    "witness":[7]
+                },
+                {
+                    "attempt_outcomes":[{"observation":1,"outcome":"failed"},{"observation":2,"outcome":"successful"},{"observation":7,"outcome":"successful"}],
+                    "basis":"observed",
+                    "cause":"unexpected",
+                    "obligation":{"instance":instance,"kind":"compensation","node":"Pay::Main::Paid"},
+                    "verdict":"violated",
+                    "violations":["retry-bound-exceeded"],
+                    "witness":[0,1,2,4,7]
+                }
+            ])
+        );
+        assert_eq!(
+            adverse_item["record"],
+            json!({
+                "backend":"protocol-analysis",
+                "cause":{"code":"invalid_runtime_input","kind":"invalid-input"},
+                "diagnostic":{"cause":"invalid-value","code":"invalid_runtime_input","detail":{"pointer":"/lifecycle/bindings/7/transition"}},
+                "result":"declined",
+                "settled_by":"result"
+            })
+        );
+        assert_eq!(
+            positive_021["expected"],
+            vector("V1-PROT-021-retained-retry-labels-package")["expected"]
+        );
+        assert_eq!(
+            adverse_021["expected"],
+            vector("V1-PROT-021-third-distinct-attempt-package")["expected"]
         );
     }
 }

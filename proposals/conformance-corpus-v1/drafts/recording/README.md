@@ -126,13 +126,15 @@ validation on both routes.
 
 ## Shared qualified inputs
 
-The published PROT-020 equal-replay and definitions-one-over vectors use the
-same input tree as their cohort-C producer receipts: the corpus-owned files in
+The published PROT-019 and PROT-021 source/package pairs use the cohort-E
+inputs in `../../fixtures/inputs/V1-PROT-019-*` and
+`../../fixtures/inputs/V1-PROT-021-*`; PROT-020's equal-replay and
+definitions-one-over vectors use the cohort-C files in
 `../../fixtures/inputs/V1-PROT-020-*`. The corresponding `prepared/corpus.json`
-vectors and `prepared/index.json` routes resolve these input paths from the
-prepared root through `../../../fixtures/inputs/`; the index routes reference
-the independent oracle sidecars under `prepared/oracles/`. The prepared
-`SHA256SUMS` records hashes for the shared input paths and oracle sidecars.
+vectors and `prepared/index.json` routes resolve these inputs from the prepared
+root through `../../../fixtures/inputs/`; index routes reference independent
+oracle sidecars under `prepared/oracles/`. The prepared `SHA256SUMS` records
+hashes for the shared input paths and oracle sidecars.
 
 ## Qualification work
 
