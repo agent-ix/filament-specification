@@ -8,7 +8,7 @@ refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
 section-2 V1-TYPE capabilities. Section 3 has pairs for all 29 V1-EXPR
 capabilities. Section 4 has positive and refusal vectors for 24 temporal
 capabilities, with two gaps listed below.
-Captured backend pairs cover V1-BACK-001, 002, 004, 010, 011 and 014;
+Captured backend pairs cover V1-BACK-001, 002, 004, 010, 011, 014 and 021;
 the existing backend/tool pairs cover V1-BACK-015, V1-BACK-016,
 V1-BACK-025, V1-EVID-003, V1-EVID-004, V1-EVID-007, V1-EVID-008 (collection
 and protocol), V1-EVID-009, V1-TOOL-002, V1-TOOL-004, V1-TOOL-011 and
@@ -123,10 +123,11 @@ receipts do not claim a new whole-corpus or linked `xtask qualify` verdict.
 The corpus keeps its existing qualification results separate from these
 released-driver observations.
 
-The Section 7 inventory has 25 V1-BACK rows. Nine have authored pairs:
+The Section 7 inventory has 25 V1-BACK rows. Ten have authored pairs:
 BACK-001, 002 and 014 command captures, BACK-004 typed runtime values,
 BACK-010 and 011 TLA+/Lean export results, BACK-015 and 016 result-reader
-pairs, and BACK-025's TLA+ export pair. Sixteen rows remain recorded gaps or
+pairs, BACK-021 abstraction compilation, and BACK-025's TLA+ export pair.
+Fifteen rows remain recorded gaps or
 no-vector decisions in the Backend section, including deferred BACK-005.
 
 ## Expressions, queries and contracts
@@ -353,11 +354,13 @@ executed requests and their complete file closures. Source/package outputs
 were compared byte-for-byte. BACK-001 and 014 share the same two supported
 and two known-unsupported captures; BACK-002 reuses those supported baselines
 and adds the two ordered sibling requests. Shared output is not counted as
-another command execution. The other 15 rows in the 001..024 range have no
-vector; the table records their gaps or ruled library, audit and IR-phase
-decisions. BACK-025 retains its existing pair outside this range.
+another command execution. BACK-015 and 016 retain their existing result-reader
+pairs, separate from these captures. The remaining 15 rows in the 001..024
+range have no vector; the table records their gaps or ruled library, audit
+and IR-phase decisions. BACK-025 retains its existing pair outside this range.
 
-These captures used the cohort-C public `fsl` command: Driver
+The original 44 captured rows from 38 command invocations used the cohort-C
+public `fsl` command: Driver
 `b7f168da0d4033b3c90c143819b8f9eecca69375`, FSL
 `5e04406c27aefdfc097c138bf22664d4cd7e2044`, Codegen
 `be9aeb1511fef5c72fdf905adcdddec6fcf9d549`, model/IR
@@ -369,7 +372,7 @@ The commands are `fsl prove inputs/backend-prove/<request>.json --format json`,
 `fsl export inputs/backend-{export,fidelity}/<request>.json --format json`.
 No provider configuration, observer or external prover/solver process was used.
 
-BACK-021's additional pair uses cohort E: Driver
+BACK-021 adds two rows from two command invocations on cohort E: Driver
 `e863fce536dcca0e8a70d06b07a71db3f486ed0a`, FSL
 `0a7e855b7d339e94c5845d81459372b3c7600022`, Codegen
 `6922de2ac8178b49fc6d1d5872003c1cec4e564f`, model/IR
