@@ -45,7 +45,8 @@ code. Each expected result is a literal in the test.
 | PL-10 | E6's distinguishing unit, a state model that writes `time M dense unit ms;`, compiled under `filament.model.complete/v1` and under `filament.temporal.complete/v1` | The parent gives `unsupported_construct`/`declaration-form` naming `filament.model.complete/v1`; the child admits; E6 holds |
 | PL-11 | A case on each of E1 to E6 whose parent result is a `not-yet-implemented` implementation gap | Unresolved on each edge; verdict unsupported, exit 21, even if the child admits |
 | PL-12 | Two cases on each of E1 to E6 with a typed-refused parent: one whose child result is a `not-yet-implemented` gap, and one whose child result is an `unsupported_projection` gap | Both cases are unresolved on each edge; verdict unsupported, exit 21 |
-| PL-13 | A case on each of E1 to E6 whose parent gives a typed refusal and whose child prohibits the form with `unsupported_construct` caused by a profile `declaration-form` or `expression-form` | Regression on each edge naming the case, edge and parent codes; verdict violation, exit 10 |
+| PL-13 | A case on each of E1 to E6 whose parent gives a typed refusal and whose child refusal has only profile-caused `unsupported_construct`/`declaration-form` or `expression-form` causes naming the child layer | Regression on each edge naming the case, edge and parent codes; verdict violation, exit 10 |
+| PL-14 | Two cases on E1 with a typed-refused parent and a child refusal containing both a profile-caused `declaration-form` cause and a `not-yet-implemented` cause, once in each cause order | Both cases are unresolved; verdict unsupported, exit 21, regardless of cause order |
 
 ## Expected Results
 
