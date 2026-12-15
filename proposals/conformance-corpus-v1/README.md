@@ -6,8 +6,8 @@ the closed Draft 2020-12 structural schema identified by
 `fixtures/complete-v1.json` contains the formatter example and positive and
 refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
 section-2 V1-TYPE capabilities. Section 3 has pairs for all 29 V1-EXPR
-capabilities. Section 4 has positive and refusal vectors for 24 temporal
-capabilities, with two gaps listed below.
+capabilities. Section 4 has positive and refusal vectors for all 26 temporal
+capabilities. The temporal section identifies the result labels covered.
 Captured backend pairs cover V1-BACK-001, 002, 004, 010, 011, 014 and 021;
 the existing backend/tool pairs cover V1-BACK-015, V1-BACK-016,
 V1-BACK-025, V1-EVID-003, V1-EVID-004, V1-EVID-007, V1-EVID-008 (collection
@@ -199,16 +199,31 @@ Completeness uses record traces. Uncertainty controls cover bounded points,
 half-open counter covers and interval overrides. Runtime binding-refusal
 projection remains a gap.
 
-Twenty-four temporal capabilities have positive and refusal vectors.
-Two still lack primary coverage.
+`V1-TEMP-019` uses `runtime/run` to lower [clause C](fixtures/inputs/temp019.native).
+The [closed-trace request](fixtures/inputs/temp019.json) yields the bounded-future
+formula `G[0,3] p0` with atom `holds(c.level <= 2)` (exit 0). The
+[origin-complete-history request](fixtures/inputs/temp019-unsupported.json)
+retains the closed-trace classification, reports `unsupported` for direction
+and omits the formula and atoms (exit 21). Both expectations preserve the
+complete `native-tl-lowering-result/1` document.
 
-- `V1-TEMP-019`: the corpus consumer does not admit the public TL-lowering
-  result family and FR-259 correspondence record. The corpus has no temporal
-  lowering subject; QSL-4728 owns this adapter boundary.
-- `V1-TEMP-025`: controlled inputs and independent oracles for every analysis
-  result label remain unserved. An explicit `max_states: 1` public request
-  prints `incomplete`, with active/failed/null/unsettled axes, rather than
-  `inconclusive`. No internal failure is manufactured for a vector.
+`V1-TEMP-025` uses `runtime/analyze` over the same
+[counter](fixtures/inputs/temp-025/workflow.fsl) for five FR-521-AC-2 controls.
+Each expectation is the complete `filament-outcome/1` document, including
+the original accounting, evidence and result axes.
+
+| Request | Item result | Activation / execution / truth / settlement | Exit |
+| --- | --- | --- | --- |
+| [Bounded](fixtures/inputs/temp-025/proved.json) | proved | active / completed / true / closed-scope | 0 |
+| [BelowTwo](fixtures/inputs/temp-025/refuted.json) | refuted | active / completed / false / decisive-counterexample | 10 |
+| [Depth 1](fixtures/inputs/temp-025/horizon.json) | inconclusive | active / completed / null / unsettled | 22 |
+| [One state](fixtures/inputs/temp-025/resource.json) | incomplete | active / failed / null / unsettled | 22 |
+| [Empty engine set](fixtures/inputs/temp-025/unsupported.json) | unsupported | unavailable / null / null / unavailable | 21 |
+
+The depth bound yields `bound-reached`. The state limit yields `limit-reached`
+with `model_check.max_states` set to 1. Its `failed` execution axis supplies
+no evidence for a `failed` item result. That result still requires a separate
+owner control.
 
 `V1-TEMP-017` exercises revisioned replay of one finite-window obligation
 (FR-160-AC-3). [Seen](fixtures/inputs/temp-017-positive.native) requires a
@@ -700,10 +715,11 @@ runner, remains outstanding.
 
 ## Runtime vector inputs
 
-The corpus covers 18 runtime capabilities in 44 vectors. RUN006 and RUN007
+The corpus covers 20 runtime capabilities in 48 vectors. RUN006 and RUN007
 use seven typed qualification packets described below. RUN011 uses five
 batch monitor requests and compares the complete `filament.monitor-run/1`
-document under `expected.value`. The other 32 vectors
+document under `expected.value`. RUN004 adds two incremental stream vectors
+and RUN021 adds two policy-plan vectors. The other 32 vectors
 cover RUN001, RUN002, RUN003, RUN005, RUN008, RUN009, RUN010, RUN012, RUN013, RUN014, RUN015,
 RUN016, RUN017, RUN018 and RUN019, including two extra RUN010 boundary rows.
 These 32 vectors select the existing `run` or `analyze` operation and compare the
@@ -715,7 +731,12 @@ The packet exit codes (RUN017 22 and 20, RUN019 0 and 20, RUN014 positive 10 and
 present, including `null` when the operation has no value. Clause refusals and item dispositions carry their own causes;
 a native request-reader diagnostic may have null cause and locus.
 
-RUN004 has a dedicated packet under `fixtures/inputs/` but no corpus vectors.
+The command vectors for RUN004, RUN021, TEMP019 and TEMP025 retain the
+complete public command-library outputs. The independent captures under
+[`tests/fixtures/command-routes`](../../tests/fixtures/command-routes)
+serve as comparison oracles outside the listed inputs. Publication leaves
+prior results and criterion rollups unchanged and makes no qualification claim.
+
 RUN002 now uses the admitted finite clause-run request.
 Its older monitor packets remain separate. The table identifies the remaining gaps.
 
@@ -730,7 +751,7 @@ qualification of every criterion in that capability family.
 | RUN001 | FR-180-AC-5; complete model-identity state clause is true from inherited=3 and effective field=7. Missing required self declines with `wrong_snapshot` / `wrong-observation`, without truth. | Additional semantic-false cases are outside this pair. |
 | RUN002 | FR-364, FR-323, FR-114-AC-1: two native clause-run requests over the supplied Counter observations 0,1,2. `eventually[0,2]` is tested true (exit 0); `eventually[0,1]` is refuted (exit 10), preserving the complete witness and axes. | The adverse vector is semantic false, not an input-admission refusal. Typed missing-snapshot and empty-loop cases are not claimed by this pair. |
 | RUN003 | FR-059-AC-1, AC-2, AC-5, AC-7: the closed qualified Flow recording proves; changing the message correlation declines with `invalid_runtime_input`/`invalid-value` at `/observations/1/keys/message`. | Separate communication and checked message-edge obligations retain equal public projections, as FR-059-AC-7 requires; recording basis is `observed` (FSL FR-990). No merging or relabeling is performed. |
-| RUN004 | FR-114-AC-1, AC-2, AC-5: public monitor JSONL settles Reaches/Never at the third sample and refuses the covered-watermark record while retaining the two-position ledger. | QSL-4728 owns the corpus adapter boundary. The public batch `run` prints a flattened outcome that omits the event/ledger; it cannot substitute for the raw stream refusal. Existing dedicated packets are held, not published, with no primary pair. |
+| RUN004 | FR-114-AC-1, AC-2, AC-5 and FR-311-AC-7, AC-8. Reaches and Never settle true and false on the third sample (exit 10). The covered-watermark case refuses record index 4 and preserves two ledger positions (exit 0). | The `runtime/monitor` pair checks the exact event stream and summary. Batch execution and checkpoint equality are separate checks. |
 | RUN005 | FR-521-AC-2; proved maps to active/completed/true/closed-scope, an unsupported item maps to unavailable/null/null/unavailable, while the generated successful deadlock item remains unchanged. | This pair reuses the RUN015 inputs and expected values byte for byte (only the vector and capability ids differ); it adds no RUN005-specific input. Not covered: the refuted mapping (active, completed, false, decisive-counterexample), incomplete mappings, function-without-axes and the FR-061 AxisOmitted and scope-axis API cases. |
 | RUN006 | FR-115 and FR-061. Typed `plan-authority` vectors retain the original emission and read evidence, reject a changed claim ordinal and refuse an empty progress request. | Library capability with public FSL entries, qualified through FR-1060 to FR-1063. The standard defines no command request for it. |
 | RUN007 | FR-112 and FR-113. Typed `closed-population-query` vectors count two adjacent windows and an explicit snapshot, and refuse a foreign population identity. | Library capability with public FSL entries, qualified through FR-1060 to FR-1063. The standard defines no command request for it. |
@@ -747,7 +768,7 @@ qualification of every criterion in that capability family.
 | RUN018 | FR-193-AC-7, AC-23 and FR-652; the actual linked reference provider's first lower-corner candidate has v=0,a=1 at time0, refuting TooSlow by exact replay. | Authored full native refutation and all-rate-one Timer admission refusal. |
 | RUN019 | FR-194-AC-6: candidate7 validated by the independent checker is published as the positive vector (exit 0). FR-823-AC-3: selecting the undeclared synthesis `Nope` is published as the refusal vector (`missing_declaration` / `missing-name` at `/request/synthesis/declaration`, exit 20; the `last_stage` S5 member is FSL's FR-1037-AC-3). | Both vectors match the `fsl` CLI: positive exit 0, refusal exit 20 with `last_stage` S5. Bounded synthesis at S2, objective, plan and exhausted-search cases are separate. |
 | RUN020 | FR-182-AC-1 through AC-5 and FR-329-AC-1 through AC-3. The I11 authorize-and-reconcile adapter lives in [filament-integration at 43d75d82](https://github.com/agent-ix/filament-integration/tree/43d75d82/tests). Its five `i11_native` cases, `effect_adapter` manifest rejection tests and `i11_full_value` cover the adapter, including a wrong grant subject, changed amount and dropped pending store. | FSL FR-1061-AC-6 keeps this fixture out of the default corpus. Without a bound, approved isolated caller, qualification exits 2 before producing a verdict or coverage report. |
-| RUN021 | FR-650-AC-4: the public counter plan with policy `always value != 4` replays values 1,2,3,6,7,8, is optimal and certified; a missing policy has a typed refusal. | QSL-4728 owns corpus admission of `filament.plan-outcome/v1`; the current synthesis adapter accepts only the value-synthesis result family. These inputs are held, not published; no executable primary vectors are claimed. |
+| RUN021 | FR-650-AC-4. The [NotFour policy](fixtures/inputs/run021.json) yields a certified optimal plan through 1, 2, 3, 6, 7, 8 with an accepted potential certificate (exit 0). The [missing policy](fixtures/inputs/run021-refusal.json) yields `missing_declaration` / `missing-name` at `/request/synthesis/policy/0` (exit 20). | The `runtime/run` pair retains the complete synthesis wrapper around `filament.plan-outcome/v1` and the original refusal envelope. Both requests resolve the captured model at [its listed relative path](fixtures/inputs/plan-counter.semantic-ir.json) with authored identity unchanged. |
 
 Function-call rows use the native `execute` result: a completed value or a
 located diagnostic, with no analysis items or manufactured accounting. The
@@ -805,7 +826,16 @@ items run. Its raw a/u source region is bytes386..391. The normative request
 echo retains `hybrid.limits` and `requirements` even though the original native
 writer drops them. Those original-source deviations await producer qualification.
 
-RUN004's dedicated [packet](fixtures/inputs/run-004-expected.json) uses the
+RUN004's [positive](fixtures/inputs/run-004-positive-stream.json) and
+[refusal](fixtures/inputs/run-004-refusal-stream.json) requests omit the batch
+`records` member. Each lists its source, request and original JSONL records
+as `source`, `input` and `bytes`. The stream operation consumes the records
+directly. Its `expected.value` contains exactly `exit_code` and `jsonl`.
+Comparison covers every UTF-8 byte, including the LF after each canonical
+event and the final summary. Four events precede the positive summary and
+two precede the refusal summary.
+
+RUN004's separate [batch packet](fixtures/inputs/run-004-expected.json) uses the
 existing native `observation.sample` records. Reaches and Never stay pending
 over levels0,1, settle true/false at2, and retain those reports over1,0.
 The real negative is a sample stamped2 after complete watermark2: it refuses
@@ -815,9 +845,7 @@ is admitted and is not mislabeled as the refusal. The packet derives the
 ledger's structural clause binding and content fingerprints from its actual
 input and original owners. It preserves the normative finite-summary absence
 of `ledger`, whose existing producer/schema reconciliation remains pending.
-These seven dedicated files add no common vector, consumer/global declaration
-or qualification result. Native checkpoint byte equality remains a separate
-typed-session assertion; the batch packet asserts the retained report/ledger.
+Native checkpoint byte equality remains a separate typed-session assertion.
 
 RUN006 and RUN007 use the `runtime` / `run` qualification adapters in
 `xtask qualify` linked at FSL `564077e8aeb1c63993b2b40624bf539e1ddc6191`.

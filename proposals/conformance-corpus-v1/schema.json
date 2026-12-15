@@ -604,6 +604,30 @@
         "$ref": "#/$defs/Nonempty"
       }
     },
+    "MonitorStreamFiles": {
+      "description": "Exactly one source, one native-monitor/1 input request without request.records and one bytes file. The bytes file is the monitor's JSONL input stream, never an expected-output file.",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "allOf": [
+        {"contains": {"properties": {"kind": {"const": "source"}}, "required": ["kind"]}},
+        {"contains": {"properties": {"kind": {"const": "input"}}, "required": ["kind"]}},
+        {"contains": {"properties": {"kind": {"const": "bytes"}}, "required": ["kind"]}}
+      ]
+    },
+    "MonitorStreamValue": {
+      "type": "object",
+      "required": ["exit_code", "jsonl"],
+      "properties": {
+        "exit_code": {"type": "integer", "minimum": 0, "maximum": 255},
+        "jsonl": {
+          "description": "Exact UTF-8 output of canonical monitor events in emission order followed by the canonical summary, each terminated by LF.",
+          "type": "string",
+          "pattern": "^([^\\r\\n]+\\n)+$"
+        }
+      },
+      "additionalProperties": false
+    },
     "Vector": {
       "type": "object",
       "required": [
@@ -650,6 +674,29 @@
         }
       },
       "allOf": [
+        {
+          "if": {
+            "properties": {
+              "subject": {
+                "properties": {
+                  "consumer_type": {"const": "runtime"},
+                  "operation": {"const": "monitor"}
+                },
+                "required": ["consumer_type", "operation"]
+              }
+            },
+            "required": ["subject"]
+          },
+          "then": {
+            "properties": {
+              "input": {"properties": {"files": {"$ref": "#/$defs/MonitorStreamFiles"}}},
+              "expected": {
+                "$ref": "#/$defs/ValueDisposition",
+                "properties": {"value": {"$ref": "#/$defs/MonitorStreamValue"}}
+              }
+            }
+          }
+        },
         {
           "if": {"properties": {"subject": {"properties": {"consumer_type": {"const": "tool"}, "operation": {"const": "recording-analysis"}}, "required": ["consumer_type", "operation"]}, "expected": {"properties": {"disposition": {"const": "value"}}, "required": ["disposition"]}}, "required": ["subject", "expected"]},
           "then": {"properties": {"expected": {"properties": {"value": {"oneOf": [{"$ref": "#/$defs/RecordingProjection"}, {"$ref": "#/$defs/RecordingOrdinaryOutcomeExpected"}]}}}}}
