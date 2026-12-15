@@ -23,6 +23,25 @@ Use the subject and inputs named by FR-311. Execute its positive case, each decl
 
 Every positive and boundary result matches FR-311; each invalid, unsupported or exhausted mutation returns its exact typed disposition with source/provenance, emits no approximation, and preserves independent sibling results.
 
+## Case: incremental monitor streams
+
+Validate `V1-RUN-004-positive` and `V1-RUN-004-refusal` against the corpus
+schema. In independent copies, omit, duplicate or add a file role, substitute
+a refusal disposition, remove either value member, add a third member, use a
+fractional or out-of-range exit code, or replace the output string with an
+array, an empty string, CRLF lines or a stream missing its final LF. Each
+copy fails schema validation. Adding `request.records` or referencing an
+unlisted source in the request fails runner preflight (FR-311-AC-7).
+
+Execute each unmodified request with its listed source and exact `bytes`
+input. Compare every output byte and the exit code. The positive case emits
+four events and a summary, settles Reaches true and Never false at step 3 and
+exits 10. The refusal case emits two events and a summary, refuses record
+index 4 and exits 0. Its summary reports five records, one refusal and two
+covered ledger positions. Independently change the expected exit, remove
+or duplicate an event, exchange two events, alter a ledger byte or drop the
+final LF. Each change prevents a match (FR-311-AC-8).
+
 ## Case: missing required vector class
 
 Copy the complete-V1 corpus and remove vector `V1-SRC-001-positive`. Qualify the copy: `V1-SRC-001` reports a `missing-required-vector` gap naming class `positive` and the capability, settles `incomplete` and not `passed`, and its per-class counts keep `selected` equal to `executed` plus `unexecuted`. Repeat removing the refusal vector (class `refusal`). Qualify the unmodified corpus in the default scope: a capability whose only `refusal` vector is authored but not executed by the selected subjects reports no gap, while a capability with a primary row and no authored vector of a class reports `missing-required-vector` for that class. The unmodified corpus reports exactly two such gaps, V1-RUN-014 (`refusal` only, no `positive`) and V1-RUN-019 (`positive` only, no `refusal`); each settles `incomplete`. Verifies FR-311-AC-5, FR-311-AC-6 and FR-336-AC-18.

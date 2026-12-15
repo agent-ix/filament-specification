@@ -57,6 +57,30 @@ separately from vector results, and does not settle `passed`. A capability with 
 primary row and no vectors reports this gap for both classes. A capability with
 no primary row is outside this rule.
 
+### Incremental monitor vectors
+
+For a selected `runtime`/`monitor` vector the runner SHALL use exactly three
+listed files, one of each kind below.
+
+| Kind | Contents |
+| --- | --- |
+| `source` | The program named by the request. |
+| `input` | A `native-monitor/1` request without `request.records`. |
+| `bytes` | The monitor's exact JSONL input stream, never an expected-output file. |
+
+The runner SHALL reject a batch records member or a dependency outside this
+list before execution. It SHALL execute the selected monitor with the listed
+data under the caller's limits and cancellation. This operation leaves
+monitor-only applicability and `runtime`/`run` batch handling unchanged.
+
+The expected disposition SHALL be `value`. Its value SHALL contain exactly
+`exit_code`, the integer exit code for this vector (0 through 255), and
+`jsonl`, the UTF-8 output string. The stream consists of zero or more canonical
+`filament.monitor-event/1` documents in emission order followed by one canonical
+`filament.monitor-summary/1` document. Each document occupies one line terminated
+by LF, including the summary. The runner SHALL compare the exit code and every
+UTF-8 byte of this string. A record-local refusal can occur with exit code 0.
+
 ### Scope and full-inventory completeness
 
 The published inventory view of
@@ -98,6 +122,8 @@ its applicability is not missing merely because it excludes that consumer.
 | FR-311-AC-4 | For declared language, monitor-only and out-of-catalog-profile capabilities, FSL retains its FR-351 default and explicit-selection behavior. Adding another inventory ID with no primary row changes the full-inventory gap assessment but does not add FSL applicability, expand resolved execution scope or execute that ID. The scoped claim states its selected scope and the full-inventory gap remains visible. | Test |
 | FR-311-AC-5 | When the corpus authors no `positive` or no `refusal` vector for a capability with a primary row, that capability reports a gap with code `missing-required-vector` naming the class and the capability; a capability with a primary row and no vectors reports the gap for both classes. An authored vector that no selected subject executes is not a missing class. | Test (TC-231) |
 | FR-311-AC-6 | A capability reporting a `missing-required-vector` gap does not settle `passed`: it settles `incomplete`, or keeps a worse outcome or `uncovered`. No new result status or schema member is introduced, the gap is reported apart from the per-class `selected`, `executed` and `unexecuted` counts, and the other vector classes remain required only where applicable. | Test (TC-231) |
+| FR-311-AC-7 | The schema admits both V1-RUN-004 stream vectors and rejects a missing, duplicate or extra file role, a non-value disposition, a missing or extra result member, an exit outside the integer range 0 through 255, or a non-string, empty, CR-containing or unterminated stream. The runner rejects a batch records member or an unlisted dependency before execution. | Test (TC-231) |
+| FR-311-AC-8 | The positive stream settles Reaches true and Never false at step 3 and exits 10. The refusal stream exits 0 with record index 4 refused, five records, one refusal and two covered positions. A changed exit, missing, additional, reordered or mutated output line, or lost final LF prevents a match. | Test (TC-231) |
 
 ## Dependencies
 
