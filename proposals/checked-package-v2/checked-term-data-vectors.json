@@ -4982,6 +4982,8 @@
           }
         ],
         "checked_term_data": {
+          "clause_population_bounds": [],
+          "clause_population_domains": [],
           "body_locations": [],
           "dispatch_tables": [],
           "equality_decisions": [],
@@ -9000,6 +9002,8 @@
           }
         ],
         "checked_term_data": {
+          "clause_population_bounds": [],
+          "clause_population_domains": [],
           "body_locations": [],
           "dispatch_tables": [],
           "equality_decisions": [],
@@ -12822,6 +12826,8 @@
           }
         ],
         "checked_term_data": {
+          "clause_population_bounds": [],
+          "clause_population_domains": [],
           "body_locations": [],
           "dispatch_tables": [],
           "equality_decisions": [],
@@ -17055,6 +17061,8 @@
           }
         ],
         "checked_term_data": {
+          "clause_population_bounds": [],
+          "clause_population_domains": [],
           "body_locations": [],
           "dispatch_tables": [],
           "equality_decisions": [],
@@ -21272,6 +21280,8 @@
           }
         ],
         "checked_term_data": {
+          "clause_population_bounds": [],
+          "clause_population_domains": [],
           "body_locations": [],
           "dispatch_tables": [],
           "equality_decisions": [],

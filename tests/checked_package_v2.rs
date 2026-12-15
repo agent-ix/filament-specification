@@ -746,6 +746,100 @@ fn schema_for_def(schema: &Value, definition: &str) -> jsonschema::Validator {
     .unwrap_or_else(|error| panic!("{definition} is a valid schema definition: {error}"))
 }
 
+/// These assertions check closed wire shape. The strict reader checks the
+/// admitted occurrences, population authority and body reachability.
+#[test]
+#[trace("FR-322-AC-676", "FR-322-AC-677", "FR-322-AC-678")]
+fn checked_term_data_validates_population_and_selected_function_row_shapes() {
+    let schema = parsed_fixture(SCHEMA);
+    let carrier = schema_for_def(&schema, "CheckedTermData");
+    let clause = json!({"package": "example", "path": ["clause"], "ordinal": 0});
+    let occurrence = json!({"role": "claim", "ordinal": 0});
+    let positive = json!({
+        "equality_decisions": [],
+        "protocol_locations": [],
+        "dispatch_tables": [],
+        "probabilistic_claims": [],
+        "body_locations": [],
+        "clause_population_bounds": [{
+            "clause": clause,
+            "occurrence": occurrence,
+            "bounds": [{
+                "model": "example/model",
+                "population": "ix://example/model/Machines",
+                "bound": {"package": "example", "path": ["bounded_domain", "model_population"], "ordinal": 0}
+            }]
+        }],
+        "clause_population_domains": [{
+            "clause": clause,
+            "occurrence": occurrence,
+            "domains": [
+                {"model": "example/model", "population": "ix://example/model/Machines", "maximum": "2"},
+                {"model": "example/model", "population": "ix://example/model/Parts", "maximum": null}
+            ]
+        }],
+        "selected_function_names": [{
+            "function": {"package": "example/model", "path": ["Machine", "start", "body"], "ordinal": 0},
+            "name": "ix://example/model/Machine/start/body"
+        }]
+    });
+    assert!(carrier.is_valid(&positive), "nonempty wire shapes");
+
+    for (pointer, required, extra) in [
+        ("/clause_population_bounds/0", "occurrence", "label"),
+        ("/clause_population_bounds/0/bounds/0", "bound", "maximum"),
+        ("/clause_population_domains/0", "domains", "order"),
+        ("/clause_population_domains/0/domains/0", "maximum", "bound"),
+        ("/clause_population_domains/0/domains/1", "maximum", "bound"),
+        ("/selected_function_names/0", "name", "index"),
+        ("/selected_function_names/0", "function", "index"),
+    ] {
+        let mut missing = positive.clone();
+        missing
+            .pointer_mut(pointer)
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .remove(required)
+            .unwrap();
+        assert!(!carrier.is_valid(&missing), "missing {pointer}/{required}");
+
+        let mut surplus = positive.clone();
+        surplus
+            .pointer_mut(pointer)
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .insert(extra.to_owned(), Value::Null);
+        assert!(!carrier.is_valid(&surplus), "extra {pointer}/{extra}");
+    }
+
+    for (pointer, value) in [
+        (
+            "/clause_population_bounds/0/occurrence/role",
+            json!("expression"),
+        ),
+        (
+            "/clause_population_domains/0/occurrence/role",
+            json!("expression"),
+        ),
+        ("/clause_population_domains/0/domains/0/maximum", json!("02")),
+        ("/clause_population_domains/0/domains/0/maximum", json!("-1")),
+        ("/clause_population_domains/0/domains/0/maximum", json!("2.0")),
+        ("/clause_population_domains/0/domains/0/maximum", json!(2)),
+        ("/clause_population_domains/0/domains/1/maximum", json!("null")),
+        ("/selected_function_names/0/name", json!("")),
+        ("/selected_function_names/0/name", Value::Null),
+        ("/selected_function_names/0/name", json!({"name": "body"})),
+        ("/selected_function_names", json!([])),
+    ] {
+        let mut bad = positive.clone();
+        let label = format!("{pointer} = {value}");
+        *bad.pointer_mut(pointer).unwrap() = value;
+        assert!(!carrier.is_valid(&bad), "{label}");
+    }
+}
+
 /// Every application term of a semantic term, in pre-order through
 /// application arguments, aggregate members and binding values.
 fn application_terms(term: &Value) -> Vec<&Value> {
@@ -20672,7 +20766,9 @@ fn tc_2090_use_location_schema_rows() {
     }
     let carrier = json!({
         "equality_decisions": [], "protocol_locations": [], "dispatch_tables": [],
-        "probabilistic_claims": [], "body_locations": [], "use_locations": [row]
+        "probabilistic_claims": [], "body_locations": [],
+        "clause_population_bounds": [], "clause_population_domains": [],
+        "use_locations": [row]
     });
     assert!(
         carrier_schema.is_valid(&carrier),
@@ -22241,10 +22337,12 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
             })
             .collect::<Vec<_>>(),
         "body_locations": [],
+        "clause_population_bounds": [],
+        "clause_population_domains": [],
     });
     assert!(
         carrier.is_valid(&package_carrier),
-        "all five arrays share one closed carrier"
+        "all required arrays share one closed carrier"
     );
 
     let candidates = vectors["positive"]["dispatch_tables"][0]["candidates"]
