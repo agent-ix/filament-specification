@@ -1508,6 +1508,56 @@
       }
     }
   ],
+  "source_argument_vectors": [
+    {
+      "id": "ZC-35",
+      "parameter": "Clock",
+      "checked_binding": "accept",
+      "transition": {
+        "type": "transition",
+        "operation": "M::reset",
+        "receiver": null,
+        "arguments": [{
+          "type": "clock_place",
+          "object": {"type": "reference", "universe": {"package": "example", "path": ["M"], "ordinal": 0}, "object_type": {"owner_effective_type": null, "original": {"package": "example", "node": "Call"}}, "identity": "63"},
+          "field": {"package": "example", "node": "Call/x"},
+          "path": [{"type": "field", "name": "x"}]
+        }]
+      }
+    },
+    {
+      "id": "ZC-36",
+      "parameter": "Clock",
+      "checked_binding": "accept",
+      "transition": {
+        "type": "transition",
+        "operation": "M::reset",
+        "receiver": null,
+        "arguments": [{
+          "type": "clock_place",
+          "object": {"type": "reference", "universe": {"package": "example", "path": ["M"], "ordinal": 0}, "object_type": {"owner_effective_type": null, "original": {"package": "example", "node": "Call"}}, "identity": "63"},
+          "field": {"package": "example", "node": "Call/t"},
+          "path": [{"type": "field", "name": "t"}, {"type": "slot", "index": "2"}, {"type": "slot", "index": "0"}, {"type": "field", "name": "x"}]
+        }]
+      }
+    },
+    {
+      "id": "ZC-37",
+      "parameter": "Integer",
+      "checked_binding": "refuse",
+      "transition": {
+        "type": "transition",
+        "operation": "M::count",
+        "receiver": null,
+        "arguments": [{
+          "type": "clock_place",
+          "object": {"type": "reference", "universe": {"package": "example", "path": ["M"], "ordinal": 0}, "object_type": {"owner_effective_type": null, "original": {"package": "example", "node": "Call"}}, "identity": "63"},
+          "field": {"package": "example", "node": "Call/x"},
+          "path": [{"type": "field", "name": "x"}]
+        }]
+      }
+    }
+  ],
   "source_transport_vectors": [
     {
       "id": "ZC-32",

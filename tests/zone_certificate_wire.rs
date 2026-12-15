@@ -367,6 +367,50 @@ fn tc_371_zc_31_a_certificate_without_admitted_is_a_zone_certificate() {
         assert!(valid.is_valid(&document), "{id} without admitted is wire-valid");
     }
 }
+
+/// ZC-37 deliberately passes transport. Only the source reader can check
+/// the operation's parameter against this otherwise valid clock place.
+#[trace("TC-371", "FR-418-AC-23")]
+#[test]
+fn tc_371_clock_places_are_only_direct_source_arguments() {
+    let valid = validator();
+    let file = parsed(VECTORS);
+    let rows = file["source_argument_vectors"].as_array().expect("vectors");
+    let mut document = vector("ZC-10")["document"].clone();
+    assert_eq!(rows.len(), 3);
+    for row in rows {
+        document["edges"][0]["transition"] = row["transition"].clone();
+        assert!(valid.is_valid(&document), "{}", row["id"]);
+    }
+    let flat = &rows[0]["transition"]["arguments"][0];
+    assert_eq!(flat, &rows[2]["transition"]["arguments"][0]);
+    assert_eq!(rows[2]["parameter"], "Integer");
+    assert_eq!(rows[2]["checked_binding"], "refuse");
+
+    for (pointer, replacement) in [
+        ("/receiver", flat.clone()),
+        (
+            "/arguments/0",
+            json!({"type": "sequence", "elements": [flat]}),
+        ),
+        ("/arguments/0/object/identity", json!("not-hex")),
+        ("/arguments/0/path/1/index", json!(2)),
+        ("/arguments/0/path/1/index", json!("02")),
+        (
+            "/arguments/0/path/2",
+            json!({"type": "slot", "index": "0", "extra": true}),
+        ),
+    ] {
+        let mut transition = rows[1]["transition"].clone();
+        *transition.pointer_mut(pointer).expect("ZC-36 member") = replacement;
+        document["edges"][0]["transition"] = transition;
+        assert!(!valid.is_valid(&document), "{pointer}");
+    }
+    let mut task = vector("ZC-19")["document"].clone();
+    task["edges"][0]["transition"]["slot"] = flat.clone();
+    assert!(!valid.is_valid(&task));
+}
+
 /// Source fragments keep their owning transition identity and exact horizon
 /// data, while a delay edge cannot claim an operation's convex guard part.
 #[trace("TC-371", "FR-418-AC-14")]
