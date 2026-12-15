@@ -36,9 +36,210 @@ const ANALYZED: &[&str] = &[
     "V1-PROT-012",
     "V1-PROT-013",
     "V1-PROT-014",
+    "V1-PROT-020",
+    "V1-PROT-025",
     "V1-PROT-029",
     "V1-PROT-030",
 ];
+
+#[test]
+#[trace(
+    "FR-336-AC-1",
+    "FR-336-AC-18",
+    "FR-836-AC-1",
+    "FR-836-AC-2",
+    "FR-836-AC-4",
+    "FR-433-AC-2"
+)]
+fn supplied_protocol_trace_pair_preserves_property_settlement_and_stale_first_step() {
+    let corpus: Value = serde_json::from_str(CORPUS).expect("corpus JSON");
+    let rows: Vec<_> = corpus["vectors"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|row| row["capability_id"] == "V1-PROT-025")
+        .collect();
+    assert_eq!(rows.len(), 2, "one positive and genuine stale-step adverse");
+    assert_eq!(
+        corpus["coverage"]["primary"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|row| row["capability_id"] == "V1-PROT-025")
+            .count(),
+        1
+    );
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures");
+    let mut traces = Vec::new();
+    let mut requests = Vec::new();
+    for class in ["positive", "refusal"] {
+        let row = rows
+            .iter()
+            .find(|row| row["class"] == class)
+            .expect("pair member");
+        assert_eq!(row["id"], format!("V1-PROT-025-{class}"));
+        assert_eq!(
+            row["subject"],
+            serde_json::json!({"consumer_type":"runtime","operation":"analyze"})
+        );
+        assert_eq!(
+            row["expected"]["disposition"], "value",
+            "whole printed outcome"
+        );
+        let files = row["input"]["files"].as_array().unwrap();
+        assert_eq!(files.len(), 5);
+        let listed: Vec<_> = files
+            .iter()
+            .map(|file| file["path"].as_str().unwrap())
+            .collect();
+        let request_path = files.iter().find(|file| file["kind"] == "input").unwrap()["path"]
+            .as_str()
+            .unwrap();
+        let directory = Path::new(request_path).parent().unwrap();
+        let read = |file: &str| {
+            let path = directory.join(file);
+            assert!(
+                listed.contains(&path.to_str().unwrap()),
+                "complete input closure: {}",
+                path.display()
+            );
+            let bytes = std::fs::read(root.join(path)).unwrap();
+            let value: Value = serde_json::from_slice(&bytes).expect("JSON input");
+            assert_eq!(jcs_canonicalize(&value).unwrap(), bytes);
+            value
+        };
+        let request = read(
+            Path::new(request_path)
+                .file_name()
+                .unwrap()
+                .to_str()
+                .unwrap(),
+        );
+        let native = &request["request"];
+        assert_eq!(request["format"], "native-analyze/1");
+        let source = directory.join(native["program"]["source"]["file"].as_str().unwrap());
+        assert!(listed.contains(&source.to_str().unwrap()));
+        let source = std::fs::read_to_string(root.join(source)).unwrap();
+        assert!(source.contains("requires temporal Holding;"));
+        assert!(source.contains("eventually holds(k.v = k.v)"));
+        assert!(source.contains("case yes when { got.ok } sequence Ship"));
+        assert_eq!(
+            native["models"],
+            serde_json::json!([{"format":"semantic-ir/2.0.0","source":{"authority":"test","document":"Fill","file":"run-012-model.json","formal_revision":1,"identity":"fill-model"}}])
+        );
+        read(native["models"][0]["source"]["file"].as_str().unwrap());
+        let documents: Vec<_> = native["documents"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|document| read(document["file"].as_str().unwrap()))
+            .collect();
+        let trace = documents
+            .iter()
+            .find(|document| document["format"] == "filament.protocol-trace/v1")
+            .unwrap();
+        assert_eq!(
+            trace.as_object().unwrap().len(),
+            3,
+            "closed carrier, omitted initial_state"
+        );
+        assert_eq!(
+            native["items"],
+            serde_json::json!([{"claim":"Flow","kind":"finite-replay","trace":trace["identity"]}])
+        );
+        assert_eq!(native["source_observation"], documents[0]["identity"]);
+        let outcome = &row["expected"]["value"];
+        assert_eq!(outcome["format"], "filament-outcome/1");
+        assert_eq!(outcome["operation"], "analyze");
+        assert_eq!(outcome["items"].as_array().unwrap().len(), 1);
+        assert!(outcome["diagnostics"].as_array().unwrap().is_empty());
+        assert!(outcome["result"].is_null());
+        let item = &outcome["items"][0];
+        assert_eq!(item["claim_name"], "Flow");
+        assert_eq!(item["request"]["kind"], "finite-replay");
+        assert_eq!(item["request"]["trace"], trace["identity"]);
+        assert_eq!(
+            item["request"]["claim"]["node"]["package"],
+            native["program"]["source"]["identity"]
+        );
+        if class == "positive" {
+            assert_eq!(outcome["category"], "success");
+            assert_eq!(outcome["aggregate"]["status"], "complete");
+            assert_eq!(item["record"]["result"], "proved");
+            assert_eq!(item["record"]["steps"], 3);
+            assert_eq!(item["record"]["trace"], trace["identity"]);
+            assert_eq!(
+                item["record"]["basis"],
+                serde_json::json!({"type":"bounded-complete","depth":3})
+            );
+            assert_eq!(
+                item["disposition"],
+                serde_json::json!({"stage":"evaluate","category":"success","basis":"closed-scope","temporal":{"kind":"holds"},"truth":true})
+            );
+        } else {
+            assert_eq!(outcome["category"], "refusal");
+            assert_eq!(item["record"]["result"], "declined");
+            assert_eq!(
+                item["record"]["cause"],
+                serde_json::json!({"kind":"invalid-input","code":"invalid_runtime_input"})
+            );
+            assert_eq!(
+                item["record"]["diagnostic"],
+                serde_json::json!({"code":"invalid_runtime_input","cause":"invalid-value","detail":{"position":0}})
+            );
+            assert_eq!(
+                item["disposition"],
+                serde_json::json!({"stage":"admit","category":"refusal","basis":"unavailable","refusal":{"code":"invalid_runtime_input","cause":"invalid-value","fields":{"position":"0"}}})
+            );
+            assert!(item["record"].get("steps").is_none());
+        }
+        traces.push(trace.clone());
+        requests.push(native.clone());
+    }
+    for member in [
+        "program",
+        "models",
+        "subject",
+        "items",
+        "invocation",
+        "source_observation",
+    ] {
+        assert_eq!(
+            requests[0][member], requests[1][member],
+            "pair preserves {member}"
+        );
+    }
+    let prefix = traces[0]["prefix"].as_array().unwrap();
+    assert_eq!(prefix.len(), 3);
+    assert_eq!(prefix[0]["transition"]["step"], "send");
+    assert_eq!(prefix[0]["transition"]["node"], "Main/Placed");
+    assert_eq!(prefix[1]["transition"]["step"], "receive");
+    assert_eq!(prefix[1]["transition"]["node"], "Main/Got");
+    assert_eq!(
+        prefix[1]["transition"]["message"],
+        prefix[0]["transition"]["message"]
+    );
+    assert_eq!(
+        prefix[1]["transition"]["record"],
+        prefix[0]["send_record"]["payload"]
+    );
+    assert_eq!(prefix[1]["transition"]["delivery"], "0");
+    assert_eq!(
+        prefix[0]["send_record"]["payload"]["fields"][0]["value"],
+        serde_json::json!({"type":"boolean","value":true})
+    );
+    assert_eq!(prefix[2]["transition"]["step"], "finish");
+    assert_eq!(prefix[2]["recovery_summary"], "untriggered");
+    for step in prefix {
+        assert!(base64url::decode(step["post_state"]["key"].as_str().unwrap()).is_some());
+    }
+    assert_eq!(
+        traces[1]["prefix"],
+        serde_json::json!([prefix[1]]),
+        "adverse retains the complete genuine receive wrapper"
+    );
+}
 
 #[test]
 #[trace("FR-336-AC-1")]
