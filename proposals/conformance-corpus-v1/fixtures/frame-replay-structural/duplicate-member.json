@@ -4,7 +4,7 @@
   "clause_node": {"package":"example","path":["App","check"],"ordinal":0},
   "replay_target": {"frame_operation":{"object":"Config.ConfigVersion","operation":"attemptUpdate"}},
   "profile_selections": [],
-  "run_limits": {"integer_bits":"0","decimal_digits":"0","scale_expansion":"0","text_input_bytes":"0","text_output_bytes":"0","normalized_scalars":"0","unit_edges":"0","value_occurrences":"0","work_units":"0","result_units":"0","projection_bytes":"0"},
+  "run_limits": {"integer_bits":"0","decimal_digits":"0","scale_expansion":"0","text_input_bytes":"0","text_scalars":"0","normalized_scalars":"0","unit_edges":"0","value_occurrences":"0","work_units":"0","result_units":"0","projection_bytes":"0"},
   "declared_domains": [],
   "backend": "structural-fixture-only",
   "backend": "structural-fixture-only",

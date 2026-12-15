@@ -131,6 +131,7 @@ fn missing_and_extra_members_refuse_each_closed_frame_object() {
     for change in parsed(CHANGES).as_array().unwrap() {
         let mut value = fixture();
         value["envelope"]["family_payload"]["change"] = change.clone();
+        assert!(schema.is_valid(&value), "the unmutated variant must admit");
         let mut objects = vec![
             "",
             "/request",
@@ -201,6 +202,7 @@ fn missing_and_extra_members_refuse_each_closed_frame_object() {
 fn target_sentinels_and_family_specific_members_refuse_wrong_shapes() {
     let schema = validator("FrameReplayRequest");
     let base = fixture();
+    assert!(schema.is_valid(&base), "the unmutated request must admit");
     for (path, wrong) in [
         ("/format", json!("native-replay/1")),
         ("/request/replay_target/arguments", json!(true)),
@@ -254,6 +256,7 @@ fn target_sentinels_and_family_specific_members_refuse_wrong_shapes() {
 fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
     let schema = validator("FrameReplayRequest");
     let base = fixture();
+    assert!(schema.is_valid(&base), "the unmutated request must admit");
     for (path, wrong) in [
         ("/envelope/obligation_identity/model", json!("")),
         ("/envelope/obligation_identity/ordinal", json!("0")),
