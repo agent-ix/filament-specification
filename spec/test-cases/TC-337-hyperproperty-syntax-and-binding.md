@@ -81,8 +81,10 @@ Every source refusal reports its specified location.
   and `traces` for `a` then `b`, both with alias `V` and initial index
   `"0"`. The traces ending after `step(1)` replay without a terminal stutter.
 - HB-17's refutation carries the same instance, only the `a` trace with
-  two steps and `trace_position` `"0"`. Replay exhausts the completions.
-  Removing its last step leaves an enabled state and replay refuses the
+  two steps and `trace_position` `"0"`. The reader accepts `a` alone and
+  replay exhausts the completions. Adding a trace for `b` or replacing `a`
+  with `b` refuses `invalid_runtime_input`/`invalid-value` before replay.
+  Removing the last step of `a` leaves an enabled state and replay refuses the
   shortened trace. Changing only `trace_position` to `"1"` gives
   `replay-parity`. Adding `position` or `loop_entry` fails the shape check.
 - HB-18's proof carries an array of one `graph-evidence` witness with

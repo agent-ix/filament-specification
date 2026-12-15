@@ -133,8 +133,11 @@ member:
 
 - an unknown `kind`, a missing member, a member its kind does not carry, a
   duplicate key or a non-canonical encoding;
-- traces that do not match the clause's variables in number, order, variable
-  name or alias;
+- traces whose number, order, variable names or aliases differ from those
+  required by the table for the kind and form. HP-3 `closed` and
+  `witness-exhausted` carry only the universal traces. An `undefined` tuple
+  carries every trace or execution variable. All kinds retain every required
+  `instance` binding.
 - `lockstep` or `witness-exhausted` traces of unequal step counts, or a
   `loop_entry` or `position` beyond them;
 - a `closed` counterexample outside the listed profile and forms, or one
