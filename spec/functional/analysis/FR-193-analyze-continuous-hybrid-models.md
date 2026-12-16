@@ -581,8 +581,14 @@ entry, and that entry is the wire form of the solver result.
   expression changes from having a value to having none. When the
   expression has no value only on an open stretch of instants, the instant
   is the stretch's start. `locus` is the FR-331 `Locus` of the term node
-  (FR-481) that has no value. The envelope's `cause` SHALL be one of the
-  four catalogued hybrid undefined reasons (the native diagnostics catalog,
+  (FR-481) that has no value.
+  The published `where.locus` SHALL carry that exact `Locus` or, only when
+  the host's own checker reproduces the undefined evaluation and the reader
+  marks the occurrence ambiguous, `{node, occurrence: "ambiguous", region?}`
+  with `region` containing the known source region and omitted when unknown,
+  while provider and replay inputs still require the exact `Locus`.
+  The envelope's `cause` SHALL be one of the four catalogued hybrid undefined
+  reasons (the native diagnostics catalog,
   "Undefined reasons"), one for each way a hybrid expression has no value
   ("Continuous values and expressions"), and no other spelling:
   `division-by-zero`, a division whose divisor is 0, the reason the native
