@@ -1,0 +1,299 @@
+Kani Rust Verifier 0.68.0 (cargo plugin)
+CBMC 6.11.0
+warning: stripping debug info with `rust-objcopy` failed: signal: 6 (SIGABRT)
+  |
+  = note: dyld[54177]: Library not loaded: @rpath/libLLVM.dylib
+            Referenced from: <7E2748AE-4679-37E5-A755-895E8E0CB68C> /Users/peter/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/rust-objcopy
+            Reason: tried: '/Users/peter/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Users/peter/.rustup/toolchains/nightly-2026-08-21-aarch64-apple-darwin/lib/rustlib/aarch64-apple-darwin/bin/../lib/libLLVM.dylib' (no such file), '/Users/peter/.kani/kani-0.68.0/lib/libLLVM.dylib' (no such file), '/usr/local/lib/libLLVM.dylib' (no such file), '/usr/lib/libLLVM.dylib' (no such file, not in dyld cache)
+          
+
+warning: unused import: `super::*`
+  --> src/lib.rs:15:9
+   |
+15 |     use super::*;
+   |         ^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: use of an unstable feature
+ --> <crate attribute>:1:12
+  |
+1 | #![feature(register_tool)]
+  |            ^^^^^^^^^^^^^
+  |
+  = note: requested on the command line with `--force-warn unstable-features`
+
+Checking harness frame_e1bb70799852_11094d5b3161::check...
+CBMC 6.11.0 (cbmc-6.11.0)
+CBMC version 6.11.0 (cbmc-6.11.0) 64-bit arm64 macos
+Reading GOTO program from file /Users/peter/dev/worktrees/QSL-4334/filament-driver/target/kani/aarch64-apple-darwin/debug/build/driver-native-frame-capture/d1392df1a67913b1/out/driver_native_frame_capture-d1392df1a67913b1__RNvNtCslcvEjkBmIWy_27driver_native_frame_capture31frame_e1bb70799852_11094d5b31615check.out
+Generating GOTO Program
+Adding CPROVER library (arm64)
+Removal of function pointers and virtual functions
+Generic Property Instrumentation
+Running with 16 object bits, 48 offset bits (user-specified)
+Starting Bounded Model Checking
+Runtime Symex: 0.00348208s
+size of program expression: 250 steps
+slicing removed 114 assignments
+Generated 48 VCC(s), 6 remaining after simplification
+Runtime Postprocess Equation: 3.3584e-05s
+Passing problem to propositional reduction
+converting SSA
+Runtime Convert SSA: 0.000732959s
+Running propositional reduction
+Post-processing
+Runtime Post-process: 1.5542e-05s
+Solving with CaDiCaL 3.0.0
+1050 variables, 2431 clauses
+SAT checker: instance is SATISFIABLE
+Runtime Solver: 0.000133917s
+Runtime decision procedure: 0.000905125s
+Running propositional reduction
+Solving with CaDiCaL 3.0.0
+1051 variables, 2432 clauses
+SAT checker: instance is SATISFIABLE
+Runtime Solver: 3.1208e-05s
+Runtime decision procedure: 4.7041e-05s
+Running propositional reduction
+Solving with CaDiCaL 3.0.0
+1052 variables, 2433 clauses
+SAT checker: instance is UNSATISFIABLE
+Runtime Solver: 1.1166e-05s
+Runtime decision procedure: 2.3917e-05s
+
+RESULTS:
+Check 1: frame_e1bb70799852_11094d5b3161::check.assertion.1
+	 - Status: FAILURE
+	 - Description: ""{}", "operation `deposit` changed `audit`, which its frame does not modify""
+	 - Location: src/lib.rs:24:9 in function frame_e1bb70799852_11094d5b3161::check
+
+Check 2: frame_e1bb70799852_11094d5b3161::check.cover.1
+	 - Status: SATISFIED
+	 - Description: "the operation returns"
+	 - Location: src/lib.rs:25:9 in function frame_e1bb70799852_11094d5b3161::check
+
+Check 3: subject::deposit_touching_audit.assertion.1
+	 - Status: SUCCESS
+	 - Description: "attempt to add with overflow"
+	 - Location: src/lib.rs:60:9 in function subject::deposit_touching_audit
+
+Check 4: subject::deposit_touching_audit.pointer_dereference.1
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer NULL"
+	 - Location: src/lib.rs:59:8 in function subject::deposit_touching_audit
+
+Check 5: subject::deposit_touching_audit.pointer_dereference.2
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer invalid"
+	 - Location: src/lib.rs:59:8 in function subject::deposit_touching_audit
+
+Check 6: subject::deposit_touching_audit.pointer_dereference.3
+	 - Status: SUCCESS
+	 - Description: "dereference failure: deallocated dynamic object"
+	 - Location: src/lib.rs:59:8 in function subject::deposit_touching_audit
+
+Check 7: subject::deposit_touching_audit.pointer_dereference.4
+	 - Status: SUCCESS
+	 - Description: "dereference failure: dead object"
+	 - Location: src/lib.rs:59:8 in function subject::deposit_touching_audit
+
+Check 8: subject::deposit_touching_audit.pointer_dereference.5
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer outside object bounds"
+	 - Location: src/lib.rs:59:8 in function subject::deposit_touching_audit
+
+Check 9: subject::deposit_touching_audit.pointer_dereference.6
+	 - Status: SUCCESS
+	 - Description: "dereference failure: invalid integer address"
+	 - Location: src/lib.rs:59:8 in function subject::deposit_touching_audit
+
+Check 10: pointer_dereference.1
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer NULL"
+
+Check 11: pointer_dereference.2
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer invalid"
+
+Check 12: pointer_dereference.3
+	 - Status: SUCCESS
+	 - Description: "dereference failure: deallocated dynamic object"
+
+Check 13: pointer_dereference.4
+	 - Status: SUCCESS
+	 - Description: "dereference failure: dead object"
+
+Check 14: pointer_dereference.5
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer outside object bounds"
+
+Check 15: pointer_dereference.6
+	 - Status: SUCCESS
+	 - Description: "dereference failure: invalid integer address"
+
+Check 16: subject::deposit_touching_audit.pointer_dereference.7
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer NULL"
+	 - Location: src/lib.rs:60:9 in function subject::deposit_touching_audit
+
+Check 17: subject::deposit_touching_audit.pointer_dereference.8
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer invalid"
+	 - Location: src/lib.rs:60:9 in function subject::deposit_touching_audit
+
+Check 18: subject::deposit_touching_audit.pointer_dereference.9
+	 - Status: SUCCESS
+	 - Description: "dereference failure: deallocated dynamic object"
+	 - Location: src/lib.rs:60:9 in function subject::deposit_touching_audit
+
+Check 19: subject::deposit_touching_audit.pointer_dereference.10
+	 - Status: SUCCESS
+	 - Description: "dereference failure: dead object"
+	 - Location: src/lib.rs:60:9 in function subject::deposit_touching_audit
+
+Check 20: subject::deposit_touching_audit.pointer_dereference.11
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer outside object bounds"
+	 - Location: src/lib.rs:60:9 in function subject::deposit_touching_audit
+
+Check 21: subject::deposit_touching_audit.pointer_dereference.12
+	 - Status: SUCCESS
+	 - Description: "dereference failure: invalid integer address"
+	 - Location: src/lib.rs:60:9 in function subject::deposit_touching_audit
+
+Check 22: subject::deposit_touching_audit.pointer_dereference.13
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer NULL"
+	 - Location: src/lib.rs:61:25 in function subject::deposit_touching_audit
+
+Check 23: subject::deposit_touching_audit.pointer_dereference.14
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer invalid"
+	 - Location: src/lib.rs:61:25 in function subject::deposit_touching_audit
+
+Check 24: subject::deposit_touching_audit.pointer_dereference.15
+	 - Status: SUCCESS
+	 - Description: "dereference failure: deallocated dynamic object"
+	 - Location: src/lib.rs:61:25 in function subject::deposit_touching_audit
+
+Check 25: subject::deposit_touching_audit.pointer_dereference.16
+	 - Status: SUCCESS
+	 - Description: "dereference failure: dead object"
+	 - Location: src/lib.rs:61:25 in function subject::deposit_touching_audit
+
+Check 26: subject::deposit_touching_audit.pointer_dereference.17
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer outside object bounds"
+	 - Location: src/lib.rs:61:25 in function subject::deposit_touching_audit
+
+Check 27: subject::deposit_touching_audit.pointer_dereference.18
+	 - Status: SUCCESS
+	 - Description: "dereference failure: invalid integer address"
+	 - Location: src/lib.rs:61:25 in function subject::deposit_touching_audit
+
+Check 28: subject::deposit_touching_audit.pointer_dereference.19
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer NULL"
+	 - Location: src/lib.rs:61:9 in function subject::deposit_touching_audit
+
+Check 29: subject::deposit_touching_audit.pointer_dereference.20
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer invalid"
+	 - Location: src/lib.rs:61:9 in function subject::deposit_touching_audit
+
+Check 30: subject::deposit_touching_audit.pointer_dereference.21
+	 - Status: SUCCESS
+	 - Description: "dereference failure: deallocated dynamic object"
+	 - Location: src/lib.rs:61:9 in function subject::deposit_touching_audit
+
+Check 31: subject::deposit_touching_audit.pointer_dereference.22
+	 - Status: SUCCESS
+	 - Description: "dereference failure: dead object"
+	 - Location: src/lib.rs:61:9 in function subject::deposit_touching_audit
+
+Check 32: subject::deposit_touching_audit.pointer_dereference.23
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer outside object bounds"
+	 - Location: src/lib.rs:61:9 in function subject::deposit_touching_audit
+
+Check 33: subject::deposit_touching_audit.pointer_dereference.24
+	 - Status: SUCCESS
+	 - Description: "dereference failure: invalid integer address"
+	 - Location: src/lib.rs:61:9 in function subject::deposit_touching_audit
+
+Check 34: <subject::Account as std::clone::Clone>::clone.pointer_dereference.1
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer NULL"
+	 - Location: src/lib.rs:44:5 in function <subject::Account as std::clone::Clone>::clone
+
+Check 35: <subject::Account as std::clone::Clone>::clone.pointer_dereference.2
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer invalid"
+	 - Location: src/lib.rs:44:5 in function <subject::Account as std::clone::Clone>::clone
+
+Check 36: <subject::Account as std::clone::Clone>::clone.pointer_dereference.3
+	 - Status: SUCCESS
+	 - Description: "dereference failure: deallocated dynamic object"
+	 - Location: src/lib.rs:44:5 in function <subject::Account as std::clone::Clone>::clone
+
+Check 37: <subject::Account as std::clone::Clone>::clone.pointer_dereference.4
+	 - Status: SUCCESS
+	 - Description: "dereference failure: dead object"
+	 - Location: src/lib.rs:44:5 in function <subject::Account as std::clone::Clone>::clone
+
+Check 38: <subject::Account as std::clone::Clone>::clone.pointer_dereference.5
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer outside object bounds"
+	 - Location: src/lib.rs:44:5 in function <subject::Account as std::clone::Clone>::clone
+
+Check 39: <subject::Account as std::clone::Clone>::clone.pointer_dereference.6
+	 - Status: SUCCESS
+	 - Description: "dereference failure: invalid integer address"
+	 - Location: src/lib.rs:44:5 in function <subject::Account as std::clone::Clone>::clone
+
+Check 40: <subject::Account as std::clone::Clone>::clone.pointer_dereference.7
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer NULL"
+	 - Location: src/lib.rs:46:5 in function <subject::Account as std::clone::Clone>::clone
+
+Check 41: <subject::Account as std::clone::Clone>::clone.pointer_dereference.8
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer invalid"
+	 - Location: src/lib.rs:46:5 in function <subject::Account as std::clone::Clone>::clone
+
+Check 42: <subject::Account as std::clone::Clone>::clone.pointer_dereference.9
+	 - Status: SUCCESS
+	 - Description: "dereference failure: deallocated dynamic object"
+	 - Location: src/lib.rs:46:5 in function <subject::Account as std::clone::Clone>::clone
+
+Check 43: <subject::Account as std::clone::Clone>::clone.pointer_dereference.10
+	 - Status: SUCCESS
+	 - Description: "dereference failure: dead object"
+	 - Location: src/lib.rs:46:5 in function <subject::Account as std::clone::Clone>::clone
+
+Check 44: <subject::Account as std::clone::Clone>::clone.pointer_dereference.11
+	 - Status: SUCCESS
+	 - Description: "dereference failure: pointer outside object bounds"
+	 - Location: src/lib.rs:46:5 in function <subject::Account as std::clone::Clone>::clone
+
+Check 45: <subject::Account as std::clone::Clone>::clone.pointer_dereference.12
+	 - Status: SUCCESS
+	 - Description: "dereference failure: invalid integer address"
+	 - Location: src/lib.rs:46:5 in function <subject::Account as std::clone::Clone>::clone
+
+
+SUMMARY:
+ ** 1 of 44 failed
+
+ ** 1 of 1 cover properties satisfied
+
+Failed Checks: "{}", "operation `deposit` changed `audit`, which its frame does not modify"
+ File: "src/lib.rs", line 24, in frame_e1bb70799852_11094d5b3161::check
+
+VERIFICATION:- FAILED
+Verification Time: 0.022098335s
+
+Manual Harness Summary:
+Verification failed for - frame_e1bb70799852_11094d5b3161::check
+Complete - 0 successfully verified harnesses, 1 failures, 1 total.

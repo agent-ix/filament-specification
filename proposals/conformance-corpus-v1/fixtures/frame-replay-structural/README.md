@@ -28,6 +28,5 @@ must run the published raw bytes through their original strict intake.
 Similarly, pair collisions, independent selection, row/document binding,
 duplicate package identities, caller denial, cancellation, differing claimed
 changes and Verdicts/NoValue require the owning semantic intake/executor.
-No local shadow checker or transcript decoder is supplied here. Actual
-public backend capture remains required on a cohort carrying all owners;
-these examples add no BACK-006 primary or closure entry.
+The [captured frame replay vectors](../frame-replay-captured/README.md)
+exercise the public CLI with the actual backend capture.

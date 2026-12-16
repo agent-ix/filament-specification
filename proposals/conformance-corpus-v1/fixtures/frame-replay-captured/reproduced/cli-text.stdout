@@ -1,0 +1,2 @@
+replay: violation (exit 10) at stage replay
+result 0: witness reproduced-with-evaluated-witness

@@ -356,7 +356,10 @@ expect Witness Inconclusive, disagreement Violation versus Success, no found
 change. Input replay remains `reproduced-without-witness` and is not substituted.
 Provider `kani-outcome-refuted-transcript` is only a wire shape: its decoded
 literal COUNTEREXAMPLE and proof stub are not admitted replay input.
-No constructor execution or captured receipt is claimed here.
+The [captured CLI vectors](../proposals/conformance-corpus-v1/fixtures/frame-replay-captured/README.md)
+retain the actual positive, a single envelope-target mutation that refuses,
+and the permitted invocation's Inconclusive outcome. The generic corpus
+adapter still requires retained-frame support for official qualification.
 
 #### V1-BACK-007 — OCL output accounting
 
