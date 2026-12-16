@@ -47,7 +47,12 @@ arm and preserve the original source, package, and occurrence identities.
 The [capture evidence](provenance/README.md) identifies the producer, tool
 versions, backend launches, and original output files.
 
-The three requests use the published `FrameReplayRequest` schema. The
-official corpus adapter accepts the generic `ReplayRequest` for
-`runtime/replay`. These are standalone public CLI vectors outside the
+The three requests use the `FrameReplayRequest` schema from standard revision
+`1ca3cf20fa6645baf6fc7cdcb7f22ce6b9551ac9`, which the captured Driver uses.
+Later checked-package schemas require `clause_population_bounds` and
+`clause_population_domains` in `checked_term_data`. These fixtures preserve
+the original proved package. Use the pinned Driver to replay them.
+
+The official corpus adapter accepts the generic `ReplayRequest` for
+`runtime/replay`. These standalone public CLI vectors sit outside the
 generic adapter's qualification coverage.
