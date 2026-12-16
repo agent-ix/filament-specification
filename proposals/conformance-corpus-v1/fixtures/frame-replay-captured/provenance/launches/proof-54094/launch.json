@@ -1,0 +1,42 @@
+{
+  "applied_ceilings": {
+    "memoryBytes": 4294967296,
+    "wallClock": {
+      "nanos": 0,
+      "secs": 120
+    }
+  },
+  "arguments": [
+    "kani",
+    "-Z",
+    "function-contracts",
+    "--harness",
+    "frame_e1bb70799852_11094d5b3161::check",
+    "--exact",
+    "--unwind",
+    "4",
+    "--solver",
+    "cadical",
+    "--output-format",
+    "regular",
+    "-Z",
+    "unstable-options",
+    "--export-json",
+    "/Users/peter/dev/worktrees/QSL-4334/filament-driver/target/filament-kani-report-53456-0.json"
+  ],
+  "crate_directory": "/Users/peter/dev/evidence/QSL-4334/811135c7-attempt1/proof-crate",
+  "launcher": "/Users/peter/.cargo/bin/cargo-kani",
+  "launcher_pid": 54094,
+  "memory": {},
+  "outcome": {
+    "exit_code": 1,
+    "exited_successfully": false,
+    "kind": "completed",
+    "terminating_signal": null
+  },
+  "phase": "proof",
+  "selections": [
+    "frame_e1bb70799852_11094d5b3161::check"
+  ],
+  "target_directory": "/Users/peter/dev/worktrees/QSL-4334/filament-driver/target"
+}

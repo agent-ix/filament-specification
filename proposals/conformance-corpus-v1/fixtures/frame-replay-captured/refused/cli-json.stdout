@@ -1,0 +1,1 @@
+{"artifacts":[],"category":"refusal","diagnostics":[{"cause":null,"code":"invalid-request","details":null,"locus":null,"message":"retained frame intake: Collision(EnvelopeTarget)"}],"format":"filament-outcome/1","items":[],"last_stage":null,"operation":"replay","result":null}

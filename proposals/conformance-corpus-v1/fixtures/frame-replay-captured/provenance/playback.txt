@@ -1,0 +1,14 @@
+/// Test generated for harness `frame_e1bb70799852_11094d5b3161::check` 
+///
+/// Check for `assertion`: ""{}", "operation `deposit` changed `audit`, which its frame does not modify""
+
+#[test]
+fn kani_concrete_playback_check_14500938541994739385() {
+    let concrete_vals: Vec<Vec<u8>> = vec![
+        // 0
+        vec![0, 0, 0, 0, 0, 0, 0, 0],
+        // 0
+        vec![0, 0, 0, 0, 0, 0, 0, 0],
+    ];
+    kani::concrete_playback_run(concrete_vals, check);
+}
