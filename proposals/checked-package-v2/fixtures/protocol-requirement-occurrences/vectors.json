@@ -1,0 +1,3056 @@
+{
+  "bases": [
+    "same-package.json",
+    "same-package.json"
+  ],
+  "member": "protocol_requirement_occurrences",
+  "producer_source_orders": [
+    [
+      "a",
+      "b",
+      "c"
+    ],
+    [
+      "c",
+      "b",
+      "a"
+    ]
+  ],
+  "valid": {
+    "rows": [
+      {
+        "protocol": {
+          "ordinal": 0,
+          "package": "temporal-requirements",
+          "path": [
+            "Flow",
+            {
+              "node": 17
+            }
+          ]
+        },
+        "protocol_occurrence": {
+          "role": "declaration",
+          "ordinal": 0
+        },
+        "required_temporal": {
+          "ordinal": 0,
+          "package": "temporal-requirements",
+          "path": [
+            "temporal",
+            "temporal_clause",
+            {
+              "node": 30
+            },
+            {
+              "node": 3
+            },
+            "model-steps",
+            "kind",
+            {
+              "node": 3
+            },
+            "each",
+            "trigger",
+            {
+              "node": 25
+            },
+            "guard",
+            {
+              "node": 29
+            },
+            {
+              "node": 36
+            },
+            "filament.op.temporal.clause",
+            "filament.temporal.infinite-trace/v1",
+            "temporal",
+            {
+              "node": 0
+            },
+            {
+              "node": 0
+            }
+          ]
+        },
+        "temporal_occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "requirement_position": 0,
+        "temporal_declaration_position": 1
+      },
+      {
+        "protocol": {
+          "ordinal": 0,
+          "package": "temporal-requirements",
+          "path": [
+            "Flow",
+            {
+              "node": 17
+            }
+          ]
+        },
+        "protocol_occurrence": {
+          "role": "declaration",
+          "ordinal": 0
+        },
+        "required_temporal": {
+          "ordinal": 0,
+          "package": "temporal-requirements",
+          "path": [
+            "temporal",
+            "temporal_clause",
+            {
+              "node": 30
+            },
+            {
+              "node": 3
+            },
+            "model-steps",
+            "kind",
+            {
+              "node": 3
+            },
+            "each",
+            "trigger",
+            {
+              "node": 25
+            },
+            "guard",
+            {
+              "node": 29
+            },
+            {
+              "node": 36
+            },
+            "filament.op.temporal.clause",
+            "filament.temporal.infinite-trace/v1",
+            "temporal",
+            {
+              "node": 0
+            },
+            {
+              "node": 0
+            }
+          ]
+        },
+        "temporal_occurrence": {
+          "role": "claim",
+          "ordinal": 1
+        },
+        "requirement_position": 2,
+        "temporal_declaration_position": 2
+      },
+      {
+        "protocol": {
+          "ordinal": 0,
+          "package": "temporal-requirements",
+          "path": [
+            "Other",
+            {
+              "node": 17
+            }
+          ]
+        },
+        "protocol_occurrence": {
+          "role": "declaration",
+          "ordinal": 0
+        },
+        "required_temporal": {
+          "ordinal": 0,
+          "package": "temporal-requirements",
+          "path": [
+            "temporal",
+            "temporal_clause",
+            {
+              "node": 30
+            },
+            {
+              "node": 3
+            },
+            "model-steps",
+            "kind",
+            {
+              "node": 3
+            },
+            "origin",
+            {
+              "node": 10
+            },
+            "filament.op.temporal.clause",
+            "filament.temporal.infinite-trace/v1",
+            "temporal",
+            {
+              "node": 0
+            },
+            {
+              "node": 0
+            }
+          ]
+        },
+        "temporal_occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "requirement_position": 0,
+        "temporal_declaration_position": 0
+      },
+      {
+        "protocol": {
+          "ordinal": 0,
+          "package": "temporal-requirements",
+          "path": [
+            "Other",
+            {
+              "node": 17
+            }
+          ]
+        },
+        "protocol_occurrence": {
+          "role": "declaration",
+          "ordinal": 0
+        },
+        "required_temporal": {
+          "ordinal": 0,
+          "package": "temporal-requirements",
+          "path": [
+            "temporal",
+            "temporal_clause",
+            {
+              "node": 30
+            },
+            {
+              "node": 3
+            },
+            "model-steps",
+            "kind",
+            {
+              "node": 3
+            },
+            "each",
+            "trigger",
+            {
+              "node": 25
+            },
+            "guard",
+            {
+              "node": 29
+            },
+            {
+              "node": 36
+            },
+            "filament.op.temporal.clause",
+            "filament.temporal.infinite-trace/v1",
+            "temporal",
+            {
+              "node": 0
+            },
+            {
+              "node": 0
+            }
+          ]
+        },
+        "temporal_occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "requirement_position": 1,
+        "temporal_declaration_position": 1
+      }
+    ],
+    "source_target_names": [
+      "Due",
+      "Twin",
+      "Earlier",
+      "Due"
+    ],
+    "expect": "admitted after provider delivery"
+  },
+  "legacy": {
+    "expect": "authored-provenance-unavailable"
+  },
+  "refusals": [
+    {
+      "name": "missing-structural-target",
+      "rows": [
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 1
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 1
+          },
+          "requirement_position": 2,
+          "temporal_declaration_position": 2
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 1,
+          "temporal_declaration_position": 1
+        }
+      ],
+      "expect": {
+        "code": "invalid_package",
+        "cause": "invalid-value",
+        "pointer": "/protocol_requirement_occurrences"
+      }
+    },
+    {
+      "name": "local-wrong-target-form",
+      "rows": [
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              "role",
+              "Service"
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 1
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 1
+          },
+          "requirement_position": 2,
+          "temporal_declaration_position": 2
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "origin",
+              {
+                "node": 10
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 0
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 1,
+          "temporal_declaration_position": 1
+        }
+      ],
+      "expect": {
+        "code": "ill_typed",
+        "cause": "operator-ineligible",
+        "pointer": "/protocol_requirement_occurrences/0/required_temporal"
+      }
+    },
+    {
+      "name": "extra-valid-local-temporal-target",
+      "rows": [
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 1
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "origin",
+              {
+                "node": 10
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 2,
+          "temporal_declaration_position": 0
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "origin",
+              {
+                "node": 10
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 0
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 1,
+          "temporal_declaration_position": 1
+        }
+      ],
+      "expect": {
+        "code": "invalid_package",
+        "cause": "invalid-value",
+        "pointer": "/protocol_requirement_occurrences/1/required_temporal"
+      }
+    },
+    {
+      "name": "swapped-valid-local-protocol-owner",
+      "rows": [
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 1
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 1
+          },
+          "requirement_position": 2,
+          "temporal_declaration_position": 2
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "origin",
+              {
+                "node": 10
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 0
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 1,
+          "temporal_declaration_position": 1
+        }
+      ],
+      "expect": {
+        "code": "invalid_package",
+        "cause": "invalid-value",
+        "pointer": "/protocol_requirement_occurrences/2/required_temporal"
+      }
+    },
+    {
+      "name": "genuine-foreign-temporal-target",
+      "rows": [
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "foreign-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 1
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 1
+          },
+          "requirement_position": 2,
+          "temporal_declaration_position": 2
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "origin",
+              {
+                "node": 10
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 0
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 1,
+          "temporal_declaration_position": 1
+        }
+      ],
+      "expect": {
+        "code": "invalid_package",
+        "cause": "invalid-value",
+        "pointer": "/protocol_requirement_occurrences/0/required_temporal"
+      }
+    },
+    {
+      "name": "foreign-protocol-owner",
+      "rows": [
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "foreign-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 1
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 1
+          },
+          "requirement_position": 2,
+          "temporal_declaration_position": 2
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "origin",
+              {
+                "node": 10
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 0
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 1,
+          "temporal_declaration_position": 1
+        }
+      ],
+      "expect": {
+        "code": "invalid_package",
+        "cause": "invalid-value",
+        "pointer": "/protocol_requirement_occurrences/0/protocol"
+      }
+    },
+    {
+      "name": "conflicting-package-position-for-one-target-across-two-owners",
+      "rows": [
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 1
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 1
+          },
+          "requirement_position": 2,
+          "temporal_declaration_position": 2
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "origin",
+              {
+                "node": 10
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 0
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 1,
+          "temporal_declaration_position": 4
+        }
+      ],
+      "expect": {
+        "code": "invalid_package",
+        "cause": "conflicting-definition",
+        "pointer": "/protocol_requirement_occurrences/3/temporal_declaration_position"
+      }
+    },
+    {
+      "name": "duplicate-row-key",
+      "rows": [
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 1
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 1
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 1
+          },
+          "requirement_position": 2,
+          "temporal_declaration_position": 2
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "origin",
+              {
+                "node": 10
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 0
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 1,
+          "temporal_declaration_position": 1
+        }
+      ],
+      "expect": {
+        "code": "invalid_package",
+        "cause": "conflicting-definition",
+        "pointer": "/protocol_requirement_occurrences/1"
+      }
+    },
+    {
+      "name": "duplicate-target-in-one-owner",
+      "rows": [
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 1
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 1,
+          "temporal_declaration_position": 1
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 1
+          },
+          "requirement_position": 2,
+          "temporal_declaration_position": 2
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "origin",
+              {
+                "node": 10
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 0
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 1,
+          "temporal_declaration_position": 1
+        }
+      ],
+      "expect": {
+        "code": "invalid_package",
+        "cause": "conflicting-definition",
+        "pointer": "/protocol_requirement_occurrences/1"
+      }
+    },
+    {
+      "name": "wrong-protocol-ordinal",
+      "rows": [
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 1
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 1
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 1
+          },
+          "requirement_position": 2,
+          "temporal_declaration_position": 2
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "origin",
+              {
+                "node": 10
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 0
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 1,
+          "temporal_declaration_position": 1
+        }
+      ],
+      "expect": {
+        "code": "invalid_package",
+        "cause": "invalid-value",
+        "pointer": "/protocol_requirement_occurrences/0/protocol_occurrence"
+      }
+    },
+    {
+      "name": "wrong-temporal-ordinal",
+      "rows": [
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 2
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 1
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Flow",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 1
+          },
+          "requirement_position": 2,
+          "temporal_declaration_position": 2
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "origin",
+              {
+                "node": 10
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 0,
+          "temporal_declaration_position": 0
+        },
+        {
+          "protocol": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "Other",
+              {
+                "node": 17
+              }
+            ]
+          },
+          "protocol_occurrence": {
+            "role": "declaration",
+            "ordinal": 0
+          },
+          "required_temporal": {
+            "ordinal": 0,
+            "package": "temporal-requirements",
+            "path": [
+              "temporal",
+              "temporal_clause",
+              {
+                "node": 30
+              },
+              {
+                "node": 3
+              },
+              "model-steps",
+              "kind",
+              {
+                "node": 3
+              },
+              "each",
+              "trigger",
+              {
+                "node": 25
+              },
+              "guard",
+              {
+                "node": 29
+              },
+              {
+                "node": 36
+              },
+              "filament.op.temporal.clause",
+              "filament.temporal.infinite-trace/v1",
+              "temporal",
+              {
+                "node": 0
+              },
+              {
+                "node": 0
+              }
+            ]
+          },
+          "temporal_occurrence": {
+            "role": "claim",
+            "ordinal": 0
+          },
+          "requirement_position": 1,
+          "temporal_declaration_position": 1
+        }
+      ],
+      "expect": {
+        "code": "invalid_package",
+        "cause": "invalid-value",
+        "pointer": "/protocol_requirement_occurrences/0/temporal_occurrence"
+      }
+    }
+  ]
+}
