@@ -3613,7 +3613,7 @@ fn recording_compensation_vectors_preserve_replay_and_definition_limit_wires() {
 /// Cohort-E source/package projections preserve the decided window and retry
 /// wires; captured full outcomes remain attached to the QSL-4329 evidence.
 #[test]
-#[trace("FR-059-AC-9", "FR-058-AC-11", "FR-059-AC-15", "FR-059-AC-17", "FR-059-AC-18")]
+#[trace("FR-059-AC-9", "FR-058-AC-11", "FR-059-AC-15", "FR-059-AC-18", "FR-059-AC-21")]
 fn recording_window_and_retry_vectors_match_captured_projections() {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors are an array");
@@ -3629,6 +3629,10 @@ fn recording_window_and_retry_vectors_match_captured_projections() {
         "kind":"workflow-instance"
     });
     let recording = json!({"authority":"test","identity":"recording"});
+    // The complete ordered raw rows captured from the native package outcome.
+    let third_distinct_retained_obligations = parsed(include_str!(
+        "fixtures/recording/prot-021-third-distinct-retained-obligations.json"
+    ));
 
     for route in ["source", "package"] {
         let positive_019 = vector(&format!("V1-PROT-019-positive-{route}"));
@@ -3774,13 +3778,10 @@ fn recording_window_and_retry_vectors_match_captured_projections() {
         assert_eq!(adverse_item["record"]["recording"], recording);
         assert_eq!(adverse_item["record"]["result"], "declined");
         assert_eq!(adverse_item["record"]["settled_by"], "result");
-        assert!(adverse_item["record"]["obligations"]
-            .as_array()
-            .expect("retained known obligations are an array")
-            .iter()
-            .any(|entry| entry["obligation"]["kind"] == "closure"
-                && entry["verdict"] == "violated"
-                && entry["cause"] == "missing"));
+        assert_eq!(
+            adverse_item["record"]["obligations"], third_distinct_retained_obligations,
+            "the {route} refusal retains every known obligation in capture order"
+        );
         assert!(adverse_item["record"].get("instance_recovery").is_none());
         assert!(adverse_item["record"].get("global").is_none());
         assert!(adverse_item.get("instance_recovery").is_none());

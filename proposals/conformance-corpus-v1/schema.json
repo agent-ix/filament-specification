@@ -94,7 +94,7 @@
       ]
     },
     "RecordingRetainedObligation": {
-      "description": "FR-059-AC-17 known obligation rows retained on a closed incomplete recording refusal; unlike the selected projection, lifecycle-unavailable rows may be pending without a witness and the complete raw row set is preserved.",
+      "description": "Known obligation rows retained under the FR-059-AC-21 typed lifecycle-evidence refusal. The complete raw row set is preserved in order, including lifecycle-unavailable rows that may be pending without a witness.",
       "type": "object",
       "required": ["obligation", "verdict", "basis"],
       "properties": {
@@ -130,7 +130,7 @@
       ]
     },
     "RecordingRetainedClosure": {
-      "description": "FR-247 closure and exact closure-premise identities retained by FR-059-AC-17.",
+      "description": "FR-247 closure and exact closure-premise identities retained on the FR-059-AC-21 typed lifecycle-evidence refusal.",
       "type": "object",
       "required": ["producer", "state", "premises"],
       "properties": {
@@ -169,7 +169,7 @@
               }
             },
             "record": {
-              "description": "The unchanged original incomplete-input record, or the precisely typed lifecycle-evidence refusal after ordinary raw admission. FR-059-AC-17 retains closure, known obligations and recording identity for a closed incomplete refusal while omitting global proof and whole instance_recovery. Evidence provenance, terminal/item diagnostic equality, exact recording DocumentRef and RFC6901 pointer correlation are admitted by the original native owner/shared reader before projection; this shape alone grants no retained-row exception. Ordinary pre-row refusals use the unchanged whole native outcome.",
+              "description": "FR-059-AC-17 covers declined/incomplete-input when activation or fully covered final lifecycle authority is unavailable. FR-059-AC-21 covers typed lifecycle-evidence refusal after ordinary raw admission, including contradictory bindings, and retains known rows at the exact code, cause and locus. Both branches omit global proof and whole instance_recovery. Evidence provenance, terminal/item diagnostic equality, exact recording DocumentRef and RFC6901 pointer correlation are admitted by the original native owner/shared reader before projection; this shape alone grants no retained-row exception. Ordinary pre-row refusals use the unchanged whole native outcome.",
               "oneOf": [
                 {
                   "type": "object",
