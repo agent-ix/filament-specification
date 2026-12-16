@@ -40,8 +40,9 @@ compensations
 [FR-466](FR-466-checked-package-protocol-control-bodies.md)). Every such body
 is one application of `filament.op.protocol.control`, whose
 `profile_operator` member names the construct. The nodes are the only
-carrier of the protocol: a consumer reads the protocol from them and from
-nothing else, and no separate `filament.checked-protocol/v1` document exists
+carrier of the protocol's structural definition: a consumer reads protocol
+structure from them and from nothing else, and no separate
+`filament.checked-protocol/v1` document exists
 ([FR-326](FR-326-checked-protocol-artifact.md)). The reader SHALL refuse a
 package whose protocol nodes do not satisfy this requirement, FR-465 and
 FR-466, with the first refusal in the order below.
@@ -321,7 +322,9 @@ continues to list distinct structural targets, and the activation relation
 continues to derive from that set.
 
 `protocol_requirement_occurrences` is an optional top-level array of
-`filament.checked-package/v2`. The producer SHALL write it whenever a local
+`filament.checked-package/v2`. It carries authored temporal-occurrence
+provenance separately from the protocol nodes' structural definition; it does
+not duplicate that definition or the activation relation. The producer SHALL write it whenever a local
 protocol has a nonempty structural `requirements` set. If every local
 protocol has an empty set, the producer may omit the member or carry an
 empty array. A present empty array admits only in that case. The carrier
@@ -935,7 +938,6 @@ carrier.
 | FR-464-AC-25 | A protocol `Flow` whose `attempt` lists the precondition `Pre`, whose body calls the predicate `ready`, which holds `protocol Flow`, is admitted when `Flow`, its `attempt` control, `Pre`, `ready` and the carrier to `Flow` share one `recursion_group` (TC-946 K24); `Pre` is an anonymous derived member whose path is producer-chosen and whose ordinal is producer-assigned. The same package with `Pre`'s `recursion_group` removed refuses `invalid_semantic_graph`, with no cause, at `Pre`'s node, and a `model`/`object_type` node given the same label still refuses `invalid_package`/`invalid-derived-shape` (FR-322-AC-29). | Test (TC-946) |
 | FR-464-AC-26 | A protocol `Gate` whose `choice` guard reads `protocol Other` for a declared protocol `Other` whose body does not reach `Gate` is admitted with one `protocol_reference` carrier for `Other`, no `recursion_group` on any node, the guarding control's `dependencies` listing the carrier, and a second read of `protocol Other` in another control sharing the one carrier. Removing the carrier while the control still depends on it refuses `invalid_semantic_graph` at the reading control's `/dependencies`; retargeting the carrier to a non-protocol node refuses `ill_typed`/`operator-ineligible` at the carrier's body target (FR-322-AC-66). | Test (TC-946) |
 | FR-464-AC-27 | A protocol `Loop` whose `repeat` guard reads `protocol Loop` is admitted when the `Loop` clause, the controls on the path to the guard, and the carrier to `Loop` share one `recursion_group` with producer-assigned ordinals, the in-component references being ordinary `reference`s to member `node_id`s on the wire (`group_reference` in the written form); the carrier removed from the group, a second group for the same component, or a guard term that names the `Loop` clause directly and not through the carrier each refuse `invalid_semantic_graph` at the node that departs from the group, and two protocols that read each other form one group for both. | Test (TC-946) |
-
 | FR-464-AC-28 | The optional top-level `protocol_requirement_occurrences` member admits an array of closed six-member rows with full `NodeRef` and `Occurrence` objects and unsigned 64-bit integer positions. Missing or extra row members, null or a non-array carrier, malformed keys and positions that are negative, fractional, text or greater than the unsigned 64-bit maximum fail schema validation. The schema accepts the absent member and an empty array, subject to reader coverage. | Test |
 | FR-464-AC-29 | A predicate, temporal declarations and protocols in three sibling source units produce byte-identical packages in both source submission orders. `Earlier` precedes the shared-node `Due` and `Twin`, which retain temporal positions 1 and 2 and their distinct claims. `Flow` names `Due` twice then `Twin`, giving requirement positions 0 and 2. `Other` also requires `Due` at the same package temporal position. Each occurrence joins its own admitted entry and the target's name joins its own declaration region within the package source set. The structural activation relation counts each target node once per owner. Import-only targets still refuse source checking. | Test |
 | FR-464-AC-30 | The reader's adverse vectors distinguish a local temporal target outside the owner's requirements, a row moved to a different real local protocol, a genuine foreign temporal target, and a local node of the wrong form. Resolve locally, check form, then membership, each at `required_temporal` as specified. Wrong occurrence keys, repeated row or target keys, conflicting cross-owner positions and missing structural coverage refuse at their specified stage and locus. The cross-owner conflict names the later `temporal_declaration_position`. An absent legacy carrier retains structural activation and exposes typed unavailability for an exact-occurrence read; exhausting the original allowance returns the first unpaid locus without a partial view. | Test |

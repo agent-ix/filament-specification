@@ -4,7 +4,7 @@
 //! Schema and fixture-data controls for the occurrence carrier.
 
 use ix_trace_rs::trace;
-use serde_json::{Value, json};
+use serde_json::{json, Value};
 
 #[path = "support/operand_slots.rs"]
 mod operand_slots;
@@ -15,6 +15,9 @@ const LOCAL: &str = include_str!(
 );
 const FOREIGN: &str = include_str!(
     "../proposals/checked-package-v2/fixtures/protocol-requirement-occurrences/foreign-package.json"
+);
+const CURRENT_SCHEMA_OVERLAY: &str = include_str!(
+    "../proposals/checked-package-v2/fixtures/protocol-requirement-occurrences/current-schema-overlay.json"
 );
 const VECTORS: &str = include_str!(
     "../proposals/checked-package-v2/fixtures/protocol-requirement-occurrences/vectors.json"
@@ -27,6 +30,20 @@ fn parse(text: &str) -> Value {
 
 fn array(value: &Value) -> &[Value] {
     value.as_array().expect("fixture array")
+}
+
+fn current_schema_package(base: &Value, overlay: &Value, rows: Option<&Value>) -> Value {
+    let mut package = base.clone();
+    let checked_term_data = package["checked_term_data"]
+        .as_object_mut()
+        .expect("base checked-term data object");
+    for (field, value) in overlay["checked_term_data"].as_object().unwrap() {
+        checked_term_data.insert(field.clone(), value.clone());
+    }
+    if let Some(rows) = rows {
+        package[MEMBER] = rows.clone();
+    }
+    package
 }
 
 fn node<'a>(package: &'a Value, key: &Value) -> Option<&'a Value> {
@@ -130,6 +147,31 @@ fn protocol_requirement_occurrence_carrier_schema() {
             bad[MEMBER][0][member] = value.clone();
             assert!(!carrier.is_valid(&bad), "{member} = {value}");
         }
+    }
+
+    let full_schema = jsonschema::validator_for(&schema).expect("valid full package schema");
+    let overlay = parse(CURRENT_SCHEMA_OVERLAY);
+    let local = parse(LOCAL);
+    let foreign = parse(FOREIGN);
+    let current_local = current_schema_package(&local, &overlay, Some(rows));
+    assert!(
+        full_schema.is_valid(&current_local),
+        "current-schema positive companion"
+    );
+    assert!(
+        full_schema.is_valid(&current_schema_package(&foreign, &overlay, None)),
+        "current-schema foreign capture companion"
+    );
+    for vector in array(&vectors["refusals"]) {
+        assert!(
+            full_schema.is_valid(&current_schema_package(
+                &local,
+                &overlay,
+                Some(&vector["rows"])
+            )),
+            "reader vector remains schema-valid: {}",
+            vector["name"]
+        );
     }
 }
 

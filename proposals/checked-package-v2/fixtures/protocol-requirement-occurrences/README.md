@@ -11,7 +11,16 @@ contains the new carrier.
 The occurrence rows and refusal expectations in `vectors.json` are inputs
 for the strict reader. The standard's Rust controls check the new carrier's
 schema and the facts that distinguish fixture cases. The original captures
-predate other mandatory checked-term arrays in the current schema.
+predate the mandatory `clause_population_bounds` and
+`clause_population_domains` arrays in the current schema. Keep both captures
+byte-for-byte intact. To form a deterministic current-schema shape companion,
+merge the two fields from `current-schema-overlay.json` into each capture's
+`checked_term_data`, then set the local positive's top-level
+`protocol_requirement_occurrences` to `valid.rows` from `vectors.json`.
+`protocol_requirement_occurrence_vectors` verifies the resulting local
+positive and each published reader-vector row set against the complete current
+JSON schema. This overlay establishes schema validity only; it does not claim
+strict-reader completeness or an outcome for provider reader execution.
 
 The emitted protocol occurrence entries in this capture bear source
 `repo:a`, although the protocol declarations were authored in `repo:c`.
