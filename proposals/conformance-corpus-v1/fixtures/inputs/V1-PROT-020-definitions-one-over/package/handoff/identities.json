@@ -1,5 +1,11 @@
 {
-  "format": "filament.checked-handoff.identities/7",
+  "format": "filament.checked-handoff.identities/8",
+  "model_aliases": [
+    {
+      "alias": "M",
+      "model": "test/fill"
+    }
+  ],
   "declarations": [
     {
       "structural_node": {

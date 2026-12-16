@@ -3613,7 +3613,7 @@ fn recording_compensation_vectors_preserve_replay_and_definition_limit_wires() {
 /// Cohort-E source/package projections preserve the decided window and retry
 /// wires; captured full outcomes remain attached to the QSL-4329 evidence.
 #[test]
-#[trace("FR-059-AC-9", "FR-058-AC-11", "FR-059-AC-15", "FR-059-AC-18")]
+#[trace("FR-059-AC-9", "FR-058-AC-11", "FR-059-AC-15", "FR-059-AC-17", "FR-059-AC-18")]
 fn recording_window_and_retry_vectors_match_captured_projections() {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors are an array");
@@ -3751,16 +3751,40 @@ fn recording_window_and_retry_vectors_match_captured_projections() {
                 }
             ])
         );
+        assert_eq!(adverse_item["record"]["backend"], "protocol-analysis");
         assert_eq!(
-            adverse_item["record"],
+            adverse_item["record"]["cause"],
+            json!({"code":"invalid_runtime_input","kind":"invalid-input"})
+        );
+        assert_eq!(
+            adverse_item["record"]["closure"],
             json!({
-                "backend":"protocol-analysis",
-                "cause":{"code":"invalid_runtime_input","kind":"invalid-input"},
-                "diagnostic":{"cause":"invalid-value","code":"invalid_runtime_input","detail":{"pointer":"/lifecycle/bindings/7/transition"}},
-                "result":"declined",
-                "settled_by":"result"
+                "premises":[
+                    {"kind":"execution","node":"Pay::Done"},
+                    {"kind":"workflow","node":"Pay::Main::Paid"}
+                ],
+                "producer":"recording",
+                "state":"closed"
             })
         );
+        assert_eq!(
+            adverse_item["record"]["diagnostic"],
+            json!({"cause":"invalid-value","code":"invalid_runtime_input","detail":{"pointer":"/lifecycle/bindings/7/transition"}})
+        );
+        assert_eq!(adverse_item["record"]["recording"], recording);
+        assert_eq!(adverse_item["record"]["result"], "declined");
+        assert_eq!(adverse_item["record"]["settled_by"], "result");
+        assert!(adverse_item["record"]["obligations"]
+            .as_array()
+            .expect("retained known obligations are an array")
+            .iter()
+            .any(|entry| entry["obligation"]["kind"] == "closure"
+                && entry["verdict"] == "violated"
+                && entry["cause"] == "missing"));
+        assert!(adverse_item["record"].get("instance_recovery").is_none());
+        assert!(adverse_item["record"].get("global").is_none());
+        assert!(adverse_item.get("instance_recovery").is_none());
+        assert!(adverse_item.get("global").is_none());
         assert_eq!(
             positive_021["expected"],
             vector("V1-PROT-021-retained-retry-labels-package")["expected"]
