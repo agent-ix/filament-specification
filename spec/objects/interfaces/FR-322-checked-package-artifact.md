@@ -2026,8 +2026,9 @@ type is the type of the smallest original member identity in the population.
 Join both values to the FR-825 population key and require the bound node's
 maximum to equal that record's maximum. Each finite group has exactly one
 sidecar row, and each row resolves to exactly one finite group. The sidecar
-adds original declaration identity, a node link and evaluation order. The
-FR-825 record retains its own domain-key order and remains the only scalar
+adds original declaration identity and a node link, and preserves the
+checker's stored bounds order. The FR-825 record retains its own domain-key
+order and remains the only scalar
 maximum authority.
 
 The third member of a `clause_population_domains` group is `domains`,
