@@ -563,9 +563,12 @@ advertising only quantification (`SMT-04`); `unsupported_projection` /
 Rust `store::Version::attempt_update` target, selected VersionAdvances item
 and Verus options in [abstraction construction](#abstraction-and-implementation-construction).
 Expect emission only onto that named function, with ensures exactly the
-conditional increment/unchanged post under versionNumber→number; no
-precondition/loop invariant was selected. The false-returning unchanged
-implementation satisfies that contract. Record actual Verus version/options.
+conditional increment/unchanged post under versionNumber→number, plus the
+exit range obligation. No authored precondition or loop invariant is
+selected. Admission to the model range contributes an entry representation
+`requires`. The false-returning unchanged implementation satisfies that
+contract. Record the actual Verus version and effective options in the
+FR-331 `verus` basis with `uncertified` certification.
 **Refusal:** remove only its operation binding; the selected item refuses
 `missing_declaration` / `missing-name` naming the operation and owner before
 generation. Keep an independently bound bump item to observe its unchanged
@@ -1137,11 +1140,13 @@ Select the checked `VersionAdvances` postcondition as the implementation
 operation-contract item; its complete post is `(result implies
 convert<Integer>(self.versionNumber) = pre(self.versionNumber) + 1) and
 (not result implies self.versionNumber = pre(self.versionNumber))`.
-Map versionNumber to number and the receiver to self; select Verus options
-`[]`, record the actual selected Verus version. FR-350 requires an ensures
-clause semantically equal to that post under those bindings; this request
-contains no precondition or loop-invariant clause to invent. The target's
-false result and unchanged field satisfy the post for every admitted input.
+Map versionNumber to number and the receiver to self. Supply `crate` with
+the manifest of the package whose library target contains the function and
+`toolchain` with the explicit Verus entry point under FR-833. Record the
+actual Verus version and effective options. FR-350 requires entry membership
+in `Int[0,1000]` and proof of exit membership alongside the semantically
+equal `ensures` for that post. The false result and unchanged field satisfy
+the obligations for every admitted input.
 Removing only the operation binding refuses this selected emission item
 before generation under FR-353-AC-3.
 

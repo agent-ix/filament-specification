@@ -53,6 +53,11 @@ relationships:
 
 When an `operation-contract` item reaches a check arm, the arm SHALL decide the form's obligation, from the check input it derives from the claim form that [FR-290](../../objects/protocol/FR-290-protocol-claim-kind.md) assigns to the claim and from the pre-state premises, frame clauses and invariant clauses of the checked package, for every admitted pre-state and argument vector, settling it by [FR-483](FR-483-settle-backend-items-at-the-check-arm.md).
 
+The [FR-483 linked Verus arm](FR-483-settle-backend-items-at-the-check-arm.md#linked-verus-check-arm)
+uses this requirement's postcondition form, extent and bound-counterexample
+replay. FR-350 owns that arm's selected postcondition and representation
+premises in place of the generic check-input premises below.
+
 The forms below describe `operation-contract` check items, not
 `filament.checked-package/v2` requirement records. Under FR-825, a source
 state-clause or operation-frame item has an `operation-contract`

@@ -485,6 +485,11 @@ its `dynamics` for an item carrying the hybrid-dynamics requirement and
 `discrete` only ([FR-193](../../functional/analysis/FR-193-analyze-continuous-hybrid-models.md)
 "Routing a hybrid item").
 
+For the initial FR-350 delivery, the linked `verus` backend matches only
+an item whose `backend` explicitly names `verus`. Compute the matching
+set before applying any FR-776 default rule. An item's `options` alone
+does not select Verus.
+
 - When the request names a registered backend, the set is that backend if it
   matches the item, and is empty otherwise.
 - When the request names an unregistered backend, the value is the
@@ -557,18 +562,23 @@ backend identity.
 - **Tool absence** — the routed backend's adapter probes its tool after
   routing and before the run; the probe's placement and fault-injection
   evidence belong to `filament-contract-codegen`. The probe also reads the
-  version of the executable it is about to run, and a version other than
-  the descriptor's `tool.version` is a failed probe whose `detail` names
-  both versions ([FR-331](../interfaces/FR-331-backend-provider-envelope.md)
-  "Backend tool"). If the probe finds the tool
-  missing, finds another version, errors, or exceeds its limit, then the adapter SHALL record the
+  version of the executable it is about to run. A version other than the
+  expected version under
+  [FR-331](../interfaces/FR-331-backend-provider-envelope.md) "Backend tool"
+  is a failed probe whose `detail` names both versions. The expected
+  version is the descriptor's `tool.version` when it names the executable.
+  Linked Verus uses the FR-331 selection probe followed by the independent
+  final pre-run probe. The first passing probe establishes the per-run
+  version and does not establish readiness to execute. If a probe finds
+  the tool missing, finds another version, errors, or exceeds its own
+  probe limit, the adapter SHALL record the
   FR-331 result `unsupported` for that item with a warning naming the
   capability kind and the backend, cause
   `unsupported_projection`/`tool-unavailable`. The item keeps its `supported`
   disposition, and its accounting record is its one terminal record. Artifacts
   the item emitted before the probe are retained in the envelope and carry no
-  verdict. If the tool becomes unavailable after a passing probe and before the
-  run completes, then the adapter SHALL record the FR-331 result `failed` with
+  verdict. If the tool becomes unavailable after the required probes pass
+  and before the run completes, the adapter SHALL record the FR-331 result `failed` with
   cause `unsupported_projection`/`tool-unavailable`, naming the capability
   kind and the backend; the result `failed`, not the cause, distinguishes it
   from absence found at probe. No other candidate runs, no other mode runs,
@@ -585,7 +595,7 @@ backend identity.
 | FR-290-AC-5 | Each claim form in the claim-form assignment table requires exactly its listed kind; an expression nested in a clause adds no kind; a scalar operation application in a function body requires `value-validity` once per occurrence and a range narrowing requires none; a `case` exhaustiveness obligation and an FR-353 abstraction relation request no backend. | Test (TC-271, TC-330, TC-342, TC-343) |
 | FR-290-AC-6 | For each row of the advertised-mode table, negotiation settles the listed disposition; an unbounded extent on a bounded-only advertisement never settles `supported`; an item with no extent classification settles `invalid-request`. | Test (TC-271) |
 | FR-290-AC-7 | Each row of the candidate table settles its listed disposition and cause; an item with two or more candidates and no named backend settles `invalid-request` naming every candidate in candidate order, identically under every registration order; a malformed registration is refused and keyed by backend identity. | Test (TC-271) |
-| FR-290-AC-8 | A routed item whose tool is missing, or whose probe finds a version other than the descriptor's `tool.version`, errors or exceeds its limit, records the FR-331 result `unsupported` with cause `unsupported_projection`/`tool-unavailable` naming the kind and backend; its disposition stays `supported`, and no other registered candidate or mode runs; a tool that becomes unavailable after a passing probe records the FR-331 result `failed` with the same cause. | Test (TC-271) |
+| FR-290-AC-8 | A routed item whose tool is missing, or whose probe finds a version other than the FR-331 expected executable version, errors or exceeds its own probe limit, records the FR-331 result `unsupported` with cause `unsupported_projection`/`tool-unavailable` naming the kind and backend. Its disposition stays `supported`, and no other registered candidate or mode runs. A tool that becomes unavailable after the required probes pass records `failed` with the same code and cause. For linked Verus the final probe compares with the successful selection probe and a mismatch records both verifier versions. | Test |
 | FR-290-AC-9 | Withdrawn: equal manifests of one backend identity are no longer merged; a backend identity registered more than once is refused (FR-290-AC-10). | Withdrawn |
 | FR-290-AC-10 | Two or more admitted registrations of one backend identity, whatever their manifests, are refused with `invalid_capability`/`duplicate-backend`, one refusal per identity, ordered by identity; the snapshot holds no registration of that identity, a request naming it receives the unknown-backend mark, and registrations of other identities stand; the snapshot, its refusals and every candidate set are identical under every registration order. | Test (TC-282) |
 | FR-290-AC-11 | A probabilistic claim requires `probabilistic-satisfaction`, a task-set claim `schedulability`, and a timed temporal claim and the time-lock-freedom item `temporal-satisfaction`. | Test (TC-353, TC-370, TC-372) |
