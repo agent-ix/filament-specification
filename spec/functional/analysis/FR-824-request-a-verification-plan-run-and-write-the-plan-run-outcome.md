@@ -74,7 +74,7 @@ The member list is closed:
 | `initial` | string, a `filament.state.snapshot/v1` file resolved against the request file's directory | none | every `model_check`, `model_based_test`, `simulate` and `contract_check` step whose claim's subject is a state model: the state each such step starts from |
 | `seed` | unsigned 64-bit integer | `0` | every `model_based_test` and `probabilistic_statistical` step: the FR-190 generation seed, the same seed for each such step, so a rerun with one seed reproduces every step |
 | `max_trace_length` | unsigned 64-bit integer, at least 1 | none | every `model_based_test` step whose claim's subject is a state model: the FR-190 trace bound, the same for each such step |
-| `max_value_bits` | integer from 1 to 64 | none | every `model_based_test` step with a generation root or an operation result of no finite bound (FR-190 "Value domains"): the FR-190 size bound, the same for each such step |
+| `max_value_bits` | integer from 1 to 64 | none | each `model_based_test` step with a supported class S root or operation result that the tester must size (FR-190 "Value domains"); an unsizeable class S root instead makes that step `unsupported` and does not consume the bound |
 | `document` | `{"file": P}` | none | the plan document, on a package-route run only (below) |
 
 - An unknown member refuses `invalid_runtime_input`/`unknown-member` at its
@@ -101,21 +101,34 @@ The member list is closed:
   `max_trace_length` outside 1 to 2^64 − 1, or a `max_value_bits` outside 1
   to 64, refuses `invalid-value` at its pointer, and a value of another JSON
   kind `wrong-value-kind`.
-- Once the plan is selected, `universe_snapshot`, `initial`, `seed`, `max_trace_length` or
-  `max_value_bits` on a plan with no step it is consumed by refuses
-  `unknown-member` at its pointer: the member set is closed by the
-  selected plan, as FR-823 closes it by the selected synthesis kind. The
-  coordinator supplies each of them only to the steps that consume it, so a
-  step never receives a member FR-190 would refuse as unknown.
-- When `execute` is `true`, a selected plan with a step that consumes
-  `max_trace_length` or `max_value_bits` and a request without that member
+- Once the plan is selected, `universe_snapshot`, `initial`, `seed` and
+  `max_trace_length` on a plan with no step they are consumed by refuse
+  `unknown-member` at their pointers. A valid `max_value_bits` refuses
+  `unknown-member` only when no selected step consumes it and no
+  `model_based_test` step has an unsizeable class S root. An unsizeable root
+  makes its step `unsupported` with FR-190's typed preparation refusal and
+  does not consume or require `max_value_bits`; in a plan, this check is made
+  independently for each step. A different supported step can still consume
+  the same request bound. The member set is closed by the selected plan, as
+  FR-823 closes it by the selected synthesis kind.
+- When `execute` is `true`, after validating the request member's JSON kind
+  and range, each selected `model_based_test` step checks whether all class S
+  roots it must size are supported. An unsizeable root settles that step
+  `unsupported` with FR-190's package preparation refusal before the
+  `max_value_bits` presence/unused checks, and writes no tester result record
+  or provenance. A different supported step can still require and consume
+  the bound. A selected plan with a step that consumes `max_trace_length` or
+  `max_value_bits` and a request without that member
   refuses `invalid_runtime_input`/`missing-member` at the member's pointer,
-  naming the first consuming step in source order, and no step runs. Neither
+  naming the first supported consuming step in source order, and no step runs.
+  An unsupported step alone does not require the bound. Neither
   member has a default, because FR-190 forbids inventing a bound the request
   did not state. These plan-dependent checks run after the selection (its
-  `document` refusals included), member by member in the table's order, and
-  the first defect is the refusal: a request missing both bound members refuses
-  `missing-member` at `/max_trace_length`. A step
+  `document` refusals included); the first defect follows the check order
+  above and the request member order, so a request missing both bound members
+  refuses `missing-member` at `/max_trace_length`. A valid `max_value_bits`
+  is `unknown-member` only if no step consumes it and no step has an
+  unsupported root. A step
   that consumes `initial` and finds none starts from every state the step's
   `domain` admits (FR-192 "Source form").
 - `universe_snapshot` is admitted for the selected model by FR-106 before
@@ -273,6 +286,7 @@ with `execute` `false` settles no node and exits `0`.
 | FR-824-AC-8 | The checked package `test/no-initial` declares object type `ix://test/no-initial/Cell` with `value: Int[0,1]`, model `NoInitial` with only population `cells: Population<Cell>`, and state clause `NoInitial::CheckCells` whose predicate is `true` over that model. Its plan source is `verify Release using p { check tested claim NoInitial::CheckCells method model_based_test domain M::NoInitial bound 100; }`. Executing that plan with `{"plan":"Release","universe_snapshot":"universe.json","seed":7,"max_trace_length":8}` and no `initial` admits the `universe_snapshot` before `initial`; its `cells` row `complete: true`, with objects `c1` and `c2`, is the exact object universe `{c1,c2}`. Each generated initial state and the reachability domain is the product of those keys and `Cell.value` in `{0,1}`; no other key or population is present, and snapshot field values do not constrain the field-value domain or become initial states. Equal requests produce byte-equal model-based-test records and `inputs.initial` is `null`. | Test (TC-2039) |
 | FR-824-AC-9 | For a refusal fixture whose selected model family declares population `cells` of object type `ix://test/no-initial/Cell` followed by `unbounded_cells` of distinct object type `ix://test/no-initial/UnboundedCell`, both with `value: Int[0,1]`, a numeric `universe_snapshot` refuses `wrong-value-kind` at `/universe_snapshot`, a missing `universe.json` refuses `io-error` there, and a snapshot whose `cells` row is complete with objects `c1`,`c2` and whose `unbounded_cells` row has `complete: false` admits but leaves `unbounded_cells` unbounded. Both populations belong to that same selected model family; the distinct member types keep the state clause on `Cell` unambiguous. The selected plan result is `declined` with refusal `{member:"subject",code:"requires_bound",cause:"requires-bound",details:{domains:[{key:DomainKey::Population{member_type:{package:"test/no-initial",path:["model","object_type","ix://test/no-initial/UnboundedCell"],ordinal:0},ordinal:1},kind:Population(None)}]}}`, exit `20`, before any case runs. A malformed or model-inadmissible snapshot retains FR-106's exact code and cause at `/universe_snapshot`. Supplying `universe_snapshot` to a selected plan with no state-subject `model_based_test` step refuses `unknown-member` there. | Test (TC-2039) |
 | FR-824-AC-10 | In `native-run/1`, a one-step plan whose proof settles `proved`, `uncertified` settles `inconclusive`, `proof-not-certified` when its program or checked-package lock selects `filament.assurance.certified/v1` and `require_certified` is absent or `true`; explicit `false` settles `proved`, `uncertified`. With no such profile and an absent member, the step also settles `proved`, `uncertified`. | Test (TC-2039) |
+| FR-824-AC-11 | For a plan containing only an unsizeable class S quantity step `qstep`, malformed `max_value_bits` is refused as `wrong-value-kind` or `invalid-value` before sizeability; with the member absent or set to valid `8`, `qstep` independently settles `unsupported` with FR-190's typed preparation refusal, the same root NodeId and path, and no tester record, and the valid bound is not `unknown-member`. A plan containing only a supported unbounded `Integer` step `istep` refuses a missing bound as `missing-member` naming `istep` and runs with a valid bound. In a separate plan with both steps and a valid bound, `qstep` keeps its unsupported refusal and `istep` consumes the bound and runs; no mixed-plan missing-bound step outcome is inferred. A finite-only plan with no unsupported step or consumer still refuses a valid stray bound as `unknown-member`. | Test (TC-2046) |
 
 ## Dependencies
 

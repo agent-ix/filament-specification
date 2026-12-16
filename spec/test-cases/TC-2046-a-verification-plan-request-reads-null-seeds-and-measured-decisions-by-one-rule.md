@@ -16,7 +16,7 @@ Verify that a `native-run/1` request locates verification plan refusals at
 seed outside its domain as `invalid-value` and one of another JSON kind as
 `wrong-value-kind`, carries a measured step's decision only in its result,
 and writes `status` `null` for a run that executes nothing. Scope:
-FR-824-AC-6 and FR-824-AC-7.
+FR-824-AC-6, FR-824-AC-7 and FR-824-AC-11.
 
 ## Test Procedure
 
@@ -30,6 +30,7 @@ FR-824-AC-6 and FR-824-AC-7.
 5. Send `{"plan": "Release"}`; `max_trace_length` 0, `-1`, `8.5` and `"8"`; `max_value_bits` 8 on `Release`; `max_trace_length` 8 on a plan of `model_check` steps only.
 6. Over the plan `Sized` (one `model_based_test` step `s` over a model with a field `n: Integer`), send `max_trace_length` 8 without `max_value_bits`, with `max_value_bits` 0 and 65, and with `max_value_bits` 8.
 7. Run a plan whose `model_based_test` step discards every case, with a second step that `depends` on it.
+8. Use a bounded `model_based_test` plan step `qstep` whose quantity root is `Quantity<U>[1,3]` over an unbounded exact rational carrier, and `istep` whose independent Integer root is unbounded. Send the qstep-only request with `max_value_bits` absent, valid `8`, wrong-kind `"8"`, and out-of-range `0`; send an istep-only request with the bound absent and valid `8`; then send a separate plan containing both steps with valid `8`. Finally send a finite-only plan with a valid stray `max_value_bits`.
 
 ## Expected Results
 
@@ -44,3 +45,4 @@ FR-824-AC-6 and FR-824-AC-7.
 - Step 5: `missing-member` at `/request/verification_plan/max_trace_length` naming `tested`; `invalid-value` three times and `wrong-value-kind` there; `unknown-member` at `/request/verification_plan/max_value_bits` and at `/request/verification_plan/max_trace_length`; each exit 20, no step run.
 - Step 6: `missing-member` naming `s`, then `invalid-value` twice, at `/request/verification_plan/max_value_bits`, exit 20; then `s` runs, `inputs.max_value_bits` is 8 and `inputs.max_trace_length` is `"8"`.
 - Step 7: the step `inconclusive` with `result.cause` `{"type": "no-evaluated-case"}`, its dependent `blocked` by it, exit 22.
+- Step 8: the qstep-only request is the same `unsupported` step with absent or valid `8`, carrying FR-190's `unsupported_construct`/`expression-form` refusal and identical quantity root NodeId and path, with no tester record or provenance; malformed values are refused as `wrong-value-kind` and `invalid-value` before this sizeability result. The istep-only request without the member refuses `missing-member` naming `istep`, and with `8` it runs and writes the Integer `size_bounded` entry. In the separate mixed plan with `8`, `qstep` keeps its unsupported refusal and `istep` consumes the bound and runs. A finite-only plan with valid `max_value_bits` refuses `unknown-member`.

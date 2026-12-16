@@ -131,19 +131,23 @@ where `interval` is one of:
   `{lower, upper: null}` for a lower-bounded operator `[a,*]`; both ends are
   closed;
 - the **timed form** `{lower, upper, lower_end, upper_end}`, used only under
-  `filament.temporal.timed/v1`: `lower` and `upper` are exact non-negative
-  rationals `{numerator, denominator}` in the clock binding's time unit,
-  in lowest terms with a positive denominator as every other checked-package
-  rational is, and `lower_end` and `upper_end` are each `closed` or `open`,
+  `filament.temporal.timed/v1`: `lower` is an exact non-negative rational
+  `{numerator, denominator}` in the clock binding's time unit, in lowest terms
+  with a positive denominator as every other checked-package rational is;
+  `upper` is either such a rational or `null`, and `lower_end` and `upper_end`
+  are each `closed` or `open`,
   so `[a, b]`, `(a, b]`, `[a, b)` and `(a, b)` are four distinct members
-  ([FR-255](../temporal/FR-255-bounded-temporal-interval.md)). `upper` is
-  either an exact rational or `null`. A `null` upper bound is admitted under
+  ([FR-255](../temporal/FR-255-bounded-temporal-interval.md)). A `null` upper
+  bound is admitted under
   `filament.temporal.timed/v1` only with `upper_end` `open`; it is the
   lower-bounded interval `[q, *]` or `(q, *)`, for every temporal operator
   admitted by that profile, past and future (FR-766). Profiles that refuse
   unbounded timed intervals continue to refuse them (FR-326 and FR-766).
-  `lower <= upper` when `upper` is present, and `lower < upper` when either
-  end is `open` and `upper` is present.
+  The lower bound is always rational; the upper bound is rational only when
+  present. `lower <= upper` when `upper` is present, and `lower < upper`
+  when either finite end is `open`. A null `upper` requires an open
+  `upper_end`; integer-form `[a,*]` remains exclusive to
+  `filament.temporal.infinite-trace/v1`.
 
 An unbounded operator carries `{kind: "temporal_interval", interval: null}`.
 An interval-capable operator whose `member` is `null` refuses
@@ -372,15 +376,15 @@ argument fit the clause's `temporal_profile` law as this table states:
 | Profile ([FR-250](../temporal/FR-250-temporal-semantic-profile.md)) | Admitted `interval` | Fairness argument |
 | --- | --- | --- |
 | `filament.temporal.infinite-trace/v1` | `null`, integer `[a,*]`, integer `[a,b]` | empty or non-empty |
-| `filament.temporal.timed/v1` | `null`, timed `[a,b]` with either end open or closed | empty or non-empty |
+| `filament.temporal.timed/v1` | `null`, timed `[a,b]` with either end open or closed, timed `[q,*]` or `(q,*)` with an open upper end | empty or non-empty |
 | `filament.temporal.event-position.false-extension/v1`, `filament.temporal.fixed-sample.false-extension/v1`, `filament.temporal.timestamped-event.finite-window/v1` | integer `[a,b]` | empty |
 
-A hybrid claim (FR-481) fits this table, with one addition: under
-`filament.temporal.timed/v1` it also admits the timed `[q, *]`, `upper` `null`
-with `upper_end` `open`. Under `filament.temporal.timed/v1` a lower-bounded
-`[a,*]` interval and an integer-form interval are not admitted: a timed interval has a finite upper
-bound (FR-255) and its bounds are exact rationals. The timed form is
-admitted under no other profile.
+A hybrid claim (FR-481) fits this table without an additional interval form.
+Under `filament.temporal.timed/v1`, the timed interval's lower bound and any
+present upper bound are exact rationals; its absent upper bound is represented
+by `null` with `upper_end` `open`. Integer-form `[a,*]` remains exclusive to
+`filament.temporal.infinite-trace/v1`. The timed form is admitted under no
+other profile.
 
 An application at the body root of a node the rules above do not place it
 in, and a misplaced reference to a formula or fairness node, refuses
@@ -501,7 +505,7 @@ check.
 | FR-370-AC-23 | Source and strict package evaluation check the same live population at each applicable observation. They agree at `N` and at `N + 1`, with two exceeded bounds, with excess only at a later position, with different Before and After counts, and with a possible-identity universe larger than every live population. Earlier cancellation, funding and semantic stops beat a later excess. At the admitted-position boundary the excess precedes guard, capture and atom work, including for a constant formula, and a refused monitored position does not advance the session. | Test |
 | FR-370-AC-1 | A `temporal`/`temporal_clause` node's body is a `filament.op.temporal.clause` application with one `temporal_profile` law, a `null` member and the six arguments over, clock, activation, captures, fairness and formula in that order; a body with arguments reordered, missing or of another term shape fails the published schema. | Test (TC-303) |
 | FR-370-AC-2 | Each of the eight interval-capable operators, `holds`, the two temporal constants and the four connectives is encoded with its own `filament.op.temporal.*` identity, the V2 schema enumerates those identities, the `temporal_formula` and `temporal_fairness` operator classes and the `temporal_interval` and `fairness` member kinds, and the operation catalog lists the `temporal` family. | Test (TC-303) |
-| FR-370-AC-3 | An interval operator carries `{lower, upper}`; a lower-bounded integer-form operator carries `{lower, upper: null}` and an unbounded operator `{kind: "temporal_interval", interval: null}`; under `filament.temporal.infinite-trace/v1` all three are admitted; under `filament.temporal.timed/v1`, `null`, a timed `[a,b]`, and a timed `[q,*]` with `upper: null` and `upper_end: open` are admitted, while an integer-form `[a,b]`, an integer-form `[a,*]`, and a timed `[q,*]` with `upper_end: closed` refuse as appropriate; under each of the three bounded profiles only an integer `[a,b]` is admitted and `null`, either lower-bounded form, and the timed form refuse `operation-member-mismatch`; a `null` member on an interval-capable operator refuses `operation-member-mismatch`; and `lower > upper` refuses `invalid-value` after the profile fit. | Test (TC-303) |
+| FR-370-AC-3 | An interval operator carries `{lower, upper}`; a lower-bounded integer-form operator carries `{lower, upper: null}` and an unbounded operator `{kind: "temporal_interval", interval: null}`; under `filament.temporal.infinite-trace/v1` all three are admitted and the timed form is refused `operation-member-mismatch`; under `filament.temporal.timed/v1`, `null`, a timed `[a,b]`, and timed `[q,*]` or `(q,*)` with `upper: null` and `upper_end: open` are admitted, while integer-form `[a,b]`, integer-form `[a,*]`, and timed `[q,*]` with `upper_end: closed` refuse as appropriate; under each of the three bounded profiles only an integer `[a,b]` is admitted and `null`, either lower-bounded form and the timed form refuse `operation-member-mismatch`; a `null` member on an interval-capable operator refuses `operation-member-mismatch`; and finite `lower > upper` refuses `invalid-value` after the profile fit. | Test (TC-303) |
 | FR-370-AC-4 | `fair Op` and `fair weak whole Op` encode to byte-identical `filament.op.temporal.fair` applications, and a fairness member naming an operation absent from its declaring node's effective operations refuses `missing_declaration`/`missing-name`; a non-empty fairness argument is admitted under `filament.temporal.timed/v1` and `filament.temporal.infinite-trace/v1` and refuses `operation-member-mismatch` under each of the three bounded profiles. | Test (TC-303) |
 | FR-370-AC-5 | A `temporal_formula` application at the body root of a node other than a `temporal`/`formula` node, a `filament.op.temporal.fair` application at the body root of a node other than a `temporal`/`fairness` node, and a `filament.op.temporal.clause` application at the body root of a node other than a `temporal`/`temporal_clause` node refuse `ill_typed`/`operator-ineligible` at that node; each of the three nested inside a node body or inside another term fails the V2 schema and refuses `malformed_wire` at the nested application. | Test (TC-303) |
 | FR-370-AC-6 | Strong previous encodes as `filament.op.temporal.once` with interval `{lower: "1", upper: "1"}`. | Test (TC-303) |
@@ -521,7 +525,7 @@ check.
 | FR-370-AC-20 | In a checked package named `acme/orders` that selects the domain package `acme/rpc` (base dimension `Time`, units `s` and `ms`), a timestamped-event clause whose `temporal_bindings` row names `timestamp_unit` `ix://acme/rpc/unit/ms`, with a `duration` `count` aggregate whose `lower` and `upper` are quantity literals typed by the model-owned node `{package: "acme/rpc", path: ["scalar_type", "unit", "ix://acme/rpc/unit/ms"], ordinal: 0}`, is admitted although the clause node's `node_id.package` is `acme/orders`; the package holds exactly one node with that path; and the same clause with `upper` typed by `ix://acme/rpc/unit/s`'s node refuses `ill_typed`/`unit-mismatch` at `upper`'s value. | Test (TC-303) |
 | FR-370-AC-21 | A reference to a `temporal`/`fairness` node as a `reference` member of a `claim`/`hyperproperty` node's quantifier Group is admitted by the temporal step; the same reference in that node's `match` aggregate, as its `body` target, or as the value of a quantifier Group's `binding`, and a reference to a `temporal`/`formula` node anywhere in that node's body, each refuse `ill_typed`/`operator-ineligible` at the hyperproperty node. | Test (TC-346) |
 | FR-370-AC-22 | In FSpec FR-640-AC-8's package, `Avail`'s `claim`/`probabilistic_claim` node, whose `form` `event` `formula` binding references the `temporal`/`formula` node of `always[0,2] holds(true)`, is admitted by the temporal step; the same formula node referenced as `P95`'s `measure` `from` target, and a `temporal`/`fairness` node referenced as `Avail`'s `event` `formula`, each refuse `ill_typed`/`operator-ineligible` at the claim node, before FSpec FR-640's reader runs. | Test (TC-303) |
-| FR-370-AC-24 | Under `filament.temporal.timed/v1`, every interval-capable temporal operator admitted by FR-766 accepts a timed interval with `upper: null` and `upper_end: open`, for both a closed and an open lower end; this includes future `eventually`, `always`, `until` and `release` and past `once`, `historically`, `since` and `triggered`. `upper: null` with `upper_end: closed` refuses `invalid_package`/`invalid-value`; under each profile where FR-766 or FR-326 refuses an unbounded timed interval, the open-ended form refuses `operation-member-mismatch`. | Test (TC-303) |
+| FR-370-AC-24 | Under `filament.temporal.timed/v1`, every interval-capable temporal operator admitted by FR-766 accepts a timed interval with `upper: null` and `upper_end: open`, for both a closed and an open lower end; this includes future `eventually`, `always`, `until` and `release` and past `once`, `historically`, `since` and `triggered`. `upper: null` with `upper_end: closed` refuses `invalid_package`/`invalid-value`; timed lower-bounded intervals with either lower end refuse `operation-member-mismatch` under `filament.temporal.infinite-trace/v1` and each of the three bounded profiles that exclude them under FR-766 or FR-326. | Test (TC-303) |
 
 ## Published artifacts and the operation catalog
 
