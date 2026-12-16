@@ -23,10 +23,11 @@ relationships:
 
 ## Description
 
-When Verus generation is requested for a named implementation Rust function,
-the backend SHALL derive its `requires`, `ensures` and loop invariant clauses
-from the function's bound FSL state contract and record the Verus
-version and options it ran.
+When Verus generation is requested for a named implementation Rust
+function, the backend SHALL derive each supported authored `requires`,
+`ensures` or loop invariant clause from the function's bound FSL state
+contract. It SHALL identify separately any generated representation
+obligation and record the Verus version and options it ran.
 
 ## Inputs
 
@@ -71,8 +72,9 @@ backend remains `unsupported`.
 ### Initial Verus delivery
 
 The linked backend identity is `verus`. It advertises
-`(operation-contract, unbounded)` with no finite-bound `domains`, and its
-negotiation arm checks the supported postcondition form. The
+`(operation-contract, unbounded)` with no finite-bound `domains`. The
+[FR-483 linked Verus check arm](FR-483-settle-backend-items-at-the-check-arm.md#linked-verus-check-arm)
+applies this initial postcondition scope after the shared negotiation. The
 [FR-485 extent](FR-485-check-operation-contract-items.md#extent) retains the
 unbounded covering population of ConfigVersion. This route needs no
 enumeration of that population.
@@ -106,28 +108,41 @@ before emission with `unsupported_projection`/
 `unsupported-requested-capability`, `form: "postcondition"` and
 `reason: "inexact-integer-representation"`.
 
+The entry representation premise SHALL be satisfiable by an instance of
+the admitted Rust receiver type. For the worked ConfigVersion target the
+concrete receiver `Version { number: 0 }` witnesses the premise. This
+check establishes that the scoped proof has an admitted input.
+
 Rust-loop addressing and loop-invariant emission are excluded from this
 delivery. FR-353 names a function and its entry, exit and result
 observations. A loop needs its own authored identity within the function
-and an observation at that loop boundary. A request for loop-invariant
-emission settles `unsupported` before generation with
+and an observation at that loop boundary.
+
+The local typed Verus generation boundary takes an emission kind
+(`Postcondition` or `RustLoopInvariant`), a checked clause occurrence
+and a bound implementation function. The native routed postcondition
+supplies `Postcondition`. A local `RustLoopInvariant` request supplies
+a checked state invariant occurrence and an explicitly selected bound
+function in that invariant's context. It settles `unsupported` at the
+generation boundary, before lowering or looking up a loop, with
 `unsupported_projection`/`unsupported-requested-capability`,
-`form: "loop-invariant"` and `reason: "rust-loop-addressing"`. An
-operation invariant or a protocol loop identity supplies neither of those
-implementation bindings.
+`form: "loop-invariant"` and `reason: "rust-loop-addressing"`, located
+at the checked invariant occurrence. No native prove item field or option
+selects this emission kind. Neither the checked invariant nor a protocol
+loop identity supplies a Rust loop address or loop observation.
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-350-AC-1 | Emitted `requires`/`ensures`/loop-invariant clauses correspond exactly to the bound FSL state contract's precondition, postcondition and invariant. | Test (TC-267) |
+| FR-350-AC-1 | For each supported authored clause, the emitted `requires`, `ensures` or loop invariant corresponds exactly to the selected bound FSL clause. Generated entry and exit representation checks are separately identified and satisfy the declared field domains. | Test |
 | FR-350-AC-2 | Emission targets only a named implementation Rust function; no clause is emitted onto an unnamed or synthesized target. | Test (TC-267) |
 | FR-350-AC-3 | Verus registers under the same AD-010 provider contract as Kani and the SMT backend, with no second contract shape. | Test (TC-267) |
 | FR-350-AC-4 | A refuted clause returns a replayable counterexample for the emitted function. | Test (TC-267) |
 | FR-350-AC-5 | An unavailable Verus capability settles `unsupported` with a warning naming the required capability. A missing finite bound settles `requires-bound` when FR-290 requires one. A completed run with an undischarged obligation and no replayed counterexample settles `inconclusive` with `verus-obligation-unproved`. | Test (TC-267) |
 | FR-350-AC-6 | When Verus is not registered, a claim the registered SMT backend already settled `proved` keeps that settlement and its FR-354 certification and records a warning naming the absent Verus verification capability, rather than settling `unsupported`. | Test (TC-267) |
 | FR-350-AC-7 | The VersionAdvances fixture emits exactly the selected postcondition over the bound function's return and entry/exit field reads, an inclusive `0..1000` representation `requires`, and the exit range obligation. An unchanged field with a false return proves. Returning true without changing the field leaves an obligation undischarged. Increasing 1000 to 1001 and returning true leaves the exit range obligation undischarged. | Test |
-| FR-350-AC-8 | A mapped Rust field whose representation cannot encode the entire declared model interval and a request for a Rust loop invariant each settle `unsupported` before generation, with the form and reason defined above. | Test |
+| FR-350-AC-8 | A mapped Rust field that cannot encode the entire model interval settles `unsupported` before emission. At the local typed boundary, `RustLoopInvariant` with the checked ParentOrder occurrence and the bound ConfigVersion implementation function settles `unsupported` at that occurrence before lowering or loop lookup, naming the specified form and reason. An independent `Postcondition` request still emits its artifact. | Test |
 
 ## Dependencies
 

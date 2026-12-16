@@ -7,6 +7,10 @@ relationships:
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-331
     type: verifies
+  - target: ix://agent-ix/filament-specification/FR-290
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-483
+    type: verifies
   - target: ix://agent-ix/filament-specification/FR-353
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-354
@@ -19,8 +23,10 @@ relationships:
 
 ## Description
 
-Emit Verus `requires`/`ensures`/loop-invariant clauses from a bound FSL state
-contract onto a named implementation Rust function and verify them.
+Check the initial linked Verus postcondition route and its typed
+generation, tool and result boundaries. Supported authored clauses
+correspond to their bound FSL clauses. The generated representation
+checks establish the admitted entry domain and verify the exit domain.
 
 ## Test Procedure
 
@@ -46,18 +52,26 @@ selection and relation fixed except where a vector changes them.
 | VER-05 | Change the target to increment `number` and return true, without excluding entry value 1000 | The equation holds on the admitted entry range, but 1000 can become 1001. The exit range is unproved and the item settles as in VER-04. |
 | VER-06 | Remove only the operation binding. Repeat with the operation restored but the field mapping removed, then with the field mapping restored to a nonexistent Rust field. | The first two refuse `missing_declaration`/`missing-name`. The third refuses `invalid_model_binding`/`malformed-declaration`. Each names the binding or missing element and emits no Rust for the affected item. |
 | VER-07 | Narrow the mapped Rust field to `i8` while retaining `Int[0,1000]` | Refuses before generation `unsupported_projection`/`unsupported-requested-capability` with `form: "postcondition"` and `reason: "inexact-integer-representation"`. |
-| VER-08 | Select an obligation that requests Rust-loop invariant emission | Refuses before generation with the same code and cause and `form: "loop-invariant"`, `reason: "rust-loop-addressing"`. |
+| VER-08 | Submit a local typed `RustLoopInvariant` emission request with the checked ConfigVersion `ParentOrder` occurrence and the explicitly selected bound function `store::Version::attempt_update`. Submit a local `Postcondition` sibling for `VersionAdvances` and the same target. | The invariant request refuses at generation before lowering, inspecting the function body or looking up a Rust loop. At the checked invariant locus, return `unsupported_projection`/`unsupported-requested-capability`, `form: "loop-invariant"`, `reason: "rust-loop-addressing"`. The invariant request emits no artifact and launches no verifier. The postcondition sibling produces its normal artifact. |
 | VER-09 | Add one unpublished option, omit `crate`, omit `toolchain`, omit the map, supply an empty `toolchain`, or point `crate` at a workspace-only manifest in separate requests | Refuses each item `invalid-request`, exit `20`, with the exact FR-833 code, cause and option or input path. Each independent sibling keeps its result. |
-| VER-10 | With a valid selection, make the chosen verifier unavailable before the probe | The linked registry inventory still names the adapter. The supported item settles `unsupported` with the FR-290 warning and `tool-unavailable` cause. An existing model-only proof is preserved in the VER-01 case. |
-| VER-11 | Read the VER-02 proof after omitting a basis member, adding a basis member, setting certification to `certified`, or presenting the basis in a plugin's `trusted` entry. Read the VER-04 result after adding a cause member, changing the result tag to `proved` or `refuted`, or attributing it to another backend. | Refuses before consumption under the FR-331 closed shape, certification and origin rules. |
+| VER-10 | In independent runs make the selected verifier or its matching Rust toolchain unavailable, return a probe error, or exhaust a probe's own limit. Exercise both the selection and final pre-run probe. Keep a supported independent sibling. | The inventory still names the adapter. The affected item keeps `supported`, with one terminal result `unsupported`, category unsupported and exit `21` for a request with no more severe result. The diagnostic is `unsupported_projection`/`tool-unavailable` naming kind and backend. Its prior artifact carries no verdict. No verifier execution, proof basis or counterexample follows the failed probe. Sibling results are identical to their standalone controls. |
+| VER-11 | At the FR-331 result-entry reader, alter VER-02 by omitting or adding a basis member or setting certification to `certified`. Separately add a cause member to VER-04 or change its result to `proved` or `refuted`. | Refuses before consumption under the FR-331 shape, certification and result rules. |
 | VER-12 | Repeat an unnamed prove item with the linked Verus registration absent and present. Then add the Verus option keys without naming a backend. | Registration preserves the unnamed item's candidate set and terminal result. Options alone never add Verus to its candidate set. |
+| VER-13 | At the FR-331 result-entry reader, give both the entry and its item context the kind `value-validity` with the linked `verus` identity. Supply the otherwise valid VER-02 basis and the otherwise valid VER-04 cause in separate reads. Check the result-entry reader rather than the earlier request negotiation. | Both reads refuse `invalid_result`/`invalid-value`, at `/basis/type` for the basis and `/cause/type` for the cause. |
+| VER-14 | In a separate admitted process-provider context whose backend label is `verus`, supply the VER-02 basis in a `trusted` proof and the VER-04 cause in an `inconclusive` result. Keep `operation-contract` and all other entry members valid. | Both reads refuse `invalid_result`/`unknown-cause`, at `/basis/type` and `/cause/type` respectively. |
+| VER-15 | Use a controlled verifier invocation whose probes both report a verifier version different from the adapter build version. Capture its actual invocation independently. Use an option vector with at least two distinct argument strings in non-sorted order and a repeated argument. Repeat under the certification guard. | The item is `supported` and settles `proved`, category success and exit `0` when alone. The basis version is the observation shared by both probes. Its options equal the independently observed ordered option arguments including repetition and argument boundaries. The descriptor retains the adapter's version. The guarded run is inconclusive and retains the same basis and `uncertified` certification in `proof-not-certified`. |
+| VER-16 | Use the VER-15 route but report two different Verus versions from the selected entry point, first at selection and then at final pre-run. Keep an independent sibling. | The item keeps `supported` and settles `unsupported`, category unsupported and exit `21` unless a more severe result exists. Its diagnostic is `unsupported_projection`/`tool-unavailable` and carries the separate exact `expected_version` and `observed_version`. It retains its earlier artifact without a verdict and launches no verification. The sibling's result is unchanged. |
+| VER-17 | Let both Verus probes pass, then make the selected verifier unavailable at launch. Keep an independent sibling. | The item keeps `supported` and settles `failed`, category `internal-failure` and exit `30`. Its diagnostic is `unsupported_projection`/`tool-unavailable`, naming kind and backend. It retains its earlier artifact without a verdict, records no proof or counterexample, and leaves the sibling's result unchanged. |
 
 ## Expected Results
 
-Every positive and boundary result matches FR-350; emitted clauses correspond
-exactly to the bound state contract's precondition, postcondition and
-invariant; emission targets only a named implementation Rust function; Verus
-registers under the same AD-010 provider contract as Kani and the SMT backend.
+For each supported authored clause, the emitted clause corresponds exactly
+to that bound FSL clause. Inspect the representation checks separately.
+For VER-02 and VER-05, entry range membership includes both 0 and 1000,
+and exit membership is proved as an obligation. An authored precondition
+or invariant supplies no premise for these vectors. The Rust target is
+the named implementation function, and Verus uses the AD-010 provider
+contract.
 A refuted clause returns a replayable counterexample. VER-04 and VER-05 do
 not exercise that requirement because they provide no replayed witness.
 Each mutation returns its exact typed disposition with source provenance

@@ -19,6 +19,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-354
     type: references
+  - target: ix://agent-ix/filament-specification/FR-350
+    type: references
   - target: ix://agent-ix/filament-specification/FR-461
     type: references
   - target: ix://agent-ix/filament-specification/FR-272
@@ -31,7 +33,14 @@ relationships:
 
 When negotiation has settled a `value-validity` or `operation-contract` request item `supported` for one candidate backend, that backend's check arm SHALL decide the item over its checked package and settle it with exactly one of four arm outcomes, `supported`, `violation`, `unknown` or `unsupported`, each mapped to exactly one [FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md) result as the mapping table below states.
 
-The check arm is the step that follows [FR-290](../../objects/protocol/FR-290-protocol-claim-kind.md)'s single-candidate arm. Negotiation decides from kind, extent and the candidate's advertised modes and `domains` alone and reads no claim; the check arm reads the claim. [FR-484](FR-484-check-value-validity-items.md) states the input mapping of the `value-validity` kind and [FR-485](FR-485-check-operation-contract-items.md) that of the `operation-contract` kind. This requirement states what both share.
+The check arm follows [FR-290](../../objects/protocol/FR-290-protocol-claim-kind.md)'s
+single-candidate arm. Common negotiation checks capability, extent and
+applicability before the candidate checks any form-specific admission rule.
+[FR-484](FR-484-check-value-validity-items.md) states the input mapping of
+the `value-validity` kind and
+[FR-485](FR-485-check-operation-contract-items.md) that of the
+`operation-contract` kind. The linked Verus check arm uses the delegated
+input and settlement rules below.
 
 ## Inputs
 
@@ -39,13 +48,51 @@ One request item that [FR-290](../../objects/protocol/FR-290-protocol-claim-kind
 
 ## Outputs
 
-For the item, exactly one result entry, its `counterexamples` entry when the result is `refuted`, its accounting record, and no other member. An item refused before the arm runs has a disposition and no result entry ([FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md) "Artifacts, counterexamples and accounting").
+For the item, exactly one result entry, its `counterexamples` entry when
+the result is `refuted`, and its accounting record. FR-331 carries
+artifacts from arms that emit them. An item refused before the arm runs
+has a disposition and no result entry
+([FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md)
+"Artifacts, counterexamples and accounting").
 
 ## Behavior
 
+### Linked Verus check arm
+
+For the linked `verus` candidate, after the shared FR-290 checks, the
+negotiation arm SHALL use the claim's checked node and occurrence to
+admit the initial [FR-350](FR-350-emit-verus-contracts.md) postcondition.
+This is the postcondition case of the FR-485 `clause` form. A
+well-formed operation-contract form outside the initial FR-350 route
+settles `unsupported` before generation. Keep the FR-485 extent,
+including the unbounded covering population for ConfigVersion. A
+representation `requires` gives the model-domain entry premise without
+adding a proof bound or reclassifying the item.
+
+For a supported item on this route, derive the selected
+implementation postcondition and its representation obligations under
+FR-350, using its exact checked occurrence and bound Rust target. FR-485's
+generic check-input premises and whole-operation obligations do not apply
+to this projection. A completed attributable proof settles `proved`
+with the FR-331 `verus` basis and FR-354 `uncertified` certification.
+The FR-331 guard applies when the request requires certification. A
+completed undischarged obligation with no replayed counterexample
+settles `inconclusive` with the FR-331 `verus-obligation-unproved`
+cause. Use the FR-290 probe outcome and the FR-350/FR-331 run outcome for
+tool failures and stops. Return one terminal record with the original
+item identity.
+
+Any future `refuted` result from this arm still requires the FR-485
+bound `contract-counterexample` shape and a replay that reproduces the
+violation of this selected obligation on the same bound implementation.
+Replay refusal or a failed replay keeps its existing FR-485 settlement.
+The first delivery supplies no replayed counterexample.
+
 ### The check input
 
-The arm SHALL derive from the item one *check input* before it checks anything, by the mapping that [FR-484](FR-484-check-value-validity-items.md) or [FR-485](FR-485-check-operation-contract-items.md) states for the item's kind. A check input has exactly these members:
+Outside the delegated Verus arm, the arm SHALL derive from the item one
+*check input* before it checks anything, by the mapping that FR-484 or
+FR-485 states for the item's kind. That check input has exactly these members.
 
 | Member | Content |
 | --- | --- |
@@ -88,7 +135,8 @@ An arm outcome `supported` settles `proved` with exactly one proof basis from th
 | Kani harness whose SUCCESS check count is positive | `bounded-proof{checks}`, `checks` the SUCCESS count | `certified` |
 | refutation of the negated goal by the SMT backend, `bounded` extent | `bounded-complete{depth}` | `certified` when the core checker verifies the certificate, `uncertified` when no certificate arrives or a step uses a rule outside the checked set (FR-354); a rejected certificate settles `inconclusive` `certificate-rejected{rule, at}` instead |
 | the same, `unbounded` extent | `inductive{depth}` | as the row above |
-| any method, in a backend loaded as a plugin ([FR-305](../tooling/FR-305-load-explicit-rust-plugins.md)) | a basis that is not core-only ([FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md) "Result entries"), such as `exhaustive` | `trusted` |
+| completed deductive verification by the linked Verus arm | `verus{function, tool}` (FR-331) | `uncertified` (FR-354) |
+| an admitted method in a backend loaded as a plugin ([FR-305](../tooling/FR-305-load-explicit-rust-plugins.md)) | a basis FR-331 permits that origin to carry, such as `exhaustive` | `trusted` |
 
 For an SMT basis, `depth` is the number of transition steps in the encoded query: 0 for a `value-validity` item and 1 for an `operation-contract` item, whose query reads one step `(s, s')` or one independent execution per relation variable. No other basis is a `value-validity` or `operation-contract` basis.
 
@@ -111,7 +159,8 @@ The replay of `assignments` is [FR-197](FR-197-replay-backend-counterexamples.md
 
 | Stop | Result | Cause |
 | --- | --- | --- |
-| the engine returns `unknown` or its decision procedure does not cover a subterm | `inconclusive` | `solver-inconclusive` |
+| the linked Verus arm completes with an undischarged obligation and no replayed counterexample | `inconclusive` | `verus-obligation-unproved` |
+| another engine returns `unknown` or its decision procedure does not cover a subterm | `inconclusive` | `solver-inconclusive` |
 | a certificate the core checks is rejected | `inconclusive` | `certificate-rejected{rule, at}` |
 | the examined case count reaches `max_cases` | `incomplete` | `limit-reached{limit, value, setting}` with `limit` `max_cases` and `setting` `value_check.max_cases` for `value-validity` and `contract_check.max_cases` for `operation-contract` |
 | the provider's own wall-clock budget ends | `incomplete` | `timed-out` |
@@ -158,9 +207,9 @@ Each item has its own check input, its own result and its own terminal record. A
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-483-AC-1 | The four arm outcomes map to exactly `proved`, `refuted`, `inconclusive` or `incomplete`, and `unsupported`; an arm outcome `unsupported` leaves the item's disposition `supported`, and no outcome yields `tested`, `measured` or `failed`. | Test (TC-972) |
-| FR-483-AC-2 | A `supported` outcome settles `proved` with the basis and certification of the proof-evidence table: `exhaustive` and `uncertified` for finite-domain evaluation, `bounded-proof{checks}` and `certified` for a Kani harness, `bounded-complete{depth}` for an SMT proof of a `bounded` item and `inductive{depth}` for an `unbounded` one (`certified` only when the certificate verifies, otherwise `uncertified`), and `trusted` for a plugin; an outcome whose premises no assignment satisfies settles `inconclusive` with `kani_vacuous_proof`, never `proved`. | Test (TC-972) |
+| FR-483-AC-2 | A `supported` outcome settles `proved` with the basis and certification of the proof-evidence table: `exhaustive` and `uncertified` for finite-domain evaluation, `bounded-proof{checks}` and `certified` for a Kani harness, `bounded-complete{depth}` for an SMT proof of a `bounded` item and `inductive{depth}` for an `unbounded` one (`certified` only when the certificate verifies, otherwise `uncertified`), `verus{function, tool}` and `uncertified` for the linked Verus postcondition, and `trusted` for a plugin. The generic arm whose premises no assignment satisfies settles `inconclusive` with `kani_vacuous_proof`. | Test |
 | FR-483-AC-3 | A `violation` settles `refuted` with one counterexample of the item kind's type that the native replay reproduces; a candidate the replay does not reproduce settles `inconclusive` with `replay-parity` and records no counterexample; an undefined goal also carries `undefined-evaluation{where, cause}`. | Test (TC-972) |
-| FR-483-AC-4 | An engine `unknown` settles `inconclusive` `solver-inconclusive`; a rejected certificate settles `inconclusive` `certificate-rejected{rule, at}`; reaching `max_cases` settles `incomplete` `limit-reached` naming `max_cases`, its value and the setting `value_check.max_cases` or `contract_check.max_cases`; the provider's own time limit settles `incomplete` `timed-out` and the caller's deadline `incomplete` `cancelled{source: deadline}`; the item's `check.limits.max_cases` replaces the descriptor default, and a zero or non-count value, or `check` on another kind, is refused by the wire schema. | Test (TC-972) |
+| FR-483-AC-4 | A completed linked Verus run with an undischarged obligation and no replayed counterexample settles `inconclusive` `verus-obligation-unproved`. Other engines' `unknown` settles `inconclusive` `solver-inconclusive`; a rejected certificate settles `inconclusive` `certificate-rejected{rule, at}`; reaching `max_cases` settles `incomplete` `limit-reached` naming `max_cases`, its value and the setting `value_check.max_cases` or `contract_check.max_cases`; the provider's own verification time limit settles `incomplete` `timed-out` and the caller's deadline `incomplete` `cancelled{source: deadline}`; the item's `check.limits.max_cases` replaces the descriptor default, and a zero or non-count value, or `check` on another kind, is refused by the wire schema. | Test |
 | FR-483-AC-5 | A claim that selects no form or no package node settles `declined` `invalid-input`; a missing required node settles `declined` `incomplete-input`; neither runs a check. | Test (TC-972) |
 | FR-483-AC-6 | A bounded item's `proved` states the claim over the item's bounded domain only; an `unbounded` item reaches the arm only on a candidate that advertises `unbounded`, and a `bounded`-only candidate gets `requires-bound` or `unsupported`/`unbounded-extent` from negotiation, never a result. | Test (TC-972) |
 | FR-483-AC-7 | A registry with no descriptor that advertises `value-validity` has an empty candidate set for a `value-validity` item and settles it `unsupported`, `unsupported_projection`/`unsupported-requested-capability`; the registry snapshot of a production source holds a descriptor for a kind only when an arm for it is linked, so a kind with no arm has no descriptor and no candidate. | Test (TC-972) |
@@ -169,6 +218,9 @@ Each item has its own check input, its own result and its own terminal record. A
 
 ## Dependencies
 
+- [TC-972](../../test-cases/TC-972-check-arm-outcome-contract.md) covers the generic
+  check arm. [TC-267](../../test-cases/TC-267-verus-contract-emission.md)
+  specifies the planned linked Verus controls.
 - [FR-290](../../objects/protocol/FR-290-protocol-claim-kind.md) owns the kinds, the candidate set and the negotiation dispositions this arm follows.
 - [FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md) owns the descriptor, the item, the result entries and the closed causes.
 - [FR-462](../tooling/FR-462-speak-the-plugin-wire.md) owns the process-provider frames that carry the request and the outcome.
