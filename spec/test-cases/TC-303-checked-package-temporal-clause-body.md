@@ -39,10 +39,16 @@ Encode as V2 packages:
 5. Feed a package with a state-step defect and a temporal placement defect,
    and one with a temporal placement defect and a temporal clause defect.
 6. Interval admission by profile: `null`, integer `[2,*]`, integer `[0,3]`
-   and timed `[0,3]` under each of the five FR-250 profiles; under
-   `filament.temporal.timed/v1` the timed `[0,3]`, `[0,3)`, `(0,3]`, `(0,3)`,
-   `[1/2,3]`, `(3,3]`, `[3,1]` and `[2/4,3]`; an interval-capable operator
-   whose `member` is `null`.
+   and timed `[0,3]` under each of the five FR-250 profiles. Under
+   `filament.temporal.timed/v1`, also check timed `[q,*]` and `(q,*)` for the
+   lower-bounded operators in step 19, the same forms with `upper_end: closed`,
+   and timed `[0,3]`, `[0,3)`, `(0,3]`, `(0,3)`, `[1/2,3]`, `(3,3]`, `[3,1]`
+   and `[2/4,3]`. Check both lower-end variants of timed `[q,*]` under
+   `filament.temporal.infinite-trace/v1`,
+   `filament.temporal.event-position.false-extension/v1`,
+   `filament.temporal.fixed-sample.false-extension/v1` and
+   `filament.temporal.timestamped-event.finite-window/v1`; an interval-capable
+   operator whose `member` is `null`.
 7. Negative bounds: `{lower: "-1", upper: null}` and `{lower: "0", upper:
    "-1"}` under each profile, and a timed bound with numerator `"-1"`.
 8. Profile check: the clause law naming `filament.temporal.timed/v1`; naming
@@ -74,7 +80,7 @@ Encode as V2 packages:
 16. FR-370-AC-19's arguments: the `sum`, `min`, `max` and `quantile` positives under event-position with the `value` term retyped by the `scalar_type`/`carried_quantity` node of `Quantity<m, Int[-5, 5]>` and the `threshold` a literal of `m`'s unit node; the `sum` positive with the `threshold` term retyped by that carried node and the `value` of `m`'s unit node; and the `sum` positive with `value` and `threshold` of the package unit node `ix://acme/rpc/unit/ms`.
 17. FR-370-AC-20's clause: a package named `acme/orders` selecting `acme/rpc`, a timestamped-event `count` aggregate under a clock in `ix://acme/rpc/unit/ms` with both `duration` bounds typed by the `acme/rpc` package's own `ms` node; and the same clause with `upper` typed by the `acme/rpc` `s` node.
 18. FR-370-AC-22: FSpec FR-640-AC-8's package as emitted; the same with `P95`'s `measure` `from` referencing `Avail`'s formula node; and with `Avail`'s `event` `formula` referencing a `temporal`/`fairness` node.
-19. FR-370-AC-24: under `filament.temporal.timed/v1`, each of `eventually`, `always`, `until`, `release`, `once`, `historically`, `since` and `triggered` with timed lower-bounded intervals, using both a closed and an open lower end and `upper: null`, `upper_end: open`; an otherwise matching timed member with `upper_end: closed`; and both lower-end variants of the timed lower-bounded form under each of the four excluded profiles: infinite-trace and the three bounded profiles.
+19. FR-370-AC-24: under `filament.temporal.timed/v1`, each of `eventually`, `always`, `until`, `release`, `once`, `historically`, `since` and `triggered` with timed lower-bounded intervals, using both a closed and an open lower end and `upper: null`, `upper_end: open`; an otherwise matching timed member with `upper_end: closed`; and both lower-end variants of the timed lower-bounded form under each excluded profile: infinite-trace and the three bounded profiles identified in step 6.
 
 ## Expected Results
 
@@ -104,14 +110,19 @@ Encode as V2 packages:
    the clause defect (FR-370-AC-7).
 6. `filament.temporal.infinite-trace/v1` admits `null`, integer `[2,*]` and
    integer `[0,3]`, and refuses both lower-end variants of the timed `[q,*]`
-   form as `operation-member-mismatch`; `filament.temporal.timed/v1` admits
-   `null`, timed `[0,3]` and timed `[2,*]` or `(q,*)` with `upper: null` and
-   `upper_end: open`, and refuses integer `[0,3]` and integer `[2,*]`
-   `operation-member-mismatch`; each bounded profile admits only integer
-   `[0,3]`, and refuses `null`, integer `[2,*]`, and both lower-end variants
-   of the timed `[q,*]` form as `operation-member-mismatch`. A timed `[q,*]`
-   with `upper_end: closed` refuses `invalid_package`/`invalid-value`
-   (FR-370-AC-3, AC-24). The timed form outside the timed profile and the
+   form as `invalid_package`/`operation-member-mismatch` at the temporal
+   operator application. `filament.temporal.timed/v1` admits `null`, timed
+   `[0,3]` and timed `[2,*]` or `(q,*)` with `upper: null` and
+   `upper_end: open`, and refuses integer `[0,3]` and integer `[2,*]` as
+   `invalid_package`/`operation-member-mismatch` there. Each of the three
+   bounded profiles admits only integer `[0,3]`, and refuses `null`, integer
+   `[2,*]`, and both lower-end variants of the timed `[q,*]` form as
+   `invalid_package`/`operation-member-mismatch` at the temporal operator
+   application. A timed `[q,*]` or `(q,*)` with `upper_end: closed` refuses
+   `invalid_package`/`invalid-value` at
+   `/semantic_graph/nodes/{n}/body/operation/member/interval/upper`
+   (FR-370-AC-3, AC-24). The timed
+   form outside the timed profile and the
    `null` member refuse `operation-member-mismatch`. Under the timed profile the four end variants and
    `[1/2,3]` are distinct and admitted, `(3,3]` and `[3,1]` refuse
    `invalid-value` and `[2/4,3]` `invalid_semantic_graph` (FR-370-AC-8).
@@ -145,4 +156,4 @@ Encode as V2 packages:
 16. Each carried-value and carried-threshold argument refuses `ill_typed`/`type-mismatch` at the retyped member's value; the package-unit argument is admitted (FR-370-AC-19).
 17. The clause whose bounds name the domain package's `ms` node is admitted, its clause node's `node_id.package` being `acme/orders`, and the package holds one node with path `["scalar_type", "unit", "ix://acme/rpc/unit/ms"]`; the clause with `upper` in `s` refuses `ill_typed`/`unit-mismatch` at `upper`'s value (FR-370-AC-20).
 18. The emitted package is admitted by the temporal step; each of the two other packages refuses `ill_typed`/`operator-ineligible` at the claim node (FR-370-AC-22).
-19. Every operator in the timed-profile open-ended set is admitted with both lower-end variants and `upper: null`, `upper_end: open`; the corresponding closed `upper_end` form refuses `invalid_package`/`invalid-value`; both lower-end variants of the timed open-ended form refuse `operation-member-mismatch` under infinite-trace and each bounded profile (FR-370-AC-24).
+19. Every operator in the timed-profile open-ended set is admitted with both lower-end variants and `upper: null`, `upper_end: open`; the corresponding closed `upper_end` form refuses `invalid_package`/`invalid-value` at `/semantic_graph/nodes/{n}/body/operation/member/interval/upper`; both lower-end variants of the timed open-ended form refuse `invalid_package`/`operation-member-mismatch` at the temporal operator application under infinite-trace and each of the three bounded profiles listed in step 6 (FR-370-AC-24).

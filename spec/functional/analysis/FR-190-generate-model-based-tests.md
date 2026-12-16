@@ -110,9 +110,11 @@ the request as `invalid_runtime_input`/`invalid-value`, naming `clause`.
   rule rejected it; a discarded case is counted and is never a pass. "Case
   accounting" states the check points, premises and discard reasons.
 - Every generation root and operation result SHALL be classified as "Value
-  domains" states, and only one with no finite bound takes `max_value_bits`. The generator SHALL
-  NOT narrow a declared finite domain, and SHALL NOT invent a bound the
-  request did not state.
+  domains" states. Only a supported class S root or operation result with a
+  size-bounded construction takes `max_value_bits`; an unsizeable class S
+  root instead refuses during preparation before a valid bound's presence
+  or use is checked. The generator SHALL NOT narrow a declared finite domain,
+  and SHALL NOT invent a bound the request did not state.
 
 ## Value domains
 
@@ -122,9 +124,10 @@ in declaration order, under the clause), an operation parameter
 composite decomposition of FSL's model transition system; the paths other
 than `[p]` are under the model. An operation
 result (`[2, o]`) is computed by the native runtime, never generated: it has
-no partitions and no draws, but its domain for candidate results is chosen
-by the same classes, so a result of a type with no finite bound takes the
-size-bounded domain below. Each generation root and each operation result
+no partitions and no draws, but its candidate domain is chosen by the same
+classes. Only a supported class S result with a size-bounded construction
+requires `max_value_bits`; an unsizeable class S result produces the typed
+preparation refusal below. Each generation root and each operation result
 (together, the *bounded roots*) falls into exactly one class, the first row
 below that matches it:
 
@@ -132,8 +135,8 @@ below that matches it:
 | --- | --- | --- | --- |
 | E, enumerated finite | every type the model transition system enumerates as a finite domain (FSL FR-120 "Applications and transition identities"): `Boolean`, `Int[lo, hi]`, enums, `Reference<T>`, `Option` of these, records, tuples, unions, collections and maps with a declared maximum whose components are of class E, and the clock-bearing values whose clock slots add no factor, such as a record with a `Clock` member, a `Sequence<Clock>[0, n]`, and a `Set<Clock>` or `OrderedSet<Clock>` with or without a declared maximum (FR-230 caps it at one element) | the declared domain, in the model transition system's enumeration order | not applied |
 | C, clock-bearing with no finite enumeration | every other clock-bearing type, such as a map whose keys or values hold a clock (`Map<Boolean, Clock>[0, 1]`) or a `Reference<Clock>` collection | none: the model transition system's requires-bound refusal stands, naming the root, because a clock slot has no integer measure and FR-230 owns clock values | not applied |
-| D, declared finite | `Rational[..]`, `Decimal[..]`, `Text[..]`, `Float32`, `Float64`, `Uuid`, `Timestamp` and `Quantity<U>[min, max]` whose carrier is finite or whose endpoints are equal | the declared domain, indexed in its canonical value order (FR-804) and never materialized | not applied: a declared bound is never narrowed |
-| S, no finite bound | `Integer`; a `Quantity<U>[min, max]` over an unbounded exact rational carrier with distinct endpoints; `String`; `Bytes`; `JsonObject`; a collection or map with no declared maximum that is not of class E or C; a recursive value type | for `Integer` and other supported class S types, the size-bounded domain `S_b` below, `b` the request's `max_value_bits`; a distinct-endpoint quantity over an unbounded exact rational carrier is typed `unsupported`, as specified below | required only for supported class S roots |
+| D, declared finite | `Rational[..]`, `Decimal[..]`, `Text[..]`, `Float32`, `Float64`, `Uuid`, `Timestamp`, a carried `Quantity<U,C>` whose bounded carrier `C` is finite, and `Quantity<U>[min, max]` whose carrier is finite or whose endpoints are equal | the declared domain, indexed in its canonical value order (FR-804) and never materialized | not applied: a declared bound is never narrowed |
+| S, no finite bound | `Integer`; `Quantity<U>[min, max]` or `Quantity<U,C>` with distinct endpoints over an unbounded exact-rational carrier; `String`; `Bytes`; `JsonObject`; a collection or map with no declared maximum that is not of class E or C; a recursive value type | for `Integer` and other supported, sizeable class S types, the size-bounded domain `S_b` below, `b` the request's `max_value_bits`; a distinct-endpoint quantity over an unbounded exact rational carrier is typed `unsupported`, as specified below | required only for supported class S roots for which a size-bounded construction exists |
 | P, population with no maximum | `Population(None)` | the universe the `initial` snapshot admits; identities are never invented | not applied |
 
 Every class S root needed by generation, including an operation result whose
@@ -148,9 +151,10 @@ distinct-endpoint quantity over an unbounded exact rational carrier and
 `String` when its length measure cannot be sized.
 
 After request-shape validation and this sizeability check, `max_value_bits`
-is required if any supported class S root must be sized; absence refuses
-`invalid_runtime_input`/`missing-member` naming the first such root before
-execution. A valid supplied bound is `unknown-member` only when no supported
+is required if any supported class S root with a size-bounded construction
+must be sized; absence refuses `invalid_runtime_input`/`missing-member`,
+naming the member `max_value_bits` and the first such root, before execution.
+A valid supplied bound is `unknown-member` only when no supported
 root uses it and no unsizeable class S root has already caused a preparation
 refusal. Thus an unsupported quantity-only request has the same typed refusal
 with a valid bound or without one, and the bound is not used for that root.
@@ -855,9 +859,13 @@ failing clause is rejected and never retained.
   `max_trace_length` of 0, a `max_cases` above 2^53 − 1 (the FR-331
   `Count` range the record writes it in), or a seed that is not a 64-bit unsigned integer
   SHALL refuse the whole request before any case runs, naming the member.
-  A request over a root whose domain has no finite bound and that
-  carries no `max_value_bits` refuses the same way, naming that member, and
-  so do the other `max_value_bits` refusals of "Value domains".
+  After malformed request members are refused and class S sizeability has
+  been checked, a request missing `max_value_bits` refuses
+  `invalid_runtime_input`/`missing-member`, naming `max_value_bits` and the
+  first supported class S root or operation result with a size-bounded
+  construction that requires it. An unsizeable class S root instead produces
+  the typed preparation refusal above before a valid bound's presence or use
+  is checked. Other `max_value_bits` refusals follow "Value domains".
 - A trace clause over a model that has no operation, and so has only
   traces of length 0, SHALL still run: its cases are initial states only.
 
@@ -913,7 +921,7 @@ failing clause is rejected and never retained.
 | FR-190-AC-47 | A caller-cancelled model-based-test command returns a cancellation error and writes no result record; it does not settle as a record with `result` `incomplete` or a `stopped_by` cancellation cause. | Test (TC-1600) |
 | FR-190-AC-46 | FR-190-AC-17's model with `max_value_bits` 10 and `max_cases` 1 reports `big` `uncovered`, `reason` `not-generated`, with `enabled_at` `{"initial_state": 0, "prefix": [A, A, A]}`, `A` the FR-181 transition identity of `add` with argument `{"type": "integer", "value": "100"}`: three `add` of 100 is the only invocation prefix of length 3 that reaches `value >= 300`. | Test (TC-2004) |
 | FR-190-AC-48 | A direct request with a string `clause` resolves only a clause declared by the checked package; an exact FR-322 `NodeId` object selects a dependency clause or operation frame in the selected dependency closure. An object with an unknown identity, outside-closure package, or identity that is not an eligible clause or operation frame refuses `invalid_runtime_input`/`invalid-value` naming `clause`; an absent `clause` refuses `invalid_runtime_input`/`missing-member` naming `clause`. | Test |
-| FR-190-AC-49 | Exercise each quantity-domain case through both a direct request and an equivalent bounded plan step. For the unit `u` whose `min` and `max` constraints are `1` and `3`, and a generated member `q` typed by `u` (an unbounded exact rational carrier with distinct unit bounds), with quantity root `{node: Q, path: [0]}` where `Q` is the clause's FR-322 `NodeId`, both omission and a valid `max_value_bits` of `8` produce the same preparation refusal `unsupported_construct`/`expression-form`, with a typed diagnostic carrying `Q` and `[0]`, before a case; no FR-190 record, cases or provenance is returned. A `max_value_bits` of another JSON kind or outside 1 to 64 refuses `wrong-value-kind` or `invalid-value` before sizeability. The same precedence and no-record outcome apply when the unsizeable class S root is an operation result (with its model `NodeId` and operation-result path); `String` is not exempt. The equivalent plan step settles `unsupported` with the package refusal carrying the same diagnostic and root identity, with no tester record. A plan with that unsupported step and a separate supported `Integer` step, and a valid bound of `8`, keeps the unsupported step's typed refusal and has the Integer step consume the bound. Test a missing bound on a separate Integer-only step, which refuses `missing-member`; no mixed-plan missing-bound step outcome is inferred. With no unsupported root and no supported consumer, a valid supplied bound is `unknown-member`. A unit `p` with equal `min` and `max` `2` is class D; with a passing clause `q = 2`, the exact singleton magnitude runs and settles `tested` without a bound. `Quantity<m, Int[1, 3]>` over the finite `Int` carrier is class D and uses exactly magnitudes `1`, `2` and `3`, including both endpoint partitions, without a bound under a passing clause. A quantity value supplied in an admitted initial-state snapshot is not generated and requires no bound. In a successful result record used to prove bound isolation, a single-valued quantity and an unbounded Integer with `max_value_bits` `8` have exactly the Integer in `provenance.size_bounded`. | Test (TC-1600; TC-2046) |
+| FR-190-AC-49 | Exercise each quantity-domain case through both a direct request and an equivalent bounded plan step. For the unit `u` whose `min` and `max` constraints are `1` and `3`, and a generated member `q` typed by `u` (an unbounded exact rational carrier with distinct unit bounds), with quantity root `{node: Q, path: [0]}` where `Q` is the clause's FR-322 `NodeId`, both omission and a valid `max_value_bits` of `8` produce the same preparation refusal `unsupported_construct`/`expression-form`, with a typed diagnostic carrying `Q` and `[0]`, before a case; no FR-190 record, cases or provenance is returned. A `max_value_bits` of another JSON kind or outside 1 to 64 refuses `wrong-value-kind` or `invalid-value` before sizeability. The same precedence and no-record outcome apply when the unsizeable class S root is an operation result (with its model `NodeId` and operation-result path); `String` is not exempt. The equivalent plan step settles `unsupported` with the package refusal carrying the same diagnostic and root identity, with no tester record. A plan with that unsupported step and a separate supported `Integer` step, and a valid bound of `8`, keeps the unsupported step's typed refusal and has the Integer step consume the bound. Test a missing bound on a separate Integer-only step, which refuses `invalid_runtime_input`/`missing-member` naming `max_value_bits` and the Integer root; no mixed-plan missing-bound step outcome is inferred. With no unsupported root and no supported consumer, a valid supplied bound is `unknown-member`. A unit `p` with equal `min` and `max` `2` is class D; with the unit-correct passing clause `q = 2 p`, the exact generated quantity magnitude is `2 p` and the request settles `tested` without a bound. `Quantity<m, Int[1, 3]>` over the finite `Int` carrier is a finite `Quantity<U,C>` with exact magnitudes `{1 m, 2 m, 3 m}`; under the passing clause `q >= 1 m && q <= 3 m`, verify the domain contains exactly those three magnitudes and the lower- and upper-endpoint partitions have values `1 m` and `3 m`, without a bound. A quantity value supplied in an admitted initial-state snapshot is not generated and requires no bound. In a successful result record used to prove bound isolation, a single-valued quantity and an unbounded Integer with `max_value_bits` `8` have exactly the Integer in `provenance.size_bounded`. | Test (TC-1600; TC-2046) |
 
 ## Dependencies
 
