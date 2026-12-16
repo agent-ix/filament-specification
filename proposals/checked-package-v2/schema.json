@@ -63,6 +63,13 @@
         "$ref": "#/$defs/ClaimNameRow"
       }
     },
+    "protocol_requirement_occurrences": {
+      "description": "FR-464: optional authored protocol requirement occurrences. A present array covers each local protocol's structural requirements. Legacy absence means exact authored provenance is unavailable.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ProtocolRequirementOccurrence"
+      }
+    },
     "protocol_correlation_occurrences": {
       "description": "FR-831: optional; absent means the authored correlation provenance is unavailable, never empty; present is complete and may be an empty array only when every eligible control occurrence has an empty related array.",
       "type": "array",
@@ -16226,6 +16233,42 @@
         },
         "location": {
           "$ref": "#/$defs/ProtocolLocation"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ProtocolRequirementOccurrence": {
+      "type": "object",
+      "required": [
+        "protocol",
+        "protocol_occurrence",
+        "required_temporal",
+        "temporal_occurrence",
+        "requirement_position",
+        "temporal_declaration_position"
+      ],
+      "properties": {
+        "protocol": {
+          "$ref": "#/$defs/NodeRef"
+        },
+        "protocol_occurrence": {
+          "$ref": "#/$defs/Occurrence"
+        },
+        "required_temporal": {
+          "$ref": "#/$defs/NodeRef"
+        },
+        "temporal_occurrence": {
+          "$ref": "#/$defs/Occurrence"
+        },
+        "requirement_position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "temporal_declaration_position": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
         }
       },
       "additionalProperties": false

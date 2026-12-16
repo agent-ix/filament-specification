@@ -311,6 +311,124 @@ derive it from the protocol's admitted `protocol_clause` node, from its
   [FR-479](../protocol/FR-479-obligation-activation-binding.md) activation
   binding.
 
+## Authored temporal requirements
+
+A `requires temporal` member binds one authored temporal clause. The
+producer SHALL preserve the checked local declaration binding. Equal
+temporal clauses may share a structural node while retaining separate
+`claim` occurrences under FR-322. The protocol's `requirements` argument
+continues to list distinct structural targets, and the activation relation
+continues to derive from that set.
+
+`protocol_requirement_occurrences` is an optional top-level array of
+`filament.checked-package/v2`. The producer SHALL write it whenever a local
+protocol has a nonempty structural `requirements` set. If every local
+protocol has an empty set, the producer may omit the member or carry an
+empty array. A present empty array admits only in that case. The carrier
+is outside all structural node identity preimages and the identity sidecar.
+It has no copy in `checked_term_data` or `protocol_locations`.
+
+Each array row has exactly these six members:
+
+| Member | Value |
+| --- | --- |
+| `protocol` | Full FR-322 `NodeRef` of the local `protocol`/`protocol_clause` node. |
+| `protocol_occurrence` | FR-322 `Occurrence` with role `declaration` and the owning declaration ordinal. |
+| `required_temporal` | Full FR-322 `NodeRef` of the local `temporal`/`temporal_clause` node. |
+| `temporal_occurrence` | FR-322 `Occurrence` with role `claim` and the exact target declaration ordinal. |
+| `requirement_position` | Zero-based unsigned 64-bit integer: the first authored member naming that exact occurrence, among the owning protocol's `requires temporal` members before deduplication. |
+| `temporal_declaration_position` | Zero-based unsigned 64-bit integer: the target's original position in the checker's temporal declaration sequence for the entire checked package (FSL FR-218-AC-38). |
+
+The key and sort order are the resolved structural key of `protocol`,
+the protocol occurrence ordinal, then numerical `requirement_position`.
+For a given protocol occurrence, the producer SHALL write one row for each
+distinct target key `(required_temporal, temporal_occurrence.ordinal)`.
+Repeated mentions retain the first authored position and can leave gaps.
+Distinct occurrences of the same target node have distinct target keys.
+The package temporal position is unique for each distinct target key and
+agrees across every protocol occurrence that names the same target key.
+The reader preserves the two recorded positions. Unit submission order,
+node order, name-row order, per-unit positions and claim ordinals supply
+neither position.
+
+The protocol's source context is the whole admitted `source_map` entry
+for `(protocol, declaration, protocol_occurrence.ordinal)`. The target's
+source context is the whole admitted entry for `(required_temporal, claim,
+temporal_occurrence.ordinal)` and its exact admitted
+`temporal_clause_names` row. Each occurrence joins its own map entry
+against the containing package's admitted source set. The name row's
+declaration region SHALL join the target's own entry. These occurrences may
+belong to different admitted source units in that package. The carrier adds
+no source identity or source text. A dependency has its own relation, using
+its own admitted maps. A foreign dependency target is ineligible, and a
+clause name available only through an import remains a source refusal.
+
+### Authored temporal requirement admission
+
+The reader SHALL check the carrier after graph, source-map, temporal-name and
+protocol admission under FR-322's carrier order. Use the original caller-owned
+`NativeJoinBudget` (Contract IR FR-358). Charge inspected rows, keys and
+coverage visits before use, and owned storage before allocation. Denial
+returns the original incomplete outcome and first unpaid locus. A successful
+read exposes a typed borrowed view with both full occurrence keys and both
+positions after the row and coverage checks.
+
+Below, `/rows` is `/protocol_requirement_occurrences`. Apply these checks in
+the stated order:
+
+1. The V2 schema rejects a wrong array or row shape, a null carrier,
+   missing or extra members, malformed `NodeRef` and `Occurrence` objects,
+   and positions outside the unsigned 64-bit integer range. Refuse
+   `malformed_wire` at the affected member or row.
+2. Visit rows in array order. A `protocol` that does not resolve to a local
+   node refuses `invalid_package`/`invalid-value` at
+   `/rows/{i}/protocol`. A local node of the wrong form refuses
+   `ill_typed`/`operator-ineligible` at the same member.
+3. Require the exact `declaration` occurrence and its admitted source-map
+   entry in the package source set. A wrong role, wrong ordinal, missing
+   entry or source outside that set refuses `invalid_package`/`invalid-value`
+   at `/rows/{i}/protocol_occurrence`.
+4. Resolve `required_temporal` locally, then check target form, then check
+   membership in this protocol's structural `requirements`. An unknown or
+   foreign target refuses `invalid_package`/`invalid-value` at
+   `/rows/{i}/required_temporal`. A resolved local node of any other form
+   than `temporal`/`temporal_clause` refuses
+   `ill_typed`/`operator-ineligible` at that member. An otherwise valid
+   local temporal target outside the owner's set refuses
+   `invalid_package`/`invalid-value` at that member, including when a row
+   was assigned to a different local protocol whose set excludes it.
+5. Require the exact `claim` occurrence, its admitted name row joined to
+   its own declaration region, and its admitted source-map entry in the
+   same package source set. A wrong role, wrong ordinal, missing entry,
+   name-region mismatch or source outside that set refuses
+   `invalid_package`/`invalid-value` at `/rows/{i}/temporal_occurrence`.
+6. A repeated row key or target key within one protocol occurrence refuses
+   `invalid_package`/`conflicting-definition` at the later `/rows/{i}`.
+   Across the package, the next occurrence of a target key with a different
+   temporal declaration position, or a different target key with a position
+   already assigned, refuses with the same code and cause at
+   `/rows/{i}/temporal_declaration_position`. Check canonical order after
+   these conflicts. An inversion refuses `invalid_package`/`invalid-value`
+   at the later `/rows/{i}`.
+7. For a present carrier, check coverage after every row passes. Visit
+   local protocol declarations in structural order, then occurrence order.
+   The supplied rows for each owning occurrence must cover every structural
+   target in its set. Report the first uncovered target as
+   `invalid_package`/`invalid-value` at `/rows`, retaining the exact
+   owning protocol occurrence and target. A missing group or empty present
+   carrier gives this refusal if the set is nonempty. A legacy package
+   omitting the member with nonempty requirements retains its activation
+   relation and reports typed authored-provenance unavailability to a
+   consumer that requires exact occurrences.
+
+Structural coverage and consistency are reader checks. The producer is
+responsible for the checked authored selection, multiplicity and positions.
+For example, when two authored clauses share a structural target, replacing
+one occurrence with another admitted occurrence, or omitting an authored
+occurrence while another row covers its structural target, can describe a
+different source with the same structural set. These differences are
+checked through producer conformance.
+
 ## Membership and containment
 
 Every protocol member node belongs to exactly one clause.
@@ -818,8 +936,14 @@ carrier.
 | FR-464-AC-26 | A protocol `Gate` whose `choice` guard reads `protocol Other` for a declared protocol `Other` whose body does not reach `Gate` is admitted with one `protocol_reference` carrier for `Other`, no `recursion_group` on any node, the guarding control's `dependencies` listing the carrier, and a second read of `protocol Other` in another control sharing the one carrier. Removing the carrier while the control still depends on it refuses `invalid_semantic_graph` at the reading control's `/dependencies`; retargeting the carrier to a non-protocol node refuses `ill_typed`/`operator-ineligible` at the carrier's body target (FR-322-AC-66). | Test (TC-946) |
 | FR-464-AC-27 | A protocol `Loop` whose `repeat` guard reads `protocol Loop` is admitted when the `Loop` clause, the controls on the path to the guard, and the carrier to `Loop` share one `recursion_group` with producer-assigned ordinals, the in-component references being ordinary `reference`s to member `node_id`s on the wire (`group_reference` in the written form); the carrier removed from the group, a second group for the same component, or a guard term that names the `Loop` clause directly and not through the carrier each refuse `invalid_semantic_graph` at the node that departs from the group, and two protocols that read each other form one group for both. | Test (TC-946) |
 
+| FR-464-AC-28 | The optional top-level `protocol_requirement_occurrences` member admits an array of closed six-member rows with full `NodeRef` and `Occurrence` objects and unsigned 64-bit integer positions. Missing or extra row members, null or a non-array carrier, malformed keys and positions that are negative, fractional, text or greater than the unsigned 64-bit maximum fail schema validation. The schema accepts the absent member and an empty array, subject to reader coverage. | Test |
+| FR-464-AC-29 | A predicate, temporal declarations and protocols in three sibling source units produce byte-identical packages in both source submission orders. `Earlier` precedes the shared-node `Due` and `Twin`, which retain temporal positions 1 and 2 and their distinct claims. `Flow` names `Due` twice then `Twin`, giving requirement positions 0 and 2. `Other` also requires `Due` at the same package temporal position. Each occurrence joins its own admitted entry and the target's name joins its own declaration region within the package source set. The structural activation relation counts each target node once per owner. Import-only targets still refuse source checking. | Test |
+| FR-464-AC-30 | The reader's adverse vectors distinguish a local temporal target outside the owner's requirements, a row moved to a different real local protocol, a genuine foreign temporal target, and a local node of the wrong form. Resolve locally, check form, then membership, each at `required_temporal` as specified. Wrong occurrence keys, repeated row or target keys, conflicting cross-owner positions and missing structural coverage refuse at their specified stage and locus. The cross-owner conflict names the later `temporal_declaration_position`. An absent legacy carrier retains structural activation and exposes typed unavailability for an exact-occurrence read; exhausting the original allowance returns the first unpaid locus without a partial view. | Test |
+| FR-464-AC-31 | The published protocol requirement occurrence vectors use preserved same-package and foreign captures. The same-package rows identify the distinct `Due` and `Twin` occurrences of one node, their package positions 1 and 2, the gap from the repeated mention, and the common position for `Due` across owners. Each supplied positive row's occurrence maps and target declaration region join the captured metadata. The adverse data uses a genuine local temporal extra, a different real local owner, a local wrong-form node, a target present in the foreign capture and absent from the local one, and a later inconsistent package position for the same target. | Test |
+
 ## Published artifacts and the operation catalog
 
+- The [protocol requirement occurrence vectors](../../../proposals/checked-package-v2/fixtures/protocol-requirement-occurrences/README.md) preserve the emitted base and the proposed occurrence rows and refusal expectations for the reader.
 - The operation catalog `filament.checked-operation-catalog/v1`, owned by
   filament-verification-contracts, keeps its `filament.op.protocol.control` entry:
   operator class `protocol_control`, no operand position, rest `any_term`,

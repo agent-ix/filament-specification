@@ -188,6 +188,7 @@ requirements.
 | checked_term_data | JsonObject | 0..1 |  |
 | temporal_clause_names | JsonObject | 0..1 |  |
 | claim_names | JsonObject | 0..1 |  |
+| protocol_requirement_occurrences | JsonObject | 0..1 |  |
 | protocol_correlation_occurrences | JsonObject | 0..1 |  |
 | type_invariant_forms | JsonObject | 0..1 |  |
 | schedulability_claims | JsonObject | 0..1 |  |
@@ -216,6 +217,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | checked_term_data | closed carrier; required for the covered clause occurrences under "Clause population bounds" and whenever another family requires rows |
 | temporal_clause_names | absent exactly when the graph has no temporal/temporal_clause node; see Field sources |
 | claim_names | absent exactly when the graph has no name-eligible state/state_clause, relation/refinement, correspondence/component_composition or claim node other than a claim/value_validity or claim/operation_contract record node; imported-operation state clauses are not name-eligible (FR-341); see Field sources |
+| protocol_requirement_occurrences | optional array (FR-464); the producer carries it when any local protocol has a nonempty requirements set. Legacy absence leaves exact authored occurrence provenance unavailable. A present array covers each local protocol's structural set and carries the authored requirement and package temporal positions. It is outside all structural identity preimages. |
 | protocol_correlation_occurrences | optional array (FR-831); absent means the authored correlation provenance is unavailable, never empty; present is complete, and `[]` only when every eligible control occurrence has an empty `related`; outside every identity preimage |
 | type_invariant_forms | optional array ([FR-832](FR-832-carry-checked-type-invariant-facts.md)); absent means checked type-invariant facts are unavailable, not empty; present is complete for the selected model documents and lends the original clause, receiver, Boolean body and effective-type applicability |
 | schedulability_claims | optional; when present a non-empty array of closed rows with {declaration, occurrence, task_set, release_bindings, mode_switch_bindings}; the two binding arrays are present and may be empty |
@@ -6522,7 +6524,10 @@ checks; then FR-825's requirement-record step (`path_condition_frames`,
 `checked_term_data` records, with clause population domains before clause
 bound links and admitted dispatch tables before selected function names and
 body location rows; then the `type_invariant_forms` rows and coverage
-([FR-832](FR-832-carry-checked-type-invariant-facts.md)); then the `protocol_correlation_occurrences`
+([FR-832](FR-832-carry-checked-type-invariant-facts.md)); then the
+`protocol_requirement_occurrences` rows and coverage
+([FR-464](FR-464-checked-package-protocol-node-bodies.md) "Authored temporal
+requirement admission"); then the `protocol_correlation_occurrences`
 rows, the last carrier step ([FR-831](FR-831-carry-the-authored-correlation-clauses-of-protocol-controls.md)). The owner
 join therefore outranks every carrier check: a clause function whose owner names
 no declared operation member refuses `missing_declaration`/`missing-selection` at
