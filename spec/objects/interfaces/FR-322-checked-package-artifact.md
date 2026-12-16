@@ -2285,6 +2285,39 @@ the channel is present. Original setup/work denial and paid-prefix behavior
 retain their existing precedence; this rule creates no new limit, allowance
 or public carrier type.
 
+**Hybrid model term occurrences.** In the model slot order of
+[FR-481](FR-481-checked-package-hybrid-model-nodes.md), the producer SHALL
+visit modes in declared order, each invariant then its rates in variable-index
+order, then its transitions in declared order, each guard then its reset
+values in stored order. After all modes it visits retained initial conditions
+in entry order. A default elided `initial` binding contributes no visit,
+including when the source explicitly wrote the default. The exact construct
+region is the model declaration occurrence's region for initial conditions,
+the mode declaration occurrence's region for invariants and rates, and the
+transition container occurrence's region of the selected transition clause
+for its guard and reset values. Each slot walks its checked term after
+substitution in depth-first postorder, visiting operands in increasing child
+position and counting each incoming use, including repeated edges to a shared
+node. A call walks its arguments and does not enter its callee. Each literal
+and application visit, including a conditional application, contributes one
+`expression` occurrence at that exact region. A bare variable reference
+ends at its parameter node and contributes no use row. Parameter declaration
+rows, construct container rows and inline metadata contribute no term
+visits. When resolving locations for a selected hybrid model, the reader
+SHALL count the expected visits for each term node in each exact construct
+region and require the same number of that node's `expression` occurrences
+whose source-map entries name that exact source document and byte interval.
+The nth visit in walk order selects the nth matching row in ascending
+ordinal order and returns its admitted ordinal. The inverse lookup uses the
+same association. Ordinals need not start at zero or be consecutive within
+the region. If the counts differ, the reader SHALL refuse the selected read
+as a malformed package with the reader-local typed cause
+`hybrid-occurrence-count`, identifying the term node, construct region,
+expected count and observed count. The walk and comparison use the original
+caller allowance and cancellation, with the first stop preserved. A
+row-bearing visit, a bare variable use and a slot with no retained use are
+distinct. These joins use the existing node occurrences and source map.
+
 **Authored temporal interval members.** The producer SHALL retain each authored
 temporal interval through the existing source-map and consuming-use carriers.
 The `formula` row continues to select the whole operator expression; it SHALL
@@ -8108,6 +8141,9 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-676 | A covered occurrence with no finite bounds carries an admitted empty `bounds` group. Missing carrier, array, group and finite row give their specified refusals. Substituting a population outside the exact authority set, duplicating a population, or linking a valid node whose type or maximum differs from the entry's own authority refuses at the offending entry. Two distinct eligible populations may have the same type and maximum. Reversing their complete rows still admits and the typed read returns the supplied order. Separately, the source/package control compares checker-authored bound order independently of FR-825 record order. | Test |
 | FR-322-AC-677 | The required census accounts for every admitted population of a standalone temporal clause or a state constraint at its exact occurrence and distinguishes finite from unbounded declarations. Deleting a population from the census, deleting the census group, or removing a bound link while keeping its finite declaration refuses. Changing a census declaration to unbounded and removing its link admits when all other joins hold, recording a different package contract. An invariant and a constraint with equal conditions have separate bound groups and authority. The constraint has no FR-825 requirement record. | Test |
 | FR-322-AC-678 | With distinct emitting-unit and selected-model identities, all admitted executable candidate body and guard handles receive their checker name, including a body with no terms. The typed read gives the selected body or guard's original location, and base and override produce different results. Deleting all term rows of a body or guard with terms refuses at `/checked_term_data/body_locations` and names the handle and its independently stored name. Wrong handles, swapped names, extra rows and duplicate term keys refuse. A foreign body reaches an emitting-package application twice and shares it with another function. All three visits require distinct rows and retain their owners' ranks and paths. A dependency listed beside that edge and a reference to an application with a third package key each contribute no visit to that body. Removing an eligible visit refuses even with the excluded dependencies present. | Test |
+| FR-322-AC-679 | In the two-variable `Braking` model, the source and package reads return the same node, role, ordinal and construct region for each rational-zero use in `Moving`'s invariant and rate of `a`, its transition's guard and first reset value, and `Stopped`'s invariant and both rates. The ordinals are distinct within each construct and increase in the listed slot order. | Test |
+| FR-322-AC-680 | Remove the highest-ordinal rational-zero occurrence of that `Braking` package from both the node's occurrences and the source map. With the remaining occurrence keys still valid, the selected hybrid read refuses with `hybrid-occurrence-count` for the rational-zero node in `Stopped`, expected three and observed two. | Test |
+| FR-322-AC-681 | In that `Braking` package, exchange the first `Moving` mode zero's occurrence ordinal with the last `Stopped` mode zero's ordinal in the source map and restore canonical row order. The node's occurrence set and the two regions' row counts are equal to the original package's. The selected read associates `Moving`'s invariant zero with the ordinal previously used for its rate of `a`. | Test |
 
 
 ### FR-322-AC-467
