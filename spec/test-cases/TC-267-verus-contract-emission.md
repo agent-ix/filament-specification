@@ -68,8 +68,9 @@ selection and relation fixed except where a vector changes them.
 For each supported authored clause, the emitted clause corresponds exactly
 to that bound FSL clause. Inspect the representation checks separately.
 For VER-02 and VER-05, entry range membership includes both 0 and 1000,
-and exit membership is proved as an obligation. An authored precondition
-or invariant supplies no premise for these vectors. The Rust target is
+and both emit and check the exit-membership obligation. VER-02 discharges
+it. VER-05 fails it when entry 1000 becomes exit 1001. An authored
+precondition or invariant supplies no premise for these vectors. The Rust target is
 the named implementation function, and Verus uses the AD-010 provider
 contract.
 A refuted clause returns a replayable counterexample. VER-04 and VER-05 do
