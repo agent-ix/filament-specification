@@ -25119,6 +25119,97 @@ fn every_positive_fixture_names_and_binds_each_claim_occurrence_of_each_temporal
     assert!(with_clauses >= 6, "the published clause fixtures all carry rows: {with_clauses}");
 }
 
+/// FR-322 requires explicit population-group coverage for every local clause claim,
+/// including clauses with no bounds or domains. An absent group is not equivalent to
+/// an explicitly empty group.
+#[trace("TC-233", "FR-322-AC-288")]
+#[test]
+fn every_positive_clause_occurrence_has_its_population_groups() {
+    let groups_are_complete = |package: &Value| {
+        let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
+        let term_data = &package["checked_term_data"];
+        let mut expected_bounds = 0;
+        let mut expected_domains = 0;
+        for node in nodes.iter().filter(|node| {
+            matches!(node["semantic_form"].as_str(), Some("state_clause" | "temporal_clause"))
+        }) {
+            let is_temporal = node["semantic_form"] == "temporal_clause";
+            for _ in node["occurrences"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|row| row["role"] == "claim")
+            {
+                expected_bounds += 1;
+                if is_temporal {
+                    expected_domains += 1;
+                }
+            }
+        }
+        let bounds = term_data["clause_population_bounds"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        let domains = term_data["clause_population_domains"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        expected_bounds == bounds.len()
+            && expected_domains == domains.len()
+            && bounds.iter().chain(&domains).all(|row| {
+                row["occurrence"]["role"] == "claim"
+                    && row["occurrence"]["ordinal"].as_u64().is_some()
+                    && row["clause"].is_object()
+            })
+    };
+
+    let positives = published_positive_packages();
+    let mut with_clauses = 0;
+    let mut first_temporal = None;
+    for (name, package) in positives {
+        let has_clause = package["semantic_graph"]["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|node| {
+                matches!(
+                    node["semantic_form"].as_str(),
+                    Some("state_clause" | "temporal_clause")
+                )
+            });
+        assert!(groups_are_complete(&package), "{name}: every clause occurrence has explicit groups");
+        if has_clause {
+            with_clauses += 1;
+        }
+        if first_temporal.is_none()
+            && package["semantic_graph"]["nodes"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|node| node["semantic_form"] == "temporal_clause")
+        {
+            first_temporal = Some(package);
+        }
+    }
+    assert!(with_clauses >= 7, "the published clause fixtures carry population groups: {with_clauses}");
+
+    let mut missing = first_temporal
+        .as_ref()
+        .expect("a temporal clause fixture")
+        .clone();
+    missing["checked_term_data"]["clause_population_bounds"]
+        .as_array_mut()
+        .unwrap()
+        .remove(0);
+    assert!(!groups_are_complete(&missing), "removing a bounds group refuses the package");
+    let mut missing = first_temporal.unwrap();
+    missing["checked_term_data"]["clause_population_domains"]
+        .as_array_mut()
+        .unwrap()
+        .remove(0);
+    assert!(!groups_are_complete(&missing), "removing a domains group refuses the package");
+}
+
 const TIMED_CLOCK_ROW_VECTORS: &str =
     include_str!("../proposals/checked-package-v2/timed-clock-no-row-vectors.json");
 

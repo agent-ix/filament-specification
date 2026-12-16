@@ -6,8 +6,134 @@
     }
   ],
   "checked_term_data": {
-    "clause_population_bounds": [],
-    "clause_population_domains": [],
+    "clause_population_bounds": [
+      {
+        "clause": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "state",
+            "state_clause",
+            {
+              "operand": 4
+            },
+            {
+              "operand": 5
+            },
+            {
+              "operand": 6
+            },
+            "filament.op.state.clause",
+            "state_clause",
+            {
+              "operand": 3
+            }
+          ]
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "bounds": []
+      },
+      {
+        "clause": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "state",
+            "state_clause",
+            {
+              "operand": 6
+            },
+            {
+              "operand": 7
+            },
+            {
+              "operand": 8
+            },
+            "filament.op.state.clause",
+            "state_clause",
+            {
+              "operand": 5
+            }
+          ]
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "bounds": []
+      },
+      {
+        "clause": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "temporal",
+            "temporal_clause",
+            {
+              "operand": 5
+            },
+            {
+              "operand": 0
+            },
+            "model-steps",
+            "kind",
+            "origin",
+            {
+              "operand": 6
+            },
+            "filament.op.temporal.clause",
+            "filament.temporal.event-position.false-extension/v1",
+            "temporal",
+            {
+              "operand": 4
+            }
+          ]
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "bounds": []
+      }
+    ],
+    "clause_population_domains": [
+      {
+        "clause": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "temporal",
+            "temporal_clause",
+            {
+              "operand": 5
+            },
+            {
+              "operand": 0
+            },
+            "model-steps",
+            "kind",
+            "origin",
+            {
+              "operand": 6
+            },
+            "filament.op.temporal.clause",
+            "filament.temporal.event-position.false-extension/v1",
+            "temporal",
+            {
+              "operand": 4
+            }
+          ]
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "domains": []
+      }
+    ],
     "body_locations": [],
     "dispatch_tables": [],
     "equality_decisions": [],
