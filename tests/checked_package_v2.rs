@@ -25128,21 +25128,22 @@ fn every_positive_clause_occurrence_has_its_population_groups() {
     let groups_are_complete = |package: &Value| {
         let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
         let term_data = &package["checked_term_data"];
-        let mut expected_bounds = 0;
-        let mut expected_domains = 0;
+        let mut expected_bounds = Vec::new();
+        let mut expected_domains = Vec::new();
         for node in nodes.iter().filter(|node| {
             matches!(node["semantic_form"].as_str(), Some("state_clause" | "temporal_clause"))
         }) {
             let is_temporal = node["semantic_form"] == "temporal_clause";
-            for _ in node["occurrences"]
+            for occurrence in node["occurrences"]
                 .as_array()
                 .unwrap()
                 .iter()
                 .filter(|row| row["role"] == "claim")
             {
-                expected_bounds += 1;
+                let key = (node["node_id"].clone(), occurrence.clone());
+                expected_bounds.push(key.clone());
                 if is_temporal {
-                    expected_domains += 1;
+                    expected_domains.push(key);
                 }
             }
         }
@@ -25154,13 +25155,17 @@ fn every_positive_clause_occurrence_has_its_population_groups() {
             .as_array()
             .cloned()
             .unwrap_or_default();
-        expected_bounds == bounds.len()
-            && expected_domains == domains.len()
-            && bounds.iter().chain(&domains).all(|row| {
-                row["occurrence"]["role"] == "claim"
-                    && row["occurrence"]["ordinal"].as_u64().is_some()
-                    && row["clause"].is_object()
-            })
+        let keys = |rows: &[Value]| {
+            rows.iter()
+                .map(|row| (row["clause"].clone(), row["occurrence"].clone()))
+                .collect::<Vec<_>>()
+        };
+        let actual_bounds = keys(&bounds);
+        let actual_domains = keys(&domains);
+        expected_bounds.len() == actual_bounds.len()
+            && expected_bounds.iter().all(|key| actual_bounds.contains(key))
+            && expected_domains.len() == actual_domains.len()
+            && expected_domains.iter().all(|key| actual_domains.contains(key))
     };
 
     let positives = published_positive_packages();

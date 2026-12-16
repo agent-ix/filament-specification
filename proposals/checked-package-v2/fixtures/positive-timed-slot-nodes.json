@@ -15,22 +15,22 @@
             "temporal",
             "temporal_clause",
             {
-              "operand": 5
+              "node": 27
             },
             {
-              "operand": 0
+              "node": 23
             },
             "model-steps",
             "kind",
             "origin",
             {
-              "operand": 6
+              "node": 29
             },
             "filament.op.temporal.clause",
             "filament.temporal.event-position.false-extension/v1",
             "temporal",
             {
-              "operand": 4
+              "node": 0
             }
           ]
         },
@@ -50,22 +50,22 @@
             "temporal",
             "temporal_clause",
             {
-              "operand": 5
+              "node": 27
             },
             {
-              "operand": 0
+              "node": 23
             },
             "model-steps",
             "kind",
             "origin",
             {
-              "operand": 6
+              "node": 29
             },
             "filament.op.temporal.clause",
             "filament.temporal.event-position.false-extension/v1",
             "temporal",
             {
-              "operand": 4
+              "node": 0
             }
           ]
         },

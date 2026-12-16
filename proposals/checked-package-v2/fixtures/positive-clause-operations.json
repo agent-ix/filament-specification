@@ -15,18 +15,18 @@
             "state",
             "state_clause",
             {
-              "operand": 4
+              "node": 12
             },
             {
-              "operand": 5
+              "node": 10
             },
             {
-              "operand": 6
+              "node": 1
             },
             "filament.op.state.clause",
             "state_clause",
             {
-              "operand": 3
+              "node": 0
             }
           ]
         },
@@ -44,18 +44,18 @@
             "state",
             "state_clause",
             {
-              "operand": 6
+              "node": 12
             },
             {
-              "operand": 7
+              "node": 14
             },
             {
-              "operand": 8
+              "node": 1
             },
             "filament.op.state.clause",
             "state_clause",
             {
-              "operand": 5
+              "node": 0
             }
           ]
         },
@@ -73,22 +73,22 @@
             "temporal",
             "temporal_clause",
             {
-              "operand": 5
+              "node": 12
             },
             {
-              "operand": 0
+              "node": 9
             },
             "model-steps",
             "kind",
             "origin",
             {
-              "operand": 6
+              "node": 18
             },
             "filament.op.temporal.clause",
             "filament.temporal.event-position.false-extension/v1",
             "temporal",
             {
-              "operand": 4
+              "node": 0
             }
           ]
         },
@@ -108,22 +108,22 @@
             "temporal",
             "temporal_clause",
             {
-              "operand": 5
+              "node": 12
             },
             {
-              "operand": 0
+              "node": 9
             },
             "model-steps",
             "kind",
             "origin",
             {
-              "operand": 6
+              "node": 18
             },
             "filament.op.temporal.clause",
             "filament.temporal.event-position.false-extension/v1",
             "temporal",
             {
-              "operand": 4
+              "node": 0
             }
           ]
         },

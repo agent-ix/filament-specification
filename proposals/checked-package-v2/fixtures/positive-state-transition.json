@@ -15,21 +15,21 @@
             "state",
             "state_clause",
             {
-              "operand": 7
+              "node": 5
             },
             {
-              "operand": 8
+              "node": 6
             },
             {
-              "operand": 9
+              "node": 11
             },
             {
-              "operand": 10
+              "node": 8
             },
             "filament.op.state.clause",
             "state_clause",
             {
-              "operand": 3
+              "node": 0
             }
           ]
         },
@@ -47,21 +47,21 @@
             "state",
             "state_clause",
             {
-              "operand": 8
+              "node": 5
             },
             {
-              "operand": 6
+              "node": 6
             },
             {
-              "operand": 9
+              "node": 11
             },
             {
-              "operand": 10
+              "node": 9
             },
             "filament.op.state.clause",
             "state_clause",
             {
-              "operand": 3
+              "node": 0
             }
           ]
         },
