@@ -1,0 +1,399 @@
+[
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "constraint",
+      "node": "Pay::Done"
+    },
+    "verdict": "pending"
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "causal-order",
+      "node": "Pay::Main::C -> Pay::Main::Paid"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      0,
+      8
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "enabledness",
+      "node": "Pay::Main::C"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      8
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "constraint",
+      "node": "Pay::Main::C"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      8
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "enabledness",
+      "node": "Pay::Main::Fail"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      5
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "constraint",
+      "node": "Pay::Main::Fail"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      5
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "enabledness",
+      "node": "Pay::Main::Paid"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      0
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "enabledness",
+      "node": "Pay::Main::Paid"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      1
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "enabledness",
+      "node": "Pay::Main::Paid"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      2
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "enabledness",
+      "node": "Pay::Main::Paid"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      3
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "enabledness",
+      "node": "Pay::Main::Paid"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      4
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "enabledness",
+      "node": "Pay::Main::Paid"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      6
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "enabledness",
+      "node": "Pay::Main::Paid"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      7
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "constraint",
+      "node": "Pay::Main::Paid"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      0
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "window",
+      "node": "Pay::Main::Paid"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      1
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "window",
+      "node": "Pay::Main::Paid"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      2
+    ]
+  },
+  {
+    "basis": "observed",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "window",
+      "node": "Pay::Main::Paid"
+    },
+    "verdict": "satisfied",
+    "witness": [
+      7
+    ]
+  },
+  {
+    "attempt_outcomes": [
+      {
+        "observation": 1,
+        "outcome": "failed"
+      },
+      {
+        "observation": 2,
+        "outcome": "successful"
+      },
+      {
+        "observation": 7,
+        "outcome": "successful"
+      }
+    ],
+    "basis": "observed",
+    "cause": "unexpected",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "compensation",
+      "node": "Pay::Main::Paid"
+    },
+    "verdict": "violated",
+    "violations": [
+      "retry-bound-exceeded"
+    ],
+    "witness": [
+      0,
+      1,
+      2,
+      4,
+      7
+    ]
+  },
+  {
+    "basis": "observed",
+    "cause": "missing",
+    "obligation": {
+      "instance": {
+        "authority": "test/workflow",
+        "identity": [
+          119,
+          45,
+          49
+        ],
+        "kind": "workflow-instance"
+      },
+      "kind": "closure"
+    },
+    "verdict": "violated"
+  }
+]

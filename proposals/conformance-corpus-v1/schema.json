@@ -93,6 +93,61 @@
         {"if": {"not": {"properties": {"verdict": {"const": "pending"}}}}, "then": {"not": {"required": ["awaiting"]}}}
       ]
     },
+    "RecordingRetainedObligation": {
+      "description": "Known obligation rows retained under the FR-059-AC-21 typed lifecycle-evidence refusal. The complete raw row set is preserved in order, including lifecycle-unavailable rows that may be pending without a witness.",
+      "type": "object",
+      "required": ["obligation", "verdict", "basis"],
+      "properties": {
+        "obligation": {
+          "type": "object",
+          "required": ["kind"],
+          "properties": {
+            "kind": {"enum": ["channel-premise", "window", "compensation", "enabledness", "constraint", "causal-order", "closure"]},
+            "node": {"$ref": "#/$defs/Nonempty"},
+            "instance": {"$ref": "#/$defs/RecordingWorkflowInstance"}
+          },
+          "additionalProperties": false,
+          "allOf": [
+            {"if": {"properties": {"kind": {"const": "closure"}}}, "then": {"required": ["instance"], "not": {"required": ["node"]}},
+             "else": {"required": ["node"], "allOf": [
+               {"if": {"properties": {"kind": {"const": "channel-premise"}}}, "then": {"not": {"required": ["instance"]}}, "else": {"required": ["instance"]}}
+             ]}}
+          ]
+        },
+        "verdict": {"enum": ["satisfied", "violated", "pending"]},
+        "cause": {"enum": ["unexpected", "missing", "misordered", "duplicated", "wrongly-correlated"]},
+        "basis": {"const": "observed"},
+        "witness": {"type": "array", "uniqueItems": true, "items": {"type": "integer", "minimum": 0, "maximum": 18446744073709551615}},
+        "attempt_outcomes": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/RecordingAttemptOutcome"}},
+        "violations": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["registration-after-commit", "compensation-before-forward-effect", "compensation-after-commit", "retry-bound-exceeded"]}},
+        "awaiting": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["registration", "forward-effect", "compensation-effect", "commit"]}}
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {"if": {"properties": {"obligation": {"properties": {"kind": {"const": "compensation"}}}}}, "then": {"required": ["attempt_outcomes"]}, "else": {"not": {"anyOf": [{"required": ["attempt_outcomes"]}, {"required": ["violations"]}, {"required": ["awaiting"]}]}}},
+        {"if": {"properties": {"verdict": {"const": "violated"}}}, "then": {"required": ["cause"]}, "else": {"not": {"anyOf": [{"required": ["cause"]}, {"required": ["violations"]}]}}},
+        {"if": {"not": {"properties": {"verdict": {"const": "pending"}}}}, "then": {"not": {"required": ["awaiting"]}}}
+      ]
+    },
+    "RecordingRetainedClosure": {
+      "description": "FR-247 closure and exact closure-premise identities retained on the FR-059-AC-21 typed lifecycle-evidence refusal.",
+      "type": "object",
+      "required": ["producer", "state", "premises"],
+      "properties": {
+        "producer": {"const": "recording"},
+        "state": {"enum": ["closed", "open", "incomplete", "contradicted"]},
+        "premises": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "node"],
+            "properties": {"kind": {"enum": ["execution", "branch", "workflow"]}, "node": {"$ref": "#/$defs/Nonempty"}},
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
     "RecordingProjection": {
       "description": "FR-336 comparison value only, after complete outcome and original admitted recording-reference validation. Not an outcome or recording DTO.",
       "type": "object", "required": ["items"], "additionalProperties": false,
@@ -114,7 +169,7 @@
               }
             },
             "record": {
-              "description": "The unchanged original incomplete-input record, or the precisely typed lifecycle-evidence refusal after ordinary raw admission. Evidence provenance, terminal/item diagnostic equality, exact recording DocumentRef and RFC6901 pointer correlation are admitted by the original native owner/shared reader before projection; this shape alone grants no retained-row exception. Ordinary pre-row refusals use the unchanged whole native outcome.",
+              "description": "FR-059-AC-17 covers declined/incomplete-input when activation or fully covered final lifecycle authority is unavailable. FR-059-AC-21 covers typed lifecycle-evidence refusal after ordinary raw admission, including contradictory bindings, and retains known rows at the exact code, cause and locus. Both branches omit global proof and whole instance_recovery. Evidence provenance, terminal/item diagnostic equality, exact recording DocumentRef and RFC6901 pointer correlation are admitted by the original native owner/shared reader before projection; this shape alone grants no retained-row exception. Ordinary pre-row refusals use the unchanged whole native outcome.",
               "oneOf": [
                 {
                   "type": "object",
@@ -221,7 +276,10 @@
                         }
                       },
                       "additionalProperties": false
-                    }
+                    },
+                    "closure": {"$ref": "#/$defs/RecordingRetainedClosure"},
+                    "obligations": {"type": "array", "items": {"$ref": "#/$defs/RecordingRetainedObligation"}},
+                    "recording": {"$ref": "#/$defs/RecordingDocumentIdentity"}
                   },
                   "additionalProperties": false
                 }
