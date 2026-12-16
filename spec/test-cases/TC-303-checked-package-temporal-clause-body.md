@@ -122,8 +122,9 @@ Encode as V2 packages:
    `invalid_package`/`invalid-value` at
    `/semantic_graph/nodes/{n}/body/operation/member/interval/upper`
    (FR-370-AC-3, AC-24). The timed
-   form outside the timed profile and the
-   `null` member refuse `operation-member-mismatch`. Under the timed profile the four end variants and
+   form outside the timed profile and the `null` member refuse
+   `invalid_package`/`operation-member-mismatch` at the temporal operator
+   application. Under the timed profile the four end variants and
    `[1/2,3]` are distinct and admitted, `(3,3]` and `[3,1]` refuse
    `invalid-value` and `[2/4,3]` `invalid_semantic_graph` (FR-370-AC-8).
 7. Each fails the published schema and refuses `invalid_package`/
