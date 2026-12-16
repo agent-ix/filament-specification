@@ -6,8 +6,134 @@
     }
   ],
   "checked_term_data": {
-    "clause_population_bounds": [],
-    "clause_population_domains": [],
+    "clause_population_bounds": [
+      {
+        "clause": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "state",
+            "state_clause",
+            {
+              "node": 12
+            },
+            {
+              "node": 10
+            },
+            {
+              "node": 1
+            },
+            "filament.op.state.clause",
+            "state_clause",
+            {
+              "node": 0
+            }
+          ]
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "bounds": []
+      },
+      {
+        "clause": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "state",
+            "state_clause",
+            {
+              "node": 12
+            },
+            {
+              "node": 14
+            },
+            {
+              "node": 1
+            },
+            "filament.op.state.clause",
+            "state_clause",
+            {
+              "node": 0
+            }
+          ]
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "bounds": []
+      },
+      {
+        "clause": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "temporal",
+            "temporal_clause",
+            {
+              "node": 12
+            },
+            {
+              "node": 9
+            },
+            "model-steps",
+            "kind",
+            "origin",
+            {
+              "node": 18
+            },
+            "filament.op.temporal.clause",
+            "filament.temporal.event-position.false-extension/v1",
+            "temporal",
+            {
+              "node": 0
+            }
+          ]
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "bounds": []
+      }
+    ],
+    "clause_population_domains": [
+      {
+        "clause": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "temporal",
+            "temporal_clause",
+            {
+              "node": 12
+            },
+            {
+              "node": 9
+            },
+            "model-steps",
+            "kind",
+            "origin",
+            {
+              "node": 18
+            },
+            "filament.op.temporal.clause",
+            "filament.temporal.event-position.false-extension/v1",
+            "temporal",
+            {
+              "node": 0
+            }
+          ]
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "domains": []
+      }
+    ],
     "body_locations": [],
     "dispatch_tables": [],
     "equality_decisions": [],
@@ -2902,6 +3028,667 @@
             "model_root"
           ]
         }
+      },
+      {
+        "node_id": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "scalar_type",
+            "string"
+          ]
+        },
+        "schema_version": "filament.checked-semantic-graph/v2",
+        "node_tag": "scalar_type",
+        "semantic_form": "string",
+        "semantic_type": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "scalar_type",
+            "string"
+          ]
+        },
+        "dependencies": [],
+        "occurrences": [
+          {
+            "role": "generated",
+            "ordinal": 0
+          }
+        ],
+        "body": {
+          "term": "aggregate",
+          "members": []
+        }
+      },
+      {
+        "node_id": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "claim",
+            "operation_contract",
+            {
+              "operand": 4
+            },
+            "claim",
+            "0",
+            "bound",
+            {
+              "operand": 3
+            },
+            "invariant",
+            "true",
+            "operation",
+            "none",
+            "objects",
+            "1",
+            {
+              "operand": 1
+            },
+            "populations",
+            "1",
+            "population",
+            {
+              "operand": 1
+            },
+            "0",
+            "none",
+            "extent",
+            "unbounded",
+            "1",
+            "population",
+            {
+              "operand": 1
+            },
+            "0",
+            "population"
+          ]
+        },
+        "schema_version": "filament.checked-semantic-graph/v2",
+        "node_tag": "claim",
+        "semantic_form": "operation_contract",
+        "semantic_type": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "scalar_type",
+            "boolean"
+          ]
+        },
+        "dependencies": [
+          {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "Config",
+              "ConfigVersion"
+            ]
+          },
+          {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "scalar_type",
+              "boolean"
+            ]
+          },
+          {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "state",
+              "state_clause",
+              {
+                "operand": 0
+              },
+              {
+                "operand": 1
+              },
+              {
+                "operand": 2
+              },
+              "filament.op.state.clause",
+              "state_clause",
+              {
+                "operand": 3
+              }
+            ]
+          }
+        ],
+        "occurrences": [
+          {
+            "role": "generated",
+            "ordinal": 0
+          }
+        ],
+        "body": {
+          "term": "aggregate",
+          "members": [
+            {
+              "name": "claim",
+              "term": "binding",
+              "value": {
+                "term": "reference",
+                "target": {
+                  "ordinal": 0,
+                  "package": "example",
+                  "path": [
+                    "state",
+                    "state_clause",
+                    {
+                      "operand": 0
+                    },
+                    {
+                      "operand": 1
+                    },
+                    {
+                      "operand": 2
+                    },
+                    "filament.op.state.clause",
+                    "state_clause",
+                    {
+                      "operand": 3
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "occurrence",
+              "term": "binding",
+              "value": {
+                "term": "aggregate",
+                "members": [
+                  {
+                    "name": "role",
+                    "term": "binding",
+                    "value": {
+                      "term": "literal",
+                      "type": {
+                        "ordinal": 0,
+                        "package": "example",
+                        "path": [
+                          "scalar_type",
+                          "string"
+                        ]
+                      },
+                      "value_kind": "string",
+                      "value": "claim"
+                    }
+                  },
+                  {
+                    "name": "ordinal",
+                    "term": "binding",
+                    "value": {
+                      "term": "literal",
+                      "type": {
+                        "ordinal": 0,
+                        "package": "example",
+                        "path": [
+                          "scalar_type",
+                          "integer"
+                        ]
+                      },
+                      "value_kind": "integer",
+                      "value": 0
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "name": "result_bound",
+              "term": "binding",
+              "value": {
+                "term": "reference",
+                "target": {
+                  "ordinal": 0,
+                  "package": "example",
+                  "path": [
+                    "scalar_type",
+                    "boolean"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "invariant",
+              "term": "binding",
+              "value": {
+                "term": "literal",
+                "type": {
+                  "ordinal": 0,
+                  "package": "example",
+                  "path": [
+                    "scalar_type",
+                    "boolean"
+                  ]
+                },
+                "value_kind": "boolean",
+                "value": true
+              }
+            },
+            {
+              "name": "operation",
+              "term": "binding",
+              "value": {
+                "term": "aggregate",
+                "members": []
+              }
+            },
+            {
+              "name": "model_objects",
+              "term": "binding",
+              "value": {
+                "term": "aggregate",
+                "members": [
+                  {
+                    "term": "reference",
+                    "target": {
+                      "ordinal": 0,
+                      "package": "example",
+                      "path": [
+                        "Config",
+                        "ConfigVersion"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "name": "populations",
+              "term": "binding",
+              "value": {
+                "term": "aggregate",
+                "members": [
+                  {
+                    "term": "aggregate",
+                    "members": [
+                      {
+                        "name": "member_type",
+                        "term": "binding",
+                        "value": {
+                          "term": "reference",
+                          "target": {
+                            "ordinal": 0,
+                            "package": "example",
+                            "path": [
+                              "Config",
+                              "ConfigVersion"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "name": "ordinal",
+                        "term": "binding",
+                        "value": {
+                          "term": "literal",
+                          "type": {
+                            "ordinal": 0,
+                            "package": "example",
+                            "path": [
+                              "scalar_type",
+                              "integer"
+                            ]
+                          },
+                          "value_kind": "integer",
+                          "value": 0
+                        }
+                      },
+                      {
+                        "name": "maximum",
+                        "term": "binding",
+                        "value": {
+                          "term": "aggregate",
+                          "members": []
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "node_id": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "claim",
+            "operation_contract",
+            {
+              "operand": 7
+            },
+            "claim",
+            "0",
+            "bound",
+            {
+              "operand": 3
+            },
+            "invariant",
+            "false",
+            "operation",
+            {
+              "operand": 1
+            },
+            "objects",
+            "1",
+            {
+              "operand": 4
+            },
+            "populations",
+            "1",
+            "population",
+            {
+              "operand": 4
+            },
+            "0",
+            "none",
+            "extent",
+            "unbounded",
+            "1",
+            "population",
+            {
+              "operand": 4
+            },
+            "0",
+            "population"
+          ]
+        },
+        "schema_version": "filament.checked-semantic-graph/v2",
+        "node_tag": "claim",
+        "semantic_form": "operation_contract",
+        "semantic_type": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "scalar_type",
+            "boolean"
+          ]
+        },
+        "dependencies": [
+          {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "Config",
+              "ConfigVersion"
+            ]
+          },
+          {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "scalar_type",
+              "boolean"
+            ]
+          },
+          {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "state",
+              "operation_anchor",
+              "context",
+              {
+                "operand": 4
+              },
+              "operation",
+              {
+                "operand": 5
+              },
+              "attemptUpdate",
+              "frame",
+              {
+                "operand": 6
+              }
+            ]
+          },
+          {
+            "ordinal": 0,
+            "package": "example",
+            "path": [
+              "state",
+              "state_clause",
+              {
+                "operand": 0
+              },
+              {
+                "operand": 1
+              },
+              {
+                "operand": 2
+              },
+              "filament.op.state.clause",
+              "state_clause",
+              {
+                "operand": 3
+              }
+            ]
+          }
+        ],
+        "occurrences": [
+          {
+            "role": "generated",
+            "ordinal": 1
+          }
+        ],
+        "body": {
+          "term": "aggregate",
+          "members": [
+            {
+              "name": "claim",
+              "term": "binding",
+              "value": {
+                "term": "reference",
+                "target": {
+                  "ordinal": 0,
+                  "package": "example",
+                  "path": [
+                    "state",
+                    "state_clause",
+                    {
+                      "operand": 0
+                    },
+                    {
+                      "operand": 1
+                    },
+                    {
+                      "operand": 2
+                    },
+                    "filament.op.state.clause",
+                    "state_clause",
+                    {
+                      "operand": 3
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "occurrence",
+              "term": "binding",
+              "value": {
+                "term": "aggregate",
+                "members": [
+                  {
+                    "name": "role",
+                    "term": "binding",
+                    "value": {
+                      "term": "literal",
+                      "type": {
+                        "ordinal": 0,
+                        "package": "example",
+                        "path": [
+                          "scalar_type",
+                          "string"
+                        ]
+                      },
+                      "value_kind": "string",
+                      "value": "claim"
+                    }
+                  },
+                  {
+                    "name": "ordinal",
+                    "term": "binding",
+                    "value": {
+                      "term": "literal",
+                      "type": {
+                        "ordinal": 0,
+                        "package": "example",
+                        "path": [
+                          "scalar_type",
+                          "integer"
+                        ]
+                      },
+                      "value_kind": "integer",
+                      "value": 0
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "name": "result_bound",
+              "term": "binding",
+              "value": {
+                "term": "reference",
+                "target": {
+                  "ordinal": 0,
+                  "package": "example",
+                  "path": [
+                    "scalar_type",
+                    "boolean"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "invariant",
+              "term": "binding",
+              "value": {
+                "term": "literal",
+                "type": {
+                  "ordinal": 0,
+                  "package": "example",
+                  "path": [
+                    "scalar_type",
+                    "boolean"
+                  ]
+                },
+                "value_kind": "boolean",
+                "value": false
+              }
+            },
+            {
+              "name": "operation",
+              "term": "binding",
+              "value": {
+                "term": "reference",
+                "target": {
+                  "ordinal": 0,
+                  "package": "example",
+                  "path": [
+                    "state",
+                    "operation_anchor",
+                    "context",
+                    {
+                      "operand": 4
+                    },
+                    "operation",
+                    {
+                      "operand": 5
+                    },
+                    "attemptUpdate",
+                    "frame",
+                    {
+                      "operand": 6
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "model_objects",
+              "term": "binding",
+              "value": {
+                "term": "aggregate",
+                "members": [
+                  {
+                    "term": "reference",
+                    "target": {
+                      "ordinal": 0,
+                      "package": "example",
+                      "path": [
+                        "Config",
+                        "ConfigVersion"
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "name": "populations",
+              "term": "binding",
+              "value": {
+                "term": "aggregate",
+                "members": [
+                  {
+                    "term": "aggregate",
+                    "members": [
+                      {
+                        "name": "member_type",
+                        "term": "binding",
+                        "value": {
+                          "term": "reference",
+                          "target": {
+                            "ordinal": 0,
+                            "package": "example",
+                            "path": [
+                              "Config",
+                              "ConfigVersion"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "name": "ordinal",
+                        "term": "binding",
+                        "value": {
+                          "term": "literal",
+                          "type": {
+                            "ordinal": 0,
+                            "package": "example",
+                            "path": [
+                              "scalar_type",
+                              "integer"
+                            ]
+                          },
+                          "value_kind": "integer",
+                          "value": 0
+                        }
+                      },
+                      {
+                        "name": "maximum",
+                        "term": "binding",
+                        "value": {
+                          "term": "aggregate",
+                          "members": []
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
       }
     ],
     "operand_rows": [
@@ -3017,7 +3804,25 @@
         24,
         21
       ],
-      []
+      [],
+      [],
+      [
+        12,
+        10,
+        1,
+        0,
+        15
+      ],
+      [
+        12,
+        14,
+        1,
+        0,
+        10,
+        9,
+        13,
+        16
+      ]
     ]
   },
   "source_map": [
@@ -3807,6 +4612,144 @@
         }
       ],
       "role": "generated"
+    },
+    {
+      "node_id": {
+        "ordinal": 0,
+        "package": "example",
+        "path": [
+          "scalar_type",
+          "string"
+        ]
+      },
+      "ordinal": 0,
+      "role": "generated",
+      "regions": [
+        {
+          "end": 113,
+          "source": {
+            "authority": "agent-ix",
+            "identity": "example"
+          },
+          "start": 112
+        }
+      ]
+    },
+    {
+      "node_id": {
+        "ordinal": 0,
+        "package": "example",
+        "path": [
+          "claim",
+          "operation_contract",
+          {
+            "node": 15
+          },
+          "claim",
+          "0",
+          "bound",
+          {
+            "node": 0
+          },
+          "invariant",
+          "true",
+          "operation",
+          "none",
+          "objects",
+          "1",
+          {
+            "node": 10
+          },
+          "populations",
+          "1",
+          "population",
+          {
+            "node": 10
+          },
+          "0",
+          "none",
+          "extent",
+          "unbounded",
+          "1",
+          "population",
+          {
+            "node": 10
+          },
+          "0",
+          "population"
+        ]
+      },
+      "ordinal": 0,
+      "regions": [
+        {
+          "end": 113,
+          "source": {
+            "authority": "agent-ix",
+            "identity": "example"
+          },
+          "start": 112
+        }
+      ],
+      "role": "generated"
+    },
+    {
+      "node_id": {
+        "ordinal": 0,
+        "package": "example",
+        "path": [
+          "claim",
+          "operation_contract",
+          {
+            "node": 16
+          },
+          "claim",
+          "0",
+          "bound",
+          {
+            "node": 0
+          },
+          "invariant",
+          "false",
+          "operation",
+          {
+            "node": 14
+          },
+          "objects",
+          "1",
+          {
+            "node": 10
+          },
+          "populations",
+          "1",
+          "population",
+          {
+            "node": 10
+          },
+          "0",
+          "none",
+          "extent",
+          "unbounded",
+          "1",
+          "population",
+          {
+            "node": 10
+          },
+          "0",
+          "population"
+        ]
+      },
+      "ordinal": 1,
+      "regions": [
+        {
+          "end": 115,
+          "source": {
+            "authority": "agent-ix",
+            "identity": "example"
+          },
+          "start": 114
+        }
+      ],
+      "role": "generated"
     }
   ],
   "temporal_bindings": [
@@ -3887,6 +4830,198 @@
       },
       "name": "Clause0",
       "occurrence": 0
+    }
+  ],
+  "requirement_items": [
+    {
+      "claim": {
+        "node": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "state",
+            "state_clause",
+            {
+              "node": 12
+            },
+            {
+              "node": 10
+            },
+            {
+              "node": 1
+            },
+            "filament.op.state.clause",
+            "state_clause",
+            {
+              "node": 0
+            }
+          ]
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        }
+      },
+      "extent": {
+        "classification": "unbounded",
+        "domains": [
+          {
+            "domain": {
+              "type": "population",
+              "member_type": {
+                "ordinal": 0,
+                "package": "example",
+                "path": [
+                  "Config",
+                  "ConfigVersion"
+                ]
+              },
+              "ordinal": 0
+            },
+            "kind": "population"
+          }
+        ]
+      },
+      "kind": "operation-contract",
+      "record": {
+        "ordinal": 0,
+        "package": "example",
+        "path": [
+          "claim",
+          "operation_contract",
+          {
+            "node": 15
+          },
+          "claim",
+          "0",
+          "bound",
+          {
+            "node": 0
+          },
+          "invariant",
+          "true",
+          "operation",
+          "none",
+          "objects",
+          "1",
+          {
+            "node": 10
+          },
+          "populations",
+          "1",
+          "population",
+          {
+            "node": 10
+          },
+          "0",
+          "none",
+          "extent",
+          "unbounded",
+          "1",
+          "population",
+          {
+            "node": 10
+          },
+          "0",
+          "population"
+        ]
+      }
+    },
+    {
+      "claim": {
+        "node": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "state",
+            "state_clause",
+            {
+              "node": 12
+            },
+            {
+              "node": 14
+            },
+            {
+              "node": 1
+            },
+            "filament.op.state.clause",
+            "state_clause",
+            {
+              "node": 0
+            }
+          ]
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        }
+      },
+      "extent": {
+        "classification": "unbounded",
+        "domains": [
+          {
+            "domain": {
+              "type": "population",
+              "member_type": {
+                "ordinal": 0,
+                "package": "example",
+                "path": [
+                  "Config",
+                  "ConfigVersion"
+                ]
+              },
+              "ordinal": 0
+            },
+            "kind": "population"
+          }
+        ]
+      },
+      "kind": "operation-contract",
+      "record": {
+        "ordinal": 0,
+        "package": "example",
+        "path": [
+          "claim",
+          "operation_contract",
+          {
+            "node": 16
+          },
+          "claim",
+          "0",
+          "bound",
+          {
+            "node": 0
+          },
+          "invariant",
+          "false",
+          "operation",
+          {
+            "node": 14
+          },
+          "objects",
+          "1",
+          {
+            "node": 10
+          },
+          "populations",
+          "1",
+          "population",
+          {
+            "node": 10
+          },
+          "0",
+          "none",
+          "extent",
+          "unbounded",
+          "1",
+          "population",
+          {
+            "node": 10
+          },
+          "0",
+          "population"
+        ]
+      }
     }
   ]
 }

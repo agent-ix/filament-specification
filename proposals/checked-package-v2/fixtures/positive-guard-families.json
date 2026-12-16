@@ -6,8 +6,76 @@
     }
   ],
   "checked_term_data": {
-    "clause_population_bounds": [],
-    "clause_population_domains": [],
+    "clause_population_bounds": [
+      {
+        "clause": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "temporal",
+            "temporal_clause",
+            {
+              "node": 27
+            },
+            {
+              "node": 23
+            },
+            "model-steps",
+            "kind",
+            "origin",
+            {
+              "node": 29
+            },
+            "filament.op.temporal.clause",
+            "filament.temporal.event-position.false-extension/v1",
+            "temporal",
+            {
+              "node": 0
+            }
+          ]
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "bounds": []
+      }
+    ],
+    "clause_population_domains": [
+      {
+        "clause": {
+          "ordinal": 0,
+          "package": "example",
+          "path": [
+            "temporal",
+            "temporal_clause",
+            {
+              "node": 27
+            },
+            {
+              "node": 23
+            },
+            "model-steps",
+            "kind",
+            "origin",
+            {
+              "node": 29
+            },
+            "filament.op.temporal.clause",
+            "filament.temporal.event-position.false-extension/v1",
+            "temporal",
+            {
+              "node": 0
+            }
+          ]
+        },
+        "occurrence": {
+          "role": "claim",
+          "ordinal": 0
+        },
+        "domains": []
+      }
+    ],
     "body_locations": [],
     "dispatch_tables": [],
     "equality_decisions": [],

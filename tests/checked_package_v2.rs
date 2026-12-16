@@ -25119,6 +25119,192 @@ fn every_positive_fixture_names_and_binds_each_claim_occurrence_of_each_temporal
     assert!(with_clauses >= 6, "the published clause fixtures all carry rows: {with_clauses}");
 }
 
+/// FR-322 requires explicit population-group coverage for every local clause claim,
+/// including clauses with no bounds or domains. An absent group is not equivalent to
+/// an explicitly empty group.
+#[trace("TC-233", "FR-322-AC-288")]
+#[test]
+fn every_positive_clause_occurrence_has_its_population_groups() {
+    let groups_are_complete = |package: &Value| {
+        let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
+        let term_data = &package["checked_term_data"];
+        let mut expected_bounds = Vec::new();
+        let mut expected_domains = Vec::new();
+        for node in nodes.iter().filter(|node| {
+            matches!(node["semantic_form"].as_str(), Some("state_clause" | "temporal_clause"))
+        }) {
+            let is_temporal = node["semantic_form"] == "temporal_clause";
+            for occurrence in node["occurrences"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|row| row["role"] == "claim")
+            {
+                let key = (node["node_id"].clone(), occurrence.clone());
+                expected_bounds.push(key.clone());
+                if is_temporal {
+                    expected_domains.push(key);
+                }
+            }
+        }
+        let bounds = term_data["clause_population_bounds"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        let domains = term_data["clause_population_domains"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default();
+        let keys = |rows: &[Value]| {
+            rows.iter()
+                .map(|row| (row["clause"].clone(), row["occurrence"].clone()))
+                .collect::<Vec<_>>()
+        };
+        let actual_bounds = keys(&bounds);
+        let actual_domains = keys(&domains);
+        expected_bounds.len() == actual_bounds.len()
+            && expected_bounds.iter().all(|key| actual_bounds.contains(key))
+            && expected_domains.len() == actual_domains.len()
+            && expected_domains.iter().all(|key| actual_domains.contains(key))
+    };
+
+    let positives = published_positive_packages();
+    let mut with_clauses = 0;
+    let mut first_temporal = None;
+    for (name, package) in positives {
+        let has_clause = package["semantic_graph"]["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|node| {
+                matches!(
+                    node["semantic_form"].as_str(),
+                    Some("state_clause" | "temporal_clause")
+                )
+            });
+        assert!(groups_are_complete(&package), "{name}: every clause occurrence has explicit groups");
+        if has_clause {
+            with_clauses += 1;
+        }
+        if first_temporal.is_none()
+            && package["semantic_graph"]["nodes"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|node| node["semantic_form"] == "temporal_clause")
+        {
+            first_temporal = Some(package);
+        }
+    }
+    assert!(with_clauses >= 7, "the published clause fixtures carry population groups: {with_clauses}");
+
+    let mut missing = first_temporal
+        .as_ref()
+        .expect("a temporal clause fixture")
+        .clone();
+    missing["checked_term_data"]["clause_population_bounds"]
+        .as_array_mut()
+        .unwrap()
+        .remove(0);
+    assert!(!groups_are_complete(&missing), "removing a bounds group refuses the package");
+    let mut missing = first_temporal.unwrap();
+    missing["checked_term_data"]["clause_population_domains"]
+        .as_array_mut()
+        .unwrap()
+        .remove(0);
+    assert!(!groups_are_complete(&missing), "removing a domains group refuses the package");
+}
+
+/// FR-322's covered local clauses retain the FR-825 requirement record at the
+/// same claim occurrence, including its operation and receiver population.
+#[trace("TC-2053", "FSpec-FR-825-AC-3", "FR-322-AC-676")]
+#[test]
+fn local_state_clause_occurrences_have_operation_contract_records() {
+    for (name, fixture) in [
+        ("positive-clause-operations", POSITIVE_CLAUSE_OPERATIONS),
+        ("positive-state-transition", POSITIVE_STATE_TRANSITION),
+    ] {
+        let package = parsed_fixture(fixture);
+        let nodes = package["semantic_graph"]["nodes"]
+            .as_array()
+            .expect("semantic graph nodes");
+        let records = package["requirement_items"]
+            .as_array()
+            .expect("local clauses carry requirement records")
+            .iter()
+            .filter(|row| row["kind"] == "operation-contract")
+            .collect::<Vec<_>>();
+        let clauses = nodes
+            .iter()
+            .filter(|node| node["semantic_form"] == "state_clause")
+            .collect::<Vec<_>>();
+        assert_eq!(clauses.len(), 2, "{name}: two local clauses");
+        assert_eq!(
+            records.len(),
+            clauses.len(),
+            "{name}: one operation-contract row per local clause"
+        );
+
+        for clause in clauses {
+            let claim = &clause["node_id"];
+            let occurrence = &clause["occurrences"][0];
+            let matching = records
+                .iter()
+                .filter(|row| {
+                    row["claim"]["node"] == *claim && row["claim"]["occurrence"] == *occurrence
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(matching.len(), 1, "{name}: one FR-825 row for {claim}");
+            let row = matching[0];
+            let record = nodes
+                .iter()
+                .find(|node| node["node_id"] == row["record"])
+                .expect("the requirement row names a graph node");
+            assert_eq!(record["semantic_form"], "operation_contract");
+
+            let members = record["body"]["members"]
+                .as_array()
+                .expect("record bindings");
+            assert_eq!(members[0]["value"]["target"], *claim);
+            assert_eq!(
+                members[2]["value"]["target"],
+                clause["body"]["result_type"],
+                "{name}: the source clause's Boolean result bound"
+            );
+            let invariant = clause["body"]["operation"]["member"]["clause"] == "invariant";
+            assert_eq!(members[3]["value"]["value"], invariant);
+            if invariant {
+                assert_eq!(
+                    members[4]["value"],
+                    json!({"term": "aggregate", "members": []})
+                );
+            } else {
+                assert_eq!(members[4]["value"], clause["body"]["arguments"][1]);
+            }
+            let populations = members[6]["value"]["members"]
+                .as_array()
+                .expect("receiver populations");
+            assert_eq!(populations.len(), 1);
+            let receiver = &populations[0]["members"][0]["value"]["target"];
+            assert_eq!(
+                members[5]["value"]["members"],
+                json!([{"term": "reference", "target": receiver}])
+            );
+            assert_eq!(
+                row["extent"],
+                json!({
+                    "classification": "unbounded",
+                    "domains": [{
+                        "domain": {"type": "population", "member_type": receiver, "ordinal": 0},
+                        "kind": "population"
+                    }]
+                }),
+                "{name}: the extent carries the receiver population"
+            );
+        }
+    }
+}
+
 const TIMED_CLOCK_ROW_VECTORS: &str =
     include_str!("../proposals/checked-package-v2/timed-clock-no-row-vectors.json");
 
