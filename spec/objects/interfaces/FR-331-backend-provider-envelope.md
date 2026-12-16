@@ -223,6 +223,9 @@ checked, unchecked or taken on trust:
 Each value settles `proved` unless the request requires certified proofs
 (below), and `certification` belongs to `proved` alone.
 
+A proof with basis `verus` carries `uncertified` (FR-354). The linked
+first-party verifier has no independent checker for this proof.
+
 A request MAY require certified proofs (FSL FR-1052). Under that
 requirement a proof whose `certification` would be `uncertified` or
 `trusted` SHALL settle `inconclusive` with cause
@@ -487,11 +490,39 @@ for these items with `invalid_result`/`unknown-cause`.
 | FR-331 result | Closed values |
 | --- | --- |
 | `proved` (proof basis) | `exact-value{value, reductions}`, `value-bounds{lower, upper, method, reductions}`, with `exploration: "partial"` and an `upper` of `"infinity"` for a `lower` proof on a partial product, and with `method` `backward-induction{precision_bits}` or `interval-iteration{precision_bits, sweeps}`, `zone-certified`, `exhaustive`, `closed-form{analysis}` with `analysis` `fixed-priority`, `edf` or `amc-rtb`, `bounded-solver{method, horizon, jumps, exhaustive}` and `inductive-solver{method}`, each `method` from FR-193's closed method table ("Solver methods") |
+| `proved` (Verus proof basis) | `verus{function, tool}` |
 | `refuted` (cause) | `undefined-evaluation{where, cause}` |
+| `inconclusive` (Verus cause) | `verus-obligation-unproved` |
 | `measured` (FR-409 cause) | `undefined-evaluation{where, cause}` for `rejected`; `indifference-region` and `undecided-successor` for `undecided` (the latter also where a sampled exponential delay's interval holds no multiple of the delay grid, FR-420) |
 | `inconclusive` (cause) | `certificate-rejected{rule, at}`, `cross-check-disagreement{tool, primary, cross_check}` (FR-349), `replay-parity`, `undecided-successor`, `no-initial-state`, `no-instance`, `sufficient-test-failed`, `solver-inconclusive{trace}`, whose `trace` is the optional FR-193 `HybridTrace`, `insufficient-horizon{horizon, jumps, exhaustive}` (FR-193 "Proof coverage"), `lasso-not-concretized` (a symbolic counterexample with no concrete form: an accepting cycle that does not concretize, FR-416, or a finite `trap` stem that cannot show its final delay, FR-712), `no-admitted-behaviour`, `well-definedness-unchecked`, `fingerprint-collision-bound{bits, seed, key_inputs}` for a completed FR-126 state-key search with no counterexample in fingerprint mode; it carries no proof basis, certification or certificate and never means `proved`; `no-evaluated-case` (FR-190): a completed model-based test run whose every generated case was discarded, so the suite evaluated no case; it carries no basis and no counterexample, the FR-190 record's `cases` gives the discard reasons, and it is not `kani_vacuous_proof`, which says no assignment of the declared types satisfies the premises, a fact about the model rather than about the suite. It is written only in an FR-190 record (and so in a plan step's disposition), and no provider entry carries it; `refuted-ignoring-constraints` (FSL FR-127): a liveness lasso found only after the request explicitly omitted memory fairness constraints; it carries no proof basis and is not a `refuted` result or a standard counterexample; `open-history` (FR-059), a `global-conformance` result over an open or incomplete history; `incomplete-closure-scope` (FR-059), a `global-conformance` result over a recording whose protocol has a fan-out node and whose activated replicated-role population the request does not state; `provider-answer-unconfirmed{premise}`, a `composition` result a provider answered `proved` that the request's own `component-guarantee` settlements do not confirm; written only by the producer's proof guard ("Result entries"), never by a provider; `proof-not-certified{basis, certification}` ("Certification"), written only by the core under a certified-proof requirement, never by a provider |
 | `incomplete` (cause) | `limit-reached{limit, value, setting}` for a reached limit, naming the limit, its configured value and the request setting that raises it; the spill ceiling uses `limit: spill_memory_bytes`, the configured positive ceiling as `value`, and `setting: model_check.spill_memory_ceiling_bytes`; it additionally carries `required`, a positive exact decimal integer string, only for a fixed-N statistical preflight stop (FR-408), and otherwise omits `required`; `required` has no upper bound and matches `[1-9][0-9]*` (no sign or leading zero), so its exact count is not rounded or saturated; `timed-out`, the backend's own wall-clock limit, as a hybrid solver's `max_solver_time` or a provider's overrun of `deadline_ms` ("Hybrid solver budgets" below); `precision-budget{lower, upper}`; `no-estimate{reason}`, `reason` `no-counted-sample` or `no-positive-weight-cycle`, a statistical run that produced no estimate (FR-410), which names no limit because nothing was exhausted; `cancelled{source}` for a cancelled run, `source` the cancellation cause, `requested` when the caller cancels and `deadline` when the caller's deadline ends the run; `idle-tail-undecided{state, reason}`, a statistical sample on a dense idle tail whose reading the provider cannot yet decide over every completion (FR-420 "Undecided completions"), `reason` `timed-formula` or `clock-predicate`; `route-unavailable{reason}` for a required exact route the producer cannot build, with the closed reason `region-mdp`; the cause names the missing route and is not a digital value or `unsupported` |
 | `unsupported` (cause) | `missing-confidence`, `every-scheduler`, `exact-only-form`, `confidence-beyond-precision`, `not-markov{state, transition, post_state_count, post_states}`, `not-stochastic{state, identity}` or `not-stochastic{state, idle_tail}`, `total-above-draw-range{total}`, `zero-weight-component{component}`, `delay-distribution{operation}`, `strict-clock-constraint{locus}`, `zero-delay-cycle{states}`, `timed-form-shape{locus}`, `punctual-interval{locus}`, `stopwatch-required` |
+
+For a completed deductive verification of a named Rust function under
+[FR-350](../../functional/ir-proof/FR-350-emit-verus-contracts.md), the
+closed Verus proof basis is
+`{"type":"verus","function":["store","Version","attempt_update"],"tool":{"name":"verus","version":"<actual version>","options":[]}}`.
+Its required `function` is the authored, resolved FR-451 `RustPath`; the
+example names `store::Version::attempt_update`. Its required `tool` is
+the closed object with `name` exactly `verus`, `version` the exact
+nonempty UTF-8 version observed for the verifier used, and `options` the
+ordered array of effective verifier option argument strings actually used.
+Keep option argument boundaries and repetition. The executable and
+positional inputs are outside this array. The empty array denotes a run
+with no such option arguments. The basis appears only on a linked
+`verus` result for an `operation-contract` item or in the core guard's
+retained `proof-not-certified` cause for that result.
+
+When the linked `verus` backend finishes an `operation-contract` item
+with an undischarged obligation and no replayed counterexample, it SHALL
+settle `inconclusive` with the closed cause object
+`{"type":"verus-obligation-unproved"}`. The record contains no
+counterexample, basis, certification or certificate. Readers SHALL refuse
+either Verus spelling from any other backend, including plugins, with
+`invalid_result`/`unknown-cause` at its type member, using the reading
+order under "Result entries". Readers SHALL refuse a Verus spelling on
+another item kind with `invalid_result`/`invalid-value` at that type
+member.
 
 The `not-markov` cause SHALL carry exactly `type: "not-markov"` and the four
 payload members `state`, `transition`, `post_state_count` and `post_states`.
@@ -570,8 +601,8 @@ package is not emitted, and SHALL write no request frame for it.
 ## Backend tool
 
 Every backend descriptor SHALL carry `tool`, the closed object
-`{name, version}` that names the code which decides the backend's
-results: `name` and `version` are nonempty exact UTF-8 strings. No content
+`{name, version}` that names the code associated with the backend's
+results under the rules below. Its `name` and `version` are nonempty exact UTF-8 strings. No content
 hash of the build inputs is carried; name and version identify the code.
 
 - A backend **fronts an external tool** when any result it gives depends on
@@ -588,19 +619,32 @@ hash of the build inputs is carried; name and version identify the code.
   `fsl-prob` are such engines. Its `name` is the crate that implements the
   engine and its `version` that crate's package version in the producer's
   build.
+- The linked `verus` backend selects its executable per item under
+  [FR-833](../../functional/tooling/FR-833-carry-prove-requests-and-results-as-documents.md).
+  Its descriptor SHALL name the linked adapter, `filament-driver`, at its
+  package version in the producer's build. Building the descriptor does
+  not probe the selected Verus executable. The separate FR-290 item probe
+  establishes the actual verifier and matching Rust toolchain for that
+  run. The run SHALL use that probed selection. A pre-run probe that finds
+  the selected verifier or required toolchain missing or unusable, or finds
+  a version mismatch with the established run selection, settles the
+  FR-290 `tool-unavailable` result. Version-mismatch detail names both
+  the established and observed verifier versions. The executable version
+  and tool options in the Verus proof basis come from the run, never from
+  the adapter's descriptor.
 
 The schema refuses a descriptor without `tool` at every stage, and a
 registry snapshot carries each descriptor exactly as its provider gave it,
 so its `tool` is the provider's.
 
-A provider that fronts an external tool SHALL obtain `tool.version` by
+Except for linked `verus`, a provider that fronts an external tool SHALL obtain `tool.version` by
 querying the executable it will run, each time it builds its descriptor; a
 pure in-process engine's provider takes `version` from the
 producer's build. A
 producer builds its registry, and so every descriptor, afresh at each
 invocation; no external tool's `tool.version` is fixed at compile time or
 kept from one invocation to the next. The FR-290 tool probe of a backend
-that fronts an external tool, after routing and before each run, SHALL read
+that fronts an external tool with its version in the descriptor, after routing and before each run, SHALL read
 the version of the executable it is about to run; when that version differs
 from the descriptor's `tool.version`, the probe fails and the item settles
 `unsupported` with `unsupported_projection`/`tool-unavailable`, whose
@@ -614,7 +658,9 @@ The normative wire of this value is the closed JSON schema
 [`proposals/backend-provider-v1/schema.json`](../../../proposals/backend-provider-v1/schema.json)
 (`urn:filament:backend-provider:v1`), with its positive and adverse vectors in
 [`vectors.json`](../../../proposals/backend-provider-v1/vectors.json). Each
-schema member names its owning requirement. A reader converts from this wire
+schema member names its owning requirement. The Verus basis and cause above
+specify the contract for the upcoming schema and reader implementation.
+A reader converts from this wire
 into its own types (FSL ADR-013 T-7); no shared Rust crate carries these
 types, and no consumer holds a copy of the schema. The schema references the
 checked-package schema for `NodeId`, `Occurrence`, `Rational`
@@ -1205,7 +1251,7 @@ core-only basis is refused `certification-mismatch`.
 
 The Certification table fixes one value from the entry's `basis` and
 `backend` for these proofs: `trusted` for a proof from a backend loaded as a
-plugin (FR-305); `uncertified` for a `bounded-solver` or `inductive-solver` proof and a `reduced`
+plugin (FR-305); `uncertified` for a linked `verus`, `bounded-solver` or `inductive-solver` proof and a `reduced`
 proof with a `symmetry` or `partial-order` reduction; and `certified` for a
 Kani `bounded-proof` and an `exact-value`, `value-bounds`, `zone-certified`,
 `closed-form`, `witnessed` or copy-swap-only `reduced` proof. That value is
@@ -1785,6 +1831,9 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-88 | The Temporal schema admits optional `abstract_subject.protocol` with the existing closed protocol/over/roles/capacities selection and existing role provenance members, rejects unknown nested members and malformed instance or capacity fields, and preserves model-only requests without protocol. Schema admission does not establish declaration ownership or binding equality; the reader checks them under FR-368-AC-28. | Test |
 | FR-331-AC-89 | The request-item schema admits exactly the domain-free composition-root extent in its additive composition-only arm, preserves the existing domainful composition shape, and rejects the same empty-domain extent for every other kind and absent/null/unknown kinds. In the new arm it rejects a true or missing finite-bound flag, missing domains, bounds and extra members; the generic unbounded extent still requires at least one domain. Shape admission does not authorize borrowed domains on a declared FR-491 root. | Test |
 | FR-331-AC-90 | The schema admits closed document references only with nonempty `authority` and `identity`, and closed document entries with those fields plus canonical base64url `bytes`. Either missing/empty/wrong-kind label or an extra member is refused in the document arm. Equal identities with distinct authorities remain distinct references. The separate closed domain-package `{identity, bytes}` arm remains admitted with its existing package identity/byte codec; malformed bytes and extra members refuse. Full-key duplicate, declared-byte ownership and document/domain-package namespace checks belong to the strict reader, not shape admission. | Test |
+| FR-331-AC-91 | A linked Verus `operation-contract` proof admits exactly the `verus` basis with function, actual Verus tool name, version and ordered options, and certification `uncertified`. A wrong certification refuses `certification-mismatch`. Omitting a required basis member or adding a member refuses before consumption. The same basis in a plugin's `trusted` entry refuses `unknown-cause` at `/basis/type`. The certified-proof guard retains the complete basis inside `proof-not-certified`. | Test |
+| FR-331-AC-92 | A linked Verus `operation-contract` result admits the closed `verus-obligation-unproved` cause only on `inconclusive`, with no counterexample, proof basis or certification. An added cause member, that spelling on a `proved` or `refuted` result, or the same cause sent by another backend refuses before consumption. | Test |
+| FR-331-AC-93 | The linked Verus descriptor has tool `filament-driver` and its build version even with no executable present. A routed item whose selected tool is unavailable settles FR-290 `tool-unavailable`. An available tool's different verifier version appears in the run evidence and proof basis, while the descriptor remains the adapter's identity. | Test |
 
 ## Dependencies
 

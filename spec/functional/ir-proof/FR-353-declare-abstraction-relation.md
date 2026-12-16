@@ -85,6 +85,26 @@ relation is emitted in the unbound element's place. Rebinding an element to a
 different implementation representation is an explicit new relation revision;
 it does not silently reinterpret an already-generated contract.
 
+### Resolve the initial Verus target
+
+The generator SHALL resolve the authored operation path and receiver against
+the one Rust library target admitted by
+[FR-833](../tooling/FR-833-carry-prove-requests-and-results-as-documents.md).
+It SHALL resolve the authored field mapping for each field the selected claim
+reads, using that field's effective declaration. A missing field mapping
+within a present object binding receives the same
+`missing_declaration`/`missing-name` refusal as a missing operation
+binding. The diagnostic names the field, its owning model identity and the
+referring locus.
+
+An authored path, receiver or mapped field that resolves to no
+corresponding Rust declaration, resolves ambiguously or has the wrong Rust
+role in the admitted target SHALL refuse `invalid_model_binding`/
+`malformed-declaration` before emission, naming the binding and the
+attempted Rust target. Exact representation for successfully resolved
+integer fields is checked under
+[FR-350](FR-350-emit-verus-contracts.md#initial-verus-delivery).
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -94,6 +114,7 @@ it does not silently reinterpret an already-generated contract.
 | FR-353-AC-3 | Emission onto implementation code referencing a model element with no bound abstraction relation refuses before generation with `missing_declaration`/`missing-name`, naming the unbound element and its owning model identity; the refusal is scoped to that item alone, independent sibling items with resolved bindings are unaffected, and no partial or approximated relation is emitted in its place. | Test (TC-268) |
 | FR-353-AC-4 | Authoring a duplicate binding for a key an existing binding already covers, or a binding that conflicts with an existing one on that key, refuses `invalid_model_binding`/`conflicting-binding`, naming both candidate bindings and the shared key, rather than silently selecting either binding. | Test (TC-268) |
 | FR-353-AC-5 | Rebinding a model element to a different implementation representation creates an explicit new relation revision rather than reinterpreting an already-generated contract. | Test (TC-268) |
+| FR-353-AC-6 | Removing VersionAdvances' field mapping while retaining its object binding refuses the selected item `missing_declaration`/`missing-name`, naming the field, model and locus. Keeping the field mapping but changing its Rust name to one absent from the admitted target refuses `invalid_model_binding`/`malformed-declaration`, naming the binding and attempted target. Both refuse before emission, preserving independent siblings. | Test |
 
 ## Dependencies
 

@@ -19,6 +19,10 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-777
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-350
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-779
+    type: references
 ---
 # FR-833: Carry a prove request and its per-item settlements as documents
 
@@ -81,6 +85,48 @@ selects a registered `BackendId`; absence uses FR-290's candidate-table rules,
 including refusal of ambiguity. The tool computes `request_index`, `extent`
 and `candidates`; caller-supplied versions refuse the whole request as FR-520
 requires. No backend is selected by registration order or silently substituted.
+
+### Verus item options
+
+The initial Verus route requires explicit `backend: "verus"` under
+FR-290's candidate-set rule. The selected item supplies the following
+two nonempty string values in its existing `options` map.
+
+| Option | Selection |
+| --- | --- |
+| `crate` | Path to the selected package's `Cargo.toml`. The selected package must have exactly one library target. |
+| `toolchain` | Path to the selected Verus executable or its installation entry point. The runner uses and records the matching Rust toolchain identified for that entry point. |
+
+The producer SHALL resolve both paths once at request admission under
+FR-520's native-request-directory rule and carry the resolved selections
+to generation and verification. The request echo retains the authored
+option strings. The resolver SHALL NOT infer a package or target from a
+workspace, choose a binary or alternate feature selection, or select a
+compiler or verifier from the ambient environment. The authored relation
+selects the Rust function inside the selected library target.
+
+The backend descriptor publishes `{"crate":"","toolchain":""}` as its
+allowed option names. Each empty descriptor value marks a required
+explicit selection. The tool SHALL check the caller's original option map
+before applying any defaults. After FR-779's `unknown-option` check and
+before inspecting path values, the tool SHALL refuse a missing option
+with the first applicable item diagnostic below, at exit category `20`:
+
+| Rejected selection | Code and cause | Input path |
+| --- | --- | --- |
+| No `crate` option | `invalid_runtime_input`/`missing-member` | `/request/items/<index>/options/crate` |
+| No `toolchain` option | `invalid_runtime_input`/`missing-member` | `/request/items/<index>/options/toolchain` |
+
+The diagnostic carries the indicated path with the zero-based request item
+index substituted. An unknown key settles FR-779
+`invalid_capability`/`unknown-option`, naming the least unpublished key
+in byte order. An explicitly empty option, an invalid path value or a
+`crate` selection that fails to resolve to a package manifest with exactly
+one library target settles FR-779
+`invalid_capability`/`invalid-option-value`. An admitted `toolchain`
+selection whose executable or matching toolchain is unavailable follows
+the FR-290 tool probe and FR-350 warning rules. These checks apply to the
+selected item and preserve sibling results.
 
 ## Outputs
 
@@ -174,7 +220,7 @@ not its section label.
 | `V1-BACK-005` (the former `-positive` and `-refusal` vectors are removed from the conformance corpus proposal) | Those tool/`prove` vectors expected FR-522's pre-read `operation-not-routed` refusal. They were snapshots for an unrouted build, not valid `native-prove/1` requests or proof evidence, and no longer match a build that routes `prove`. A routed bounded-Kani version needs a request selecting `BoundedCounter`, its model/subject binding and `operation-contract` for this state-invariant clause (FR-290's state-clause family and [FR-485](../ir-proof/FR-485-check-operation-contract-items.md)'s `invariant` form); generation and bounded outcomes retain FR-331's restrictions. The malformed-source case remains a preflight failure when actually read. |
 | `V1-BACK-025-positive`, `V1-BACK-025-refusal` | These language/`export` vectors select TLA+ output; they remain export vectors and are not executable through `prove`. |
 | `V1-BACK-001`, `V1-BACK-002`, `V1-BACK-006`, `V1-BACK-014`, `V1-BACK-019`, `V1-BACK-023` | Future vectors can exercise selection, independent settlement, replay, exact refusal and SMT certification through this boundary when they supply checked claims, the exact FR-290 kind and subject binding. Applicable kinds include `value-validity`, `operation-contract` and `temporal-satisfaction`; SMT techniques are not additional kinds. This contract does not supply missing engines, certificates or replay inputs, or claim these absent vectors are runnable. |
-| `V1-BACK-020`, `V1-BACK-021`, `V1-BACK-022` | Verus generation/verification can be a prove stage for `operation-contract` under [FR-350](../ir-proof/FR-350-emit-verus-contracts.md) and [FR-353](../ir-proof/FR-353-declare-abstraction-relation.md); the abstraction relation is a required premise, not a separate proof claim. Declaration checking alone remains a check-stage vector. |
+| `V1-BACK-020`, `V1-BACK-021`, `V1-BACK-022` | A prove vector for the initial Verus route uses the selected `operation-contract` postcondition, these Verus item options, and the FR-353 relation as a required premise. It needs an implementation of the FR-331 Verus proof basis and cause. Declaration checking alone remains a check-stage vector. |
 | `V1-BACK-024` | A prove request may supply the SMT verdict; the independent native-runtime verdict and differential comparison under [FR-355](../ir-proof/FR-355-check-smt-runtime-differential-parity.md) are still required. One prove result does not establish this capability. |
 | `V1-BACK-017`, `V1-BACK-018` | A generic decomposition implication has no new kind assigned by this contract; it needs its owning declaration-to-kind rule. The backend catalog/descriptor is negotiation input, not itself a selectable claim. |
 | `V1-BACK-003`, `V1-BACK-004`, `V1-BACK-007` through `V1-BACK-013`, `V1-BACK-015`, `V1-BACK-016` | Lowering, IR execution, output mappings, source-authority/runtime-containment checks and `native-run-result/2` producer/reader admission keep their owning operation's vectors. This request does not make them prove-eligible merely by grouping them under BACK. |
@@ -213,6 +259,9 @@ outcome with operation `prove`.
 | FR-833-AC-20 | Each successful or refused output validates against the published `filament-outcome/1` schema's `prove` branch and equals its RFC 8785 re-encoding. | Test |
 | FR-833-AC-21 | An unknown outer/request member, absent or non-object `request`, or non-`native-prove/1` format refuses before dispatch with the input-admission code and exit `20` specified above. | Test |
 | FR-833-AC-22 | Placing provider configuration or transport-limit members inside the prove request refuses `invalid-request`, exit `20`, without dispatch. | Test |
+| FR-833-AC-23 | With a request stored outside the current working directory, both Verus paths resolve relative to that request and select its library target and verifier. The original strings remain in the request echo. A workspace-only manifest or selected package without a unique library target refuses `invalid-option-value` for `crate` before launch. | Test |
+| FR-833-AC-24 | An unknown Verus option, absent `crate`, absent `toolchain` and explicitly empty `toolchain` each settle the item with the specified code, cause and option or input-path payload, exit `20`, and preserve sibling results. An omitted options map names `crate`. | Test |
+| FR-833-AC-25 | Registering linked Verus leaves the candidates and terminal result of an otherwise identical prove item with no named backend unchanged. Supplying the Verus option keys alone does not add Verus to that item's candidates. An item explicitly naming `verus` selects that backend under FR-290. | Test |
 
 ## Dependencies
 
