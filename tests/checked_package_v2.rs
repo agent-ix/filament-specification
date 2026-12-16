@@ -25215,6 +25215,96 @@ fn every_positive_clause_occurrence_has_its_population_groups() {
     assert!(!groups_are_complete(&missing), "removing a domains group refuses the package");
 }
 
+/// FR-322's covered local clauses retain the FR-825 requirement record at the
+/// same claim occurrence, including its operation and receiver population.
+#[trace("TC-2053", "FSpec-FR-825-AC-3", "FR-322-AC-676")]
+#[test]
+fn local_state_clause_occurrences_have_operation_contract_records() {
+    for (name, fixture) in [
+        ("positive-clause-operations", POSITIVE_CLAUSE_OPERATIONS),
+        ("positive-state-transition", POSITIVE_STATE_TRANSITION),
+    ] {
+        let package = parsed_fixture(fixture);
+        let nodes = package["semantic_graph"]["nodes"]
+            .as_array()
+            .expect("semantic graph nodes");
+        let records = package["requirement_items"]
+            .as_array()
+            .expect("local clauses carry requirement records")
+            .iter()
+            .filter(|row| row["kind"] == "operation-contract")
+            .collect::<Vec<_>>();
+        let clauses = nodes
+            .iter()
+            .filter(|node| node["semantic_form"] == "state_clause")
+            .collect::<Vec<_>>();
+        assert_eq!(clauses.len(), 2, "{name}: two local clauses");
+        assert_eq!(
+            records.len(),
+            clauses.len(),
+            "{name}: one operation-contract row per local clause"
+        );
+
+        for clause in clauses {
+            let claim = &clause["node_id"];
+            let occurrence = &clause["occurrences"][0];
+            let matching = records
+                .iter()
+                .filter(|row| {
+                    row["claim"]["node"] == *claim && row["claim"]["occurrence"] == *occurrence
+                })
+                .collect::<Vec<_>>();
+            assert_eq!(matching.len(), 1, "{name}: one FR-825 row for {claim}");
+            let row = matching[0];
+            let record = nodes
+                .iter()
+                .find(|node| node["node_id"] == row["record"])
+                .expect("the requirement row names a graph node");
+            assert_eq!(record["semantic_form"], "operation_contract");
+
+            let members = record["body"]["members"]
+                .as_array()
+                .expect("record bindings");
+            assert_eq!(members[0]["value"]["target"], *claim);
+            assert_eq!(
+                members[2]["value"]["target"],
+                clause["body"]["result_type"],
+                "{name}: the source clause's Boolean result bound"
+            );
+            let invariant = clause["body"]["operation"]["member"]["clause"] == "invariant";
+            assert_eq!(members[3]["value"]["value"], invariant);
+            if invariant {
+                assert_eq!(
+                    members[4]["value"],
+                    json!({"term": "aggregate", "members": []})
+                );
+            } else {
+                assert_eq!(members[4]["value"], clause["body"]["arguments"][1]);
+            }
+            let populations = members[6]["value"]["members"]
+                .as_array()
+                .expect("receiver populations");
+            assert_eq!(populations.len(), 1);
+            let receiver = &populations[0]["members"][0]["value"]["target"];
+            assert_eq!(
+                members[5]["value"]["members"],
+                json!([{"term": "reference", "target": receiver}])
+            );
+            assert_eq!(
+                row["extent"],
+                json!({
+                    "classification": "unbounded",
+                    "domains": [{
+                        "domain": {"type": "population", "member_type": receiver, "ordinal": 0},
+                        "kind": "population"
+                    }]
+                }),
+                "{name}: the extent carries the receiver population"
+            );
+        }
+    }
+}
+
 const TIMED_CLOCK_ROW_VECTORS: &str =
     include_str!("../proposals/checked-package-v2/timed-clock-no-row-vectors.json");
 
