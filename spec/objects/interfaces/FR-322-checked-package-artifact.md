@@ -2061,16 +2061,20 @@ and maximum as specified above. Changing a finite declaration to
 reader checks that contract for internal consistency. Source and package
 parity checks the producer's fidelity to the authored bound.
 
-Within each `bounds` list, preserve the checker's evaluation order. The
-producer orders the finite bounds by authored label, preserving checker
-order for ties. This order is carried by the list, independently of
-FR-825's and the census's domain ordering. The typed reader returns
-the admitted population identities and bounds in list order. It checks
-each row against its own authority and checks identity coverage independently
-of that list order. Reordering complete, otherwise valid rows preserves
-structural admission and changes the declared check order. The source and
-package parity control verifies that the producer preserved the authored
-order. Label order is not derived from package data.
+Within each `bounds` list, preserve the checker's stored order. The producer
+keeps the finite bounds in authored-label order, preserving checker order for
+ties. This order is carried by the list, independently of FR-825's and the
+census's domain ordering. The typed reader returns the admitted population
+identities and bounds in list order. It checks each row against its own
+authority and checks identity coverage independently of that list order.
+Reordering complete, otherwise valid rows preserves structural admission and
+changes only the typed view's supplied order; the list order does not select
+which exceeded bound is reported. On both the source and package routes,
+FR-380-AC-7 selects the exceeded bound with the smallest population
+`DeclarationKey`, then the first excessive observation for that population in
+current, pre, post order. The source/package parity control verifies that the
+producer preserved the checker's authored order. Label order is not derived
+from package data.
 
 The reader checks wire shape before joins. Either required array omitted
 from a present carrier, or a malformed group, row or primitive member,
@@ -8150,7 +8154,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-673 | Let A and B be two lock `temporal_profile` selections whose `definition.identity` is `filament.temporal.timestamped-event.finite-window/v1` and whose non-empty authorities differ. Two controls may name A and B respectively, each with its own timestamped-event row, in either lock order; admission and typed lending preserve each full authority/identity pair. Replacing only one body's authority with an unselected one refuses AC-669. Changing a body's reference from A to selected B changes its canonical body and package value even though the native interpretation and row configuration kind agree; no row copy or profile-kind enum replaces that identity. | Test |
 | FR-322-AC-674 | A protocol application whose sole `protocol_profile` operation law names B, with lock selections of that role A then B or B then A, resolves B by the full reference in both orders. An unrelated selection of that role does not change its envelope, member checks or temporal fairness interpretation. No matching selection preserves `invalid_package`/`operation-law-unselected`; a temporal-role operation law still refuses as FR-464 states. The control's separate body `temporal_profile` does not replace or add an operation law. | Test |
 | FR-322-AC-675 | Governing-profile capture, strict authentication, coverage and typed lending use their original caller work/storage owners. Selection visits, comparisons and retained-reference allocations are paid before work or storage; exact allowance admits, one short reports the first unpaid native locus and original outcome without publishing a partial profile reference or row; an already admitted package retains its facts. No fresh profile budget or refunded prefix is introduced. | Test |
-| FR-322-AC-676 | A covered occurrence with no finite bounds carries an admitted empty `bounds` group. Missing carrier, array, group and finite row give their specified refusals. Substituting a population outside the exact authority set, duplicating a population, or linking a valid node whose type or maximum differs from the entry's own authority refuses at the offending entry. Two distinct eligible populations may have the same type and maximum. Reversing their complete rows still admits and the typed read returns the supplied order. Separately, the source/package control compares checker-authored bound order independently of FR-825 record order. | Test |
+| FR-322-AC-676 | A covered occurrence with no finite bounds carries an admitted empty `bounds` group. Missing carrier, array, group and finite row give their specified refusals. Substituting a population outside the exact authority set, duplicating a population, or linking a valid node whose type or maximum differs from the entry's own authority refuses at the offending entry. Two distinct eligible populations may have the same type and maximum. Reversing their complete rows still admits and the typed read returns the supplied order; the evaluator still reports the smallest exceeded `DeclarationKey`. The source/package controls keep the checker-authored bounds order independently of FR-825 record order and, when labels sort opposite to declaration keys and both bounds are exceeded, select the same smaller key on both routes. | Test |
 | FR-322-AC-677 | The required census accounts for every admitted population of a standalone temporal clause or a state constraint at its exact occurrence and distinguishes finite from unbounded declarations. Deleting a population from the census, deleting the census group, or removing a bound link while keeping its finite declaration refuses. Changing a census declaration to unbounded and removing its link admits when all other joins hold, recording a different package contract. An invariant and a constraint with equal conditions have separate bound groups and authority. The constraint has no FR-825 requirement record. | Test |
 | FR-322-AC-678 | With distinct emitting-unit and selected-model identities, all admitted executable candidate body and guard handles receive their checker name, including a body with no terms. The typed read gives the selected body or guard's original location, and base and override produce different results. Deleting all term rows of a body or guard with terms refuses at `/checked_term_data/body_locations` and names the handle and its independently stored name. Wrong handles, swapped names, extra rows and duplicate term keys refuse. A foreign body reaches an emitting-package application twice and shares it with another function. All three visits require distinct rows and retain their owners' ranks and paths. A dependency listed beside that edge and a reference to an application with a third package key each contribute no visit to that body. Removing an eligible visit refuses even with the excluded dependencies present. | Test |
 | FR-322-AC-679 | In the two-variable `Braking` model, the source and package reads return the same node, role, ordinal and construct region for each rational-zero use in `Moving`'s invariant and rate of `a`, the guard and first reset value of its sole authored transition, and `Stopped`'s invariant and both rates. The ordinals are distinct within each construct and increase in the listed slot order. | Test |
