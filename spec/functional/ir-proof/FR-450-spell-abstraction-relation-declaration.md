@@ -48,7 +48,7 @@ Each binding form denotes one FR-353 binding:
 | --- | --- | --- | --- |
 | `type M::T to "p" { f to "x" [means M::V { g to "y"; ... }]; ... }` | model object | the AD-006 effective-declaration key of object type `T` | `rust_type`: the Rust path `p`; `fields`: each field `f` to its Rust field `x`, with an optional explicit value view and recursive member renames |
 | `population M::P to "p";` | population | the AD-006 effective-declaration key of population `P` | `collection`: the Rust path `p`, from the implementation state root to the collection |
-| `operation M::T::o to "f" receiver "r" (a to "x" [means M::V { g to "y"; }], ...) [result means M::V];` | operation frame | the operation key: the AD-006 effective-declaration key of `T` and the operation identifier `o` | `function`: the Rust path `f`; `receiver`: the function input `r` that carries the operation's context object; `parameters`: each operation parameter `a` to the Rust parameter `x`; optional explicit view and recursive member renames for the return value |
+| `operation M::T::o to "f" receiver "r" (a to "x" [means M::V { g to "y"; }], ...) [result means M::V [{ g to "y"; }]];` | operation frame | the operation key: the AD-006 effective-declaration key of `T` and the operation identifier `o` | `function`: the Rust path `f`; `receiver`: the function input `r` that carries the operation's context object; `parameters`: each operation parameter `a` to the Rust parameter `x`; optional explicit view and recursive member renames for the return value |
 
 `M` is a model alias the unit declares. An object binding with no braces
 binds no field. The operation's result is the bound function's return value;
@@ -63,6 +63,16 @@ level where names differ and can be checked without guessing from either
 type's spelling. Rust `char` is one FSL
 `Text` scalar under the selected text profile and its one-scalar bound; it is
 not an integer code point. It does not name a backend capability.
+
+For a field, parameter or result whose Rust record represents a Rational,
+the declaration SHALL state `means M::V` with V the effective Rational
+type. The view maps `numerator` and `denominator` to distinct signed integer
+members. The same-name rule applies to both. For example, a result with
+members `n` and `d` uses
+`result means M::V { numerator to "n"; denominator to "d"; }`.
+If the view or either mapping is missing, the compiler SHALL refuse with
+`invalid_model_binding`/`unpreserved-model-meaning` and name the missing
+clause or entry. FR-353 defines the exact quotient and its domain.
 
 ### Rust spellings
 
@@ -171,6 +181,7 @@ no evaluation and is carried in the checked package as one node
 | FR-450-AC-7 | Two equal bindings for one key and two different bindings for one key, in one declaration and across two declarations of one package, each refuse `invalid_model_binding`/`conflicting-binding` naming both bindings and the key. | Test (TC-411) |
 | FR-450-AC-8 | `bool`, a signed integer, and same-named enum/record members receive their unique identity views without a `means` clause. A scaled integer, quantity, text value (including `char`), set-or-sequence collection, or renamed member without a required `means` clause refuses `invalid_model_binding`/`unpreserved-model-meaning`, naming the member and the exact `means M::V` insertion form; supplying the matching FSL type admits it. `char` maps to one FSL `Text` scalar under the selected profile and one-scalar bound, never to an integer. The typed view is carried for fields, parameters and operation results. | Test |
 | FR-450-AC-9 | `&T`, `&mut T` and `Box<T>` use T's view, with distinct before/after values for `&mut T`; `Rc<T>`, `Arc<T>` and raw pointers refuse by type name. FSL `Reference<T>` requires stable object identity. `usize`/`isize` use target width, named in evidence. `f32`/`f64` use FSL IEEE values including NaN and signed zero and never Decimal. A backend without a lowering refuses before generation with its own named capability refusal and leaves the shared view unchanged. | Test |
+| FR-450-AC-10 | A Rational field, parameter or result with `means M::V` accepts signed members named `numerator` and `denominator` or their explicit mappings to `n` and `d`. Omitting the view or either required rename refuses with `invalid_model_binding`/`unpreserved-model-meaning` and identifies the missing clause or entry. | Test (TC-412) |
 
 ## Dependencies
 

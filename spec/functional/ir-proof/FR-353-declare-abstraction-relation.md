@@ -91,6 +91,20 @@ value use T's view; `&mut T` has distinct before and after values. `Rc<T>`,
 `Arc<T>` and raw pointers refuse by name. FSL `Reference<T>` is not a Rust
 pointer view and requires a separate stable object-identity binding.
 
+For a Rust record bound to a Rational field, parameter or result, the
+binding SHALL state `means M::V` and map the two signed integer members
+as specified in FR-450. For a positive denominator the view SHALL read
+the exact quotient without rounding. It SHALL check V's numerator and
+denominator ranges on the reduced value. A nonpositive denominator
+denotes no value. The evaluator SHALL treat it as outside V.
+
+The harness SHALL include every representable pair with a positive
+denominator whose quotient belongs to V. If a backend cannot cover that
+domain, it SHALL issue a named capability refusal before generation.
+Rule equality compares quotients. For members required to remain unchanged,
+the frame checker SHALL compare the
+concrete members, so changing `2/4` to `1/2` violates that frame.
+
 `usize` and `isize` use the width of the target for which proof or execution
 was built; the evidence names that target. `f32` and `f64` use the FSL IEEE
 binary32 and binary64 meanings, including NaN and signed zero as defined by
@@ -159,6 +173,7 @@ integer fields is checked under
 | FR-353-AC-5 | Rebinding a model element to a different implementation representation creates an explicit new relation revision rather than reinterpreting an already-generated contract. | Test (TC-268) |
 | FR-353-AC-6 | Removing VersionAdvances' field mapping while retaining its object binding refuses the selected item `missing_declaration`/`missing-name`, naming the field, model and locus. Keeping the field mapping but changing its Rust name to one absent from the admitted target refuses `invalid_model_binding`/`malformed-declaration`, naming the binding and attempted target. Both refuse before emission, preserving independent siblings. | Test |
 | FR-353-AC-7 | The relation's typed value view is shared by Kani, Verus and concrete execution through the FR-307 binding export. Identity meanings require no statement for `bool`, signed integers and same-named record/enum members; scale, unit, text profile, set-versus-sequence and every renamed member require a view statement. An omitted required statement refuses with `invalid_model_binding`/`unpreserved-model-meaning` naming the member and the source form to add. `&T`, `&mut T` and `Box<T>` use T's view (`&mut T` has before and after values); `Rc<T>`, `Arc<T>` and raw pointers refuse; FSL `Reference<T>` requires stable object identity. `usize`/`isize` use target width and evidence names the target. `f32`/`f64` preserve the FSL IEEE NaN and signed-zero meanings and are not Decimal. | Test |
+| FR-353-AC-8 | For V admitting only reduced numerator 1 and denominator 2, the harness admits both `1/2` and `2/4` and rule equality holds between them. A frame requiring both members unchanged fails on that transition. Results `1/3`, `1/0` and `-1/-2` violate the declared type. A backend unable to cover all admitted pairs refuses by capability before emitting a harness. | Test (TC-412) |
 
 ## Dependencies
 

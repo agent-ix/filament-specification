@@ -60,9 +60,20 @@ nothing else.
   carried as identity name pairs. Scale, unit, text profile, collection kind
   and member identity are preserved by the selected type and recursive map;
   a reader or consumer does not infer them from Rust types. `members` is empty
-  for a scalar. Each field, parameter and non-unit result has one `ValueView`,
+  for a scalar except for the Rational record view below. Each field,
+  parameter and non-unit result has one `ValueView`,
   including identity mappings; `result_view` is `null` only when the operation
   returns no value.
+- **Rational record view** — For the FR-450 mapping of a Rust record to
+  Rational, the producer SHALL emit exactly two entries, `denominator`
+  then `numerator`, including identity name pairs. Each child has empty
+  `members` and targets the same FR-322 builtin `scalar_type` of form
+  `integer`. The producer SHALL include that node if absent and list it
+  once among the relation's dependencies. The ordinary recursive operand
+  order applies. The signed Rust member widths bound the raw parts. Only
+  the reduced quotient is subject to the enclosing Rational bounds.
+  A Rational view with empty `members` retains its scalar meaning and
+  existing capability checks.
 - **RustPath** — an array of one or more `RustIdentifier` strings, the
   path's segments in order. **RustField** is a `RustIdentifier` or a
   canonical tuple-field index string. **RustReceiver** is `"self"` or a
@@ -160,7 +171,12 @@ check is its defect:
    operation result; recursive member names resolve in that type. For tuple
    types, each `name` is a canonical decimal string naming an existing
    zero-based position; for record, enum and union types, each `name` resolves
-   as an `Identifier`. Each `rust_name` resolves in the Rust member, and
+   as an `Identifier`. For a Rational with nonempty `members`, the reader
+   SHALL require both part names exactly once, distinct Rust fields and
+   the two terminal Integer views specified above. A missing, repeated
+   or foreign part or an incorrect child view refuses
+   `invalid_model_binding`/`malformed-declaration` at that view.
+   Each `rust_name` resolves in the Rust member, and
    unchanged names have equal `name`/`rust_name`. A target missing from
    dependencies refuses
    `missing_declaration`/`missing-name`, and a non-value or inconsistent type
@@ -195,6 +211,7 @@ object, population or operation key refuses `invalid_model_binding`/
 | FR-451-AC-7 | An object entry holding two `fields` entries named `version`, bound to different Rust fields, refuses `invalid_model_binding`/`conflicting-binding` naming both entries and `version`. | Test (TC-412) |
 | FR-451-AC-8 | The `population` value of an abstraction entry is the `node_id` of the FR-322 population declaration node: the P7 `counters` case and P8 `archive` case each admit the exact `relation`/`population` node, owner, empty aggregate body, self `semantic_type` and empty dependencies in `model-owner-form-vectors.json`; the enclosing relation depends on that node id. The two targets remain distinct although they share package identity and node shape. A member-type or text-literal node used in place of either target refuses `invalid_model_binding`/`malformed-declaration` at the target. | Test (TC-412) |
 | FR-451-AC-9 | For a `correspondence`/`abstraction_relation` node, its node-held `node_id.path` is exactly `["correspondence", "abstraction_relation", {"operand": 0}, ..., {"operand": n-1}]`, where `n` is the number of distinct key and recursively nested value-type targets. Resolve slots by first occurrence in RFC 8785 serialization order: `frames[].context`; for each parameter and result view, each `members[].view` recursively before the enclosing view's `type`; for each object field view, each `members[].view` recursively before the enclosing view's `type`, then `objects[].type`; and finally `populations[].population`. The `ValueView.members` key precedes `type`, the `objects[].fields` key precedes `type`, and member entries use their array order. Repeated targets reuse their first slot. This order takes precedence over structural node-id order. The nested-record vector in TC-412 has a parameter view whose nested integer target precedes its enclosing record type target, making this order observable. Changing only a Rust spelling or frame operation identifier leaves the path and operand row unchanged. Replacing a key or value-type target while preserving the distinct-target occurrence pattern leaves the path unchanged and changes the corresponding operand-row entry; adding or removing a distinct target adds or removes its operand slot. | Test (TC-412) |
+| FR-451-AC-10 | The Rational record view carries both names in byte order and two empty Integer child views. A single part, duplicate name, foreign name, repeated Rust field, wrong child type or nested child refuses `invalid_model_binding`/`malformed-declaration`. An empty scalar view remains unchanged. | Test (TC-412) |
 
 ## Dependencies
 
