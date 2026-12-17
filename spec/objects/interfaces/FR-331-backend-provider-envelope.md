@@ -1411,19 +1411,29 @@ or from a failure around the run:
 
 | Kind | Result | Cause or basis |
 | --- | --- | --- |
-| `Proved`, one or more SUCCESS checks | `proved` | basis `bounded-proof{checks}`, the SUCCESS count; certification `uncertified` (FR-354); proof `scope` |
-| `Inconclusive` retained for a run with zero SUCCESS checks | `inconclusive` | cause `kani_vacuous_proof` |
-| `Counterexample` reproduced by native replay | `refuted` | its `counterexamples` entry names the transcript artifact |
+| `Proved`, with valid reports, reachable required covers and positive successful goal checks on every required member | `proved` | basis `bounded-proof{checks}`, the checked sum of successful goal checks; certification `uncertified` (FR-354); proof `scope` |
+| An otherwise clean report with no admissible input, an unsatisfied required admission cover or zero successful goal checks | `inconclusive` | cause `kani_vacuous_proof` |
+| `Counterexample` confirmed by FR-485 on a linked operation-contract item | `refuted` | one canonical `contract-counterexample` entry |
+| `Counterexample` reproduced on a transcript-backed route | `refuted` | the transcript position |
+| A linked Kani unwinding assertion fails | `inconclusive` | bare `unwind`; the effective bound or toolchain default remains in execution evidence |
+| An evaluation reaches a stop in a linked operation-contract premise, selected constraint or goal | `inconclusive` | `evaluation-stopped{where, stop}`, with the original typed stop and its evaluation locus |
 | `Refused`, `InvalidInput`, `IncompleteInput` | `declined` | cause `refused`, `invalid-input` or `incomplete-input`, with the run's typed `diagnostic` |
 | `Unavailable` | `unsupported` | diagnostic `unsupported_projection`/`tool-unavailable`, `detail` naming `kind`, `backend` and the `absent` solver or backend |
 | `TimedOut` | `incomplete` | cause `timed-out`, the backend's own time limit; a caller's deadline is `cancelled{source}` with `source` `deadline` |
 | `ResourceExhausted` | `incomplete` | cause `limit-reached{limit, value, setting}`, the setting `kani.<limit>` |
 | `Cancelled` | `incomplete` | cause `cancelled{source}` |
-| `Inconclusive` | `inconclusive` | its typed cause, such as `replay-parity` (a replay disagreement at AD-016 arrow 7) |
+| Replay does not reproduce the candidate violation | `inconclusive` | `replay-parity` |
+| Replay refuses or the native call does not return an observation | `inconclusive` | `replay-refused` |
 | a backend success that is not proof (AD-016: `tested` keeps its value) | `tested` | none; never proof evidence |
-| a plugin-wire failure (FR-462) | `failed` | cause `tool-failure{defect}`, with `limit` and `value` for `frame-length`, `total-bytes` and `observed-memory-limit` |
+| A required check or cover summary is missing, a failed property has no attributable playback, or a plugin-wire failure occurs (FR-462) | `failed` | `tool-failure{defect}`, with the original linked failure in accounting or with `limit` and `value` for `frame-length`, `total-bytes` and `observed-memory-limit` |
 | the tool becomes unavailable after a passing probe (FR-290) | `failed` | diagnostic `unsupported_projection`/`tool-unavailable` naming `kind` and `backend` |
 | an IR invariant breaks while mapping (AD-016) | `failed` | diagnostic `runtime_invariant`/`established-invariant-broken` |
+
+The producer SHALL settle reached evaluation stops and failed goals by their
+applicable rules before considering vacuity. A failed goal with attributable
+playback proceeds to replay even when the report has zero successful goal
+checks. An otherwise clean report has no failed goal, reached evaluation
+stop, unwind failure, process stop, or report defect.
 
 ### Verus results
 
@@ -1448,10 +1458,103 @@ The solver-limit value is fixed by the product and cannot be changed by a
 request. A stop preserves already generated artifacts without a verdict and
 does not replace another item's result.
 
-The cause `kani_vacuous_proof` is the one vacuity cause for every provider: an item of kind `value-validity` or `operation-contract` whose premises no assignment satisfies, so that it makes zero checks, settles `inconclusive` with it ([FR-483](../../functional/ir-proof/FR-483-settle-backend-items-at-the-check-arm.md)), and a plugin's entry for such an item may carry it.
+The cause `kani_vacuous_proof` is the one vacuity cause for every provider.
+An item of kind `value-validity` or `operation-contract` whose premises no
+assignment satisfies settles `inconclusive` with it
+([FR-483](../../functional/ir-proof/FR-483-settle-backend-items-at-the-check-arm.md)),
+and a plugin's entry for such an item may carry it. The Kani report rule
+above also uses it for an otherwise clean report with an unreachable required
+admission cover or zero successful goal checks. A missing summary remains a
+report defect.
 
 The Kani engine name in FR-461 setting names is `kani`; the exact
 probabilistic engine's is `exact_prob`.
+
+### Linked proof preparation, stops and replay
+
+A linked Kani `requires-bound` disposition MAY carry `bound_site`
+`{type_node, domain?}`. It SHALL carry the node when the generator knows
+the checked unbounded type. `domain` is the admitted `DomainKey` from the
+item's unbounded domains and appears only when the selected slot identifies
+one such domain uniquely. Where several match and none is selected, keep
+only the type node. The reader resolves both against the same admitted item,
+rejecting an unrelated node or domain at its member. Other dispositions and
+process providers omit `bound_site`. A requires-bound disposition has no
+`diagnostic`. An unavailable exact representation for an already bounded
+domain is an unsupported disposition.
+
+For linked operation contracts, a reached evaluation stop is a completed
+observation of the evaluator stopping without a Boolean or undefined
+value. The producer SHALL preserve the innermost checked `where.locus`
+and the original closed `stop` arm. Use the existing diagnostic accounting
+and storage payloads for denied charges, including effective setting,
+configured limit and attempted charge when present. Capacity has the form
+`{type: capacity, owner, required, available}`, where owner is the checked
+evaluation site owning the capacity and counts are canonical u64 strings.
+Refusal and fault use `{type: refused|fault, diagnostic}` with the original
+FR-272 cause. A generated property that reports this stop SHALL retain
+the same complete payload as native evaluation. A backend unable to retain
+the payload refuses preparation. An incomplete or unattributable stop
+report is a tool defect.
+
+The first decisive event controls. An applicable cancellation, caller
+deadline or enforced execution resource ceiling can stop an item even
+during a probe. It follows the governing `incomplete` cause. A probe's own
+availability check exhausting its separate allowance still follows
+"Backend tool". During proof or replay, process timeout and resource
+exhaustion retain their actual governing limit or setting. No reached evaluation
+stop is translated to a process limit, false premise, undefined evaluation
+or witness. The reader permits `unwind` only on host-admitted linked Kani
+and `evaluation-stopped` only on the owning linked operation-contract
+route. A process provider using the same backend label receives
+`invalid_result`/`unknown-cause` at `/cause/type`.
+
+For linked Kani operation-contract replay, retain any transcript as a
+separate artifact for the item and member. The public `counterexamples`
+entry carries solely the canonical FR-485 body with its originating
+index and backend. FR-485 confirmation selects the violated clause and,
+for undefinedness, separately preserves the innermost evaluation locus.
+If confirmation fails or replay cannot report the observation, omit the
+counterexample entry and its index. Only the host-admitted linked origin
+can establish a native user-code observation.
+
+Linked proof scope uses the actual per-member restrictions validated by
+FR-196. The producer coalesces identical entries by kind and complete
+locus, rejecting conflicting bounds. It orders effective ranges by the
+RFC 8785 bytes of the entire locus, including any `members`, then authored
+preconditions in the same order, then the selected constraint if present.
+Rule premises remain attached to their generated member, outside scope.
+The reader SHALL independently derive expected scope from the admitted
+checked inputs and compare exact entries, bounds, loci and order. Preserve
+the same scope on proof withheld for certification. No other result
+carries scope.
+
+Linked accounting carries `tool` exactly when the selected proof executable
+was launched, including executed stops. A probe observation is only a
+diagnostic. Before launch, omit execution version even when both probes
+passed. Preserve already generated artifacts on a result-settled stop.
+A settling disposition has no result, executable accounting or artifacts.
+
+On linked operation-contract result accounting, use
+`trust_assumption: "user_code_runs_as_written"` exactly when the native
+runner attempted the user call, including a returned observation that
+fails parity or an attempted call that does not return. Obtain it from
+the runner outcome. Proof, no-call definedness, build-only failure and
+pre-call rejection have no replay trust field. The reader checks the
+host-admitted route and attempted-call provenance and preserves the
+field when replacing a replay candidate with an inconclusive outcome.
+This assumption confers no certification.
+
+When a terminal cause omits the original detail, linked result accounting
+SHALL carry a `failure_detail` with its phase and original classified
+variant. The schema's closed arms define the permitted payloads. The
+required details include the operation anchor for vacuity (the claim node
+for a rule-only member), the
+probe stage for a probe stop, the replay-runner variant and available
+exit code or signal for a no-return path, and the classified defect and
+member for a missing report, missing cover summary or unavailable
+playback. The reader verifies the variant against the selected route,
+settlement and member. Raw output and candidate observations are excluded.
 
 ### Artifacts, counterexamples and accounting
 
@@ -1920,7 +2023,7 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-17 | A state-graph item's `temporal` member carries `witness_samples` and `seed` and its `limits` carry `max_walk_steps`, each taking the provider's published default when the request sets none; two requests differing only in `seed`, `witness_samples` or `max_walk_steps` have different request identities; a hyper item's `limits` carry `max_witness_set` and `max_relation_tuples`. | Test (TC-336, TC-339) |
 | FR-331-AC-18 | A request's `package` is the unpadded base64url spelling of the RFC 8785 bytes of its checked package and decodes to exactly those bytes; a padded or standard-alphabet spelling, nonzero trailing bits, a length of 1 modulo 4, an absent `package`, and a `package` that is a JSON value each refuse before consumption. | Test (TC-431) |
 | FR-331-AC-19 | Every positive vector of `proposals/backend-provider-v1/vectors.json` is admitted by its schema, each owned member it lists exists, and every adverse vector, a single-member change of a positive one, is refused: an unknown contract version or vocabulary, an extra or missing member, an out-of-vocabulary value, a cause or basis outside its result's closed set, and a counterexample entry naming both or neither arm. A `not-markov` cause admits count 0 with an empty post-state array and a count of at least 2 with exactly two distinct post-states; it refuses count 1 and a count/array length mismatch. | Test (TC-431) |
-| FR-331-AC-20 | The Kani vectors carry an admitted result entry for each of the Kani results table's thirteen rows, each `declined` cause separately, so together they hold each of the eight results a Kani item can settle; changing a row's cause or diagnostic to one outside its result's closed set is refused. | Test (TC-431) |
+| FR-331-AC-20 | The Kani vectors carry an admitted result entry for each of the Kani results table's seventeen rows, with separate entries for each of the three `declined` causes. The exact census contains nineteen result, cause and witness combinations across the eight results a Kani item can settle. Changing a row's cause or diagnostic to one outside its result's closed set is refused. | Test |
 | FR-331-AC-21 | Every `ProofBound` carries the `kind` of the domain it bounds, from the ADR-014 domain-kind vocabulary shared with an unbounded extent's `domains`, and a bound matching that kind; a `ProofBound` without `kind`, with a kind outside the vocabulary, with a non-boundable kind or with a bound of another kind refuses before consumption: of the seven kinds and three bound types, exactly the pairs `collection` and `population` with `cardinality`, `integer` with `integer-range` and `recursive` with `depth` are admitted. | Test (TC-431) |
 | FR-331-AC-22 | The manifest schema applies FR-290's `domains` registration rule to every descriptor: one whose `domains` is present and empty, holds a non-boundable or unknown kind or repeats a kind is refused whatever modes it advertises, one that advertises a `bounded` mode without `domains` is refused, and one that advertises only `unbounded` modes is admitted without `domains`. | Test (TC-431) |
 | FR-331-AC-23 | Every `proved` result entry carries exactly one `certification`, `certified`, `uncertified` or `trusted`: a checked `value-bounds` and a checked `witnessed` proof, and an SMT `bounded-complete` proof whose certificate the core verified, carry `certified`, a Kani `bounded-proof`, a linked `verus` proof, a symmetry-`reduced` proof (copy-swap with symmetry), a partial-order-`reduced` proof and an SMT `inductive` proof with no verified certificate `uncertified`, and a plugin proof `trusted`; a `proved` entry without `certification`, a Kani `bounded-proof`, linked `verus`, `reduced` proof with a `symmetry` or `partial-order` reduction or `bounded-solver` proof carrying `certified`, one with another value, and a `certification` on any other result are refused. | Test (TC-431) |
@@ -1999,6 +2102,8 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-96 | The linked `kani` descriptor advertises `value-validity`/`bounded` and `operation-contract`/`bounded`, with its existing FR-290 `domains` set; it retains those advertisements when `cargo kani` is absent. The `operation-contract` pair does not advertise unbounded claims; FR-196 and the selected Kani profile determine which bounded forms generate an exact harness, and unsupported constructs generate no harness. | Test |
 | FR-331-AC-97 | A Verus `incomplete` `operation-contract` result stopped by the product's `solver_rlimit` is accepted only when the host-owned linked-Verus route is the admitted origin; the reader rejects a same-label process-provider result as `invalid_result`/`unknown-cause` at `/cause/type`, and rejects a numeric value, another setting, another backend or another kind for that stop, and a string `value` for any other `limit-reached` cause. This solver stop cannot carry `required` (reserved for fixed-N statistical preflight); the schema and reader reject that extra member. | Test (TC-431 BP-88, BP-90) |
 | FR-331-AC-98 | A linked Kani bound-code invariant request admits an optional exact checked state-constraint occurrence for preservation only; its initial-state obligation remains unconditional. Its proved and certification-withheld forms preserve that occurrence as one distinct state-constraint scope entry in JSON and display it as a pre-state condition for preservation in text. With no selection the scope omits the entry. The schema refuses malformed selector and entry shapes, duplicate constraint entries and constraint scope on entries outside Kani `operation-contract`; the reader also refuses a claim form other than invariant. The reader refuses a missing, extra or wrong occurrence in scope and a selector whose route, claim form, clause kind, execution point or checked binding fails admission. | Test (TC-431 BP-91, BP-92; TC-218) |
+| FR-331-AC-99 | Admitting the same evaluation-stop, unwind, bound-site or replay record under its linked origin succeeds, while placing it on an inapplicable item or a same-label process origin refuses at the offending cause or member. With zero successful goal checks, an attributable failed goal proceeds to replay, a reached evaluation stop keeps its exact typed payload and checked location, and an otherwise clean cover-only report settles vacuity. The evaluation stop remains distinct from process exhaustion and undefinedness. | Test |
+| FR-331-AC-100 | Linked operation replay uses a canonical body with a separate transcript artifact. Attempted native calls retain replay trust on refutation, parity and non-return. Proof, no-call replay and pre-call refusal omit trust. Tool accounting appears only after proof launch. Settling dispositions carry neither generated artifacts nor result-only accounting. | Test |
 
 ## Dependencies
 

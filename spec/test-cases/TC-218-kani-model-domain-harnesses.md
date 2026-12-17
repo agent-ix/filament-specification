@@ -19,6 +19,8 @@ relationships:
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-520
     type: verifies
+  - target: ix://agent-ix/filament-specification/FR-272
+    type: verifies
 ---
 
 # TC-218: Kani model-domain harnesses
@@ -70,6 +72,40 @@ invoking the operation. Repeat once in a root context with no population.
 | SC-11 | Use a context population with two objects, and a constraint true for the receiver but false for the other object; check an invariant with two bound operations in its context. | The constraint is evaluated for both objects on each operation's independent pre-state. The candidate is excluded before either call; no call uses receiver-only constraint evaluation or state from the preceding operation. The initial-state obligation remains unchanged. With no admitted call, the preservation check is vacuous under FR-196-AC-8. | FR-196-AC-8 |
 | SC-12 | Make the selected constraint undefined at every candidate that satisfies the ordinary pre-state premises. | The item is still `refuted` with `undefined-evaluation`/`definedness` before invocation; it does not become vacuous. | FR-196-AC-8 |
 | SC-13 | Make the selected constraint undefined only at a state excluded by an ordinary declared-domain, invariant or effective-precondition premise; make the ordinary admitted candidate set empty. | The selected constraint is not evaluated at that excluded state; the existing empty-premise rule settles the preservation check `inconclusive` with `kani_vacuous_proof`, not `refuted`. | FR-196-AC-8 |
+
+### Linked deposit on the public commands
+
+Use FSL source and an imported account domain document in the checked
+account syntax. The root has a complete `balance` field and no population,
+so the context reference is null. Declare signed `balance` in `0..7` and
+`amount` in `1..3`, and bind the object, field, method, receiver and
+parameter through an FR-450 relation. The only operation is `deposit`.
+Use the entry condition `balance <= 4` and the postcondition
+`new balance >= old balance + amount`. The Rust library declares
+`pub struct Account { pub balance: i64 }` and
+`pub fn deposit(&mut self, amount: i64) { self.balance += amount; }` on
+`Account`.
+
+Run public `fsl prove` with `native-prove/1` and two named bounded Kani
+items in precondition/postcondition order, resolved manifest and launcher,
+default unwind and no certified-only requirement. Run public `fsl generate`
+on the same source, with an explicit subject and ceilings, selecting the
+same two clauses. Exercise the controls independently.
+
+| ID | Control | Expected observation | Criteria |
+| --- | --- | --- | --- |
+| KP-01 | Correct deposit | Generate the no-call entry check and the linked postcondition check. Scope for the entry check contains the balance read over `0..7`. Balances `0..4` give true and `5..7` give defined false. The entry proof checks definedness over all eight balances. The postcondition scope retains both declared ranges and the authored condition, admitting exactly 15 pairs. Inspect the generated clause expressions for calls to the public `filament_exact::order_numbers` for both comparisons and `filament_exact::evaluate_integer_arithmetic` for the postcondition's whole-number addition. Observe the actual postcondition call in the harness, a genuine tool record, reachable admission covers and a positive successful goal-check count excluding covers for each proof. Each settles `proved`/`uncertified` with no native replay trust. | FR-196-AC-10, FR-196-AC-11, FR-833-AC-34 |
+| KP-02 | Replace only the method body with `let _ = amount;` | The precondition stays proved. Any admitted pair reproduces a postcondition violation in one native call, with unchanged balance and positive amount. FSL reports the checked names and original clause, a canonical `contract-counterexample`, the actual observation and replay trust in JSON and text, exit 10. A held goal or altered abstraction image settles `replay-parity` and publishes no counterexample. A backend failure without that observation cannot refute. | FR-485-AC-22, FR-331-AC-100, FR-520-AC-25, FR-833-AC-34 |
+| KP-03 | Rename only the Rust method | The same precondition still generates and proves. Only the postcondition settles by the `invalid-request` disposition, with `missing_declaration`/`missing-name` naming `deposit` with its owner and site, exit 20. The postcondition has no artifact, process or executed version. Separately exercise an already bound oracle missing a referenced model element and retain its `declined/incomplete-input` result and original diagnostic. | FR-196-AC-10, FR-272-AC-36, FR-833-AC-34 |
+| KP-04 | Separately select a postcondition operand missing exact lowering or qualified agreement | The item settles `unsupported` with the precise checked form and reason, retaining operation and domain when agreement is missing. It emits no artifact or proof process, exit 21. | FR-272-AC-36, FR-833-AC-34 |
+| KP-05 | Independently force the precondition expression at balance 7 to be undefined, then to stop at an attributed accounting charge | Undefinedness reproduces as a no-call `definedness` witness with null concrete and model outputs and no replay trust. A reached denied charge at the same location settles `inconclusive/evaluation-stopped` with the original accounting payload and no witness, even though all the true inputs completed. A process stopped at its enforced ceiling independently settles `incomplete/limit-reached`. | FR-196-AC-10, FR-485-AC-22, FR-331-AC-99, FR-520-AC-25 |
+| KP-06 | Compare the TC-431 zero-success reports for a failed goal, a reached evaluation stop and a clean cover-only report. Separately omit a required summary and remove or alter one member's recorded range or premise. | The failed goal proceeds to replay and refutes only after confirmation. The evaluation stop retains its locus and original cause. The clean cover-only report gives no proof credit and settles vacuity. The missing summary is a typed tool failure. The missing or unequal per-member evidence prevents proof credit before scope is joined. | FR-196-AC-11, FR-331-AC-99, FR-331-AC-100 |
+| KP-07 | Compare a probe-version mismatch with an executed stop, and a replay build stop with a nonreturning native call | The mismatch has both observations and no executed version. An executed stop retains the actual proof tool record. Replay trust is absent at a build stop and present after the attempted call, with the original nonreturn variant and available status/signal. | FR-272-AC-36, FR-331-AC-100, FR-520-AC-25 |
+| KP-08 | After obtaining genuine failed-goal playback from the forgot-deposit proof, replace the original source's method body with the correct deposit before native replay. Separately substitute the capture offered to replay. | With the original capture retained, the single invocation still observes the unchanged balance from the original body. The edited source cannot supply the replay observation. The substituted capture cannot establish refutation and replay refuses it before any call or counterexample publication. | FR-485-AC-22 |
+
+Do not patch generated code. If the exact arithmetic path reaches a tool
+limit, record its actual value and typed stop. This does not qualify the
+successful first run.
 
 ## Expected Results
 

@@ -183,6 +183,50 @@ the settlement rules of [FR-483](FR-483-settle-backend-items-at-the-check-arm.md
 For a constrained proof, replay SHALL establish that the counterexample's
 pre-state satisfies the selected constraint before accepting the refutation.
 
+### Linked operation clauses
+
+For the FR-485 precondition goal, the generator SHALL assert that the
+selected precondition is defined over every input satisfying pre-state
+premises 1 through 3. A defined false value satisfies this assertion. The
+selected precondition SHALL NOT be used to filter inputs or to require a
+reachable true value. The admission cover ranges over the inputs to the
+definedness check. A precondition harness needs the values it reads, including
+any values read by its premises, and makes no implementation call. It
+requires neither a callable Rust method nor a result or post-state layout.
+
+For the linked postcondition goal, the harness SHALL evaluate the effective
+preconditions and any admitted state constraint before filtering. A stopped
+evaluation follows FR-331's evaluation-stopped rule. An undefined result
+follows the premise's own definedness rule. Defined false filters the pair.
+The harness SHALL call the selected implementation once per admitted pair
+and assert the goal on that actual outcome. The harness SHALL use the same
+exact operations as the evaluator, or a qualified encoding for the full
+operand domains. Missing agreement or an inexact representation refuses
+generation before any proof process starts.
+
+The linked deposit qualification in TC-218 SHALL use the same public
+`filament_exact::evaluate_integer_arithmetic` and
+`filament_exact::order_numbers` operations as the FSL evaluator for
+whole-number addition and ordering in its clauses.
+
+Each generated member SHALL record its range restrictions, authored
+preconditions, selected constraint and rule premises at their emitted sites,
+including an entailed range whose comparison is folded away. Record a rule
+premise's checked occurrence and target. The producer SHALL compare each
+member's actual restrictions to the independently checked requirements
+before merging its evidence into FR-331 proof scope. A missing list, hidden
+restriction, omitted premise, extra premise, wrong operation or unequal
+range prevents proof credit. The recorded rule-premise sites remain in the
+source-mapped artifact referenced by the item.
+
+A required admission cover supplies reachability evidence. It contributes
+zero to the SUCCESS check count. Proof credit requires a valid report for
+every required member, including its reachable admission cover and successful
+goal checks, with no reached evaluation stop. Only an otherwise clean report
+may settle vacuity under FR-331. Classify a failed goal, a reached evaluation
+stop or another decisive failure before using cover reachability or zero
+successful goal checks. A missing required summary is a tool defect.
+
 A `value-validity` item whose claim is a Boolean value clause ([FR-484](FR-484-check-value-validity-items.md)
 "Forms": the `clause` or `case-clause` form, including the body root of a Boolean
 function, whose parameters are the clause's variables) generates one Rust item,
@@ -215,6 +259,8 @@ source map.
 | FR-196-AC-7 | An invariant item's Kani preservation harness calls each bound operation from states satisfying its declared domains, applicable invariants and effective preconditions, then checks the selected invariant on every actual outcome, including returned errors and outcomes that violate operation postconditions or frames. It checks postconditions and frames as separate obligations and reports a replayable `preservation` counterexample when the operation breaks the invariant. An empty admitted set settles `inconclusive` `kani_vacuous_proof`. | Test |
 | FR-196-AC-8 | On a selected invariant preservation check, a state constraint is evaluated over every object in its context population, or the root when there is no population, on each operation's independent pre-state; the invariant's initial-state obligation is unchanged. Undefined evaluation of the constraint at any otherwise-admitted candidate refutes with `undefined-evaluation`/`definedness` before invocation, even when all candidates are undefined; when it is defined but no candidate satisfies it, the result is `inconclusive` with `kani_vacuous_proof`. The result identifies the constraint on a conditional preservation proof. An admitted call that breaks the obligation refutes it even if the outcome leaves the constraint; a preserving call may leave it. | Test (TC-218) |
 | FR-196-AC-9 | An eligible invariant item's preservation harness receives the admitted checked constraint occurrence, and its source map and run and replay evidence retain it. The initial-state obligation is unchanged. For the same claim and FR-201 base obligation, absence and different selected occurrences, including two on the same node, produce distinct Kani obligation identities. A selection naming a missing node or occurrence, a non-constraint clause, a point-bearing constraint, a different package or proof context, an ineligible item form or route is refused before harness generation. | Test (TC-218) |
+| FR-196-AC-10 | The linked deposit precondition checks definedness throughout balance `0..7`, succeeds at the defined false balances 5, 6 and 7, and generates and proves with the Rust method absent. A control whose expression stops at 7 settles `evaluation-stopped` even if every true case completes. | Test |
+| FR-196-AC-11 | The deposit postcondition restrictions admit exactly 15 pairs. The generated fixture uses the named public Exact functions for clause addition and ordering. A missing, extra or wrong restriction on any member prevents proof credit. Admission covers contribute zero successful goal checks. An otherwise clean cover-only report or unsatisfied required cover settles vacuity. A failed goal or reached evaluation stop retains its FR-331 settlement even with zero successful goal checks, and a missing required summary is a tool defect. | Test |
 
 ## Dependencies
 

@@ -252,8 +252,38 @@ SHALL NOT be reconstructed from input text or error class.
 | FR-272-AC-34 | The native-diagnostics row and this requirement's row of `invalid_capability` each list `invalid-memory-models`; each states that this registration cause names only a defective `memory_models` member and retains the backend identity and the defect `empty`, `duplicate-label` or `non-temporal`, with the offending model label for `duplicate-label`. Neither row assigns these memory-model defects to `invalid-dynamics`. | Test |
 | FR-272-AC-35 | Model-transition diagnostics preserve the refusal family `invalid_model_transition` and exactly its three causes. `noncanonical-text` admits each original operation, receiver and argument site, preserving index `"0"` and `"18446744073709551615"`; `null-receiver` admits only the receiver site; `noncanonical-identity` has no site/detail. Missing, unknown, cross-code or extra causes/site/payload members, a non-argument index, absent argument index, numeric/negative/padded/overflow index and any fabricated identity site are refused. Existing input-byte/allocation pairs retain an original constructor site when supplied and omit it for an identity refusal; their existing fields and all other diagnostic pairs remain unchanged. | Test |
 | FR-272-AC-33 | This requirement's cause table and the checked-package V2 `Diagnostic` pairing each list `stale-node-key` only under `invalid_package` and associate it with the exact identity-bearing owner-model edge plus its mismatching structural key segment; no other code lists `stale-node-key`. A refusal using this pair exposes the edge pointer as its primary locus and the offending protocol clause as its graph-node locus. | Test (TC-233) |
+| FR-272-AC-36 | A missing operation agreement retains the selected checked operation and the operand domain. A missing Rust target retains the existing missing name, owner and referring site. A probe mismatch preserves expected and actual observations without execution evidence. | Test |
 
 ## Canonical cause payload contract
+
+For a linked Kani operation-contract refusal, preserve the checked clause
+locus, selected backend, kind and form in
+`unsupported_projection`/`unsupported-requested-capability`. For exact
+generation use the applicable closed reason:
+
+| Reason | Detail in addition to `kind`, `form`, `backend` and `locus` |
+| --- | --- |
+| `missing-operation-agreement-proof` | `operation`, the selected catalog operation name, and `domain`, the operand's checked domain key |
+| `inexact-representation` | `slot`, the checked entry-value locus, including its field path when present |
+| `unsupported-form`, `missing-body`, `no-exact-lowering`, `no-contract-level-reading`, `no-implementation-engine` | No additional payload required |
+
+A missing bound uses FR-331's separate disposition. An absent operation
+binding retains `invalid_model_binding`/`malformed-declaration`. When a
+linked item needs a call and the checked binding's target Rust method is
+absent, the item settles by the `invalid-request` disposition with
+`missing_declaration`/`missing-name`, retaining the missing key, its owner
+and the referring site. Model elements missing from the context of an
+already bound oracle follow FR-485's `declined/incomplete-input` rule.
+A host denying the required execution boundary retains the original
+diagnostic on `declined/refused` and identifies which boundary was
+unavailable in FR-331 accounting.
+
+On the linked runner's `unsupported_projection`/`tool-unavailable`,
+retain the kind, backend and either the missing tool in `absent` or the
+probe version in `observed_version`. On disagreement keep the selection
+observation in `expected_version` and the final observation in
+`observed_version` as FR-331's "Backend tool" specifies. FR-331 separately
+owns evidence of execution.
 
 Cause payload fields use these exact ordered names when applicable:
 `subject`, `stage`, `definition`, `capability`, `label`, `expected`, `actual`,
