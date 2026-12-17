@@ -22,10 +22,12 @@ as the relation entries' targets.
 ## Test Procedure
 
 Produce the checked package of TC-410's AD-01 and read its relation node.
-For that node, traverse its RFC 8785 serialization order and collect the
-first occurrence of each target from `frames[].context`, `objects[].type` and
-`populations[].population`; compare its node-held path and operand row with
-FR-451-AC-9. Include a valid relation whose frame context sorts after its
+For that node, traverse its RFC 8785 serialization order, recursively visiting
+each `ValueView.members` entry's nested `view` before the enclosing view's
+`type`; compare its node-held path and operand row with FR-451-AC-9. Also
+construct the nested-record package in AN-21 from a model whose operation
+signature declares the nested record type, so the view matches the selected
+model member. Include a valid relation whose frame context sorts after its
 object target by structural node id, so the vector distinguishes first
 occurrence order from node-id order. Also compare source variants that change
 only Rust spellings or a frame operation identifier, and a variant that
@@ -38,7 +40,7 @@ refusal's code, cause and locus, with the vector.
 
 | Vector | Package | Expected result |
 | --- | --- | --- |
-| AN-01 | AD-01 | One relation node; reading it yields AD-01's three keys and values; the node's `semantic_type` is its own id and its `dependencies` are the three body targets in node-id order |
+| AN-01 | AD-01 | One relation node; reading it yields AD-01's three keys and values; the node's `semantic_type` is its own id and its `dependencies` are the unique key and recursive value-view targets in node-id order |
 | AN-02 | AD-01 with no state clause naming `attemptUpdate`, so no `state`/`frame` node exists for it | Admitted; the frame entry is keyed (`ConfigVersion`, `attemptUpdate`) |
 | AN-03 | AD-01 with a clause naming `attemptUpdate` | Admitted; the frame entry's pair equals the `operation_anchor` pair of that operation |
 | AN-04 | Body without `frames`; a `RustPath` that is `[]`; a frame entry without `receiver`; an occurrence of role `anchor` | Each fails the schema |
@@ -53,10 +55,11 @@ refusal's code, cause and locus, with the vector.
 | AN-14 | Population entry targeting P7, the `acme/runs/counters` vector | Admitted; `population` is P7's node id; the target has the vector's `relation`/`population` tag/form, `ModelOwner`, empty aggregate body, self `semantic_type` and empty dependencies; the relation depends on P7 |
 | AN-15 | Population entry targeting P8, the `acme/runs/archive` vector | Admitted with the corresponding P8 node id; the target has the vector's same node shape, and the relation depends on P8; P7 and P8 remain distinct despite their shared package identity and node shape |
 | AN-16 | A population entry targeting a member-type node or scalar text node instead of a `relation`/`population` node | `invalid_model_binding`/`malformed-declaration` at the target |
-| AN-17 | The relation node in AD-01 | Its `node_id.path` is `["correspondence", "abstraction_relation", {"operand": 0}, ..., {"operand": n-1}]`; the operand row resolves slots by first occurrence in RFC 8785 serialization order (`frames[].context`, `objects[].type`, `populations[].population`), reusing a slot for a repeated target |
+| AN-17 | The relation node in AD-01 | Its `node_id.path` is `["correspondence", "abstraction_relation", {"operand": 0}, ..., {"operand": n-1}]`; the operand row resolves slots by first occurrence in RFC 8785 serialization order, visiting nested `ValueView.members[].view` targets before their enclosing `ValueView.type`, and reuses a slot for a repeated target |
 | AN-18 | A valid relation whose frame context's structural node id sorts after its object target | Admitted; operand slot 0 resolves to the frame context and the next slot resolves to the object target, following serialization order rather than node-id order |
 | AN-19 | AD-01 variants changing only Rust spellings, then only a frame operation identifier | Each changed body compiles to a different package value while preserving the relation node's `node_id.path` and operand row |
 | AN-20 | AD-01 with one target replaced by a different target, preserving the distinct-target occurrence pattern | Admitted; the path is unchanged and the corresponding operand-row entry names the replacement target |
+| AN-21 | A standalone package with model record `M::InputRecord { count: Integer }`, object `M::Config`, and declared operation `acceptInput(next: M::InputRecord)`; bind `next` to Rust parameter `next` with `ValueView {members: [{name: "count", rust_name: "count", view: {members: [], type: Integer}}], type: M::InputRecord}` | Admitted. Dependencies are node-id sorted as `M::Config`, `M::InputRecord`, `Integer`. RFC 8785 operand order is context `0`, nested integer `1`, enclosing record `2`; node path has operands `0`, `1`, `2`. This distinguishes recursive post-order from visiting the enclosing view type first, and the declared operation signature confirms the parameter view matches its model member. |
 
 ## Expected Results
 

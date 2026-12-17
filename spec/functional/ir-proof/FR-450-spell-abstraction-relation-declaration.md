@@ -46,14 +46,23 @@ Each binding form denotes one FR-353 binding:
 
 | Form | FR-353 element | Key | Value |
 | --- | --- | --- | --- |
-| `type M::T to "p" { f to "x"; ... }` | model object | the AD-006 effective-declaration key of object type `T` | `rust_type`: the Rust path `p`; `fields`: each field `f` to its Rust field `x` |
+| `type M::T to "p" { f to "x" [means M::V { g to "y"; ... }]; ... }` | model object | the AD-006 effective-declaration key of object type `T` | `rust_type`: the Rust path `p`; `fields`: each field `f` to its Rust field `x`, with an optional explicit value view and recursive member renames |
 | `population M::P to "p";` | population | the AD-006 effective-declaration key of population `P` | `collection`: the Rust path `p`, from the implementation state root to the collection |
-| `operation M::T::o to "f" receiver "r" (a to "x", ...);` | operation frame | the operation key: the AD-006 effective-declaration key of `T` and the operation identifier `o` | `function`: the Rust path `f`; `receiver`: the function input `r` that carries the operation's context object; `parameters`: each operation parameter `a` to the Rust parameter `x` |
+| `operation M::T::o to "f" receiver "r" (a to "x" [means M::V { g to "y"; }], ...) [result means M::V];` | operation frame | the operation key: the AD-006 effective-declaration key of `T` and the operation identifier `o` | `function`: the Rust path `f`; `receiver`: the function input `r` that carries the operation's context object; `parameters`: each operation parameter `a` to the Rust parameter `x`; optional explicit view and recursive member renames for the return value |
 
 `M` is a model alias the unit declares. An object binding with no braces
-binds no field. The operation's result is the bound function's return value,
-and the framed state is read through the receiver at the function's entry
-and exit, so neither has a binding position.
+binds no field. The operation's result is the bound function's return value;
+its optional `result means M::V` clause states that return value's view. The
+framed state is read through the receiver at function entry and exit. A value
+view names the FSL semantic type or declaration, including its scale, unit,
+text profile or collection kind where applicable. Its optional member block
+maps each differently named FSL record member or enum variant to the exact
+Rust member spelling; nested value views recurse through the same form. A
+member with the same spelling needs no entry. Thus a rename is stated at every
+level where names differ and can be checked without guessing from either
+type's spelling. Rust `char` is one FSL
+`Text` scalar under the selected text profile and its one-scalar bound; it is
+not an integer code point. It does not name a backend capability.
 
 ### Rust spellings
 
@@ -117,6 +126,29 @@ so a binding keyed at the inheriting subtype refuses by rule 1.
 A declaration may bind any subset of the model's elements. The unbound
 refusal belongs to the item that references an unbound element
 ([FR-353](FR-353-declare-abstraction-relation.md)), not to the declaration.
+For `bool`, signed integers and same-named record or enum members, the
+compiler supplies the unique identity view without a `means` clause. A
+`means M::V` clause is required for a field, parameter or result whenever its
+Rust type alone does not decide scale, unit, text profile, set-versus-sequence
+meaning, or the view of a renamed member. `M::V` is the effective FSL value
+type of that model member. The omission refuses the affected binding/item
+with `invalid_model_binding`/`unpreserved-model-meaning`; the diagnostic names
+the Rust member, identifies the unresolved view, and includes the exact
+insertion form `means M::V` at that member. A renamed member additionally
+requires an explicit `modelMember to "rustMember"` entry in the recursive
+member block; a renamed top-level member's existing `member to "rustMember"`
+field/parameter spelling remains required, with the `means` clause selecting
+its value type. The refusal for a missing rename names the member and exact
+member-map entry to add. An unresolvable Rust type, a
+lossy view or a view inconsistent with the model member refuses
+`invalid_model_binding`/`malformed-declaration`. `&T`, `&mut T` and `Box<T>`
+use T's view, with `&mut T` observed before and after the call. `Rc<T>`,
+`Arc<T>` and raw pointers refuse by name. FSL `Reference<T>` requires a stable
+object identity binding separate from Rust pointer identity. `usize` and
+`isize` use the build target's width. `f32` and `f64` use FSL IEEE binary32
+and binary64, including NaN and signed zero, never Decimal. These are value
+meanings only and do not assert that any particular proof or execution
+backend can lower them.
 
 ### What the declaration is not
 
@@ -137,6 +169,8 @@ no evaluation and is carried in the checked package as one node
 | FR-450-AC-5 | The Rust paths `"type"`, `"9lives"`, `"a::"`, `"r#crate"` and `"a-b"`, the field index `"01"` and a non-NFC identifier each refuse `invalid_model_binding`/`malformed-declaration` naming the segment and its source span; `"r#type"`, `"config_store::Store"`, the field index `"0"` and the receiver `"self"` are admitted. | Test (TC-411) |
 | FR-450-AC-6 | A field named twice in one object binding refuses `invalid_model_binding`/`conflicting-binding` naming both field bindings and the name. A field binding naming an undeclared field, and an operation binding that omits a parameter, names an undeclared one, maps two parameters to one Rust parameter or maps a parameter to the receiver's spelling each refuse `invalid_model_binding`/`malformed-declaration` naming the entry; a field the object type inherits is admitted. | Test (TC-411) |
 | FR-450-AC-7 | Two equal bindings for one key and two different bindings for one key, in one declaration and across two declarations of one package, each refuse `invalid_model_binding`/`conflicting-binding` naming both bindings and the key. | Test (TC-411) |
+| FR-450-AC-8 | `bool`, a signed integer, and same-named enum/record members receive their unique identity views without a `means` clause. A scaled integer, quantity, text value (including `char`), set-or-sequence collection, or renamed member without a required `means` clause refuses `invalid_model_binding`/`unpreserved-model-meaning`, naming the member and the exact `means M::V` insertion form; supplying the matching FSL type admits it. `char` maps to one FSL `Text` scalar under the selected profile and one-scalar bound, never to an integer. The typed view is carried for fields, parameters and operation results. | Test |
+| FR-450-AC-9 | `&T`, `&mut T` and `Box<T>` use T's view, with distinct before/after values for `&mut T`; `Rc<T>`, `Arc<T>` and raw pointers refuse by type name. FSL `Reference<T>` requires stable object identity. `usize`/`isize` use target width, named in evidence. `f32`/`f64` use FSL IEEE values including NaN and signed zero and never Decimal. A backend without a lowering refuses before generation with its own named capability refusal and leaves the shared view unchanged. | Test |
 
 ## Dependencies
 

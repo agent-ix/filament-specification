@@ -13,6 +13,10 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-375
     type: references
+  - target: ix://agent-ix/filament-specification/FR-353
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-451
+    type: references
 ---
 
 # FR-307: Package reusable semantic and domain libraries
@@ -39,6 +43,20 @@ authority. An importing package uses an imported name as a call `a::f(…)` of
 an exported function whose parameter and result types are package-independent,
 the use FR-322's `dependency_reference` admits. Imports are qualified;
 diamond dependencies must reach one structurally equal package.
+
+## Abstraction-binding value-view export
+
+The binding export for an admitted FR-353 abstraction relation includes the
+`ValueView` attached to each bound field, operation parameter and result in
+the FR-451 abstraction-relation node, including every recursive
+`name`/`rust_name` member mapping. The export carries the same FSL type or
+declaration identity and value-view terms without reinterpretation. Kani,
+Verus and concrete execution read this one export for both input construction
+and output decoding; none infers a view from Rust type spelling or maintains
+a second Rust-to-FSL mapping. An export that omits, changes or disagrees with
+the checked `ValueView` refuses before use as `invalid_model_binding`/
+`unpreserved-model-meaning`. This export defines semantic meaning only; it
+does not assert that any consumer has a lowering for that meaning.
 
 ## Library resolution contract
 
@@ -141,6 +159,7 @@ derived closure. The reader does not infer which imports were direct from the lo
 | FR-307-AC-5 | Withdrawn: the content-hash identity (package id, node key, digest or stale comparison) this criterion tested is removed. | Withdrawn |
 | FR-307-AC-6 | `import "test/geometry" as g;` binds to the library supplied under the identity `test/geometry` and no other, and the lock selection of `test/geometry` is that identity; an import carrying a `version` or `digest` token after its identity string is `invalid_syntax`/`unexpected-token` at that token; two libraries supplied under one identity, whether or not they differ, are a duplicate definition, `invalid_package`/`conflicting-definition`, before any compile, naming both by their identity; an import of an identity no library is supplied under is `missing_import`/`missing-selection` at its identity string; and with `test/geometry` exporting a record `R` and a function `f` over builtin types, `g::f(x)` is admitted and a use `g::R` is `ill_typed`/`operator-ineligible` at the use. | Test (TC-227) |
 | FR-307-AC-7 | For a chain A imports B and B imports C, producing A emits exactly B in A's `dependency_selections`, while B emits exactly C in its own lock; A's derived closure includes B and C. An A lock that also lists C is not canonical producer output, although a reader does not enforce direct-only form from the lock alone. | Test |
+| FR-307-AC-8 | For one checked abstraction-binding item, the FR-307 export exposes every FR-451 `ValueView` unchanged and associates it with its field, parameter or result. Kani, Verus and concrete execution consume that exported view for input construction and output decoding; an omitted or changed view refuses `invalid_model_binding`/`unpreserved-model-meaning`. No exported view is reconstructed from Rust spelling or held in a second mapping. | Test |
 
 ## Dependencies
 

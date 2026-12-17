@@ -21,6 +21,16 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-451
     type: references
+  - target: ix://agent-ix/filament-specification/FR-307
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-140
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-142
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-148
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-149
+    type: references
 ---
 
 # FR-353: Declare a model-to-implementation abstraction relation
@@ -43,8 +53,9 @@ Kani or Verus emission or verification target.
 
 ## Outputs
 
-A resolved abstraction binding usable by FR-196/FR-350 generation, or a
-located refusal naming the unbound model element.
+A resolved abstraction binding usable by FR-196/FR-350 generation and the
+concrete runner, or a located refusal naming the unbound model element or
+missing value meaning.
 
 ## Behavior
 
@@ -52,6 +63,38 @@ The abstraction relation is authored, never inferred: a model object maps to
 exactly one implementation state representation, a population maps to exactly
 one implementation collection representation, and an operation frame maps to
 exactly one implementation function's parameters, result and framed state.
+The relation also carries the value view for every bound receiver field,
+operation parameter, result and framed state value. A view names the FSL
+semantic type or declaration and any interpretation needed to preserve its
+value. Kani, Verus and concrete execution consume this one view from the
+FR-307 binding export; none reconstructs a view from a Rust type spelling or
+keeps a second Rust-to-FSL mapping. The view defines both construction of Rust
+inputs from admitted FSL values and decoding of actual Rust outputs. For every
+admitted input, decoding its construction returns the same FSL value. A view
+does not narrow, truncate, normalize, reorder, drop or default data unless its
+declared FSL meaning requires that operation. A well-defined view whose
+observed result lies outside its FSL domain is a checked result violation,
+not grounds to restrict the input domain.
+
+A statement is omitted when the Rust shape has one meaning under this
+requirement: `bool` is FSL `Boolean`; signed integer types are mathematical
+integers subject to the declared FSL range; and record or enum members with
+identical names map by identity. A binding SHALL state the view when the Rust
+type alone leaves scale, unit, text profile, set-versus-sequence meaning or a
+renamed member undecided. The stated view names the selected FSL type or
+declaration and its scale, unit, text profile, collection kind or member map
+as applicable. If a required statement is absent, the selected binding/item
+refuses before proof or replay with `invalid_model_binding`/
+`unpreserved-model-meaning`, naming the Rust member and including the source form
+that must be added to fix the ambiguity. `&T`, `&mut T` and `Box<T>` around a
+value use T's view; `&mut T` has distinct before and after values. `Rc<T>`,
+`Arc<T>` and raw pointers refuse by name. FSL `Reference<T>` is not a Rust
+pointer view and requires a separate stable object-identity binding.
+
+`usize` and `isize` use the width of the target for which proof or execution
+was built; the evidence names that target. `f32` and `f64` use the FSL IEEE
+binary32 and binary64 meanings, including NaN and signed zero as defined by
+FR-148 and FR-149; they are never Decimal.
 A model object or population binding is keyed by the bound element's AD-006
 effective-declaration key (domain package identity, IR node identity). An operation frame binding is keyed by its operation
 key: the AD-006 effective-declaration key of the object type that declares
@@ -115,6 +158,7 @@ integer fields is checked under
 | FR-353-AC-4 | Authoring a duplicate binding for a key an existing binding already covers, or a binding that conflicts with an existing one on that key, refuses `invalid_model_binding`/`conflicting-binding`, naming both candidate bindings and the shared key, rather than silently selecting either binding. | Test (TC-268) |
 | FR-353-AC-5 | Rebinding a model element to a different implementation representation creates an explicit new relation revision rather than reinterpreting an already-generated contract. | Test (TC-268) |
 | FR-353-AC-6 | Removing VersionAdvances' field mapping while retaining its object binding refuses the selected item `missing_declaration`/`missing-name`, naming the field, model and locus. Keeping the field mapping but changing its Rust name to one absent from the admitted target refuses `invalid_model_binding`/`malformed-declaration`, naming the binding and attempted target. Both refuse before emission, preserving independent siblings. | Test |
+| FR-353-AC-7 | The relation's typed value view is shared by Kani, Verus and concrete execution through the FR-307 binding export. Identity meanings require no statement for `bool`, signed integers and same-named record/enum members; scale, unit, text profile, set-versus-sequence and every renamed member require a view statement. An omitted required statement refuses with `invalid_model_binding`/`unpreserved-model-meaning` naming the member and the source form to add. `&T`, `&mut T` and `Box<T>` use T's view (`&mut T` has before and after values); `Rc<T>`, `Arc<T>` and raw pointers refuse; FSL `Reference<T>` requires stable object identity. `usize`/`isize` use target width and evidence names the target. `f32`/`f64` preserve the FSL IEEE NaN and signed-zero meanings and are not Decimal. | Test |
 
 ## Dependencies
 
@@ -133,6 +177,13 @@ integer fields is checked under
 - [FR-196](FR-196-generate-kani-contracts.md) and
   [FR-350](FR-350-emit-verus-contracts.md) are the two generation paths that
   consume this relation and refuse in its absence.
+- [FR-307](../tooling/FR-307-package-reusable-semantic-libraries.md) owns the
+  binding export consumed by Kani, Verus and concrete execution.
+  [FR-140](../type-model/FR-140-evaluate-exact-decimals.md),
+  [FR-142](../type-model/FR-142-evaluate-quantities-and-units.md),
+  [FR-148](../type-model/FR-148-evaluate-ieee-floating-profiles.md) and
+  [FR-149](../type-model/FR-149-apply-complete-equality-matrix.md) define the
+  Decimal, quantity and IEEE value meanings referenced here.
 - [Subsystem and interface index](../../subsystems/index.md) identifies the
   typed producer/consumer boundary and dependency direction.
 - Every requirement linked in frontmatter is a normative prerequisite.

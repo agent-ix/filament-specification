@@ -2239,8 +2239,22 @@
                 "attempt_update"
               ],
               "operation": "attemptUpdate",
-              "parameters": [],
-              "receiver": "self"
+              "parameters": [
+                {
+                  "name": "next",
+                  "rust_parameter": "next_version",
+                  "view": {
+                    "type": {
+                      "ordinal": 0,
+                      "package": "example",
+                      "path": ["scalar_type", "integer"]
+                    },
+                    "members": []
+                  }
+                }
+              ],
+              "receiver": "self",
+              "result_view": null
             }
           ],
           "objects": [],
@@ -2255,6 +2269,11 @@
               "Config",
               "ConfigVersion"
             ]
+          },
+          {
+            "ordinal": 0,
+            "package": "example",
+            "path": ["scalar_type", "integer"]
           }
         ],
         "node_id": {
@@ -2265,6 +2284,9 @@
             "abstraction_relation",
             {
               "operand": 0
+            },
+            {
+              "operand": 1
             }
           ]
         },
@@ -2285,6 +2307,9 @@
             "abstraction_relation",
             {
               "operand": 0
+            },
+            {
+              "operand": 1
             }
           ]
         }
