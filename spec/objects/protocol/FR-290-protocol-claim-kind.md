@@ -489,12 +489,12 @@ Through phases 1 and 2 of the linked-tool rollout, the operation-to-tool
 table requires an explicit `backend: "verus"` selection for a Verus item;
 the linked `verus` backend matches only that named item. An item explicitly
 naming `kani` when the operation-to-tool table requires Verus settles
-`unsupported` with `unsupported_projection`/`unsupported-requested-capability`
-and identifies required backend `verus`, before dispatch. Compute the
-matching set before applying any FR-776 default rule. An item's `options`
-alone does not select Verus. Automatic selection from the operation-to-tool
-table begins in phase 3; until then an unnamed item retains the existing Kani
-candidate routing and ambiguity behavior.
+`unsupported` with `unsupported_projection`/`unsupported-requested-capability`,
+carrying selected `backend: "kani"` and `required_backend: "verus"`, before
+dispatch. Compute the matching set before applying any FR-776 default rule.
+An item's `options` alone does not select Verus. A later phase-3 change makes
+the operation-to-tool table the routing authority and enables automatic
+selection; the phase-1-and-2 Kani fallback does not apply then.
 
 - When the request names a registered backend, the set is that backend if it
   matches the item, and is empty otherwise.

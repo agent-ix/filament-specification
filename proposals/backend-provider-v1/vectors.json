@@ -371,6 +371,55 @@
       }
     },
     {
+      "name": "verus-linked-request",
+      "stage": "request",
+      "owners": {
+        "/manifest/0/backend": "FR-331",
+        "/manifest/0/tool": "FR-331",
+        "/manifest/0/advertises/0": "FR-331",
+        "/manifest/0/domains": "FR-331",
+        "/manifest/0/bounds": "FR-331",
+        "/request/deadline_ms": "FR-462",
+        "/request/items/0/request_index": "FR-331",
+        "/request/items/0/kind": "FR-290",
+        "/request/items/0/claim": "FR-331",
+        "/request/items/0/extent": "FR-290",
+        "/request/items/0/backend": "FR-290",
+        "/request/items/0/candidates": "FR-290",
+        "/request/items/0/options": "FR-196"
+      },
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "manifest": [
+          {
+            "backend": "verus",
+            "tool": {"name": "filament-contract-codegen", "version": "0.1.2"},
+            "advertises": [{"kind": "operation-contract", "mode": "bounded"}],
+            "domains": ["collection", "integer", "population"],
+            "bounds": {"max_cases": 10000, "max_input_bytes": 1048576, "max_objects": 64, "max_references": 256}
+          }
+        ],
+        "request": {
+          "deadline_ms": 600000,
+          "items": [
+            {
+              "request_index": 0,
+              "kind": "operation-contract",
+              "claim": {
+                "node": {"ordinal": 0, "package": "example", "path": ["Example", "Order", "pay"]},
+                "occurrence": {"role": "declaration", "ordinal": 0}
+              },
+              "extent": {"classification": "bounded", "bounds": [{"domain": {"type": "node", "node": {"ordinal": 0, "package": "example", "path": ["Example", "Order", "amount"]}, "path": []}, "kind": "integer", "bound": {"type": "integer-range", "lower": "0", "upper": "99"}}]},
+              "backend": "verus",
+              "candidates": {"type": "set", "backends": ["verus"]},
+              "options": {"crate": "Cargo.toml", "toolchain": "stable"}
+            }
+          ]
+        }
+      }
+    },
+    {
       "name": "kani-request",
       "stage": "request",
       "owners": {
@@ -10774,6 +10823,7 @@
     {"name":"verus-fixed-solver-rlimit-wrong-setting","base":"verus-fixed-solver-rlimit-incomplete","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/cause/setting","value":"kani.solver_rlimit"}]},
     {"name":"verus-fixed-solver-rlimit-wrong-backend","base":"verus-fixed-solver-rlimit-incomplete","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/backend","value":"kani"}]},
     {"name":"verus-fixed-solver-rlimit-wrong-kind","base":"verus-fixed-solver-rlimit-incomplete","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/kind","value":"value-validity"}]},
+    {"name":"verus-fixed-solver-rlimit-required-member","base":"verus-fixed-solver-rlimit-incomplete","owner":"FR-331","patch":[{"op":"add","path":"/results/0/cause/required","value":"10"}]},
     {"name":"other-limit-rejects-string-value","base":"invariant-spill-memory-ceiling-reached","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/cause/value","value":"1048576"}]},
     {"name":"withheld-verus-proof-missing-scope","base":"certified-guard-proof-scope","owner":"FR-331","patch":[{"op":"remove","path":"/results/0/scope"}]},
     {"name":"withheld-verus-proof-wrong-backend","base":"certified-guard-proof-scope","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/backend","value":"other"}]},
@@ -11430,6 +11480,17 @@
     {
       "name": "snapshot-kani-without-tool",
       "base": "kani-request",
+      "owner": "FR-331",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/manifest/0/tool"
+        }
+      ]
+    },
+    {
+      "name": "snapshot-verus-without-tool",
+      "base": "verus-linked-request",
       "owner": "FR-331",
       "patch": [
         {
