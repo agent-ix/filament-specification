@@ -22,10 +22,11 @@ them.
 
 1. Submit one request containing a `proof-harness` item and a `kani` object
    with `memory_bytes: 1048576`, `wall_clock_ms: 0`, a valid nonempty Rust
-   `subject_path`, `crate: "src/lib.rs"`, and `unwind: 16`. Place the request
-   document under `/work/cases/request.json`. Observe that the authored crate
-   path is echoed unchanged and that `/work/cases/src/lib.rs` reaches the Kani
-   generation context. Repeat with two proof-harness items and verify both
+   `subject_path`, `crate: "crate/Cargo.toml"`, and `unwind: 16`. Place the
+   request document under `/work/cases/request.json`; the manifest names a
+   package with exactly one library target. Observe that the authored crate
+   path is echoed unchanged and that `/work/cases/crate/Cargo.toml` reaches the
+   Kani generation context. Repeat with two proof-harness items and verify both
    receive the same request-level context.
 2. Exercise the valid numeric boundaries: `memory_bytes` 1 and
    `9007199254740991`; `wall_clock_ms` 0 and `9007199254740991`; and `unwind`
@@ -37,7 +38,7 @@ them.
 3. Remove `kani`; then try a missing member, duplicate member, unknown member,
    zero `memory_bytes`, `memory_bytes` or `wall_clock_ms` of
    `9007199254740992`, fractional/string/boolean/null ceiling values, invalid
-   `subject_path`, an empty or absolute `crate`, and `unwind: 0`, `1025`, or a
+   `subject_path`, an empty `crate`, and `unwind: 0`, `1025`, or a
    fractional/string/boolean/null value. For each malformed whole-request case,
    verify `invalid-request`, exit `20`, no item settlement and no item
    generator call. Verify an invalid Rust path is refused during executor
