@@ -529,6 +529,7 @@ fn hp3_array_removal_is_refused_and_restoration_is_admitted() {
 #[trace("FR-413-AC-12")]
 #[trace("TC-431", "FR-331-AC-78", "FR-331-AC-79", "FR-331-AC-80", "FR-331-AC-82")]
 #[trace("TC-431", "FR-331-AC-87")]
+#[trace("TC-431", "FR-331-AC-95")]
 #[test]
 fn tc_431_positive_vectors_are_admitted_with_owned_members() {
     let validator = validator();
@@ -793,6 +794,7 @@ fn located_at_patch(error: &str, patched: &str) -> bool {
 #[trace("TC-431", "FR-393-AC-7")]
 #[trace("TC-431", "FR-331-AC-78", "FR-331-AC-79", "FR-331-AC-80", "FR-331-AC-82")]
 #[trace("TC-431", "FR-331-AC-87")]
+#[trace("TC-431", "FR-331-AC-95")]
 #[test]
 fn tc_431_adverse_vectors_are_refused() {
     let whole = validator();

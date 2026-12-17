@@ -89,6 +89,17 @@
       "properties": {"node": {"$ref": "#/$defs/NodeId"}, "occurrence": {"$ref": "#/$defs/Occurrence"}},
       "additionalProperties": false
     },
+    "EffectiveRangeLocus": {
+      "description": "FR-331-AC-95: a checked entry-value locus. `members`, when present, is the non-empty outer-to-inner path of exact field names from a parameter or declaring object type to a bounded integer field. The reader verifies the path against the admitted checked type.",
+      "type": "object",
+      "required": ["node", "occurrence"],
+      "properties": {
+        "node": {"$ref": "#/$defs/NodeId"},
+        "occurrence": {"$ref": "#/$defs/Occurrence"},
+        "members": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/Identifier"}}
+      },
+      "additionalProperties": false
+    },
     "StateConstraintLocus": {
       "description": "FR-196 and FR-331: the exact checked claim occurrence of a state constraint. The reader verifies its clause kind and binding.",
       "allOf": [
@@ -2006,7 +2017,7 @@
       "enum": ["temporal-satisfaction", "operation-contract", "global-conformance"]
     },
     "ProofScope": {
-      "description": "FR-331: effective inclusive entry ranges, authored entry preconditions and the optional selected pre-state constraint of a linked Kani bound-code proof. The result reader verifies locus identity, order, endpoints and agreement with the admitted request.",
+      "description": "FR-331: effective inclusive entry ranges, authored entry preconditions and the optional selected pre-state constraint of a linked Kani bound-code proof. An effective-range locus may name a nested field path; canonical ordering and uniqueness use the whole locus. The result reader verifies locus identity, order, endpoints and agreement with the admitted request.",
       "type": "array",
       "contains": {"$ref": "#/$defs/StateConstraintScope"},
       "minContains": 0,
@@ -2014,7 +2025,7 @@
       "items": {
         "type": "object",
         "oneOf": [
-          {"required": ["kind", "locus", "lower", "upper"], "properties": {"kind": {"const": "effective-range"}, "locus": {"$ref": "#/$defs/Locus"}, "lower": {"$ref": "#/$defs/IntegerString"}, "upper": {"$ref": "#/$defs/IntegerString"}}, "additionalProperties": false},
+          {"required": ["kind", "locus", "lower", "upper"], "properties": {"kind": {"const": "effective-range"}, "locus": {"$ref": "#/$defs/EffectiveRangeLocus"}, "lower": {"$ref": "#/$defs/IntegerString"}, "upper": {"$ref": "#/$defs/IntegerString"}}, "additionalProperties": false},
           {"required": ["kind", "locus"], "properties": {"kind": {"const": "authored-precondition"}, "locus": {"$ref": "#/$defs/Locus"}}, "additionalProperties": false},
           {"$ref": "#/$defs/StateConstraintScope"}
         ]
