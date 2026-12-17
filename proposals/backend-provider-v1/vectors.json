@@ -137,7 +137,7 @@
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index":0,"disposition":"supported"}],
         "artifacts": [],
-        "results": [{"request_index":0,"backend":"kani","kind":"value-validity","result":"proved","basis":{"type":"bounded-proof","checks":2},"certification":"uncertified","scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["value","parameter","name",{"operand":0},"self","level",{"operand":1},"0",{"operand":2}]},"occurrence":{"role":"expression","ordinal":0},"members":["x"]},"lower":"0","upper":"2"}]}],
+        "results": [{"request_index":0,"backend":"kani","kind":"value-validity","result":"proved","basis":{"type":"bounded-proof","checks":2},"certification":"uncertified","scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["value","parameter","name",{"operand":0},"self","level",{"operand":1},"0",{"operand":2}]},"occurrence":{"role":"expression","ordinal":0},"members":["outer","x"]},"lower":"0","upper":"2"}]}],
         "counterexamples": [],
         "accounting": [{"request_index":0,"settled_by":"result"}]
       }
