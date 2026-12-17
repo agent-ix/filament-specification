@@ -635,10 +635,14 @@ hash of the build inputs is carried; name and version identify the code.
   build.
 - The linked `kani` backend's descriptor SHALL name
   `filament-contract-codegen` and its package version in the producer's
-  build. Registry construction SHALL publish that descriptor with the same
-  capability advertisements even when `cargo kani` is absent. Registry
-  construction does not probe that executable. The selected executable
-  version belongs to the run evidence.
+  build. It SHALL advertise `value-validity` and `operation-contract`, each
+  in `bounded` mode, using the descriptor's existing FR-290 `domains` set.
+  The `operation-contract` advertisement selects only the bounded Kani arm;
+  FR-196 and the selected Kani profile still determine whether a particular
+  operation claim has exact supported semantics. Registry construction SHALL
+  publish that descriptor with these capability advertisements even when
+  `cargo kani` is absent. Registry construction does not probe that
+  executable. The selected executable version belongs to the run evidence.
 - The linked `verus` backend selects its executable per item under
   [FR-833](../../functional/tooling/FR-833-carry-prove-requests-and-results-as-documents.md).
   Its descriptor SHALL name the linked adapter, `filament-driver`, at its
@@ -1908,6 +1912,7 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-93 | For both Kani and Verus, equal exact observations from independent selection and final probes admit execution only for a version in the product's tested list. The executed item's accounting records that version, and a Verus proof basis records it as well. Equal unlisted observations and unequal observations settle the supported item `unsupported` with `tool-unavailable`. The former names the unlisted version and the latter both observed versions. Absence, error or the probe's own limit before passing settles `unsupported` with the same code and cause. Loss after both probes pass settles `failed`. These stopped items retain already generated artifacts without a verdict and preserve independent sibling results. Without the selected executable, the registry still advertises the linked Kani or Verus capability using `filament-contract-codegen` or `filament-driver` and its build version, respectively. The supported item can reach its probe and settle `unsupported`/`tool-unavailable` without execution evidence. | Test |
 | FR-331-AC-94 | The result reader rejects either Verus spelling on another item kind as `invalid_result`/`invalid-value` at `/basis/type` or `/cause/type`, and rejects that spelling from process origin even with the `verus` backend label as `invalid_result`/`unknown-cause` at the same pointer. A successful basis preserves the order, argument boundaries and repetitions observed in the actual verifier invocation. | Test |
 | FR-331-AC-95 | A Verus result under an effective inclusive range of `0..1000` and an explicitly selected `self.versionNumber < 1000` precondition retains a distinct scope entry for each in JSON and displays both in text. Omitting the precondition selection removes its entry alone. The certified-proof guard preserves the complete scope for both tools. The schema refuses a missing scope on a withheld Kani or Verus proof, and refuses scope on another result. A Kani proof with an effective bounded entry range reports that range by the same rule. The reader refuses a missing scope, an inverted interval or a scope naming an occurrence other than the admitted premise. | Test |
+| FR-331-AC-96 | The linked `kani` descriptor advertises `value-validity`/`bounded` and `operation-contract`/`bounded`, with its existing FR-290 `domains` set; it retains those advertisements when `cargo kani` is absent. The `operation-contract` pair does not advertise unbounded claims; FR-196 and the selected Kani profile determine which bounded forms generate an exact harness, and unsupported constructs generate no harness. | Test |
 
 ## Dependencies
 
