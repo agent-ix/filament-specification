@@ -610,7 +610,10 @@ provider.
 
 An in-process request carries no `package` member, so it has no request
 identity: the producer SHALL NOT reuse the result of one in-process request
-for another, and SHALL run the engine once for each in-process request.
+for another, and SHALL run the engine once for each in-process request. This
+does not remove an eligible Kani item's selected `state_constraint` from that
+item's FR-196 obligation identity; an item identity is not an in-process
+request cache identity.
 
 An item routed to a process provider over a checked package that `package`
 refuses to emit has no package bytes to send. The producer SHALL settle it
@@ -1982,7 +1985,7 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-95 | A Verus result under an effective inclusive range of `0..1000` and an explicitly selected `self.versionNumber < 1000` precondition retains a distinct scope entry for each in JSON and displays both in text. Omitting the precondition selection removes its entry alone. The certified-proof guard preserves the complete scope for both tools. The schema refuses a missing scope on a withheld Kani or Verus proof, and refuses scope on another result. A Kani proof with an effective bounded entry range reports that range by the same rule. The reader refuses a missing scope, an inverted interval or a scope naming an occurrence other than the admitted premise. | Test |
 | FR-331-AC-96 | The linked `kani` descriptor advertises `value-validity`/`bounded` and `operation-contract`/`bounded`, with its existing FR-290 `domains` set; it retains those advertisements when `cargo kani` is absent. The `operation-contract` pair does not advertise unbounded claims; FR-196 and the selected Kani profile determine which bounded forms generate an exact harness, and unsupported constructs generate no harness. | Test |
 | FR-331-AC-97 | A Verus `incomplete` `operation-contract` result stopped by the product's `solver_rlimit` is accepted only when the host-owned linked-Verus route is the admitted origin; the reader rejects a same-label process-provider result as `invalid_result`/`unknown-cause` at `/cause/type`, and rejects a numeric value, another setting, another backend or another kind for that stop, and a string `value` for any other `limit-reached` cause. This solver stop cannot carry `required` (reserved for fixed-N statistical preflight); the schema and reader reject that extra member. | Test (TC-431 BP-88, BP-90) |
-| FR-331-AC-98 | A linked Kani bound-code request admits an optional exact checked state-constraint occurrence. Its proved and certification-withheld forms preserve that occurrence as one distinct state-constraint scope entry in JSON and display it as a pre-state condition in text. With no selection the scope omits the entry. The schema refuses malformed selector and entry shapes, duplicate constraint entries and constraint scope on other proof routes. The reader refuses a missing, extra or wrong occurrence in scope and a selector whose route or checked clause binding fails admission. | Test (TC-431 BP-91, BP-92; TC-218) |
+| FR-331-AC-98 | A linked Kani bound-code request admits an optional exact checked state-constraint occurrence. Its proved and certification-withheld forms preserve that occurrence as one distinct state-constraint scope entry in JSON and display it as a pre-state condition in text. With no selection the scope omits the entry. The schema refuses malformed selector and entry shapes, duplicate constraint entries and constraint scope on other proof routes. The reader refuses a missing, extra or wrong occurrence in scope and a selector whose route, clause kind, execution point or checked binding fails admission. | Test (TC-431 BP-91, BP-92; TC-218) |
 
 ## Dependencies
 

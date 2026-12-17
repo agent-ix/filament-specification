@@ -7,6 +7,8 @@ relationships:
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-331
     type: verifies
+  - target: ix://agent-ix/filament-specification/FR-833
+    type: verifies
 ---
 
 # TC-218: Kani model-domain harnesses
@@ -28,6 +30,14 @@ selection through the typed request item. Compare the request selector with
 the assumption's source map, the retained run evidence and, on a refutation,
 the replay evidence.
 
+Run the positive and adverse selections through `fsl prove` using a
+`native-prove/1` file with the item-level `state_constraint`. Compare that
+public request's accepted selection and refusal path with the typed provider
+request. For the undefined case, use an admitted pre-state where evaluating
+the selected constraint dereferences an absent value; retain the exact
+undefined-expression locus and identify the selected constraint in the
+definedness obligation.
+
 ## Vectors
 
 | Vector | Input | Expected result | Criteria |
@@ -39,6 +49,9 @@ the replay evidence.
 | SC-05 | Run the SC-01 operation with the selector absent, selecting `x == 0`, and selecting a different checked occurrence of the same `x == 0` node. Also select the distinct `x == 2` node. | The unconstrained item checks the failing call from `x == 1`. Each request and Kani obligation identity differs, with the same FR-201 base for all four. Each admitted selection is carried unchanged through generation and evidence. | FR-196-AC-9 |
 | SC-06 | Replace SC-01's selector with a missing node, a missing ordinal on that node, an invariant occurrence, a checked constraint from another binding context, or a node outside the item's package. Send the valid selector to a model-check route and to a process provider named `kani`. | Each case is refused at the selector before a harness is generated. | FR-196-AC-9, FR-331-AC-98 |
 | SC-07 | Compare the SC-01 proof in JSON and text, then apply the certified-proof guard. Run a preserving control with the selector omitted. | Both views identify the same checked occurrence as a pre-state condition, including on the withheld proof. With the selector absent, there is no constraint entry. | FR-331-AC-98 |
+| SC-08 | Submit a `native-prove/1` `operation-contract` item with the selector, then mutate it to a point-bearing `handler` constraint, another route, and a constraint anchored to another context. | The exact current unpointed constraint is admitted and retained in request and obligation identity; each mutation is refused at `/items/0/state_constraint` before dispatch. | FR-833-AC-33, FR-196-AC-9 |
+| SC-09 | Select a constraint whose Boolean evaluation is undefined on a candidate pre-state because a referenced optional value is absent. | `refuted` with `undefined-evaluation`, `obligation: definedness`; the diagnostic identifies the undefined expression and the obligation identity names the selected constraint. That pre-state is not silently removed from the search. | FR-196-AC-8 |
+| SC-10 | Submit the same valid item through the public prove route and the typed request route, with selector absent and with two distinct checked occurrences. | Both routes preserve exact selection; absence and each occurrence have the request and Kani obligation identities required by FR-331 and FR-196. | FR-833-AC-33, FR-196-AC-9 |
 
 ## Expected Results
 

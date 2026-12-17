@@ -67,9 +67,11 @@ bound code MAY select one checked state constraint using the FR-331
 When the member is present, the reader SHALL resolve its node and occurrence
 in the item's checked package. The node SHALL be a checked `constraint` clause
 ([FR-341](../../objects/interfaces/FR-341-checked-package-state-clause-body.md))
-anchored at the bound code's proof context, and the occurrence SHALL be a
-`claim` occurrence of that node. The reader SHALL refuse a selection outside
-this route or failing either binding before harness generation. The
+anchored at the bound code's proof context with no `execution_point`, and the
+occurrence SHALL be a `claim` occurrence of that node. A constraint bearing an
+`initialization` or `handler` point is ineligible even when its named point
+belongs to the same context. The reader SHALL refuse a selection outside this
+route or failing any binding before harness generation. The
 [FR-382](../analysis/FR-382-select-state-space-reductions.md) selector
 `reductions.constraint` applies to model-check search.
 
@@ -81,11 +83,15 @@ triple. Absence and each distinct occurrence compare differently, including
 two occurrences of the same checked node. The generated harness source map
 SHALL associate the constraint assumption with the selected occurrence.
 
-When a constraint is selected, the harness SHALL assume that the constraint
-holds on the pre-state before calling the bound code, in conjunction with
-the other premises. The harness SHALL NOT assume or assert the constraint
-after the call. It SHALL check the
-proof obligation on every actual outcome from an admitted pre-state, including
+When a constraint is selected, the harness SHALL establish that it is defined
+and holds on each candidate pre-state before calling the bound code, in
+conjunction with the other premises. If evaluating it is undefined at a
+candidate pre-state, the item SHALL be `refuted` with the existing
+`undefined-evaluation` cause and `obligation` `definedness`; the diagnostic
+and obligation identity SHALL name the selected constraint. Undefinedness is
+not treated as false and does not filter that pre-state. The harness SHALL NOT
+assume or assert the constraint after the call. It SHALL check the proof
+obligation on every actual outcome from an admitted pre-state, including
 outcomes outside the constraint. Leaving the constraint alone does not refute
 the obligation. A violation of the obligation from an admitted pre-state
 refutes it under the applicable settlement rules. A `proved` result SHALL
@@ -165,7 +171,7 @@ source map.
 | FR-196-AC-6 | An exact finite-step time encoding records the same finite step count in its harness and proof evidence. An unbounded time rule or one without an exact finite step encoding settles unsupported and emits no harness. | Test |
 | FR-196-AC-7 | An invariant item's Kani preservation harness calls each bound operation from states satisfying its declared domains, applicable invariants and effective preconditions, then checks the selected invariant on every actual outcome, including returned errors and outcomes that violate operation postconditions or frames. It checks postconditions and frames as separate obligations and reports a replayable `preservation` counterexample when the operation breaks the invariant. An empty admitted set settles `inconclusive` `kani_vacuous_proof`. | Test |
 | FR-196-AC-8 | A selected state constraint restricts pre-states only, and the result identifies that constraint on a conditional proof. An admitted call that breaks the obligation refutes it even if the outcome leaves the constraint. An admitted call that satisfies the obligation may leave the constraint. If the combined premises admit no pre-state, the result is `inconclusive` with `kani_vacuous_proof`. | Test (TC-218) |
-| FR-196-AC-9 | An eligible item passes the admitted checked constraint occurrence to its harness, and the assumption's source map and run and replay evidence retain it. For the same claim and base obligation, absence and different selected occurrences, including two on the same node, produce distinct request and Kani obligation identities. A selection naming a missing node, a missing occurrence, a non-constraint clause, a different package or proof context, or an ineligible route is refused before harness generation. | Test (TC-218) |
+| FR-196-AC-9 | An eligible item passes the admitted checked constraint occurrence to its harness, and the assumption's source map and run and replay evidence retain it. For the same claim and FR-201 base obligation, absence and different selected occurrences, including two on the same node, produce distinct Kani obligation identities. A selection naming a missing node, a missing occurrence, a non-constraint clause, a point-bearing constraint, a different package or proof context, or an ineligible route is refused before harness generation. | Test (TC-218) |
 
 ## Dependencies
 
