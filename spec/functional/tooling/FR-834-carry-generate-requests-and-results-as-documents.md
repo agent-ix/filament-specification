@@ -195,8 +195,12 @@ also names that requested backend; otherwise it names no backend because none
 was selected. A named unknown backend settles FR-290's `unknown-backend`
 refusal naming that requested backend and the resolved claim's source locus.
 If FR-290 selects one backend but its generator cannot emit the requested
-target, the item settles `unsupported` with the FR-331 diagnostic naming its
+target, it normally settles `unsupported` with the FR-331 diagnostic naming its
 requested kind, selected backend, target and resolved claim's source locus.
+Linked Kani preparation that discovers a missing finite bound settles
+`requires-bound` in both `generate` and `prove`. Carry the same FR-331
+`bound_site` under the native `record` as FR-520 specifies. The item carries
+no diagnostic or artifact and creates no artifact file.
 Either unsupported item emits no artifact and has no artifact file. A refusal
 or incomplete result remains the typed outcome and cause owned by FR-331 and
 the stage limits; the tool does not substitute an empty artifact or a
@@ -244,7 +248,8 @@ outcome documents under FR-300.
   candidates and no backend is named, the item is `invalid-request` with
   `ambiguous-backend`, even if only one candidate can emit the requested
   target. After exactly one backend has been selected by FR-290, its generator
-  either emits the requested target or settles that item `unsupported` with
+  emits the requested target, returns the linked `requires-bound` disposition
+  described in "Outputs", or settles that item `unsupported` with
   `unsupported_projection`/`unsupported-requested-capability`, naming the
   requested kind, selected backend, target and claim source locus. It does not
   retry another candidate or substitute a different target. FR-290 and the
@@ -370,6 +375,7 @@ artifact files; all result artifacts are present in the stdout outcome.
 | FR-834-AC-24 | PLANNED/UNRUN (QSL-4266; only the clause "a supported sibling still generates", which TC-2121 step 2 exercises with `Small`; every other clause is active). With a valid `kani` context and a registry advertising Kani `value-validity` `bounded`, the item `{claim: "negate", kind: "value-validity", backend: "kani", target: "proof-harness"}` over a non-`Boolean` function `negate` resolves (it is not `invalid-request`) and settles `unsupported` with `unsupported_projection`/`unsupported-requested-capability`, its diagnostic naming kind `value-validity`, selected backend `kani`, target `proof-harness` and `negate`'s declaration source locus, the Kani generator is not called for it, with no artifact and no target file; a supported sibling still generates. With no `backend` and two candidates it settles `ambiguous-backend` instead (FR-290 keeps precedence). | Test (TC-2121) |
 | FR-834-AC-25 | A `Boolean` function whose body is a literal or a parameter (so it has no `claim`/`declaration` clause occurrence) requested as in AC-24 with a valid `kani` context settles the same `unsupported` outcome and the same four named fields, naming the function's declaration locus; it never reaches the generator. | Test (TC-2121) |
 | FR-834-AC-26 | A `proof-harness` item for a linked postcondition, frame or invariant-preservation proof whose `kani` object omits `crate` settles only that item with `invalid-request`/`missing-member` naming `/request/kani/crate`, while a supported sibling still generates; a value-validity item, precondition, or plain invariant that does not call a linked operation needs no `crate`. | Test (TC-2119) |
+| FR-834-AC-27 | A linked Kani generator that discovers a missing finite bound after backend selection produces the same `requires-bound` disposition and checked `bound_site` on native generate and prove. Neither emits a diagnostic or artifact for the item, and generate creates no artifact file for it. | Test |
 
 ## Dependencies
 

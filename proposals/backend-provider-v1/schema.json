@@ -1209,7 +1209,7 @@
       "allOf": [{"$ref": "#/$defs/TypedValue"}, {"properties": {"type": {"const": "record"}}}]
     },
     "ContractCounterexample": {
-      "description": "FR-485 Counterexample: an operation-contract refutation; each record carries its pre-state and arguments, and post-state/result when invoked. Linked precondition and selected-constraint definedness witnesses use null result and post-state.",
+      "description": "FR-485 Counterexample: the admitted claim and input binding select the witness form. Linked precondition and selected-constraint definedness use null result and post-state. The reader checks the no-link precondition's null outputs without applying that requirement to unbound postcondition definedness.",
       "type": "object",
       "required": ["type", "obligation", "violated", "bound", "executions"],
       "properties": {
@@ -2370,7 +2370,9 @@
         {"required": ["type", "phase"], "properties": {"type": {"enum": ["stopped", "unavailable"]}, "phase": {"enum": ["selection_probe", "final_probe"]}}, "additionalProperties": false},
         {"required": ["type", "phase", "boundary"], "properties": {"type": {"const": "boundary_unavailable"}, "phase": {"enum": ["prepare", "selection_probe", "final_probe"]}, "boundary": {"enum": ["memory_enforcement", "confinement"]}}, "additionalProperties": false},
         {"required": ["type", "phase"], "properties": {"type": {"enum": ["did_not_return", "aborted"]}, "phase": {"const": "run"}, "exit_code": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647}, "signal": {"type": "integer", "minimum": 1, "maximum": 2147483647}}, "if": {"properties": {"type": {"const": "aborted"}}}, "then": {"properties": {"exit_code": false}}, "additionalProperties": false},
-        {"required": ["type", "phase"], "properties": {"type": {"enum": ["exited_without_record", "invalid_record", "stale_record", "panicked"]}, "phase": {"const": "run"}}, "additionalProperties": false},
+        {"required": ["type", "phase"], "properties": {"type": {"const": "source_capture_refused"}, "phase": {"const": "replay_prepare"}}, "additionalProperties": false},
+        {"required": ["type", "phase"], "properties": {"type": {"const": "exited_without_record"}, "phase": {"const": "run"}, "exit_code": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647}}, "additionalProperties": false},
+        {"required": ["type", "phase"], "properties": {"type": {"enum": ["invalid_record", "stale_record", "panicked"]}, "phase": {"const": "run"}}, "additionalProperties": false},
         {"required": ["type", "phase"], "properties": {"type": {"enum": ["timed_out", "memory_limit_exceeded", "output_over_limit", "cancelled"]}, "phase": {"enum": ["prepare", "build", "run"]}}, "additionalProperties": false},
         {"required": ["type", "phase", "where"], "properties": {"type": {"enum": ["replay_parity", "replay_refused"]}, "phase": {"const": "confirm"}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false}
       ]
@@ -2400,7 +2402,7 @@
       "allOf": [
         {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "load_buffering_diagnostics": false, "tool": false, "trust_assumption": false, "failure_detail": false}}},
         {"if": {"required": ["failure_detail"], "properties": {"failure_detail": {"properties": {"phase": {"enum": ["selection_probe", "final_probe"]}}}}}, "then": {"properties": {"tool": false, "trust_assumption": false}}},
-        {"if": {"required": ["failure_detail"], "properties": {"failure_detail": {"properties": {"phase": {"enum": ["prepare", "build"]}}}}}, "then": {"properties": {"trust_assumption": false}}}
+        {"if": {"required": ["failure_detail"], "properties": {"failure_detail": {"properties": {"phase": {"enum": ["prepare", "build", "replay_prepare"]}}}}}, "then": {"properties": {"trust_assumption": false}}}
       ],
       "additionalProperties": false
     }

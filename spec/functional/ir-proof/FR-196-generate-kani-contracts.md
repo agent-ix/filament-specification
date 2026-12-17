@@ -189,10 +189,16 @@ For the FR-485 precondition goal, the generator SHALL assert that the
 selected precondition is defined over every input satisfying pre-state
 premises 1 through 3. A defined false value satisfies this assertion. The
 selected precondition SHALL NOT be used to filter inputs or to require a
-reachable true value. The admission cover ranges over the inputs to the
-definedness check. A precondition harness needs the values it reads, including
-any values read by its premises, and makes no implementation call. It
-requires neither a callable Rust method nor a result or post-state layout.
+reachable true value. A precondition harness makes no implementation call
+and needs neither a callable Rust method nor a result or post-state layout.
+Before omitting any draw, the generator SHALL establish a total completion
+from the projected inputs to full admitted inputs satisfying premises 1
+through 3, including one joint assignment for every omitted slot. The
+completion SHALL preserve the checked premise and goal evaluations and
+supply a complete replay assignment. A cover over the projection counts only
+with that completion. If it cannot be established, check the full inputs or
+withhold credit for the projected cover. An otherwise clean report with only
+that cover settles `inconclusive` under FR-331.
 
 For the linked postcondition goal, the harness SHALL evaluate the effective
 preconditions and any admitted state constraint before filtering. A stopped
@@ -259,7 +265,7 @@ source map.
 | FR-196-AC-7 | An invariant item's Kani preservation harness calls each bound operation from states satisfying its declared domains, applicable invariants and effective preconditions, then checks the selected invariant on every actual outcome, including returned errors and outcomes that violate operation postconditions or frames. It checks postconditions and frames as separate obligations and reports a replayable `preservation` counterexample when the operation breaks the invariant. An empty admitted set settles `inconclusive` `kani_vacuous_proof`. | Test |
 | FR-196-AC-8 | On a selected invariant preservation check, a state constraint is evaluated over every object in its context population, or the root when there is no population, on each operation's independent pre-state; the invariant's initial-state obligation is unchanged. Undefined evaluation of the constraint at any otherwise-admitted candidate refutes with `undefined-evaluation`/`definedness` before invocation, even when all candidates are undefined; when it is defined but no candidate satisfies it, the result is `inconclusive` with `kani_vacuous_proof`. The result identifies the constraint on a conditional preservation proof. An admitted call that breaks the obligation refutes it even if the outcome leaves the constraint; a preserving call may leave it. | Test (TC-218) |
 | FR-196-AC-9 | An eligible invariant item's preservation harness receives the admitted checked constraint occurrence, and its source map and run and replay evidence retain it. The initial-state obligation is unchanged. For the same claim and FR-201 base obligation, absence and different selected occurrences, including two on the same node, produce distinct Kani obligation identities. A selection naming a missing node or occurrence, a non-constraint clause, a point-bearing constraint, a different package or proof context, an ineligible item form or route is refused before harness generation. | Test (TC-218) |
-| FR-196-AC-10 | The linked deposit precondition checks definedness throughout balance `0..7`, succeeds at the defined false balances 5, 6 and 7, and generates and proves with the Rust method absent. A control whose expression stops at 7 settles `evaluation-stopped` even if every true case completes. | Test |
+| FR-196-AC-10 | The linked deposit precondition checks definedness throughout balance `0..7`, succeeds at the defined false balances 5, 6 and 7, and generates and proves with the Rust method absent. A control whose expression stops at 7 settles `evaluation-stopped` even if every true case completes. A projected admission cover counts only when every covered input has a proved joint completion under premises 1 through 3. A reached projected cover with no such proof gives no proof credit and leaves an otherwise clean report inconclusive. | Test |
 | FR-196-AC-11 | The deposit postcondition restrictions admit exactly 15 pairs. The generated fixture uses the named public Exact functions for clause addition and ordering. A missing, extra or wrong restriction on any member prevents proof credit. Admission covers contribute zero successful goal checks. An otherwise clean cover-only report or unsatisfied required cover settles vacuity. A failed goal or reached evaluation stop retains its FR-331 settlement even with zero successful goal checks, and a missing required summary is a tool defect. | Test |
 
 ## Dependencies

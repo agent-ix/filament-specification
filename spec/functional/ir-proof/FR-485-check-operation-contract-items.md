@@ -221,18 +221,24 @@ If the retained identity or bytes cannot be established, replay SHALL refuse
 without invoking the changed implementation or publishing a counterexample.
 
 For a linked Kani precondition witness, use `obligation: definedness` and the
-selected precondition as `violated`. Both model and concrete result and
-post-state are null. A canonical witness retains one admitted full argument
-vector. A harness that projects unused parameters may supply checked values
-from their declared domains when completing the witness, provided it has
-established that varying them cannot change any premise or the selected
-evaluation. FSL SHALL verify the concrete-to-model input mapping and
+selected precondition as `violated`. Name the exact selected operation
+anchor and record an admitted model pre-state and full argument vector, using
+FR-196's proved completion where draws were omitted. With no Rust link the
+witness has `bound: false` and omits `concrete`. If the proof uses a bound
+input layout, the witness has `bound: true` and also records the concrete
+inputs and their checked mapping. The model and any concrete record each
+have null `result` and `post_state`. The reader uses the admitted claim and
+its input binding to select the form and SHALL reject concrete inputs on the
+no-link form and a non-null result or post-state on either form.
+
+FSL SHALL check the concrete-to-model input mapping when present and
 premises 1 through 3, then evaluate the selected precondition without
 invoking the operation. Only reproduced undefinedness establishes a
 refutation, with its actual innermost locus and reason. A defined Boolean,
 including false, does not reproduce. A reached evaluator stop follows
-FR-331 and carries no counterexample. The selected-constraint definedness
-case uses the same no-call result shape under its own premises.
+FR-331 and carries no counterexample. Bound selected-constraint definedness
+uses the concrete-input form under its own premises. Ordinary unbound
+postcondition definedness still records the post-state it reads.
 
 Replay evaluates from the state records. The state it reads, for `pre_state` and for `post_state`, is the one the members hold: each population holds exactly the objects of its map, each with the fields of its record, and each relationship holds exactly the links of its extent, so every quantifier, `allInstances`, `lookup`, navigation of a relationship and population-valued expression reads the maps' keys and records and the extents' links. An invariant premise, and the obligation of `preservation`, is evaluated at every object of those populations that conforms to the invariant's context, so a `preservation` violation reproduces at an object other than the receiver. For FR-196's pre-call selected-constraint `definedness`, bind `context_object` and the first state-record part to the operation receiver by the context-object rules above, check the ordinary pre-state premises, then evaluate the selected constraint at every context object (or at the root when there is no population). Replay reproduces only when an in-context object yields the same undefined locus and cause. The operation is not invoked, and this branch does not require an implementation engine; for a bound item the recorded concrete pre-state must still map to the recorded model image under FR-353.
 
@@ -276,7 +282,7 @@ An `operation-contract` item's roots are the receiver (`self`), result and param
 | FR-485-AC-19 | A reader does not reproduce a counterexample whose state record has fewer than `T` entries after the object fields, a member of the wrong name or form (a population that is not a `map`, an extent that is not a `set`), a key that is not a reference or that repeats or is out of RFC 8785 byte order, an object record not named by the declaration-key text of its key's `object_type.original` or, for any object of any type, with that type's fields out of declared order, an object of a type its population does not cover, a population over its authored maximum, or a link end that is no object of the state. | Provider test (TC-974) |
 | FR-485-AC-20 | The state record carries every population the item reads of every model, the context model's first and then the other models in ascending declaration key, named `M::P`; an arm that cannot carry the populations of a second model settles the item `unsupported` with the FR-272 cause `unsupported_projection`/`unsupported-requested-capability`, detail `kind` `operation-contract`, `form` the item's form, `reason` `cross-model-state` and `models` the context model's name followed by the name of every other model the item reads in ascending declaration key, as one cause for the item however many other models it reads, and records no counterexample. | Provider test (TC-974) |
 | FR-485-AC-21 | A `simulation-step` execution records `abstract_arguments`, one `{parameter, value}` per parameter of the abstract operation in declaration order, and replay reads the rule's arguments from them: with none recorded, or a value the row's arguments do not take, the counterexample does not reproduce, and no other obligation carries them. | Provider test (TC-974) |
-| FR-485-AC-22 | Linked Kani deposit playback supplies only inputs. One native call observes the forgot-deposit violation and FSL confirms it over the checked images. Editing the original source path after proof leaves replay tied to the retained source identity and bytes. An unavailable or substituted capture refuses replay without a call or witness. A held goal or mismatched image publishes no witness. A failed backend check without a completed observation does not refute. A precondition definedness replay makes zero calls, requires null results and post-states, and refutes only a reproduced undefined expression. | Test |
+| FR-485-AC-22 | Linked Kani deposit playback supplies only inputs. One native call observes the forgot-deposit violation and FSL confirms it over the checked images. Editing the original source path after proof leaves replay tied to the retained source identity and bytes. An unavailable or substituted capture refuses replay without a call or witness. A held goal or mismatched image publishes no witness. A failed backend check without a completed observation does not refute. A precondition definedness replay makes zero calls, requires null results and post-states and refutes only a reproduced undefined expression. Its no-link form names the exact operation anchor, records model inputs and refuses `concrete`. A form using a bound input layout also checks the concrete mapping. | Test |
 
 ## Dependencies
 
