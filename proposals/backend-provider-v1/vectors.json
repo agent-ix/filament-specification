@@ -129,6 +129,20 @@
       }
     },
     {
+      "name": "kani-effective-range-receiver-model-owner-field",
+      "stage": "outcome",
+      "owners": {"/results/0/scope": "FR-331"},
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [{"request_index":0,"disposition":"supported"}],
+        "artifacts": [],
+        "results": [{"request_index":0,"backend":"kani","kind":"operation-contract","result":"proved","basis":{"type":"bounded-proof","checks":2},"certification":"uncertified","scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"acme/orders","path":["model","object_type","ix://acme/orders/Order"]},"occurrence":{"role":"generated","ordinal":0},"members":["v"]},"lower":"0","upper":"2"}]}],
+        "counterexamples": [],
+        "accounting": [{"request_index":0,"settled_by":"result"}]
+      }
+    },
+    {
       "name": "kani-effective-range-record-parameter-member",
       "stage": "outcome",
       "owners": {"/results/0/scope": "FR-331"},
