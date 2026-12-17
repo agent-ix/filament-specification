@@ -2044,13 +2044,19 @@ against the admitted clause and selected model declarations:
   equal, subtype or supertype the admitted `over` type, as specified in FSL
   FR-336. Additional domains are eligible only when an owning temporal rule
   identifies them through admitted clause terms.
-- For a state constraint, include the selected population that covers
-  its anchor context and each selected population walked or named by its
-  admitted condition. Use the same covering-population joins and
-  ambiguity rules as for an invariant (FSL FR-104, FR-365 and FR-391).
-  Include each original population identity only once. A constraint and
-  an invariant with equal conditions still have separate occurrence
-  keys and use their own authority.
+- For a state constraint, include the union of every selected population
+  that overlaps its anchor context and every selected population walked or
+  named by its admitted condition. An anchor population overlaps the context
+  when, in the same model selection, an admitted concrete object type can be
+  the most-specific type of an object in that population and conforms to the
+  anchor type. Under
+  [FR-153](../../functional/type-model/FR-153-query-closed-model-environments.md),
+  the population can hold an object of that concrete type when it conforms
+  to any of the population's declared member types. This includes a common
+  concrete subtype of the anchor and a member type even when neither declared
+  type conforms to the other. Include each original model and population
+  identity pair once. A constraint and an invariant with equal conditions
+  still have separate occurrence keys and use their own authority.
 
 For a clause with no model population domain, identity coverage yields the
 empty census. The census is the package authority for
@@ -8157,6 +8163,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-675 | Governing-profile capture, strict authentication, coverage and typed lending use their original caller work/storage owners. Selection visits, comparisons and retained-reference allocations are paid before work or storage; exact allowance admits, one short reports the first unpaid native locus and original outcome without publishing a partial profile reference or row; an already admitted package retains its facts. No fresh profile budget or refunded prefix is introduced. | Test |
 | FR-322-AC-676 | A covered occurrence with no finite bounds carries an admitted empty `bounds` group. Missing carrier, array, group and finite row give their specified refusals. Substituting a population outside the exact authority set, duplicating a population, or linking a valid node whose type or maximum differs from the entry's own authority refuses at the offending entry. Two distinct eligible populations may have the same type and maximum. Reversing their complete rows still admits and the typed read returns the supplied order; the evaluator still reports the smallest exceeded `DeclarationKey`. The source/package controls keep the checker-authored bounds order independently of FR-825 record order and, when labels sort opposite to declaration keys and both bounds are exceeded, select the same smaller key on both routes. | Test |
 | FR-322-AC-677 | The required census accounts for every admitted population of a standalone temporal clause or a state constraint at its exact occurrence and distinguishes finite from unbounded declarations. Deleting a population from the census, deleting the census group, or removing a bound link while keeping its finite declaration refuses. Changing a census declaration to unbounded and removing its link admits when all other joins hold, recording a different package contract. An invariant and a constraint with equal conditions have separate bound groups and authority. The constraint has no FR-825 requirement record. | Test |
+| FR-322-AC-682 | For a state constraint anchored at `Base`, declare four populations: one over `Base`, one over its subtype `Child`, a mixed population over `EarlierUnrelated` and sibling `Other`, and one over `EarlierUnrelated` alone. Give the first two populations maximum one and leave the other two unbounded. In the mixed population, `EarlierUnrelated` has the smallest original member identity and only `Other` covers a concrete type `Both` that conforms to `Base`. For a condition with no population reads, the admitted census has exactly the two finite populations and the mixed population, with their original model and population identities and maxima in declaration-key order. Omitting any of the three refuses at the applicable `domains` list. The `bounds` list requires a link for each of the two finite populations, with the existing link and list-order rules. When the admitted condition also walks or names the population over `EarlierUnrelated` alone, the census includes it once under the same ordering rule. | Test |
 | FR-322-AC-678 | With distinct emitting-unit and selected-model identities, all admitted executable candidate body and guard handles receive their checker name, including a body with no terms. The typed read gives the selected body or guard's original location, and base and override produce different results. Deleting all term rows of a body or guard with terms refuses at `/checked_term_data/body_locations` and names the handle and its independently stored name. Wrong handles, swapped names, extra rows and duplicate term keys refuse. A foreign body reaches an emitting-package application twice and shares it with another function. All three visits require distinct rows and retain their owners' ranks and paths. A dependency listed beside that edge and a reference to an application with a third package key each contribute no visit to that body. Removing an eligible visit refuses even with the excluded dependencies present. | Test |
 | FR-322-AC-679 | In the two-variable `Braking` model, the source and package reads return the same node, role, ordinal and construct region for each rational-zero use in `Moving`'s invariant and rate of `a`, the guard and first reset value of its sole authored transition, and `Stopped`'s invariant and both rates. The ordinals are distinct within each construct and increase in the listed slot order. | Test |
 | FR-322-AC-680 | Remove the highest-ordinal rational-zero occurrence of that `Braking` package from both the node's occurrences and the source map. With the remaining occurrence keys still valid, the selected hybrid read refuses with `hybrid-occurrence-count` for the rational-zero node in `Stopped`, expected three and observed two. | Test |
