@@ -485,10 +485,16 @@ its `dynamics` for an item carrying the hybrid-dynamics requirement and
 `discrete` only ([FR-193](../../functional/analysis/FR-193-analyze-continuous-hybrid-models.md)
 "Routing a hybrid item").
 
-For the initial FR-350 delivery, the linked `verus` backend matches only
-an item whose `backend` explicitly names `verus`. Compute the matching
-set before applying any FR-776 default rule. An item's `options` alone
-does not select Verus.
+Through phases 1 and 2 of the linked-tool rollout, the operation-to-tool
+table requires an explicit `backend: "verus"` selection for a Verus item;
+the linked `verus` backend matches only that named item. An item explicitly
+naming `kani` when the operation-to-tool table requires Verus settles
+`unsupported` with `unsupported_projection`/`unsupported-requested-capability`,
+carrying selected `backend: "kani"` and `required_backend: "verus"`, before
+dispatch. Compute the matching set before applying any FR-776 default rule.
+An item's `options` alone does not select Verus. A later phase-3 change makes
+the operation-to-tool table the routing authority and enables automatic
+selection; the phase-1-and-2 Kani fallback does not apply then.
 
 - When the request names a registered backend, the set is that backend if it
   matches the item, and is empty otherwise.

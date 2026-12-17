@@ -89,11 +89,13 @@ requires. No backend is selected by registration order or silently substituted.
 ### Prove item options
 
 Verus and Kani use the same per-item `options` map. The map does not select a
-backend and its values do not add or remove a backend candidate. With no
-`backend`, FR-290's ordinary candidate-table rules apply, including Kani's
-unnamed-candidate routing and ambiguity refusal. The linked Verus backend
-matches only when `backend` explicitly names `verus`, as FR-290 requires. The
-selected backend admits only the option names listed for it below.
+backend and its values do not add or remove a backend candidate. Through
+phases 1 and 2, with no `backend`, FR-290's ordinary candidate-table rules
+apply, including Kani's unnamed-candidate routing and ambiguity refusal. On
+those phases the linked Verus backend matches only when `backend` explicitly
+names `verus`; automatic selection from the operation-to-tool table begins
+in phase 3. The selected backend admits only the option names listed for it
+below.
 
 | Option | Kani | Verus | When absent |
 | --- | --- | --- | --- |
@@ -125,8 +127,10 @@ from the request, package identity or ambient environment. A supplied bound
 overrides that default for the item. If it is too small, an unwinding failure
 settles `inconclusive`, never `proved` or `refuted`, with a cause that names
 `unwind`. Verus has no per-item solver-limit option; its solver limit is fixed
-by the product. Reaching it settles `incomplete` with the product's typed
-solver-limit cause.
+by the product at `product.verus.solver_rlimit`. Reaching it settles
+`incomplete` with FR-331's `limit-reached` cause, naming `solver_rlimit`, the
+fixed decimal value and that product setting. A request cannot raise this
+limit.
 
 An absent `memory_bytes` or `wall_clock_ms` uses the table's default. A
 requested memory ceiling above 16 GiB is refused as
@@ -139,6 +143,10 @@ producer maps each stop to FR-331's closed settlement for its actual cause:
 Kani `ResourceExhausted` uses `incomplete` with
 `limit-reached{limit, value, setting}` and setting `kani.<limit>`; Kani
 `TimedOut` uses `incomplete`/`timed-out` for the backend's own time limit;
+Verus's fixed solver limit uses
+`limit-reached{limit: solver_rlimit, value, setting}` and setting
+`product.verus.solver_rlimit`, while its memory and wall-clock settings are
+`verus.memory_bytes` and `verus.wall_clock_ms`;
 caller deadlines use FR-331's `incomplete`/`cancelled{source}`. A ceiling or
 deadline does not change the result schema, terminal vocabulary or cause
 variants owned by FR-331. A Kani unwind bound is proof scope, not a resource
@@ -299,13 +307,14 @@ outcome with operation `prove`.
 | FR-833-AC-22 | Placing provider configuration or transport-limit members inside the prove request refuses `invalid-request`, exit `20`, without dispatch. | Test |
 | FR-833-AC-23 | With a request stored outside the current working directory, both Verus paths resolve relative to that request and select its library target and verifier. The original strings remain in the request echo. A workspace-only manifest or selected package without a unique library target refuses `invalid-option-value` for `crate` before launch. | Test |
 | FR-833-AC-24 | An unknown option for the selected Verus or Kani backend, absent `crate`, absent `toolchain` and explicitly empty `toolchain` each settle the item with the specified code, cause and option or input-path payload, exit `20`, and preserve sibling results. An omitted options map names `crate`. | Test |
-| FR-833-AC-25 | Registering linked Verus leaves the candidates and terminal result of an otherwise identical prove item with no named backend unchanged. Supplying the Verus option keys alone does not add Verus to that item's candidates. An item explicitly naming `verus` selects that backend under FR-290; an unnamed item retains FR-290's Kani candidate routing and ambiguity behavior. | Test |
+| FR-833-AC-25 | Through phases 1 and 2, registering linked Verus leaves the candidates and terminal result of an otherwise identical prove item with no named backend unchanged; supplying Verus option keys alone does not add Verus to its candidates; and an unnamed item retains FR-290's Kani candidate routing and ambiguity behavior. In those phases, explicitly naming `verus` selects it under FR-290, while explicitly naming `kani` when the operation-to-tool table requires Verus settles `unsupported` with `unsupported_projection`/`unsupported-requested-capability` carrying `backend: kani` and `required_backend: verus`, before dispatch. These invariance and Kani-fallback rules do not apply in phase 3: a later FR-290 change makes the operation-to-tool table the routing authority and begins automatic tool choice. | Test |
 | FR-833-AC-26 | Kani and Verus admit one item `options` map with required `crate` and `toolchain`; Kani alone admits optional `unwind`, and both admit optional `memory_bytes` and `wall_clock_ms`. Numeric values use canonical `U64String`; request-relative path resolution and authored path echo are preserved. Unknown, missing and malformed options settle only the affected item with the specified member path, preserving siblings. | Test |
 | FR-833-AC-27 | With `memory_bytes` and `wall_clock_ms` absent, either backend uses 16 GiB and 1800000 ms. A memory ceiling above 16 GiB is refused, a lower ceiling is used as supplied, and inability to enforce the selected memory ceiling refuses before launch with its typed outcome. | Test |
-| FR-833-AC-28 | Applicable item resource ceilings and request/provider deadlines are enforced concurrently; the first reached stop ends the affected item or run and is mapped to FR-331's existing closed settlement: Kani `ResourceExhausted` is `incomplete`/`limit-reached{limit, value, setting}` with `kani.<limit>`, backend `TimedOut` is `incomplete`/`timed-out`, and caller deadlines are `incomplete`/`cancelled{source}`. An earlier request or provider deadline stops the run before the item wall-clock default can lengthen it. The FR-833 behavior adds no result-wire variant. | Test |
+| FR-833-AC-28 | Applicable item resource ceilings and request/provider deadlines are enforced concurrently; the first reached stop ends the affected item or run and is mapped to FR-331's existing closed settlement: Kani `ResourceExhausted` is `incomplete`/`limit-reached{limit, value, setting}` with `kani.<limit>`; Verus reaching the product-fixed solver resource limit is `incomplete`/`limit-reached{limit: solver_rlimit, value: <fixed decimal string>, setting: product.verus.solver_rlimit}`; Verus memory exhaustion uses `verus.memory_bytes`; Verus's own wall-clock stop is `incomplete`/`timed-out` governed by `verus.wall_clock_ms`; and caller deadlines are `incomplete`/`cancelled{source: deadline}`. A backend's own `TimedOut` is `incomplete`/`timed-out`, distinct from the caller deadline. A request cannot raise a `product.*` setting. An earlier request or provider deadline stops the run before the item wall-clock default can lengthen it. The FR-833 behavior adds no result-wire variant. | Test |
 | FR-833-AC-29 | Kani `unwind` accepts canonical `U64String` values from 1 through 1024; Verus refuses that option. When absent, no explicit bound is passed and the selected Kani toolchain's `--default-unwind` default is authoritative: loop-free code uses its effective no-loop bound, while looping code retains Kani's default loop-unwinding behavior. Supplying a bound too small for the proof settles `inconclusive` with an unwinding-failure cause naming `unwind`, never `proved` or `refuted`. | Test |
 | FR-833-AC-30 | An unavailable explicitly selected Kani or Verus toolchain follows FR-290's tool-probe and FR-350's warning rules; supplying options does not add either backend to the candidate set unless the item selects that backend under FR-290. | Test |
 | FR-833-AC-31 | For an item naming a selected backend whose manifest publishes `crate`, `toolchain` and `memory_bytes`, options `{"crate":"","memory_bytes":"0"}` with no `toolchain` settle only the item as `missing-member` for `toolchain`; with all required members present, the same malformed values settle `invalid-option-value` for `crate` (the first malformed option in table order). An unpublished option still takes FR-779's earlier `unknown-option` precedence. | Test |
+| FR-833-AC-32 | Given two separate requests with otherwise identical linked Kani or Verus work, the producer never settles the second request by reusing a result from the first. Each request is admitted and settled independently; a stop before execution keeps its existing typed outcome and has no execution result. No result cache key or digest participates. | Test |
 
 ## Dependencies
 
