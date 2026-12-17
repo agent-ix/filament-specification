@@ -21,7 +21,7 @@ Check the shared check-arm contract over both kinds: negotiation dispositions, t
 
 Read `proposals/backend-check-arm-v1/vectors.json`. For each case, resolve each `$node:<label>` to the NodeId of the node it labels, recompute the FR-290 disposition from the case's registry and item, validate the case's outcome stage against `proposals/backend-provider-v1/schema.json`, apply the arm's own refusal gate, and compare the arm outcome with the result. The harness is `tests/backend_check_arm_v1.rs`.
 
-The harness recomputes the proof basis and certification of every `proved` entry from the case's `method` (enumeration `exhaustive`/`uncertified`, Kani `bounded-proof`/`certified`, SMT `bounded-complete` or `inductive` with depth 0 for a value item and 1 for a contract item, plugin `trusted`), the effective `max_cases` (the item's `check.limits.max_cases`, else the descriptor default), the schema refusal of a zero or non-count `max_cases`, the population domain rule and the independence of items that share a claim.
+The harness recomputes the proof basis and certification of every `proved` entry from the case's `method` (enumeration `exhaustive`/`uncertified`, Kani `bounded-proof`/`uncertified`, SMT `bounded-complete` or `inductive` with depth 0 for a value item and 1 for a contract item, plugin `trusted`), the effective `max_cases` (the item's `check.limits.max_cases`, else the descriptor default), the schema refusal of a zero or non-count `max_cases`, the population domain rule and the independence of items that share a claim.
 
 ## Vectors
 
@@ -31,7 +31,7 @@ The harness recomputes the proof basis and certification of every `proved` entry
 | SH-02 | unbounded item, unbounded candidate: SMT inductive proof, no certificate: kind `value-validity`, form `clause` | `supported`; arm outcome `supported`, result `proved`, basis `inductive`, `uncertified` | FR-483-AC-2, FR-483-AC-6 |
 | SH-03 | bounded item, SMT proof with a verified certificate: kind `value-validity`, form `clause` | `supported`; arm outcome `supported`, result `proved`, basis `bounded-complete`, `certified` | FR-483-AC-2 |
 | SH-04 | operation-contract SMT proof is one step deep: kind `operation-contract`, form `invariant` | `supported`; arm outcome `supported`, result `proved`, basis `bounded-complete`, `uncertified` | FR-483-AC-2 |
-| SH-05 | Kani harness with positive SUCCESS count: kind `value-validity`, form `clause` | `supported`; arm outcome `supported`, result `proved`, basis `bounded-proof`, `certified` | FR-483-AC-2 |
+| SH-05 | Kani harness with positive SUCCESS count: kind `value-validity`, form `clause` | `supported`; arm outcome `supported`, result `proved`, basis `bounded-proof`, `uncertified` | FR-483-AC-2 |
 | SH-06 | plugin proof is trusted: kind `value-validity`, form `clause` | `supported`; arm outcome `supported`, result `proved`, basis `exhaustive`, `trusted` | FR-483-AC-2 |
 | SH-07 | engine unknown: kind `value-validity`, form `clause` | `supported`; arm outcome `unknown`, result `inconclusive`, cause `solver-inconclusive` | FR-483-AC-4 |
 | SH-08 | rejected certificate: kind `value-validity`, form `clause` | `supported`; arm outcome `unknown`, result `inconclusive`, cause `certificate-rejected` | FR-483-AC-4 |

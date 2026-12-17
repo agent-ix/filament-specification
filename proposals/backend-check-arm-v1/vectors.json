@@ -2217,7 +2217,8 @@
               "type": "bounded-proof",
               "checks": 3
             },
-            "certification": "certified"
+            "certification": "uncertified",
+            "scope": []
           }
         ],
         "counterexamples": [],

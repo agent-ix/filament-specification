@@ -51,8 +51,11 @@ any bound framed state. Each supported loop invariant encodes the declared
 invariant at the loop's admitted state boundary. Missing model bindings
 receive the FR-353 refusal. Verus verifies each item through the same
 FR-290 negotiation path as Kani and SMT and records the FR-331 result after
-dispatch. A refuted clause returns with a replayable
-counterexample. The evidence names the checked claim occurrence, relation
+dispatch. A caller MAY select Verus under FR-290 to prove an exact code rule
+that Kani cannot prove within the fixed budget. This selection applies the
+same resource ceilings. A refuted clause returns with a counterexample
+whose replay reproduced the violation under FR-197 and FR-485. The evidence
+names the checked claim occurrence, relation
 and resolved implementation inputs, the named function, and the actual
 tool version and options used. A completed run that discharges every emitted
 obligation settles `proved` with the FR-331 `verus` basis and FR-354
@@ -87,8 +90,11 @@ identity in the library target selected under FR-833. Read the Boolean
 return value as `result`, the
 referenced receiver field at exit as the current read, and that field at
 entry as `pre`. Emit the selected postcondition and its representation
-obligations. Authored preconditions, unselected invariants, frame checks,
-refinement obligations and termination are outside this route.
+obligations. An explicitly selected authored precondition for the same checked
+operation, owner and binding context is an additional, separate `requires`
+over the entry observations. Without an explicit selection, omit the authored
+`requires`. Unselected invariants, frame checks, refinement obligations and
+termination are outside this route.
 
 For a referenced dimensionless `Int[L,U]` field bound directly to an
 `i64` field, the generator SHALL require the entire inclusive model range
@@ -108,10 +114,12 @@ before emission with `unsupported_projection`/
 `unsupported-requested-capability`, `form: "postcondition"` and
 `reason: "inexact-integer-representation"`.
 
-The entry representation premise SHALL be satisfiable by an instance of
-the admitted Rust receiver type. For the worked ConfigVersion target the
-concrete receiver `Version { number: 0 }` witnesses the premise. This
-check establishes that the scoped proof has an admitted input.
+The complete entry premise SHALL be satisfiable by an instance of the admitted
+Rust receiver type. For the worked ConfigVersion target the concrete receiver
+`Version { number: 0 }` SHALL satisfy the representation premise and any
+selected authored precondition. The proof result SHALL report the effective
+entry range and the selected precondition, when present, as distinct FR-331
+`scope` entries.
 
 Rust-loop addressing and loop-invariant emission are excluded from this
 delivery. FR-353 names a function and its entry, exit and result
@@ -138,11 +146,13 @@ loop identity supplies a Rust loop address or loop observation.
 | FR-350-AC-1 | For each supported authored clause, the emitted `requires`, `ensures` or loop invariant corresponds exactly to the selected bound FSL clause. Generated entry and exit representation checks are separately identified and satisfy the declared field domains. | Test |
 | FR-350-AC-2 | Emission targets only a named implementation Rust function; no clause is emitted onto an unnamed or synthesized target. | Test (TC-267) |
 | FR-350-AC-3 | Verus registers under the same AD-010 provider contract as Kani and the SMT backend, with no second contract shape. | Test (TC-267) |
-| FR-350-AC-4 | A refuted clause returns a replayable counterexample for the emitted function. | Test (TC-267) |
+| FR-350-AC-4 | A refuted clause returns a counterexample whose replay reproduced the selected violation on the bound implementation. | Test (TC-267) |
 | FR-350-AC-5 | An unavailable Verus capability settles `unsupported` with a warning naming the required capability. A missing finite bound settles `requires-bound` when FR-290 requires one. A completed run with an undischarged obligation and no replayed counterexample settles `inconclusive` with `verus-obligation-unproved`. | Test (TC-267) |
 | FR-350-AC-6 | When Verus is not registered, a claim the registered SMT backend already settled `proved` keeps that settlement and its FR-354 certification and records a warning naming the absent Verus verification capability, rather than settling `unsupported`. | Test (TC-267) |
 | FR-350-AC-7 | The VersionAdvances fixture emits exactly the selected postcondition over the bound function's return and entry/exit field reads, an inclusive `0..1000` representation `requires`, and the exit range obligation. An unchanged field with a false return proves. Returning true without changing the field leaves an obligation undischarged. Increasing 1000 to 1001 and returning true leaves the exit range obligation undischarged. | Test |
 | FR-350-AC-8 | A mapped Rust field that cannot encode the entire model interval settles `unsupported` before emission. At the local typed boundary, `RustLoopInvariant` with the checked ParentOrder occurrence and the bound ConfigVersion implementation function settles `unsupported` at that occurrence before lowering or loop lookup, naming the specified form and reason. An independent `Postcondition` request still emits its artifact. | Test |
+| FR-350-AC-9 | Selecting the checked precondition `self.versionNumber < 1000` for the same operation adds that exact authored `requires` beside the unchanged inclusive `0..1000` representation premise. An unconditional increment discharges the postcondition under this complete premise. Omitting the selection emits no authored `requires`. An unresolved or foreign precondition occurrence refuses before emission. | Test |
+| FR-350-AC-10 | When an exact code rule Kani cannot prove within the fixed budget is explicitly routed to Verus, a completed successful Verus check settles `proved` with the Verus basis and `uncertified` in the absence of independent checking. | Test |
 
 ## Dependencies
 

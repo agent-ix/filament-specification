@@ -2,6 +2,155 @@
   "package_fixture": "positive-all-families.json",
   "positive": [
     {
+      "name": "certified-guard-proof-scope",
+      "stage": "outcome",
+      "owners": {
+        "/results/0/cause": "FR-331",
+        "/results/0/scope": "FR-331",
+        "/results/1/cause": "FR-331",
+        "/results/1/scope": "FR-331"
+      },
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [
+          {
+            "request_index": 0,
+            "disposition": "supported"
+          },
+          {
+            "request_index": 1,
+            "disposition": "supported"
+          }
+        ],
+        "artifacts": [],
+        "results": [
+          {"request_index":0,"backend":"verus","kind":"operation-contract","result":"inconclusive","cause":{"type":"proof-not-certified","basis":{"type":"verus","function":["store","Version","attempt_update"],"tool":{"name":"verus","version":"fixture-tool-version","options":["--example","two words","--example"]}},"certification":"uncertified"},"scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["ConfigVersion","versionNumber"]},"occurrence":{"role":"declaration","ordinal":0}},"lower":"0","upper":"1000"},{"kind":"authored-precondition","locus":{"node":{"ordinal":0,"package":"example","path":["ConfigVersion","attemptUpdate","CanAdvance"]},"occurrence":{"role":"claim","ordinal":0}}}]},
+          {"request_index":1,"backend":"kani","kind":"value-validity","result":"inconclusive","cause":{"type":"proof-not-certified","basis":{"type":"bounded-proof","checks":3},"certification":"uncertified"},"scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Example","Safety","input"]},"occurrence":{"role":"declaration","ordinal":0}},"lower":"0","upper":"1000"}]}
+        ],
+        "counterexamples": [],
+        "accounting": [
+          {
+            "request_index": 0,
+            "settled_by": "result",
+            "tool": {
+              "name": "verus",
+              "version": "fixture-tool-version"
+            }
+          },
+          {
+            "request_index": 1,
+            "settled_by": "result",
+            "tool": {
+              "name": "kani",
+              "version": "0.67.0",
+              "solver": "cadical",
+              "bounds": {
+                "unwind": 8
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "verus-proof-scope",
+      "stage": "outcome",
+      "owners": {
+        "/results/0/basis": "FR-331",
+        "/results/0/certification": "FR-354",
+        "/results/0/scope": "FR-331",
+        "/accounting/0/tool/version": "FR-331"
+      },
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [
+          {
+            "request_index": 0,
+            "disposition": "supported"
+          }
+        ],
+        "artifacts": [],
+        "results": [
+          {
+            "request_index": 0,
+            "backend": "verus",
+            "kind": "operation-contract",
+            "result": "proved",
+            "basis": {
+              "type": "verus",
+              "function": [
+                "store",
+                "Version",
+                "attempt_update"
+              ],
+              "tool": {
+                "name": "verus",
+                "version": "fixture-tool-version",
+                "options": [
+                  "--example",
+                  "two words",
+                  "--example"
+                ]
+              }
+            },
+            "certification": "uncertified",
+            "scope": [
+              {
+                "kind": "effective-range",
+                "locus": {
+                  "node": {
+                    "ordinal": 0,
+                    "package": "example",
+                    "path": [
+                      "ConfigVersion",
+                      "versionNumber"
+                    ]
+                  },
+                  "occurrence": {
+                    "role": "declaration",
+                    "ordinal": 0
+                  }
+                },
+                "lower": "0",
+                "upper": "1000"
+              },
+              {
+                "kind": "authored-precondition",
+                "locus": {
+                  "node": {
+                    "ordinal": 0,
+                    "package": "example",
+                    "path": [
+                      "ConfigVersion",
+                      "attemptUpdate",
+                      "CanAdvance"
+                    ]
+                  },
+                  "occurrence": {
+                    "role": "claim",
+                    "ordinal": 0
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "counterexamples": [],
+        "accounting": [
+          {
+            "request_index": 0,
+            "settled_by": "result",
+            "tool": {
+              "name": "verus",
+              "version": "fixture-tool-version"
+            }
+          }
+        ]
+      }
+    },
+    {
       "name": "diagnostic-native-stop-outcome", "stage": "outcome",
       "owners": {"/accounting/0/load_buffering_diagnostics": "FR-331", "/accounting/1/load_buffering_diagnostics": "FR-331", "/accounting/2/load_buffering_diagnostics": "FR-331", "/accounting/3/load_buffering_diagnostics": "FR-331", "/accounting/4/load_buffering_diagnostics": "FR-331"},
       "document": {
@@ -245,8 +394,8 @@
           {
             "backend": "kani",
             "tool": {
-              "name": "kani",
-              "version": "0.56.0"
+              "name": "filament-contract-codegen",
+              "version": "0.1.2"
             },
             "advertises": [
               {
@@ -504,6 +653,7 @@
         "/results/0/backend": "FR-462",
         "/results/0/result": "FR-331",
         "/results/0/basis": "FR-331",
+        "/results/0/scope": "FR-331",
         "/accounting/0/settled_by": "FR-331",
         "/accounting/0/tool": "FR-196",
         "/accounting/1/settled_by": "FR-331"
@@ -553,11 +703,19 @@
             "backend": "kani",
             "kind": "value-validity",
             "result": "proved",
-            "certification": "certified",
+            "certification": "uncertified",
             "basis": {
               "type": "bounded-proof",
               "checks": 3
-            }
+            },
+            "scope": [
+              {
+                "kind": "effective-range",
+                "locus": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "Safety", "input"]}, "occurrence": {"role": "declaration", "ordinal": 0}},
+                "lower": "0",
+                "upper": "1000"
+              }
+            ]
           }
         ],
         "counterexamples": [],
@@ -10597,6 +10755,18 @@
     {"name":"diagnostic-semantic-incomplete-built-root","stage":"outcome","owners":{"/accounting/0/load_buffering_diagnostics":"FR-331"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"fsl-model-check","kind":"temporal-satisfaction","result":"proved","certification":"certified","basis":{"type":"bounded-complete","depth":3}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","load_buffering_diagnostics":{"owner":"memory.load-buffering-shape","status":"incomplete","warnings":[],"usage":{"work_units":"17","retained_bytes":"128"},"cause":{"type":"semantic-incomplete","code":"unavailable_observation","cause":"missing-required-valuation","fields":null,"location":{"declaration":{"kind":"expression"},"path":["9007199254740993"]},"where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Example","read"]},"occurrence":{"role":"expression","ordinal":0}},"position":1},"value_path":{"kind":"runtime_value","root":{"observation":{"authority":"agent-ix","identity":"obs-1"},"subject":{"tag":"built","occurrence":{"node_id":"{\"ordinal\":0,\"package\":\"example\",\"path\":[\"expression\",\"collection\"]}","role":"expression","ordinal":"9007199254740993"}}},"steps":[{"tag":"index","index":"18446744073709551615"}]}}}}]}}
   ],
   "adverse": [
+    {"name":"withheld-verus-proof-missing-scope","base":"certified-guard-proof-scope","owner":"FR-331","patch":[{"op":"remove","path":"/results/0/scope"}]},
+    {"name":"withheld-verus-proof-wrong-backend","base":"certified-guard-proof-scope","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/backend","value":"other"}]},
+    {"name":"withheld-verus-proof-wrong-kind","base":"certified-guard-proof-scope","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/kind","value":"value-validity"}]},
+    {"name":"withheld-verus-proof-trusted","base":"certified-guard-proof-scope","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/cause/certification","value":"trusted"}]},
+    {"name":"withheld-kani-proof-missing-scope","base":"certified-guard-proof-scope","owner":"FR-331","patch":[{"op":"remove","path":"/results/1/scope"}]},
+    {"name":"withheld-kani-proof-trusted","base":"certified-guard-proof-scope","owner":"FR-331","patch":[{"op":"replace","path":"/results/1/cause/certification","value":"trusted"}]},
+    {"name":"unrelated-proof-carries-scope","base":"temporal-outcome","owner":"FR-331","patch":[{"op":"add","path":"/results/1/scope","value":[]}]},
+    {"name":"kani-proof-certified","base":"kani-outcome-proved","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/certification","value":"certified"}]},
+    {"name":"verus-proof-certified","base":"verus-proof-scope","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/certification","value":"certified"}]},
+    {"name":"verus-proof-missing-scope","base":"verus-proof-scope","owner":"FR-331","patch":[{"op":"remove","path":"/results/0/scope"}]},
+    {"name":"verus-proof-numeric-scope-bound","base":"verus-proof-scope","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/scope/0/upper","value":1000}]},
+    {"name":"verus-proof-precondition-with-range-member","base":"verus-proof-scope","owner":"FR-331","patch":[{"op":"add","path":"/results/0/scope/1/lower","value":"0"}]},
     {"name": "diagnostic-native-stop-missing-admission-path", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "remove", "path": "/accounting/0/load_buffering_diagnostics/cause/diagnostic/detail/path"}]},
     {"name": "diagnostic-native-stop-path-as-pointer", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/0/load_buffering_diagnostics/cause/diagnostic/detail/path", "value": "/0/0"}]},
     {"name": "diagnostic-native-stop-unknown-path-tag", "base": "diagnostic-native-stop-outcome", "owner": "FR-331", "patch": [{"op": "replace", "path": "/accounting/0/load_buffering_diagnostics/cause/diagnostic/detail/path/0/tag", "value": "member"}]},

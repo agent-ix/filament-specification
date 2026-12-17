@@ -70,8 +70,9 @@ representation `requires` gives the model-domain entry premise without
 adding a proof bound or reclassifying the item.
 
 For a supported item on this route, derive the selected
-implementation postcondition and its representation obligations under
-FR-350, using its exact checked occurrence and bound Rust target. FR-485's
+implementation postcondition, any explicitly selected authored precondition
+and its representation obligations under FR-350, using their exact checked
+occurrences and bound Rust target. FR-485's
 generic check-input premises and whole-operation obligations do not apply
 to this projection. A completed attributable proof settles `proved`
 with the FR-331 `verus` basis and FR-354 `uncertified` certification.
@@ -132,7 +133,7 @@ An arm outcome `supported` settles `proved` with exactly one proof basis from th
 | Method | Basis | Certification |
 | --- | --- | --- |
 | evaluation of every assignment of a finite domain | `exhaustive` | `uncertified`, because the method has no core certificate checker (FR-331 "Certification") |
-| Kani harness whose SUCCESS check count is positive | `bounded-proof{checks}`, `checks` the SUCCESS count | `certified` |
+| Kani harness whose SUCCESS check count is positive | `bounded-proof{checks}`, `checks` the SUCCESS count | `uncertified` (FR-354) |
 | refutation of the negated goal by the SMT backend, `bounded` extent | `bounded-complete{depth}` | `certified` when the core checker verifies the certificate, `uncertified` when no certificate arrives or a step uses a rule outside the checked set (FR-354); a rejected certificate settles `inconclusive` `certificate-rejected{rule, at}` instead |
 | the same, `unbounded` extent | `inductive{depth}` | as the row above |
 | completed deductive verification by the linked Verus arm | `verus{function, tool}` (FR-331) | `uncertified` (FR-354) |
@@ -207,7 +208,7 @@ Each item has its own check input, its own result and its own terminal record. A
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-483-AC-1 | The four arm outcomes map to exactly `proved`, `refuted`, `inconclusive` or `incomplete`, and `unsupported`; an arm outcome `unsupported` leaves the item's disposition `supported`, and no outcome yields `tested`, `measured` or `failed`. | Test (TC-972) |
-| FR-483-AC-2 | A `supported` outcome settles `proved` with the basis and certification of the proof-evidence table: `exhaustive` and `uncertified` for finite-domain evaluation, `bounded-proof{checks}` and `certified` for a Kani harness, `bounded-complete{depth}` for an SMT proof of a `bounded` item and `inductive{depth}` for an `unbounded` one (`certified` only when the certificate verifies, otherwise `uncertified`), `verus{function, tool}` and `uncertified` for the linked Verus postcondition, and `trusted` for a plugin. The generic arm whose premises no assignment satisfies settles `inconclusive` with `kani_vacuous_proof`. | Test |
+| FR-483-AC-2 | A `supported` outcome settles `proved` with the basis and certification of the proof-evidence table: `exhaustive` and `uncertified` for finite-domain evaluation, `bounded-proof{checks}` and `uncertified` for a Kani harness, `bounded-complete{depth}` for an SMT proof of a `bounded` item and `inductive{depth}` for an `unbounded` one (`certified` only when the certificate verifies, otherwise `uncertified`), `verus{function, tool}` and `uncertified` for the linked Verus postcondition, and `trusted` for a plugin. The generic arm whose premises no assignment satisfies settles `inconclusive` with `kani_vacuous_proof`. | Test |
 | FR-483-AC-3 | A `violation` settles `refuted` with one counterexample of the item kind's type that the native replay reproduces; a candidate the replay does not reproduce settles `inconclusive` with `replay-parity` and records no counterexample; an undefined goal also carries `undefined-evaluation{where, cause}`. | Test (TC-972) |
 | FR-483-AC-4 | A completed linked Verus run with an undischarged obligation and no replayed counterexample settles `inconclusive` `verus-obligation-unproved`. Other engines' `unknown` settles `inconclusive` `solver-inconclusive`; a rejected certificate settles `inconclusive` `certificate-rejected{rule, at}`; reaching `max_cases` settles `incomplete` `limit-reached` naming `max_cases`, its value and the setting `value_check.max_cases` or `contract_check.max_cases`; the provider's own verification time limit settles `incomplete` `timed-out` and the caller's deadline `incomplete` `cancelled{source: deadline}`; the item's `check.limits.max_cases` replaces the descriptor default, and a zero or non-count value, or `check` on another kind, is refused by the wire schema. | Test |
 | FR-483-AC-5 | A claim that selects no form or no package node settles `declined` `invalid-input`; a missing required node settles `declined` `incomplete-input`; neither runs a check. | Test (TC-972) |
