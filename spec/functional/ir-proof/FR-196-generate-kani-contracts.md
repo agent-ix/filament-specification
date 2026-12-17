@@ -61,6 +61,22 @@ Harness identity derives from
 claim identity rather than source spelling. The evidence names the Kani version
 it ran, its target, solver, unwind/loop bounds and command options.
 
+When a Kani proof about bound code selects a checked state constraint
+([FR-341](../../objects/interfaces/FR-341-checked-package-state-clause-body.md)),
+the harness SHALL assume that the constraint holds on the pre-state before
+calling the bound code, in conjunction with the other premises. The harness
+SHALL NOT assume or assert the constraint after the call. It SHALL check the
+proof obligation on every actual outcome from an admitted pre-state, including
+outcomes outside the constraint. Leaving the constraint alone does not refute
+the obligation. A violation of the obligation from an admitted pre-state
+refutes it under the applicable settlement rules. A `proved` result SHALL
+identify the selected constraint and report that the proof is conditional on
+it. If no pre-state assignment satisfies all the premises including the
+constraint, the item SHALL settle `inconclusive` with the typed cause
+`kani_vacuous_proof` ([FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md),
+FR-331-AC-8). The use of a constraint to restrict model-check search is defined
+in [FR-382](../analysis/FR-382-select-state-space-reductions.md).
+
 For an `operation-contract` invariant item ([FR-485](FR-485-check-operation-contract-items.md)),
 the Kani preservation obligation SHALL check each bound operation in the
 invariant's context. For each bounded pre-state and argument vector satisfying
@@ -128,6 +144,7 @@ source map.
 | FR-196-AC-5 | A finite encoding records its one-to-one semantic correspondence; absent correspondence emits unsupported and no Rust item. | Test (TC-218) |
 | FR-196-AC-6 | An exact finite-step time encoding records the same finite step count in its harness and proof evidence. An unbounded time rule or one without an exact finite step encoding settles unsupported and emits no harness. | Test |
 | FR-196-AC-7 | An invariant item's Kani preservation harness calls each bound operation from states satisfying its declared domains, applicable invariants and effective preconditions, then checks the selected invariant on every actual outcome, including returned errors and outcomes that violate operation postconditions or frames. It checks postconditions and frames as separate obligations and reports a replayable `preservation` counterexample when the operation breaks the invariant. An empty admitted set settles `inconclusive` `kani_vacuous_proof`. | Test |
+| FR-196-AC-8 | A selected state constraint restricts pre-states only, and the result identifies that constraint on a conditional proof. An admitted call that breaks the obligation refutes it even if the outcome leaves the constraint. An admitted call that satisfies the obligation may leave the constraint. If the combined premises admit no pre-state, the result is `inconclusive` with `kani_vacuous_proof`. | Test (TC-218) |
 
 ## Dependencies
 
