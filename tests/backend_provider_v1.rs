@@ -1249,7 +1249,10 @@ fn tc_431_kani_vectors_cover_every_table_row() {
     let table: BTreeSet<String> = [
         "proved:bounded-proof",
         "inconclusive:kani_vacuous_proof",
+        "refuted:counterexample",
         "refuted:transcript",
+        "inconclusive:unwind",
+        "inconclusive:evaluation-stopped",
         "declined:refused",
         "declined:invalid-input",
         "declined:incomplete-input",
@@ -1258,6 +1261,7 @@ fn tc_431_kani_vectors_cover_every_table_row() {
         "incomplete:limit-reached",
         "incomplete:cancelled",
         "inconclusive:replay-parity",
+        "inconclusive:replay-refused",
         "tested",
         "failed:tool-failure",
         "failed:unsupported_projection/tool-unavailable",

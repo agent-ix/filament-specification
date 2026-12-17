@@ -268,9 +268,12 @@ generation use the applicable closed reason:
 | `unsupported-form`, `missing-body`, `no-exact-lowering`, `no-contract-level-reading`, `no-implementation-engine` | No additional payload required |
 
 A missing bound uses FR-331's separate disposition. An absent operation
-binding retains `invalid_model_binding`/`malformed-declaration`; a checked
-binding whose target method is absent retains `missing_declaration`/
-`missing-name`, with the missing key, its owner and the referring site.
+binding retains `invalid_model_binding`/`malformed-declaration`. When a
+linked item needs a call and the checked binding's target Rust method is
+absent, the item settles by the `invalid-request` disposition with
+`missing_declaration`/`missing-name`, retaining the missing key, its owner
+and the referring site. Model elements missing from the context of an
+already bound oracle follow FR-485's `declined/incomplete-input` rule.
 A host denying the required execution boundary retains the original
 diagnostic on `declined/refused` and identifies which boundary was
 unavailable in FR-331 accounting.

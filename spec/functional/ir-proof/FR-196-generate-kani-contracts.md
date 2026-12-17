@@ -204,6 +204,11 @@ exact operations as the evaluator, or a qualified encoding for the full
 operand domains. Missing agreement or an inexact representation refuses
 generation before any proof process starts.
 
+The linked deposit qualification in TC-218 SHALL use the same public
+`filament_exact::evaluate_integer_arithmetic` and
+`filament_exact::order_numbers` operations as the FSL evaluator for
+whole-number addition and ordering in its clauses.
+
 Each generated member SHALL record its range restrictions, authored
 preconditions, selected constraint and rule premises at their emitted sites,
 including an entailed range whose comparison is folded away. Record a rule
@@ -217,9 +222,10 @@ source-mapped artifact referenced by the item.
 A required admission cover supplies reachability evidence. It contributes
 zero to the SUCCESS check count. Proof credit requires a valid report for
 every required member, including its reachable admission cover and successful
-goal checks, with no reached evaluation stop. A valid report with an
-unreachable required cover or zero successful goal checks settles vacuity
-under FR-331. A missing required summary is a tool defect.
+goal checks, with no reached evaluation stop. Only an otherwise clean report
+may settle vacuity under FR-331. Classify a failed goal, a reached evaluation
+stop or another decisive failure before using cover reachability or zero
+successful goal checks. A missing required summary is a tool defect.
 
 A `value-validity` item whose claim is a Boolean value clause ([FR-484](FR-484-check-value-validity-items.md)
 "Forms": the `clause` or `case-clause` form, including the body root of a Boolean
@@ -254,7 +260,7 @@ source map.
 | FR-196-AC-8 | On a selected invariant preservation check, a state constraint is evaluated over every object in its context population, or the root when there is no population, on each operation's independent pre-state; the invariant's initial-state obligation is unchanged. Undefined evaluation of the constraint at any otherwise-admitted candidate refutes with `undefined-evaluation`/`definedness` before invocation, even when all candidates are undefined; when it is defined but no candidate satisfies it, the result is `inconclusive` with `kani_vacuous_proof`. The result identifies the constraint on a conditional preservation proof. An admitted call that breaks the obligation refutes it even if the outcome leaves the constraint; a preserving call may leave it. | Test (TC-218) |
 | FR-196-AC-9 | An eligible invariant item's preservation harness receives the admitted checked constraint occurrence, and its source map and run and replay evidence retain it. The initial-state obligation is unchanged. For the same claim and FR-201 base obligation, absence and different selected occurrences, including two on the same node, produce distinct Kani obligation identities. A selection naming a missing node or occurrence, a non-constraint clause, a point-bearing constraint, a different package or proof context, an ineligible item form or route is refused before harness generation. | Test (TC-218) |
 | FR-196-AC-10 | The linked deposit precondition checks definedness throughout balance `0..7`, succeeds at the defined false balances 5, 6 and 7, and generates and proves with the Rust method absent. A control whose expression stops at 7 settles `evaluation-stopped` even if every true case completes. | Test |
-| FR-196-AC-11 | The deposit postcondition restrictions admit exactly 15 pairs. A missing, extra or wrong restriction on any member prevents proof credit. An admission cover contributes zero successful goal checks. A missing required summary is a tool defect and an unsatisfied required cover is vacuity. | Test |
+| FR-196-AC-11 | The deposit postcondition restrictions admit exactly 15 pairs. The generated fixture uses the named public Exact functions for clause addition and ordering. A missing, extra or wrong restriction on any member prevents proof credit. Admission covers contribute zero successful goal checks. An otherwise clean cover-only report or unsatisfied required cover settles vacuity. A failed goal or reached evaluation stop retains its FR-331 settlement even with zero successful goal checks, and a missing required summary is a tool defect. | Test |
 
 ## Dependencies
 

@@ -1,5 +1,23 @@
 {
   "package_fixture": "positive-all-families.json",
+  "kani_report_settlement": [
+    {
+      "id": "zero-success-with-failed-goal",
+      "report": {"required_cover_reached": true, "successful_goals": 0, "failed_goals": 1, "attributable_playback": true, "reached_evaluation_stop": false},
+      "replay": "confirmed",
+      "outcome_vector": "linked-kani-observed-deposit-refutation"
+    },
+    {
+      "id": "zero-success-with-reached-stop",
+      "report": {"required_cover_reached": false, "successful_goals": 0, "failed_goals": 0, "attributable_playback": false, "reached_evaluation_stop": true},
+      "outcome_vector": "linked-kani-evaluation-accounting-stop"
+    },
+    {
+      "id": "zero-success-cover-only",
+      "report": {"required_cover_reached": true, "successful_goals": 0, "failed_goals": 0, "attributable_playback": false, "reached_evaluation_stop": false},
+      "outcome_vector": "linked-kani-vacuous-member"
+    }
+  ],
   "positive": [
     {
       "name": "linked-kani-missing-agreement",
