@@ -1853,8 +1853,14 @@
       "type": "object",
       "required": ["name", "rust_name", "view"],
       "properties": {
-        "name": {"$ref": "#/$defs/Identifier"},
-        "rust_name": {"$ref": "#/$defs/RustIdentifier"},
+        "name": {
+          "description": "An Identifier for ordinary members or a canonical decimal tuple position; the reader checks which form is valid for the referenced type.",
+          "oneOf": [
+            {"$ref": "#/$defs/Identifier"},
+            {"type": "string", "pattern": "^(0|[1-9][0-9]*)$"}
+          ]
+        },
+        "rust_name": {"$ref": "#/$defs/RustField"},
         "view": {"$ref": "#/$defs/ValueView"}
       },
       "additionalProperties": false
