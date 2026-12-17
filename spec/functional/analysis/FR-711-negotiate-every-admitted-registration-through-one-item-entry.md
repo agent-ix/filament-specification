@@ -41,6 +41,11 @@ the generic arm, which applies the rules that read the manifest alone, and a
 backend whose IR forms need their own check (a Kani harness form, an SMT
 obligation form) adds that check after the generic arm.
 
+An item states which input its single Kani candidate reads: a projected harness
+form, or the checked rule that the linked provider prepares. For a checked rule
+the generic settlement stands, and the provider's preparation settles what the
+rule needs beyond it.
+
 ## Inputs
 
 The request's manifest (its admitted registrations, FR-331) and one FR-331
@@ -91,7 +96,7 @@ One disposition: `supported` naming the candidate, `requires-bound`,
 |----|----------|--------------|
 | FR-711-AC-1 | Over a manifest holding a linked engine `en-1` advertising (`temporal-satisfaction`, `unbounded`) and (`temporal-satisfaction`, `bounded`), the item entry settles a `bounded` and an `unbounded` item with candidate `en-1` `supported` naming `en-1`, and never `unknown-backend`. | Test (TC-1741) |
 | FR-711-AC-2 | Over a linked engine advertising (`temporal-satisfaction`, `bounded`) only, an `unbounded` item settles `requires-bound` when a finite bound is available and `unsupported` `unbounded-extent` when none is, each row of FR-290's advertised-mode table settling its listed disposition for a linked candidate as for a process candidate with the same manifest. | Test (TC-1741) |
-| FR-711-AC-3 | An item that carries no backend-specific form settles on a linked and on a process candidate; the same item whose single candidate is a Kani backend whose arm reads a harness form settles `invalid-request` `inconsistent-candidates` naming it. | Test (TC-1741) |
+| FR-711-AC-3 | An item that carries no backend-specific form settles on a linked and on a process candidate. A Kani candidate whose arm reads a projected harness form performs that check when the item states a projected harness form; if the item states neither input, it settles `invalid-request` `inconsistent-candidates` naming the candidate; the same item stating a checked rule settles as the generic arm does. | Test (TC-1741) |
 | FR-711-AC-4 | A state-graph item whose form a linked candidate's `state_graph_forms` lists settles `supported`; with the form absent from the list the candidate set is empty and the item settles `unsupported` `unsupported-requested-capability`. | Test (TC-1741) |
 | FR-711-AC-5 | The driver's `analyze` settles every item through the item entry, and its dispositions equal the entry's for the same manifest and items. | Driver test (TC-1741): the driver calls the entry, so the driver code ticket adds the test in the driver repository. |
 

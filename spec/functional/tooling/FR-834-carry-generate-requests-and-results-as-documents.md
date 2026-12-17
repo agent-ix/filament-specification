@@ -119,7 +119,7 @@ by every `proof-harness` item in this request:
 
 | Member | Multiplicity | Meaning |
 | --- | --- | --- |
-| `kani` | 0..1 | `{memory_bytes, wall_clock_ms, subject_path, unwind}`. Required when any item requests `proof-harness`; forbidden when no item requests that target. |
+| `kani` | 0..1 | `{memory_bytes, wall_clock_ms, subject_path, crate, unwind}`. Required when any item requests `proof-harness`; forbidden when no item requests that target. |
 
 The `kani` object's members are:
 
@@ -128,13 +128,19 @@ The `kani` object's members are:
 | `memory_bytes` | 1..1 | A positive JSON safe integer in `1..=9007199254740991`; the explicit CG `ProofCeilings.memory_bytes`. |
 | `wall_clock_ms` | 1..1 | A JSON safe integer in `0..=9007199254740991`; the explicit wall-clock ceiling in milliseconds, converted to `ProofCeilings.wall_clock`. Zero is preserved as an immediate execution ceiling. |
 | `subject_path` | 1..1 | A nonempty Rust path naming the customer subject. The driver parses it during executor preparation, before candidate selection or any item generator call. |
-| `unwind` | 1..1 | A JSON integer in `1..=1024`, the CG Kani loop-unwind bound. |
+| `crate` | 0..1 | A nonempty path to the selected package's `Cargo.toml`; the package must have exactly one library target. FSL resolves the path once at request admission against the request document's directory under FR-520's native-request-directory rule, preserves the authored path string in the request echo, and passes the resolved selection in `GenerateKaniContext`. |
+| `unwind` | 0..1 | A JSON integer in `1..=1024`, the CG Kani loop-unwind bound. When absent, the selected Kani toolchain's default applies. |
 
-The `kani` object admits exactly those four members. It is request-wide, so all
-`proof-harness` items use the same ceilings, subject path and unwind bound; a
-caller requiring different contexts makes separate requests. These values are
-passed unchanged as the driver's Kani generation context. They are not
-`generate.output_bytes`, `generate.work_units` or provider transport limits.
+The `kani` object admits exactly those five members. It is request-wide, so all
+`proof-harness` items use the same ceilings, subject path, crate selection and
+unwind policy; a caller requiring different contexts makes separate requests.
+The authored crate path is echoed unchanged and its resolved path is passed to
+the driver's Kani generation context. An item whose proof calls user code
+requires `crate`; without it, only that item settles `invalid-request` with
+`missing-member` naming `/request/kani/crate`, and sibling items continue. A
+value rule, precondition or plain invariant that does not call a linked
+operation needs no crate. These values are not `generate.output_bytes`,
+`generate.work_units` or provider transport limits.
 An absent `kani` object when a `proof-harness` item is present, a `kani` object
 when none is present, or a missing, duplicate, unknown or malformed member
 refuses the whole request `invalid-request`, exit `20`, before any generator is
@@ -144,8 +150,12 @@ admission, the driver's executor preparation parses `subject_path` as a Rust
 path before candidate selection and before any item generator call; an invalid
 path refuses the whole request `invalid-request`, exit `20`. A zero
 `memory_bytes`, negative, fractional, string, boolean, null or
-greater-than-9007199254740991 ceiling, or an `unwind` outside `1..=1024` is
-malformed.
+greater-than-9007199254740991 ceiling, an empty `crate` path, or an `unwind`
+outside `1..=1024` is malformed. A supplied `crate` path selects the
+`Cargo.toml` of a package with exactly one library target, as in FR-833; FSL
+resolves it once at request admission under FR-520's native-request-directory
+rule and retains the authored string in the request echo. When `unwind` is absent, FSL passes
+no explicit unwind bound so the selected Kani toolchain's default applies.
 
 Items retain their request order and the same declaration may appear more than
 once when its target or selected backend differs. A missing or empty item
@@ -217,11 +227,15 @@ outcome documents under FR-300.
   silently substitutes another.
 - **Kani context.** When any item requests `proof-harness`, the caller SHALL
   provide the request-level `kani` object above. The driver SHALL pass its
-  explicit proof ceilings, subject path and unwind bound unchanged to the Kani
-  generation context for every proof-harness item. The driver SHALL NOT invent
-  defaults or derive a ceiling from generation-stage limits. If the context is
-  absent or invalid, the whole request refuses `invalid-request` before any
-  item generator runs; no item or artifact is settled.
+  explicit proof ceilings, subject path, optional authored and resolved crate
+  paths, and optional unwind bound to the Kani generation context for every
+  proof-harness item. When `unwind` is absent, the context carries no explicit
+  bound and the selected Kani toolchain's default applies. FSL SHALL NOT invent
+  proof ceilings or derive them from generation-stage limits. If the context
+  is absent or invalid, the whole request refuses `invalid-request` before any
+  item generator runs; no item or artifact is settled. A missing `crate` for an
+  item whose proof calls user code refuses only that item as `missing-member`
+  for `/request/kani/crate`; other items retain their settlements and artifacts.
 - **Capability and target selection.** FR-290 alone determines the candidate
   set, candidate order, named-backend validation and ambiguity, using its
   existing kind and other applicable capability rules. `target` does not
@@ -348,13 +362,14 @@ artifact files; all result artifacts are present in the stdout outcome.
 | FR-834-AC-16 | A `required` item contributes aggregate completeness only when its requested target generated at least one artifact; its unsupported, refused or incomplete settlement is a gap. An optional item does not affect aggregate completeness. Changing `required` never changes FR-301's CLI exit code for otherwise identical item categories. | Test |
 | FR-834-AC-17 | For the same admitted request, the library and CLI produce byte-equal RFC 8785 outcome documents; every artifact byte string in the document equals the bytes at its `--output` path. | Test |
 | FR-834-AC-18 | `native-generate/1` admits direct `limits` members `generate.output_bytes` and `generate.work_units` as positive JSON safe integers, uses each published default when absent, and uses a supplied value unchanged; zero, negative, fractional, string, boolean, null and greater-than-9007199254740991 values, unknown names and a nested `generate` object refuse `invalid-request` naming the setting and pointer before source/package admission. Supplying the same setting in request `limits` and `--limit` refuses `invalid-request` naming `limits` and the setting; a different `--limit` setting remains applicable. | Test |
-| FR-834-AC-19 | A request with one `proof-harness` item and a valid `kani` object passes its explicit memory-byte ceiling, wall-clock ceiling, subject path and unwind bound unchanged to the Kani generation context; every proof-harness item in one request receives the same context. | Test (TC-2119) |
-| FR-834-AC-20 | A `proof-harness` request with absent or malformed `kani` context, or a request with no proof-harness item and a supplied `kani` object, refuses the whole request `invalid-request`, exit `20`, before any generator call and produces no item settlements or artifacts. | Test (TC-2119) |
+| FR-834-AC-19 | A request with one `proof-harness` item and a valid `kani` object passes its explicit memory-byte and wall-clock ceilings and subject path to the Kani generation context; when `crate` is supplied, it names the selected package's `Cargo.toml`, the package has exactly one library target, its authored path is echoed unchanged, and its request-directory-resolved path reaches that context. `unwind` is optional, and when absent the context has no explicit bound so the selected Kani toolchain default applies. Every proof-harness item in one request receives the same context. | Test (TC-2119) |
+| FR-834-AC-20 | A `proof-harness` request with absent or malformed required `kani` context, or a request with no proof-harness item and a supplied `kani` object, refuses the whole request `invalid-request`, exit `20`, before any generator call and produces no item settlements or artifacts. An absent `unwind` is valid; an empty supplied `crate` path is malformed. Omitting the optional `crate` member follows AC-26. | Test (TC-2119) |
 | FR-834-AC-21 | With a test registry whose provider advertises `temporal-satisfaction` `bounded` with `fairness_kinds: []` and records the claim it is given, a source request with `clocks` `{"events":{"kind":"event_position","sequence_authority":"events"}}` and one `temporal-satisfaction` item over `temporal Unused using ep over (s: Sample) clock "events" on origin {...}` calls the provider once, for that clause, over a package whose `temporal_bindings` row for the clause holds the `event_position` clock `events`. The same request without `clocks` refuses `invalid-request`, exit `20`, `details.cause` `missing-clock-selection`, and the provider is not called. | Test (TC-2120) |
 | FR-834-AC-22 | PLANNED/UNRUN (QSL-4266; only the clause "that item generates against the package": until the value-validity clause harness lands the AC-23 item settles `unsupported` by AC-6; every other clause is active). `clocks` beside `package` refuses the whole request `invalid-request`, exit `20`, naming `clocks`, before any generator runs; a `clocks` entry FSL FR-640 refuses (unknown `kind`, empty `sequence_authority`) refuses at its pointer. A valid `extensions` member is admitted beside `program`; beside `package` over the checked package of FSL FR-660-AC-1's `retention` unit extended with `function Small using v(n: Int[0, 9]): Boolean pure { n <= 9 }`, with FR-467-AC-1's `retention` entry, a valid `kani` context and the item of AC-23, it is admitted and that item generates against the package, while the same request without the entry refuses at the catalog link. An entry missing `file` refuses `invalid-request` at stage `request` naming `file`, as FR-520-AC-17 states. | Test (TC-2120) |
 | FR-834-AC-23 | PLANNED/UNRUN (QSL-4266; until the value-validity clause harness lands the item settles `unsupported` by AC-6 and the generator is not called, except for the unresolved-name sentence, which is active). Over `function Small using v(n: Int[0, 9]): Boolean pure { n <= 9 }`, the item `{claim: "Small", kind: "value-validity", target: "proof-harness"}` with a valid `kani` context and a registry advertising Kani `value-validity` `bounded` calls the Kani generator once with the claim `(Small's body root, its least claim/declaration occurrence)`, and every artifact source map names that node and occurrence. A claim spelled as a name no declaration carries settles `invalid-request` with its request index (AC-5). | Test (TC-2121) |
 | FR-834-AC-24 | PLANNED/UNRUN (QSL-4266; only the clause "a supported sibling still generates", which TC-2121 step 2 exercises with `Small`; every other clause is active). With a valid `kani` context and a registry advertising Kani `value-validity` `bounded`, the item `{claim: "negate", kind: "value-validity", backend: "kani", target: "proof-harness"}` over a non-`Boolean` function `negate` resolves (it is not `invalid-request`) and settles `unsupported` with `unsupported_projection`/`unsupported-requested-capability`, its diagnostic naming kind `value-validity`, selected backend `kani`, target `proof-harness` and `negate`'s declaration source locus, the Kani generator is not called for it, with no artifact and no target file; a supported sibling still generates. With no `backend` and two candidates it settles `ambiguous-backend` instead (FR-290 keeps precedence). | Test (TC-2121) |
 | FR-834-AC-25 | A `Boolean` function whose body is a literal or a parameter (so it has no `claim`/`declaration` clause occurrence) requested as in AC-24 with a valid `kani` context settles the same `unsupported` outcome and the same four named fields, naming the function's declaration locus; it never reaches the generator. | Test (TC-2121) |
+| FR-834-AC-26 | A `proof-harness` item for a linked postcondition, frame or invariant-preservation proof whose `kani` object omits `crate` settles only that item with `invalid-request`/`missing-member` naming `/request/kani/crate`, while a supported sibling still generates; a value-validity item, precondition, or plain invariant that does not call a linked operation needs no `crate`. | Test (TC-2119) |
 
 ## Dependencies
 
