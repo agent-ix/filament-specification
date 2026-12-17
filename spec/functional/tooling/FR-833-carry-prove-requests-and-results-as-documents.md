@@ -86,47 +86,65 @@ including refusal of ambiguity. The tool computes `request_index`, `extent`
 and `candidates`; caller-supplied versions refuse the whole request as FR-520
 requires. No backend is selected by registration order or silently substituted.
 
-### Verus item options
+### Prove item options
 
-The initial Verus route requires explicit `backend: "verus"` under
-FR-290's candidate-set rule. The selected item supplies the following
-two nonempty string values in its existing `options` map.
+Verus and Kani use the same per-item `options` map. The item must explicitly
+select its backend under FR-290; option values do not add a backend candidate.
+The selected backend admits only the option names listed for it below.
 
-| Option | Selection |
-| --- | --- |
-| `crate` | Path to the selected package's `Cargo.toml`. The selected package must have exactly one library target. |
-| `toolchain` | Path to the selected Verus executable or its installation entry point. The runner uses and records the matching Rust toolchain identified for that entry point. |
+| Option | Kani | Verus | When absent |
+| --- | --- | --- | --- |
+| `crate` | Required | Required | `missing-member` |
+| `toolchain` | Required | Required | `missing-member` |
+| `unwind` | Optional, canonical `U64String` in `1..=1024` | Refused as `unknown-option` | For Kani, the bound for code without loops |
+| `memory_bytes` | Optional canonical `U64String` in `1..=17179869184` | Optional canonical `U64String` in `1..=17179869184` | `17179869184` (16 GiB) |
+| `wall_clock_ms` | Optional canonical `U64String` in `0..=9007199254740991` | Optional canonical `U64String` in `0..=9007199254740991` | `1800000` ms |
 
-The producer SHALL resolve both paths once at request admission under
-FR-520's native-request-directory rule and carry the resolved selections
-to generation and verification. The request echo retains the authored
-option strings. The resolver SHALL NOT infer a package or target from a
-workspace, choose a binary or alternate feature selection, or select a
-compiler or verifier from the ambient environment. The authored relation
-selects the Rust function inside the selected library target.
+`crate` is a nonempty path to the selected package's `Cargo.toml`; the
+package must have exactly one library target. `toolchain` is a nonempty path
+to the selected backend's executable or installation entry point. For
+Verus, the runner uses and records the matching Rust toolchain identified for
+that entry point. The producer SHALL resolve both paths once at request
+admission under FR-520's native-request-directory rule and carry the resolved
+selections to generation and verification. The request echo retains the
+authored path strings. The resolver SHALL NOT infer a package or target from
+a workspace, choose a binary or alternate feature selection, or select a
+compiler or verifier from the ambient environment. For Verus, the authored
+relation selects the Rust function inside the selected library target.
 
-The backend descriptor publishes `{"crate":"","toolchain":""}` as its
-allowed option names. Each empty descriptor value marks a required
-explicit selection. The tool SHALL check the caller's original option map
-before applying any defaults. After FR-779's `unknown-option` check and
-before inspecting path values, the tool SHALL refuse a missing option
-with the first applicable item diagnostic below, at exit category `20`:
+For a selected Kani backend, an absent `unwind` supplies the no-loop bound;
+it does not permit an unbounded loop proof. A supplied bound that is too
+small settles `inconclusive`, never `proved` or `refuted`, with a cause that
+names `unwind`. Verus has no per-item solver-limit option; its solver limit
+is fixed by the product. Reaching it settles `incomplete` with the product's
+typed solver-limit cause.
 
-| Rejected selection | Code and cause | Input path |
-| --- | --- | --- |
-| No `crate` option | `invalid_runtime_input`/`missing-member` | `/request/items/<index>/options/crate` |
-| No `toolchain` option | `invalid_runtime_input`/`missing-member` | `/request/items/<index>/options/toolchain` |
+An absent `memory_bytes` or `wall_clock_ms` uses the table's default. A
+requested memory ceiling above 16 GiB is refused as
+`invalid-option-value`; a lower ceiling is used as supplied. The selected
+runner enforces `memory_bytes` over the process group and refuses before
+launch with its typed outcome if the host cannot enforce that ceiling. Every
+applicable limit runs concurrently. The first one reached stops the item;
+the item is `incomplete`, and its cause names the reached limit and value.
+`wall_clock_ms` limits one item. FR-520 request limits and FR-777 provider
+deadlines cover the whole run and may stop it earlier; a default never
+lengthens an earlier request or provider deadline.
 
-The diagnostic carries the indicated path with the zero-based request item
-index substituted. An unknown key settles FR-779
-`invalid_capability`/`unknown-option`, naming the least unpublished key
-in byte order. An explicitly empty option, an invalid path value or a
-`crate` selection that fails to resolve to a package manifest with exactly
-one library target settles FR-779
-`invalid_capability`/`invalid-option-value`. An admitted `toolchain`
-selection whose executable or matching toolchain is unavailable follows
-the FR-290 tool probe and FR-350 warning rules. These checks apply to the
-selected item and preserve sibling results.
+The backend descriptor publishes the allowed names for its selected tool;
+`crate` and `toolchain` are required for either backend, while `unwind` is
+Kani-only and the two limits are admitted by both. The tool SHALL check the
+caller-supplied option map after FR-779's `unknown-option` check and before
+applying defaults. A missing required option settles only that item as FR-779
+`invalid_runtime_input`/`missing-member`, at
+`/request/items/<index>/options/<member>`, with the first missing name in
+table order. An explicitly empty path, malformed or out-of-range value, or
+an invalid crate selection settles FR-779
+`invalid_capability`/`invalid-option-value`. The numeric option values are
+canonical unsigned 64-bit decimal strings (`U64String`), not JSON numbers.
+An unavailable selected toolchain follows FR-290's tool probe and FR-350's
+warning rules. Unknown options for the selected tool remain refused as
+FR-779 `invalid_capability`/`unknown-option`. These item failures preserve
+sibling results; an omitted options map is treated as missing `crate`.
 
 ## Outputs
 
@@ -260,8 +278,13 @@ outcome with operation `prove`.
 | FR-833-AC-21 | An unknown outer/request member, absent or non-object `request`, or non-`native-prove/1` format refuses before dispatch with the input-admission code and exit `20` specified above. | Test |
 | FR-833-AC-22 | Placing provider configuration or transport-limit members inside the prove request refuses `invalid-request`, exit `20`, without dispatch. | Test |
 | FR-833-AC-23 | With a request stored outside the current working directory, both Verus paths resolve relative to that request and select its library target and verifier. The original strings remain in the request echo. A workspace-only manifest or selected package without a unique library target refuses `invalid-option-value` for `crate` before launch. | Test |
-| FR-833-AC-24 | An unknown Verus option, absent `crate`, absent `toolchain` and explicitly empty `toolchain` each settle the item with the specified code, cause and option or input-path payload, exit `20`, and preserve sibling results. An omitted options map names `crate`. | Test |
+| FR-833-AC-24 | An unknown option for the selected Verus or Kani backend, absent `crate`, absent `toolchain` and explicitly empty `toolchain` each settle the item with the specified code, cause and option or input-path payload, exit `20`, and preserve sibling results. An omitted options map names `crate`. | Test |
 | FR-833-AC-25 | Registering linked Verus leaves the candidates and terminal result of an otherwise identical prove item with no named backend unchanged. Supplying the Verus option keys alone does not add Verus to that item's candidates. An item explicitly naming `verus` selects that backend under FR-290. | Test |
+| FR-833-AC-26 | Kani and Verus admit one item `options` map with required `crate` and `toolchain`; Kani alone admits optional `unwind`, and both admit optional `memory_bytes` and `wall_clock_ms`. Numeric values use canonical `U64String`; request-relative path resolution and authored path echo are preserved. Unknown, missing and malformed options settle only the affected item with the specified member path, preserving siblings. | Test |
+| FR-833-AC-27 | With `memory_bytes` and `wall_clock_ms` absent, either backend uses 16 GiB and 1800000 ms. A memory ceiling above 16 GiB is refused, a lower ceiling is used as supplied, and inability to enforce the selected memory ceiling refuses before launch with its typed outcome. | Test |
+| FR-833-AC-28 | Each applicable item, request and provider limit runs concurrently; the first reached limit stops the item as `incomplete` with a cause naming that limit and value. An earlier request or provider deadline stops the run before the item wall-clock default can lengthen it. | Test |
+| FR-833-AC-29 | Kani `unwind` accepts canonical `U64String` values from 1 through 1024; Verus refuses that option. An absent Kani unwind uses the no-loop bound, and a bound too small for the proof settles `inconclusive` with a cause naming `unwind`, never `proved` or `refuted`. | Test |
+| FR-833-AC-30 | An unavailable explicitly selected Kani or Verus toolchain follows FR-290's tool-probe and FR-350's warning rules; supplying options does not add either backend to the candidate set unless the item selects that backend under FR-290. | Test |
 
 ## Dependencies
 
