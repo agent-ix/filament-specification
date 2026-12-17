@@ -89,6 +89,13 @@
       "properties": {"node": {"$ref": "#/$defs/NodeId"}, "occurrence": {"$ref": "#/$defs/Occurrence"}},
       "additionalProperties": false
     },
+    "StateConstraintLocus": {
+      "description": "FR-196 and FR-331: the exact checked claim occurrence of a state constraint. The reader verifies its clause kind and binding.",
+      "allOf": [
+        {"$ref": "#/$defs/Locus"},
+        {"properties": {"occurrence": {"properties": {"role": {"const": "claim"}}}}}
+      ]
+    },
     "ProvisionRef": {
       "description": "FR-364, FR-368: a document held in the request's byte provision, located by its complete authority/identity pair.",
       "type": "object",
@@ -421,6 +428,7 @@
         "fingerprint": {"description": "FR-331: opt-in fingerprint identity for an FR-126 state-key search; the caller-sampled seed and width are part of request identity.", "$ref": "#/$defs/Fingerprint"},
         "spill_memory_ceiling_bytes": {"description": "FR-331: caller-selected positive memory ceiling for the FR-126 state-search frontier and seen set; part of request identity.", "$ref": "#/$defs/PositiveCount"},
         "reductions": {"$ref": "#/$defs/Reductions"},
+        "state_constraint": {"$ref": "#/$defs/StateConstraintLocus"},
         "temporal": {"description": "FR-331: the item conditions below select protocol search, compensation-only or ordinary temporal members."},
         "probabilistic": {"$ref": "#/$defs/Probabilistic"},
         "requirements": {"description": "FR-193 Routing a hybrid item, FR-290: the item's routing requirements; hybrid-dynamics on the item of every hybrid claim. Part of request identity (FR-306).", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["hybrid-dynamics"]}},
@@ -433,6 +441,7 @@
       },
       "allOf": [
         {"description": "FR-491, FR-331: only composition may add the exact domain-free root extent; generic domainful extents remain shape-admitted. Readers verify declaration ownership independently.", "if": {"required": ["kind"], "properties": {"kind": {"const": "composition"}}}, "then": {"properties": {"extent": {"anyOf": [{"$ref": "#/$defs/Extent"}, {"$ref": "#/$defs/CompositionRootExtent"}]}}}, "else": {"properties": {"extent": {"$ref": "#/$defs/Extent"}}}},
+        {"description": "FR-331: state_constraint belongs to a bound-code operation-contract item; the reader verifies the linked Kani route and checked binding.", "if": {"required": ["state_constraint"]}, "then": {"required": ["kind"], "properties": {"kind": {"const": "operation-contract"}}}},
         {"description": "FR-331 Items: assessed_root belongs to a local-projection or realizability item only.", "if": {"required": ["assessed_root"]}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["local-projection", "realizability"]}}}},
         {"description": "FR-491: premises belongs to a composition item only.", "if": {"required": ["premises"]}, "then": {"required": ["kind"], "properties": {"kind": {"const": "composition"}}}},
         {"description": "FR-491: assumptions requires premises; the premises rule above confines both to a composition item.", "if": {"required": ["assumptions"]}, "then": {"required": ["premises"]}},
@@ -1997,15 +2006,25 @@
       "enum": ["temporal-satisfaction", "operation-contract", "global-conformance"]
     },
     "ProofScope": {
-      "description": "FR-331: effective inclusive entry ranges and authored entry preconditions of a Kani or Verus proof. Locus identity, order and endpoint ordering are checked by the result reader.",
+      "description": "FR-331: effective inclusive entry ranges, authored entry preconditions and the optional selected pre-state constraint of a linked Kani bound-code proof. The result reader verifies locus identity, order, endpoints and agreement with the admitted request.",
       "type": "array",
+      "contains": {"$ref": "#/$defs/StateConstraintScope"},
+      "minContains": 0,
+      "maxContains": 1,
       "items": {
         "type": "object",
         "oneOf": [
           {"required": ["kind", "locus", "lower", "upper"], "properties": {"kind": {"const": "effective-range"}, "locus": {"$ref": "#/$defs/Locus"}, "lower": {"$ref": "#/$defs/IntegerString"}, "upper": {"$ref": "#/$defs/IntegerString"}}, "additionalProperties": false},
-          {"required": ["kind", "locus"], "properties": {"kind": {"const": "authored-precondition"}, "locus": {"$ref": "#/$defs/Locus"}}, "additionalProperties": false}
+          {"required": ["kind", "locus"], "properties": {"kind": {"const": "authored-precondition"}, "locus": {"$ref": "#/$defs/Locus"}}, "additionalProperties": false},
+          {"$ref": "#/$defs/StateConstraintScope"}
         ]
       }
+    },
+    "StateConstraintScope": {
+      "type": "object",
+      "required": ["kind", "locus"],
+      "properties": {"kind": {"const": "state-constraint"}, "locus": {"$ref": "#/$defs/StateConstraintLocus"}},
+      "additionalProperties": false
     },
     "Result": {
       "description": "FR-331 result entry. basis and certification belong to proved; cause is the closed cause; diagnostic is an FR-272 typed cause.",
@@ -2034,6 +2053,17 @@
       "allOf": [
         {"if": {"properties": {"result": {"const": "proved"}}}, "then": {"required": ["basis", "certification"], "properties": {"cause": false, "diagnostic": false, "verdict": false, "counterexample": false, "task_search": false}}, "else": {"properties": {"basis": false, "certification": false, "cross_check": false}}},
         {"description": "FR-331: only a Kani or Verus proof carries scope, which the certified-proof guard preserves.", "if": {"anyOf": [{"required": ["basis"], "properties": {"basis": {"properties": {"type": {"enum": ["bounded-proof", "verus"]}}}}}, {"required": ["cause"], "properties": {"cause": {"required": ["basis"], "properties": {"type": {"const": "proof-not-certified"}, "basis": {"properties": {"type": {"enum": ["bounded-proof", "verus"]}}}}}}}]}, "then": {"required": ["scope"]}, "else": {"properties": {"scope": false}}},
+        {
+          "description": "FR-331: only a linked Kani bound-code proof, including a proof withheld by the certification guard, can carry a state-constraint entry. The reader verifies the linked route and the admitted selector.",
+          "if": {
+            "properties": {"backend": {"const": "kani"}, "kind": {"const": "operation-contract"}},
+            "anyOf": [
+              {"required": ["basis"], "properties": {"basis": {"properties": {"type": {"const": "bounded-proof"}}}}},
+              {"required": ["cause"], "properties": {"cause": {"required": ["basis"], "properties": {"type": {"const": "proof-not-certified"}, "basis": {"properties": {"type": {"const": "bounded-proof"}}}}}}}
+            ]
+          },
+          "else": {"properties": {"scope": {"not": {"contains": {"$ref": "#/$defs/StateConstraintScope"}}}}}
+        },
         {"description": "FR-354: Kani and Verus offer no independently checked proof on the current routes.", "if": {"required": ["basis"], "properties": {"basis": {"properties": {"type": {"enum": ["bounded-proof", "verus"]}}}}}, "then": {"properties": {"certification": {"const": "uncertified"}}}},
         {"description": "FR-331: Verus basis, retained Verus basis and undischarged-obligation cause belong to its operation-contract entries. The reader checks linked registration.", "if": {"anyOf": [{"required": ["basis"], "properties": {"basis": {"properties": {"type": {"const": "verus"}}}}}, {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"const": "verus-obligation-unproved"}}}}}, {"required": ["cause"], "properties": {"cause": {"required": ["type", "basis"], "properties": {"type": {"const": "proof-not-certified"}, "basis": {"properties": {"type": {"const": "verus"}}}}}}}]}, "then": {"properties": {"backend": {"const": "verus"}, "kind": {"const": "operation-contract"}}}},
         {"description": "FR-652: a certificate rides on a result other than proved only as a hybrid validated-witness, with a refuted entry's hybrid-counterexample or an inconclusive entry's solver-inconclusive trace.", "if": {"required": ["result"], "properties": {"result": {"enum": ["refuted", "inconclusive"]}}}, "then": {"properties": {"certificate": {"allOf": [{"$ref": "#/$defs/HybridCertificate"}, {"properties": {"type": {"const": "validated-witness"}}}]}}}, "else": {"if": {"required": ["result"], "properties": {"result": {"not": {"const": "proved"}}}}, "then": {"properties": {"certificate": false}}}},

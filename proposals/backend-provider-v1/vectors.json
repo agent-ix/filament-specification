@@ -2,6 +2,67 @@
   "package_fixture": "positive-all-families.json",
   "positive": [
     {
+      "name": "kani-state-constraint-request",
+      "stage": "request",
+      "owners": {
+        "/request/items/0/state_constraint": "FR-331"
+      },
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "manifest": [{"backend":"kani","tool":{"name":"filament-contract-codegen","version":"0.1.2"},"advertises":[{"kind":"operation-contract","mode":"bounded"}],"domains":["integer"],"bounds":{"max_cases":10000}}],
+        "request": {
+          "deadline_ms": 1000,
+          "items": [
+            {"request_index":0,"kind":"operation-contract","claim":{"node":{"ordinal":0,"package":"example","path":["Counter","Safe"]},"occurrence":{"role":"claim","ordinal":0}},"extent":{"classification":"bounded","bounds":[]},"backend":"kani","candidates":{"type":"set","backends":["kani"]},"state_constraint":{"node":{"ordinal":0,"package":"example","path":["Counter","Start"]},"occurrence":{"role":"claim","ordinal":0}}},
+            {"request_index":1,"kind":"operation-contract","claim":{"node":{"ordinal":0,"package":"example","path":["Counter","Safe"]},"occurrence":{"role":"claim","ordinal":0}},"extent":{"classification":"bounded","bounds":[]},"backend":"kani","candidates":{"type":"set","backends":["kani"]}}
+          ]
+        }
+      }
+    },
+    {
+      "name": "kani-state-constraint-scope",
+      "stage": "outcome",
+      "owners": {
+        "/results/0/scope/1": "FR-331",
+        "/results/1/scope": "FR-331"
+      },
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [
+          {"request_index":0,"disposition":"supported"},
+          {"request_index":1,"disposition":"supported"}
+        ],
+        "artifacts": [],
+        "results": [
+          {"request_index":0,"backend":"kani","kind":"operation-contract","result":"proved","basis":{"type":"bounded-proof","checks":1},"certification":"uncertified","scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","x"]},"occurrence":{"role":"declaration","ordinal":0}},"lower":"0","upper":"2"},{"kind":"state-constraint","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","Start"]},"occurrence":{"role":"claim","ordinal":0}}}]},
+          {"request_index":1,"backend":"kani","kind":"operation-contract","result":"proved","basis":{"type":"bounded-proof","checks":1},"certification":"uncertified","scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","x"]},"occurrence":{"role":"declaration","ordinal":0}},"lower":"0","upper":"2"}]}
+        ],
+        "counterexamples": [],
+        "accounting": [
+          {"request_index":0,"settled_by":"result"},
+          {"request_index":1,"settled_by":"result"}
+        ]
+      }
+    },
+    {
+      "name": "withheld-kani-state-constraint-scope",
+      "stage": "outcome",
+      "owners": {"/results/0/cause":"FR-331","/results/0/scope/1":"FR-331"},
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [{"request_index":0,"disposition":"supported"}],
+        "artifacts": [],
+        "results": [
+          {"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"proof-not-certified","basis":{"type":"bounded-proof","checks":1},"certification":"uncertified"},"scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","x"]},"occurrence":{"role":"declaration","ordinal":0}},"lower":"0","upper":"2"},{"kind":"state-constraint","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","Start"]},"occurrence":{"role":"claim","ordinal":0}}}]}
+        ],
+        "counterexamples": [],
+        "accounting": [{"request_index":0,"settled_by":"result"}]
+      }
+    },
+    {
       "name": "certified-guard-proof-scope",
       "stage": "outcome",
       "owners": {
@@ -10819,6 +10880,15 @@
     }
   ],
   "adverse": [
+    {"name":"state-constraint-selector-null","base":"kani-state-constraint-request","owner":"FR-331","patch":[{"op":"replace","path":"/request/items/0/state_constraint","value":null}]},
+    {"name":"state-constraint-selector-missing-occurrence","base":"kani-state-constraint-request","owner":"FR-331","patch":[{"op":"remove","path":"/request/items/0/state_constraint/occurrence"}]},
+    {"name":"state-constraint-selector-wrong-role","base":"kani-state-constraint-request","owner":"FR-331","patch":[{"op":"replace","path":"/request/items/0/state_constraint/occurrence/role","value":"declaration"}]},
+    {"name":"state-constraint-selector-wrong-kind","base":"kani-state-constraint-request","owner":"FR-331","patch":[{"op":"replace","path":"/request/items/0/kind","value":"value-validity"}]},
+    {"name":"state-constraint-scope-missing-locus","base":"kani-state-constraint-scope","owner":"FR-331","patch":[{"op":"remove","path":"/results/0/scope/1/locus"}]},
+    {"name":"state-constraint-scope-with-range-member","base":"kani-state-constraint-scope","owner":"FR-331","patch":[{"op":"add","path":"/results/0/scope/1/lower","value":"0"}]},
+    {"name":"state-constraint-scope-duplicate","base":"kani-state-constraint-scope","owner":"FR-331","patch":[{"op":"add","path":"/results/0/scope/-","value":{"kind":"state-constraint","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","Start"]},"occurrence":{"role":"claim","ordinal":0}}}}]},
+    {"name":"state-constraint-scope-on-verus","base":"verus-proof-scope","owner":"FR-331","patch":[{"op":"add","path":"/results/0/scope/-","value":{"kind":"state-constraint","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","Start"]},"occurrence":{"role":"claim","ordinal":0}}}}]},
+    {"name":"state-constraint-scope-withheld-missing-array","base":"withheld-kani-state-constraint-scope","owner":"FR-331","patch":[{"op":"remove","path":"/results/0/scope"}]},
     {"name":"verus-fixed-solver-rlimit-numeric-value","base":"verus-fixed-solver-rlimit-incomplete","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/cause/value","value":1000000}]},
     {"name":"verus-fixed-solver-rlimit-wrong-setting","base":"verus-fixed-solver-rlimit-incomplete","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/cause/setting","value":"kani.solver_rlimit"}]},
     {"name":"verus-fixed-solver-rlimit-wrong-backend","base":"verus-fixed-solver-rlimit-incomplete","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/backend","value":"kani"}]},
@@ -15870,6 +15940,10 @@
     {"name":"diagnostic-semantic-incomplete-index-unsafe-number","base":"diagnostic-semantic-incomplete-built-root","owner":"FR-331","patch":[{"op":"replace","path":"/accounting/0/load_buffering_diagnostics/cause/value_path/steps/0/index","value":9007199254740993}]}
   ],
   "reader_refusals": [
+    {"id":"FR331-R15-state-constraint-on-process-route","ac":["FR-331-AC-98"],"base":"kani-state-constraint-request","context":{"request_index":0,"provider_origin":"process"},"mutation":[],"expected":{"stage":"reader","code":"invalid_runtime_input","cause":"invalid-value","pointer":"/request/items/0/state_constraint"}},
+    {"id":"FR331-R16-state-constraint-scope-missing-entry","ac":["FR-331-AC-98"],"base":"kani-state-constraint-scope","context":{"request":"kani-state-constraint-request","request_index":0},"mutation":[{"op":"remove","path":"/results/0/scope/1"}],"expected":{"stage":"reader","code":"invalid_result","cause":"invalid-value","pointer":"/results/0/scope/1"}},
+    {"id":"FR331-R17-state-constraint-scope-wrong-occurrence","ac":["FR-331-AC-98"],"base":"kani-state-constraint-scope","context":{"request":"kani-state-constraint-request","request_index":0},"mutation":[{"op":"replace","path":"/results/0/scope/1/locus/occurrence/ordinal","value":1}],"expected":{"stage":"reader","code":"invalid_result","cause":"invalid-value","pointer":"/results/0/scope/1"}},
+    {"id":"FR331-R18-state-constraint-scope-unselected-entry","ac":["FR-331-AC-98"],"base":"kani-state-constraint-scope","context":{"request":"kani-state-constraint-request","request_index":1},"mutation":[{"op":"add","path":"/results/1/scope/1","value":{"kind":"state-constraint","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","Start"]},"occurrence":{"role":"claim","ordinal":0}}}}],"expected":{"stage":"reader","code":"invalid_result","cause":"invalid-value","pointer":"/results/1/scope/1"}},
     {
       "id": "FR413-R2-probabilities-do-not-sum-to-one",
       "ac": [
