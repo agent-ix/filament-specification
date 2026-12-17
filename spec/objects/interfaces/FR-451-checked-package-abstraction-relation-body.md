@@ -44,10 +44,16 @@ nothing else.
     `{context: NodeRef, operation: Identifier, function: RustPath,
     receiver: RustReceiver, parameters: [{name: Identifier,
     rust_parameter: RustIdentifier, view: ValueView}], result_view: ValueView | null}`.
-- **ValueView** — `{type: NodeRef, members: [{name: Identifier,
-  rust_name: RustIdentifier, view: ValueView}]}` naming the exact effective
-  FSL value type or declaration and recursively mapping its members. Every
-  `type` target is a declared dependency of this node. When source omits
+- **ValueView** — `{type: NodeRef, members: [{name: Identifier |
+  CanonicalTuplePosition, rust_name: RustField, view: ValueView}]}` naming the
+  exact effective FSL value type or declaration
+  and recursively mapping its members. For record fields, enum cases and union
+  variants, `name` is an `Identifier`. For a tuple member, `name` is the
+  canonical decimal string matching `^(0|[1-9][0-9]*)$` for its zero-based
+  tuple position (`"0"`, `"1"`, and so on). The schema admits either
+  spelling; the reader resolves `type` first and accepts a decimal position
+  name only when that target is a tuple.
+  Every `type` target is a declared dependency of this node. When source omits
   `means` for an unambiguous identity mapping, the producer emits the unique
   corresponding FSL type here. An explicit source `means` value and every
   member rename are emitted unchanged. Same-named record or enum members are
@@ -59,7 +65,7 @@ nothing else.
   returns no value.
 - **RustPath** — an array of one or more `RustIdentifier` strings, the
   path's segments in order. **RustField** is a `RustIdentifier` or a
-  tuple-field index string. **RustReceiver** is `"self"` or a
+  canonical tuple-field index string. **RustReceiver** is `"self"` or a
   `RustIdentifier`. Each string has FR-450's "Rust spellings" syntax.
 - **Keys.** An object entry's key is its `type` target, a `model`/
   `object_type` node, whose node id is the object type's AD-006
@@ -120,8 +126,11 @@ nothing else.
 `operation` as UTF-8 bytes, each node id compared in ascending node-id
 order. `fields`
 and `parameters` are sorted ascending by `name` as UTF-8 bytes. Each
-`ValueView.members` array is sorted ascending by `name` as UTF-8 bytes. A member
-array out of this order refuses `invalid_semantic_graph`, as FR-322-AC-10
+`ValueView.members` array is sorted ascending by `name` as UTF-8 bytes,
+including tuple positions. Tuple names therefore use lexical byte order
+(`"10"` precedes `"2"`); this array order does not change the position named by
+each string. A member array out of this order refuses `invalid_semantic_graph`,
+as FR-322-AC-10
 does for every other noncanonical order.
 
 ## Reader order
@@ -148,9 +157,12 @@ check is its defect:
    owner join (`missing_declaration`/`missing-selection`). The locus is the target.
 4. **Views and members**, entry by entry in the same order: each `ValueView.type`
    is the effective declared FSL value type of its model field, parameter or
-   operation result; recursive member names resolve in that type, each
-   `rust_name` resolves in the Rust member, and unchanged names have equal
-   `name`/`rust_name`. A target missing from dependencies refuses
+   operation result; recursive member names resolve in that type. For tuple
+   types, each `name` is a canonical decimal string naming an existing
+   zero-based position; for record, enum and union types, each `name` resolves
+   as an `Identifier`. Each `rust_name` resolves in the Rust member, and
+   unchanged names have equal `name`/`rust_name`. A target missing from
+   dependencies refuses
    `missing_declaration`/`missing-name`, and a non-value or inconsistent type
    refuses `invalid_model_binding`/`malformed-declaration`. Two `fields` entries of
    one object entry with equal `name` refuse `invalid_model_binding`/
@@ -174,7 +186,7 @@ object, population or operation key refuses `invalid_model_binding`/
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-451-AC-1 | A package produced from FR-450-AC-1's declaration holds exactly one `correspondence`/`abstraction_relation` node whose body validates against the published schema and yields the same keys, values and recursive value views the source declared; a body missing `frames`, a `RustPath` that is an empty array, a frame entry without `receiver`, a field/parameter without `view`, a frame without `result_view`, a non-unit result without a view, and an occurrence of role `anchor` each fail the schema or reader. | Test (TC-412) |
+| FR-451-AC-1 | A package produced from FR-450-AC-1's declaration holds exactly one `correspondence`/`abstraction_relation` node whose body validates against the published schema and yields the same keys, values and recursive value views the source declared; tuple `ValueView.members` use canonical decimal position strings as `name` and `RustField` as `rust_name`, while record fields, enum cases and union variants retain `Identifier` names and their existing Rust-member checks. Tuple names that are noncanonical or do not name an existing position, and non-identifier names for record, enum or union members, refuse in the reader. A body missing `frames`, a `RustPath` that is an empty array, a frame entry without `receiver`, a field/parameter without `view`, a frame without `result_view`, a non-unit result without a view, and an occurrence of role `anchor` each fail the schema or reader. | Test (TC-412) |
 | FR-451-AC-2 | A frame entry keyed by (`ConfigVersion`, `attemptUpdate`) is admitted in a package that holds no `state`/`frame` node for that operation; in a package that holds one, the entry's pair equals that frame's `operation_anchor` pair. | Test (TC-412) |
 | FR-451-AC-3 | A node whose `dependencies` omit a body target, or whose `objects` are out of node-id order refuses `invalid_semantic_graph`. | Test (TC-412) |
 | FR-451-AC-4 | A `type` target naming a `relation`/`population` node and a `population` target naming an object type refuse `invalid_model_binding`/`malformed-declaration` at the target; a target missing from `dependencies` refuses `missing_declaration`/`missing-name`; a frame `operation` the context only inherits refuses `invalid_model_binding`/`malformed-declaration`; a `parameters` list missing a declared parameter refuses `invalid_model_binding`/`malformed-declaration` at the entry. | Test (TC-412) |
