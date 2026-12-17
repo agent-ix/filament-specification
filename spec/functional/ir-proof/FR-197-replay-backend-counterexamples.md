@@ -19,6 +19,10 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-331
     type: references
+  - target: ix://agent-ix/filament-specification/FR-483
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-485
+    type: references
   - target: ix://agent-ix/filament-specification/FR-352
     type: references
   - target: ix://agent-ix/filament-specification/FR-322
@@ -278,7 +282,7 @@ state-v1 document.
 | FR-197-AC-27 | A selected artifact of the wrong kind, a malformed selected document or pre reference, a provision/header authority or identity mismatch, a snapshot with role current or post, or a snapshot whose present invocation pair differs from the selected invocation refuses invalid_runtime_input/invalid-value at /replay/observation before recompilation or evaluation. An absent optional snapshot invocation member is accepted when the invocation's explicit pre reference resolves correctly. | Test |
 | FR-197-AC-28 | Changing only the request observation's authority or identity to differ from the resolved pre snapshot refuses invalid_runtime_input/invalid-value at /replay/observation before recompilation or evaluation. Changing only the invocation's pre reference to a different admitted snapshot makes the original request observation mismatch; neither the request observation, function target, package nor source assignments selects the old snapshot instead. | Test |
 | FR-197-AC-29 | The function-source provenance selection reads only existing replay/document members. State-v1 document identity checks compare their two declared labels; request/source invocation equality still compares all four labels, and changing one request revision label refuses under AC-23. The selected snapshot identity never replaces the invocation path root or its revision labels. All controls in AC-24 through AC-28 give the same admission or refusal on source-recompiled and strict checked-package routes, including a function reading no state. | Test |
-| FR-197-AC-30 | With a supported proof counterexample, the Driver submits the request built by Codegen to the FSL replay facade. A matching native violation on the original source selection admits refutation. A different selection or a nonreproducing native verdict does not. | Test |
+| FR-197-AC-30 | For a linked Kani or Verus model counterexample, Driver submits Codegen's request to the FSL replay facade; for a bound user-code counterexample, Driver performs replay on its user-code execution route. Driver gives FSL the complete settled entry, and FSL evaluates the bound rule on the returned images without replaying the implementation again. A matching owner replay on the original source selection admits refutation. A different selection or a nonreproducing verdict does not. External plugin and FSL-internal SMT replay retain this requirement's ordinary FSL replay route. | Test |
 
 ## Dependencies
 

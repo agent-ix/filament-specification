@@ -84,10 +84,14 @@ tool failures and stops. Return one terminal record with the original
 item identity.
 
 Any future `refuted` result from this arm still requires the FR-485
-bound `contract-counterexample` shape and a replay that reproduces the
-violation of this selected obligation on the same bound implementation.
-Replay refusal or a failed replay keeps its existing FR-485 settlement.
-The first delivery supplies no replayed counterexample.
+bound `contract-counterexample` shape. For linked Kani and Verus user-code
+items, Driver owns replay: model counterexamples go through the FSL replay
+facade, and bound user-code counterexamples go through Driver's user-code
+replay route. Driver hands FSL the complete settled entry. FSL evaluates the
+selected bound rule over the returned images; it does not perform a second
+implementation replay. A replay refusal or nonreproducing verdict keeps the
+existing FR-485 settlement. The first Verus delivery supplies no replayed
+counterexample.
 
 ### The check input
 
@@ -209,7 +213,7 @@ Each item has its own check input, its own result and its own terminal record. A
 | --- | --- | --- |
 | FR-483-AC-1 | The four arm outcomes map to exactly `proved`, `refuted`, `inconclusive` or `incomplete`, and `unsupported`; an arm outcome `unsupported` leaves the item's disposition `supported`, and no outcome yields `tested`, `measured` or `failed`. | Test (TC-972) |
 | FR-483-AC-2 | A `supported` outcome settles `proved` with the basis and certification of the proof-evidence table: `exhaustive` and `uncertified` for finite-domain evaluation, `bounded-proof{checks}` and `uncertified` for a Kani harness, `bounded-complete{depth}` for an SMT proof of a `bounded` item and `inductive{depth}` for an `unbounded` one (`certified` only when the certificate verifies, otherwise `uncertified`), `verus{function, tool}` and `uncertified` for the linked Verus postcondition, and `trusted` for a plugin. The generic arm whose premises no assignment satisfies settles `inconclusive` with `kani_vacuous_proof`. | Test |
-| FR-483-AC-3 | A `violation` settles `refuted` with one counterexample of the item kind's type that the native replay reproduces; a candidate the replay does not reproduce settles `inconclusive` with `replay-parity` and records no counterexample; an undefined goal also carries `undefined-evaluation{where, cause}`. | Test (TC-972) |
+| FR-483-AC-3 | A `violation` settles `refuted` with one counterexample of the item kind's type that its owner replay reproduces; a candidate the replay does not reproduce settles `inconclusive` with `replay-parity` and records no counterexample; an undefined goal also carries `undefined-evaluation{where, cause}`. For linked Kani and Verus user-code items, Driver owns replay and FSL evaluates the bound rule on the returned images without replaying the implementation again. | Test (TC-972) |
 | FR-483-AC-4 | A completed linked Verus run with an undischarged obligation and no replayed counterexample settles `inconclusive` `verus-obligation-unproved`. Other engines' `unknown` settles `inconclusive` `solver-inconclusive`; a rejected certificate settles `inconclusive` `certificate-rejected{rule, at}`; reaching `max_cases` settles `incomplete` `limit-reached` naming `max_cases`, its value and the setting `value_check.max_cases` or `contract_check.max_cases`; the provider's own verification time limit settles `incomplete` `timed-out` and the caller's deadline `incomplete` `cancelled{source: deadline}`; the item's `check.limits.max_cases` replaces the descriptor default, and a zero or non-count value, or `check` on another kind, is refused by the wire schema. | Test |
 | FR-483-AC-5 | A claim that selects no form or no package node settles `declined` `invalid-input`; a missing required node settles `declined` `incomplete-input`; neither runs a check. | Test (TC-972) |
 | FR-483-AC-6 | A bounded item's `proved` states the claim over the item's bounded domain only; an `unbounded` item reaches the arm only on a candidate that advertises `unbounded`, and a `bounded`-only candidate gets `requires-bound` or `unsupported`/`unbounded-extent` from negotiation, never a result. | Test (TC-972) |
