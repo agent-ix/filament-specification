@@ -1044,12 +1044,20 @@ of FR-353. FR-450 owns its static meaning and refusals. It is distinct from
 ```ebnf
 abstraction-decl   = 'abstraction', ident, 'using', ident, '{',
                      abstraction-binding, { abstraction-binding }, '}' ;
-abstraction-binding = object-binding | population-binding | frame-binding ;
+abstraction-binding = object-binding | population-binding | frame-binding | relationship-binding ;
 object-binding     = 'type', type-name, 'to', rust-path,
+                     [ 'identity', 'field', rust-field ],
                      [ '{', field-binding, { field-binding }, '}' ], ';' ;
 field-binding      = member-name, 'to', rust-field,
                      [ value-view ], ';' ;
 population-binding = 'population', model-name, 'to', rust-path, ';' ;
+relationship-binding = 'relationship', model-name, 'to', rust-path, '{',
+                       relationship-endpoint-binding,
+                       relationship-endpoint-binding,
+                       { relationship-position-binding }, '}', ';' ;
+relationship-endpoint-binding = ('source' | 'target'), 'field', rust-field, ';' ;
+relationship-position-binding = ('source_position' | 'target_position'),
+                                 'field', rust-field, ';' ;
 frame-binding      = 'operation', operation-name, 'to', rust-path,
                      'receiver', rust-receiver,
                      '(', [ parameter-binding, { ',', parameter-binding } ],
@@ -1067,11 +1075,15 @@ rust-receiver      = string ;
 rust-name          = string ;
 ```
 
-The four Rust positions are quoted strings so that Rust spellings never meet
-this edition's lexical contract. The parser recognizes any string in them.
-FR-450 checks each string's content against its Rust syntax, and because that
-content admits no escape sequence, every Rust segment's byte offsets inside the
-string are source spans. A package that does not select
+The Rust positions, including identity, endpoint and position fields, are
+quoted strings so that Rust spellings never meet this edition's lexical
+contract. The parser recognizes any string in them. FR-450 checks each string's
+content against its Rust syntax, and because that content admits no escape
+sequence, every Rust segment's byte offsets inside the string are source spans.
+The words `field`, `source`, `target`, `source_position` and
+`target_position` are matched as keywords only in their abstraction-binding
+positions and remain identifiers elsewhere. `identity` and `relationship`
+retain their complete-V1 and common reservations. A package that does not select
 `filament.model.complete/v1` receives `unsupported_construct` for an
 `abstraction-decl`.
 

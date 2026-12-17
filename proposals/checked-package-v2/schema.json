@@ -1879,6 +1879,14 @@
         "rust_type": {
           "$ref": "#/$defs/RustPath"
         },
+        "identity": {
+          "type": "object",
+          "required": ["field"],
+          "properties": {
+            "field": {"$ref": "#/$defs/RustField"}
+          },
+          "additionalProperties": false
+        },
         "fields": {
           "type": "array",
           "items": {
@@ -1901,6 +1909,36 @@
             },
             "additionalProperties": false
           }
+        }
+      },
+      "additionalProperties": false
+    },
+    "AbstractionRelationshipEntry": {
+      "type": "object",
+      "required": [
+        "relationship",
+        "collection",
+        "source",
+        "target",
+        "source_position",
+        "target_position"
+      ],
+      "properties": {
+        "relationship": {"$ref": "#/$defs/NodeRef"},
+        "collection": {"$ref": "#/$defs/RustPath"},
+        "source": {"$ref": "#/$defs/RustField"},
+        "target": {"$ref": "#/$defs/RustField"},
+        "source_position": {
+          "oneOf": [
+            {"$ref": "#/$defs/RustField"},
+            {"type": "null"}
+          ]
+        },
+        "target_position": {
+          "oneOf": [
+            {"$ref": "#/$defs/RustField"},
+            {"type": "null"}
+          ]
         }
       },
       "additionalProperties": false
@@ -2175,6 +2213,12 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/AbstractionFrameEntry"
+          }
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AbstractionRelationshipEntry"
           }
         }
       },
