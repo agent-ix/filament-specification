@@ -15,6 +15,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-contract-codegen/interface-001
     type: references
+  - target: ix://agent-ix/filament-specification/FR-832
+    type: references
 ---
 
 # FR-196: Generate exact Kani contracts and harnesses
@@ -59,6 +61,39 @@ Harness identity derives from
 claim identity rather than source spelling. The evidence names the Kani version
 it ran, its target, solver, unwind/loop bounds and command options.
 
+For an `operation-contract` invariant item ([FR-485](FR-485-check-operation-contract-items.md)),
+the preservation obligation SHALL check each bound operation in the invariant's
+context. For each bounded pre-state and argument vector satisfying the declared
+domains, every context invariant, the operation's effective preconditions and
+the checked type invariants applicable to the receiver and arguments, the
+harness SHALL invoke the bound operation once, then assert the selected
+invariant on the resulting context state. The selected invariant is one of the
+pre-state premises, so the harness SHALL establish it before the call as an
+assumption for preservation. The initial-state obligation remains separate.
+These premises are conjunctive; if no assignment satisfies them, the item
+settles `inconclusive` `kani_vacuous_proof`, not `proved`.
+
+The operation's own preconditions determine which calls are admitted. Its
+postconditions and frame conditions SHALL remain checked obligations alongside
+the invariant assertion; they SHALL NOT be assumed in a way that can exclude
+an outcome that violates the invariant. A returned error is an operation
+outcome: the harness SHALL check the invariant on its resulting state and
+check the returned value's applicable type invariants just as for a successful
+return. Applicable type invariants SHALL be assumed for receiver and argument
+inputs and checked on the returned value, resulting receiver state and any
+mutable-reference argument state ([FR-832](../../objects/interfaces/FR-832-carry-checked-type-invariant-facts.md)).
+When several context invariants apply, each SHALL be an input premise; the item
+retains its selected invariant's identity and checks that invariant after the
+call.
+
+A preservation refutation SHALL carry the `contract-counterexample` defined by
+FR-485: `obligation` is `preservation`, the failed invariant is identified,
+and the record names the operation and carries its pre-state, arguments,
+returned result (including an error result), and post-state. For a bound
+operation, it SHALL also carry the concrete bounded execution needed for
+replay; the item is `refuted` only when that counterexample reproduces under
+the settlement rules of [FR-483](FR-483-settle-backend-items-at-the-check-arm.md).
+
 A `value-validity` item whose claim is a Boolean value clause ([FR-484](FR-484-check-value-validity-items.md)
 "Forms": the `clause` or `case-clause` form, including the body root of a Boolean
 function, whose parameters are the clause's variables) generates one Rust item,
@@ -88,6 +123,7 @@ source map.
 | FR-196-AC-4 | Preconditions, postconditions, invariants and frame clauses map separately to the generated contract and harness. | Test (TC-218) |
 | FR-196-AC-5 | A finite encoding records its one-to-one semantic correspondence; absent correspondence emits unsupported and no Rust item. | Test (TC-218) |
 | FR-196-AC-6 | An exact finite-step time encoding records the same finite step count in its harness and proof evidence. An unbounded time rule or one without an exact finite step encoding settles unsupported and emits no harness. | Test |
+| FR-196-AC-7 | An invariant item's preservation harness calls each bound operation from states satisfying its declared domains, applicable invariants and effective preconditions, checks the selected invariant before and after every outcome (including returned errors), checks operation postconditions and frames as obligations, and reports a replayable `preservation` counterexample when the operation breaks the invariant. An empty admitted set settles `inconclusive` `kani_vacuous_proof`. | Test |
 
 ## Dependencies
 
