@@ -1047,13 +1047,20 @@ abstraction-decl   = 'abstraction', ident, 'using', ident, '{',
 abstraction-binding = object-binding | population-binding | frame-binding ;
 object-binding     = 'type', type-name, 'to', rust-path,
                      [ '{', field-binding, { field-binding }, '}' ], ';' ;
-field-binding      = member-name, 'to', rust-field, ';' ;
+field-binding      = member-name, 'to', rust-field,
+                     [ value-view ], ';' ;
 population-binding = 'population', model-name, 'to', rust-path, ';' ;
 frame-binding      = 'operation', operation-name, 'to', rust-path,
                      'receiver', rust-receiver,
                      '(', [ parameter-binding, { ',', parameter-binding } ],
-                     ')', ';' ;
-parameter-binding  = member-name, 'to', rust-name ;
+                     ')', [ 'result', value-view ], ';' ;
+parameter-binding  = member-name, 'to', rust-name,
+                     [ value-view ] ;
+value-view         = 'means', type-name,
+                     [ '{', value-member-binding,
+                       { value-member-binding }, '}' ] ;
+value-member-binding = member-name, 'to', rust-name,
+                       [ value-view ], ';' ;
 rust-path          = string ;
 rust-field         = string ;
 rust-receiver      = string ;
