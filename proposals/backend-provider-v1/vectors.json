@@ -36,8 +36,8 @@
         ],
         "artifacts": [],
         "results": [
-          {"request_index":0,"backend":"kani","kind":"operation-contract","result":"proved","basis":{"type":"bounded-proof","checks":1},"certification":"uncertified","scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","x"]},"occurrence":{"role":"declaration","ordinal":0}},"lower":"0","upper":"2"},{"kind":"state-constraint","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","Start"]},"occurrence":{"role":"claim","ordinal":0}}}]},
-          {"request_index":1,"backend":"kani","kind":"operation-contract","result":"proved","basis":{"type":"bounded-proof","checks":1},"certification":"uncertified","scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","x"]},"occurrence":{"role":"declaration","ordinal":0}},"lower":"0","upper":"2"}]}
+          {"request_index":0,"backend":"kani","kind":"operation-contract","result":"proved","basis":{"type":"bounded-proof","checks":1},"certification":"uncertified","scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Counter"]},"occurrence":{"role":"declaration","ordinal":0},"members":["x"]},"lower":"0","upper":"2"},{"kind":"state-constraint","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","Start"]},"occurrence":{"role":"claim","ordinal":0}}}]},
+          {"request_index":1,"backend":"kani","kind":"operation-contract","result":"proved","basis":{"type":"bounded-proof","checks":1},"certification":"uncertified","scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Counter"]},"occurrence":{"role":"declaration","ordinal":0},"members":["x"]},"lower":"0","upper":"2"}]}
         ],
         "counterexamples": [],
         "accounting": [
@@ -56,7 +56,7 @@
         "dispositions": [{"request_index":0,"disposition":"supported"}],
         "artifacts": [],
         "results": [
-          {"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"proof-not-certified","basis":{"type":"bounded-proof","checks":1},"certification":"uncertified"},"scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","x"]},"occurrence":{"role":"declaration","ordinal":0}},"lower":"0","upper":"2"},{"kind":"state-constraint","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","Start"]},"occurrence":{"role":"claim","ordinal":0}}}]}
+          {"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"proof-not-certified","basis":{"type":"bounded-proof","checks":1},"certification":"uncertified"},"scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Counter"]},"occurrence":{"role":"declaration","ordinal":0},"members":["x"]},"lower":"0","upper":"2"},{"kind":"state-constraint","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","Start"]},"occurrence":{"role":"claim","ordinal":0}}}]}
         ],
         "counterexamples": [],
         "accounting": [{"request_index":0,"settled_by":"result"}]
@@ -86,7 +86,7 @@
         ],
         "artifacts": [],
         "results": [
-          {"request_index":0,"backend":"verus","kind":"operation-contract","result":"inconclusive","cause":{"type":"proof-not-certified","basis":{"type":"verus","function":["store","Version","attempt_update"],"tool":{"name":"verus","version":"fixture-tool-version","options":["--example","two words","--example"]}},"certification":"uncertified"},"scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["ConfigVersion","versionNumber"]},"occurrence":{"role":"declaration","ordinal":0}},"lower":"0","upper":"1000"},{"kind":"authored-precondition","locus":{"node":{"ordinal":0,"package":"example","path":["ConfigVersion","attemptUpdate","CanAdvance"]},"occurrence":{"role":"claim","ordinal":0}}}]},
+          {"request_index":0,"backend":"verus","kind":"operation-contract","result":"inconclusive","cause":{"type":"proof-not-certified","basis":{"type":"verus","function":["store","Version","attempt_update"],"tool":{"name":"verus","version":"fixture-tool-version","options":["--example","two words","--example"]}},"certification":"uncertified"},"scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Config","ConfigVersion"]},"occurrence":{"role":"declaration","ordinal":0},"members":["versionNumber"]},"lower":"0","upper":"1000"},{"kind":"authored-precondition","locus":{"node":{"ordinal":0,"package":"example","path":["ConfigVersion","attemptUpdate","CanAdvance"]},"occurrence":{"role":"claim","ordinal":0}}}]},
           {"request_index":1,"backend":"kani","kind":"value-validity","result":"inconclusive","cause":{"type":"proof-not-certified","basis":{"type":"bounded-proof","checks":3},"certification":"uncertified"},"scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Example","Safety","input"]},"occurrence":{"role":"declaration","ordinal":0}},"lower":"0","upper":"1000"}]}
         ],
         "counterexamples": [],
@@ -112,6 +112,34 @@
             }
           }
         ]
+      }
+    },
+    {
+      "name": "kani-effective-range-receiver-field",
+      "stage": "outcome",
+      "owners": {"/results/0/scope": "FR-331"},
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [{"request_index":0,"disposition":"supported"}],
+        "artifacts": [],
+        "results": [{"request_index":0,"backend":"kani","kind":"operation-contract","result":"proved","basis":{"type":"bounded-proof","checks":2},"certification":"uncertified","scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Counter"]},"occurrence":{"role":"declaration","ordinal":0},"members":["x"]},"lower":"0","upper":"2"}]}],
+        "counterexamples": [],
+        "accounting": [{"request_index":0,"settled_by":"result"}]
+      }
+    },
+    {
+      "name": "kani-effective-range-record-parameter-member",
+      "stage": "outcome",
+      "owners": {"/results/0/scope": "FR-331"},
+      "document": {
+        "contract_version": "filament.backend-provider/v1",
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "dispositions": [{"request_index":0,"disposition":"supported"}],
+        "artifacts": [],
+        "results": [{"request_index":0,"backend":"kani","kind":"value-validity","result":"proved","basis":{"type":"bounded-proof","checks":2},"certification":"uncertified","scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["value","parameter","name",{"operand":0},"self","level",{"operand":1},"0",{"operand":2}]},"occurrence":{"role":"expression","ordinal":0},"members":["x"]},"lower":"0","upper":"2"}]}],
+        "counterexamples": [],
+        "accounting": [{"request_index":0,"settled_by":"result"}]
       }
     },
     {
@@ -165,14 +193,15 @@
                     "ordinal": 0,
                     "package": "example",
                     "path": [
-                      "ConfigVersion",
-                      "versionNumber"
+                      "Config",
+                      "ConfigVersion"
                     ]
                   },
                   "occurrence": {
                     "role": "declaration",
                     "ordinal": 0
-                  }
+                  },
+                  "members": ["versionNumber"]
                 },
                 "lower": "0",
                 "upper": "1000"
@@ -10886,6 +10915,10 @@
     {"name":"state-constraint-selector-wrong-kind","base":"kani-state-constraint-request","owner":"FR-331","patch":[{"op":"replace","path":"/request/items/0/kind","value":"value-validity"}]},
     {"name":"state-constraint-scope-missing-locus","base":"kani-state-constraint-scope","owner":"FR-331","patch":[{"op":"remove","path":"/results/0/scope/1/locus"}]},
     {"name":"state-constraint-scope-with-range-member","base":"kani-state-constraint-scope","owner":"FR-331","patch":[{"op":"add","path":"/results/0/scope/1/lower","value":"0"}]},
+    {"name":"state-constraint-scope-with-members","base":"kani-state-constraint-scope","owner":"FR-331","patch":[{"op":"add","path":"/results/0/scope/1/locus/members","value":["x"]}]},
+    {"name":"effective-range-members-empty","base":"kani-effective-range-receiver-field","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/scope/0/locus/members","value":[]}]},
+    {"name":"effective-range-members-nonstring","base":"kani-effective-range-receiver-field","owner":"FR-331","patch":[{"op":"replace","path":"/results/0/scope/0/locus/members/0","value":1}]},
+    {"name":"authored-precondition-scope-with-members","base":"verus-proof-scope","owner":"FR-331","patch":[{"op":"add","path":"/results/0/scope/1/locus/members","value":["versionNumber"]}]},
     {"name":"state-constraint-scope-duplicate","base":"kani-state-constraint-scope","owner":"FR-331","patch":[{"op":"add","path":"/results/0/scope/-","value":{"kind":"state-constraint","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","Start"]},"occurrence":{"role":"claim","ordinal":0}}}}]},
     {"name":"state-constraint-scope-on-verus","base":"verus-proof-scope","owner":"FR-331","patch":[{"op":"add","path":"/results/0/scope/-","value":{"kind":"state-constraint","locus":{"node":{"ordinal":0,"package":"example","path":["Counter","Start"]},"occurrence":{"role":"claim","ordinal":0}}}}]},
     {"name":"state-constraint-scope-withheld-missing-array","base":"withheld-kani-state-constraint-scope","owner":"FR-331","patch":[{"op":"remove","path":"/results/0/scope"}]},
