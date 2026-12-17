@@ -32,6 +32,12 @@
   ],
   "positive": [
     {
+      "name": "linked-kani-populated-no-link-precondition",
+      "stage": "outcome",
+      "owners": {"/results/0/cause":"FR-331","/counterexamples/0/counterexample":"FR-331","/counterexamples/0/counterexample/bound":"FR-485","/counterexamples/0/counterexample/executions/0/context_object":"FR-485"},
+      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"refuted","cause":{"type":"undefined-evaluation","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","divide"]},"occurrence":{"role":"expression","ordinal":0}}},"cause":"division-by-zero"},"counterexample":0}],"counterexamples":[{"request_index":0,"backend":"kani","counterexample":{"type":"contract-counterexample","obligation":"definedness","violated":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry"]},"occurrence":{"role":"claim","ordinal":0}},"bound":false,"executions":[{"operation":{"ordinal":0,"package":"example","path":["Account","deposit"]},"context_object":{"type":"reference","universe":{"package":"example","path":["AccountModel"],"ordinal":0},"object_type":{"owner_effective_type":null,"original":{"package":"example","node":"Account"}},"identity":"02"},"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"0"}},{"name":"AccountModel::accounts","value":{"type":"map","entries":[{"key":{"type":"reference","universe":{"package":"example","path":["AccountModel"],"ordinal":0},"object_type":{"owner_effective_type":null,"original":{"package":"example","node":"Account"}},"identity":"01"},"value":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"1"}}]}},{"key":{"type":"reference","universe":{"package":"example","path":["AccountModel"],"ordinal":0},"object_type":{"owner_effective_type":null,"original":{"package":"example","node":"Account"}},"identity":"02"},"value":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"0"}}]}}]}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":null,"post_state":null}]}}],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
+    },
+    {
       "name": "linked-kani-no-link-precondition-definedness",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331","/counterexamples/0/counterexample":"FR-331","/counterexamples/0/counterexample/bound":"FR-485"},
@@ -11103,6 +11109,12 @@
     }
   ],
   "adverse": [
+    {
+      "name": "linked-provider-result-with-claim-where",
+      "base": "linked-kani-populated-no-link-precondition",
+      "owner": "FR-483",
+      "patch": [{"op":"add","path":"/results/0/where","value":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry"]},"occurrence":{"role":"claim","ordinal":0}}}}]
+    },
     {
       "name": "linked-no-link-precondition-with-concrete",
       "base": "linked-kani-no-link-precondition-definedness",

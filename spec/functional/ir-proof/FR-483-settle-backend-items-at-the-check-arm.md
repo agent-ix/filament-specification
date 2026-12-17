@@ -105,12 +105,16 @@ FR-485 states for the item's kind. That check input has exactly these members.
 | `variables` | the ordered checked-package parameter nodes the claim quantifies over, each with its declared type and its domain under the item's extent |
 | `premises` | the ordered Boolean nodes assumed, empty when none |
 | `goal` | the obligation checked under the premises, a Boolean node or a named definedness obligation |
-| `locus` | the claim's `{node, occurrence}`, used in the result's claim-level `where` |
+| `locus` | the claim's `{node, occurrence}`, used in the native result's claim-level `where` |
 
-An evaluation cause's nested `where.locus` addresses the innermost reached
-expression, under FR-331's `evaluation-stopped` or `undefined-evaluation`
-rule. The claim-level `where` keeps the selected claim occurrence when these
-loci differ. A refutation keeps the violated clause in the counterexample.
+On the provider route, the host SHALL retain the claim locus from the
+admitted item at the original `request_index` and use that locus for the
+native result's claim-level `where`. The closed FR-331 provider result
+carries the evaluation location only within `cause.where` for
+`evaluation-stopped` or `undefined-evaluation`. Its `locus` addresses the
+innermost reached expression. The native result preserves this separate
+evaluation location in its cause even when it differs from the selected
+claim. A refutation also keeps the violated clause in the counterexample.
 
 A *witness item*, which [FR-453](../tooling/FR-453-preserve-parent-profile-refusals-under-layering.md) requests with one layer clause, is an ordinary item of its kind. The arm reads no layer identity and gives a witness item no case of its own.
 
