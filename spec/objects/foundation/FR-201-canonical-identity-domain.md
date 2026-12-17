@@ -64,10 +64,13 @@ first and integers numerically.
 | `PopulationId` | the `NodeId` itself | The `NodeId` of the `relation`/`population` node that carries the declared population (FR-322 "Population references"). The binding, anchor and declared maximum are not components. |
 
 An object's identity stays the authored object identity within its universe and
-type, the FR-204 triple (universe, type, object identity), and an obligation
-identity is (the claim or subject `node_id`, the identity of the model that
-owns it, an ordinal) (FR-418-AC-9). An effective declaration identity is
-`{owner_effective_type, original}` and carries no ordinal.
+type, the FR-204 triple (universe, type, object identity), and the base
+obligation identity is (the claim or subject `node_id`, the identity of the
+model that owns it, an ordinal) (FR-418-AC-9). A requirement may extend this
+base only by naming its additional identity components; for Kani proofs of
+bound code, FR-196 adds the optional selected state-constraint occurrence.
+An effective declaration identity is `{owner_effective_type, original}` and
+carries no ordinal.
 
 ## Acceptance Criteria
 
@@ -80,7 +83,7 @@ owns it, an ordinal) (FR-418-AC-9). An effective declaration identity is
 | FR-201-AC-7 | Withdrawn: the byte-equality test of the exposed constants against their files is removed. | Withdrawn |
 | FR-201-AC-8 | Withdrawn: it existed only for the cache key, which is removed with the result cache. | Withdrawn |
 | FR-201-AC-9 | Package selection is exact under the closed triggers `text_bearing`, `ieee_operation` and `integer_div_rem`, and each accepted and refused selection vector is admitted or refused with exactly its recorded selection code. | Test (TC-233) |
-| FR-201-AC-10 | Two obligations of one clause, application, function, parity claim, function-value parity claim or per-step record whose records differ only in a member outside the triple (`source_span`, a resource ceiling, an embedded oracle, a symbol, the subject path, the results, the solver, `unwind` or an option) have equal obligation identities; changing the subject `node_id`, the owning model identity or the ordinal gives a different identity. | Test (TC-952) |
+| FR-201-AC-10 | Two obligations of one clause, application, function, parity claim, function-value parity claim or per-step record whose records differ only in a member outside the base triple (`source_span`, a resource ceiling, an embedded oracle, a symbol, the subject path, the results, the solver, `unwind` or an option) have equal base obligation identities; changing the subject `node_id`, the owning model identity or the ordinal gives a different base identity. FR-196's selected state-constraint component additionally distinguishes otherwise equal Kani bound-code obligations. | Test (TC-952; TC-218) |
 | FR-201-AC-11 | Each of `MemberId`, `VariantId`, `UnitId`, `UniverseId` and `PopulationId` is the exact member list of "Structural identities": two values are equal exactly when their arms and components are equal, a change of any single component gives a different identity, and the comparison order of that table orders a collection of them. | Test (TC-233) |
 
 ## Dependencies

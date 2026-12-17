@@ -146,6 +146,11 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 - `capability_vocabulary` — exactly `filament.capability-kind/v1`; it selects the FR-290 vocabulary for every kind in `manifest`, `request` and `results`.
 - `manifest` — one backend descriptor per registered backend in the registry snapshot: backend identity, advertised (FR-290 kind, mode) pairs, domains, options, bounds, where the backend declares one its obligation-form set (FR-349), the state-space reductions it applies, a subset of `symmetry`, `partial-order` and `constraint` (FR-382), the state-graph claim forms it decides (`state_graph_forms`, below), and, for `probabilistic-satisfaction`, its advertised evidence kinds (FR-290). A backend that advertises `temporal-satisfaction` also carries its `fairness_kinds` ([FR-368](../../functional/temporal/FR-368-negotiate-temporal-model-check-items.md)). A backend that advertises `temporal-satisfaction` may also carry `state_graph_forms`, a nonempty, duplicate-free subset of `possible`, `always-possible` and `unique-path` (FR-390). Its absence means it decides no state-graph claim form. A descriptor that does not advertise `temporal-satisfaction` carries no `state_graph_forms`. A backend that advertises `temporal-satisfaction` may also carry `memory_models`, the memory models it decides for items over a subject with a weak `parallel`, a nonempty set drawn from `sc`, `tso` and `ra` by the names of the `memory` clause ([FR-439](../../functional/memory/FR-439-bound-replay-and-report-weak-memory-runs.md) routes by it). A descriptor with no `memory_models` advertises `sc` only, so, of the items over a subject with a weak `parallel`, it receives only those resolved to `sc`; a descriptor that does not advertise `temporal-satisfaction` carries none. A backend that advertises `temporal-satisfaction` may also carry `dynamics`, the dynamics it decides, a nonempty set drawn from `discrete` and `hybrid`; a descriptor with no `dynamics` decides `discrete` only, a descriptor whose `dynamics` holds `hybrid` carries both hybrid solver budgets in `bounds`, and negotiation routes by it ([FR-193](../../functional/analysis/FR-193-analyze-continuous-hybrid-models.md) "Routing a hybrid item"). Every descriptor carries `tool` ("Backend tool" below). Backend identities are unique.
 - `request` — in the frame form sent to a process provider, the checked package as `package` ("Package bytes" below); in the in-process form ("In-process providers" below), the checked package as a typed value and no `package`; in both forms, the provider deadline `deadline_ms` and the requested items: each item's claim, its proof bounds (the substituted `ProofBound`s of its `extent`, and a temporal item's `subject.proof_bounds`), its `options`, its `requirements` (the hybrid-dynamics requirement of a hybrid item, FR-193 "Routing a hybrid item") and its own limits (`temporal.limits`, `probabilistic.limits`, `hybrid.limits`); there is no request-level `domains` or `limits` member. For each item, its one required FR-290 kind, its extent and #222 extent classification (`bounded` or `unbounded`), the backend the caller names when it names one, its `candidates`, and for a model-check item its `reductions` selection (FR-382); for a `probabilistic-satisfaction` item, its evidence kind (`statistical` or `exact`) and, for `statistical`, its method (`okamoto`, `sprt`, `clopper-pearson` or `regenerative` with `min_cycles`), seed, `max_witnesses`, `workers` (default 1), for a timed subject its grid exponent `q` and `max_sample_steps` (default `2^24`), and `StatisticalLimits{max_samples, max_draws, max_cycle_steps}` ([FR-408](../../functional/analysis/FR-408-settle-probabilistic-claims-statistically.md)), or, for `exact`, `ExactProbLimits` ([FR-411](../../functional/analysis/FR-411-settle-probabilistic-claims-exactly.md)). Every limit has the published default that [FR-461](../../functional/foundation/FR-461-name-the-limit-value-and-setting.md) gives it, and `max_sample_steps` defaults to `2^24`.
+
+An eligible linked-Kani bound-code invariant item may also carry the optional
+`state_constraint` selector described below and in FR-196. It is provider
+input only on the linked in-process route; a process-provider frame carrying
+it is refused by the reader.
 - `temporal` (per `temporal-satisfaction` request item over a model subject) — the item's `subject` (initial-state references, universes, proof bounds, and for an item over a protocol subject its `protocol` binding `{protocol, over, roles, capacities}`, FR-520, [FR-425](../../functional/protocol/FR-425-define-protocol-subjects-and-state-keys.md)), `item_kind` (`formula`, `deadlock-freedom`, `time-lock-freedom`, `race-freedom` or `refinement`), on a `refinement` item its `abstract_subject` (`identity`, `initial_states`), resolved `fairness` set, `max_depth` for a bounded search and `limits`, as [FR-368](../../functional/temporal/FR-368-negotiate-temporal-model-check-items.md) states. `limits` also holds `max_clocks` for a timed model ([FR-415](../../functional/temporal/FR-415-declare-clocks-and-timed-models.md)), with the setting name `model_check.max_clocks`; a state with more live clocks than `max_clocks` records `incomplete` with `limit-reached` whose `limit` is `max_clocks`. For a task-automaton item, `limits` also holds `max_check_work`, the work limit of the FR-418 task-product certificate checker, with the setting name `zone_check.max_check_work` (FR-461); a checker that exhausts it records `incomplete` with `limit-reached` whose `limit` is `max_check_work`. For a state-graph, hyper or step-relation item, `limits` also holds `max_walk_steps` (the step count of one witness-sampling walk; [FR-392](../../functional/analysis/FR-392-sample-possible-witnesses.md)), `max_witness_set` and `max_relation_tuples` ([FR-399](../../functional/analysis/FR-399-settle-hyperproperty-results.md)), with the setting names `model_check.max_walk_steps`, `model_check.max_witness_set` and `model_check.max_relation_tuples` that [FR-461](../../functional/foundation/FR-461-name-the-limit-value-and-setting.md) gives them; the routed provider publishes each default, which applies when the request sets none. `temporal` also holds the sampling settings `witness_samples` and `seed`, which are method parameters with provider-published defaults.
 - On a `global-conformance` item that performs an FR-126 exact state-key
   search over its protocol, `temporal` carries the subject's initial-state
@@ -610,7 +615,10 @@ provider.
 
 An in-process request carries no `package` member, so it has no request
 identity: the producer SHALL NOT reuse the result of one in-process request
-for another, and SHALL run the engine once for each in-process request.
+for another, and SHALL run the engine once for each in-process request. This
+does not remove an eligible Kani item's selected `state_constraint` from that
+item's FR-196 obligation identity; an item identity is not an in-process
+request cache identity.
 
 An item routed to a process provider over a checked package that `package`
 refuses to emit has no package bytes to send. The producer SHALL settle it
@@ -804,6 +812,19 @@ handling; absent, null and unknown kinds cannot select the new arm.
   claim is never absent. The same pair is the `locus` of every
   `where` and payload in this envelope; the package source map gives its
   regions.
+- `state_constraint` is the optional `{node, occurrence}` selector of a
+  checked state constraint on an `operation-contract` item whose claim is an
+  FR-485 invariant form, routed to linked Kani for a bounded proof about bound
+  code. It conditions only preservation, leaves the independent initial-state
+  obligation unchanged and is independent of
+  `check.limits` and of a model-check item's `reductions.constraint`.
+  Frame and in-process readers SHALL apply FR-196's route, package,
+  clause-kind, occurrence and context checks. A well-formed selector that
+  fails admission SHALL refuse the item as
+  `invalid_runtime_input`/`invalid-value` at
+  `/request/items/<i>/state_constraint` before dispatch. It SHALL emit no
+  harness. Providers SHALL preserve a supplied selection through routing
+  and check-arm dispatch.
 - `extent` is `{classification: "bounded", bounds}`, `bounds` the
   substituted `ProofBound`s (empty for an item whose domains are all finite),
   or `{classification: "unbounded", domains, finite_bound_available}`, each
@@ -982,7 +1003,8 @@ names, FR-462), `kind` and `result`, and:
 - `certification` — on `proved` only, `certified`, `uncertified` or
   `trusted` ("Certification" above);
 - `scope` — the effective entry ranges and authored preconditions of a
-  Kani or Verus proof, including one withheld by the certified-proof guard
+  Kani or Verus proof and the selected state constraint of a Kani proof
+  about bound code, including when the certified-proof guard withholds the proof
   ("Proof scope" below);
 - `cross_check` — on an SMT `proved` only, when its cross-check ran,
   `{tool, verdict}` ("Certification" above);
@@ -1031,23 +1053,35 @@ empty array when the proof has no assumptions of the kinds listed here.
 | --- | --- |
 | Effective range | `{"kind":"effective-range","locus":…,"lower":"0","upper":"1000"}`. `locus` identifies the checked entry value to which the range applies. The inclusive bounds are exact canonical integer strings in the value's checked type. |
 | Authored precondition | `{"kind":"authored-precondition","locus":…}`. `locus` identifies the exact checked occurrence of the authored entry predicate, resolved in the proved item's package and binding. |
+| State constraint | `{"kind":"state-constraint","locus":…}`. `locus` is the exact checked `{node, occurrence}` admitted from the originating linked Kani bound-code item's `state_constraint` selector. It identifies the pre-state condition FR-196 defines for the invariant preservation obligation; it does not condition the independent initial-state obligation. |
 
 Report each effective entry range, including one entailed by the Rust
 representation, and each authored entry predicate actually assumed. Keep
 ranges separate from authored predicates even if their conditions overlap.
 An exit range proved by the verifier is an obligation and contributes no
 scope entry. Order the range entries by canonical bytes of their loci,
-followed by authored preconditions in the same order. At most one entry of
-each kind belongs to a given locus. The result reader SHALL refuse an
+followed by authored preconditions in the same order and then the state
+constraint entry. At most one entry of each kind belongs to a given locus.
+A linked Kani bound-code invariant proof SHALL carry exactly one state
+constraint entry when the item's selector was present. With an absent selector
+or any other route the scope SHALL omit that entry. The result reader SHALL
+compare the entry with the admitted selector for the result's
+`request_index`. The result reader SHALL refuse an
 inverted range, a repeated locus within one kind or a scope that does not
 match its admitted proof inputs as `invalid_result`/`invalid-value` at the
-first differing entry. The proof claims coverage only within all its
-effective ranges and under all its authored preconditions.
+first differing entry's pointer, including the expected array index when
+the entry is missing. A selected Kani state constraint limits only the
+invariant preservation obligation, as FR-196 states. It does not limit the
+independent initial-state obligation. Other proof-scope entries apply to the
+obligations their owning requirements assign.
 
 JSON outcomes SHALL include the complete array in the item's result record.
 Text output SHALL display each range with its subject and both inclusive
 bounds, and each authored precondition with its source identity or checked
-occurrence, labelled as an authored premise. Both views retain the same scope
+occurrence, labelled as an authored premise. Text SHALL identify the selected
+checked constraint occurrence and display the invariant preservation proof as
+conditional on that pre-state condition; it SHALL identify the independent
+initial-state obligation as unconditional. Both views retain the same scope
 when certification is required and the proof is withheld.
 
 A `proved` result with basis `exhaustive` SHALL remain value-free. When full
@@ -1708,7 +1742,7 @@ qualification alone does not qualify downstream strict reading or reporting.
 
 ## Identity and validation
 
-Request identity includes the capability vocabulary, manifest, package, the request's `memory` selections ([FR-434](../../functional/memory/FR-434-select-memory-models-for-parallel.md)), each item's claim, extent with its proof bounds, options and limits (a `value-validity` or `operation-contract` item's `check.limits`, FR-483), each item's kind, extent classification, `requirements`, named backend and candidates, each `operation-contract` item's `correspondence` (FR-490), each `composition` item's `premises` and `assumptions` (FR-491), each temporal item's subject, `abstract_subject`, item kind, `stutter_closure`, fairness set, `max_depth`, `limits` and `smt_encoding` (FR-368), the `witness_samples` and `seed` of a state-graph item, each item's `fingerprint` and `spill_memory_ceiling_bytes` when present, and each item's symmetry declarations, partial-order selection and state constraint; the state constraint is also recorded in the item's terminal record. A different temporal horizon or deterministic budget can produce a different result, so a result belongs to exactly one request identity; a wall-clock setting, a hybrid item's `hybrid.limits.max_solver_time` or a temporal item's `temporal.limits.max_solver_time` (FR-368 "SMT solver budgets"), is outside it. Result identity includes artifacts and results.
+For framed provider requests, request identity includes the capability vocabulary, manifest, package, the request's `memory` selections ([FR-434](../../functional/memory/FR-434-select-memory-models-for-parallel.md)), each item's claim, extent with its proof bounds, options and limits (a `value-validity` or `operation-contract` item's `check.limits`, FR-483), each item's kind, extent classification, `requirements`, named backend and candidates, each `operation-contract` item's `correspondence` (FR-490), each `composition` item's `premises` and `assumptions` (FR-491), each temporal item's subject, `abstract_subject`, item kind, `stutter_closure`, fairness set, `max_depth`, `limits` and `smt_encoding` (FR-368), the `witness_samples` and `seed` of a state-graph item, each item's `fingerprint` and `spill_memory_ceiling_bytes` when present, and each item's symmetry declarations, partial-order selection and model-check `reductions.constraint`; the selected reduction is also recorded in the item's terminal record. A different temporal horizon or deterministic budget can produce a different result, so a result belongs to exactly one request identity; a wall-clock setting, a hybrid item's `hybrid.limits.max_solver_time` or a temporal item's `temporal.limits.max_solver_time` (FR-368 "SMT solver budgets"), is outside it. Result identity includes artifacts and results. The in-process form has no request identity and never reuses results, as specified above.
 Unknown contract versions, missing required properties, duplicate keys,
 out-of-domain values and non-canonical encodings refuse before consumption; in a result entry or a `counterexamples` entry, a missing or unknown member and a value of the wrong kind or outside its domain refuse with the `invalid_result` causes of "Result entries". A `capability_vocabulary` other than `filament.capability-kind/v1`, or none, refuses the envelope as `invalid_capability`/`unknown-vocabulary`.
 
@@ -1957,6 +1991,7 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-95 | A Verus result under an effective inclusive range of `0..1000` and an explicitly selected `self.versionNumber < 1000` precondition retains a distinct scope entry for each in JSON and displays both in text. Omitting the precondition selection removes its entry alone. The certified-proof guard preserves the complete scope for both tools. The schema refuses a missing scope on a withheld Kani or Verus proof, and refuses scope on another result. A Kani proof with an effective bounded entry range reports that range by the same rule. The reader refuses a missing scope, an inverted interval or a scope naming an occurrence other than the admitted premise. | Test |
 | FR-331-AC-96 | The linked `kani` descriptor advertises `value-validity`/`bounded` and `operation-contract`/`bounded`, with its existing FR-290 `domains` set; it retains those advertisements when `cargo kani` is absent. The `operation-contract` pair does not advertise unbounded claims; FR-196 and the selected Kani profile determine which bounded forms generate an exact harness, and unsupported constructs generate no harness. | Test |
 | FR-331-AC-97 | A Verus `incomplete` `operation-contract` result stopped by the product's `solver_rlimit` is accepted only when the host-owned linked-Verus route is the admitted origin; the reader rejects a same-label process-provider result as `invalid_result`/`unknown-cause` at `/cause/type`, and rejects a numeric value, another setting, another backend or another kind for that stop, and a string `value` for any other `limit-reached` cause. This solver stop cannot carry `required` (reserved for fixed-N statistical preflight); the schema and reader reject that extra member. | Test (TC-431 BP-88, BP-90) |
+| FR-331-AC-98 | A linked Kani bound-code invariant request admits an optional exact checked state-constraint occurrence for preservation only; its initial-state obligation remains unconditional. Its proved and certification-withheld forms preserve that occurrence as one distinct state-constraint scope entry in JSON and display it as a pre-state condition for preservation in text. With no selection the scope omits the entry. The schema refuses malformed selector and entry shapes, duplicate constraint entries and constraint scope on entries outside Kani `operation-contract`; the reader also refuses a claim form other than invariant. The reader refuses a missing, extra or wrong occurrence in scope and a selector whose route, claim form, clause kind, execution point or checked binding fails admission. | Test (TC-431 BP-91, BP-92; TC-218) |
 
 ## Dependencies
 
@@ -1974,6 +2009,8 @@ certificate row bindings above carry the FSL FR-196 forms.
 - [FR-382](../../functional/analysis/FR-382-select-state-space-reductions.md)
   owns the `reductions` request member, its identity rule and the reduction
   advertisement.
+- [FR-196](../../functional/ir-proof/FR-196-generate-kani-contracts.md)
+  owns state-constraint admission and use in linked Kani bound-code proofs.
 - [FR-290](../protocol/FR-290-protocol-claim-kind.md) owns the capability
   kinds, their vocabulary identity, advertised modes, candidate-set rule and
   tool-absence result.
