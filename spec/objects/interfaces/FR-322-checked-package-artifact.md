@@ -2028,8 +2028,7 @@ maximum to equal that record's maximum. Each finite group has exactly one
 sidecar row, and each row resolves to exactly one finite group. The sidecar
 adds original declaration identity and a node link, and preserves the
 checker's stored bounds order. The FR-825 record retains its own domain-key
-order and remains the only scalar
-maximum authority.
+order and supplies the scalar maximum authority for that occurrence.
 
 The third member of a `clause_population_domains` group is `domains`,
 an array of closed rows `{model, population, maximum}` in ascending original
@@ -2059,14 +2058,31 @@ against the admitted clause and selected model declarations:
   still have separate occurrence keys and use their own authority.
 
 For a clause with no model population domain, identity coverage yields the
-empty census. The census is the package authority for
-boundedness and the maximum. The model declarations establish identity and
-coverage. The reader SHALL require exactly one bound link for each finite
-census entry and none for an unbounded entry, with the node's canonical type
-and maximum as specified above. Changing a finite declaration to
-`null` and removing its link changes the package's declared contract. The
-reader checks that contract for internal consistency. Source and package
-parity checks the producer's fidelity to the authored bound.
+empty census. The census is the package authority for boundedness and the
+maximum, including entries with no bound link. The model declarations
+establish identity and coverage. For a standalone temporal clause, the
+producer SHALL write and the reader SHALL require exactly one bound link
+for each finite census entry. For a state constraint, the producer SHALL
+write and the reader SHALL require exactly one bound link for each finite
+census entry whose population the admitted condition walks or names. If a
+population both overlaps the anchor and is walked or named, its finite entry
+requires one link. An entry included solely through anchor overlap has no
+link. The reader SHALL refuse any link for such an entry. Unbounded entries
+have no link in either family. Each required link uses the node's canonical
+type and maximum as specified above. The bound links of a state constraint
+are the evaluator's population checks before evaluating its condition.
+
+For each original `(model, population)` pair, the reader SHALL require all
+census entries in the package to agree on the maximum, including whether it
+is `null`. The reader SHALL check each bound link against its occurrence's
+authority and against the census maximum for its pair when the pair occurs
+in the census. The reader SHALL require equal maxima in all links for the
+same pair. The first conflicting value refuses at the later census row's
+`maximum` or at the conflicting link's `bound`, in census-then-bounds
+validation order.
+Changing a finite maximum to `null` throughout the census and removing its
+links changes the package's declared contract. Source and package parity
+checks the producer's fidelity to the authored bound.
 
 Within each `bounds` list, preserve the checker's stored order. The producer
 keeps the finite bounds in authored-label order, preserving checker order for
@@ -2093,8 +2109,10 @@ covered occurrence refuses `invalid_package`/`invalid-value` at
 `/checked_term_data`. A missing group or group out of order refuses at its
 required array, and a missing state authority at `/requirement_items`, with
 the same code and cause and the exact occurrence in the detail. A missing
-domain or missing finite link in a present group refuses with the same
-pair at its `domains` or `bounds` list. An extra or ineligible occurrence,
+domain or missing required finite link in a present group refuses with the
+same pair at its `domains` or `bounds` list. A bound link for an anchor-only
+entry refuses with the same pair at the link's `population` member. An
+extra or ineligible occurrence,
 unresolved model or population, duplicate group or population identity,
 maximum greater than `u64::MAX`, or mismatched bound type or maximum
 refuses at the offending group or
@@ -8162,13 +8180,38 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-674 | A protocol application whose sole `protocol_profile` operation law names B, with lock selections of that role A then B or B then A, resolves B by the full reference in both orders. An unrelated selection of that role does not change its envelope, member checks or temporal fairness interpretation. No matching selection preserves `invalid_package`/`operation-law-unselected`; a temporal-role operation law still refuses as FR-464 states. The control's separate body `temporal_profile` does not replace or add an operation law. | Test |
 | FR-322-AC-675 | Governing-profile capture, strict authentication, coverage and typed lending use their original caller work/storage owners. Selection visits, comparisons and retained-reference allocations are paid before work or storage; exact allowance admits, one short reports the first unpaid native locus and original outcome without publishing a partial profile reference or row; an already admitted package retains its facts. No fresh profile budget or refunded prefix is introduced. | Test |
 | FR-322-AC-676 | A covered occurrence with no finite bounds carries an admitted empty `bounds` group. Missing carrier, array, group and finite row give their specified refusals. Substituting a population outside the exact authority set, duplicating a population, or linking a valid node whose type or maximum differs from the entry's own authority refuses at the offending entry. Two distinct eligible populations may have the same type and maximum. Reversing their complete rows still admits and the typed read returns the supplied order; the evaluator still reports the smallest exceeded `DeclarationKey`. The source/package controls keep the checker-authored bounds order independently of FR-825 record order and, when labels sort opposite to declaration keys and both bounds are exceeded, select the same smaller key on both routes. | Test |
-| FR-322-AC-677 | The required census accounts for every admitted population of a standalone temporal clause or a state constraint at its exact occurrence and distinguishes finite from unbounded declarations. Deleting a population from the census, deleting the census group, or removing a bound link while keeping its finite declaration refuses. Changing a census declaration to unbounded and removing its link admits when all other joins hold, recording a different package contract. An invariant and a constraint with equal conditions have separate bound groups and authority. The constraint has no FR-825 requirement record. | Test |
-| FR-322-AC-682 | For a state constraint anchored at `Base`, declare four populations: one over `Base`, one over its subtype `Child`, a mixed population over `EarlierUnrelated` and sibling `Other`, and one over `EarlierUnrelated` alone. Give the first two populations maximum one and leave the other two unbounded. In the mixed population, `EarlierUnrelated` has the smallest original member identity and only `Other` covers a concrete type `Both` that conforms to `Base`. For a condition with no population reads, the admitted census has exactly the two finite populations and the mixed population, with their original model and population identities and maxima in declaration-key order. Omitting any of the three refuses at the applicable `domains` list. The `bounds` list requires a link for each of the two finite populations, with the existing link and list-order rules. When the admitted condition also walks or names the population over `EarlierUnrelated` alone, the census includes it once under the same ordering rule. | Test |
+| FR-322-AC-677 | The required census accounts for every admitted population of a standalone temporal clause or a state constraint at its exact occurrence and distinguishes finite from unbounded declarations. Deleting a population from the census, deleting the census group, or removing a required bound link while keeping its finite declaration refuses. Changing a census declaration to unbounded in every occurrence and removing its links admits when all other joins hold, recording a different package contract. An invariant and a constraint with equal conditions have separate bound groups and authority. The constraint has no FR-825 requirement record. | Test |
+| FR-322-AC-682 | For a state constraint anchored at `Base`, declare four populations: one over `Base`, one over its subtype `Child`, a mixed population over `EarlierUnrelated` and sibling `Other`, and one over `EarlierUnrelated` alone. Give the first two populations maximum one and leave the other two unbounded. In the mixed population, `EarlierUnrelated` has the smallest original member identity and only `Other` covers a concrete type `Both` that conforms to `Base`. For a condition with no population reads, the admitted census has exactly the two finite populations and the mixed population, with their original model and population identities and maxima in declaration-key order. Omitting any of the three refuses at the applicable `domains` list. The `bounds` list is empty. When the admitted condition also walks or names the population over `EarlierUnrelated` alone, the census includes it once under the same ordering rule and the `bounds` list remains empty. | Test |
+| FR-322-AC-683 | The state-constraint bound-link vector below admits an anchor-only finite entry without a link and a condition-read finite entry with a link. It refuses an extra anchor-only link, a missing condition-read link, and conflicting maxima for the same original population pair at the specified member or list. | Test |
 | FR-322-AC-678 | With distinct emitting-unit and selected-model identities, all admitted executable candidate body and guard handles receive their checker name, including a body with no terms. The typed read gives the selected body or guard's original location, and base and override produce different results. Deleting all term rows of a body or guard with terms refuses at `/checked_term_data/body_locations` and names the handle and its independently stored name. Wrong handles, swapped names, extra rows and duplicate term keys refuse. A foreign body reaches an emitting-package application twice and shares it with another function. All three visits require distinct rows and retain their owners' ranks and paths. A dependency listed beside that edge and a reference to an application with a third package key each contribute no visit to that body. Removing an eligible visit refuses even with the excluded dependencies present. | Test |
 | FR-322-AC-679 | In the two-variable `Braking` model, the source and package reads return the same node, role, ordinal and construct region for each rational-zero use in `Moving`'s invariant and rate of `a`, the guard and first reset value of its sole authored transition, and `Stopped`'s invariant and both rates. The ordinals are distinct within each construct and increase in the listed slot order. | Test |
 | FR-322-AC-680 | Remove the highest-ordinal rational-zero occurrence of that `Braking` package from both the node's occurrences and the source map. With the remaining occurrence keys still valid, the selected hybrid read refuses with `hybrid-occurrence-count` for the rational-zero node in `Stopped`, expected three and observed two. | Test |
 | FR-322-AC-681 | In that `Braking` package, exchange the first `Moving` mode zero's occurrence ordinal with the last `Stopped` mode zero's ordinal in the source map and restore canonical row order. The node's occurrence set and the two regions' row counts are equal to the original package's. The selected read associates `Moving`'s invariant zero with the ordinal previously used for its rate of `a`. | Test |
 
+
+### FR-322-AC-683
+
+Use two state-constraint occurrences with the same anchor in one selected
+model, with first and later determined by census group order. The
+populations `AnchorOnly` and `Read` both overlap that anchor.
+The first occurrence's condition names `Read` in an `allInstances` read.
+The later occurrence's condition has no population reads. Both occurrences
+include both populations in `domains` with maximum `"1"`. Only the first
+occurrence has a canonical bound link for `Read` with maximum `"1"`. All
+other joins are valid. Apply each variant independently to that package.
+
+- The baseline admits. The census retains both finite maxima for the first
+  occurrence. The evaluator's bound list for that occurrence contains only
+  `Read`.
+- Adding a canonical link for `AnchorOnly` with maximum `"1"` to the first
+  occurrence refuses `invalid_package`/`invalid-value` at the added link's
+  `population` member.
+- Removing the link for `Read` while keeping its finite census entry refuses
+  `invalid_package`/`invalid-value` at the first occurrence's `bounds` list.
+- Changing the later `AnchorOnly` census entry to `"2"` or `null` refuses
+  `invalid_package`/`invalid-value` at that entry's `maximum`. Independently,
+  replacing the first occurrence's `Read` link with a valid bound node whose
+  maximum is `"2"` refuses the same code and cause at the link's `bound`.
 
 ### FR-322-AC-467
 
