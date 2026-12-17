@@ -18,7 +18,49 @@
       "outcome_vector": "linked-kani-vacuous-member"
     }
   ],
+  "kani_member_settlement": [
+    {
+      "id": "vacuous-first-later-confirmed-violation",
+      "members": [{"operation":"hold","outcome":"vacuous"},{"operation":"deposit","outcome":"reproduced-violation"}],
+      "outcome_vector": "linked-kani-later-preservation-refutation"
+    },
+    {
+      "id": "vacuous-first-later-evaluation-stop",
+      "members": [{"operation":"hold","outcome":"vacuous"},{"operation":"deposit","outcome":"evaluation-stopped"}],
+      "outcome_vector": "linked-kani-evaluation-accounting-stop"
+    }
+  ],
   "positive": [
+    {
+      "name": "linked-kani-populated-no-link-precondition",
+      "stage": "outcome",
+      "owners": {"/results/0/cause":"FR-331","/counterexamples/0/counterexample":"FR-331","/counterexamples/0/counterexample/bound":"FR-485","/counterexamples/0/counterexample/executions/0/context_object":"FR-485"},
+      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"refuted","cause":{"type":"undefined-evaluation","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","divide"]},"occurrence":{"role":"expression","ordinal":0}}},"cause":"division-by-zero"},"counterexample":0}],"counterexamples":[{"request_index":0,"backend":"kani","counterexample":{"type":"contract-counterexample","obligation":"definedness","violated":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry"]},"occurrence":{"role":"claim","ordinal":0}},"bound":false,"executions":[{"operation":{"ordinal":0,"package":"example","path":["Account","deposit"]},"context_object":{"type":"reference","universe":{"package":"example","path":["AccountModel"],"ordinal":0},"object_type":{"owner_effective_type":null,"original":{"package":"example","node":"Account"}},"identity":"02"},"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"0"}},{"name":"AccountModel::accounts","value":{"type":"map","entries":[{"key":{"type":"reference","universe":{"package":"example","path":["AccountModel"],"ordinal":0},"object_type":{"owner_effective_type":null,"original":{"package":"example","node":"Account"}},"identity":"01"},"value":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"1"}}]}},{"key":{"type":"reference","universe":{"package":"example","path":["AccountModel"],"ordinal":0},"object_type":{"owner_effective_type":null,"original":{"package":"example","node":"Account"}},"identity":"02"},"value":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"0"}}]}}]}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":null,"post_state":null}]}}],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
+    },
+    {
+      "name": "linked-kani-no-link-precondition-definedness",
+      "stage": "outcome",
+      "owners": {"/results/0/cause":"FR-331","/counterexamples/0/counterexample":"FR-331","/counterexamples/0/counterexample/bound":"FR-485"},
+      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"refuted","cause":{"type":"undefined-evaluation","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"expression","ordinal":0}}},"cause":"absent-key"},"counterexample":0}],"counterexamples":[{"request_index":0,"backend":"kani","counterexample":{"type":"contract-counterexample","obligation":"definedness","violated":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry"]},"occurrence":{"role":"claim","ordinal":0}},"bound":false,"executions":[{"operation":{"ordinal":0,"package":"example","path":["Account","deposit"]},"context_object":null,"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":null,"post_state":null}]}}],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
+    },
+    {
+      "name": "linked-kani-replay-source-capture-refused",
+      "stage": "outcome",
+      "owners": {"/results/0/cause":"FR-331","/accounting/0/failure_detail":"FR-331"},
+      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"replay-refused"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"failure_detail":{"type":"source_capture_refused","phase":"replay_prepare"}}]}
+    },
+    {
+      "name": "linked-kani-replay-exited-without-record",
+      "stage": "outcome",
+      "owners": {"/results/0/cause":"FR-331","/accounting/0/trust_assumption":"FR-331","/accounting/0/failure_detail":"FR-331"},
+      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"replay-refused"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"trust_assumption":"user_code_runs_as_written","failure_detail":{"type":"exited_without_record","phase":"run","exit_code":0}}]}
+    },
+    {
+      "name": "linked-kani-later-preservation-refutation",
+      "stage": "outcome",
+      "owners": {"/results/0/counterexample":"FR-331","/counterexamples/0/counterexample":"FR-331","/accounting/0/trust_assumption":"FR-331"},
+      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[{"request_index":0,"kind":"kani-transcript","identity":"deposit-preservation-transcript","bytes":"YQ","source_map":[]}],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"refuted","counterexample":0}],"counterexamples":[{"request_index":0,"backend":"kani","counterexample":{"type":"contract-counterexample","obligation":"preservation","violated":{"node":{"ordinal":0,"package":"example","path":["Account","balanceLimit"]},"occurrence":{"role":"claim","ordinal":0}},"bound":true,"executions":[{"operation":{"ordinal":0,"package":"example","path":["Account","deposit"]},"context_object":null,"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"1"}}],"result":{"type":"null"},"post_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"5"}}]},"concrete":{"receiver":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"1"}}],"result":{"type":"null"},"post_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"5"}}]}}}]}}],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"trust_assumption":"user_code_runs_as_written"}]}
+    },
     {
       "name": "linked-kani-missing-agreement",
       "stage": "outcome",
@@ -11068,6 +11110,30 @@
   ],
   "adverse": [
     {
+      "name": "linked-provider-result-with-claim-where",
+      "base": "linked-kani-populated-no-link-precondition",
+      "owner": "FR-483",
+      "patch": [{"op":"add","path":"/results/0/where","value":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry"]},"occurrence":{"role":"claim","ordinal":0}}}}]
+    },
+    {
+      "name": "linked-no-link-precondition-with-concrete",
+      "base": "linked-kani-no-link-precondition-definedness",
+      "owner": "FR-331",
+      "patch": [{"op":"add","path":"/counterexamples/0/counterexample/executions/0/concrete","value":{"receiver":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":null,"post_state":null}}]
+    },
+    {
+      "name": "linked-capture-refusal-with-trust",
+      "base": "linked-kani-replay-source-capture-refused",
+      "owner": "FR-331",
+      "patch": [{"op":"add","path":"/accounting/0/trust_assumption","value":"user_code_runs_as_written"}]
+    },
+    {
+      "name": "linked-capture-refusal-with-evaluation-location",
+      "base": "linked-kani-replay-source-capture-refused",
+      "owner": "FR-331",
+      "patch": [{"op":"add","path":"/accounting/0/failure_detail/where","value":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"expression","ordinal":0}}}}]
+    },
+    {
       "name": "linked-kani-missing-agreement-without-domain",
       "base": "linked-kani-missing-agreement",
       "owner": "FR-272",
@@ -16252,6 +16318,14 @@
   ],
   "reader_refusals": [
     {
+      "id": "FR331-R30-no-link-precondition-with-post-state",
+      "ac": ["FR-485-AC-22","FR-331-AC-99"],
+      "base": "linked-kani-no-link-precondition-definedness",
+      "context": {"request_index":0,"backend":"kani","kind":"operation-contract","origin":"linked-kani","claim_form":"precondition","rust_link":false},
+      "mutation": [{"op":"replace","path":"/counterexamples/0/counterexample/executions/0/post_state","value":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]}}],
+      "expected": {"stage":"reader","code":"invalid_result","cause":"invalid-value","pointer":"/counterexamples/0/counterexample/executions/0/post_state"}
+    },
+    {
       "id": "FR331-R20-evaluation-stop-from-process",
       "ac": ["FR-331-AC-99","FR-331-AC-100"],
       "base": "linked-kani-evaluation-accounting-stop",
@@ -16326,9 +16400,9 @@
     {
       "id": "FR331-R29-trust-from-process",
       "ac": ["FR-331-AC-99","FR-331-AC-100"],
-      "base": "plugin-outcome-refuted-assignments",
-      "context": {"request_index":0,"backend":"acme-smt","kind":"value-validity","origin":"process"},
-      "mutation": [{"op":"add","path":"/accounting/0/trust_assumption","value":"user_code_runs_as_written"}],
+      "base": "linked-kani-observed-deposit-refutation",
+      "context": {"request_index":0,"backend":"kani","kind":"operation-contract","origin":"process","native_call":"completed"},
+      "mutation": [],
       "expected": {"stage":"reader","code":"invalid_result","cause":"unknown-member","pointer":"/accounting/0/trust_assumption"}
     },
     {"id":"FR331-R15-state-constraint-on-process-route","ac":["FR-331-AC-98"],"base":"kani-state-constraint-request","context":{"request_index":0,"provider_origin":"process"},"mutation":[],"expected":{"stage":"reader","code":"invalid_runtime_input","cause":"invalid-value","pointer":"/request/items/0/state_constraint"}},

@@ -1435,6 +1435,15 @@ playback proceeds to replay even when the report has zero successful goal
 checks. An otherwise clean report has no failed goal, reached evaluation
 stop, unwind failure, process stop, or report defect.
 
+For a linked item with multiple required members, the producer SHALL
+consider the initial-state member first where applicable, then operation
+members in declaration order. The first vacuous member remains provisional.
+Continue until a reproduced violation or a decisive stop such as an
+evaluation stop, unwind failure, process stop or tool failure settles the
+item. If no member settles it that way, the first vacuous member settles the
+item `inconclusive/kani_vacuous_proof`. Proof requires qualifying results
+from every required member.
+
 ### Verus results
 
 A linked Verus item settles exactly one result from its run or a stop around
@@ -1555,6 +1564,15 @@ exit code or signal for a no-return path, and the classified defect and
 member for a missing report, missing cover summary or unavailable
 playback. The reader verifies the variant against the selected route,
 settlement and member. Raw output and candidate observations are excluded.
+
+An unavailable or substituted source capture that prevents the native call
+settles `inconclusive/replay-refused` with
+`failure_detail: {type: source_capture_refused, phase: replay_prepare}`.
+This pre-call refusal carries no evaluation location, witness or replay
+trust. An `exited_without_record` run retains its available `exit_code`.
+The status alone establishes no observation. The reader checks these
+accounting fields against admitted origin before acting on a candidate
+witness.
 
 ### Artifacts, counterexamples and accounting
 
@@ -2102,8 +2120,8 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-96 | The linked `kani` descriptor advertises `value-validity`/`bounded` and `operation-contract`/`bounded`, with its existing FR-290 `domains` set; it retains those advertisements when `cargo kani` is absent. The `operation-contract` pair does not advertise unbounded claims; FR-196 and the selected Kani profile determine which bounded forms generate an exact harness, and unsupported constructs generate no harness. | Test |
 | FR-331-AC-97 | A Verus `incomplete` `operation-contract` result stopped by the product's `solver_rlimit` is accepted only when the host-owned linked-Verus route is the admitted origin; the reader rejects a same-label process-provider result as `invalid_result`/`unknown-cause` at `/cause/type`, and rejects a numeric value, another setting, another backend or another kind for that stop, and a string `value` for any other `limit-reached` cause. This solver stop cannot carry `required` (reserved for fixed-N statistical preflight); the schema and reader reject that extra member. | Test (TC-431 BP-88, BP-90) |
 | FR-331-AC-98 | A linked Kani bound-code invariant request admits an optional exact checked state-constraint occurrence for preservation only; its initial-state obligation remains unconditional. Its proved and certification-withheld forms preserve that occurrence as one distinct state-constraint scope entry in JSON and display it as a pre-state condition for preservation in text. With no selection the scope omits the entry. The schema refuses malformed selector and entry shapes, duplicate constraint entries and constraint scope on entries outside Kani `operation-contract`; the reader also refuses a claim form other than invariant. The reader refuses a missing, extra or wrong occurrence in scope and a selector whose route, claim form, clause kind, execution point or checked binding fails admission. | Test (TC-431 BP-91, BP-92; TC-218) |
-| FR-331-AC-99 | Admitting the same evaluation-stop, unwind, bound-site or replay record under its linked origin succeeds, while placing it on an inapplicable item or a same-label process origin refuses at the offending cause or member. With zero successful goal checks, an attributable failed goal proceeds to replay, a reached evaluation stop keeps its exact typed payload and checked location, and an otherwise clean cover-only report settles vacuity. The evaluation stop remains distinct from process exhaustion and undefinedness. | Test |
-| FR-331-AC-100 | Linked operation replay uses a canonical body with a separate transcript artifact. Attempted native calls retain replay trust on refutation, parity and non-return. Proof, no-call replay and pre-call refusal omit trust. Tool accounting appears only after proof launch. Settling dispositions carry neither generated artifacts nor result-only accounting. | Test |
+| FR-331-AC-99 | Admitting the same evaluation-stop, unwind, bound-site or replay record under its linked origin succeeds, while placing it on an inapplicable item or a same-label process origin refuses at the offending cause or member. With zero successful goal checks, an attributable failed goal proceeds to replay, a reached evaluation stop keeps its exact typed payload and checked location, and an otherwise clean cover-only report settles vacuity. In a two-operation fold a later reproduced violation or decisive stop settles the item despite earlier vacuity. The evaluation stop remains distinct from process exhaustion and undefinedness. | Test |
+| FR-331-AC-100 | Linked operation replay uses a canonical body with a separate transcript artifact. Attempted native calls retain replay trust on refutation, parity and non-return. A same-label process origin refuses the trust member on identical result bytes. Proof, no-call replay and pre-call refusal omit trust. A source capture refusal preserves its pre-call phase and variant with no witness, and an exited-without-record variant retains its available exit code. Tool accounting appears only after proof launch. Settling dispositions carry neither generated artifacts nor result-only accounting. | Test |
 
 ## Dependencies
 
