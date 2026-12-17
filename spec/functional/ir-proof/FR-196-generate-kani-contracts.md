@@ -113,20 +113,25 @@ constraint admits the pair, while a false one excludes it. The constraint is
 not evaluated on post-states and is never an operation postcondition.
 
 If the selected constraint is undefined for any candidate `(s, a)` and any
-object in that context population, the item SHALL be `refuted` with the
+object in that context population—or for the root object when the context has
+no population—the item SHALL be `refuted` with the
 existing `undefined-evaluation` cause and `obligation` `definedness`, before
 any operation is invoked. `where.locus` names the innermost undefined
-expression; the counterexample's `violated` locus and Kani obligation identity
-name the selected constraint. Its FR-485 `contract-counterexample` carries
-the candidate pre-state, arguments and `context_object` bound to the operation
-receiver; the full population maps retain every context object. `result` and
+expression; the text result SHALL identify the selected constraint as
+undefined before invocation. The counterexample's `violated` locus and Kani
+obligation identity name the selected constraint. Its FR-485
+`contract-counterexample` carries the candidate pre-state, arguments and
+`context_object` bound to the operation receiver; the full population maps
+retain every context object. For a root context without a population,
+`context_object` is `null` and the first state-record part carries the root
+fields. `result` and
 `post_state` are `null`, marking that no call occurred. For a bound item,
 `concrete` carries the corresponding implementation pre-state and arguments,
 with null result and post-state. Replay checks the abstraction image, the
 ordinary FR-485 pre-state premises and selected constraint binding, then
-re-evaluates the constraint across the full context population; it reproduces
-when an in-context object yields the same undefined locus and cause, without
-invoking the operation. This pre-call
+re-evaluates the constraint across the full context population, or on the root
+object when no population exists; it reproduces when an in-context object
+yields the same undefined locus and cause, without invoking the operation. This pre-call
 definedness replay is the exception to FR-485's ordinary bound-outcome replay.
 An undefined constraint is not treated as false or filtered from the candidate
 set. It refutes even when every candidate constraint evaluation is undefined.
@@ -208,7 +213,7 @@ source map.
 | FR-196-AC-5 | A finite encoding records its one-to-one semantic correspondence; absent correspondence emits unsupported and no Rust item. | Test (TC-218) |
 | FR-196-AC-6 | An exact finite-step time encoding records the same finite step count in its harness and proof evidence. An unbounded time rule or one without an exact finite step encoding settles unsupported and emits no harness. | Test |
 | FR-196-AC-7 | An invariant item's Kani preservation harness calls each bound operation from states satisfying its declared domains, applicable invariants and effective preconditions, then checks the selected invariant on every actual outcome, including returned errors and outcomes that violate operation postconditions or frames. It checks postconditions and frames as separate obligations and reports a replayable `preservation` counterexample when the operation breaks the invariant. An empty admitted set settles `inconclusive` `kani_vacuous_proof`. | Test |
-| FR-196-AC-8 | On a selected invariant preservation check, a state constraint is evaluated over every object in its context population on each operation's independent pre-state; the invariant's initial-state obligation is unchanged. Undefined evaluation of the constraint at any otherwise-admitted candidate refutes with `undefined-evaluation`/`definedness` before invocation, even when all candidates are undefined; when it is defined but no candidate satisfies it, the result is `inconclusive` with `kani_vacuous_proof`. The result identifies the constraint on a conditional proof. An admitted call that breaks the obligation refutes it even if the outcome leaves the constraint; a preserving call may leave it. | Test (TC-218) |
+| FR-196-AC-8 | On a selected invariant preservation check, a state constraint is evaluated over every object in its context population, or the root when there is no population, on each operation's independent pre-state; the invariant's initial-state obligation is unchanged. Undefined evaluation of the constraint at any otherwise-admitted candidate refutes with `undefined-evaluation`/`definedness` before invocation, even when all candidates are undefined; when it is defined but no candidate satisfies it, the result is `inconclusive` with `kani_vacuous_proof`. The result identifies the constraint on a conditional preservation proof. An admitted call that breaks the obligation refutes it even if the outcome leaves the constraint; a preserving call may leave it. | Test (TC-218) |
 | FR-196-AC-9 | An eligible invariant item's preservation harness receives the admitted checked constraint occurrence, and its source map and run and replay evidence retain it. The initial-state obligation is unchanged. For the same claim and FR-201 base obligation, absence and different selected occurrences, including two on the same node, produce distinct Kani obligation identities. A selection naming a missing node or occurrence, a non-constraint clause, a point-bearing constraint, a different package or proof context, an ineligible item form or route is refused before harness generation. | Test (TC-218) |
 
 ## Dependencies

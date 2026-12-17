@@ -1062,24 +1062,27 @@ An exit range proved by the verifier is an obligation and contributes no
 scope entry. Order the range entries by canonical bytes of their loci,
 followed by authored preconditions in the same order and then the state
 constraint entry. At most one entry of each kind belongs to a given locus.
-A linked Kani bound-code proof SHALL carry exactly one state constraint
-entry when the item's selector was present. With an absent selector or
-any other route the scope SHALL omit that entry. The result reader SHALL
+A linked Kani bound-code invariant proof SHALL carry exactly one state
+constraint entry when the item's selector was present. With an absent selector
+or any other route the scope SHALL omit that entry. The result reader SHALL
 compare the entry with the admitted selector for the result's
 `request_index`. The result reader SHALL refuse an
 inverted range, a repeated locus within one kind or a scope that does not
 match its admitted proof inputs as `invalid_result`/`invalid-value` at the
 first differing entry's pointer, including the expected array index when
-the entry is missing. A proof claims coverage only over pre-states satisfying
-its effective ranges, authored preconditions and selected state constraint.
+the entry is missing. A selected Kani state constraint limits only the
+invariant preservation obligation, as FR-196 states. It does not limit the
+independent initial-state obligation. Other proof-scope entries apply to the
+obligations their owning requirements assign.
 
 JSON outcomes SHALL include the complete array in the item's result record.
 Text output SHALL display each range with its subject and both inclusive
 bounds, and each authored precondition with its source identity or checked
 occurrence, labelled as an authored premise. Text SHALL identify the selected
-checked constraint occurrence and display the proof as conditional on that
-pre-state condition. Both views retain the same scope when certification is
-required and the proof is withheld.
+checked constraint occurrence and display the invariant preservation proof as
+conditional on that pre-state condition; it SHALL identify the independent
+initial-state obligation as unconditional. Both views retain the same scope
+when certification is required and the proof is withheld.
 
 A `proved` result with basis `exhaustive` SHALL remain value-free. When full
 exploration establishes that no activating state is reachable for any
