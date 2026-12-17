@@ -15,6 +15,10 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-331
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-833
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-196
+    type: references
   - target: ix://agent-ix/filament-specification/FR-352
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-382
@@ -102,6 +106,7 @@ An analysis item has these members:
 | `backend` | 0..1 | A `BackendId` the caller names. |
 | `required` | 0..1 | Boolean, default `true`: whether the result's `aggregate` counts this item, so that complete aggregate success needs it settled `proved` or `measured`. |
 | `temporal`, `probabilistic`, `hybrid`, `check`, `options`, `reductions`, `correspondence`, `premises`, `assessed_root` | 0..1 each | FR-331's members, with its spellings and its rule for which kinds carry each. `temporal.item_kind` is `formula` (the default), `deadlock-freedom`, `time-lock-freedom`, `race-freedom`, `loop-invariant`, `loop-termination` or `refinement`, as FR-331 places it. `temporal.subject` is optional and defaults to the request's `subject`. `reductions` names a constraint by its declared name, which the reader writes as FR-382's node key. |
+| `state_constraint` | 0..1 | Prove-only selector admitted by FR-833: the exact `{node, occurrence}` of a checked state constraint on an eligible linked-Kani bound-code `operation-contract` invariant item, for its preservation obligation. A `native-analyze/1` request refuses this member. FR-196 defines its binding and proof semantics; it is independent of `check.limits` and `reductions.constraint`. |
 | `trace` | 0..1 | For a `finite-replay` item only, the `{authority, identity}` of a provisioned `filament.protocol-trace/v1` document defined by [FR-836](../../objects/interfaces/FR-836-supplied-protocol-trace-document.md). This supplied finite execution is distinct from an FR-433 counterexample. The trace is replayed step by step through the protocol system and the clause is evaluated on it; a step that is stale or not enabled declines the item `invalid-input` naming the step's position. An item of another kind that carries `trace`, or a `trace` naming no provisioned document, refuses `invalid-request`. |
 | `recording` | 0..1 | For a `global-conformance` item only, the `{authority, identity}` of a provisioned FR-737 protocol recording, assessed in replay mode (FR-059); its binding and refusals are FR-821's. |
 | `execution_instance` | 0..1 | For an origin recording-mode `global-conformance` item only, the FR-287 typed workflow key `{authority, kind: "workflow-instance", identity: [byte, ...]}` selected by the original runtime binding. Required for origin activation, forbidden on on-each, retained in request identity and echo, and compared with the FR-737 origin header before assessment. This is a supplied subject binding, never inferred from document identity. |
@@ -558,6 +563,7 @@ is [FR-941](ix://agent-ix/filament-spec-language/FR-941).
 | FR-520-AC-21 | The public analyze route over an infinite-trace claim and no external provider, selected with `engine_set: "empty"`, settles `unsupported` and names the missing `temporal-satisfaction` capability. `engine_set: "linked"` retains the linked registry, and an absent selector preserves existing caller options. Invalid selectors refuse `invalid-request` before stage execution. Prove and generate retain their closed shared-member sets and refuse this analyze-only member. | Test |
 | FR-520-AC-22 | An origin recording item carries the selected typed execution_instance in request identity/echo and admits only the equal FR-737 header key. Missing binding, wrong authority/kind, opaque-byte substitution and a textual instance refuse at their member; source/package and empty-observation routes never derive an instance from recording identity or closure. | Test |
 | FR-520-AC-23 | Source and admitted-package on-each recording items retain selected authority and per-observation opaque keys bound to genuine original-prefix activation occurrences/lifetimes in request echo and canonical meaning. Equal trigger records and reused native ordinals do not merge lifetimes; authority/key/selector mutations prevent reuse of earlier results. Missing selection or native authority retains known rows on incomplete-input, while contradictory selected identity/lifetime evidence refuses at its exact member and wrong-route placement refuses invalid-request. No identity is derived from recording, population, payload, index or ordinal. This relationship carrier does not cover workflow Activate as a raw fact: summaries remain unavailable pending genuine workflow-start evidence under unchanged bidirectional coverage. | Test |
+| FR-520-AC-24 | `native-analyze/1` refuses an item carrying the prove-only `state_constraint` member as `invalid-request`, exit `20`, naming `/items/<i>/state_constraint`; `native-prove/1` admission of that member is limited by FR-833-AC-33. | Test (TC-218 SC-08) |
 
 ## Dependencies
 

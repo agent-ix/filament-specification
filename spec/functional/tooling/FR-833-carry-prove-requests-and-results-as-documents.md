@@ -68,13 +68,18 @@ prove-specific restrictions:
   rules; this contract adds no `capability` alias for `kind`.
 - A prove item MAY carry the optional `state_constraint` member, the closed
   object `{node, occurrence}` of one checked `constraint` occurrence. It is
-  admitted only on an `operation-contract` item routed to linked Kani for a
-  bounded proof about bound code; FR-196 defines checked-package binding and
-  semantics. It is separate from `check.limits` and from a model-check item's
-  `reductions.constraint`. Any other route or malformed placement refuses
-  the item at `/items/<i>/state_constraint` before dispatch. The selected
-  occurrence contributes to request identity under FR-331 and to Kani
-  obligation identity under FR-196.
+  admitted only on an `operation-contract` item whose claim is an FR-485
+  `invariant` form routed to linked Kani for a bounded proof about bound code;
+  FR-196 defines checked-package binding and semantics. It is separate from
+  `check.limits` and from a model-check item's `reductions.constraint`.
+  A malformed selector shape refuses the whole request as `invalid-request`,
+  exit `20`, naming `/items/<i>/state_constraint`, before dispatch. A
+  well-formed selector whose route, clause, point, package or context fails
+  FR-196 admission declines only that item with `invalid_runtime_input` /
+  `invalid-value`, retaining FR-520's native item diagnostic. The selected
+  occurrence is retained through request admission and contributes to Kani
+  obligation identity under FR-196. It does not create or change a provider
+  request identity; the linked Kani in-process provider form has none.
 
 `program` selects source to check in this invocation; `package` selects an
 already checked handoff directory, including its strict-reader identity and
@@ -324,7 +329,7 @@ outcome with operation `prove`.
 | FR-833-AC-30 | An unavailable explicitly selected Kani or Verus toolchain follows FR-290's tool-probe and FR-350's warning rules; supplying options does not add either backend to the candidate set unless the item selects that backend under FR-290. | Test |
 | FR-833-AC-31 | For an item naming a selected backend whose manifest publishes `crate`, `toolchain` and `memory_bytes`, options `{"crate":"","memory_bytes":"0"}` with no `toolchain` settle only the item as `missing-member` for `toolchain`; with all required members present, the same malformed values settle `invalid-option-value` for `crate` (the first malformed option in table order). An unpublished option still takes FR-779's earlier `unknown-option` precedence. | Test |
 | FR-833-AC-32 | Given two separate requests with otherwise identical linked Kani or Verus work, the producer never settles the second request by reusing a result from the first. Each request is admitted and settled independently; a stop before execution keeps its existing typed outcome and has no execution result. No result cache key or digest participates. | Test |
-| FR-833-AC-33 | `native-prove/1` admits `state_constraint` only as the exact `{node, occurrence}` selector on a linked-Kani `operation-contract` item for a bounded proof about bound code. The valid selection reaches FR-331 unchanged; malformed, point-bearing, wrong-route or wrong-context selections refuse before dispatch at the item's selector path. Absence adds no constraint, and distinct selections affect the request and Kani obligation identities as FR-331 and FR-196 define. | Test (TC-218; TC-431) |
+| FR-833-AC-33 | `native-prove/1` admits `state_constraint` only as the exact `{node, occurrence}` selector on a linked-Kani `operation-contract` invariant item for a bounded proof about bound code. A malformed selector shape refuses the whole request `invalid-request`, exit `20`, naming its member path; a well-formed but ineligible selection declines only that item with `invalid_runtime_input`/`invalid-value` and FR-520's native diagnostic. The selected constraint affects preservation, not the independent initial-state obligation. Absence adds no constraint, and distinct selections affect Kani obligation identity only; the provider request remains identity-free on the linked in-process route. | Test (TC-218; TC-431) |
 
 ## Dependencies
 

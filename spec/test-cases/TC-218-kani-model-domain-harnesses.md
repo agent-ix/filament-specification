@@ -9,6 +9,16 @@ relationships:
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-833
     type: verifies
+  - target: ix://agent-ix/filament-specification/FR-485
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-341
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-382
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-201
+    type: verifies
+  - target: ix://agent-ix/filament-specification/FR-520
+    type: verifies
 ---
 
 # TC-218: Kani model-domain harnesses
@@ -34,9 +44,11 @@ Run the positive and adverse selections through `fsl prove` using a
 `native-prove/1` file with the item-level `state_constraint`. Compare that
 public request's accepted selection and refusal path with the typed provider
 request. For the undefined case, use an admitted pre-state where evaluating
-the selected constraint dereferences an absent value; retain the exact
-undefined-expression locus and identify the selected constraint in the
-definedness obligation.
+the selected constraint on a context object dereferences an absent value.
+Record that object's key as `context_object`, the complete pre-state and
+arguments, and null result/post-state because no operation call occurs. Replay
+the counterexample and verify the same undefined-expression locus and cause
+without invoking the operation.
 
 ## Vectors
 
@@ -46,12 +58,15 @@ definedness obligation.
 | SC-02 | Select `x == 0`. The operation sets `x` to `2` from either `0` or `1`. Replay with the reported pre-state and with the altered pre-state `x == 1`. | `refuted` with a replayable `preservation` counterexample from `x == 0` to `x == 2`. The failing outcome is checked even though it leaves the constraint. The altered pre-state cannot establish a refutation under the selected constraint. | FR-196-AC-8 |
 | SC-03 | Select `x == 0`. The operation sets `x` to `1` from `0`. | `proved`, reported as conditional on the identified `x == 0` constraint. The invariant check includes the outcome `x == 1`. | FR-196-AC-8 |
 | SC-04 | Use the SC-01 operation and select `x == 2`. | `inconclusive` with typed cause `kani_vacuous_proof`. The domain includes `2`, but no pre-state satisfies both the constraint and the invariant. | FR-196-AC-8 |
-| SC-05 | Run the SC-01 operation with the selector absent, selecting `x == 0`, and selecting a different checked occurrence of the same `x == 0` node. Also select the distinct `x == 2` node. | The unconstrained item checks the failing call from `x == 1`. Each request and Kani obligation identity differs, with the same FR-201 base for all four. Each admitted selection is carried unchanged through generation and evidence. | FR-196-AC-9 |
+| SC-05 | Run the SC-01 operation with the selector absent, selecting `x == 0`, and selecting a different checked occurrence of the same `x == 0` node. Also select the distinct `x == 2` node. | The unconstrained item checks the failing call from `x == 1`. Each Kani obligation identity differs, with the same FR-201 base for all four. The linked in-process provider has no request identity. Each admitted selection is carried unchanged through generation and evidence. | FR-196-AC-9 |
 | SC-06 | Replace SC-01's selector with a missing node, a missing ordinal on that node, an invariant occurrence, a checked constraint from another binding context, or a node outside the item's package. Send the valid selector to a model-check route and to a process provider named `kani`. | Each case is refused at the selector before a harness is generated. | FR-196-AC-9, FR-331-AC-98 |
 | SC-07 | Compare the SC-01 proof in JSON and text, then apply the certified-proof guard. Run a preserving control with the selector omitted. | Both views identify the same checked occurrence as a pre-state condition, including on the withheld proof. With the selector absent, there is no constraint entry. | FR-331-AC-98 |
-| SC-08 | Submit a `native-prove/1` `operation-contract` item with the selector, then mutate it to a point-bearing `handler` constraint, another route, and a constraint anchored to another context. | The exact current unpointed constraint is admitted and retained in request and obligation identity; each mutation is refused at `/items/0/state_constraint` before dispatch. | FR-833-AC-33, FR-196-AC-9 |
-| SC-09 | Select a constraint whose Boolean evaluation is undefined on a candidate pre-state because a referenced optional value is absent. | `refuted` with `undefined-evaluation`, `obligation: definedness`; the diagnostic identifies the undefined expression and the obligation identity names the selected constraint. That pre-state is not silently removed from the search. | FR-196-AC-8 |
-| SC-10 | Submit the same valid item through the public prove route and the typed request route, with selector absent and with two distinct checked occurrences. | Both routes preserve exact selection; absence and each occurrence have the request and Kani obligation identities required by FR-331 and FR-196. | FR-833-AC-33, FR-196-AC-9 |
+| SC-08 | Submit a `native-prove/1` invariant item with the selector; mutate it to an initialization-point and a handler-point constraint, another item form, another route, a constraint anchored to another context, and a `native-analyze/1` request. Also submit a selector that is null or omits `occurrence`. | The exact current unpointed constraint is admitted and retained through the request. The null/missing-occurrence selector and prove-only member in `native-analyze/1` refuse the whole request `invalid-request`, exit `20`, naming the member path. Each well-formed but ineligible selection declines only its item with `invalid_runtime_input`/`invalid-value` and FR-520's native diagnostic. The selected occurrence is part of the Kani obligation identity. | FR-520, FR-833-AC-33, FR-196-AC-9 |
+| SC-09 | In an invariant preservation item, select a constraint undefined for one candidate pre-state and one object in its context population; use a different receiver from the undefined object. Replay the resulting counterexample. | `refuted` with `undefined-evaluation`, `obligation: definedness`; `where.locus` identifies the undefined expression, `violated` and obligation identity name the selected constraint, and `context_object` remains the receiver. The complete population and pre-state/arguments are retained with null result/post-state. Replay finds the same undefined locus/cause in the population without invoking the operation. | FR-196-AC-8, FR-485-AC-16, FR-485-AC-18 |
+| SC-10 | Submit the same valid item through the public prove route and the typed request route, with selector absent and with two distinct checked occurrences. | Both routes preserve exact selection; absence and each occurrence have distinct Kani obligation identities. The linked in-process provider has no request identity. | FR-833-AC-33, FR-196-AC-9 |
+| SC-11 | Use a context population with two objects, and a constraint true for the receiver but false for the other object; check an invariant with two bound operations in its context. | The constraint is evaluated for both objects on each operation's independent pre-state. The candidate is excluded before either call; no call uses receiver-only constraint evaluation or state from the preceding operation. The initial-state obligation remains unchanged. With no admitted call, the preservation check is vacuous under FR-196-AC-8. | FR-196-AC-8 |
+| SC-12 | Make the selected constraint undefined at every candidate that satisfies the ordinary pre-state premises. | The item is still `refuted` with `undefined-evaluation`/`definedness` before invocation; it does not become vacuous. | FR-196-AC-8 |
+| SC-13 | Make the selected constraint undefined only at a state excluded by an ordinary declared-domain, invariant or effective-precondition premise; make the ordinary admitted candidate set empty. | The selected constraint is not evaluated at that excluded state; the existing empty-premise rule settles the preservation check `inconclusive` with `kani_vacuous_proof`, not `refuted`. | FR-196-AC-8 |
 
 ## Expected Results
 

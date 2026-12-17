@@ -441,7 +441,7 @@
       },
       "allOf": [
         {"description": "FR-491, FR-331: only composition may add the exact domain-free root extent; generic domainful extents remain shape-admitted. Readers verify declaration ownership independently.", "if": {"required": ["kind"], "properties": {"kind": {"const": "composition"}}}, "then": {"properties": {"extent": {"anyOf": [{"$ref": "#/$defs/Extent"}, {"$ref": "#/$defs/CompositionRootExtent"}]}}}, "else": {"properties": {"extent": {"$ref": "#/$defs/Extent"}}}},
-        {"description": "FR-331: state_constraint belongs to a bound-code operation-contract item; the reader verifies the linked Kani route and checked binding.", "if": {"required": ["state_constraint"]}, "then": {"required": ["kind"], "properties": {"kind": {"const": "operation-contract"}}}},
+        {"description": "FR-331/FR-196: state_constraint belongs to a linked-Kani bound-code operation-contract invariant item and limits preservation only; the reader verifies claim form, route and checked binding.", "if": {"required": ["state_constraint"]}, "then": {"required": ["kind"], "properties": {"kind": {"const": "operation-contract"}}}},
         {"description": "FR-331 Items: assessed_root belongs to a local-projection or realizability item only.", "if": {"required": ["assessed_root"]}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["local-projection", "realizability"]}}}},
         {"description": "FR-491: premises belongs to a composition item only.", "if": {"required": ["premises"]}, "then": {"required": ["kind"], "properties": {"kind": {"const": "composition"}}}},
         {"description": "FR-491: assumptions requires premises; the premises rule above confines both to a composition item.", "if": {"required": ["assumptions"]}, "then": {"required": ["premises"]}},
@@ -1176,7 +1176,7 @@
       "allOf": [{"$ref": "#/$defs/TypedValue"}, {"properties": {"type": {"const": "record"}}}]
     },
     "ContractCounterexample": {
-      "description": "FR-485 Counterexample: an operation-contract refutation; per execution its pre-state, arguments, result and post-state, replayed with no reachability prefix.",
+      "description": "FR-485 Counterexample: an operation-contract refutation; each record carries its pre-state and arguments, and post-state/result when invoked. FR-196 selected-state-constraint definedness may refute before invocation with null result and post-state.",
       "type": "object",
       "required": ["type", "obligation", "violated", "bound", "executions"],
       "properties": {
@@ -1216,7 +1216,7 @@
                 }
               },
               "concrete": {
-                "description": "FR-485 Replay: the implementation state representations the bound implementation was run on and produced; pre_state, arguments, result and post_state above are their abstraction images.",
+                "description": "FR-485 Replay: implementation state representations for the bound operation; pre_state and arguments are their abstraction images. In FR-196 selected-state-constraint definedness, null result and post_state mean the operation was not invoked.",
                 "type": "object",
                 "required": ["receiver", "pre_state", "arguments", "result", "post_state"],
                 "properties": {

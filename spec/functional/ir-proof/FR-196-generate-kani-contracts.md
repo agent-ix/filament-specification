@@ -17,6 +17,18 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-832
     type: references
+  - target: ix://agent-ix/filament-specification/FR-201
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-331
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-341
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-382
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-485
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-833
+    type: references
 ---
 
 # FR-196: Generate exact Kani contracts and harnesses
@@ -61,9 +73,14 @@ Harness identity derives from
 claim identity rather than source spelling. The evidence names the Kani version
 it ran, its target, solver, unwind/loop bounds and command options.
 
-An `operation-contract` item routed to linked Kani for a bounded proof about
-bound code MAY select one checked state constraint using the FR-331
-`state_constraint` request member. Its absence adds no state constraint.
+An `operation-contract` item whose claim is an FR-485 `invariant` form,
+routed to linked Kani for a bounded proof about bound code, MAY select one
+checked state constraint using the FR-331 `state_constraint` request member.
+The selection applies only to the invariant's preservation obligation. The
+independent initial-state obligation remains unchanged and is checked under
+its ordinary FR-485 premises. Clause, frame, relation, simulation and
+step-relation forms do not admit this selector. Its absence adds no state
+constraint.
 When the member is present, the reader SHALL resolve its node and occurrence
 in the item's checked package. The node SHALL be a checked `constraint` clause
 ([FR-341](../../objects/interfaces/FR-341-checked-package-state-clause-body.md))
@@ -83,23 +100,44 @@ triple. Absence and each distinct occurrence compare differently, including
 two occurrences of the same checked node. The generated harness source map
 SHALL associate the constraint assumption with the selected occurrence.
 
-When a constraint is selected, the harness SHALL establish that it is defined
-and holds on each candidate pre-state before calling the bound code, in
-conjunction with the other premises. If evaluating it is undefined at a
-candidate pre-state, the item SHALL be `refuted` with the existing
-`undefined-evaluation` cause and `obligation` `definedness`; the diagnostic
-and obligation identity SHALL name the selected constraint. Undefinedness is
-not treated as false and does not filter that pre-state. The harness SHALL NOT
-assume or assert the constraint after the call. It SHALL check the proof
-obligation on every actual outcome from an admitted pre-state, including
-outcomes outside the constraint. Leaving the constraint alone does not refute
-the obligation. A violation of the obligation from an admitted pre-state
-refutes it under the applicable settlement rules. A `proved` result SHALL
-report the selected constraint as a pre-state condition in FR-331 proof scope.
-If no pre-state assignment satisfies all the premises including the
-constraint, the item SHALL settle `inconclusive` with the typed cause
-`kani_vacuous_proof` ([FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md),
-FR-331-AC-8).
+For each operation execution, form candidate `(s, a)` pairs by FR-485's
+declared state and argument domains, context invariants and effective
+preconditions, with their existing definedness rules. Evaluate the selected
+constraint on each such pre-state before invoking the operation. It has FR-382
+state-constraint semantics: `self` ranges over every object of the constraint's
+context type in that pre-state, and it holds only if it is defined and true for
+every such object; for a context without a population, `self` is the root
+object. In an invariant item, apply it separately to every operation's own
+pre-state; operation calls remain independent and share no state. A true
+constraint admits the pair, while a false one excludes it. The constraint is
+not evaluated on post-states and is never an operation postcondition.
+
+If the selected constraint is undefined for any candidate `(s, a)` and any
+object in that context population, the item SHALL be `refuted` with the
+existing `undefined-evaluation` cause and `obligation` `definedness`, before
+any operation is invoked. `where.locus` names the innermost undefined
+expression; the counterexample's `violated` locus and Kani obligation identity
+name the selected constraint. Its FR-485 `contract-counterexample` carries
+the candidate pre-state, arguments and `context_object` bound to the operation
+receiver; the full population maps retain every context object. `result` and
+`post_state` are `null`, marking that no call occurred. For a bound item,
+`concrete` carries the corresponding implementation pre-state and arguments,
+with null result and post-state. Replay checks the abstraction image, the
+ordinary FR-485 pre-state premises and selected constraint binding, then
+re-evaluates the constraint across the full context population; it reproduces
+when an in-context object yields the same undefined locus and cause, without
+invoking the operation. This pre-call
+definedness replay is the exception to FR-485's ordinary bound-outcome replay.
+An undefined constraint is not treated as false or filtered from the candidate
+set. It refutes even when every candidate constraint evaluation is undefined.
+
+When all selected-constraint evaluations are defined but no pair for any
+operation satisfies the constraint, the item SHALL settle `inconclusive` with
+the typed cause `kani_vacuous_proof` ([FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md),
+FR-331-AC-8). A violation of the obligation from an admitted pre-state refutes
+it under the applicable settlement rules, including when the resulting state
+does not satisfy the selected constraint. A `proved` result SHALL report the
+selected constraint as a pre-state condition in FR-331 proof scope.
 
 For an `operation-contract` invariant item ([FR-485](FR-485-check-operation-contract-items.md)),
 the Kani preservation obligation SHALL check each bound operation in the
@@ -170,8 +208,8 @@ source map.
 | FR-196-AC-5 | A finite encoding records its one-to-one semantic correspondence; absent correspondence emits unsupported and no Rust item. | Test (TC-218) |
 | FR-196-AC-6 | An exact finite-step time encoding records the same finite step count in its harness and proof evidence. An unbounded time rule or one without an exact finite step encoding settles unsupported and emits no harness. | Test |
 | FR-196-AC-7 | An invariant item's Kani preservation harness calls each bound operation from states satisfying its declared domains, applicable invariants and effective preconditions, then checks the selected invariant on every actual outcome, including returned errors and outcomes that violate operation postconditions or frames. It checks postconditions and frames as separate obligations and reports a replayable `preservation` counterexample when the operation breaks the invariant. An empty admitted set settles `inconclusive` `kani_vacuous_proof`. | Test |
-| FR-196-AC-8 | A selected state constraint restricts pre-states only, and the result identifies that constraint on a conditional proof. An admitted call that breaks the obligation refutes it even if the outcome leaves the constraint. An admitted call that satisfies the obligation may leave the constraint. If the combined premises admit no pre-state, the result is `inconclusive` with `kani_vacuous_proof`. | Test (TC-218) |
-| FR-196-AC-9 | An eligible item passes the admitted checked constraint occurrence to its harness, and the assumption's source map and run and replay evidence retain it. For the same claim and FR-201 base obligation, absence and different selected occurrences, including two on the same node, produce distinct Kani obligation identities. A selection naming a missing node, a missing occurrence, a non-constraint clause, a point-bearing constraint, a different package or proof context, or an ineligible route is refused before harness generation. | Test (TC-218) |
+| FR-196-AC-8 | On a selected invariant preservation check, a state constraint is evaluated over every object in its context population on each operation's independent pre-state; the invariant's initial-state obligation is unchanged. Undefined evaluation of the constraint at any otherwise-admitted candidate refutes with `undefined-evaluation`/`definedness` before invocation, even when all candidates are undefined; when it is defined but no candidate satisfies it, the result is `inconclusive` with `kani_vacuous_proof`. The result identifies the constraint on a conditional proof. An admitted call that breaks the obligation refutes it even if the outcome leaves the constraint; a preserving call may leave it. | Test (TC-218) |
+| FR-196-AC-9 | An eligible invariant item's preservation harness receives the admitted checked constraint occurrence, and its source map and run and replay evidence retain it. The initial-state obligation is unchanged. For the same claim and FR-201 base obligation, absence and different selected occurrences, including two on the same node, produce distinct Kani obligation identities. A selection naming a missing node or occurrence, a non-constraint clause, a point-bearing constraint, a different package or proof context, an ineligible item form or route is refused before harness generation. | Test (TC-218) |
 
 ## Dependencies
 
