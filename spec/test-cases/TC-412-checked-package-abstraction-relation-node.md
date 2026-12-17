@@ -79,6 +79,7 @@ and operand slots so the reader reaches the check under test.
 | AN-28 | Target the same Rust field twice, give a child the Rational type, or give an Integer child members | Each refuses `invalid_model_binding`/`malformed-declaration`. |
 | AN-29 | Reverse the two entries without changing either mapping | The reader refuses `invalid_semantic_graph` at the order check. |
 | AN-30 | Use a scalar Rational view with empty members and no record mapping | The reader preserves the scalar view and its existing capability checks. |
+| AN-31 | Use signed 8-bit fields. Select a backend that can draw `1/2` and `2/4` but cannot draw `63/126`. | All 63 pairs `k/(2k)` for k from 1 through 63 must be covered. The backend reports a named capability refusal identifying incomplete Rational pair coverage before generation and emits no harness. Emitting a harness on the smaller set fails this case. |
 
 ## Expected Results
 
