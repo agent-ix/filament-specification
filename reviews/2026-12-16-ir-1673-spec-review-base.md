@@ -9,7 +9,7 @@ review_set: subset
 
 ## Summary
 
-Reviewed the new Kani preservation mapping and its TC-218 coverage against the operation-contract, type-invariant, and settlement requirements. The change keeps initial-state and preservation obligations distinct, identifies the admitted inputs and the returned outcome, and specifies a replayable bound counterexample; no base-checklist defect found.
+Reviewed the new Kani preservation mapping and its TC-218 coverage against the operation-contract, type-invariant, and settlement requirements. Initial review found a conflict with FR-485's generic frame/post premises. The fix scopes the all-actual-outcomes rule to Kani bound-code harnesses, keeps frame/post checks separate, and the focused re-review passed.
 
 ### Review selection
 
@@ -22,4 +22,4 @@ Reviewed the new Kani preservation mapping and its TC-218 coverage against the o
 
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
-| FND-001 | low | No issues found | FR-196-AC-7; TC-218; FR-485; FR-832; FR-483 |
+| FND-001 | medium | Resolved before final review: FR-196 now scopes Kani bound-code invariant checks to every actual outcome, including frame/postcondition failures, and keeps those checks independent. Focused re-review passed. | FR-196-AC-7; TC-218; FR-485 |

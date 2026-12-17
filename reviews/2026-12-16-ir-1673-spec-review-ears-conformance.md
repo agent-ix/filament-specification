@@ -9,7 +9,7 @@ review_set: subset
 
 ## Summary
 
-Checked the new FR-196 behavior paragraph and AC-7 for direct, testable obligations. The text uses explicit SHALL/SHALL NOT for generation and counterexample behavior, and the criterion states the admitted set, operation call, outcomes, and vacuity result. No EARS-conformance issue found.
+Checked the new FR-196 behavior paragraph and AC-7 for direct, testable obligations. The text uses explicit SHALL/SHALL NOT for generation and counterexample behavior, and the criterion states the admitted set, operation call, outcomes, and vacuity result. The focused fix review also confirmed the Kani-specific scope and independent frame/post assertions are stated directly.
 
 ### Review selection
 

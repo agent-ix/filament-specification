@@ -62,26 +62,30 @@ claim identity rather than source spelling. The evidence names the Kani version
 it ran, its target, solver, unwind/loop bounds and command options.
 
 For an `operation-contract` invariant item ([FR-485](FR-485-check-operation-contract-items.md)),
-the preservation obligation SHALL check each bound operation in the invariant's
-context. For each bounded pre-state and argument vector satisfying the declared
-domains, every context invariant, the operation's effective preconditions and
-the checked type invariants applicable to the receiver and arguments, the
-harness SHALL invoke the bound operation once, then assert the selected
-invariant on the resulting context state. The selected invariant is one of the
-pre-state premises, so the harness SHALL establish it before the call as an
-assumption for preservation. The initial-state obligation remains separate.
-These premises are conjunctive; if no assignment satisfies them, the item
-settles `inconclusive` `kani_vacuous_proof`, not `proved`.
+the Kani preservation obligation SHALL check each bound operation in the
+invariant's context. For each bounded pre-state and argument vector satisfying
+the declared domains, every context invariant, the operation's effective
+preconditions and the checked type invariants applicable to the receiver and
+arguments, the harness SHALL invoke the bound operation once, then assert the
+selected invariant on the resulting context state. The selected invariant is
+one of the pre-state premises, so the harness SHALL establish it before the
+call as an assumption for preservation. The initial-state obligation remains
+separate. These premises are conjunctive; if no assignment satisfies them, the
+item settles `inconclusive` `kani_vacuous_proof`, not `proved`.
 
-The operation's own preconditions determine which calls are admitted. Its
-postconditions and frame conditions SHALL remain checked obligations alongside
-the invariant assertion; they SHALL NOT be assumed in a way that can exclude
-an outcome that violates the invariant. A returned error is an operation
-outcome: the harness SHALL check the invariant on its resulting state and
-check the returned value's applicable type invariants just as for a successful
-return. Applicable type invariants SHALL be assumed for receiver and argument
-inputs and checked on the returned value, resulting receiver state and any
-mutable-reference argument state ([FR-832](../../objects/interfaces/FR-832-carry-checked-type-invariant-facts.md)).
+The operation's own preconditions determine which calls are admitted. For this
+Kani bound-code path, the harness SHALL check the selected invariant on every
+actual implementation outcome, including an outcome that violates the
+operation's postcondition or frame. Postconditions and frame conditions SHALL
+remain separate checked obligations; they SHALL NOT filter the outcomes used
+by the invariant assertion. This specializes FR-485's preservation mapping
+for Kani-generated bound-code harnesses; it does not change the other
+FR-485 check-arm semantics. A returned error is an operation outcome: the
+harness SHALL check the invariant on its resulting state and check the returned
+value's applicable type invariants just as for a successful return. Applicable
+type invariants SHALL be assumed for receiver and argument inputs and checked
+on the returned value, resulting receiver state and any mutable-reference
+argument state ([FR-832](../../objects/interfaces/FR-832-carry-checked-type-invariant-facts.md)).
 When several context invariants apply, each SHALL be an input premise; the item
 retains its selected invariant's identity and checks that invariant after the
 call.
@@ -123,7 +127,7 @@ source map.
 | FR-196-AC-4 | Preconditions, postconditions, invariants and frame clauses map separately to the generated contract and harness. | Test (TC-218) |
 | FR-196-AC-5 | A finite encoding records its one-to-one semantic correspondence; absent correspondence emits unsupported and no Rust item. | Test (TC-218) |
 | FR-196-AC-6 | An exact finite-step time encoding records the same finite step count in its harness and proof evidence. An unbounded time rule or one without an exact finite step encoding settles unsupported and emits no harness. | Test |
-| FR-196-AC-7 | An invariant item's preservation harness calls each bound operation from states satisfying its declared domains, applicable invariants and effective preconditions, checks the selected invariant before and after every outcome (including returned errors), checks operation postconditions and frames as obligations, and reports a replayable `preservation` counterexample when the operation breaks the invariant. An empty admitted set settles `inconclusive` `kani_vacuous_proof`. | Test |
+| FR-196-AC-7 | An invariant item's Kani preservation harness calls each bound operation from states satisfying its declared domains, applicable invariants and effective preconditions, then checks the selected invariant on every actual outcome, including returned errors and outcomes that violate operation postconditions or frames. It checks postconditions and frames as separate obligations and reports a replayable `preservation` counterexample when the operation breaks the invariant. An empty admitted set settles `inconclusive` `kani_vacuous_proof`. | Test |
 
 ## Dependencies
 

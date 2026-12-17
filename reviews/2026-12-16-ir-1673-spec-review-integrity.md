@@ -9,7 +9,7 @@ review_set: subset
 
 ## Summary
 
-Checked that the Kani-specific mapping agrees with the operation-contract meaning and existing checked type-invariant and settlement rules. The selected invariant is a pre-state premise and a post-call assertion; the initial-state check remains separate. Type invariants and operation contracts stay distinct, and errors remain outcomes. No integrity issue found.
+Checked that the Kani-specific mapping agrees with the operation-contract meaning and existing checked type-invariant and settlement rules. The initial draft conflicted with FR-485 by using frame/postconditions to restrict Kani preservation outcomes. The fix explicitly scopes the separate-assertion semantics to Kani bound-code harnesses; the focused re-review confirmed consistency. The selected invariant is a pre-state premise and a post-call assertion, initial-state remains separate, and errors remain outcomes.
 
 ### Review selection
 
@@ -22,4 +22,4 @@ Checked that the Kani-specific mapping agrees with the operation-contract meanin
 
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
-| FND-001 | low | No issues found | FR-196; FR-485; FR-832; FR-483 |
+| FND-001 | medium | Resolved before final review: the Kani bound-code rule checks actual outcomes even when frame/postcondition assertions fail, while other FR-485 check-arm semantics remain unchanged. Focused re-review passed. | FR-196; FR-485; TC-218 |

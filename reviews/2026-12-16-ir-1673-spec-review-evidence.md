@@ -9,7 +9,7 @@ review_set: subset
 
 ## Summary
 
-Checked whether TC-218 exercises the new FR-196-AC-7 claims. Its procedure covers a preserving operation, a breaking operation, multiple context invariants, receiver type invariants, an error return, and an empty admitted set; expected results specify the replayable preservation counterexample and vacuity disposition. No evidence gap found in this FSpec change.
+Checked whether TC-218 exercises the new FR-196-AC-7 claims. Its procedure covers a preserving operation, a breaking operation that also violates a postcondition or frame, multiple context invariants, receiver type invariants, an error return, and an empty admitted set; expected results specify the replayable preservation counterexample and vacuity disposition. The focused fix review confirmed the expected result covers the newly clarified independent assertion behavior.
 
 ### Review selection
 
