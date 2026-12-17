@@ -232,7 +232,17 @@ requirement a proof whose `certification` would be `uncertified` or
 `trusted` SHALL settle `inconclusive` with cause
 `proof-not-certified{basis, certification}`: `basis` the proof's basis
 object and `certification` the value it would have carried. The record
-carries no `certification` member. A planner result (FR-492) writes the cause without `basis`, since a planner result has no proof basis object; the `basis` member is optional in that variant and required everywhere else. Result and planner cause records tag the cause kind with `type`; analyze and run item records tag it with `kind`. The core writes this cause on the item it
+carries no top-level `certification` member. On the current Kani and Verus
+routes the retained `bounded-proof` or `verus` basis requires
+`uncertified` inside the cause. A retained Verus basis belongs to a
+`verus` `operation-contract` entry. Its reader SHALL check the original
+linked registration as it would for a top-level Verus basis.
+
+A planner result (FR-492) writes the cause without `basis`, since a
+planner result has no proof basis object. The `basis` member is optional
+in that variant and required everywhere else. Result and planner cause
+records tag the cause kind with `type`. Analyze and run item records tag
+it with `kind`. The core writes this cause on the item it
 settles; a provider's entry that carries it is refused `invalid_result` /
 `unknown-cause` at `/cause/type`. The requirement changes no `certified`
 proof and no other result.
@@ -611,10 +621,10 @@ hash of the build inputs is carried; name and version identify the code.
 
 - A backend **fronts an external tool** when any result it gives depends on
   an executable that is not part of the producer's build: a tool binary the
-  backend runs, such as Kani's `cargo kani` with the CBMC it ships, or an SMT
-  solver binary; and, for a process provider, the provider's own
-  executable. Its `name` is the executable the backend invokes and its
-  `version` the version that executable reports. A process provider whose
+  backend runs, such as an SMT solver binary, or a process provider's own
+  executable. Outside the linked Kani and Verus routes below, its `name`
+  is the executable the backend invokes and its `version` the version
+  that executable reports. A process provider whose
   engine is its own code and that runs no other executable names its own
   executable and its version.
 - A backend is a **pure in-process engine** when every result it gives is
@@ -623,6 +633,12 @@ hash of the build inputs is carried; name and version identify the code.
   `fsl-prob` are such engines. Its `name` is the crate that implements the
   engine and its `version` that crate's package version in the producer's
   build.
+- The linked `kani` backend's descriptor SHALL name
+  `filament-contract-codegen` and its package version in the producer's
+  build. Registry construction SHALL publish that descriptor with the same
+  capability advertisements even when `cargo kani` is absent. Registry
+  construction does not probe that executable. The selected executable
+  version belongs to the run evidence.
 - The linked `verus` backend selects its executable per item under
   [FR-833](../../functional/tooling/FR-833-carry-prove-requests-and-results-as-documents.md).
   Its descriptor SHALL name the linked adapter, `filament-driver`, at its
@@ -654,8 +670,9 @@ and exhaustion of the caller's original deadline retain their FR-331
 cancellation causes at either probe or during verification. Every result
 from an executed Kani or Verus run records the actual tool version in its
 accounting `tool.version`. The Verus proof basis also records that version
-and the effective proof options. The linked Verus descriptor keeps the
-adapter's build version.
+and the effective proof options. The linked descriptors keep their build
+versions. If no execution runs, no accounting member claims an executed
+tool version.
 
 The schema refuses a descriptor without `tool` at every stage, and a
 registry snapshot carries each descriptor exactly as its provider gave it,
@@ -1832,7 +1849,7 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-34 | A reader refuses each of these before consumption with the `invalid_result` cause given, naming the pointer given: `certification-missing`, `missing-member` at `/certification`; `certification-on-refuted`, `unknown-member` at `/certification`; `certification-other-value`, `invalid-value` at `/certification`; a `proved` entry whose `certification` is `7`, `wrong-value-kind` at `/certification`; `certification-reduced-certified`, `certification-bounded-solver-certified` and `certification-symmetry-certified`, `certification-mismatch` at `/certification` with `expected` `uncertified` and `actual` `certified`; a plugin's `proved` entry carrying `certified`, `certification-mismatch` with `expected` `trusted`, also when its basis is core-only; a `refuted` entry carrying `certification` `7`, `unknown-member` at `/certification`; a plugin's `proved` entry carrying `trusted` and a `closed-form` basis, `unknown-cause` at `/basis/type`; a plugin's `inconclusive` entry with cause `replay-parity`, `unknown-cause` at `/cause/type`; a plugin's `counterexamples` entry whose `counterexample` is a `TemporalCounterexample`, `invalid-value` at `/counterexample/type`; a plugin's `hybrid-counterexample` on a hybrid item admitted and passed to FR-193 exact replay, and the same on an FR-468 refinement item, `invalid-value` at `/counterexample/type`; and a plugin's `counterexamples` entry carrying canonical assignments and a `transcript`, `unknown-member` at `/transcript`. A first-party `exhaustive` proof carrying `uncertified` is admitted. A plugin's proof basis or inconclusive cause that a plugin may send but that is outside the reader's types is refused `unknown_required_feature`/`unsupported-feature`, not `invalid_result`. The schema refuses each vector on its shape alone, so the schema run does not discharge the cause. | Inspection (TC-431) |
 | FR-331-AC-35 | Withdrawn: the `stale-dependency` cause is removed; replay recompiles the supplied inputs and compares nothing against a supplied package. | Withdrawn |
 | FR-331-AC-36 | Withdrawn: the content-hash identity (package id, node key, digest or stale comparison) this criterion tested is removed. | Withdrawn |
-| FR-331-AC-37 | The schema refuses a descriptor without `tool` at the manifest and request stages, including a linked Kani snapshot descriptor (`snapshot-kani-without-tool`) and a pure engine's snapshot descriptor (`snapshot-engine-without-tool`); refuses a `tool` without `name` or `version`, with an empty `name` or `version`, with another member (including a `build`), or that is a string or `null`; and admits a pure in-process engine's descriptor whose `tool` names its implementing crate and version. A request-stage snapshot carries the kani descriptor with the `tool` its `hello` gives. Two admitted descriptors that differ only in `tool.version` have unequal manifest identities and the same `BackendId`. | Test (TC-431) |
+| FR-331-AC-37 | The schema refuses a descriptor without `tool` at the manifest and request stages, including a linked Kani snapshot descriptor (`snapshot-kani-without-tool`) and a pure engine's snapshot descriptor (`snapshot-engine-without-tool`); refuses a `tool` without `name` or `version`, with an empty `name` or `version`, with another member (including a `build`), or that is a string or `null`; and admits a pure in-process engine's descriptor whose `tool` names its implementing crate and version. The linked Kani request-stage snapshot carries `filament-contract-codegen` at its package version from the producer's build. A process snapshot retains its provider's `tool` from `hello`. Two admitted descriptors that differ only in `tool.version` have unequal manifest identities and the same `BackendId`. | Test (TC-431) |
 | FR-331-AC-38 | Withdrawn: it compared the version the executable reports with the descriptor's recorded version, a recorded-version check, and EB-08 of TC-226 (the result cache it served) is withdrawn. | Withdrawn |
 | FR-331-AC-39 | A `proved` result with `cross_check` `{"tool": "z3", "verdict": "proved"}` and one with `{"tool": "z3", "verdict": "refuted"}`, each `certified`, are admitted; `cross_check` on a `refuted`, `inconclusive` or `failed` result, a `cross_check` missing `tool` or `verdict`, with a `verdict` outside `proved`, `refuted` and `inconclusive`, or with another member, is refused before consumption. `cross_check` on a plugin's `trusted` `bounded-complete` proof (`cross-check-on-trusted`, refused by the `trusted` rule alone), on a certified `reduced` proof (`cross-check-on-non-smt-basis`), and verdict `refuted` on an `uncertified` `inductive` proof (`cross-check-disagreement-on-uncertified`) are each refused at `/results/<i>/cross_check`. An `inconclusive` result with cause `{"type": "cross-check-disagreement", "tool": "z3", "primary": "proved", "cross_check": "refuted"}` is admitted, so is one with `primary` `inconclusive`, and the cause missing `primary` is refused. | Test (TC-431) |
 | FR-331-AC-40 | A `failed` result with cause `{"type": "tool-failure", "defect": "frame-length", "limit": 1048576, "value": 1048577}` and one with `defect` `total-bytes`, `limit` 4194304 and `value` 4194305 are admitted; either defect without `limit` or `value` is refused, and `limit` or `value` on any other defect except `observed-memory-limit` (AC-68), such as `crash`, is refused before consumption. | Test (TC-431) |
@@ -1886,11 +1903,11 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-88 | The Temporal schema admits optional `abstract_subject.protocol` with the existing closed protocol/over/roles/capacities selection and existing role provenance members, rejects unknown nested members and malformed instance or capacity fields, and preserves model-only requests without protocol. Schema admission does not establish declaration ownership or binding equality; the reader checks them under FR-368-AC-28. | Test |
 | FR-331-AC-89 | The request-item schema admits exactly the domain-free composition-root extent in its additive composition-only arm, preserves the existing domainful composition shape, and rejects the same empty-domain extent for every other kind and absent/null/unknown kinds. In the new arm it rejects a true or missing finite-bound flag, missing domains, bounds and extra members; the generic unbounded extent still requires at least one domain. Shape admission does not authorize borrowed domains on a declared FR-491 root. | Test |
 | FR-331-AC-90 | The schema admits closed document references only with nonempty `authority` and `identity`, and closed document entries with those fields plus canonical base64url `bytes`. Either missing/empty/wrong-kind label or an extra member is refused in the document arm. Equal identities with distinct authorities remain distinct references. The separate closed domain-package `{identity, bytes}` arm remains admitted with its existing package identity/byte codec; malformed bytes and extra members refuse. Full-key duplicate, declared-byte ownership and document/domain-package namespace checks belong to the strict reader, not shape admission. | Test |
-| FR-331-AC-91 | A linked Verus `operation-contract` proof admits exactly the `verus` basis with function, actual Verus tool name, version and ordered options, and certification `uncertified`. A wrong certification refuses `certification-mismatch`. Omitting a required basis member or adding a member refuses before consumption. The same basis in a plugin's `trusted` entry refuses `unknown-cause` at `/basis/type`. The certified-proof guard retains the complete basis inside `proof-not-certified`. | Test |
+| FR-331-AC-91 | A linked Verus `operation-contract` proof admits exactly the `verus` basis with function, actual Verus tool name, version and ordered options, and certification `uncertified`. A wrong certification refuses `certification-mismatch`. Omitting a required basis member or adding a member refuses before consumption. The same basis in a plugin's `trusted` entry refuses `unknown-cause` at `/basis/type`. The certified-proof guard retains the complete basis and `uncertified` inside `proof-not-certified`. Its retained Verus basis requires backend `verus` and kind `operation-contract` in the schema and the linked registration in the reader. | Test |
 | FR-331-AC-92 | A linked Verus `operation-contract` result admits the closed `verus-obligation-unproved` cause only on `inconclusive`, with no counterexample, proof basis or certification. An added cause member, that spelling on a `proved` or `refuted` result, or the same cause sent by another backend refuses before consumption. | Test |
-| FR-331-AC-93 | For both Kani and Verus, equal exact observations from independent selection and final probes admit execution only for a version in the product's tested list. The executed item's accounting records that version, and a Verus proof basis records it as well. Equal unlisted observations and unequal observations settle the supported item `unsupported` with `tool-unavailable`. The former names the unlisted version and the latter both observed versions. Absence, error or the probe's own limit before passing settles `unsupported` with the same code and cause. Loss after both probes pass settles `failed`. These stopped items retain already generated artifacts without a verdict and preserve independent sibling results. The linked Verus descriptor names `filament-driver` and its build version even with no executable present. | Test |
+| FR-331-AC-93 | For both Kani and Verus, equal exact observations from independent selection and final probes admit execution only for a version in the product's tested list. The executed item's accounting records that version, and a Verus proof basis records it as well. Equal unlisted observations and unequal observations settle the supported item `unsupported` with `tool-unavailable`. The former names the unlisted version and the latter both observed versions. Absence, error or the probe's own limit before passing settles `unsupported` with the same code and cause. Loss after both probes pass settles `failed`. These stopped items retain already generated artifacts without a verdict and preserve independent sibling results. Without the selected executable, the registry still advertises the linked Kani or Verus capability using `filament-contract-codegen` or `filament-driver` and its build version, respectively. The supported item can reach its probe and settle `unsupported`/`tool-unavailable` without execution evidence. | Test |
 | FR-331-AC-94 | The result reader rejects either Verus spelling on another item kind as `invalid_result`/`invalid-value` at `/basis/type` or `/cause/type`, and rejects that spelling from process origin even with the `verus` backend label as `invalid_result`/`unknown-cause` at the same pointer. A successful basis preserves the order, argument boundaries and repetitions observed in the actual verifier invocation. | Test |
-| FR-331-AC-95 | A Verus result under an effective inclusive range of `0..1000` and an explicitly selected `self.versionNumber < 1000` precondition retains a distinct scope entry for each in JSON and displays both in text. Omitting the precondition selection removes its entry alone. The certified-proof guard preserves the complete scope. A Kani proof with an effective bounded entry range reports that range by the same rule. The reader refuses a missing scope, an inverted interval or a scope naming an occurrence other than the admitted premise. | Test |
+| FR-331-AC-95 | A Verus result under an effective inclusive range of `0..1000` and an explicitly selected `self.versionNumber < 1000` precondition retains a distinct scope entry for each in JSON and displays both in text. Omitting the precondition selection removes its entry alone. The certified-proof guard preserves the complete scope for both tools. The schema refuses a missing scope on a withheld Kani or Verus proof, and refuses scope on another result. A Kani proof with an effective bounded entry range reports that range by the same rule. The reader refuses a missing scope, an inverted interval or a scope naming an occurrence other than the admitted premise. | Test |
 
 ## Dependencies
 

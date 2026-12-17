@@ -577,6 +577,27 @@ fn tc_431_positive_vectors_are_admitted_with_owned_members() {
             );
         }
     }
+
+    let withheld = positive("certified-guard-proof-scope");
+    for (index, name) in ["verus-proof-scope", "kani-outcome-proved"].into_iter().enumerate() {
+        let proof = positive(name);
+        let proof = &proof["document"]["results"][0];
+        let withheld = &withheld["document"]["results"][index];
+        assert_eq!(withheld["backend"], proof["backend"], "{name}: backend");
+        assert_eq!(withheld["kind"], proof["kind"], "{name}: kind");
+        assert_eq!(
+            withheld["scope"], proof["scope"],
+            "{name}: original proof scope"
+        );
+        assert_eq!(
+            withheld["cause"]["basis"], proof["basis"],
+            "{name}: original basis"
+        );
+        assert_eq!(
+            withheld["cause"]["certification"], proof["certification"],
+            "{name}: original certification"
+        );
+    }
 }
 
 /// FR-418's finite exact-mode gate has a closed, typed wire shape. This
@@ -1218,7 +1239,7 @@ fn tc_431_kani_vectors_cover_every_table_row() {
             .as_array()
             .expect("counterexamples");
         for result in document["results"].as_array().expect("results") {
-            if result["backend"] == "kani" {
+            if result["backend"] == "kani" && result["cause"]["type"] != "proof-not-certified" {
                 rows.insert(kani_row(result, counterexamples));
             }
         }
@@ -1979,9 +2000,15 @@ fn tc_431_tool_version_is_manifest_content_outside_the_backend_id() {
     assert_eq!(entry["tool"]["name"], "kani");
     assert_eq!(entry["tool"]["version"], "0.56.0");
 
-    // The registry snapshot carries the kani descriptor as its hello gave it.
+    // A linked Kani snapshot names the adapter build. Actual Kani versions
+    // belong to execution accounting and the process hello remains distinct.
     let request = composed(&positive("kani-request"));
-    assert_eq!(request["manifest"][0], entry, "snapshot equals the hello descriptor");
+    let linked = &request["manifest"][0];
+    assert_eq!(linked["backend"], entry["backend"]);
+    assert_eq!(
+        linked["tool"],
+        json!({"name": "filament-contract-codegen", "version": "0.1.2"})
+    );
     assert!(whole.is_valid(&request), "the snapshot with its tool is admitted");
 
     let mut upgraded = hello.clone();
