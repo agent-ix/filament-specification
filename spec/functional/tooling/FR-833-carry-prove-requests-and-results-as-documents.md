@@ -138,9 +138,9 @@ invocation options FR-196 records. Thus loop-free code uses that toolchain's
 effective no-loop bound, while code with loops retains Kani's default loop
 unwinding behavior. This is not an FR-833 numeric default and is not inferred
 from the request, package identity or ambient environment. A supplied bound
-overrides that default for the item. If it is too small, an unwinding failure
-settles `inconclusive`, never `proved` or `refuted`, with a cause that names
-`unwind`. Verus has no per-item solver-limit option; its solver limit is fixed
+overrides that default for the item. A failed unwinding assertion settles
+`inconclusive` with FR-331's bare `unwind` cause. Verus has no per-item
+solver-limit option; its solver limit is fixed
 by the product at `product.verus.solver_rlimit`. Reaching it settles
 `incomplete` with FR-331's `limit-reached` cause, naming `solver_rlimit`, the
 fixed decimal value and that product setting. A request cannot raise this
@@ -168,7 +168,7 @@ ceiling or deadline, and an insufficient bound follows the separate
 inconclusive unwinding-failure rule above. `wall_clock_ms` limits one item.
 FR-520 request limits and FR-777 provider deadlines cover the whole run and
 may stop it earlier; a default never lengthens an earlier request or provider
-deadline. This FR-331 deferred-round change introduces no result-wire changes.
+deadline.
 
 The backend descriptor publishes the allowed names for its selected tool;
 `crate` and `toolchain` are required for either backend, while `unwind` is
@@ -268,6 +268,17 @@ outcomes under FR-300.
   that failure's category directly. No `operation-not-routed` refusal is
   substituted for a routed request's admission or item outcome.
 
+The prove branch of the shared FR-520 native outcome schema SHALL project
+FR-331's linked outcome, accounting and artifact rules. An insufficient Kani
+unwind settles `inconclusive/unwind`. A reached evaluation stop settles
+`inconclusive/evaluation-stopped`, including its locus and typed stop. An
+actual process limit follows the existing `incomplete` rules. Before proof
+launch the record has no executed version, even when a probe ran. A linked
+operation-contract refutation carries the independently confirmed
+FR-485 counterexample and replay target. An observed normal return that
+does not reproduce the violation settles `inconclusive/replay-parity`
+with the runner's trust assumption and no counterexample.
+
 ## Conformance-vector applicability
 
 The [section 7 inventory](../../../docs/v1-capability-inventory.md#7-ir-proof-backends-and-output-mappings)
@@ -330,6 +341,7 @@ outcome with operation `prove`.
 | FR-833-AC-31 | For an item naming a selected backend whose manifest publishes `crate`, `toolchain` and `memory_bytes`, options `{"crate":"","memory_bytes":"0"}` with no `toolchain` settle only the item as `missing-member` for `toolchain`; with all required members present, the same malformed values settle `invalid-option-value` for `crate` (the first malformed option in table order). An unpublished option still takes FR-779's earlier `unknown-option` precedence. | Test |
 | FR-833-AC-32 | Given two separate requests with otherwise identical linked Kani or Verus work, the producer never settles the second request by reusing a result from the first. Each request is admitted and settled independently; a stop before execution keeps its existing typed outcome and has no execution result. No result cache key or digest participates. | Test |
 | FR-833-AC-33 | `native-prove/1` admits `state_constraint` only as the exact `{node, occurrence}` selector on a linked-Kani `operation-contract` invariant item for a bounded proof about bound code. A malformed selector shape refuses the whole request `invalid-request`, exit `20`, naming its member path; a well-formed but ineligible selection declines only that item with `invalid_runtime_input`/`invalid-value` and FR-520's native diagnostic. The selected constraint affects preservation, not the independent initial-state obligation. Absence adds no constraint, and distinct selections affect Kani obligation identity only; the provider request remains identity-free on the linked in-process route. | Test (TC-218; TC-431) |
+| FR-833-AC-34 | The public linked Kani deposit request produces the two original indexed items. Correct code proves both with bounded-proof and uncertified. Forgot-deposit proves the precondition and refutes the postcondition with an actual replay, exit 10. A missing Rust method retains the precondition proof and reports the located missing name without postcondition generation or launch. An unsupported operand refuses before generation, exit 21. | Test |
 
 ## Dependencies
 

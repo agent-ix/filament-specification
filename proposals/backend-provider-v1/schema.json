@@ -331,7 +331,20 @@
       "allOf": [
         {"if": {"properties": {"code": {"const": "invalid_model_transition"}}, "required": ["code"]}, "then": {"$ref": "#/$defs/ModelTransitionDiagnostic"}},
         {"if": {"properties": {"cause": {"enum": ["noncanonical-text", "null-receiver", "noncanonical-identity"]}}, "required": ["cause"]}, "then": {"properties": {"code": {"const": "invalid_model_transition"}}}},
-        {"if": {"oneOf": [{"properties": {"code": {"const": "stage_limit_exceeded"}, "cause": {"const": "input-bytes-exceeded"}}, "required": ["code", "cause"]}, {"properties": {"code": {"const": "resource_exhausted"}, "cause": {"const": "allocation-failed"}}, "required": ["code", "cause"]}]}, "then": {"properties": {"detail": {"properties": {"site": {"$ref": "#/$defs/ModelTransitionSite"}}}}}}
+        {"if": {"oneOf": [{"properties": {"code": {"const": "stage_limit_exceeded"}, "cause": {"const": "input-bytes-exceeded"}}, "required": ["code", "cause"]}, {"properties": {"code": {"const": "resource_exhausted"}, "cause": {"const": "allocation-failed"}}, "required": ["code", "cause"]}]}, "then": {"properties": {"detail": {"properties": {"site": {"$ref": "#/$defs/ModelTransitionSite"}}}}}},
+        {
+          "description": "FR-272: keep the supported exactness refusal's checked operands or entry-value slot.",
+          "if": {"required": ["code", "cause", "detail"], "properties": {"code": {"const": "unsupported_projection"}, "cause": {"const": "unsupported-requested-capability"}, "detail": {"required": ["reason"], "properties": {"reason": {"enum": ["missing-operation-agreement-proof", "inexact-representation"]}}}}},
+          "then": {"properties": {"detail": {
+            "type": "object",
+            "required": ["kind", "backend", "form", "locus", "reason"],
+            "properties": {"kind": {"const": "operation-contract"}, "backend": {"const": "kani"}, "form": {"$ref": "#/$defs/Nonempty"}, "locus": {"$ref": "#/$defs/Locus"}, "reason": {}, "operation": {"$ref": "#/$defs/Nonempty"}, "domain": {"$ref": "#/$defs/DomainKey"}, "slot": {"$ref": "#/$defs/EffectiveRangeLocus"}},
+            "additionalProperties": false,
+            "if": {"properties": {"reason": {"const": "missing-operation-agreement-proof"}}},
+            "then": {"required": ["operation", "domain"], "properties": {"slot": false}},
+            "else": {"required": ["slot"], "properties": {"operation": false, "domain": false}}
+          }}}
+        }
       ],
       "type": "object",
       "required": ["code", "cause"],
@@ -810,6 +823,13 @@
       "additionalProperties": false
     },
 
+    "BoundSite": {
+      "description": "FR-331: a linked requires-bound disposition. The reader resolves the type and optional exact domain against the admitted item.",
+      "type": "object",
+      "required": ["type_node"],
+      "properties": {"type_node": {"$ref": "#/$defs/NodeId"}, "domain": {"$ref": "#/$defs/DomainKey"}},
+      "additionalProperties": false
+    },
     "Disposition": {
       "description": "FR-331, FR-290: one negotiation disposition per item. An unsupported disposition's diagnostic is its warning.",
       "type": "object",
@@ -817,10 +837,12 @@
       "properties": {
         "request_index": {"$ref": "#/$defs/Count"},
         "disposition": {"enum": ["supported", "requires-bound", "unsupported", "invalid-request"]},
-        "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}
+        "diagnostic": {"$ref": "#/$defs/DiagnosticCause"},
+        "bound_site": {"$ref": "#/$defs/BoundSite"}
       },
       "allOf": [
-        {"if": {"properties": {"disposition": {"enum": ["unsupported", "invalid-request"]}}}, "then": {"required": ["diagnostic"]}, "else": {"not": {"required": ["diagnostic"]}}}
+        {"if": {"properties": {"disposition": {"enum": ["unsupported", "invalid-request"]}}}, "then": {"required": ["diagnostic"]}, "else": {"not": {"required": ["diagnostic"]}}},
+        {"if": {"properties": {"disposition": {"not": {"const": "requires-bound"}}}}, "then": {"properties": {"bound_site": false}}}
       ],
       "additionalProperties": false
     },
@@ -1187,7 +1209,7 @@
       "allOf": [{"$ref": "#/$defs/TypedValue"}, {"properties": {"type": {"const": "record"}}}]
     },
     "ContractCounterexample": {
-      "description": "FR-485 Counterexample: an operation-contract refutation; each record carries its pre-state and arguments, and post-state/result when invoked. FR-196 selected-state-constraint definedness may refute before invocation with null result and post-state.",
+      "description": "FR-485 Counterexample: an operation-contract refutation; each record carries its pre-state and arguments, and post-state/result when invoked. Linked precondition and selected-constraint definedness witnesses use null result and post-state.",
       "type": "object",
       "required": ["type", "obligation", "violated", "bound", "executions"],
       "properties": {
@@ -1258,7 +1280,8 @@
         {"description": "FR-485 Counterexample: every other obligation is one execution of an operation.", "if": {"properties": {"obligation": {"enum": ["preservation", "definedness", "postcondition", "frame", "simulation-step"]}}}, "then": {"properties": {"executions": {"minItems": 1, "maxItems": 1, "items": {"properties": {"operation": {"$ref": "#/$defs/NodeId"}}}}}}},
         {"description": "FR-485 Counterexample: a simulation-step execution records abstract_arguments.", "if": {"properties": {"obligation": {"const": "simulation-step"}}}, "then": {"properties": {"executions": {"items": {"required": ["abstract_arguments"]}}}}, "else": {"properties": {"executions": {"items": {"not": {"required": ["abstract_arguments"]}}}}}},
         {"if": {"properties": {"bound": {"const": true}}}, "then": {"properties": {"executions": {"items": {"required": ["concrete"]}}}}},
-        {"if": {"properties": {"bound": {"const": false}}}, "then": {"properties": {"executions": {"items": {"not": {"required": ["concrete"]}}}}}}
+        {"if": {"properties": {"bound": {"const": false}}}, "then": {"properties": {"executions": {"items": {"not": {"required": ["concrete"]}}}}}},
+        {"if": {"properties": {"obligation": {"const": "definedness"}, "bound": {"const": true}}}, "then": {"properties": {"executions": {"items": {"properties": {"result": {"type": "null"}, "post_state": {"type": "null"}, "concrete": {"properties": {"result": {"type": "null"}, "post_state": {"type": "null"}}}}}}}}}
       ],
       "additionalProperties": false
     },
@@ -1427,6 +1450,8 @@
         {"description": "FR-349: a cvc5/Z3 disagreement FR-349 settles inconclusive; primary and cross_check are each solver's result.", "properties": {"type": {"const": "cross-check-disagreement"}, "tool": {"$ref": "#/$defs/Nonempty"}, "primary": {"enum": ["proved", "refuted", "inconclusive"]}, "cross_check": {"enum": ["proved", "refuted", "inconclusive"]}}, "required": ["type", "tool", "primary", "cross_check"], "additionalProperties": false},
         {"properties": {"type": {"enum": ["undecided-successor", "no-initial-state", "no-instance", "replay-parity", "replay-refused", "sufficient-test-failed", "lasso-not-concretized", "no-admitted-behaviour", "well-definedness-unchecked", "match-undetermined", "vacuous-match", "kani_vacuous_proof"]}}, "required": ["type"], "additionalProperties": false},
         {"description": "FR-331, FR-174, FR-175, FR-059: the protocol-analysis inconclusive causes, each a bare type.", "properties": {"type": {"enum": ["premise-not-stated", "replay-disagreed", "unforced-refutation", "strategy-replay-failed", "cut-count", "undecided-evaluation", "open-history", "incomplete-closure-scope"]}}, "required": ["type"], "additionalProperties": false},
+        {"properties": {"type": {"const": "unwind"}}, "required": ["type"], "additionalProperties": false},
+        {"properties": {"type": {"const": "evaluation-stopped"}, "where": {"$ref": "#/$defs/Where"}, "stop": {"$ref": "#/$defs/LinkedEvaluationStop"}}, "required": ["type", "where", "stop"], "additionalProperties": false},
         {"properties": {"type": {"enum": ["bound-reached", "induction-not-closed"]}, "depth": {"$ref": "#/$defs/Count"}}, "required": ["type", "depth"], "additionalProperties": false},
         {"properties": {"type": {"const": "reduction-not-preserving"}, "reduction": {"enum": ["symmetry", "partial-order", "constraint"]}, "form": {"$ref": "#/$defs/Nonempty"}}, "required": ["type", "reduction", "form"], "additionalProperties": false},
         {"properties": {"type": {"const": "symmetry-broken"}, "population": {"$ref": "#/$defs/Nonempty"}, "initial": {"$ref": "#/$defs/Count"}, "generator": {"type": "object", "required": ["type", "keys"], "properties": {"type": {"enum": ["transposition", "cycle"]}, "keys": {"type": "array", "minItems": 2, "items": {"$ref": "#/$defs/TypedValue"}}}, "additionalProperties": false}}, "required": ["type", "population", "initial", "generator"], "additionalProperties": false},
@@ -2063,6 +2088,8 @@
       },
       "allOf": [
         {"if": {"properties": {"result": {"const": "proved"}}}, "then": {"required": ["basis", "certification"], "properties": {"cause": false, "diagnostic": false, "verdict": false, "counterexample": false, "task_search": false}}, "else": {"properties": {"basis": false, "certification": false, "cross_check": false}}},
+        {"if": {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"const": "unwind"}}}}}, "then": {"properties": {"backend": {"const": "kani"}, "kind": {"enum": ["operation-contract", "value-validity"]}, "result": {"const": "inconclusive"}}}},
+        {"if": {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"const": "evaluation-stopped"}}}}}, "then": {"properties": {"kind": {"const": "operation-contract"}, "result": {"const": "inconclusive"}}}},
         {"description": "FR-331: only a Kani or Verus proof carries scope, which the certified-proof guard preserves.", "if": {"anyOf": [{"required": ["basis"], "properties": {"basis": {"properties": {"type": {"enum": ["bounded-proof", "verus"]}}}}}, {"required": ["cause"], "properties": {"cause": {"required": ["basis"], "properties": {"type": {"const": "proof-not-certified"}, "basis": {"properties": {"type": {"enum": ["bounded-proof", "verus"]}}}}}}}]}, "then": {"required": ["scope"]}, "else": {"properties": {"scope": false}}},
         {
           "description": "FR-331: only a linked Kani bound-code proof, including a proof withheld by the certification guard, can carry a state-constraint entry. The reader verifies the linked route and the admitted selector.",
@@ -2325,6 +2352,29 @@
       },
       "additionalProperties": false
     },
+    "LinkedEvaluationStop": {
+      "description": "FR-331: a reached evaluator stop, preserving its original payload. Process cancellation and limits have separate terminal causes.",
+      "type": "object",
+      "oneOf": [
+        {"$ref": "#/$defs/DiagnosticAccountingStop"},
+        {"$ref": "#/$defs/DiagnosticLimitReached"},
+        {"required": ["type", "owner", "required", "available"], "properties": {"type": {"const": "capacity"}, "owner": {"$ref": "#/$defs/Locus"}, "required": {"$ref": "#/$defs/U64String"}, "available": {"$ref": "#/$defs/U64String"}}, "additionalProperties": false},
+        {"required": ["type", "diagnostic"], "properties": {"type": {"enum": ["refused", "fault"]}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}}, "additionalProperties": false}
+      ]
+    },
+    "LinkedFailureDetail": {
+      "description": "FR-331: original linked run or replay detail absent from the terminal result. The reader checks route, phase and settlement together.",
+      "type": "object",
+      "oneOf": [
+        {"required": ["type", "phase", "member"], "properties": {"type": {"enum": ["no_verdict", "missing_cover_summary", "missing_playback", "invalid_playback", "vacuous"]}, "phase": {"enum": ["launcher", "compile", "backend", "solver", "unknown", "playback"]}, "member": {"$ref": "#/$defs/NodeId"}}, "additionalProperties": false},
+        {"required": ["type", "phase"], "properties": {"type": {"enum": ["stopped", "unavailable"]}, "phase": {"enum": ["selection_probe", "final_probe"]}}, "additionalProperties": false},
+        {"required": ["type", "phase", "boundary"], "properties": {"type": {"const": "boundary_unavailable"}, "phase": {"enum": ["prepare", "selection_probe", "final_probe"]}, "boundary": {"enum": ["memory_enforcement", "confinement"]}}, "additionalProperties": false},
+        {"required": ["type", "phase"], "properties": {"type": {"enum": ["did_not_return", "aborted"]}, "phase": {"const": "run"}, "exit_code": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647}, "signal": {"type": "integer", "minimum": 1, "maximum": 2147483647}}, "if": {"properties": {"type": {"const": "aborted"}}}, "then": {"properties": {"exit_code": false}}, "additionalProperties": false},
+        {"required": ["type", "phase"], "properties": {"type": {"enum": ["exited_without_record", "invalid_record", "stale_record", "panicked"]}, "phase": {"const": "run"}}, "additionalProperties": false},
+        {"required": ["type", "phase"], "properties": {"type": {"enum": ["timed_out", "memory_limit_exceeded", "output_over_limit", "cancelled"]}, "phase": {"enum": ["prepare", "build", "run"]}}, "additionalProperties": false},
+        {"required": ["type", "phase", "where"], "properties": {"type": {"enum": ["replay_parity", "replay_refused"]}, "phase": {"const": "confirm"}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false}
+      ]
+    },
     "AccountingRecord": {
       "description": "FR-331 accounting: exactly one terminal record per item. settled_by names whether its disposition (no result entry) or its one result entry settles the item; basis and cause live in that result entry.",
       "type": "object",
@@ -2343,10 +2393,14 @@
         "constraint": {"description": "FR-382, FR-385: the state constraint the run used.", "$ref": "#/$defs/NodeId"},
         "warnings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/Warning"}},
         "load_buffering_diagnostics": {"$ref": "#/$defs/LoadBufferingDiagnosticStream"},
-        "tool": {"$ref": "#/$defs/ToolRecord"}
+        "tool": {"$ref": "#/$defs/ToolRecord"},
+        "trust_assumption": {"const": "user_code_runs_as_written"},
+        "failure_detail": {"$ref": "#/$defs/LinkedFailureDetail"}
       },
       "allOf": [
-        {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "load_buffering_diagnostics": false, "tool": false}}}
+        {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "load_buffering_diagnostics": false, "tool": false, "trust_assumption": false, "failure_detail": false}}},
+        {"if": {"required": ["failure_detail"], "properties": {"failure_detail": {"properties": {"phase": {"enum": ["selection_probe", "final_probe"]}}}}}, "then": {"properties": {"tool": false, "trust_assumption": false}}},
+        {"if": {"required": ["failure_detail"], "properties": {"failure_detail": {"properties": {"phase": {"enum": ["prepare", "build"]}}}}}, "then": {"properties": {"trust_assumption": false}}}
       ],
       "additionalProperties": false
     }

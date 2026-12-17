@@ -484,6 +484,25 @@ writes an analyze result conforms only if every result it writes validates
 against `urn:filament:outcome:1`; a tool that reads one may validate it
 before reading.
 
+For linked proof records, the shared outcome schema SHALL admit exactly the
+FR-331 `trust_assumption` and `failure_detail` payloads under the item's
+accounting. A native item record uses `kind` for the outer cause tag and
+retains the exact inner evaluation-stop payload. Preserve the checked locus
+and original FR-272 diagnostic, when present, without converting the stop
+to the process-limit arm. Under the existing item artifact projection, retain
+the generated member and its source map and recorded rule-premise sites,
+including when a later stop leaves the artifact without a verdict. In the
+`generate` branch, a linked `requires-bound` item retains the same optional
+`bound_site` as its FR-331 disposition under `record`, with no fabricated
+diagnostic or artifact. The strict native reader applies FR-331's route and
+settlement checks in addition to the schema's closed member shapes.
+
+Text for a proof identifies a rule-only check or names the linked function,
+and renders the recorded rule premises as “Required by the rule”. Text for
+a record with replay trust states “Replay assumes the user code runs as
+written. The runner guards against mistakes and resource overruns. Code
+written to deceive the tool can invalidate this observation.”
+
 The result's bytes are its RFC 8785 canonical encoding: at every depth an
 object's members are in ascending order of their names' UTF-16 code units.
 The member order of the request carries no meaning wherever the result
@@ -564,6 +583,7 @@ is [FR-941](ix://agent-ix/filament-spec-language/FR-941).
 | FR-520-AC-22 | An origin recording item carries the selected typed execution_instance in request identity/echo and admits only the equal FR-737 header key. Missing binding, wrong authority/kind, opaque-byte substitution and a textual instance refuse at their member; source/package and empty-observation routes never derive an instance from recording identity or closure. | Test |
 | FR-520-AC-23 | Source and admitted-package on-each recording items retain selected authority and per-observation opaque keys bound to genuine original-prefix activation occurrences/lifetimes in request echo and canonical meaning. Equal trigger records and reused native ordinals do not merge lifetimes; authority/key/selector mutations prevent reuse of earlier results. Missing selection or native authority retains known rows on incomplete-input, while contradictory selected identity/lifetime evidence refuses at its exact member and wrong-route placement refuses invalid-request. No identity is derived from recording, population, payload, index or ordinal. This relationship carrier does not cover workflow Activate as a raw fact: summaries remain unavailable pending genuine workflow-start evidence under unchanged bidirectional coverage. | Test |
 | FR-520-AC-24 | `native-analyze/1` refuses an item carrying the prove-only `state_constraint` member as `invalid-request`, exit `20`, naming `/items/<i>/state_constraint`; `native-prove/1` admission of that member is limited by FR-833-AC-33. | Test (TC-218 SC-08) |
+| FR-520-AC-25 | The shared native outcome preserves typed linked stops, their phase and evaluator locus where applicable, replay trust, generated member references and the optional generate bound site. The schema refuses extra fields on the closed arms and the reader refuses them on inapplicable routes or settlements. Text preserves the same checked names, scope and trust assumption. | Test |
 
 ## Dependencies
 
