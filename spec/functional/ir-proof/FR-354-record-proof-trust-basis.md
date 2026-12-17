@@ -31,11 +31,12 @@ proof comes with no certificate or the checker cannot verify it. When a
 plugin (FR-305) settles a claim `proved`, the result SHALL carry the
 certification `trusted`.
 
-When the linked first-party Verus backend settles an implementation
-postcondition `proved`, the result SHALL carry the FR-331 `verus` proof
-basis and certification `uncertified`. The result records a deductive
-verifier run on the named Rust function. No independent checker checks
-that run.
+When Kani or Verus settles an item `proved`, the result SHALL carry the
+backend's FR-331 proof basis and certification `uncertified` unless an
+independent checker has verified that proof. The current Kani and Verus
+routes have no such checker. The Kani basis records the positive SUCCESS
+count. The Verus basis identifies the deductive run on the named Rust
+function.
 
 ## Inputs
 
@@ -77,9 +78,9 @@ certification `trusted` and names the plugin's backend identity. A renderer
 shows the certification beside the verdict. `trusted` belongs to plugin
 results alone, and a plugin's result carries `trusted` alone.
 
-The FR-331 certified-proof guard SHALL withhold the Verus proof when the
+The FR-331 certified-proof guard SHALL withhold an uncertified Kani or Verus proof when the
 request requires certification, settling `inconclusive` with
-`proof-not-certified` carrying the complete Verus basis and its
+`proof-not-certified` carrying the complete backend basis and its
 `uncertified` certification. This is the same guard used for other
 uncertified proofs.
 
@@ -93,7 +94,7 @@ uncertified proofs.
 | FR-354-AC-4 | A certificate whose carried query differs from the core's encoding, including one whose proof is internally valid, settles `inconclusive` with cause `certificate-rejected{rule, at}` naming the query; so does one with an invalid step, a proof that ends short of the empty clause, or a certificate whose shape does not match the proof basis, each naming its rule and where it failed. None settles `proved`. | Test (TC-269) |
 | FR-354-AC-5 | The Z3 cross-check result is recorded alongside the certification, as the FR-331 `cross_check` member of the `proved` result, as an independent parity signal and never changes it: TB-01's certified proof with an agreeing and with a disagreeing cross-check settles `proved`, `certified` both times, with `cross_check` verdict `proved` and `refuted`. | Test (TC-269) |
 | FR-354-AC-6 | A plugin's `proved` result settles `proved` with the certification `trusted` and the plugin's backend identity, the rendered outcome shows `trusted` beside the verdict, and an SMT backend's `proved` result carries `certified` or `uncertified`. | Test (TC-269) |
-| FR-354-AC-7 | A completed first-party Verus proof settles `proved` with a `verus` basis and certification `uncertified`. Requiring certification settles `inconclusive` with `proof-not-certified` carrying the same basis and certification, with no top-level certification. | Test |
+| FR-354-AC-7 | A completed first-party Verus proof and a Kani proof with a positive SUCCESS count settle `proved` with their respective bases and certification `uncertified` when no independent checker verifies them. Requiring certification settles each `inconclusive` with `proof-not-certified` carrying the same basis and certification, with no top-level certification. | Test |
 
 ## Dependencies
 

@@ -995,6 +995,10 @@ fn tc_431_exhaustive_certificate_is_only_conditional_vacuous() {
         json!({"type": "bounded-proof", "checks": 1}),
     ] {
         let mut result = original.clone();
+        if basis["type"] == "bounded-proof" {
+            result["certification"] = json!("uncertified");
+            result["scope"] = json!([]);
+        }
         result["basis"] = basis;
         let mut bare = result.clone();
         bare.as_object_mut()

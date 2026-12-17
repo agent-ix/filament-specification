@@ -326,7 +326,7 @@ fn proof_basis_certification_and_limits_follow_fr_483() {
                     assert_eq!((basis["type"].as_str(), certification), (Some("exhaustive"), "uncertified"), "{id}");
                 }
                 "kani" => {
-                    assert_eq!((basis["type"].as_str(), certification), (Some("bounded-proof"), "certified"), "{id}");
+                    assert_eq!((basis["type"].as_str(), certification), (Some("bounded-proof"), "uncertified"), "{id}");
                     assert!(basis["checks"].as_u64().unwrap() > 0, "{id} positive SUCCESS count");
                 }
                 "plugin" => assert_eq!(certification, "trusted", "{id}"),

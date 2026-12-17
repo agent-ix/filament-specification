@@ -51,7 +51,11 @@ generated oracle over pre/post state and result; frame conditions assert
 unchanged non-frame locations; invariants hold at admitted state boundaries.
 Integer and collection ranges use model-derived inclusive bounds with checked
 conversions. Graph, temporal or protocol state is generated only under a finite
-exact encoding whose correspondence is recorded. Harness identity derives from
+exact encoding whose correspondence is recorded. A time rule additionally
+requires a finite, exact number of steps. The harness and evidence SHALL record
+that count, and the proof covers only the behavior encoded for it. An
+unbounded time rule or one without exact finite step semantics emits no harness.
+Harness identity derives from
 claim identity rather than source spelling. The evidence names the Kani version
 it ran, its target, solver, unwind/loop bounds and command options.
 
@@ -83,6 +87,7 @@ source map.
 | FR-196-AC-3 | Evidence accounts for every requested obligation with its disposition and the unwind/loop bounds it was checked under. | Inspection |
 | FR-196-AC-4 | Preconditions, postconditions, invariants and frame clauses map separately to the generated contract and harness. | Test (TC-218) |
 | FR-196-AC-5 | A finite encoding records its one-to-one semantic correspondence; absent correspondence emits unsupported and no Rust item. | Test (TC-218) |
+| FR-196-AC-6 | An exact finite-step time encoding records the same finite step count in its harness and proof evidence. An unbounded time rule or one without an exact finite step encoding settles unsupported and emits no harness. | Test |
 
 ## Dependencies
 

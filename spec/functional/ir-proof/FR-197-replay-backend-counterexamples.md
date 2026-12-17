@@ -36,8 +36,9 @@ relationships:
 When a counterexample reaches the verification boundary, whether a proof
 backend reported it or it did not come from a backend transcript (a corpus
 counterexample), the verification boundary SHALL serialize its typed inputs
-canonically. The verification boundary SHALL replay those inputs through the
-FSL complete-V1 executor
+canonically. For a backend counterexample, Codegen SHALL decode the evidence
+and construct the request. The Driver SHALL dispatch that request through the
+FSL replay facade to the complete-V1 executor
 ([AD-016](../../assurance/AD-016-semantic-family-extension-path.md) arrow 7)
 under the same semantic package and domain.
 
@@ -58,7 +59,9 @@ and agreement/parity-failure result.
 Serialization preserves exact value kinds, object/trace identities, state
 anchors, bounds and source correspondence. Minimization creates linked revisions
 and must preserve domain validity and failure. Agreement requires the same clause
-verdict; decode, domain or verdict mismatch is an explicit backend parity failure.
+verdict. Decode, domain or verdict mismatch is an explicit backend parity failure.
+A Kani or Verus counterexample SHALL count as a refutation only when native
+replay reproduces the failure at the original selection on the user's source.
 
 ## Replay envelope
 
@@ -115,8 +118,8 @@ evaluation (FR-323). For frame-operation and state-clause replay, neither the
 source arm nor the request carries `invocation`. A minimized function-source
 revision carries the identity of the invocation represented by that candidate;
 the replay boundary derives no identity from the changed assignments or
-transcript. The replay boundary is the CG replay adapter together with the FSL
-layer-6 `replay` facade, within the verification boundary. A replay agrees when
+transcript. The replay boundary comprises Codegen request construction, Driver
+dispatch and the FSL layer-6 `replay` facade. A replay agrees when
 the native verdict equals the envelope's expected
 disposition, mapped to a verdict by the outcome-to-verdict map of the FSL #231
 replay envelope. A witness-backed field is any stored value, under any name,
@@ -275,6 +278,7 @@ state-v1 document.
 | FR-197-AC-27 | A selected artifact of the wrong kind, a malformed selected document or pre reference, a provision/header authority or identity mismatch, a snapshot with role current or post, or a snapshot whose present invocation pair differs from the selected invocation refuses invalid_runtime_input/invalid-value at /replay/observation before recompilation or evaluation. An absent optional snapshot invocation member is accepted when the invocation's explicit pre reference resolves correctly. | Test |
 | FR-197-AC-28 | Changing only the request observation's authority or identity to differ from the resolved pre snapshot refuses invalid_runtime_input/invalid-value at /replay/observation before recompilation or evaluation. Changing only the invocation's pre reference to a different admitted snapshot makes the original request observation mismatch; neither the request observation, function target, package nor source assignments selects the old snapshot instead. | Test |
 | FR-197-AC-29 | The function-source provenance selection reads only existing replay/document members. State-v1 document identity checks compare their two declared labels; request/source invocation equality still compares all four labels, and changing one request revision label refuses under AC-23. The selected snapshot identity never replaces the invocation path root or its revision labels. All controls in AC-24 through AC-28 give the same admission or refusal on source-recompiled and strict checked-package routes, including a function reading no state. | Test |
+| FR-197-AC-30 | With a supported proof counterexample, the Driver submits the request built by Codegen to the FSL replay facade. A matching native violation on the original source selection admits refutation. A different selection or a nonreproducing native verdict does not. | Test |
 
 ## Dependencies
 

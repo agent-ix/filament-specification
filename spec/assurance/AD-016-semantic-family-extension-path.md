@@ -70,6 +70,7 @@ and no V1 scope.
 | IR | `agent-ix/filament-contract-ir` | Target-neutral Contract IR: v2 reader and lowering, `requires-bound`, typed Kani outcome. IR defines no counterexample packet, `Witness` or `ReplaySource` and names no FSL type. |
 | RT | `agent-ix/filament-contract-runtime` | `no_std` native runtime ops and host-callable function ABI. |
 | CG | `agent-ix/filament-contract-codegen` | Capability negotiation, generated oracles, bounded Kani harnesses, replay reconstruction and parity. |
+| Driver | `agent-ix/filament-driver` | Dispatch of the reconstructed backend request to the FSL replay facade. |
 | FCD | `agent-ix/filament-core-data` | Domain-package producer (semantic IR bytes). |
 | QI | `agent-ix/filament-integration` | Cross-repository integration tests. |
 
@@ -90,7 +91,7 @@ flowchart LR
   C -->|4 CG negotiate and generate| E[Generated oracle]
   E -->|5 CG harness| F[Bounded Kani harness]
   F -->|6 IR outcome| G[Typed result]
-  G -->|7 CG reconstruct, FSL execute| H[Native replay verdict]
+  G -->|7 CG constructs request, Driver dispatches, FSL executes| H[Native replay verdict]
   M[FCD domain package] -->|FSL intake| B
 ```
 
@@ -198,8 +199,8 @@ resolves them. A ticket with an opened issue cites it, as in TK-04 (IR #144).
 | Replay input / parity | `KaniObligationIdentity.arguments` is the reconstruction schema for arrow 7 |
 
 The harness runs with Kani's unstable `function-contracts` and
-`concrete-playback` features; CG's own toolchain files select the Kani and
-Rust versions.
+`concrete-playback` features. The product's tested Kani versions and the
+two FR-331 probes constrain which Kani executable runs the harness.
 
 #### Arrow 6: → typed result
 
@@ -222,8 +223,8 @@ Rust versions.
 
 | # | Kind | Category | FR-331 terminal record |
 | --- | --- | --- | --- |
-| 1 | `Proved` | success | result `proved`, only when the obligation has one or more SUCCESS checks (see the vacuous-proof rule below) |
-| 2 | `Counterexample` | violation | result `refuted` |
+| 1 | `Proved` | success | result `proved`, only with one or more SUCCESS checks. Certification is `uncertified` without independent checking. |
+| 2 | `Counterexample` | violation | result `refuted` only after native replay reproduces the failure |
 | 3 | `Refused` | refusal | one result with a typed refusal cause |
 | 4 | `InvalidInput` | refusal | one result with a typed refusal cause |
 | 5 | `IncompleteInput` | refusal | one result with a typed refusal cause |
@@ -239,10 +240,11 @@ refusal and unsupported rows (QC-9). A backend result `tested` is category succe
 parity disagreement at arrow 7 is `inconclusive` with a typed cause. An IR
 invariant that breaks while mapping yields result `failed`.
 
-A Kani `Proved` run with zero SUCCESS checks in the obligation maps to kind 10
-(`Inconclusive`) with the typed cause `kani_vacuous_proof`, never to kind 1
-(`Proved`); this is not an eleventh kind (FSL ADR-013 FND-005, O-16
-proof column, C-09).
+If Kani reports success with zero SUCCESS checks in the obligation, the
+producer SHALL construct the retained `KaniOutcome` with kind 10
+(`Inconclusive`) and typed cause `kani_vacuous_proof`. The FR-331 result
+retains that kind's inconclusive meaning and cause (FSL ADR-013 FND-005,
+O-16 proof column, C-09).
 
 `OPEN — decided in WP9`: IR `KaniOutcomeKind` → catalog-code table, owned by IR
 `src/kani/outcome.rs` as one exhaustive `catalog_code()`; closure test on the
@@ -252,8 +254,8 @@ IR `STD-003`/`TC-051` pattern.
 
 | Field | Contract |
 | --- | --- |
-| Owner | Packet: FSL `fsl-replay` `WitnessEnvelope` (FSL FR-070), built by CG over FSL's types (FSL ADR-013 O-25, QC-29). Reconstruction and parity comparator: CG replay adapter. Executor: FSL public complete-V1 entry (#129 Q14), reached only through the FSL layer-6 `replay` facade (FSL ADR-011 E9; FSL ADR-013 O-26, OQ-5). |
-| Authority | Q14 (QSpec #129) rules `ConfigVersion` replay onto the complete-V1 value runtime; this AD extends that ruling to Kani counterexample replay because the native-v1 path is fixed at its three targets and admits no new families, and function application exists only in the complete-V1 value runtime. The packet type is FSL's `WitnessEnvelope`; IR holds no packet type, and the executor call lives in the CG replay adapter (WP9). IR TK-04 (IR #144) implements this contract. **(Owner decision 3.)** |
+| Owner | Packet: FSL `fsl-replay` `WitnessEnvelope` (FSL FR-070), built by CG over FSL's types (FSL ADR-013 O-25, QC-29). Request construction and parity comparison: CG replay adapter. Dispatch: Driver calls the FSL layer-6 `replay` facade. Executor: FSL public complete-V1 entry (#129 Q14), reached through that facade (FSL ADR-011 E9; FSL ADR-013 O-26, OQ-5). |
+| Authority | Q14 (QSpec #129) rules `ConfigVersion` replay onto the complete-V1 value runtime. This AD extends that ruling to Kani counterexample replay because the native-v1 path is fixed at its three targets and function application exists only in the complete-V1 value runtime. The packet type is FSL's `WitnessEnvelope`. IR holds no packet type. **(Owner decision 3.)** |
 | Typed in → out | `WitnessEnvelope.source` → replay input (`Witness`: `Witness::decode(&[WitnessBinding])` of the transcript; `Input`: the stored canonical assignments) → FSL request → verdict. The `replay` facade selects the function by a typed `QualifiedName`, resolved against the declarations of the package it recompiles from the supplied source. The facade passes `CheckedPackage::call` the name of the declaration it has already resolved, so the R-06 lookup happens once. Executor entry (complete-V1 value runtime): `filament_spec_language::value::expression::CheckedPackage::call(&self, function: &str, arguments: Vec<Value>, objects: &ObjectEnvironment, meter: &mut Meter) -> Result<FamilyOutcome, CallFailure>` (src/value/expression/mod.rs; `FamilyOutcome` is the FSL ADR-011 #209 FND-008 S6a-stage result type and `InternalFault` is its cause type), where `CallFailure` is `{ Input(InputRefusal), Fault(InternalFault) }`; arguments are admitted before evaluation. The native-v1 `runtime::execute` is not a replay target: native-v1 `ValueNode` (FSL `src/runtime/input.rs:94`) has no function variant, and `runtime::execute` is a state-observation model, not a function-call evaluator. |
 | Identity retained | Obligation identity (arrow 5), the triple of the failing node's id, the owning model identity and the ordinal, so several obligations of one node are told apart by ordinal (QC-8); `WitnessBinding`s derive from `KaniObligationIdentity.arguments` |
 | Model / bound | Same finite domain as the harness |
@@ -281,9 +283,10 @@ data)
 | Role | Owner | Contract |
 | --- | --- | --- |
 | Packet | FSL `fsl-replay` `WitnessEnvelope` (FSL FR-070), built by CG (FSL ADR-013 O-25, QC-29) | `WitnessEnvelope.source: ReplaySource { Witness(Witness), Input(values) }`. A packet holds exactly one arm, never both, and carries the failing node's occurrence key (QC-8; see arrow 5). Arrow 6 builds `Witness` packets. `OPEN — decided in WP9`: the component that builds `Input` packets. |
-| Replay request | FSL (#231) | Carries the S1–S4 stage limits copied from the package's proving run; the replay recompile runs under exactly those limits (QC-8; FSL ADR-013 O-26). |
+| Replay request | FSL defines the type, CG constructs it | Carries the S1–S4 stage limits copied from the package's proving run. The replay recompile runs under exactly those limits (QC-8; FSL ADR-013 O-26). |
 | Witness shape | FSL `fsl-replay` `Witness` (FSL FR-070; FSL ADR-013 OQ-H). IR's copy is deleted (FSL ADR-013 TK-04). | `Witness { transcript: String }`. `transcript` is the only field, and it is private. A `Witness` is admitted only through `Witness::parse`, including on deserialization; the stored transcript is the selected, trimmed assertion block, and `parse` refuses cover playback and a transcript with zero or several assertion blocks (FSL ADR-013 O-25). `harness_symbol()`, `check()`, `check_text()` and `concrete_values()` are fallible methods that re-derive their answer from `transcript` on every call. `decode(&[WitnessBinding])` is the only typing step and also reads `transcript`. |
 | Reconstruction + parity comparator | CG replay adapter | Builds `WitnessBinding`s from `KaniObligationIdentity.arguments` |
+| Replay dispatch | Driver | Calls the FSL replay facade with the request built by CG. |
 | Native executor | FSL | Public complete-V1 entry `CheckedPackage::call`, reached only through the FSL layer-6 `replay` facade, which selects the function by a typed `QualifiedName` (arrow 7) |
 | Replay result | FSL (#231) | One per-item replay result (FSL ADR-013 O-27) whose one member, `arm`, is a sum of two distinct arm types: the `Witness`-arm result and the `Input`-arm result. Each arm result holds exactly its arm's payload (`witness` or `input`), the native outcome (`native`) and a `settlement`: on agreement, `reproduced-with-evaluated-witness` for the `Witness` arm and `reproduced-without-witness` for the `Input` arm. |
 | Backend-evidence verdict | CG parity comparator | One sealed type. Its only construction path takes an agreeing `Witness`-arm result. It has no public field and implements no `Deserialize`, `Default`, `From` or `TryFrom`. |
@@ -392,7 +395,7 @@ flowchart BT
   CG --> CM
   CG --> IR
   CG -->|exact ops, normal dep + dev-dep| RT
-  CG -.->|replay executor, dev-dep today, normal dep in WP9| FSL
+  Driver[filament-driver] -->|dispatch to replay facade| FSL
   IR --> CM
   IR -.->|temporal and predicate admission| FSL
   FSL -.->|dev-dep, FSL Cargo.toml:43, rev 5e2a6a9| CG
@@ -407,9 +410,9 @@ flowchart BT
 | Target-neutral Contract IR | `filament-contract-model` | Consumers: IR root, CG, FSL |
 | `no_std` execution kernel | `filament-exact` (Owner decision 2) | Consumers: FSL evaluator, RT host ABI, CG oracles, footprint build |
 | Provider/oracle generation | CG | — |
-| Kani adapter + replay | CG | Replay needs the generator's schema |
+| Kani adapter and replay request construction | CG | Reconstruction needs the generator's schema |
 | Oracle-generation RT edge | Normal dependency with `features = ["exact"]`, CG `Cargo.toml:18`; plus a dev-dependency at `:27` with `["proptest","exact"]` | Generated oracles call RT `exact` operators directly (`src/exact_scalar.rs:1370`, `use filament_contract_runtime::exact as rt;`); under the kernel fallback rule these calls read as RT `src/exact/`. Because the oracle calls `filament-exact` directly, it is not an independent expectation for a proof of a `filament-exact` operation, or of an RT op that calls one (FSL ADR-013 O-13; ADR-011 rule 8). |
-| Replay executor's FSL edge | Normal git dependency, added in WP9 (today CG `Cargo.toml:28` is a dev-dependency) | The executor needs FSL's public complete-V1 entry at run time. |
+| Replay dispatch's FSL edge | Driver calls FSL's public replay facade | The facade reaches the complete-V1 executor at run time. |
 
 The crate graph is acyclic over normal dependencies. FSL has no normal
 dependency on RT. The dashed IR root → FSL edge is outside this pipeline.
@@ -553,7 +556,7 @@ predictions, re-walked on landed code in WP11.**
 | `filament.checked-package/v2` is the only FSL → IR seam | IR reads the v2 wire only, never FSL types; FSL's native lowering admits no new families. |
 | CG `negotiate_*` is the single capability negotiation point | FSL admission stays language-only; IR stays target-neutral. |
 | FSL is the sole source-location minter; spans travel by occurrence key | RT reports, CG tags, replay resolves; no layer re-mints a span. |
-| Replay: packet type in FSL (`fsl-replay` `WitnessEnvelope`) built by CG, reconstruction in CG, executor in FSL | Reconstruction sits with the schema that types Kani's byte vectors; IR names no FSL type, so IR stays off FSL. |
+| Replay: packet type in FSL (`fsl-replay` `WitnessEnvelope`) built by CG, request built by CG, call made by Driver, executor in FSL | Reconstruction sits with the schema that types Kani's byte vectors. IR names no FSL type. |
 | Shared `filament-exact` kernel in the FSL repo (Owner decision 2) | One value/outcome/accounting implementation; RT agreement suite checks it against QSpec vectors. |
 | All other concepts layer-owned with one exhaustive `catalog_code()` per layer | Codes stay stable; typed causes stay local. |
 
