@@ -7,6 +7,8 @@ relationships:
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-353
     type: verifies
+  - target: ix://agent-ix/filament-specification/FR-450
+    type: verifies
 ---
 
 # TC-412: Checked-package abstraction relation node
@@ -60,6 +62,23 @@ refusal's code, cause and locus, with the vector.
 | AN-19 | AD-01 variants changing only Rust spellings, then only a frame operation identifier | Each changed body compiles to a different package value while preserving the relation node's `node_id.path` and operand row |
 | AN-20 | AD-01 with one target replaced by a different target, preserving the distinct-target occurrence pattern | Admitted; the path is unchanged and the corresponding operand-row entry names the replacement target |
 | AN-21 | A standalone package with model record `M::InputRecord { count: Integer }`, object `M::Config`, and declared operation `acceptInput(next: M::InputRecord)`; bind `next` to Rust parameter `next` with `ValueView {members: [{name: "count", rust_name: "count", view: {members: [], type: Integer}}], type: M::InputRecord}` | Admitted. Dependencies are node-id sorted as `M::Config`, `M::InputRecord`, `Integer`. RFC 8785 operand order is context `0`, nested integer `1`, enclosing record `2`; node path has operands `0`, `1`, `2`. This distinguishes recursive post-order from visiting the enclosing view type first, and the declared operation signature confirms the parameter view matches its model member. |
+
+For the following vectors bind a field, parameter and result in turn to
+`M::V` admitting only the reduced pair `1/2`. Use signed Rust fields
+`n` and `d`. Start each mutation from AN-22 and recompute dependencies
+and operand slots so the reader reaches the check under test.
+
+| Vector | Input | Expected result |
+| --- | --- | --- |
+| AN-22 | `means M::V { numerator to "n"; denominator to "d"; }`, with no preceding Integer reference | The producer adds builtin Integer if absent. The reader admits `denominator → d` then `numerator → n`, both with empty Integer views. They share one operand slot before V. |
+| AN-23 | Read `n=2, d=4` and `n=1, d=2` | Both inputs are admitted. Rule equality holds. A frame requiring unchanged fields fails on this transition. |
+| AN-24 | Return `n=1, d=0`, then independently `n=-1, d=-2` or `n=1, d=3` | Each result violates V. |
+| AN-25 | Swap only the two Rust names, with `n=2, d=4` | The mapping is valid. The quotient is now `4/2`, so this result violates V. |
+| AN-26 | Omit one required rename in source, then separately omit the entire view | Each source refuses `invalid_model_binding`/`unpreserved-model-meaning` and identifies the missing entry or clause. |
+| AN-27 | In the package leave only `numerator`, repeat `denominator`, or replace `numerator` with `other`, keeping byte order | Each refuses `invalid_model_binding`/`malformed-declaration`. |
+| AN-28 | Target the same Rust field twice, give a child the Rational type, or give an Integer child members | Each refuses `invalid_model_binding`/`malformed-declaration`. |
+| AN-29 | Reverse the two entries without changing either mapping | The reader refuses `invalid_semantic_graph` at the order check. |
+| AN-30 | Use a scalar Rational view with empty members and no record mapping | The reader preserves the scalar view and its existing capability checks. |
 
 ## Expected Results
 
