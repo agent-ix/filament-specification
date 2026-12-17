@@ -100,11 +100,14 @@ nothing else.
 - **node_id** — the structural node id of FR-322. This node has no
   `declaration`, so its path is derived as
   `[correspondence, abstraction_relation, ...operands]`. FR-322 assigns its
-  operand slots by first occurrence in the node's RFC 8785 serialization:
-  `frames[].context` targets occur first, followed by each parameter and
-  result view's `type` (recursing through its member views), then
-  `objects[].type`, each field view's `type` and its recursive member views,
-  then `populations[].population`; repeated targets reuse their first slot.
+  operand slots by first occurrence in the node's RFC 8785 serialization.
+  Within each `ValueView`, the `members` key sorts before `type`; visit its
+  member entries in array order and recursively visit each member's `view`
+  before visiting the enclosing view's `type`. The order is therefore
+  `frames[].context`, parameter-view descendants then parameter-view types,
+  result-view descendants then result-view types, object field-view descendants
+  then field-view types, `objects[].type`, and `populations[].population`.
+  Repeated targets reuse their first slot.
   The exact path and operand-row encoding is FR-451-AC-9. Its package and
   ordinal follow FR-322. No hash of the body is computed; a rebinding is a
   different checked-package value, and two checked packages are the same
@@ -179,7 +182,7 @@ object, population or operation key refuses `invalid_model_binding`/
 | FR-451-AC-6 | Recompiling an unchanged unit gives the same node id; changing one field's `rust_field` changes the compiled package. | Test (TC-412) |
 | FR-451-AC-7 | An object entry holding two `fields` entries named `version`, bound to different Rust fields, refuses `invalid_model_binding`/`conflicting-binding` naming both entries and `version`. | Test (TC-412) |
 | FR-451-AC-8 | The `population` value of an abstraction entry is the `node_id` of the FR-322 population declaration node: the P7 `counters` case and P8 `archive` case each admit the exact `relation`/`population` node, owner, empty aggregate body, self `semantic_type` and empty dependencies in `model-owner-form-vectors.json`; the enclosing relation depends on that node id. The two targets remain distinct although they share package identity and node shape. A member-type or text-literal node used in place of either target refuses `invalid_model_binding`/`malformed-declaration` at the target. | Test (TC-412) |
-| FR-451-AC-9 | For a `correspondence`/`abstraction_relation` node, its node-held `node_id.path` is exactly `["correspondence", "abstraction_relation", {"operand": 0}, ..., {"operand": n-1}]`, where `n` is the number of distinct key and recursively nested value-type targets. Resolve slots by first occurrence while reading the node in RFC 8785 serialization order: `frames[].context`, `frames[].parameters[].view.type` and recursively each view member's `view.type`, `frames[].result_view.type` and its recursive members, `objects[].type`, `objects[].fields[].view.type` and recursive members, then `populations[].population`; repeated targets reuse their first slot. This order takes precedence over structural node-id order. Changing only a Rust spelling or frame operation identifier leaves the path and operand row unchanged. Replacing a key or value-type target while preserving the distinct-target occurrence pattern leaves the path unchanged and changes the corresponding operand-row entry; adding or removing a distinct target adds or removes its operand slot. | Test (TC-412) |
+| FR-451-AC-9 | For a `correspondence`/`abstraction_relation` node, its node-held `node_id.path` is exactly `["correspondence", "abstraction_relation", {"operand": 0}, ..., {"operand": n-1}]`, where `n` is the number of distinct key and recursively nested value-type targets. Resolve slots by first occurrence in RFC 8785 serialization order: `frames[].context`; for each parameter and result view, each `members[].view` recursively before the enclosing view's `type`; for each object field view, each `members[].view` recursively before the enclosing view's `type`, then `objects[].type`; and finally `populations[].population`. The `ValueView.members` key precedes `type`, the `objects[].fields` key precedes `type`, and member entries use their array order. Repeated targets reuse their first slot. This order takes precedence over structural node-id order. The nested-record vector in TC-412 has a parameter view whose nested integer target precedes its enclosing record type target, making this order observable. Changing only a Rust spelling or frame operation identifier leaves the path and operand row unchanged. Replacing a key or value-type target while preserving the distinct-target occurrence pattern leaves the path unchanged and changes the corresponding operand-row entry; adding or removing a distinct target adds or removes its operand slot. | Test (TC-412) |
 
 ## Dependencies
 
