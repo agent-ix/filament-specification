@@ -818,7 +818,11 @@ fn tc_431_adverse_vectors_are_refused() {
             !whole.is_valid(&document),
             "{name} is refused by the schema"
         );
-        let path = patch[0]["path"].as_str().expect("patch path");
+        let path = vector
+            .get("refusal_path")
+            .and_then(Value::as_str)
+            .or_else(|| patch[0]["path"].as_str())
+            .expect("refusal or patch path");
         let patched = path.strip_suffix("/-").unwrap_or(path);
         let stage = definition(stage_definition(base["stage"].as_str().expect("stage")));
         let locations: Vec<String> = stage
@@ -3811,24 +3815,10 @@ fn statistical_verdict_wire_forms() {
     let event_false = serde_json::json!({"type": "event", "value": false});
     let schema_state = |w: &Value| witness.is_valid(w);
     let with_state = |mut w: Value| {
-        // A State is whatever the schema's State admits; reuse a published one.
-        let state = parsed(VECTORS)["positive"].as_array().unwrap().iter()
-            .find_map(|v| {
-                let mut stack = vec![v.clone()];
-                while let Some(x) = stack.pop() {
-                    match x {
-                        Value::Object(m) => {
-                            if let Some(s) = m.get("post_state") { return Some(s.clone()); }
-                            stack.extend(m.into_iter().map(|(_, v)| v));
-                        }
-                        Value::Array(a) => stack.extend(a),
-                        _ => {}
-                    }
-                }
-                None
-            })
-            .expect("a published post_state");
-        for s in w["steps"].as_array_mut().unwrap() { s["post_state"] = state.clone(); }
+        // A State is whatever the schema's State admits; use the canonical helper.
+        for (index, s) in w["steps"].as_array_mut().unwrap().iter_mut().enumerate() {
+            s["post_state"] = state(index as u32 + 1);
+        }
         w
     };
     let admitted = with_state(sample(vec![step(&send, &send, serde_json::json!([{"type": "integer", "value": "3"}])), step(&stutter, &stutter, serde_json::json!([]))], event_false.clone()));
@@ -4245,7 +4235,7 @@ fn tc_431_proved_witnessed_evidence_is_an_array_of_witness_arms() {
 #[trace("TC-431", "FR-331-AC-101")]
 fn provider_uses_one_accounting_format_without_policy_selection() {
     let schema = validator();
-    let request = positive("diagnostic-grant-request")["document"].clone();
+    let request = composed(&positive("diagnostic-grant-request"));
     assert!(schema.is_valid(&request), "v2 request admitted");
     let mut old_format = request.clone();
     old_format["contract_version"] = json!("filament.backend-provider/v1");

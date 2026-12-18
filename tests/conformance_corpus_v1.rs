@@ -1248,7 +1248,7 @@ fn conformance_corpus_v1_fixture_is_admitted_and_invalid_shapes_are_refused() {
     let schema = parsed(SCHEMA);
     jsonschema::meta::validate(&schema).expect("Draft 2020-12 schema is valid");
     assert_eq!(
-        schema["$id"], "urn:filament:conformance-corpus:v1",
+        schema["$id"], "urn:filament:conformance-corpus:v2",
         "FR-336 contract id is fixed"
     );
     let validator = compile(&schema);

@@ -36,7 +36,7 @@ fn validator() -> jsonschema::Validator {
     )
     .expect("schema JSON");
     let registry = jsonschema::Registry::new()
-        .add("urn:filament:conformance-corpus:v1", corpus)
+        .add("urn:filament:conformance-corpus:v2", corpus)
         .expect("corpus registry")
         .add("urn:filament:checked-package:v3", checked)
         .expect("checked-package registry")

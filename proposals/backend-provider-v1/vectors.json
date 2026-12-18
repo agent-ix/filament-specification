@@ -11215,7 +11215,8 @@
       "name": "linked-bound-site-on-supported",
       "base": "linked-kani-bound-site",
       "owner": "FR-331",
-      "patch": [{"op":"replace","path":"/dispositions/0/disposition","value":"supported"}]
+      "patch": [{"op":"replace","path":"/dispositions/0/disposition","value":"supported"}],
+      "refusal_path": "/dispositions/0/bound_site"
     },
     {
       "name": "linked-bound-site-with-diagnostic",

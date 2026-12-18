@@ -400,8 +400,8 @@ fn undeclared_limit_kinds_are_not_in_the_vocabulary() {
     let undeclared = strings(&vectors["undeclared"]);
     assert!(!undeclared.is_empty());
     assert!(
-        other_limit_kind_values(DEFINITION).contains("ancestor_steps"),
-        "the scan sees other objects"
+        other_limit_kind_values(DEFINITION).is_empty(),
+        "the single value-accounting definition declares no second limit vocabulary"
     );
     assert_eq!(
         undeclared_violations(DEFINITION, &undeclared),
@@ -412,12 +412,10 @@ fn undeclared_limit_kinds_are_not_in_the_vocabulary() {
 #[test]
 #[trace("TC-426", "FR-461-AC-11")]
 fn a_real_counter_in_undeclared_is_detected() {
-    let polluted: Vec<String> = ["unit_work", "work_units", "ancestor_steps", "family_steps"]
-        .map(str::to_owned)
-        .to_vec();
+    let polluted: Vec<String> = ["unit_work", "work_units"].map(str::to_owned).to_vec();
     assert_eq!(
         undeclared_violations(DEFINITION, &polluted),
-        ["work_units", "ancestor_steps", "family_steps"].map(str::to_owned)
+        ["work_units"].map(str::to_owned)
     );
 }
 
