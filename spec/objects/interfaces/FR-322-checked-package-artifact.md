@@ -1484,10 +1484,12 @@ A frame body refusal, meaning-join or canonical-order
   The `float` schedule is selected exactly for a top-level operand pair of one
   float type (`Float32` against `Float32`, or `Float64` against `Float64`). It
   carries no conversion target on either operand, no unit rows and no enum
-  members, and it means FR-149 "Selected schedules": `numericEqual` over the
-  two operands, charging `ieee.operands` and `ieee.result-retain`, with
-  `not_equal` its negation. A float leaf inside a composite stays one planned
-  pair of the `plan` schedule. A top-level pair of one float type under `plan`,
+  members, and it means FR-149's `numericEqual` relation over the two
+  operands, with `not_equal` its negation. Scalar comparison work is covered by
+  the enclosing `evaluation.span`; the Boolean result is gated by
+  `result-retention`. No IEEE-specific event is added. A float leaf inside a
+  composite stays one planned pair of the `plan` schedule. A top-level pair of
+  one float type under `plan`,
   and `float` over any other pair (a composite holding a float leaf, a pair of
   two different float types, or a non-float pair), refuses
   `invalid_package`/`invalid-value` at `schedule`.
