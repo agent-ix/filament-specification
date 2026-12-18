@@ -341,7 +341,7 @@ because `|D|` exceeds one draw value: `Text[0, 13]` under `unicode-scalars`
 has more than `2^256` members and is drawn like `Text[0, 2]`.
 
 **Resource bound.** The work of a Text root is charged to the run's
-`filament.value.accounting/v1` meter before it is allocated, so a valid
+`filament.value.accounting/v2` meter before it is allocated, so a valid
 declared `max`, however large, bounds no memory or time the caller did not
 fund. Preparing the root's domain, before the run's first case, charges one
 `work_units` per cell of its count table, whole, before the table exists.

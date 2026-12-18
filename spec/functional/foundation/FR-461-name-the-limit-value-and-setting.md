@@ -119,10 +119,10 @@ setting.
    names the remedy, the plan-declared capture binding, so Behavior 3 and 4 do
    not apply to it.
    The statistical worker count `statistical.workers` (FR-408 "Workers") is a resource choice, not a limit: it takes no limit row and no limit name, and no limit outcome names it. It is a request setting that the library and analysis operation's `--limit statistical.workers=<n>` accept as a positive integer and the analysis request carries as the statistical request's `workers`; the value 0 is refused with `invalid_runtime_input`/`invalid-value` (FR-408-AC-16). Replay does not run a statistical request and does not carry this setting. The other worker counts are not registered here.
-6. **Execution budgets name their counter and policy.** An `incomplete` execution
-   outcome names its selected `filament.value.accounting/v2` or
-   `filament.value.accounting/v2` counter, for example
-   `work_units`, as its limit. A counter of the evaluation meter, one of the
+6. **Execution budgets name their counter and setting.** An `incomplete`
+   execution outcome names the single `filament.value.accounting/v2` counter,
+   for example `work_units`, as its limit. A counter of the evaluation
+   account, one of the
    eleven `ScalarLimits` counters (`integer_bits`, `decimal_digits`,
    `scale_expansion`, `text_input_bytes`, `text_scalars`,
    `normalized_scalars`, `unit_edges`, `value_occurrences`, `work_units`,
@@ -130,8 +130,8 @@ setting.
    for example `accounting.work_units`, and that one name raises the budget
    at every entry point. The counters of the other accounting limit objects
    are stage limits and take their stage's dotted name under Behavior 2:
-   `PopulationAdmissionLimitsV1`'s as `admission.<counter>` and
-   `ModelNormalizationLimitsV1`'s as `model.<counter>`, for example
+   `PopulationAdmissionLimits` counters use `admission.<counter>` and
+   `ModelNormalizationLimits` counters use `model.<counter>`, for example
    `admission.work_units` and `model.work_units`. So two independent counters
    that share a counter name have two setting names, and every setting name,
    of a stage, an engine or an execution budget, is dotted. The backend-provider
@@ -145,15 +145,14 @@ setting.
    bytes are cumulative for that request; candidates are per expansion.
    A diagnostic denial reports its actual configured cap and denied charge
    under that owner and never settles the verdict incomplete. This does not
-   alter ordinary execution or engine limit outcomes above. The selected
-   accounting identity is explicit in the request and resulting evidence; it
-   selects one ordered schedule and is not inferred from counter values,
-   charge amounts or evidence contents. A reader that does not support the
-   selected identity refuses before execution. V2 preserves all eleven
-   `ScalarLimits` counters, units, aggregation rules and setting names from
-   v1 while versioning the ordered logical event schedule and stop
-   observations. A v1 identity continues to select the v1 schedule and
-   evidence interpretation. The definition and independent vectors are
+   alter ordinary execution or engine limit outcomes above. There is no
+   accounting selector, request default, inference from a missing member, or
+   policy join: the required checked-package binding and each versioned
+   carrier identify the one schedule. The prior accounting wire format is
+   unknown and refuses before execution; no charge-point fallback exists. The
+   definition specifies all eleven `ScalarLimits` names, types, aggregation,
+   overflow behavior, defaults and setting names; the independent vectors
+   specify expected event prefixes and stop records. The definition and vectors are
    [value-accounting.md](../../../proposals/filament-v1/definitions/value-accounting.md)
    and
    [value-accounting-stop-vectors.json](../../../proposals/filament-v1/definitions/value-accounting-stop-vectors.json).
@@ -171,20 +170,20 @@ setting.
 | FR-461-AC-2 | For each stage limit, an input that exceeds its default is rerun with that limit raised through the library setter and through `--limit <name>=<value>` where those entry points expose it; for each setting replay consumes, the corresponding replay request's `stage_limits` entry raises the recompile or replay bound and the replay succeeds with the same verdict. | Test (TC-426) |
 | FR-461-AC-3 | During replay, each `stage_limits` setting permitted by FR-323-AC-8 is applied only to the recompile stage, package emission, accounting meter or replay checker that consumes it; a consumed bound with no entry runs at its published default. This criterion applies only where the selected stage or checker consumes the setting; an entry outside FR-323-AC-8 refuses under FR-461-AC-14. | Test (TC-426) |
 | FR-461-AC-4 | An unknown setting name, or a setting name naming a depth, given to `--limit` or to a replay request's `stage_limits` refuses before any stage runs and names the argument. | Test (TC-426) |
-| FR-461-AC-5 | An `incomplete` execution outcome names its `filament.value.accounting/v2` counter as its limit and, for a `ScalarLimits` counter, `accounting.<counter>` as its setting, such as `accounting.work_units`, and raising that setting through each entry point lets the same run complete; a request carrying both `ScalarLimits` and `PopulationAdmissionLimitsV1` that exhausts population admission's `work_units` names the setting `admission.work_units`, and raising `accounting.work_units` does not let it complete. | Test (TC-426) |
+| FR-461-AC-5 | An `incomplete` execution outcome names its `filament.value.accounting/v2` counter as its limit and, for a `ScalarLimits` counter, `accounting.<counter>` as its setting, such as `accounting.work_units`, and raising that setting through each entry point lets the same run complete; a request carrying both `ScalarLimits` and `PopulationAdmissionLimits` that exhausts population admission's `work_units` names the setting `admission.work_units`, and raising `accounting.work_units` does not let it complete. | Test (TC-426) |
 | FR-461-AC-6 | An analysis engine item stopped at an engine limit, such as the model checker's state count, settles `incomplete` naming the limit, its value and its dotted setting name, such as `model_check.max_states`; raising that setting through the library setter and the analysis operation's `--limit` entry lets the same item finish. This does not require replay to rerun the analysis engine item. | Test (TC-426) |
 | FR-461-AC-7 | A byte-emitting lifecycle operation with an `output_bytes` limit reports the operation's `*.output_bytes` setting when the next emitted byte would exceed the configured bound, returns no partial output, succeeds at the exact output length including its terminating newline, and accepts the same bound through its typed limits field and the CLI settings operation. | Test (TC-930) |
 | FR-461-AC-8 | A backend-provider `LimitReached` cause for an exhausted execution budget with `limit` `work_units` and `setting` `accounting.work_units` validates against the provider schema; the same cause with `setting` `work_units` fails it. | Test (TC-426) |
 | FR-461-AC-9 | Every event named by the single schedule's stop vectors is declared in its closed event-kind table; the independent vectors carry the `filament.value.accounting/v2` identity and expected paid prefix. | Test (TC-426) |
 | FR-461-AC-10 | A stop vector event absent from the closed event-kind table is refused, and a stop using the former accounting format is refused as unknown before execution; there is no charge-point fallback. | Test (TC-426) |
-| FR-461-AC-11 | The eleven `ScalarLimits` counter spellings the `filament.value.accounting/v2` Limit object lists, in field order, equal the spellings of the published list `value-accounting-limit-kind-vectors.json`, which is the `ScalarLimits` counter vocabulary only (the `limit_kind` values of `PopulationAdmissionLimitsV1` and `ModelNormalizationLimitsV1` are not part of it); a spelling that is not a `ScalarLimits` counter, such as `unit_work` or `accounting.work_units`, is absent from the Limit object, from the published list and from every `limit_kind` the definition names, and a one-sided change fails the comparison. A conforming kernel's test compares its `LimitKind::ALL` `as_str()` set with `VALUE_ACCOUNTING_LIMIT_KIND_VECTORS` and requires each undeclared entry to fail `from_code`. | Test (TC-426) |
+| FR-461-AC-11 | The eleven `ScalarLimits` counter spellings the `filament.value.accounting/v2` Limit object lists, in field order, equal the spellings of the published list `value-accounting-limit-kind-vectors.json`, which is the `ScalarLimits` counter vocabulary only (the `limit_kind` values of `PopulationAdmissionLimits` and `ModelNormalizationLimits` are not part of it); a spelling that is not a `ScalarLimits` counter, such as `unit_work` or `accounting.work_units`, is absent from the Limit object, from the published list and from every `limit_kind` the definition names, and a one-sided change fails the comparison. A conforming kernel's test compares its `LimitKind::ALL` `as_str()` set with `VALUE_ACCOUNTING_LIMIT_KIND_VECTORS` and requires each undeclared entry to fail `from_code`. | Test (TC-426) |
 | FR-461-AC-12 | When the CLI is given `--limit statistical.workers=4` for an analysis operation, the statistical request carries `workers` 4 and no limit row or `limit-reached` outcome names `statistical.workers`; given `--limit statistical.workers=0` it refuses with `invalid_runtime_input`/`invalid-value`. | Test (TC-426) |
 | FR-461-AC-13 | For every setting listed in FR-323-AC-8, a replay request's `stage_limits` entry changes only the corresponding recompile-stage, package-emission, accounting or replay-checker bound and preserves the supplied value; an omitted `accounting.*` entry retains its explicit `accounting_limits` member, and every other bound without an entry retains its published default. `replay.input_bytes` is supplied to the replay reader separately and is not a `stage_limits` entry. | Test (TC-426) |
 | FR-461-AC-14 | A replay request whose `stage_limits` contains an engine-only setting replay does not consume, such as `exact_prob.max_states` or, for a replay with no zone certificate to re-check, `certificate_check.max_certificate_bytes`, or a setting unavailable to replay, such as `format.output_bytes`, refuses before replay work and names the exact entry; it does not silently ignore the entry or substitute a different bound. | Test (TC-426) |
 | FR-461-AC-15 | A task item omitting `temporal.limits.max_check_work` uses 100000 work units; explicitly setting 100000 gives the same effective bound and outcome. An explicit positive bound admitted by the library limits type, the task request or the analysis operation's `--limit zone_check.max_check_work=<n>` is used as supplied, including a value above 100000, and zero is refused before proof work. A stop at this bound names `max_check_work`, its effective value and `zone_check.max_check_work`; changing it does not change `zone_check.max_task_product_work` or `plan_search.max_check_work`. | Test (TC-426) |
 | FR-461-AC-16 | A `ModelGraph` replay whose evidence carries a valid zone certificate, with `certificate_check.max_certificate_bytes` 1 in its `stage_limits`, settles `Stopped` naming the limit `max_certificate_bytes`, the value 1 and the setting `certificate_check.max_certificate_bytes`, as the direct check under the same bound does, and certifies nothing; with the bound at the bytes the check charges it reproduces, and with `certificate_check.max_working_bytes` or `certificate_check.max_rank` in `stage_limits` it refuses before replay work naming the entry. | Test (TC-426) |
-| FR-461-AC-17 | A funded runtime snapshot charges its requested retained projection bytes cumulatively to `projection_bytes` before each `Reserve { bytes: B }` allocation or copy: a funded projection preserves every requested field, and an unavailable `projection.retain` charge returns `incomplete { limit_kind: projection_bytes, consumed, next_charge: B, charge_point: projection.retain }` before that reservation, leaving all meter counters unchanged. `projection_bytes` is cumulative, and zero refuses every positive-byte charge. `ScalarLimits` requires an explicit `projection_bytes` member and supplies no field-level default. At the FSL native run-request boundary, an omitted `call.accounting.projection_bytes` uses `u64::MAX`. For replay, `accounting_limits.projection_bytes` is the base, and a replay `stage_limits` entry `accounting.projection_bytes=B` replaces it with B before the meter is constructed. Each resolved effective bound reaches the meter. | Test |
-| FR-461-AC-18 | The single `filament.value.accounting/v2` schedule carries the eleven `ScalarLimits` counter names/types, aggregation, overflow behavior, defaults and setting names defined by its vectors. Requests and evidence use that schedule's event descriptors and public stop records without a policy selector or inference from omitted members. The prior accounting format string is unknown and refuses before execution. | Test (TC-426) |
+| FR-461-AC-17 | A funded runtime snapshot charges requested retained projection bytes cumulatively to `projection_bytes` before each `Reserve { bytes: B }` allocation or copy. A successful reservation preserves the requested field; a denied reservation returns an accounting stop with cause `limit-denied`, event `projection-retention`, counter `projection_bytes`, setting `accounting.projection_bytes`, the exact consumed snapshot and next charge B, before allocation/copy. Zero refuses every positive-byte reservation. `ScalarLimits` requires all eleven fields in its wire object; the caller API resolves an omitted member to `u64::MAX`. Replay `accounting_limits` is the base, and a permitted `stage_limits` override replaces it before account construction. | Test (TC-426 LS-14) |
+| FR-461-AC-18 | A request using the former accounting format string is refused as `unknown-format` before execution. A v2 request with no selector, an extra `accounting_policy` member or an incomplete inference-only limit object is refused at its closed request/schema boundary; a valid request uses the eleven required fields and event schedule in `value-accounting.md`. Vector-derived paid prefixes, simultaneous-denial counter, cancellation slot, overflow result, stage labels and counter vocabulary agree with the normative definition; a changed setting name, aggregation rule, default or field order fails comparison. | Test (TC-426 LS-09, LS-15) |
 
 ## Dependencies
 

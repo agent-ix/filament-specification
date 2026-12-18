@@ -2229,6 +2229,24 @@
         {"properties": {"cause": {"const": "cancelled"}}, "required": ["limit"], "not": {"anyOf": [{"required": ["counter"]}, {"required": ["configured_bound"]}, {"required": ["setting"]}, {"required": ["next_charge"]}, {"required": ["attempted"]}]}},
         {"properties": {"cause": {"const": "injected-denial"}}, "not": {"anyOf": [{"required": ["counter"]}, {"required": ["configured_bound"]}, {"required": ["setting"]}, {"required": ["next_charge"]}, {"required": ["attempted"]}, {"required": ["limit"]}]}}
       ],
+      "allOf": [
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "integer_bits"}}}, "then": {"properties": {"setting": {"const": "accounting.integer_bits"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "decimal_digits"}}}, "then": {"properties": {"setting": {"const": "accounting.decimal_digits"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "scale_expansion"}}}, "then": {"properties": {"setting": {"const": "accounting.scale_expansion"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "text_input_bytes"}}}, "then": {"properties": {"setting": {"const": "accounting.text_input_bytes"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "text_scalars"}}}, "then": {"properties": {"setting": {"const": "accounting.text_scalars"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "normalized_scalars"}}}, "then": {"properties": {"setting": {"const": "accounting.normalized_scalars"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "unit_edges"}}}, "then": {"properties": {"setting": {"const": "accounting.unit_edges"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "value_occurrences"}}}, "then": {"properties": {"setting": {"const": "accounting.value_occurrences"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "work_units"}}}, "then": {"properties": {"setting": {"const": "accounting.work_units"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "result_units"}}}, "then": {"properties": {"setting": {"const": "accounting.result_units"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "projection_bytes"}}}, "then": {"properties": {"setting": {"const": "accounting.projection_bytes"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "live_occurrences"}}}, "then": {"properties": {"setting": {"const": "evaluation.live_occurrences"}}}},
+        {"if": {"required": ["event"], "properties": {"event": {"properties": {"kind": {"const": "projection-retention"}}, "required": ["kind"]}}}, "then": {"properties": {"counter": {"const": "projection_bytes"}}, "required": ["counter"]}},
+        {"if": {"required": ["event"], "properties": {"event": {"properties": {"kind": {"const": "result-retention"}}, "required": ["kind"]}}}, "then": {"properties": {"counter": {"const": "result_units"}}, "required": ["counter"]}},
+        {"if": {"required": ["event"], "properties": {"event": {"properties": {"kind": {"const": "live-occurrence"}}, "required": ["kind"]}}}, "then": {"properties": {"counter": {"const": "live_occurrences"}}, "required": ["counter"]}},
+        {"if": {"required": ["event"], "properties": {"event": {"properties": {"kind": {"enum": ["evaluation.span", "evaluation.call", "dispatch.select", "evaluation.collection-visit", "evaluation.member-test", "evaluation.child-pair", "reference.lookup", "reference.deref", "reference.navigate", "reference.population-visit", "reference.unit-edge", "reference.reaches-node", "reference.adjacency", "reference.temporal-visit", "reference.frame-write", "reference.frame-redefines-link", "model.candidate", "search.state-discover", "search.edge-commit", "search.candidate-attempt", "route.automaton-state", "route.witness-sample", "route.witness-member", "route.walk-step", "route.relation-tuple", "route.task-expansion", "route.plan-invocation", "route.policy-read", "route.frontier-comparison", "route.goal-objective", "route.certificate-check", "route.monitor-step", "sampler.trace-step", "sampler.draw", "sampler.counted-sample", "sampler.regenerative-step", "checker.declaration", "checker.certificate", "checker.plan", "plan.key-storage", "stage.work", "solver.iteration", "replay.event", "bulk.capacity-grant", "bulk.compute-grant"]}}, "required": ["kind"]}}}, "then": {"properties": {"counter": {"$ref": "#/$defs/DiagnosticScalarKind"}}, "required": ["counter"]}}
+      ],
       "additionalProperties": false
     },
     "DiagnosticUndefinedEvaluation": {

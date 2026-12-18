@@ -29,7 +29,7 @@ whenever a limit, a deadline or a cancellation stops it first.
 ## Inputs
 
 The plan space (FR-800); the request's planner limits, deadline and
-cancellation; the evaluation meter's `filament.value.accounting/v1` limits.
+cancellation; the evaluation meter's `filament.value.accounting/v2` limits.
 
 ## Outputs
 
@@ -102,7 +102,7 @@ The settings are distinct from the verification planner's
 - Every expression evaluation the search or the checker performs (the
   model's operations, clauses and invariants, the policy clauses, the goal
   and the objective) SHALL charge the evaluation meter, whose limits are the
-  eleven `ScalarLimitsV1` counters with the settings `accounting.<counter>`
+  eleven `ScalarLimits` counters with the settings `accounting.<counter>`
   (FR-461 Behavior 6). A meter is built fresh for each request.
 - A denied charge SHALL stop the search. The stop is `incomplete` with
   cause `limit-reached{limit, value, setting}` naming the member or counter,

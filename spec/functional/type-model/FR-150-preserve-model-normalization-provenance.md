@@ -135,8 +135,8 @@ affects serialization only; it never changes a declaration key or resolves
 semantic ambiguity.
 
 Normalization and later conformance share the one operation-owned meter under
-`ModelNormalizationLimitsV1` of the selected
-`filament.value.accounting/v1` definition at its named record, fact, cycle-check,
+`ModelNormalizationLimits` of the selected
+`filament.value.accounting/v2` definition at its named record, fact, cycle-check,
 redefinition-check, conflict-check and declaration charge
 points. `derivation_facts` counts the retained facts, not the path-form
 facts of their expansion, and each direct supertype edge is charged once,
@@ -156,7 +156,7 @@ reports a refusal ends checking. Exhaustion ends checking as
 | FR-150-AC-5 | Conflicting derivations report both rule paths and expose no chosen effective member. | Test (TC-195) |
 | FR-150-AC-6 | Diamond paths reaching one original declaration collapse to one effective member with one inherit fact per direct parent, whose expansion lists every path, | Test (TC-195) |
 | FR-150-AC-7 | Declaration keys are fixed by the domain package identity and IR node identity: two documents of one package with equal nodes yield equal effective declaration identities and equal effective views. | Test (TC-195) |
-| FR-150-AC-8 | A normalization run at its exact `ModelNormalizationLimitsV1` bound completes, and the one-less run is incomplete at the named charge point. | Test (TC-195) |
+| FR-150-AC-8 | A normalization run at its exact `ModelNormalizationLimits` bound completes, and the one-less run is incomplete at the named charge point. | Test (TC-195) |
 | FR-150-AC-9 | An admitted scalar without a phase-2 qualify rule remains retrievable by its byte-identical original key and origin, with no scalar qualify fact, effective entry or extra effective-declaration charge; all effective/fact-origin keys belong to the retained intake inventory. | Test |
 | FR-150-AC-10 | Transfer from structural normalization to checked-fact admission and conformance preserves the same model counters; a denied next charge follows no work and exposes no validated effective view or unfinished-stage failure, including failures already collected from another selected model. | Test |
 | FR-150-AC-11 | A walk following n supertype edges admits at ancestor_steps=n; at n-1 it returns exactly incomplete(ancestor_steps,n-1,n-1,1,model.ancestor-edge), and zero denies its first edge. An unavailable owning work charge wins before a simultaneous edge denial; previously admitted axis work is never refunded. | Test |

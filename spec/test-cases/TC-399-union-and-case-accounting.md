@@ -13,7 +13,7 @@ relationships:
 
 ## Description
 
-Record the exact `filament.value.accounting/v1` charges of union construction and
+Record the exact `filament.value.accounting/v2` charges of union construction and
 of `case` evaluation, and the work limit at which each first stops.
 
 ## Test Procedure

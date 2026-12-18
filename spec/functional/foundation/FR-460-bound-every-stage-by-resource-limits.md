@@ -59,7 +59,7 @@ format reader and writer.
 4. **Reaching a limit is a stated outcome.** A stage limit settles as
    `stage_limit_exceeded` (FR-272), and an execution budget as
    `incomplete { limit_kind, ... }` at the denied charge
-   (`filament.value.accounting/v1`). Each names the limit, its value and its
+   (`filament.value.accounting/v2`). Each names the limit, its value and its
    setting (FR-461). A host stack exhaustion is never an outcome, because no
    stage reaches one.
 5. **Every limit has a published default.** A limit the caller does not

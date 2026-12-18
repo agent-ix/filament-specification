@@ -1,0 +1,13 @@
+{
+  "format": "filament.native-runtime/v2",
+  "schema": "native-runtime-v2.schema.json",
+  "positive": {
+    "contract_version":"filament.native-runtime/v2",
+    "request_id":"accounting-format-positive",
+    "package":{"contract_version":"filament.checked-package/v3","accounting_policy":"filament.value.accounting/v2","name":"example"},
+    "state_environment":{},
+    "limits":{"accounting":{"integer_bits":"18446744073709551615","decimal_digits":"18446744073709551615","scale_expansion":"18446744073709551615","text_input_bytes":"18446744073709551615","text_scalars":"18446744073709551615","normalized_scalars":"18446744073709551615","unit_edges":"18446744073709551615","value_occurrences":"18446744073709551615","work_units":"18446744073709551615","result_units":"18446744073709551615","projection_bytes":"18446744073709551615"}}
+  },
+  "former_format": "filament.native-runtime/v1",
+  "forbidden_selector": "accounting_policy"
+}

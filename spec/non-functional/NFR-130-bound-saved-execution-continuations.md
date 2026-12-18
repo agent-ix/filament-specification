@@ -8,8 +8,6 @@ relationships:
     type: constrains
   - target: ix://agent-ix/filament-specification/FR-331
     type: constrains
-  - target: ix://agent-ix/filament-specification/TC-2131
-    type: verifies
 ---
 # NFR-130: Bound saved execution continuation memory
 

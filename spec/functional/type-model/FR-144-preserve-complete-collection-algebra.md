@@ -261,7 +261,7 @@ Evaluation completes `c` and then `i`, left before right, and the first stopped
 operand propagates with the other not evaluated (FR-143). Selection then
 charges one `collection.element` (one work unit) and one
 `collection.result-retain` with `result_units += occ(result)` under
-`filament.value.accounting/v1`. A map entry is located by its key's canonical
+`filament.value.accounting/v2`. A map entry is located by its key's canonical
 key and makes no `collection.member-walk` or `collection.member-test` charge.
 
 The checked package records a sequence, ordered-set or map index as one
@@ -401,7 +401,7 @@ canonical encoding of each kind.
 ## Collection charges
 
 Every collection construction, membership comparison and result retention is
-metered by the `filament.value.accounting/v1` collection family. A collection
+metered by the `filament.value.accounting/v2` collection family. A collection
 constructor expression such as `set[e1, ..., en]` charges, in this order:
 
 1. For each `i` from 1 to `n`: `collection.element` (one work unit), then the

@@ -418,7 +418,7 @@ over the magnitudes in the unit `u`, with no unit edge, in these steps:
    `u`.
 
 Each addition charges the unit addition schedule with the carrier as its
-target (`filament.value.accounting/v1` "Collection sum schedule"): two
+target (`filament.value.accounting/v2` "Collection sum schedule"): two
 `unit.identity-read`, no `unit.edge`, one `unit.rational-arithmetic`,
 `unit.target-domain` sized for `C` as a conversion into `C` is sized, the
 uncharged membership decision, then `unit.result-retain`.
@@ -447,7 +447,7 @@ result unit of FR-322 "Quantity integer power", a compound unit for every
 `n`, and it lowers to `filament.op.quantity.pow` (FR-322).
 All identity reads, traversed edges, exact rational operations, target-domain
 checks and result retention use the named points in
-`filament.value.accounting/v1`, in its unit schedule: operand identity reads, then
+`filament.value.accounting/v2`, in its unit schedule: operand identity reads, then
 the runtime undefined conditions, then every edge charge, then the rational
 events, then the target domain and result retention.
 

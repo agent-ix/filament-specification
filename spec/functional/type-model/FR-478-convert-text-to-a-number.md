@@ -66,7 +66,7 @@ mode. Every text that is not a number in the grammar has no value.
   `convert<Rational>(e)` is therefore `invalid_syntax`/`unexpected-token` at
   parse and reaches no type check. The unbounded targets are reached only by a
   checked package or a kernel caller that builds the semantic type directly.
-- The selected `filament.value.accounting/v1` limits.
+- The selected `filament.value.accounting/v2` limits.
 
 ## Outputs
 
@@ -249,7 +249,7 @@ are evaluation outcomes that propagate, and none of them refuses linking.
 
 ### Accounting
 
-Under `filament.value.accounting/v1` the conversion SHALL charge, in this order:
+Under `filament.value.accounting/v2` the conversion SHALL charge, in this order:
 
 1. `text.input-bytes` and `text.decode-scalars` for its operand.
 2. For a `Text[..]` operand under `nfc`, `nfd`, `nfkc` or `nfkd`,

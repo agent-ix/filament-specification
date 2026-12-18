@@ -103,7 +103,7 @@ it unchanged (FR-322). The same exact imported owner and declaration retain the
 same ids across otherwise different packages; an unrelated package edit cannot
 rename them. Neither id is a local name,
 source position or caller-computed assertion. Under
-`filament.value.accounting/v1`, text normalization charges the named input,
+`filament.value.accounting/v2`, text normalization charges the named input,
 normalization and result points before publishing a value; exhaustion is
 incomplete, not a truncated string.
 

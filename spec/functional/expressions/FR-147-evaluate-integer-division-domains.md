@@ -98,10 +98,10 @@ mathematical integers. That provider disposition is not an evaluator outcome.
 `div` and `rem` are each a single-result operation charged at exactly
 `integer-division.operands`, `integer-division.arithmetic`,
 `integer-division.domain` and `integer-division.result-retain`, in that order,
-with the measures defined by `filament.value.accounting/v1`. `mod` is a single-result operation charged at exactly
+with the measures defined by `filament.value.accounting/v2`. `mod` is a single-result operation charged at exactly
 `integer-modulus.operands`, `integer-modulus.arithmetic`,
 `integer-modulus.domain` and `integer-modulus.result-retain`, in that order,
-with the measures defined by `filament.value.accounting/v1`. For `div`/`rem` and
+with the measures defined by `filament.value.accounting/v2`. For `div`/`rem` and
 `mod`, the zero-divisor undefined check follows the operands charge and
 precedes the arithmetic charge; an undefined outcome makes no later charge.
 

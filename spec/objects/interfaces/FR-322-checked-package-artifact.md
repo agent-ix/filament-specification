@@ -3400,7 +3400,7 @@ constraints ("Reference conformance" below).
    published `acme/orders` and `acme/shapes` fixtures alike). Admission is as
    FR-322-AC-32 states. The read's refusal is the first refusal
    in FR-154's report order, with its own code, cause and loci, at stage
-   `package_read`. The caller supplies `ModelNormalizationLimitsV1` among the
+   `package_read`. The caller supplies `ModelNormalizationLimits` among the
    reader's limits, and an exhausted one is the read's `incomplete` result.
 2. **Declaration lookup.** A declaring node carries its `ModelOwner` as
    `owner`, and the owner join has already joined that owner
@@ -8195,6 +8195,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-677 | The required census accounts for every admitted population of a standalone temporal clause or a state constraint at its exact occurrence and distinguishes finite from unbounded declarations. Deleting a population from the census, deleting the census group, or removing a required bound link while keeping its finite declaration refuses. Changing a census declaration to unbounded in every occurrence and removing its links admits when all other joins hold, recording a different package contract. An invariant and a constraint with equal conditions have separate bound groups and authority. The constraint has no FR-825 requirement record. | Test |
 | FR-322-AC-682 | For a state constraint anchored at `Base`, declare four populations: one over `Base`, one over its subtype `Child`, a mixed population over `EarlierUnrelated` and sibling `Other`, and one over `EarlierUnrelated` alone. Give the first two populations maximum one and leave the other two unbounded. In the mixed population, `EarlierUnrelated` has the smallest original member identity and only `Other` covers a concrete type `Both` that conforms to `Base`. For a condition with no population reads, the admitted census has exactly the two finite populations and the mixed population, with their original model and population identities and maxima in declaration-key order. Omitting any of the three refuses at the applicable `domains` list. The `bounds` list is empty. When the admitted condition also walks or names the population over `EarlierUnrelated` alone, the census includes it once under the same ordering rule and the `bounds` list remains empty. | Test |
 | FR-322-AC-683 | The state-constraint bound-link vector below admits an anchor-only finite entry without a link and a condition-read finite entry with a link. It refuses an extra anchor-only link, a missing condition-read link, and conflicting maxima for the same original population pair at the specified member or list. | Test |
+| FR-322-AC-684 | The sole `filament.checked-package/v3` schema requires root `accounting_policy` equal to `filament.value.accounting/v2`; a missing or foreign fixed binding and an `execution_accounting` lock selector refuse. The prior `/v2` contract string is unknown, with no fallback. The fixed binding never selects or negotiates an accounting policy. | Test (TC-2130) |
 | FR-322-AC-678 | With distinct emitting-unit and selected-model identities, all admitted executable candidate body and guard handles receive their checker name, including a body with no terms. The typed read gives the selected body or guard's original location, and base and override produce different results. Deleting all term rows of a body or guard with terms refuses at `/checked_term_data/body_locations` and names the handle and its independently stored name. Wrong handles, swapped names, extra rows and duplicate term keys refuse. A foreign body reaches an emitting-package application twice and shares it with another function. All three visits require distinct rows and retain their owners' ranks and paths. A dependency listed beside that edge and a reference to an application with a third package key each contribute no visit to that body. Removing an eligible visit refuses even with the excluded dependencies present. | Test |
 | FR-322-AC-679 | In the two-variable `Braking` model, the source and package reads return the same node, role, ordinal and construct region for each rational-zero use in `Moving`'s invariant and rate of `a`, the guard and first reset value of its sole authored transition, and `Stopped`'s invariant and both rates. The ordinals are distinct within each construct and increase in the listed slot order. | Test |
 | FR-322-AC-680 | Remove the highest-ordinal rational-zero occurrence of that `Braking` package from both the node's occurrences and the source map. With the remaining occurrence keys still valid, the selected hybrid read refuses with `hybrid-occurrence-count` for the rational-zero node in `Stopped`, expected three and observed two. | Test |
@@ -8302,18 +8303,6 @@ different expression ids. This structural identity and strict-reader rule
 belongs to the later FSL reader qualification route.
 
 Verification: Test (TC-1767-CP-02..CP-03; FSL reader route).
-
-### FR-322-AC-684
-
-The checked-package contract and schema use the single accounting mechanism
-under `filament.checked-package/v3`. The former `/v2` string is unknown. The
-required root `accounting_policy` is exactly `filament.value.accounting/v2` and
-binds the package to the one accounting definition; it never selects or
-negotiates accounting. No package/request policy join or
-`execution_accounting` lock row exists. The schema refuses a missing or foreign
-root binding and any lock selector.
-
-Verification: Test (TC-2130).
 
 ## Dependencies
 

@@ -30,7 +30,7 @@ typed model relationships and inheritance is owned by
 closed population binding keeps this requirement's semantics (the start is not
 reached without an edge, and a self-loop or a cycle returning to the start
 reaches it), with conformance to the edge owner, most-specific-type identity and
-the `graph.*` charges defined there and by `filament.value.accounting/v1`.
+the `graph.*` charges defined there and by `filament.value.accounting/v2`.
 
 ## Acceptance Criteria
 

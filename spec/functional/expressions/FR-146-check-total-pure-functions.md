@@ -99,7 +99,7 @@ scrutinee value's active member, binds that member's payload positionally to
 the arm's bound identifiers exactly as a union value's payload is read under
 FR-143, and evaluates that arm's body, whose outcome is the `case`
 expression's outcome. Selecting the arm and binding its payload make no
-`filament.value.accounting/v1` charge: a `case` charges exactly its scrutinee's
+`filament.value.accounting/v2` charge: a `case` charges exactly its scrutinee's
 charges and then its selected arm body's charges, and an unselected arm body
 is neither evaluated nor charged.
 
@@ -557,7 +557,7 @@ checking stage, the limit, its value, its setting
 node that could not proceed. It is never an `ill_typed`, `undefined_expression`
 or admission verdict, and a host stack exhaustion is never an outcome.
 
-Each call charges `function.call` under `filament.value.accounting/v1` before its
+Each call charges `function.call` under `filament.value.accounting/v2` before its
 arguments are bound. Arguments are evaluated left to right before that charge.
 Execution fuel is the `work_units` limit. Its exhaustion is
 `incomplete { limit_kind: work_units, ... }` at the denied point, and the

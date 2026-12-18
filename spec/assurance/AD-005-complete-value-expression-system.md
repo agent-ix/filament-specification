@@ -55,7 +55,7 @@ There is no installed-tool or backend default.
 
 | Semantic selection | Closed complete-V1 definition |
 | --- | --- |
-| Scalar resource accounting | `filament.value.accounting/v1` |
+| Scalar resource accounting | `filament.value.accounting/v2` |
 | Derived compound-unit value identity | `filament.value.compound-unit/v1` |
 | Normative scalar rule closure | `filament.value.complete.rules/v1` |
 | Unicode normalization tables | `filament.value.text.unicode-17.0.0/v1` |

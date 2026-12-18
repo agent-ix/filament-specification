@@ -294,8 +294,8 @@ causes in all three and its payload keys in both rows. Parse the `invalid_render
 `value-accounting.md` to state FR-272-AC-19's `stage` rule. Parse
 `proposals/filament-v1/definitions/value-accounting-stage-vectors.json` and
 require every row's limits type, charge-record stage and accounting contract
-to agree with those documents. In particular, `ScalarLimitsV1` retains
-`value-evaluation` and `filament.value.accounting/v1`, independently of the
+to agree with those documents. In particular, `ScalarLimits` retains
+`value-evaluation` and `filament.value.accounting/v2`, independently of the
 observing producer stage. Preserve the existing `model-normalization` and
 `population-admission` mappings. Parse
 the rows of FR-272-AC-11's twelve codes in both documents and require each to
@@ -309,11 +309,11 @@ table to hold exactly one row for each FR-271-AC-6 code. Require both
 FR-272-AC-12's labels-before-path precedence; require the catalog's payload
 value spellings to hold FR-272-AC-13's domain forms and widths, the flag order
 FR-148 names and the labels in the row's order; and require FR-044,
-`filament.value.accounting/v1` and the catalog to state FR-044-AC-10's
+`filament.value.accounting/v2` and the catalog to state FR-044-AC-10's
 evaluation-time refusals and `sum` carve-out, with FR-145 keeping a non-member
 `sum` seed or prefix a located undefined outcome; and require FR-140 and the
 decimal, unit-target and integer-target membership sentences of
-`filament.value.accounting/v1` to carry the same `sum` carve-out on
+`filament.value.accounting/v2` to carry the same `sum` carve-out on
 `decimal_out_of_domain` and the unit target refusals (FR-140-AC-5).
 Validate a Diagnostic entry carrying each of `type-mismatch`,
 `missing-selection`, `unsupported-selection`, `wrong-selection-role`,

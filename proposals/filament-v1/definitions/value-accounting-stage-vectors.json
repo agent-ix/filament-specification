@@ -5,13 +5,13 @@
     "accounting_contract": "filament.value.accounting/v2"
   },
   {
-    "limits_type": "ModelNormalizationLimitsV1",
+    "limits_type": "ModelNormalizationLimits",
     "stage": "model-normalization",
-    "accounting_contract": "ModelNormalizationLimitsV1"
+    "accounting_contract": "ModelNormalizationLimits"
   },
   {
-    "limits_type": "PopulationAdmissionLimitsV1",
+    "limits_type": "PopulationAdmissionLimits",
     "stage": "population-admission",
-    "accounting_contract": "PopulationAdmissionLimitsV1"
+    "accounting_contract": "PopulationAdmissionLimits"
   }
 ]

@@ -155,7 +155,7 @@ source-admitted counterpart. A `Rational` to `Decimal` conversion in source is
 literals, because the integer operands of that division need not be members of
 `R`.
 
-Under `filament.value.accounting/v1`, the evaluator charges the named decimal
+Under `filament.value.accounting/v2`, the evaluator charges the named decimal
 points and counters before a power-of-ten expansion, coefficient operation or
 result retention. The first unavailable charge returns incomplete accounting
 without attempting a smaller or floating approximation. The zero-divisor

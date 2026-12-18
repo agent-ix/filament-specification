@@ -459,7 +459,7 @@ order is unobservable.
 Every planned semantic occurrence-path pair receives one `equality.pair`
 charge. Immutable DAG sharing never reduces that normative charge: shared and
 duplicated representations of the same occurrence tree have identical
-accounting under `filament.value.accounting/v1`. An implementation may memoize as
+accounting under `filament.value.accounting/v2`. An implementation may memoize as
 an unobservable optimization but cannot change charges, outcome or identity.
 Object references are terminal and
 do not descend into referenced state. If evaluation required to construct a nested operand returns

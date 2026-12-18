@@ -87,6 +87,11 @@ fn assert_refuses(schema: &jsonschema::Validator, value: &Value, case: &str) {
     assert!(!schema.is_valid(value), "structural refusal: {case}");
 }
 
+fn retained_request_is_admitted(schema: &jsonschema::Validator, value: &Value) -> bool {
+    schema.is_valid(value)
+        && value["request"]["accounting_limits"] == value["envelope"]["run_limits"]
+}
+
 #[test]
 #[trace("FR-336-AC-24")]
 fn every_change_and_source_preserves_the_complete_packet_shape() {
@@ -421,7 +426,6 @@ fn structural_admission_does_not_claim_pair_or_duplicate_reader_validation() {
             "/envelope/replay_target/frame_operation/operation",
             json!("anotherOperation"),
         ),
-        ("/envelope/run_limits/work_units", json!("1")),
         ("/envelope/source", json!({"kind":"input","assignments":[]})),
     ] {
         let mut value = base.clone();
@@ -431,6 +435,16 @@ fn structural_admission_does_not_claim_pair_or_duplicate_reader_validation() {
             "semantic correspondence remains the retained intake's job"
         );
     }
+    let mut mismatched_limits = base.clone();
+    mismatched_limits["envelope"]["run_limits"]["work_units"] = json!("1");
+    assert!(
+        schema.is_valid(&mismatched_limits),
+        "schema checks each lossless field"
+    );
+    assert!(
+        !retained_request_is_admitted(&schema, &mismatched_limits),
+        "a retained request and packet with unequal raw limits collide before use"
+    );
     let collapsed: Value = serde_json::from_slice(DUPLICATE).unwrap();
     assert_eq!(collapsed, parsed(PACKET));
     assert!(
@@ -449,7 +463,10 @@ fn structural_admission_does_not_claim_pair_or_duplicate_reader_validation() {
 #[trace("FR-336-AC-24")]
 fn published_document_examples_preserve_the_two_identity_domains() {
     let value = fixture();
-    assert!(validator("FrameReplayRequest").is_valid(&value));
+    assert!(retained_request_is_admitted(
+        &validator("FrameReplayRequest"),
+        &value
+    ));
     assert_eq!(value["format"], "native-frame-replay/2");
     assert_eq!(value["accounting_identity"], "filament.value.accounting/v2");
     assert_eq!(value["request"]["accounting_limits"]["work_units"], "0");

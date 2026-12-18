@@ -170,7 +170,7 @@ canonical reference-key order and a target absent from a complete population is
 `dangling_reference`, decided before the count bound; then a target count
 outside the bound is `cardinality_out_of_bound`/`below-minimum` or
 `above-maximum`. Charges are the `model.navigate` schedule of
-`filament.value.accounting/v1`.
+`filament.value.accounting/v2`.
 
 ## Reachability over a relationship end
 
@@ -192,7 +192,7 @@ repeats of one reference adjacent. A single-valued end gives at most one
 neighbour and a multi-valued end gives each of them: the search is breadth-first
 in discovery order, and the frontier expands every neighbour of a dequeued
 object in that order. The charges are the `graph` rows of
-`filament.value.accounting/v1`: `graph.expand` for `a` and then once for each
+`filament.value.accounting/v2`: `graph.expand` for `a` and then once for each
 object when it is first discovered (`value_occurrences` the number of distinct
 objects discovered, `a` included), one `graph.edge` for each link occurrence
 examined, including a repeat of a neighbour already discovered, and one

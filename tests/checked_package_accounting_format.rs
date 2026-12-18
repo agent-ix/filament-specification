@@ -1,6 +1,9 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Copyright (C) 2026 Agent-IX
+
 use ix_trace_rs::trace;
 use jsonschema::validator_for;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 const SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
 
@@ -52,6 +55,19 @@ fn checked_package_uses_one_accounting_format_without_policy_selection() {
     assert!(
         !version.is_valid(&json!("filament.checked-package/v2")),
         "old format is unknown"
+    );
+
+    let mut lock_selector = fixture.clone();
+    lock_selector["lock"]["profile_selections"]
+        .as_array_mut()
+        .expect("profile selections")
+        .push(json!({
+            "role": "execution_accounting",
+            "definition": {"authority":"agent-ix", "identity":"filament.value.accounting/v2"}
+        }));
+    assert!(
+        !package_schema.is_valid(&lock_selector),
+        "the closed lock has no accounting selector row"
     );
 
     let selection = json!({

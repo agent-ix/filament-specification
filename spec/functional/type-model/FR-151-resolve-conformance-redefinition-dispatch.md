@@ -175,7 +175,7 @@ field, no writer obligation or `no-proof-form` refusal arises. The field's
 refinement axis still charges once in its existing position after multiplicity.
 
 At runtime, subsetting is checked at binding admission, charged as
-`binding.subset-value` under `PopulationAdmissionLimitsV1` and without an
+`binding.subset-value` under `PopulationAdmissionLimits` and without an
 evaluation charge, for every object of a closed population: the values of the subsetting
 feature are a subset of the values of the subsetted feature. A violation is
 `invalid_runtime_input`/`subsetting-violation`; a population whose object

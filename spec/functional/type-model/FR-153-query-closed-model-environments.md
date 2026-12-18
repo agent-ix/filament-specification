@@ -81,7 +81,7 @@ A member type not covered by the population declaration's member types is
 `foreign_reference`/`foreign-type`. A member whose most-specific type is
 abstract is `invalid_runtime_input`/`abstract-instance`.
 After the uncharged model-selection and closure checks, binding admission is
-metered by `PopulationAdmissionLimitsV1` of `filament.value.accounting/v1`: each
+metered by `PopulationAdmissionLimits` of `filament.value.accounting/v2`: each
 member in input order is charged `binding.member` and then checked for
 foreign type (each supertypes edge its coverage walk follows is charged
 `admission.ancestor-edge` against `ancestor_steps` before it is followed),
@@ -191,7 +191,7 @@ A population binding carries its anchor: in a postcondition,
 `pre(allInstances<T>(p))` reads the invocation's pre population. An object
 deleted in the post state keeps its pre most-specific type. Charges are the
 `lookup.*`, `population.visit` and `collection.*` schedules of
-`filament.value.accounting/v1`. A checked downcast is outside V1.
+`filament.value.accounting/v2`. A checked downcast is outside V1.
 
 ## Acceptance Criteria
 

@@ -6,12 +6,54 @@ format string is unknown.
 
 ## Counters and ownership
 
-The schedule uses the `ScalarLimits` object, its eleven counter names/types,
-aggregation, overflow behavior, defaults and setting names. In field order:
+The `ScalarLimits` object has exactly eleven required fields, each an unsigned
+64-bit integer (`u64`) in the caller API and a canonical unsigned decimal
+string on the request wire. In field order:
 `integer_bits`, `decimal_digits`, `scale_expansion`, `text_input_bytes`,
 `text_scalars`, `normalized_scalars`, `unit_edges`, `value_occurrences`,
-`work_units`, `result_units`, `projection_bytes`. One `work_units` pays the grants below. W amounts are not compared or
-transferred across accounting formats.
+`work_units`, `result_units`, `projection_bytes`. There is no field-level
+default: the native call boundary resolves an omitted caller limit to
+`u64::MAX`; a replay wire object must carry all eleven limits. Zero is a real
+bound. One work unit pays one admitted event grant below. W amounts are not
+compared or transferred across another accounting format because no other
+accounting format is supported.
+
+The first eight size counters are per-account high-water maxima: a grant of
+`n` updates the consumed value to `max(previous, n)`. `work_units` is the
+cumulative sum of committed W grants. `result_units` and `projection_bytes`
+are cumulative retained-resource totals. Every proposed amount and cumulative
+addition is checked in `u64` before commit; if the amount or sum exceeds
+`u64::MAX`, the grant is denied without wrapping, narrowing, allocation or
+semantic work. A simultaneous multi-counter grant checks counters in the
+field order above and reports the first unavailable counter. `accounting.<field>`
+is the only public setting name for each scalar field.
+
+The charge-record stage label of every `ScalarLimits` charge SHALL be
+`value-evaluation`, and its accounting contract SHALL be
+`filament.value.accounting/v2`. This payload label is independent of the
+diagnostic's observing producer stage. The label of every
+`ModelNormalizationLimits` charge SHALL be `model-normalization`; the label
+of every `PopulationAdmissionLimits` charge SHALL be `population-admission`.
+These labels apply to every counter of the respective limit object, including
+`ancestor_steps` and `family_steps`, wherever the charge occurs.
+
+`PopulationAdmissionLimits` has the required `population_members`,
+`work_units`, and `ancestor_steps` u64 limits, in that order. Its defaults are
+not implicit: the owning request supplies every field; zero admits no positive
+charge. `population_members` is a high-water maximum, `work_units` is
+cumulative, and `ancestor_steps` bounds followed supertypes edges per walk.
+Its stage label is `population-admission`, and settings are
+`admission.<field>`.
+
+`ModelNormalizationLimits` has the required `declaration_records`,
+`derivation_facts`, `effective_declarations`, `dispatch_candidates`,
+`work_units`, `ancestor_steps`, and `family_steps` u64 limits, in that order.
+The owning request supplies every field; zero is a real bound. The first four
+are high-water maxima, `work_units` is cumulative, and `ancestor_steps` and
+`family_steps` are per-operation edge ceilings. Its stage label is
+`model-normalization`, and settings are `model.<field>`. Neither stage limit
+object is part of `ScalarLimits` or its event snapshot; each has its own
+counter vocabulary and stage-owned refusal.
 
 The kernel checks and commits only W, R, P and S. It accepts no caller-
 supplied route-counter increments. Route counters, their vocabulary,
@@ -20,6 +62,31 @@ At a route event the FSL owner checks route gates/local caps at rank 4 without
 committing. If admitted, it requests the associated kernel W grant. The FSL
 owner commits its route increment only if W grants; a denied W does not
 consume the route increment. Route denial is reported by the FSL owner.
+
+## Collection sum schedule
+
+`sum<N>(x in c: e)` visits and evaluates the first summand to seed the running
+total without an addition. For each later occurrence, it visits the member,
+evaluates the summand, and performs one addition in the family of `N`, in that
+order. It then retains the total once. An empty source retains the family zero
+only when zero belongs to `N`'s domain; otherwise FR-145's existing empty-sum
+undefined result applies. A seed or running total outside `N`'s domain ends the
+sum with FR-145's located undefined result at that summand or addition, before
+any later visit. These family-specific size checks do not add routine W beyond
+the event schedule below:
+
+| Family of `N` | Addition's checked semantic work |
+| --- | --- |
+| `Integer` or `Int[..]` | Check operand and arithmetic result bit bounds, then result retention. |
+| `Rational[..]` | Use exact rational arithmetic, normalization and result-bound checks; rational GCD is preflight-gated by the bounded workspace rule below. |
+| `Decimal[..]` | Use decimal addition and rounding checks under the rounding mode pinned by `N`; retain the exact loss record when rounding occurs. |
+| `Quantity<u>` | Read both identical-unit operands, add their exact rational magnitudes, check the target domain and retain the result; no conversion or rounding is performed. |
+| `Quantity<u, C>` | As for `Quantity<u>`, with `C`'s carrier-bound check and retained representation; the sum lies on `C`'s grid, so no rounding loss is recorded. |
+| `Float32` or `Float64` | Use the IEEE addition checks under the rounding mode pinned by `N`. |
+
+The checked package records the pinned mode on the sum application and the
+reader rejects disagreement with `N` before evaluation. Seed and per-addition
+domain membership decisions add no event or counter amount.
 
 ## Closed event kinds and order
 
@@ -266,7 +333,9 @@ today's typed failure unchanged, with no snapshot added to the error and no
 partial value. The paid snapshot remains readable from the account/session.
 Do not invent a stop record or roll back earlier grants. Location encoding,
 route vocabulary/position encoding and bounded physical-allocation error
-representation remain with their owning boundaries. V1 is not amended.
+representation remain with their owning boundaries. This is the sole live
+accounting schedule; the former charge-point schedule has no reader or
+fallback.
 
 ## Remaining owning-boundary open points
 
@@ -278,6 +347,7 @@ this definition:
 | FSL route owner | Route-counter vocabulary, caps, aggregation/lifetime, route-position vocabulary and each route's exact event placement/order. FSL commits its route increment only after the associated W grant. |
 | Exact | A proved canonical rational-GCD workspace recipe and bounded implementation for the published `64·(b+1)^3` reference envelope. The GCD capability refuses preflight until this is published. |
 | Text owner | The semantic Unicode version/tables, full recursive-decomposition maximum `D`, and bounded normalization workspace/capacity proof. Text normalization refuses preflight until these are published. |
+| FR-140 through FR-144 capability qualification | Exact decimal/rational, text, quantity/unit, recursive-value and collection capabilities inherit the Exact or Text preflight gate whenever their selected operation reaches rational GCD or text normalization. A qualified neighboring operation does not qualify the blocked helper; until the owning bound and bounded realization above exist, the affected capability refuses at preflight, before plan selection or execution. |
 | Runtime/storage owners | Named storage scopes, reservation/spill rules and their exact check sites, plus the existing typed bounded physical-allocation/backend failure representation. Physical failures keep their current type and carry no added snapshot. |
 | Location and provider owners | Internal `Location` encoding and FSL route-position encoding. The public stop descriptor field names and arm membership are fixed above; these owning boundaries supply their locus values. |
 

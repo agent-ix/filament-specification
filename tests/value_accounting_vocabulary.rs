@@ -110,14 +110,14 @@ fn tc_233_charge_stage_triples_keep_their_own_limits_type_and_contract() {
             "filament.value.accounting/v2",
         ),
         (
-            "ModelNormalizationLimitsV1",
+            "ModelNormalizationLimits",
             "model-normalization",
-            "ModelNormalizationLimitsV1",
+            "ModelNormalizationLimits",
         ),
         (
-            "PopulationAdmissionLimitsV1",
+            "PopulationAdmissionLimits",
             "population-admission",
-            "PopulationAdmissionLimitsV1",
+            "PopulationAdmissionLimits",
         ),
     ]);
     assert_eq!(
@@ -162,6 +162,36 @@ fn tc_233_charge_stage_triples_keep_their_own_limits_type_and_contract() {
     for (limits, stage, _) in actual {
         assert!(criterion.contains(&format!("`{stage}` for every `{limits}` counter")));
     }
+}
+
+#[trace("TC-2131", "FR-323-AC-58")]
+#[test]
+fn tc_2131_continuation_envelope_is_preflight_and_has_no_new_debit() {
+    let nfr = include_str!("../spec/non-functional/NFR-130-bound-saved-execution-continuations.md");
+    let tc = include_str!("../spec/test-cases/TC-2131-bound-saved-execution-continuations.md");
+    for required in [
+        "32 bytes per admitted live occurrence",
+        "256 bytes per live frame",
+        "out-of-line backing",
+        "before plan selection",
+        "128 are reserved",
+    ] {
+        assert!(nfr.contains(required), "NFR-130 declares {required}");
+    }
+    for required in [
+        "32 bytes per admitted live occurrence",
+        "256 bytes per live frame",
+        "out-of-line backing",
+        "before plan selection",
+        "its admitted occurrence/span/bulk capacity",
+        "No new debit or public byte-limit stop",
+    ] {
+        assert!(tc.contains(required), "TC-2131 exercises {required}");
+    }
+    assert!(
+        nfr.contains("type: constrains") && tc.contains("type: verifies"),
+        "the requirement constrains the test; the test verifies the requirement"
+    );
 }
 
 #[trace("FR-461-AC-18", "TC-426")]
@@ -235,7 +265,10 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
         .find(|row| row["id"] == "V2-OLD-FORMAT-UNKNOWN")
         .expect("old format vector");
     assert_eq!(old_format["format"], "filament.native-runtime/v1");
-    assert_eq!(old_format["expected"]["format"], "filament.native-runtime/v1");
+    assert_eq!(
+        old_format["expected"]["format"],
+        "filament.native-runtime/v1"
+    );
     let cancelled = rows
         .iter()
         .find(|row| row["id"] == "V2-CANCEL-PENDING")
@@ -372,6 +405,30 @@ fn published_limit_kind_list_equals_the_limit_object() {
         vectors.get("count").is_none() && vectors.get("digest").is_none(),
         "no frozen count or digest"
     );
+}
+
+#[test]
+#[trace("TC-426", "FR-461-AC-11", "FR-461-AC-18")]
+fn scalar_and_stage_limits_define_units_aggregation_defaults_and_settings() {
+    for text in [
+        "The `ScalarLimits` object has exactly eleven required fields",
+        "native call boundary resolves an omitted caller limit to `u64::MAX`",
+        "a replay wire object must carry all eleven limits",
+        "first eight size counters are per-account high-water maxima",
+        "`work_units` is the cumulative sum of committed W grants",
+        "`result_units` and `projection_bytes` are cumulative retained-resource totals",
+        "without wrapping, narrowing, allocation or semantic work",
+        "`accounting.<field>` is the only public setting name",
+        "`PopulationAdmissionLimits` has the required `population_members`,",
+        "its stage label is `population-admission`, and settings are",
+        "`ModelNormalizationLimits` has the required `declaration_records`,",
+        "Its stage label is `model-normalization`, and settings are",
+    ] {
+        assert!(
+            DEFINITION.contains(text),
+            "single accounting contract states: {text}"
+        );
+    }
 }
 
 /// The spellings of `undeclared` the definition contradicts: a declared

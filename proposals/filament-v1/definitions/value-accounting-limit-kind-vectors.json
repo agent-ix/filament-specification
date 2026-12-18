@@ -1,8 +1,8 @@
 {
   "version": "filament.value.accounting-limit-kinds/v2",
   "definition": "filament.value.accounting/v2",
-  "scope": "ScalarLimits counters only; PopulationAdmissionLimitsV1 and ModelNormalizationLimitsV1 name their own limit_kind values, which this list does not claim",
-  "source": "value-accounting.md, section Limit object: the backtick-quoted counter names of the field list after 'limits for', in the order listed (the field order)",
+  "scope": "ScalarLimits counters only; PopulationAdmissionLimits and ModelNormalizationLimits name their own limit_kind values, which this list does not claim",
+  "source": "value-accounting.md, section Counters and ownership: the eleven ScalarLimits field names in the order listed",
   "limit_kinds": [
     "integer_bits",
     "decimal_digits",
