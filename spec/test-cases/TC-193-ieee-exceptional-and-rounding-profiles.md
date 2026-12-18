@@ -90,8 +90,9 @@ Run F10 with `ScalarLimits { integer_bits: 64, decimal_digits: 0,
 scale_expansion: 0, text_input_bytes: 0, text_scalars: 0,
 normalized_scalars: 0, unit_edges: 0, value_occurrences: 2, work_units: 4,
 result_units: 1, projection_bytes: 1 }`, then use the NFR-071 seam to deny result-retention;
-the exact tuple returns the tabled bits, while the denied named final charge
-returns incomplete without bits. Run F13 immediately before an exact no-flag
+the exact tuple returns the tabled bits, while denying `result-retention`
+returns incomplete without bits and denying the enclosing `evaluation.span`
+prevents scalar evaluation. Run F13 immediately before an exact no-flag
 operation to prove flags are operation-local rather than sticky global state.
 
 Generate the Cartesian class matrix for both widths, all five IEEE directions

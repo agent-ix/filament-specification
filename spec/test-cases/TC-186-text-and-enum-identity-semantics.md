@@ -57,7 +57,9 @@ oracle is Unicode 17 normalization plus scalar or unsigned-byte lexicographic
 comparison, or declaration/member identity for enums. Shrink by scalar count,
 code point, byte count and member count while preserving normalization/profile
 and identity preconditions. Mutate bounds, UTF-8 validity, owner, declaration,
-case, order and each applicable named accounting charge independently.
+case and order; then exhaust the applicable `evaluation.span`,
+`evaluation.member-test`, `evaluation.collection-visit`, S, and retention
+boundaries independently. Text and enum leaves add no per-operation W event.
 
 ## Expected Results
 

@@ -78,8 +78,11 @@ spellings, including zeros, signs, ties, finite-decimal quotients and recurring
 quotients. The oracle is exact rational arithmetic followed by FR-140's one
 selected rounding and target admission. Shrink coefficient magnitude, scale
 delta and target width while preserving whether the case is exact, a tie,
-lossy, out of domain or zero-divisor. For each generated operation, deny every
-applicable named decimal charge in turn and require incomplete with no value.
+lossy, out of domain or zero-divisor. For each generated operation, deny its
+applicable v2 boundaries independently: the enclosing `evaluation.span`, each
+required S gate and `result-retention` or any bulk grant that the normative
+schedule requires. Every denial returns the closed v2 stop descriptor and no
+value; decimal arithmetic introduces no per-operation W event.
 
 ## Expected Results
 

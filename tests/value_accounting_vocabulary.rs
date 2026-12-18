@@ -369,6 +369,9 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     ] {
         assert!(normalized_definition.contains(formula), "power formula includes {formula}");
     }
+    // Capacity is charged once per multiplication step, never again in aggregate.
+    assert_eq!(normalized_definition.matches("ceil(sum(C)/512)").count(), 1);
+    assert!(normalized_definition.contains("do not separately charge `ceil(sum(C)/512)`"));
     assert_eq!(power["status"], "provisional-not-ratified");
     assert_eq!(power["ratification_authority"], "STD-794 in FSpec PR #1126; proposal remains provisional until its final review approves it");
     assert_eq!(power["post_value"]["optional_S"]["counter"], "value_occurrences");
@@ -706,6 +709,15 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
         }
         if id == "IP-BASE32-E45-SIZE-DENIAL-BEFORE-WORK" {
             let stop = &result["stop"];
+            // The first S request uses the existing scalar-span event.
+            let first_grant = row["events"].as_array().unwrap().first().unwrap();
+            assert_eq!(first_grant["event"], "evaluation.span");
+            assert_eq!(first_grant["delta"]["integer_bits"], "1440");
+            let stop_members: BTreeSet<_> = stop.as_object().unwrap().keys().map(String::as_str).collect();
+            assert_eq!(stop_members, BTreeSet::from([
+                "accounting_identity", "cause", "counter", "configured_bound", "setting",
+                "consumed", "next_charge", "attempted", "event", "paid_snapshot"
+            ]));
             assert_eq!(stop["accounting_identity"], "filament.value.accounting/v2");
             assert_eq!(stop["cause"], "limit-denied");
             assert_eq!(stop["counter"], "integer_bits");
@@ -818,6 +830,10 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     assert_eq!(power_cancel["bulk_work_units_already_paid"], "55");
     assert_eq!(power_cancel["paid_work_units_retained"], "55");
     assert_eq!(power_cancel["synthetic_debit"], "0");
+    let cancel_stop = power_cancel["stop"].as_object().expect("closed cancellation stop");
+    assert_eq!(cancel_stop.keys().map(String::as_str).collect::<BTreeSet<_>>(),
+        BTreeSet::from(["accounting_identity", "cause", "limit", "consumed", "event", "paid_snapshot"]));
+    assert_eq!(cancel_stop["event"]["kind"], "evaluation.span");
     assert_eq!(e128["cancellation"]["poll_interval_max_primitives"], "256");
 }
 

@@ -68,8 +68,9 @@ law, then checks only the exposed member: `q` for `div`, `r` for `rem`; `mod`
 always uses the Euclidean remainder. Generate cases where only the unexposed
 member is outside the consumer domain and require completion. Shrink operand magnitude while
 preserving divisor-zero, sign quadrant, domain overflow or selected-law
-distinction. Deny each applicable named integer-division charge independently
-and require incomplete output with no member.
+distinction. Exhaust the enclosing `evaluation.span`, required S gates and
+result-retention independently. Integer division adds no per-operation W
+event; every denied boundary returns incomplete output with no member.
 
 ## Expected Results
 

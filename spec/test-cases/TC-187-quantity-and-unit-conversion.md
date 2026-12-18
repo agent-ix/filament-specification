@@ -217,8 +217,9 @@ The oracle composes exact affine maps through the root, applies FR-140 only at
 an explicit decimal target, and normalizes compound dimensions/units. Shrink
 edge count, rational magnitude, exponent count and value magnitude while
 preserving the selected valid or invalid topology. Mutate every topology rule,
-dimension key, zero scale, affine-operation restriction and applicable named
-unit charge independently.
+dimension key, zero scale and affine-operation restriction. Exhaust each
+`reference.unit-edge`, enclosing `evaluation.span`, required S gate and
+retention boundary independently; quantity arithmetic adds no per-operation W.
 
 ## Expected Results
 
