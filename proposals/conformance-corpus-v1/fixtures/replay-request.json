@@ -1,6 +1,7 @@
 {
   "profile_selections": [],
   "package": {
+    "accounting_policy": "filament.value.accounting/v2",
     "capability_report": [
       {
         "disposition": "available",

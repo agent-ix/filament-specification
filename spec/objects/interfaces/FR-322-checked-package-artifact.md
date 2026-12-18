@@ -176,6 +176,7 @@ requirements.
 
 | Field | Type | Multiplicity | Constraints |
 |---|---|---|---|
+| accounting_policy | String | 1..1 | Exactly `filament.value.accounting/v2`; fixed binding, not a selector. |
 | contract_version | String | 1..1 |  |
 | name | String | 1..1 |  |
 | lock | JsonObject | 1..1 |  |
@@ -205,6 +206,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 
 | Field | Derivation note |
 |---|---|
+| accounting_policy | Exactly `filament.value.accounting/v2`; required root binding to the sole accounting contract, never a policy selector. |
 | contract_version | exactly `filament.checked-package/v3` |
 | name | non-empty package identity; equal only when UTF-8 bytes are equal |
 | lock | source-document, edition, ordered semantic, assurance and composition profile selections, dependency and required-feature identities; entries are `{authority, identity}` |
@@ -229,6 +231,9 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | diagnostics | catalog-qualified, stage-qualified typed causes with exact loci; type and multiplicity not stated in source; see Field sources |
 
 
+- `accounting_policy` — exactly `filament.value.accounting/v2`; this required
+  root value binds the package to the single accounting contract and is never
+  interpreted as a selector.
 - `contract_version` — exactly `filament.checked-package/v3`, the document-type
   tag that tells a checked package apart from every other document.
 - `name` — the package identity: a non-empty string, the library identity an
@@ -274,9 +279,10 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   supplies a missing association. Each compensation or await body similarly
   retains its own governing `DefinitionRef`, including when its profile
   requires no clock row ("Control temporal-profile selection" below).
-  The package format is `filament.checked-package/v3`. Its format string
-  identifies the single accounting mechanism; no `accounting_policy` root
-  member or `execution_accounting` lock row selects between policies. The old
+  The package format is `filament.checked-package/v3`. Its fixed root
+  `accounting_policy` value `filament.value.accounting/v2` binds the package to
+  the single accounting mechanism; it is never a selector. No
+  `execution_accounting` lock row selects accounting. The old
   `/v2` format string is unknown. The existing schema path
   `proposals/checked-package-v2/schema.json` publishes the revised `/v3`
   schema; old accounting-selection vectors are removed.
@@ -8300,10 +8306,12 @@ Verification: Test (TC-1767-CP-02..CP-03; FSL reader route).
 ### FR-322-AC-684
 
 The checked-package contract and schema use the single accounting mechanism
-under `filament.checked-package/v3`. The former `/v2` string is unknown. No
-policy selector or package/request policy join exists; the format binds the
-package to the one accounting definition. The closed schema refuses added
-policy members and lock selectors.
+under `filament.checked-package/v3`. The former `/v2` string is unknown. The
+required root `accounting_policy` is exactly `filament.value.accounting/v2` and
+binds the package to the one accounting definition; it never selects or
+negotiates accounting. No package/request policy join or
+`execution_accounting` lock row exists. The schema refuses a missing or foreign
+root binding and any lock selector.
 
 Verification: Test (TC-2130).
 

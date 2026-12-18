@@ -12115,6 +12115,7 @@
           "op": "replace",
           "path": "/request/package",
           "value": {
+            "accounting_policy": "filament.value.accounting/v2",
             "contract_version": "filament.checked-package/v3"
           }
         }
