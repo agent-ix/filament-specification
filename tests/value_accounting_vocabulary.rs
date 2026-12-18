@@ -27,15 +27,18 @@ fn multiply_capacity(n: u128, m: u128) -> (u128, u128, u128) {
     (a, x, 4 * a + scratch)
 }
 
-fn power_reference(base: &BigUint, exponent: u64) -> (u64, u128, u128, bool, u128) {
+fn power_reference(
+    base: &BigUint,
+    exponent: u64,
+) -> (u64, u128, u128, bool, u128, u128, u128, u128, Vec<String>) {
     if exponent == 0 {
-        return (1, 0, 0, false, 0);
+        return (1, 0, 0, false, 0, 0, 0, 0, Vec::new());
     }
     if base == &BigUint::from(0u8) {
-        return (1, 0, 0, false, 0);
+        return (1, 0, 0, false, 0, 0, 0, 0, Vec::new());
     }
     if base == &BigUint::from(1u8) {
-        return (1, 0, 0, false, 0);
+        return (1, 0, 0, false, 0, 0, 0, 0, Vec::new());
     }
 
     let b = base.bits();
@@ -113,15 +116,41 @@ fn power_reference(base: &BigUint, exponent: u64) -> (u64, u128, u128, bool, u12
         }
     }
     let bulk = updates > 256 || total_capacity > 512;
+    let mut capacity_grant_events = 0u128;
+    let mut compute_grant_events = 0u128;
+    let mut grant_event_order = Vec::new();
     let work = if bulk {
         steps.iter().map(|(n, m)| {
             let (a, x, c) = multiply_capacity(*n, *m);
+            capacity_grant_events += 1;
+            compute_grant_events += 2 * ceil_div(a, 256) + ceil_div(x, 256);
+            grant_event_order.push("bulk.capacity-grant".to_owned());
+            for _ in 0..ceil_div(a, 256) {
+                grant_event_order.push("bulk.compute-grant:initialization".to_owned());
+            }
+            for _ in 0..ceil_div(x, 256) {
+                grant_event_order.push("bulk.compute-grant:cross-product".to_owned());
+            }
+            for _ in 0..ceil_div(a, 256) {
+                grant_event_order.push("bulk.compute-grant:finish".to_owned());
+            }
             ceil_div(c, 512) + ceil_div(a, 256) + ceil_div(x, 256) + ceil_div(a, 256)
         }).sum()
     } else {
         0
     };
-    (integer_bits, updates, total_capacity, bulk, work)
+    let grant_events = capacity_grant_events + compute_grant_events;
+    (
+        integer_bits,
+        updates,
+        total_capacity,
+        bulk,
+        work,
+        grant_events,
+        capacity_grant_events,
+        compute_grant_events,
+        grant_event_order,
+    )
 }
 
 #[trace("TC-233", "FR-272-AC-10")]
@@ -707,7 +736,17 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
             .expect("power base")
             .parse::<BigUint>()
             .expect("decimal integer base");
-        let (bits, updates, _capacity, bulk, work) = power_reference(&base, exponent);
+        let (
+            bits,
+            updates,
+            _capacity,
+            bulk,
+            work,
+            grant_events,
+            capacity_grant_events,
+            compute_grant_events,
+            grant_event_order,
+        ) = power_reference(&base, exponent);
         let result = expected(id);
         if result.get("updates").is_some() {
             assert_eq!(result["updates"], updates.to_string(), "{id} updates");
@@ -731,15 +770,29 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
             assert!(value >= domain["minimum"].as_str().unwrap().parse().unwrap());
             assert!(value <= domain["maximum"].as_str().unwrap().parse().unwrap());
             assert_eq!(bits, 64);
+            assert_eq!(row["events"][0]["event"], "evaluation.span");
+            assert_eq!(row["events"][0]["delta"]["integer_bits"], bits.to_string());
+            assert_eq!(row["events"][0]["delta"]["value_occurrences"], "2");
+            assert_eq!(row["events"][0]["delta"].get("work_units"), None);
+            assert_eq!(row["events"][1]["event"], "evaluation.span");
+            assert_eq!(row["events"][1]["location"], "/body/integer-power/result-domain");
+            assert_eq!(row["events"][1]["delta"]["value_occurrences"], "1");
             assert_eq!(result["optional_S"]["attempted"], "3");
-            assert_eq!(result["stop"]["event"]["ordinal"], "1");
+            assert_eq!(result["stop"]["accounting_identity"], "filament.value.accounting/v2");
+            assert_eq!(result["stop"]["cause"], "limit-denied");
+            assert_eq!(result["stop"]["counter"], "value_occurrences");
+            assert_eq!(result["stop"]["configured_bound"], "2");
+            assert_eq!(result["stop"]["consumed"], "2");
+            assert_eq!(result["stop"]["next_charge"], "1");
+            assert_eq!(result["stop"]["attempted"], "3");
+            assert_eq!(result["stop"]["event"]["ordinal"], "0");
             assert_eq!(result["stop"]["event"]["kind_ordinal"], "1");
             assert_eq!(result["stop"]["paid_snapshot"]["value_occurrences"], "2");
             assert_eq!(result["stop"]["paid_snapshot"]["integer_bits"], "64");
             assert_eq!(result["stop"]["paid_snapshot"], json!({
                 "integer_bits":"64", "decimal_digits":"0", "scale_expansion":"0",
                 "text_input_bytes":"0", "text_scalars":"0", "normalized_scalars":"0",
-                "unit_edges":"0", "value_occurrences":"2", "work_units":"1",
+                "unit_edges":"0", "value_occurrences":"2", "work_units":"0",
                 "result_units":"0", "projection_bytes":"0"
             }));
             let stop_members: BTreeSet<_> = result["stop"]
@@ -756,6 +809,9 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
         if id == "IP-BASE32-E128-PHASES" {
             assert!(bulk);
             assert_eq!(work, 55);
+            assert_eq!(grant_events, 46);
+            assert_eq!(capacity_grant_events, 7);
+            assert_eq!(compute_grant_events, 39);
             let (a, x, c) = multiply_capacity(64, 64);
             assert_eq!((a, x, c), (129, 4096, 4612));
             assert_eq!(
@@ -803,15 +859,35 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
         }
         if id == "IP-BASE32-E128-CANCEL-AT-ENTRY" {
             let stop = &result["stop"];
-            assert_eq!(row["granted_event_prefix"]["event_count"], "55");
+            assert_eq!(row["granted_event_prefix"]["event_count"], grant_events.to_string());
+            assert_eq!(row["granted_event_prefix"]["capacity_grant_events"], capacity_grant_events.to_string());
+            assert_eq!(row["granted_event_prefix"]["compute_grant_events"], compute_grant_events.to_string());
+            assert_eq!(row["granted_event_prefix"]["work_units"], work.to_string());
+            assert_eq!(
+                row["granted_event_prefix"]["capacity_grant_work_units"],
+                (work - compute_grant_events).to_string()
+            );
+            assert_eq!(row["granted_event_prefix"]["event_order"], "one capacity grant per multiplication, followed by initialization, cross-product, and finish compute-grant blocks");
+            assert_eq!(
+                &grant_event_order[..4],
+                [
+                    "bulk.capacity-grant",
+                    "bulk.compute-grant:initialization",
+                    "bulk.compute-grant:cross-product",
+                    "bulk.compute-grant:finish"
+                ]
+            );
+            assert_eq!(grant_event_order.len() as u128, grant_events);
             assert_eq!(stop["accounting_identity"], "filament.value.accounting/v2");
             assert_eq!(stop["cause"], "cancelled");
             assert_eq!(stop["limit"], "55");
             assert_eq!(stop["consumed"], "55");
-            assert_eq!(stop["event"]["ordinal"], "55");
-            assert_eq!(stop["event"], json!({"kind":"evaluation.span", "ordinal":"55", "kind_ordinal":"0", "location":"/body/integer-power/kernel"}));
+            // Global ordinals advance by committed W credits, even when a
+            // capacity event grants multiple credits in one event record.
+            assert_eq!(stop["event"]["ordinal"], (work + 1).to_string());
+            assert_eq!(stop["event"], json!({"kind":"evaluation.span", "ordinal":(work + 1).to_string(), "kind_ordinal":"1", "location":"/body/integer-power/kernel"}));
             assert_eq!(stop["paid_snapshot"], json!({
-                "integer_bits":"0", "decimal_digits":"0", "scale_expansion":"0",
+                "integer_bits":bits.to_string(), "decimal_digits":"0", "scale_expansion":"0",
                 "text_input_bytes":"0", "text_scalars":"0", "normalized_scalars":"0",
                 "unit_edges":"0", "value_occurrences":"2", "work_units":"55",
                 "result_units":"0", "projection_bytes":"0"
