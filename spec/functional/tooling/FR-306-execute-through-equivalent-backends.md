@@ -167,25 +167,28 @@ Object member order is the RFC 8785 canonical order on the wire. Array order is
 semantic as specified below. JSON strings are Unicode scalar strings, and all
 indices and ordinals are canonical unsigned decimal strings (no sign, leading
 zero, or numeric JSON representation), preserving the full FR-322 U64 domain.
-`format`, `accounting`, package identities, entry identities, source keys,
-generator and toolchain identities, target, node keys, forms, semantic types,
-operations, and checkpoint-family names are exact strings in their owning
-schemas; readers do not normalize them. `abi`, `node`, and `occurrence` values
+`format`, package identities, entry identities, source keys, generator and
+toolchain identities, target, node keys, forms, semantic types, operations,
+and checkpoint-family names are exact strings in their owning schemas; readers
+do not normalize them. `abi`, `node`, and `occurrence` values
 are the corresponding typed FR-322 `PackageAbi`, checked semantic node,
 structural node key, and source-map occurrence encodings, not display strings.
 
 `filament.codegen.aot-translation/v2` has exactly three root members:
 `format` (string, exactly `filament.codegen.aot-translation/v2`), `binding`
 (object), and `nodes` (array). `binding` has exactly `closure` (array),
-`entry` (string), `capability` (object), `abi` (typed `PackageAbi`),
-`accounting` (string, exactly `filament.value.accounting/v2`), `target`
+`entry` (string), `capability` (object), `abi` (typed `PackageAbi`), `target`
 (string), and `producer` (object). `closure` is the ordered admitted package
 closure; each element is exactly `{package, source_key}`, both strings, where
 `package` is the FR-322 package identity and `source_key` is its exact source
 key. `entry` is the selected checked entry identity. `capability` has exactly
-`package`, `entry`, `accounting_identity`, and `tuples`; its first three values
-are strings identifying the owning package, selected entry, and fixed
-accounting identity. Each tuple is exactly `{form, semantic_type, operation}`;
+`package`, `entry`, `accounting_identity`, and `tuples`; its `package` and
+`entry` values are strings identifying the owning package and selected entry,
+and `accounting_identity` is exactly the string
+`filament.value.accounting/v2`. This nested member is the sole carrier of the
+accounting identity in either AOT document's shared binding; there is no
+parallel `binding.accounting` member. Each tuple is exactly
+`{form, semantic_type, operation}`;
 each value is an exact string, with `not-applicable` used only for a
 non-applicable axis. `producer` has exactly `generator` and `toolchain`, both
 exact owner-supplied identity strings; `target` is the exact requested target
@@ -210,9 +213,10 @@ before admission or execution. Each `sites` element has exactly `family` and
 vocabulary of statically emitted checkpoint families; `occurrence` uses the
 same package-index/source-map-index/typed-occurrence shape as a translation
 source occurrence. No other family string is admitted. Both schemas are the
-sole current translation and checkpoint document formats. Their `accounting`
-and `accounting_identity` values carry one fixed identity; neither format has
-an accounting selector or policy field.
+sole current translation and checkpoint document formats. Their shared
+binding carries the fixed identity only at
+`binding.capability.accounting_identity`; neither format has an accounting
+selector, policy field, or duplicate identity member.
 
 ## Acceptance Criteria
 
@@ -229,11 +233,11 @@ an accounting selector or policy field.
 | FR-306-AC-9 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-10 | `--engine gpu` and every selector outside `interpreter`, `aot` and `jit` refuse as an unknown argument before any stage; no engine is substituted. A future GPU selector is unavailable until its backend is approved and this requirement is amended. | Test (TC-226) |
 | FR-306-AC-11 | Before emission, the generator reports qualified `(source form, resolved semantic type, operation)` tuples for the fixed accounting identity. It checks each entry and its transitive closure in breadth-first declaration and canonical source-map occurrence order; the first unsupported construct names every applicable tuple axis and exact occurrence and returns a typed per-entry `unsupported` result with no artifact or checkpoint for that entry. A supported sibling still produces its artifact and checkpoint. | Test (TC-226) |
-| FR-306-AC-12 | For identical checked package, entries, generator, toolchain, target, ABI and preparation inputs, repeated AOT generation produces byte-identical artifacts and checkpoint bindings. When `fsl-aot` receives the built artifact from the generator, it compares that artifact's ABI with the same-run `PackageAbi`; an ABI mismatch returns `PrepareFailure::AbiMismatch` before any child invocation and the diagnostic is `invalid_package`/`abi-mismatch` with FR-272's typed `subject`, `expected` and `actual` payload (no input path). The sole admitted formats are `filament.checked-package/v3`, `filament.codegen.aot-translation/v2` and `filament.codegen.aot-checkpoints/v2`, each carrying only `filament.value.accounting/v2`. The exact prior checked-package string `filament.checked-package/v2` returns a typed unknown-format refusal before admission. A current translation/v2 or checkpoint/v2 document carrying `filament.value.accounting/v1` returns a typed refusal before admission or execution. The capability declaration is covered by the translation format; the request is not serialized. | Test (TC-226) |
+| FR-306-AC-12 | For identical checked package, entries, generator, toolchain, target, ABI and preparation inputs, repeated AOT generation produces byte-identical artifacts and checkpoint bindings. When `fsl-aot` receives the built artifact from the generator, it compares that artifact's ABI with the same-run `PackageAbi`; an ABI mismatch returns `PrepareFailure::AbiMismatch` before any child invocation and the diagnostic is `invalid_package`/`abi-mismatch` with FR-272's typed `subject`, `expected` and `actual` payload (no input path). The sole admitted formats are `filament.checked-package/v3`, `filament.codegen.aot-translation/v2` and `filament.codegen.aot-checkpoints/v2`. Each AOT document has only the fixed identity `filament.value.accounting/v2` at `binding.capability.accounting_identity`; the identity is not duplicated elsewhere in the binding. The exact prior checked-package string `filament.checked-package/v2` returns a typed unknown-format refusal before admission. A current translation/v2 or checkpoint/v2 document whose `binding.capability.accounting_identity` is `filament.value.accounting/v1` returns a typed refusal before admission or execution. The capability declaration is covered by the translation format; the request is not serialized. | Test (TC-226) |
 | FR-306-AC-13 | Every checkpoint binds the exact FR-322 source occurrence, including transitive callees; one callee occurrence retains its identity across callers and distinct occurrences remain distinct. An unrelated entry returns typed `PreparationError::MissingLoweredEntry`; an occurrence from outside the admitted closure returns typed `PreparationError::PackageCorrespondence`. Each is a whole-preparation refusal before any artifact or checkpoint is emitted. | Test (TC-226) |
 | FR-306-AC-14 | For a supported AOT entry whose logical limit denies the next charge at a generated checkpoint, AOT returns the interpreter's same `incomplete` outcome, typed cause, exact denied event and source occurrence, limit, setting, and unchanged paid snapshot under `filament.value.accounting/v2`. No later checkpoint is charged. | Test (TC-226) |
 | FR-306-AC-15 | Preparation `compile_work_units` or `code_bytes` exhaustion returns `PrepareFailure::Limit`; preparation cancellation returns `PrepareFailure::Cancelled`. Neither produces an artifact or logical evaluation stop. | Test (TC-226) |
-| FR-306-AC-16 | Readers admit only the exact FR-306 translation/v2 and checkpoint/v2 RFC 8785 schemas: each requires the specified member set and JSON kinds; an absent required member returns `invalid_package`/`missing-member`, a duplicate member returns `invalid_package`/`duplicate-member`, a value of the wrong JSON kind returns `invalid_package`/`wrong-value-kind`, and an unknown member (including an added accounting selector) returns `invalid_package`/`unknown-member`. Each reader validates the closed `function_call`/`span` family vocabulary. Translation and checkpoint `binding` objects are exactly equal after canonicalization, including closure/source keys, selected entry, capability declaration, same-run ABI, fixed accounting identity, target, and producer/toolchain identities; any shape, binding or family mismatch refuses before admission or execution. | Test (TC-226) |
+| FR-306-AC-16 | Readers admit only the exact FR-306 translation/v2 and checkpoint/v2 RFC 8785 schemas: each requires the specified member set and JSON kinds; an absent required member returns `invalid_package`/`missing-member`, a duplicate member returns `invalid_package`/`duplicate-member`, a value of the wrong JSON kind returns `invalid_package`/`wrong-value-kind`, and an unknown member (including an added accounting selector or duplicate `binding.accounting` field) returns `invalid_package`/`unknown-member`. Each reader validates the closed `function_call`/`span` family vocabulary. Translation and checkpoint `binding` objects are exactly equal after canonicalization, including closure/source keys, selected entry, capability declaration with its sole fixed `accounting_identity`, same-run ABI, target, and producer/toolchain identities; any shape, binding or family mismatch refuses before admission or execution. | Test (TC-226) |
 
 ## Dependencies
 
