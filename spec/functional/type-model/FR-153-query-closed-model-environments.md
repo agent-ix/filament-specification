@@ -11,6 +11,10 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-322
     type: references
+  - target: ix://agent-ix/filament-specification/FR-011
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-204
+    type: references
 ---
 
 # FR-153: Query explicit closed model environments
@@ -63,10 +67,16 @@ runtime member records are observation input; each names its object identity
 and the declaration key of its most-specific type. Each member's key is
 `(ModelSelection key, effective type identity of the member's most-specific
 type, FR-204 reference triple)`. Effective identities are used after
-normalization; original identities appear only in provenance. Duplicate member
-records collapse only when their keys and member values are equal; otherwise,
-and whenever two members share universe and object identity with different
-types, binding admission refuses `invalid_runtime_input`/`conflicting-identity`.
+normalization; original identities appear only in provenance. A population
+contains at most one record for each member key; any repeated member key
+refuses `invalid_runtime_input`/`duplicate_object` under FR-011-AC-1, even
+when both the key and member values are equal. Membership in separate
+populations may overlap: the same FR-204 tuple denotes the same object and
+its projected member values SHALL agree across those populations; a
+conflicting projection refuses `invalid_runtime_input`/`conflicting-identity`.
+Whenever two members share universe and object identity with different types,
+binding admission refuses `invalid_runtime_input`/`conflicting-identity`
+under FR-204-AC-5.
 A member type not covered by the population declaration's member types is
 `foreign_reference`/`foreign-type`. A member whose most-specific type is
 abstract is `invalid_runtime_input`/`abstract-instance`.
@@ -75,7 +85,7 @@ metered by `PopulationAdmissionLimitsV1` of `filament.value.accounting/v1`: each
 member in input order is charged `binding.member` and then checked for
 foreign type (each supertypes edge its coverage walk follows is charged
 `admission.ancestor-edge` against `ancestor_steps` before it is followed),
-abstract type and for duplicate collapse or conflicting identity, and each
+abstract type and duplicate identity or conflicting identity, and each
 subsetting value set is charged `binding.subset-value` before its FR-151 check.
 Admission stops at the first refusal, and a denied charge is incomplete with no
 binding.
@@ -189,7 +199,7 @@ deleted in the post state keeps its pre most-specific type. Charges are the
 | --- | --- | --- |
 | FR-153-AC-1 | Closed all-instances returns every and only member of the selected typed population in canonical reference-key order. | Test (TC-198) |
 | FR-153-AC-2 | Unknown object or subtype closure returns incomplete, and a missing key follows the query's absence mode. | Test (TC-198) |
-| FR-153-AC-3 | Foreign universe or type keys and conflicting duplicate entries refuse with their named causes without ambient fallback; a known count above the declared maximum refuses `cardinality_out_of_bound`, while a denied charge is incomplete. | Test (TC-198) |
+| FR-153-AC-3 | Foreign universe or type keys and conflicting identity entries refuse with their named causes without ambient fallback; a repeated member key within one population refuses `invalid_runtime_input`/`duplicate_object`; a known count above the declared maximum refuses `cardinality_out_of_bound`, while a denied charge is incomplete. | Test (TC-198) |
 | FR-153-AC-4 | Each absence mode produces its distinct undefined, empty or refused result. | Test (TC-198) |
 | FR-153-AC-5 | All-instances includes closed subtype populations exactly once and emits no partial population when closure is unknown. | Test (TC-198) |
 | FR-153-AC-6 | A subtype object seen through supertype and subtype queries has one reference key whose type component is its most-specific type. | Test (TC-198) |
@@ -204,6 +214,12 @@ deleted in the post state keeps its pre most-specific type. Charges are the
 
 ## Dependencies
 
+- [FR-011](../foundation/FR-011-validate-populations.md) requires repeated
+  object identities in one population to refuse with `duplicate_object`.
+- [FR-204](../../objects/foundation/FR-204-declared-object-identity.md)
+  defines the universe, effective-type and object-identity tuple, including
+  the conflicting-identity refusal for equal universe and object identity
+  with different types.
 - [Complete-V1 grammar](../../../proposals/filament-v1/shared-grammar.md) owns every
   source form used by this requirement, except the unit-authored maximum
   of a population named in a state clause, whose form is filament-spec-language

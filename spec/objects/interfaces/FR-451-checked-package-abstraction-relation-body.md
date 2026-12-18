@@ -13,6 +13,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-342
     type: references
+  - target: ix://agent-ix/filament-specification/FR-152
+    type: references
   - target: ix://agent-ix/filament-specification/FR-047
     type: references
 ---
@@ -33,17 +35,27 @@ nothing else.
 
 ## Properties
 
-- **body** — `{term: "abstraction_relation", objects, populations, frames}`,
-  all three members required, each possibly empty:
+- **body** — `{term: "abstraction_relation", objects, populations, frames,
+  relationships?}`, the first four members required and `relationships`
+  optional for compatibility with existing checked-package/v2 documents; each
+  array may be empty. Absence of `relationships` means no relationship
+  bindings, preserving packages written before this member was introduced:
   - `objects` — one entry per object binding:
-    `{type: NodeRef, rust_type: RustPath, fields: [{name: Identifier,
-    rust_field: RustField, view: ValueView}]}`;
+    `{type: NodeRef, rust_type: RustPath, identity?: {field: RustField},
+    fields: [{name: Identifier, rust_field: RustField, view: ValueView}]}`;
   - `populations` — one entry per population binding:
     `{population: NodeRef, collection: RustPath}`;
   - `frames` — one entry per operation binding:
     `{context: NodeRef, operation: Identifier, function: RustPath,
     receiver: RustReceiver, parameters: [{name: Identifier,
     rust_parameter: RustIdentifier, view: ValueView}], result_view: ValueView | null}`.
+  - `relationships` — when present, one entry per relationship binding:
+    `{relationship: NodeRef, collection: RustPath, source: RustField,
+    target: RustField, source_position: RustField | null,
+    target_position: RustField | null}`. `source` and `target` select the
+    direct Rust fields for the two endpoint references. Each non-null position
+    selects the direct Rust field for that ordered end; the position fields
+    are null exactly for unordered ends.
 - **ValueView** — `{type: NodeRef, members: [{name: Identifier |
   CanonicalTuplePosition, rust_name: RustField, view: ValueView}]}` naming the
   exact effective FSL value type or declaration
@@ -64,6 +76,26 @@ nothing else.
   parameter and non-unit result has one `ValueView`,
   including identity mappings; `result_view` is `null` only when the operation
   returns no value.
+- **Identity projection.** `identity` is absent for a legacy source binding
+  without `identity field`; when present it contains the authored direct Rust
+  field spelling unchanged. Its key is not an additional node reference. A
+  consumer resolves the field and obtains the exact nonempty UTF-8 object key
+  described by FR-353. The key, selected model universe and checked
+  most-specific object type form the object reference identity. Absence is
+  compatible for items that do not need object identity; an item that needs
+  it applies FR-353's scoped missing-binding refusal. The checked package
+  reader cannot establish the Rust field's value type or lifetime stability;
+  the target resolver and backend enforce FR-353's binding contract.
+- **Relationship projection.** A relationship entry targets its selected
+  FR-322 `relation`/`relationship` declaration and names one Rust collection
+  plus direct `source` and `target` fields and the ordered-end selectors.
+  The endpoint fields resolve through the object identity bindings. A
+  non-null position field is required for each FR-152 ordered end, and a null
+  position is required for each unordered end. The order, direction,
+  endpoint types, multiplicity and duplicate-row meaning come from FR-322 and
+  FR-152, not the wire row order or inferred Rust member names. A relationship
+  not bound in the node remains unbound under FR-353; old nodes without the
+  `relationships` member represent no relationship bindings.
 - **Rational record view** — For the FR-450 mapping of a Rust record to
   Rational, the producer SHALL emit exactly two entries, `denominator`
   then `numerator`, including identity name pairs. Each child has empty
@@ -110,8 +142,8 @@ nothing else.
   the package holds those nodes.
 - **semantic_type** — the node's own `node_id`.
 - **dependencies** — exactly the unique, node-id-ascending set of every
-  `type`, `population` and `context` target and every recursively nested
-  `ValueView.type` target in the body.
+  `type`, `population`, `context` and `relationship` target and every
+  recursively nested `ValueView.type` target in the body.
 - **occurrences** — every occurrence has role `declaration`, at the
   `abstraction-decl` it was produced from.
 - **node_id** — the structural node id of FR-322. This node has no
@@ -123,7 +155,8 @@ nothing else.
   before visiting the enclosing view's `type`. The order is therefore
   `frames[].context`, parameter-view descendants then parameter-view types,
   result-view descendants then result-view types, object field-view descendants
-  then field-view types, `objects[].type`, and `populations[].population`.
+  then field-view types, `objects[].type`, `populations[].population`, and
+  `relationships[].relationship`.
   Repeated targets reuse their first slot.
   The exact path and operand-row encoding is FR-451-AC-9. Its package and
   ordinal follow FR-322. No hash of the body is computed; a rebinding is a
@@ -133,9 +166,10 @@ nothing else.
 ## Canonical order
 
 `objects` is sorted ascending by its `type` node id, `populations` by its
-`population` node id and `frames` by its `context` node id and then its
+`population` node id, and `frames` by its `context` node id and then its
 `operation` as UTF-8 bytes, each node id compared in ascending node-id
-order. `fields`
+order. When present, `relationships` is sorted ascending by its
+`relationship` node id. `fields`
 and `parameters` are sorted ascending by `name` as UTF-8 bytes. Each
 `ValueView.members` array is sorted ascending by `name` as UTF-8 bytes,
 including tuple positions. Tuple names therefore use lexical byte order
@@ -159,10 +193,12 @@ check is its defect:
 2. **Order.** The canonical order above holds, else
    `invalid_semantic_graph`.
 3. **Targets**, entry by entry in body order (`objects`, `populations`,
-   `frames`): a target that is not a declared dependency refuses
-   `missing_declaration`/`missing-name`; a `type` or `context` target that
-   is not `model`/`object_type`, or a `population` target that is not
-   `relation`/`population`, refuses `invalid_model_binding`/
+   `frames`, and `relationships` when present): a target that is not a
+   declared dependency
+   refuses `missing_declaration`/`missing-name`; a `type` or `context` target
+   that is not `model`/`object_type`, a `population` target that is not
+   `relation`/`population`, or a `relationship` target that is not
+   `relation`/`relationship`, refuses `invalid_model_binding`/
    `malformed-declaration`; a target whose `ModelOwner` names no selected
    declaration of its kind was refused earlier by FR-322's
    owner join (`missing_declaration`/`missing-selection`). The locus is the target.
@@ -190,12 +226,19 @@ check is its defect:
    `rust_parameter` values that are equal, or one equal to the `receiver`;
    or a Rust string not of its syntax: `invalid_model_binding`/
    `malformed-declaration` at the entry, unless FR-342's resolution gives
-   its own code.
+   its own code. An `identity.field`, `source`, `target` or non-null position
+   must have FR-450 Rust-field syntax. For each relationship row, the reader
+   checks that `source` and `target` correspond to the direct FR-152 ends and
+   that each position is non-null exactly when that end is ordered. The target
+   resolver establishes that the selected Rust fields exist, that endpoint
+   fields carry references of the declared endpoint types, and that position
+   fields are lossless non-negative integers; neither reader nor resolver
+   infers those facts from Rust spelling.
 
 Once every node's own checks hold, the reader checks package-wide key
 uniqueness over all `correspondence`/`abstraction_relation` nodes, in
 ascending node-id order and body order: the second entry to claim an
-object, population or operation key refuses `invalid_model_binding`/
+object, population, relationship or operation key refuses `invalid_model_binding`/
 `conflicting-binding`, naming both entries and the key (FR-353-AC-4).
 
 ## Acceptance Criteria
@@ -210,8 +253,10 @@ object, population or operation key refuses `invalid_model_binding`/
 | FR-451-AC-6 | Recompiling an unchanged unit gives the same node id; changing one field's `rust_field` changes the compiled package. | Test (TC-412) |
 | FR-451-AC-7 | An object entry holding two `fields` entries named `version`, bound to different Rust fields, refuses `invalid_model_binding`/`conflicting-binding` naming both entries and `version`. | Test (TC-412) |
 | FR-451-AC-8 | The `population` value of an abstraction entry is the `node_id` of the FR-322 population declaration node: the P7 `counters` case and P8 `archive` case each admit the exact `relation`/`population` node, owner, empty aggregate body, self `semantic_type` and empty dependencies in `model-owner-form-vectors.json`; the enclosing relation depends on that node id. The two targets remain distinct although they share package identity and node shape. A member-type or text-literal node used in place of either target refuses `invalid_model_binding`/`malformed-declaration` at the target. | Test (TC-412) |
-| FR-451-AC-9 | For a `correspondence`/`abstraction_relation` node, its node-held `node_id.path` is exactly `["correspondence", "abstraction_relation", {"operand": 0}, ..., {"operand": n-1}]`, where `n` is the number of distinct key and recursively nested value-type targets. Resolve slots by first occurrence in RFC 8785 serialization order: `frames[].context`; for each parameter and result view, each `members[].view` recursively before the enclosing view's `type`; for each object field view, each `members[].view` recursively before the enclosing view's `type`, then `objects[].type`; and finally `populations[].population`. The `ValueView.members` key precedes `type`, the `objects[].fields` key precedes `type`, and member entries use their array order. Repeated targets reuse their first slot. This order takes precedence over structural node-id order. The nested-record vector in TC-412 has a parameter view whose nested integer target precedes its enclosing record type target, making this order observable. Changing only a Rust spelling or frame operation identifier leaves the path and operand row unchanged. Replacing a key or value-type target while preserving the distinct-target occurrence pattern leaves the path unchanged and changes the corresponding operand-row entry; adding or removing a distinct target adds or removes its operand slot. | Test (TC-412) |
+| FR-451-AC-9 | For a `correspondence`/`abstraction_relation` node, its node-held `node_id.path` is exactly `["correspondence", "abstraction_relation", {"operand": 0}, ..., {"operand": n-1}]`, where `n` is the number of distinct key and recursively nested value-type targets. Resolve slots by first occurrence in RFC 8785 serialization order: `frames[].context`; for each parameter and result view, each `members[].view` recursively before the enclosing view's `type`; for each object field view, each `members[].view` recursively before the enclosing view's `type`, then `objects[].type`; then `populations[].population`; then `relationships[].relationship`. The `ValueView.members` key precedes `type`, the `objects[].fields` key precedes `type`, and member entries use their array order. Repeated targets reuse their first slot. This order takes precedence over structural node-id order. The nested-record vector in TC-412 has a parameter view whose nested integer target precedes its enclosing record type target, making this order observable. Changing only a Rust spelling or frame operation identifier leaves the path and operand row unchanged. Replacing a key or value-type target while preserving the distinct-target occurrence pattern leaves the path unchanged and changes the corresponding operand-row entry; adding or removing a distinct target adds or removes its operand slot. | Test (TC-412) |
 | FR-451-AC-10 | The Rational record view carries both names in byte order and two empty Integer child views. A single part, duplicate name, foreign name, repeated Rust field, wrong child type or nested child refuses `invalid_model_binding`/`malformed-declaration`. An empty scalar view remains unchanged. | Test (TC-412) |
+| FR-451-AC-11 | An object entry may omit `identity` for compatibility; when present it has exactly one `field` containing the source spelling. The reader preserves that field unchanged and does not infer identity from a Rust type, business field or collection position. A package using only the prior required members remains admitted. | Test (TC-412) |
+| FR-451-AC-12 | A relationship row has exactly one target, collection, source and target field, plus nullable source and target positions. Its target is a declared `relation`/`relationship` dependency; its position members are non-null exactly for FR-152 ordered ends. Rows are canonical by relationship target. Removing `relationships` remains valid and means no relationship bindings; a present empty array has the same binding meaning. | Test (TC-412) |
 
 ## Dependencies
 
@@ -222,6 +267,8 @@ object, population or operation key refuses `invalid_model_binding`/
   owns the relation's meaning and refusals.
 - [FR-450](../../functional/ir-proof/FR-450-spell-abstraction-relation-declaration.md)
   owns the source form and its static checks.
+- [FR-152](../../functional/type-model/FR-152-bind-systems-model-structures.md)
+  defines relationship end order and the position requirements checked by the reader.
 - [FR-342](FR-342-checked-package-operation-anchor-body.md) owns the
   operation resolution the frame entries share.
 - [FR-047](../../functional/foundation/FR-047-emit-typed-located-causes.md)
