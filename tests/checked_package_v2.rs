@@ -6376,6 +6376,11 @@ fn tc_233_public_schema_refuses_authored_version_domain_and_node_mutations() {
                     mutation["replacement"].clone();
             }
         }
+        if mutation["id"] == "former-root-accounting-policy-member" {
+            assert_eq!(mutation["outcome"], "refused:unknown_member");
+            assert_eq!(mutation["pointer"], "/accounting_policy");
+            assert!(!schema.is_valid(&candidate), "the closed v3 schema rejects the retired root member");
+        }
         if mutation["id"]
             .as_str()
             .is_some_and(|id| id.starts_with("accounting-identity-in-definition-selections-"))
