@@ -4975,6 +4975,7 @@
     ],
     "packages": {
       "f": {
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -4990,7 +4991,7 @@
           "probabilistic_claims": [],
           "protocol_locations": []
         },
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -5007,10 +5008,6 @@
             {
               "authority": "agent-ix",
               "identity": "filament.value.complete/v1"
-            },
-            {
-              "authority": "agent-ix",
-              "identity": "filament.value.accounting/v1"
             },
             {
               "authority": "agent-ix",
@@ -8995,6 +8992,7 @@
         ]
       },
       "h": {
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -9010,7 +9008,7 @@
           "probabilistic_claims": [],
           "protocol_locations": []
         },
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -9027,10 +9025,6 @@
             {
               "authority": "agent-ix",
               "identity": "filament.value.complete/v1"
-            },
-            {
-              "authority": "agent-ix",
-              "identity": "filament.value.accounting/v1"
             },
             {
               "authority": "agent-ix",
@@ -12819,6 +12813,7 @@
         ]
       },
       "record": {
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -12834,7 +12829,7 @@
           "probabilistic_claims": [],
           "protocol_locations": []
         },
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -12851,10 +12846,6 @@
             {
               "authority": "agent-ix",
               "identity": "filament.value.complete/v1"
-            },
-            {
-              "authority": "agent-ix",
-              "identity": "filament.value.accounting/v1"
             },
             {
               "authority": "agent-ix",
@@ -17054,6 +17045,7 @@
         ]
       },
       "tuple": {
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -17069,7 +17061,7 @@
           "probabilistic_claims": [],
           "protocol_locations": []
         },
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -17086,10 +17078,6 @@
             {
               "authority": "agent-ix",
               "identity": "filament.value.complete/v1"
-            },
-            {
-              "authority": "agent-ix",
-              "identity": "filament.value.accounting/v1"
             },
             {
               "authority": "agent-ix",
@@ -21273,6 +21261,7 @@
         ]
       },
       "shared_parents": {
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -21288,7 +21277,7 @@
           "probabilistic_claims": [],
           "protocol_locations": []
         },
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -21305,10 +21294,6 @@
             {
               "authority": "agent-ix",
               "identity": "filament.value.complete/v1"
-            },
-            {
-              "authority": "agent-ix",
-              "identity": "filament.value.accounting/v1"
             },
             {
               "authority": "agent-ix",

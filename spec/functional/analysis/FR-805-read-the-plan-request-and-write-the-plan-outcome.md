@@ -63,7 +63,7 @@ refusal naming the first defect by its RFC 6901 pointer.
   declaration states (FR-819); `policy` (optional, default empty) the ordered policy clause
   names (FR-803), each at most once; `limits` (optional) any subset of
   FR-801's planner limits; `accounting` (optional) any subset of the
-  `ScalarLimitsV1` counters; `i2` (optional) an object whose only member is `work_units`, the
+  `ScalarLimits` counters; `i2` (optional) an object whose only member is `work_units`, the
   positive integer work bound of the I2 package reader that admits the
   request's checked package, as the stage-limit name `i2.work_units` of FR-323
   states it; `deadline_ms` (optional) the wall-clock

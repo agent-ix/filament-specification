@@ -284,7 +284,7 @@ fn grounded_protocol_pairs_have_valid_inputs_and_located_refusals() {
     let schema: Value = serde_json::from_str(SCHEMA).expect("corpus schema JSON");
     let package: Value = serde_json::from_str(PACKAGE_SCHEMA).expect("package schema JSON");
     let registry = jsonschema::Registry::new()
-        .add("urn:filament:checked-package:v2", package)
+        .add("urn:filament:checked-package:v3", package)
         .expect("register checked package")
         .prepare()
         .expect("prepare registry");

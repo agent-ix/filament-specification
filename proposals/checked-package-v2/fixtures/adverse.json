@@ -3,8 +3,95 @@
     {
       "id": "unknown-contract-version",
       "pointer": "/contract_version",
-      "replacement": "filament.checked-package/v3",
+      "replacement": "filament.checked-package/v2",
       "outcome": "refused:unknown_contract_version"
+    },
+    {
+      "id": "missing-accounting-identity",
+      "pointer": "/accounting_identity",
+      "remove": true,
+      "outcome": "refused:malformed_wire"
+    },
+    {
+      "id": "foreign-accounting-identity",
+      "pointer": "/accounting_identity",
+      "replacement": "filament.value.accounting/v1",
+      "outcome": "refused:malformed_wire"
+    },
+    {
+      "id": "former-root-accounting-policy-member",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/accounting_policy",
+          "value": "filament.value.accounting/v2"
+        }
+      ],
+      "outcome": "refused:unknown_member",
+      "pointer": "/accounting_policy"
+    },
+    {
+      "id": "accounting-identity-in-definition-selections",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/lock/definition_selections/0",
+          "value": {
+            "authority": "agent-ix",
+            "identity": "filament.value.accounting/v2"
+          }
+        }
+      ],
+      "outcome": "refused:malformed_wire",
+      "pointer": "/lock/definition_selections/0/identity"
+    },
+    {
+      "id": "accounting-identity-in-profile-selection",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/lock/profile_selections/-",
+          "value": {
+            "role": "temporal_profile",
+            "definition": {
+              "authority": "agent-ix",
+              "identity": "filament.value.accounting/v2"
+            }
+          }
+        }
+      ],
+      "outcome": "refused:malformed_wire",
+      "pointer": "/lock/profile_selections/2/definition/identity"
+    },
+    {
+      "id": "accounting-identity-in-assurance-profile",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/lock/profile_selections/-",
+          "value": {
+            "role": "assurance_profile",
+            "definition": {
+              "authority": "agent-ix",
+              "identity": "filament.value.accounting/v2"
+            }
+          }
+        }
+      ],
+      "outcome": "refused:malformed_wire",
+      "pointer": "/lock/profile_selections/2/definition/identity"
+    },
+    {
+      "id": "accounting-identity-in-edition-definition",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/lock/edition/definition/identity",
+          "value": "filament.value.accounting/v2"
+        }
+      ],
+      "outcome": "refused:malformed_wire",
+      "pointer": "/lock/edition/definition/identity"
     },
     {
       "id": "unknown-semantic-node-tag",

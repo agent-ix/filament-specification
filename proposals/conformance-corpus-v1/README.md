@@ -1,8 +1,12 @@
 # Complete-V1 conformance corpus v1
 
+All corpus accounting limits and expected stops use the single
+`filament.value.accounting/v2` schedule. The corpus does not select or infer
+an accounting policy; the prior accounting format is unknown.
+
 This proposal defines the wire shape owned by QSpec FR-336. `schema.json` is
 the closed Draft 2020-12 structural schema identified by
-`filament.conformance-corpus/v1`.
+`filament.conformance-corpus/v2`.
 `fixtures/complete-v1.json` contains the formatter example and positive and
 refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
 section-2 V1-TYPE capabilities. Section 3 has pairs for all 29 V1-EXPR
@@ -20,11 +24,12 @@ remains a recorded gap. The Protocol section lists the grounded pairs;
 V1-PROT-003 includes its language compile pair and distinct-package
 linked-assembly tool pair.
 
-FR-336 publishes the separate `native-frame-replay/1` mapping as
+FR-336 publishes the separate `native-frame-replay/2` mapping with fixed
+`accounting_identity` `filament.value.accounting/v2` as
 `$defs.FrameReplayRequest`. The [structural examples](fixtures/frame-replay-structural/README.md)
 exercise its packet and change shapes. The [captured frame replay vectors](fixtures/frame-replay-captured/README.md)
-exercise the public CLI against retained backend evidence. The generic
-`runtime/replay` adapter still accepts `ReplayRequest`.
+preserve historical /1 CLI artifacts and do not qualify the current /2
+request. The generic `runtime/replay` adapter still accepts `ReplayRequest`.
 
 The corpus has four top-level members:
 
@@ -45,7 +50,9 @@ The corpus has four top-level members:
   the consuming API's object-context document; FSL binds it to FR-106's
   `filament.state.snapshot/v1` document and resolves Population names only after
   admission. A `replay-request` adapter uses `$defs.ReplayRequest`, a closed
-  request adapter whose 14 members map one-to-one to `ReplayRequestWire`.
+  request adapter whose fields map one-to-one to `ReplayRequestWire`; its
+  function-target form has 16 members, including the two function-only
+  invocation and observation fields.
   FR-323 source, target and result members are reused; other nested types have
   closed structural encodings with `snake_case` Rust fields, tagged variants,
   decimal-string integers and no unknown members.
@@ -446,7 +453,7 @@ unsupported capability/fidelity outcomes below retain their own meanings.
 | V1-BACK-003 | No command vector: whole-package lowering under `CompleteLoweringProfileV2` is a Contract IR library operation; the standard defines no command request. Existing `tests/it/checked_package_v2_lowering.rs::tc_050_every_family_lowers_with_its_exact_closure_and_identity` carries IR TC-050, whose artifact references FSpec TC-217. Strict reader mutations are separate evidence in `tc_044_reader_refuses_strict_wire_and_identity_mutations` and `tc_048_fspec_adverse_mutations_refuse_as_recorded`; these tests were not rerun here. |
 | V1-BACK-004 | Captured default-engine source/package function results for Boolean, large Integer, reduced Rational and Sequence, with the same requests' own `call.accounting.work_units:0` yielding typed incomplete outcomes at S6a (exit 22), not an input refusal. No engine operand or AOT/JIT claim. A function-context graph operation is not admitted by the checked profile, so no graph function is credited; temporal/protocol execution remains with the TEMP/PROT vectors. Source adapter and public package-command evidence are distinguished above. |
 | V1-BACK-005 | No vector: Kani proof-harness work is deferred with the IR phase by the 2026-12-13 decision, existing QSL-4266. FR-834-AC-22/23 retain their planned/unrun clause-harness boundary; cohort C's generator reports `V2ValueClauseNotRendered`. An unrelated pre-read or unsupported-only output does not establish generated harnesses. |
-| V1-BACK-006 | [Captured CLI vectors](fixtures/frame-replay-captured/README.md) reproduce the Kani Twin counterexample (exit 10) and refuse an envelope target collision (exit 20). The permitted sibling settles Inconclusive (exit 0). Official `runtime/replay` qualification still needs retained-frame adapter support. |
+| V1-BACK-006 | Recorded gap: the available CLI outputs were captured by the native-frame-replay/1 Driver and do not qualify the current native-frame-replay/2 request. Evidence requires the IR-1736 retained-frame reader test and a capture from a /2-capable Driver; official `runtime/replay` qualification remains open. |
 | V1-BACK-007 | Needs the OCL mapper's measured output regions and the typed unrepresented disposition at the mapper; no mapper adapter or measured refusal exists. |
 | V1-BACK-008 | Needs the SysML/KerML mapper's measured output and the typed `unrepresented` mapping result; no adapter exists. |
 | V1-BACK-009 | Needs a FRETish mapper adapter; the adverse oracle is the allowed set `{unrepresented, refused}`, which a single `expected` disposition cannot hold. |

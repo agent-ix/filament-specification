@@ -162,7 +162,7 @@ names no base dimension, so it creates no base-dimension obligation.
 
 The checker SHALL admit no unit mapping of a refused dimension. A refusal
 refuses the package, as every other refusal of this requirement does, and the
-`filament.checked-package/v2` strict reader refuses the same shapes, as an
+`filament.checked-package/v3` strict reader refuses the same shapes, as an
 already-built package, with `invalid_semantic_graph` (FR-322), not with these causes.
 
 A unit is affine exactly when the offset of its composed mapping to the
@@ -199,24 +199,22 @@ dimensions); affine-unit arithmetic; and distinct units where an operation
 requires the identical unit. Each returns `refused { code: ill_typed }`; this
 order is informative only and has no observable outcome difference.
 Addition, subtraction, equality and ordering (`==`, `!=`, `<`, `<=`, `>`,
-`>=`) require the identical unit. After the operand identity reads, evaluation
-decides the runtime conditions in this order, where the first match wins: a
-zero divisor, then a zero base under a negative integer exponent; each returns
-undefined before any edge charge.
+`>=`) require the identical unit. After operand evaluation, the enclosing
+`evaluation.span` decides runtime conditions in this order, where the first
+match wins: a zero divisor, then a zero base under a negative integer exponent;
+each returns undefined before any reference traversal.
 
 Conversion traverses the full source-to-root path and then the full
-root-to-target path, with no common-ancestor shortcut, and has no operation
-event of its own; a compound side contributes no edge. Addition and subtraction
-of the identical unit traverse no edge, and their operation event is computed
-in that unit. Negation traverses no edge, as addition does, and its operation event is
-computed in the operand's unit. Multiplication, division and integer power traverse the left and
-then the right operand's root path before their operation event. Top-level quantity equality and
-ordering expressions share one schedule: both operands are mapped along their root paths,
-left then right, and compared by exact root value, so an affine unit or a
-negative composed scale compares by root value. A quantity leaf inside an FR-149 composite
-equality plan is compared by exact value in its identical unit and charges only
-its `equality.pair`. Quantity comparison between
-distinct units requires an explicit prior conversion.
+root-to-target path, with no common-ancestor shortcut. Each traversed edge emits
+`reference.unit-edge`; a compound side contributes no edge. Addition,
+subtraction, negation and scaling on identical units traverse no edge. Scalar
+arithmetic, conversion arithmetic, rounding and quantity comparison add no
+per-operation W debit: they execute within the enclosing `evaluation.span`.
+Top-level quantity equality and ordering map both operands along their root
+paths, left then right, and compare exact root values. A quantity leaf in a
+composite comparison follows FR-149's `evaluation.child-pair` schedule for
+additional structural pairs; scalar leaves add no pair event. Quantity
+comparison between distinct units requires an explicit prior conversion.
 
 Base-dimension and unit identities are I04 checked-semantic-graph structural
 node ids `{package, path, ordinal}`. A base dimension's `package` is the
@@ -277,9 +275,9 @@ and an affine operand as every affine arithmetic is. `n / q` is not scaling: its
 unit would be the reciprocal of `u`, which a number cannot supply, so it is
 `refused { code: ill_typed, cause: type-mismatch }` at the division, and the
 quotient is written as a quantity division whose numerator is a quantity.
-Scaling reads one unit identity and traverses no edge, as negation does: it
-charges one `unit.identity-read`, one `unit.rational-arithmetic` computed in
-`u` and `unit.result-retain`, after both operands complete. It lowers to
+Scaling traverses no unit edge and adds no unit-specific or arithmetic W
+debit. Its scalar work is covered by the enclosing `evaluation.span`, and its
+result passes the ordinary `result-retention` gate after W. It lowers to
 `filament.op.quantity.scale` (`q * n` and `n * q`) or
 `filament.op.quantity.scale_div` (`q / n`), each with the arguments quantity
 then factor whatever the source order, so `2 * d` and `d * 2` are one node, and
@@ -325,12 +323,12 @@ is a decimal target at scale zero), at the charge positions already defined
 for conversion. Under mode `exact` it is exact-or-refuse: when the exact value
 is not an integer multiple of `10^-smax` (`smax` is zero for an `Int` carrier, and FR-140 fixes the target scale at `smax`), the conversion refuses
 `refused { code: inexact_conversion, cause: inexact-conversion }` at the
-`convert` node, before `unit.target-domain`, retaining `expected`, the target
+`convert` node, before target-domain membership, retaining `expected`, the target
 carrier, and no value; this replaces `inexact_decimal` for a quantity
 conversion only. A decimal or integer conversion target other than a carrier is not a source form of a quantity conversion, so no quantity conversion refuses `inexact_decimal`; every other FR-140 decimal step keeps it. A non-`exact` mode rounds under FR-140 and records its
 `DecimalLoss`. The carrier's bounds are then checked as before: a value outside
 them refuses `decimal_out_of_domain` or `integer_out_of_domain` with
-`outside-domain` after `unit.target-domain` and before `unit.result-retain`,
+`outside-domain` after target-domain membership and before `result-retention`,
 atomically. Inexactness is decided from the converted value and the carrier, not
 from the unit factor alone: `3 m` converts exactly into `Int[-2, 2]` and `1 in`
 does not.
@@ -342,7 +340,7 @@ never refuses `inexact_conversion`. The value is then checked against the
 carrier as FR-149 "Bounded rationals" decides membership: a reduced numerator outside
 `[n1, n2]` or a denominator outside `[d1, d2]` refuses
 `refused { code: rational_out_of_domain, cause: outside-domain }` at the
-`convert` node after `unit.target-domain` and before `unit.result-retain`,
+`convert` node after target-domain membership and before `result-retention`,
 atomically, retaining the carrier as `expected` and no value. Into
 `Rational[-3, 7; 1, 12]` over `m`, `25 cm` converts to `1/4 m`, while `1 in`
 (`127/5000 m`, denominator above `12`) and `8 m` (numerator above `7`) refuse
@@ -397,8 +395,8 @@ over the magnitudes in the unit `u`, with no unit edge, in these steps:
    `Rational[..]` carrier has no grid. The evaluator SHALL therefore never
    round a carried sum: the carrier's mode is pinned and recorded on the
    application (FR-322) but selects no value, so one sum under `nearest-even`
-   and under `exact` has one value, records no `DecimalLoss`, charges no
-   `decimal.rounding` and never refuses `inexact_conversion` or
+   and under `exact` has one value, records no `DecimalLoss`, adds no
+   per-operation W debit and never refuses `inexact_conversion` or
    `inexact_decimal`. The total is retained in `C`'s representation: an
    integer, `(v × 10^smax, smax)`, or a rational reduced to lowest terms with a
    positive denominator.
@@ -417,11 +415,12 @@ over the magnitudes in the unit `u`, with no unit edge, in these steps:
 5. The final total, or the zero of step 1, is returned with type `N` and unit
    `u`.
 
-Each addition charges the unit addition schedule with the carrier as its
-target (`filament.value.accounting/v1` "Collection sum schedule"): two
-`unit.identity-read`, no `unit.edge`, one `unit.rational-arithmetic`,
-`unit.target-domain` sized for `C` as a conversion into `C` is sized, the
-uncharged membership decision, then `unit.result-retain`.
+Each addition follows FR-145's collection schedule: visits are charged at
+`evaluation.collection-visit`, and the structural child comparison, when
+required, uses `evaluation.child-pair`. The arithmetic itself adds no routine
+W debit beyond the enclosing `evaluation.span`. Carrier size checks and target
+membership retain their existing order, and the completed total passes the
+`result-retention` gate.
 
 Multiplication, division and integer power first convert every non-affine
 operand to its dimension's canonical root, perform exact value arithmetic and
@@ -447,7 +446,7 @@ result unit of FR-322 "Quantity integer power", a compound unit for every
 `n`, and it lowers to `filament.op.quantity.pow` (FR-322).
 All identity reads, traversed edges, exact rational operations, target-domain
 checks and result retention use the named points in
-`filament.value.accounting/v1`, in its unit schedule: operand identity reads, then
+`filament.value.accounting/v2`, in its unit schedule: operand identity reads, then
 the runtime undefined conditions, then every edge charge, then the rational
 events, then the target domain and result retention.
 
@@ -749,7 +748,7 @@ the element of `Option` and of the collection types, and the target of
 | FR-142-AC-4 | Normalized dimension maps remove zero exponents and make multiplication/division inverse for admitted quantities. | Test (TC-187) |
 | FR-142-AC-5 | Exact affine conversion composes through the unique canonical root; arithmetic on a unit with a nonzero composed offset refuses; quantity ordering compares root values. | Test (TC-187) |
 | FR-142-AC-6 | Multiplication, division and integer power produce the exact value in the canonical compound-unit identity, including dimensionless cancellation, `0^0 = 1` and an undefined zero base under a negative exponent. | Test (TC-187) |
-| FR-142-AC-7 | Exact-bound accounting succeeds and denial of a named next unit charge returns incomplete without a partial quantity or compound identity; every schedule boundary, including decimal-target rounding and membership, occurs at its defined charge position. | Test (TC-187) |
+| FR-142-AC-7 | Exact-bound accounting succeeds; denial at the next `reference.unit-edge`, `evaluation.span`, required S gate or retention boundary returns incomplete without a partial quantity or compound identity. Decimal-target rounding and membership add no per-operation W event, and every boundary follows the single v2 schedule. | Test (TC-187) |
 | FR-142-AC-8 | The published `filament.value.compound-unit/v1` schema and vectors fix the compound-unit value identity: each vector is schema-valid, and its terms name admitted root-unit node ids with nonzero exponents in strictly ascending node-id order; each authored noncanonical mutation, including a `-0` exponent, is refused by exactly its named schema or semantic check. | Test (TC-233) |
 | FR-142-AC-9 | Equality or ordering of quantities in distinct units refuses `ill_typed` before any charge, while identical-unit equality and ordering compare exact root values after the left and then the right root path. | Test (TC-187) |
 | FR-142-AC-10 | A conversion with a compound side compares normalized base-dimension maps, traverses only the declared side's root path, and admits a declared-to-compound-to-declared pivot in two explicit steps. | Test (TC-187) |
@@ -770,20 +769,20 @@ the element of `Option` and of the collection types, and the target of
 | FR-142-AC-25 | Unary minus over a non-affine quantity returns the exact negated value in the operand's own unit and type, including `-(2 m)` as `-2 m`, `-(3 ms)` as `-3 ms` in `ms`, `-(0 m)` as `0 m` and a compound-unit operand in its compound unit, with no edge charge; unary minus over an affine-unit quantity refuses `ill_typed` before any charge; `-(2 m) + 1 m` is `-1 m`. | Test (TC-187) |
 | FR-142-AC-26 | The root ratio carries the size of one package's canonical root in the other's. With `acme/rpc` (alias `R`, root `s`) and `acme/clock` (alias `G`, base dimension `Time`, root unit `ms`, and `unit s : Time = 1000 * ms;`), `dimension R::Time ~ G::Time by 1 R::s = 1000 G::ms;` and `dimension R::Time ~ G::Time by 1 R::s = 1 G::s;` state one root ratio, 1000 (`b` is 1000 for `G::s`), and `dimension G::Time ~ R::Time by 1000 G::ms = 1 R::s;` is the same equivalence written the other way; the class root is the root `R::s` of the member with the least key. `convert<Quantity<G::ms>>(3 R::s)` is `3000 G::ms` with one identification edge charged, `convert<Quantity<R::s>>(1500 G::ms)` is `3/2 R::s`, `convert<Quantity<G::s>>(3 R::s)` is `3 G::s` with two edges charged, `3 R::s / 3 G::ms` is the dimensionless `1000`, `(3 R::s) * (2 G::ms)` is `3/500` of the compound unit with the one term `R::s` at exponent 2, and `3 R::s + 3 G::ms` refuses `ill_typed` as distinct units. With `dimension R::Time ~ F::Time by 1 R::s = 1000 F::ms;` of FR-142-AC-23 (`acme/flow` root `s`) and the first of the declarations above declared, `dimension F::Time ~ G::Time by 1 F::s = 1000 G::ms;` is admitted and `dimension F::Time ~ G::Time by 1 F::s = 1001 G::ms;` refuses `invalid_package`/`conflicting-definition` at itself, retaining the three declarations in source order, because the ratios around the cycle multiply to 1.001. | Test (TC-187) |
 | FR-142-AC-27 | `Quantity<u, C>` is a distinct type from `Quantity<u>` and from every carried type of another unit, carrier bound or mode: a `Quantity<u, C>` where `Quantity<u>` is required, the reverse, and a carried quantity as an operand of quantity addition, subtraction, negation, multiplication, division, power, equality or ordering each refuse `ill_typed`/`type-mismatch` at the expression before any charge, while `convert<Quantity<u'>>(e)` of a carried quantity of the same dimension is admitted and of another dimension refuses `ill_typed` by incompatible dimensions (TC-187 U41). A carrier that is not a bounded `Int[..]`, `Decimal[..]` or `Rational[..]` (`Integer`, `Decimal`, `Rational`, `Text[..]`, a record) refuses `ill_typed`/`type-mismatch` at the carrier. | Test (TC-187) |
-| FR-142-AC-28 | Converting into a `Quantity<u, C>` under mode `exact` admits exactly the values the carrier holds and refuses every other exact value `refused { code: inexact_conversion, cause: inexact-conversion }` at the `convert` node, retaining the carrier as `expected`, before `unit.target-domain` and with no value: U07 (`1 in` into `Decimal[-100, 100; 2, 2; exact]` at scale two refuses, `25 cm` converts to `(25, 2) m`), U16 (the same refusal after one read, one edge and two rational events, four work units, under work limit six and under work limit four, where it is still refused and not incomplete) and U29 (`1 in` into `Int[-2, 2]` refuses likewise, `2 m` converts). The vectors are `quantity-carrier-vectors.json` `CQ-E01`, `CQ-E02`, `CQ-E07`, `CQ-E08`, `CQ-E12` and `CQ-E13`, with `CQ-E20` for a carrier whose `smin` is below `smax` (TC-187 U42). | Test (TC-187) |
-| FR-142-AC-29 | A conversion whose exact value is on the carrier's grid but outside its bounds, after rounding under a non-`exact` mode, refuses `decimal_out_of_domain` (a `Decimal` carrier) or `integer_out_of_domain` (an `Int` carrier) with `outside-domain` after `unit.target-domain` and before `unit.result-retain`, publishing no value (or returns `incomplete` where the charge is denied, as TC-187 U43 lists): U08 (`-2 m` and `2 m` into `Decimal[-2, 2; 0, 0; exact]` succeed, `-3 m` and `3 m` refuse), U17 (`3 m` refuses by membership under work limit two and is `incomplete` at `unit.target-domain` under work limit one), U18 (`1 m` into `Decimal[0, 1; 0, 4294967295; exact]` is `incomplete` at `unit.target-domain` for `decimal_digits` with the retained coefficient never materialized) and U29 (`3 m` into `Int[-2, 2]`). An inexact value that is also out of bounds refuses `inexact_conversion` first (TC-187 U43). | Test (TC-187) |
+| FR-142-AC-28 | Converting into a `Quantity<u, C>` under mode `exact` admits exactly the values the carrier holds and refuses every other exact value `refused { code: inexact_conversion, cause: inexact-conversion }` at the `convert` node, retaining the carrier as `expected`, before target-domain membership and with no value: U07 (`1 in` into `Decimal[-100, 100; 2, 2; exact]` at scale two refuses, `25 cm` converts to `(25, 2) m`), U16 (the same refusal after the same semantic boundary sequence, under work limit six and under work limit four, where it is still refused and not incomplete) and U29 (`1 in` into `Int[-2, 2]` refuses likewise, `2 m` converts). The vectors are `quantity-carrier-vectors.json` `CQ-E01`, `CQ-E02`, `CQ-E07`, `CQ-E08`, `CQ-E12` and `CQ-E13`, with `CQ-E20` for a carrier whose `smin` is below `smax` (TC-187 U42). | Test (TC-187) |
+| FR-142-AC-29 | A conversion whose exact value is on the carrier's grid but outside its bounds, after rounding under a non-`exact` mode, refuses `decimal_out_of_domain` (a `Decimal` carrier) or `integer_out_of_domain` (an `Int` carrier) with `outside-domain` after target-domain membership and before `result-retention`, publishing no value (or returns `incomplete` where the charge is denied, as TC-187 U43 lists): U08 (`-2 m` and `2 m` into `Decimal[-2, 2; 0, 0; exact]` succeed, `-3 m` and `3 m` refuse), U17 (`3 m` refuses by membership under work limit two and is `incomplete` at target-domain membership under work limit one), U18 (`1 m` into `Decimal[0, 1; 0, 4294967295; exact]` is `incomplete` at target-domain membership for `decimal_digits` with the retained coefficient never materialized) and U29 (`3 m` into `Int[-2, 2]`). An inexact value that is also out of bounds refuses `inexact_conversion` first (TC-187 U43). | Test (TC-187) |
 | FR-142-AC-30 | The rounding mode of a carried quantity is the mode of its carrier and no operation supplies another: a `Decimal` carrier's mode is its own, an `Int` carrier's is as written (`exact` when omitted), a non-`exact` mode rounds under FR-140 with a `DecimalLoss` record and a conversion never rounds under a mode its target type does not name. The nearest-even outcomes of U07, U16 and U29 are unchanged by this requirement (TC-187 U44); `CQ-E17` to `CQ-E19` (rounding precedes the bounds check) give their carried forms. A record or collection holding a carried quantity compares it by exact value in its identical type like any quantity leaf (FR-149); `filament.op.collection.sum.quantity` is defined over `Quantity<u>` only, and a carried summand is summed only by `filament.op.collection.sum.carried_quantity`, whose mode is its carrier's and which never rounds (FR-142-AC-33 to FR-142-AC-38). | Test (TC-187) |
-| FR-142-AC-31 | `Quantity<m, Rational[-3, 7; 1, 12]>` is a carried quantity type whose mode is `exact`, distinct from `Quantity<m>`, from `Quantity<m, Rational[-3, 7; 1, 13]>` and from `Quantity<cm, Rational[-3, 7; 1, 12]>`, and refused as an operand of quantity arithmetic, equality and ordering as FR-142-AC-27 states, while `convert<Quantity<m>>` of two of its values compares them by `=` and `<`; `Quantity<m, Rational>` refuses `ill_typed`/`type-mismatch` at the carrier, and `Quantity<m, Rational[8, 7; 1, 12]>` and `Quantity<m, Rational[0, 7; 0, 12]>` refuse `ill_typed` at the carrier (FR-149 "Bounded rationals"). Converting into it, `25 cm` gives `1/4 m` and `-3 m` gives `-3 m`; `1 in`, `8 m` and `-4 m` refuse `rational_out_of_domain`/`outside-domain` after `unit.target-domain` and before `unit.result-retain`, with no value, and `8 m` under work limit one is `incomplete` at `unit.target-domain`; no conversion into it refuses `inexact_conversion`; `convert<Quantity<cm>>` of the `1/4 m` value gives `25 cm` (`CQ-W16` to `CQ-W19`, `CQ-E21` to `CQ-E26`). | Test (TC-981) |
+| FR-142-AC-31 | `Quantity<m, Rational[-3, 7; 1, 12]>` is a carried quantity type whose mode is `exact`, distinct from `Quantity<m>`, from `Quantity<m, Rational[-3, 7; 1, 13]>` and from `Quantity<cm, Rational[-3, 7; 1, 12]>`, and refused as an operand of quantity arithmetic, equality and ordering as FR-142-AC-27 states, while `convert<Quantity<m>>` of two of its values compares them by `=` and `<`; `Quantity<m, Rational>` refuses `ill_typed`/`type-mismatch` at the carrier, and `Quantity<m, Rational[8, 7; 1, 12]>` and `Quantity<m, Rational[0, 7; 0, 12]>` refuse `ill_typed` at the carrier (FR-149 "Bounded rationals"). Converting into it, `25 cm` gives `1/4 m` and `-3 m` gives `-3 m`; `1 in`, `8 m` and `-4 m` refuse `rational_out_of_domain`/`outside-domain` after target-domain membership and before `result-retention`, with no value, and `8 m` under work limit one is `incomplete` at target-domain membership; no conversion into it refuses `inexact_conversion`; `convert<Quantity<cm>>` of the `1/4 m` value gives `25 cm` (`CQ-W16` to `CQ-W19`, `CQ-E21` to `CQ-E26`). | Test (TC-981) |
 | FR-142-AC-32 | A checked-package conversion from `3/2 m` to the bounded result `Quantity<m>[-1, 1]` refuses `rational_out_of_domain`/`outside-domain` at `/semantic_graph/nodes/{n}/body/result_type`, with `expected` equal to `Quantity<ix://acme/rpc/unit/m>[-1/1, 1/1]` using the target unit's exact FR-154 identity and canonical reduced rational spellings; no converted magnitude is retained. The source language still has no `Quantity<u>[min,max]` type syntax: FR-154 unit bounds supply the target and FR-322 preserves it as `bounded_quantity`. | Test (TC-280) |
 | FR-142-AC-33 | With `type Li = Quantity<m, Int[-5, 5]>;`, `sum<Li>(x in q: x)` over `q: Sequence<Li>[0,3]` is admitted with result type `Li` and lowers to `filament.op.collection.sum.carried_quantity`; the same sum over a `Sequence` of `Quantity<m, Int[-5, 5; nearest-even]>`, of `Quantity<m, Int[-4, 4]>`, of `Quantity<cm, Int[-5, 5]>`, of `Quantity<m>` and of `Int[-5, 5]` each refuses `ill_typed`/`type-mismatch` at the summand before any charge; with `type Lm = Quantity<m>;`, `sum<Lm>(x in q: x)` over `Sequence<Li>[0,3]` refuses the same, while `sum<Lm>(x in q: convert<Quantity<m>>(x))` is admitted as `filament.op.collection.sum.quantity` and `sum<Li>(x in p: convert<Quantity<m, Int[-5, 5]>>(x))` over `p: Sequence<Quantity<m, Int[-2, 2]>>[0,3]` is admitted (TC-187 U45). | Test (TC-187) |
-| FR-142-AC-34 | A carried sum over `Li` is FR-145's left fold over exact magnitudes in the summand's unit charging the unit addition schedule with the carrier as target: `2 m, -1 m, 3 m` is `4 m` after fourteen work units and three result units, and is `incomplete` at `collection.result-retain` under thirteen work units and at `unit.rational-arithmetic` under `integer_bits` three (TC-187 U46). | Test (TC-187) |
+| FR-142-AC-34 | A carried sum over `Li` is FR-145's left fold over exact magnitudes in the summand's unit: `2 m, -1 m, 3 m` is `4 m`; each reached member is charged at `evaluation.collection-visit`, scalar evaluation is covered by `evaluation.span`, the carrier bound is checked after each addition, and the total passes `result-retention` before publication. A carrier size denial or exhausted event budget returns `incomplete` without a partial total (TC-187 U46). | Test (TC-187) |
 | FR-142-AC-35 | A carried sum decides the carrier's bounds after every addition, not at the end: over `Li`, `3 m, 3 m, -2 m` is a located undefined outcome at the second summand's addition with no later charge, never `integer_out_of_domain`; `5 m, 0 m` is `5 m` and `-3 m, -2 m` is `-5 m`; a linked sum over `Sequence<Li>[0,3]` refuses `undefined_expression`/`unproved-range` while one over `Sequence<Li>[0,1]` is admitted (TC-187 U47). | Test (TC-187) |
 | FR-142-AC-36 | An empty carried sum is the carrier's zero in the unit: over `Li` it is `0 m` after one scalar retain; over `Quantity<m, Int[1, 5]>` it is a located undefined outcome with no charge, its linked sum over a `Sequence<Quantity<m, Int[1, 5]>>[0,1]` source refusing `undefined_expression`/`unproved-range` and over a `[1,1]` source admitted (TC-187 U48). | Test (TC-187) |
-| FR-142-AC-37 | A carried sum never rounds: over `Decimal[-500, 500; 2, 2; nearest-even]` and over its `exact` twin, `1.25 m` and `2.50 m` are `(375, 2) m` with no `DecimalLoss` and no `decimal.rounding` charge, `4.00 m` and `2.00 m` are a located undefined outcome, never `decimal_out_of_domain`, and the empty sum is `(0, 2) m` (TC-187 U49). | Test (TC-187) |
+| FR-142-AC-37 | A carried sum never rounds: over `Decimal[-500, 500; 2, 2; nearest-even]` and over its `exact` twin, `1.25 m` and `2.50 m` are `(375, 2) m` with no `DecimalLoss` and no per-operation W debit, `4.00 m` and `2.00 m` are a located undefined outcome, never `decimal_out_of_domain`, and the empty sum is `(0, 2) m` (TC-187 U49). | Test (TC-187) |
 | FR-142-AC-38 | A carried sum over `Rational[-3, 7; 1, 12]` keeps reduced exact magnitudes: `1/4 m` and `1/3 m` are `7/12 m`, `1/2 m` and `1/2 m` are `1 m`, `1/4 m` and `1/5 m` (`9/20 m`) and `6 m` and `2 m` are each a located undefined outcome, never rounded and never `rational_out_of_domain`, and the empty sum is `0 m` (TC-187 U50). | Test (TC-187) |
 | FR-142-AC-39 | Over TC-187's `kg`, `m` and `s` roots, `Quantity<kg*m^2*s^-2>` is accepted in parameter, result and conversion-target positions and names the checked compound with canonical root terms `kg:1`, `m:2`, `s:-2`. `Quantity<s^-2*kg*m*m>` has the same normalized compound identity. Bare `Quantity<kg>` remains declared, while `Quantity<kg^1>` and `Quantity<kg*m^0>` have the same one-term compound identity, distinct from declared `kg`; `Quantity<m*m^-1>` is the empty compound. The first U25 conversion can therefore be written `convert<Quantity<kg*m^2*s^-2>>(q)` for `q: Quantity<N_m>` and its result explicitly converted to `Quantity<J>`, retaining U25's exact values, identities and charges without a synthetic declared target unit. | Test |
 | FR-142-AC-40 | `Quantity<>`, `Quantity<kg*>`, `Quantity<kg**m>`, `Quantity<m^>`, `Quantity<m^n>` and `Quantity<m^1.5>` refuse `invalid_syntax` at the malformed unit expression. `Quantity<kg*ghost^2>` and `Quantity<ghost^0>` refuse `missing_declaration`/`missing-name` at `ghost`; a dimension-only factor refuses that same unit lookup. Existing integer and frontend ceilings produce their existing typed refusal or limit result, never a truncated exponent or partial authoritative compound. Existing bare named-unit and named-unit carrier forms retain their meanings. | Test |
-| FR-142-AC-41 | With the unit `ms` (target `s`, scale `1/1000`), `d * 2`, `2 * d` and `d * k` for `d: Quantity<ms>` and `k: Int[0, 9]` are admitted with type `Quantity<ms>` as the body of a function whose result is `Quantity<ms>`; at `d = 3 ms` and `k = 4` they are `6 ms`, `6 ms` and `12 ms`, `d * rational(1, 2)` is `3/2 ms` and `d * decimal(15, 1)` is `9/2 ms`; `d / 2` is `3/2 ms` with no obligation and `d / k` under the guard `k > 0` is `3/4 ms`; each charges one `unit.identity-read`, one `unit.rational-arithmetic` and `unit.result-retain`, and lowers to `filament.op.quantity.scale` (or `scale_div` for `/`) with `result_type` the node of `ms`. | Test (TC-1324) |
+| FR-142-AC-41 | With the unit `ms` (target `s`, scale `1/1000`), `d * 2`, `2 * d` and `d * k` for `d: Quantity<ms>` and `k: Int[0, 9]` are admitted with type `Quantity<ms>` as the body of a function whose result is `Quantity<ms>`; at `d = 3 ms` and `k = 4` they are `6 ms`, `6 ms` and `12 ms`, `d * rational(1, 2)` is `3/2 ms` and `d * decimal(15, 1)` is `9/2 ms`; `d / 2` is `3/2 ms` with no obligation and `d / k` under the guard `k > 0` is `3/4 ms`. Scalar work is covered by `evaluation.span`; result publication uses `result-retention`; no unit-specific or per-operation W debit is introduced. The operation lowers to `filament.op.quantity.scale` (or `scale_div` for `/`) with `result_type` the node of `ms`. | Test (TC-1324) |
 | FR-142-AC-42 | `d / k` without a nonzero fact and `d / 0` are `undefined_expression`/`unproved-nonzero` at the division; `d * f` for `f: Float64` is `ill_typed`/`type-mismatch` at `f`; `2 / d` is `ill_typed`/`type-mismatch` at the division; a carried `Quantity<m, Int[-5, 5]>` times `2` is `ill_typed`/`type-mismatch`; an affine unit's quantity times `2` is `ill_typed`; and `d * 2` at a `Quantity<s>` result is `ill_typed`/`type-mismatch`, because scaling keeps `ms`. | Test (TC-1324) |
 
 ## Dependencies

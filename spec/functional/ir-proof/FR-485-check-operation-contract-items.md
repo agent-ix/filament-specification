@@ -61,7 +61,7 @@ replay. FR-350 owns that arm's selected postcondition and representation
 premises in place of the generic check-input premises below.
 
 The forms below describe `operation-contract` check items, not
-`filament.checked-package/v2` requirement records. Under FR-825, a source
+`filament.checked-package/v3` requirement records. Under FR-825, a source
 state-clause or operation-frame item has an `operation-contract`
 `requirement_items` row and record node. A generated step-relation code claim
 or model-refinement simulation item keeps the `operation-contract` kind

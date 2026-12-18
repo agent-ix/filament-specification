@@ -131,7 +131,7 @@ relationships:
 ## Description
 
 When a native complete-V1 package completes linking and checking, the producer
-SHALL use the immutable `filament.checked-package/v2` contract below rather than
+SHALL use the immutable `filament.checked-package/v3` contract below rather than
 an untyped map, display string or implementation-local structure. Its normative
 closed schema and independent vectors are the I04 public boundary; native
 parser/CST and implementation-private package values are not part of that
@@ -176,6 +176,7 @@ requirements.
 
 | Field | Type | Multiplicity | Constraints |
 |---|---|---|---|
+| accounting_identity | String | 1..1 | Exactly `filament.value.accounting/v2`; fixed binding to the sole accounting identity. |
 | contract_version | String | 1..1 |  |
 | name | String | 1..1 |  |
 | lock | JsonObject | 1..1 |  |
@@ -205,7 +206,8 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 
 | Field | Derivation note |
 |---|---|
-| contract_version | exactly `filament.checked-package/v2` |
+| accounting_identity | Exactly `filament.value.accounting/v2`; required root binding to the sole accounting contract. |
+| contract_version | exactly `filament.checked-package/v3` |
 | name | non-empty package identity; equal only when UTF-8 bytes are equal |
 | lock | source-document, edition, ordered semantic, assurance and composition profile selections, dependency and required-feature identities; entries are `{authority, identity}` |
 | lock_dependency_selections | lock member `/lock/dependency_selections`; one `{identity}` per directly imported library, strictly ascending UTF-8 byte order; multiplicity when none not stated in source; see Field sources |
@@ -229,7 +231,9 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | diagnostics | catalog-qualified, stage-qualified typed causes with exact loci; type and multiplicity not stated in source; see Field sources |
 
 
-- `contract_version` — exactly `filament.checked-package/v2`, the document-type
+- `accounting_identity` — exactly `filament.value.accounting/v2`; this required
+  root value binds the package to the single accounting contract.
+- `contract_version` — exactly `filament.checked-package/v3`, the document-type
   tag that tells a checked package apart from every other document.
 - `name` — the package identity: a non-empty string, the library identity an
   importer names, the domain package identity or the compilation unit's own
@@ -274,6 +278,24 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   supplies a missing association. Each compensation or await body similarly
   retains its own governing `DefinitionRef`, including when its profile
   requires no clock row ("Control temporal-profile selection" below).
+  The package format is `filament.checked-package/v3`. Its fixed root
+  `accounting_identity` value `filament.value.accounting/v2` binds the package to
+  the single accounting mechanism. No
+  `execution_accounting` lock row selects accounting. Any
+  `definition_selections` item, `profile_selections` item's `definition`, or
+  `edition.definition` whose `identity` begins with
+  `filament.value.accounting/` is refused as `malformed_wire` at
+  `/lock/definition_selections/{i}/identity`,
+  `/lock/profile_selections/{i}/definition/identity`, or
+  `/lock/edition/definition/identity`, respectively. The profile-selection
+  rule applies to every role, and the closed role set also excludes
+  `execution_accounting`. Accounting is bound only by the fixed root member,
+  never by a selected definition. The
+  retired root member `accounting_policy` is refused as `unknown_member` at
+  `/accounting_policy` by the checked-package reader. The old
+  `/v2` format string is unknown. The existing schema path
+  `proposals/checked-package-v2/schema.json` publishes the revised `/v3`
+  schema; old accounting-selection vectors are removed.
 - `dependency_selections` — the libraries the unit imports directly
   ([FR-307](../../functional/tooling/FR-307-package-reusable-semantic-libraries.md)):
   one `DependencySelection` per directly imported library identity, each
@@ -1285,6 +1307,9 @@ A frame body refusal, meaning-join or canonical-order
 - `source_map` — the total semantic-occurrence to original source-region
   mapping. An occurrence key is (`node_id`, `role`, `ordinal`), where role is
   `declaration`, `type`, `expression`, `anchor`, `claim` or `generated`; a
+  row's `node_id` is an exact copy of its graph node's `node_id`, including
+  operand slots, and the reader SHALL refuse a key that matches no graph node
+  as `invalid_source_map` at `/source_map/{i}`; a
   source region is a half-open UTF-8 byte interval `[start,end)` under one exact
   source-document identity. The role `generated` is the role
   of every occurrence of a *compiler-derived node*, a node the compiler adds
@@ -1468,10 +1493,12 @@ A frame body refusal, meaning-join or canonical-order
   The `float` schedule is selected exactly for a top-level operand pair of one
   float type (`Float32` against `Float32`, or `Float64` against `Float64`). It
   carries no conversion target on either operand, no unit rows and no enum
-  members, and it means FR-149 "Selected schedules": `numericEqual` over the
-  two operands, charging `ieee.operands` and `ieee.result-retain`, with
-  `not_equal` its negation. A float leaf inside a composite stays one planned
-  pair of the `plan` schedule. A top-level pair of one float type under `plan`,
+  members, and it means FR-149's `numericEqual` relation over the two
+  operands, with `not_equal` its negation. Scalar comparison work is covered by
+  the enclosing `evaluation.span`; the Boolean result is gated by
+  `result-retention`. No IEEE-specific event is added. A float leaf inside a
+  composite stays one planned pair of the `plan` schedule. A top-level pair of
+  one float type under `plan`,
   and `float` over any other pair (a composite holding a float leaf, a pair of
   two different float types, or a non-float pair), refuses
   `invalid_package`/`invalid-value` at `schedule`.
@@ -2644,12 +2671,18 @@ id is held:
   `operand` is a JSON integer from `0` to 9007199254740991 naming entry `k` of
   the holding node's *operand row*.
 - A *document-held* id is a node id held anywhere else: a top-level member of
-  the package (a `source_map` entry, a `temporal_bindings`,
+  the package (a `temporal_bindings`,
   `temporal_clause_names`, `schedulability_claims` or `checked_term_data`
   row, and every other row outside `semantic_graph.nodes`) or a document
   outside the package. It writes each operand as an *index segment*, the
   closed object `{"node": i}` whose one member `node` is a JSON integer from
   `0` to 9007199254740991 naming `semantic_graph.nodes[i]` by its graph index.
+- A `source_map` occurrence key is the exception to the document-held form:
+  each `source_map[i].node_id` is an exact copy of the matching graph node's
+  `node_id`, including its operand slots. Its operand slots resolve through
+  that graph node's operand row. A key that does not exactly equal a graph
+  node's `node_id` refuses `invalid_source_map` at `/source_map/{i}`. Every
+  other document-held id continues to use index segments.
 - A node id that names a node of another package's graph is document-held in
   that graph, wherever it sits: the `node` of a `PackageNodeRef` and of an
   external `{package, node}` refinement key
@@ -2910,8 +2943,9 @@ nested ids.
   reader (its FR-063) follows these rules; this section is its contract.
 - **Producing.** A producer interns each operand node in the graph, except
   the dependency nodes below, before it writes a node that names it, writes each node-held id with operand slots
-  numbered by first occurrence and the node's operand row, and writes each
-  document-held id with index segments. Two derived nodes have one structural
+  numbered by first occurrence and the node's operand row, writes each
+  document-held id with index segments, and writes each source-map key as an
+  exact copy of its graph node's id. Two derived nodes have one structural
   key exactly when they have the same `node_tag`, `semantic_form`, string
   operands and operand keys, in order, so a producer that interns by
   structural key emits each one once. For a component target of a
@@ -2930,8 +2964,8 @@ nested ids.
 - **Notation.** Where this artifact writes an operand of a path as `X's
   node_id`, `X.node_id` or "the `node_id` of `X`", the structural key holds
   `X`'s key and the wire holds the operand reference that names `X` in the
-  form the id's place takes: an operand slot in a node-held id, `X`'s index
-  segment in a document-held id. Where this artifact says that a path holds
+  form the id's place takes: an operand slot in a node-held id or its copied
+  source-map key, `X`'s index segment in another document-held id. Where this artifact says that a path holds
   "the index segment of `X`", it means that operand reference. The FR-201
   `NodeId` identity value is the structural key; FR-201 states it with nested
   operand ids because it is a value, not a wire encoding.
@@ -3388,7 +3422,7 @@ constraints ("Reference conformance" below).
    published `acme/orders` and `acme/shapes` fixtures alike). Admission is as
    FR-322-AC-32 states. The read's refusal is the first refusal
    in FR-154's report order, with its own code, cause and loci, at stage
-   `package_read`. The caller supplies `ModelNormalizationLimitsV1` among the
+   `package_read`. The caller supplies `ModelNormalizationLimits` among the
    reader's limits, and an exhausted one is the read's `incomplete` result.
 2. **Declaration lookup.** A declaring node carries its `ModelOwner` as
    `owner`, and the owner join has already joined that owner
@@ -5446,7 +5480,7 @@ base, exponent, and no law, mode, member, constraint or leaves.
   "Operation families, groups and constraints".
 - Evaluation is FR-142's: the base in its canonical root raised to `n`, with
   `x ^ 0` exactly one for every `x`, a zero base under a negative exponent
-  undefined, and the unit schedule of `filament.value.accounting/v1` (TC-187 U12,
+  undefined, and the unit schedule of `filament.value.accounting/v2` (TC-187 U12,
   U13 and U21). The wire carries no evaluation result.
 
 ## Identity and validation
@@ -5459,7 +5493,7 @@ wire shape and canonical bytes, then admits the graph. A domain package's
 identity names the document the reader reads and is recorded by its `model_root`
 node. A model carries no digest and the reader makes no content check of that
 document ("Model-owned members" step 1). A document whose `contract_version` is not
-`filament.checked-package/v2` is not a checked package. Such a document, missing or duplicate
+`filament.checked-package/v3` is not a checked package. Such a document, missing or duplicate
 members, out-of-domain values, cross-domain substitutions,
 unknown required features and non-canonical encodings refuse before consumption.
 An unknown object member is a V2 refusal. An unrecognized `node_tag` refuses
@@ -7833,7 +7867,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-92 | In every published producer-output package (every published positive package except the reader-admission fixture `positive-integer-literal-references.json` of FR-322-AC-93), each operand of a `filament.op.integer.add`, `sub`, `mul`, `negate`, `eq` or `ne` application that is an integer literal typed at the builtin Integer node is an inline `literal` term with `value_kind` `integer` and that type, and no such operand is a `reference` to a `value`/`literal` node of `value_kind` `integer`, whatever the node's type. In `positive-two-owners-a.json` and `-b.json` the `three` `expression`/`binary` application holds the inline operands `1` and `2` and has empty `dependencies`; in `positive-operation-identities.json` the `integer.mul` and `integer.add` hold `7` and `-2` inline, and the `value`/`literal` nodes `7` and `-2` are present for the nodes that reference them. | Test (TC-233) |
 | FR-322-AC-93 | The reader admits the reference form of an integer literal operand under the six operators: `positive-integer-literal-references.json` carries the `three` `expression`/`binary` application of `filament.op.integer.add` over references to two `value`/`literal` nodes, with no `declaration` and one `expression` occurrence; it validates against the V2 schema and passes every reader check, and its `three` node has a different `node_id` from that of `positive-two-owners-a.json`, which holds the inline form. A `value`/`literal` node has only a literal body and no dependencies (FR-322-AC-39), so this application is an expression node. | Test (TC-233) |
 | FR-322-AC-94 | `filament.op.reference.upcast` admits an operand `Reference<S>` with `type_argument` `Reference<T>` exactly when `S` and `T` are selected object types of one document and `S` conforms to `T` along declared supertypes: one type to itself, a subtype to its supertype, a subtype two levels down to its root, and a type with two supertypes to either. A supertype to its subtype (a downcast), two unrelated object types, a systems interface with no declared supertype to an object type, a reference to a relationship at either end and an operand of family `object` refuse `ill_typed`/`operator-ineligible`. An operand or member whose owner is not selected refuses `missing_declaration`/`missing-selection`. | Test |
-| FR-322-AC-95 | The full reader admits each published positive fixture whose graph holds no `recursion_group`, both as published and with its `semantic_graph.nodes` reversed and sorted ascending by node-id order. The shared-reader route retains its thirteen fixtures, with `positive-dependency-call.json` read with `positive-dependency-library.json` supplied; its two existing exclusions, `positive-timed-clause-nodes.json` and `positive-timed-slot-nodes.json`, retain the timed-model checks of TC-367. The additional `positive-guard-families.json` fixture uses the capable strict-reader route for all three forms; it is excluded only from the shared-reader route, not from this criterion's reorder controls. The `operand_rows` move with the nodes and each row entry and each document-held index segment is rewritten to its node's new graph index (a dependency-position entry is unchanged). A reversed graph names later nodes through its operand rows, and it is admitted. Each reorder that changes the node sequence yields a structurally unequal package whose nodes have the same structural keys and the same bytes as published, and the reader reports no refusal for the order of the nodes. | Test (TC-233) |
+| FR-322-AC-95 | The full reader admits each published positive fixture whose graph holds no `recursion_group`, both as published and with its `semantic_graph.nodes` reversed and sorted ascending by node-id order. The shared-reader route retains its thirteen fixtures, with `positive-dependency-call.json` read with `positive-dependency-library.json` supplied; its two existing exclusions, `positive-timed-clause-nodes.json` and `positive-timed-slot-nodes.json`, retain the timed-model checks of TC-367. The additional `positive-guard-families.json` fixture uses the capable strict-reader route for all three forms; it is excluded only from the shared-reader route, not from this criterion's reorder controls. The `operand_rows` move with the nodes and each row entry and each document-held index segment other than a source-map key is rewritten to its node's new graph index (a dependency-position entry is unchanged); source-map keys remain exact copies of node ids. A reversed graph names later nodes through its operand rows, and it is admitted. Each reorder that changes the node sequence yields a structurally unequal package whose nodes have the same structural keys and the same bytes as published, and the reader reports no refusal for the order of the nodes. | Test (TC-233) |
 | FR-322-AC-96 | Every node of every published positive fixture carries exactly the `dependencies` list that FR-322 `dependencies` rules 1 to 4 rebuild from the node as written, or, for a node form whose body artifact states its own list, that list: in `positive-all-families.json` the `expression`/`reference` node and the `correspondence`/`source_locus` node each list their body target, and the `bounded_domain`/`integer_range` node lists its `semantic_type`; in `positive-operation-identities.json` the `bounded_domain`/`model_population` node lists its `semantic_type` alone, not its `max` literal's `type`. The full reader refuses `invalid_semantic_graph` at the node's `/dependencies` for the `expression`/`reference` node with `[]`, the `integer_range` node with `[]`, the `model_population` node with the Integer node added, and a `value`/`parameter` node listing its `semantic_type`. | Test (TC-233) |
 | FR-322-AC-97 | The V2 schema admits a `value`/`parameter` node whose body binds `name` then `level`, and a `scalar_type`/`compound_unit` node; a parameter body with `level` before `name`, or with a third member, fails the V2 schema (`malformed_wire`). The full reader admits every published positive fixture, and each `value`/`parameter` node of one is distinct by `name` and `level`. | Test (TC-233) |
 | FR-322-AC-98 | Step 1 over a selected document that carries `dimensions` and `units` (FR-154-AC-19's `Time`, `Rate`, `s` and `ms`) and an object type with a clock field reads every dimension and unit node and the clock field into the declarations steps 2 to 4 read, in authored order; the same document with `dimensions` and `units` absent reads as one with both lists empty; a selected document whose `units` holds a unit with `scale` `0` refuses at stage `package_read` with FR-154's `invalid_model_binding`/`malformed-declaration` and its loci. | Test (TC-280) |
@@ -7934,7 +7968,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-275 | The join stages run in the order "One total order of the join stages" states, each over every node before the next starts: a package whose `model`/`tuple_value_type` node `Pair` has a `ModelOwner` naming a node its selected document does not declare, and whose `Pair`-typed parameter carries a `semantic_type` naming a node the graph lacks, refuses `missing_declaration`/`missing-selection` at `/semantic_graph/nodes/0/owner` (stage 2, the owner join), never the dangling edge of stage 4 (`TW-28`). Stage 4 refuses an edge entry that names no node, for a node of tag `scalar_type`, `composite_type`, `bounded_domain`, `value`, `expression`, `function` or `model`, as `invalid_semantic_graph` with no cause at that `dependencies` entry or `semantic_type` member, so an `expression` whose `reaches` `population` names no node is refused there (`reaches-population-names-absent-node`, `/semantic_graph/nodes/6/dependencies/2`); the `dependencies` entries of a `scalar_type` node of form `dimension`, `unit` or `dimension_equivalence` are exempt (its `semantic_type` is not), the reader refusing an absent operand of such a node at the operand of its body. | Test (TC-940) |
 | FR-322-AC-276 | The derived deadlock-freedom, time-lock-freedom and race-freedom items add no node to `semantic_graph` and have no `node_tag`, `semantic_form` or derived path. Each is keyed by its `subject`, its anchor `node_id` and its `item_kind`. In the `derived-items-request` vector, the model subject's deadlock-freedom and time-lock-freedom items both have claim node `{package: "acme/orders", path: ["model", "model_root"], ordinal: 0}` (`model`/`model_root`, occurrence `generated` 0). The protocol subject's deadlock-freedom and race-freedom items both have claim node `{package: "example", path: ["Example", "Handshake", {"node": 44}], ordinal: 0}` (`protocol`/`protocol_clause`, occurrence `declaration` 0). Each node resolves in the package the request carries. The two items that share a node have one `subject` and differ only in `item_kind`. No node of the package other than the anchor has a `semantic_form` that names the item's kind. A copy of the package that adds a `model`/`deadlock_freedom` node over the `model_root` anchor fails the checked-package schema. If the model subject's deadlock-freedom claim is retargeted to the protocol clause node, to item 0's `temporal`/`formula` node or to a `node_id` absent from the graph, the reader refuses the item before consumption. | Test (TC-431 BP-51) |
 | FR-322-AC-277 | A derived item whose claim names its correct anchor node with an occurrence other than the one FR-368 picks is refused before consumption: the model subject's deadlock-freedom item of `derived-items-request` with `claim.occurrence` `{role: "declaration", ordinal: 0}` in place of `{role: "generated", ordinal: 0}` is admitted by the schema and refused by the reader. | Test (TC-431 BP-51) |
-| FR-322-AC-278 | No published V2 package, fixture or vector holds a `node_id` object inside a `node_id.path`: every operand of a node-held id is an operand slot `{"operand": k}` and every operand of a document-held id an index segment `{"node": i}`. An FR-830 original node key is not a `node_id`, and this criterion does not cover it: the value of a model-tuple row's `node_key`, of a model-union row's `type_handle` or `settled_key` or of a case's `member.declaration`, and a key inside a case payload's `original_type`, in a positive row or a refusal patch value, may nest a key inside a key's `path` (FR-830, at most 32 keys deep). A row's `structural_node` and a payload's `node` are `node_id`s and stay covered. Over `fixtures/positive-dependency-call.json`, the V2 schema refuses as `malformed_wire`, at the patched segment, a path segment that is a nested `node_id` object (`NI-01`), `{"operand": -1}` (`NI-02`), `{"operand": "0"}` (`NI-03`), `{"operand": 1.5}` (`NI-04`), `{"operand": 0, "ordinal": 0}` (`NI-05`) and `{}` (`NI-06`), and a `dependency_reference` `node` whose path holds an operand slot (`NI-07`). | Test (TC-233; NI-01..NI-07) |
+| FR-322-AC-278 | No published V2 package, fixture or vector holds a `node_id` object inside a `node_id.path`: every operand of a node-held id and every source-map occurrence key is an operand slot `{"operand": k}`; every other document-held id uses an index segment `{"node": i}`. A source-map occurrence key exactly copies its graph node's `node_id`; an FR-830 original node key is not a `node_id`, and this criterion does not cover it: the value of a model-tuple row's `node_key`, of a model-union row's `type_handle` or `settled_key` or of a case's `member.declaration`, and a key inside a case payload's `original_type`, in a positive row or a refusal patch value, may nest a key inside a key's `path` (FR-830, at most 32 keys deep). A row's `structural_node` and a payload's `node` are `node_id`s and stay covered. Over `fixtures/positive-dependency-call.json`, the V2 schema refuses as `malformed_wire`, at the patched segment, a path segment that is a nested `node_id` object (`NI-01`), `{"operand": -1}` (`NI-02`), `{"operand": "0"}` (`NI-03`), `{"operand": 1.5}` (`NI-04`), `{"operand": 0, "ordinal": 0}` (`NI-05`) and `{}` (`NI-06`), and a `dependency_reference` `node` whose path holds an operand slot (`NI-07`). | Test (TC-233; NI-01..NI-07) |
 | FR-322-AC-279 | A schema-valid operand segment that names no node refuses `malformed_wire`, with no cause, at its member, before every `semantic_graph` check: an operand slot not below the length of its holding node's operand row, in a node's own `node_id` (`NI-08`, slot `1` of a one-entry row, at `/semantic_graph/nodes/2/node_id/path/3/operand`) and in a literal's `type` (`NI-09`, slot 9007199254740991, at `/semantic_graph/nodes/3/body/arguments/1/type/path/3/operand`); an index segment not below the length of `semantic_graph.nodes` in a `source_map` entry's `node_id` (`NI-10`, at `/source_map/2/node_id/path/3/node`); and an operand row entry not below that length (`NI-18`, entry `4` of four nodes, at `/semantic_graph/operand_rows/2/0`). | Test (TC-233; NI-08..NI-10, NI-18) |
 | FR-322-AC-280 | A cycle through own-path operand slots refuses `malformed_wire`, with no cause, at the first slot by holding node's graph index and then path position whose named node reaches the holding node: a node whose row names itself (`NI-11`, at `/semantic_graph/nodes/2/node_id/path/3/operand`) and two nodes that name each other (`NI-12`, at node `0`'s slot `/semantic_graph/nodes/0/node_id/path/2/operand`). An operand slot that names a later node without a cycle is admitted (the reversed fixtures of FR-322-AC-95). | Test (TC-233; NI-11, NI-12) |
 | FR-322-AC-281 | A graph holding the Integer node and a left-nested chain of 100,000 derived `expression`/`application` nodes, each naming the previous one through one operand slot (`NI-13`), writes its node ids in at most 200 bytes per node, at the same maximum JSON nesting depth as a chain of 100, and its text is parsed by a JSON reader with a nesting limit of 128. The operand checks admit it, every chain node has the same bytes, and its rebuilt structural keys are 100,001 distinct keys, the key of each chain node holding its predecessor's key as its last path element. | Test (TC-233; NI-13) |
@@ -8043,8 +8077,8 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-389 | `filament.op.collection.sum.carried_quantity` (TC-187 CS-01): `sum<Li>(x in q: x)` with `Li` the `scalar_type`/`carried_quantity` node `Q` over `m`'s unit node, an `integer_range` carrier `Int[-5, 5]` and `rounding` `exact`, an application of operator `collection` with arguments `[reference(q), binder x bounded by Q]`, `type_argument` member `Q`, `result_type` `Q`, `mode` `{kind: rounding, value: exact}`, no laws and no leaves, is admitted, and so are the same sum over a carried node with the carrier `Decimal[-500, 500; 2, 2; nearest-even]` and mode `nearest-even` and over a carried node with the carrier `Rational[-3, 7; 1, 12]` and mode `exact`; the V2 schema enumerates the identity in `OperationIdentity`, and its catalog entry differs from that of `filament.op.collection.sum.quantity` only by the `carried_member` constraint. | Test (TC-187) |
 | FR-322-AC-390 | Over the application of FR-322-AC-389, each refuses `invalid_package` at the application (TC-187 CS-02, CS-03): a `rounding` mode other than the one the binder bound and `result_type` pin, a binder bound or a `result_type` of another `rounding` than the other, and a unit-node binder beside a non-`exact` carried `result_type`, with `operation-mode-type-mismatch`; a `null` mode with `operation-mode-mismatch`; a `laws` entry with `operation-law-mismatch`. | Test (TC-187) |
 | FR-322-AC-391 | Over the application of FR-322-AC-389, with the pinned mode agreeing, each refuses `ill_typed`/`operator-ineligible` at the application (TC-187 CS-04 to CS-06): a binder bound of another carrier bound, of another unit, of another carrier kind, or the unit node of `m`; a binder bound and `result_type` of another `rounding` than the `type_argument` under that rounding's mode; a `result_type` other than the `type_argument`; a `type_argument` that is a unit, compound-unit or bounded-quantity node; and `filament.op.collection.sum.quantity` over a carried `type_argument`. | Test (TC-187) |
-| FR-322-AC-392 | A node's bytes hold no graph index of its own graph (a foreign `{package, node}` key holds its dependency's indexes, which no declaration of the importing unit changes) and do not depend on any node it does not name. Every published V2 package carries `semantic_graph.operand_rows`, one row per node, each numbered by first occurrence. `fixtures/positive-dependency-call.json` with an unrelated node inserted at graph index `0` and another appended (`NI-24`), every row entry and document-held index segment rewritten to the new indexes, passes the operand checks, and each original node has the bytes it has as published and the structural key it has as published; only `operand_rows`, the new nodes and the document-held index segments differ. | Test (TC-233; NI-24) |
-| FR-322-AC-393 | Over `fixtures/positive-dependency-call.json`, the operand checks refuse `malformed_wire`, with no cause, before every `semantic_graph` check: an `operand_rows` with one entry fewer than the nodes, at `/semantic_graph/operand_rows` (`NI-15`); an index segment in a node-held id, at `/semantic_graph/nodes/2/node_id/path/3/node` (`NI-16`); and an operand slot in a document-held id, at `/source_map/2/node_id/path/3/operand` (`NI-17`). | Test (TC-233; NI-15..NI-17) |
+| FR-322-AC-392 | A node's bytes hold no graph index of its own graph (a foreign `{package, node}` key holds its dependency's indexes, which no declaration of the importing unit changes) and do not depend on any node it does not name. Every published V2 package carries `semantic_graph.operand_rows`, one row per node, each numbered by first occurrence. `fixtures/positive-dependency-call.json` with an unrelated node inserted at graph index `0` and another appended (`NI-24`), every row entry and each document-held index segment except a source-map key rewritten to the new indexes, passes the operand checks, and each original node has the bytes it has as published and the structural key it has as published; only `operand_rows`, the new nodes and rewritten document-held index segments differ. Source-map keys remain exact copies of their graph node ids. | Test (TC-233; NI-24) |
+| FR-322-AC-393 | Over `fixtures/positive-dependency-call.json`, the operand checks refuse `malformed_wire`, with no cause, before every `semantic_graph` check: an `operand_rows` with one entry fewer than the nodes, at `/semantic_graph/operand_rows` (`NI-15`); and an index segment in a node-held id, at `/semantic_graph/nodes/2/node_id/path/3/node` (`NI-16`). A schema-valid, in-range index-form value in a source-map key that does not exactly copy a graph node's `node_id` refuses `invalid_source_map` at `/source_map/2` (`NI-17`). | Test (TC-233; NI-15..NI-17) |
 | FR-322-AC-394 | An operand row not numbered by first occurrence refuses `malformed_wire`, with no cause, before every `semantic_graph` check: node `2`'s only slot written `1` over the row `[1, 0]`, at `/semantic_graph/nodes/2/node_id/path/3/operand` (`NI-19`); node `2`'s path extended with slot `1` over the row `[0, 0]`, a repeated entry, at `/semantic_graph/operand_rows/2/1` (`NI-20`); and node `2`'s row `[0, 1]`, whose entry `1` no slot of node `2` names, at `/semantic_graph/operand_rows/2/1` (`NI-21`). | Test (TC-233; NI-19..NI-21) |
 | FR-322-AC-395 | Node bytes are not identity, and a reader follows a node-held reference only through its holding node's row. A node appended with node `2`'s bytes and the row `[1]` (`NI-22`) has a structural key different from node `2`'s and passes the operand checks and the duplicate-`node_id` check; appended with the row `[0]` (`NI-23`) it has node `2`'s key and refuses `invalid_semantic_graph` at `/semantic_graph/nodes/4/node_id`. In the published fixture, the literal `type` that node `3` holds and node `2`'s own `node_id` have equal bytes and, each resolved through its own holding node's row, the same key, so the reference names node `2`. | Test (TC-233; NI-22, NI-23) |
 | FR-322-AC-396 | A field typed by the map type `M` of FR-154-AC-48 (`keys` `ix://filament/native/Text`, `values` `Timer`, `bound` `{lower: 0, upper: 2}`) with multiplicity `{1, 1}` has the member type `Map<Text, Timer>[0, 2]`, its row rendering `Map<Text, ix://acme/maps/Timer>` with minimum `0` and maximum `2`, and with `bound` `{lower: 0}` the maximum `unbounded` (`PM-01`, `PM-02`); the `ClockMap` place `clock` of the selected timed package carries kind `map` and bounds `0` and `unbounded` read from its `bound`, a `ClockMap` with `upper` `2` or `keys` `Integer` failing the join. | Test (TC-367, TC-234) |
@@ -8183,6 +8217,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-677 | The required census accounts for every admitted population of a standalone temporal clause or a state constraint at its exact occurrence and distinguishes finite from unbounded declarations. Deleting a population from the census, deleting the census group, or removing a required bound link while keeping its finite declaration refuses. Changing a census declaration to unbounded in every occurrence and removing its links admits when all other joins hold, recording a different package contract. An invariant and a constraint with equal conditions have separate bound groups and authority. The constraint has no FR-825 requirement record. | Test |
 | FR-322-AC-682 | For a state constraint anchored at `Base`, declare four populations: one over `Base`, one over its subtype `Child`, a mixed population over `EarlierUnrelated` and sibling `Other`, and one over `EarlierUnrelated` alone. Give the first two populations maximum one and leave the other two unbounded. In the mixed population, `EarlierUnrelated` has the smallest original member identity and only `Other` covers a concrete type `Both` that conforms to `Base`. For a condition with no population reads, the admitted census has exactly the two finite populations and the mixed population, with their original model and population identities and maxima in declaration-key order. Omitting any of the three refuses at the applicable `domains` list. The `bounds` list is empty. When the admitted condition also walks or names the population over `EarlierUnrelated` alone, the census includes it once under the same ordering rule and the `bounds` list remains empty. | Test |
 | FR-322-AC-683 | The state-constraint bound-link vector below admits an anchor-only finite entry without a link and a condition-read finite entry with a link. It refuses an extra anchor-only link, a missing condition-read link, and conflicting maxima for the same original population pair at the specified member or list. | Test |
+| FR-322-AC-684 | The sole `filament.checked-package/v3` schema requires root `accounting_identity` equal to `filament.value.accounting/v2`; a missing or foreign fixed binding, including `filament.value.accounting/v1`, the former root member `accounting_policy`, an accounting-prefixed identity in any `lock.definition_selections` item, any `lock.profile_selections` item's `definition`, or `lock.edition.definition` is rejected. The profile identity rule applies to every profile role, demonstrated for both `temporal_profile` and `assurance_profile`; the closed role set excludes `execution_accounting`. The former root member is `unknown_member` at `/accounting_policy`; the accounting-prefixed identities are `malformed_wire` respectively at `/lock/definition_selections/{i}/identity`, `/lock/profile_selections/{i}/definition/identity` for either profile role, and `/lock/edition/definition/identity`. The prior `filament.checked-package/v2` contract string is unknown, with no fallback. The root value binds the package to the single accounting contract. | Test (TC-2130) |
 | FR-322-AC-678 | With distinct emitting-unit and selected-model identities, all admitted executable candidate body and guard handles receive their checker name, including a body with no terms. The typed read gives the selected body or guard's original location, and base and override produce different results. Deleting all term rows of a body or guard with terms refuses at `/checked_term_data/body_locations` and names the handle and its independently stored name. Wrong handles, swapped names, extra rows and duplicate term keys refuse. A foreign body reaches an emitting-package application twice and shares it with another function. All three visits require distinct rows and retain their owners' ranks and paths. A dependency listed beside that edge and a reference to an application with a third package key each contribute no visit to that body. Removing an eligible visit refuses even with the excluded dependencies present. | Test |
 | FR-322-AC-679 | In the two-variable `Braking` model, the source and package reads return the same node, role, ordinal and construct region for each rational-zero use in `Moving`'s invariant and rate of `a`, the guard and first reset value of its sole authored transition, and `Stopped`'s invariant and both rates. The ordinals are distinct within each construct and increase in the listed slot order. | Test |
 | FR-322-AC-680 | Remove the highest-ordinal rational-zero occurrence of that `Braking` package from both the node's occurrences and the source map. With the remaining occurrence keys still valid, the selected hybrid read refuses with `hybrid-occurrence-count` for the rational-zero node in `Stopped`, expected three and observed two. | Test |

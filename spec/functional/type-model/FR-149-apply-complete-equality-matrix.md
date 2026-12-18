@@ -78,7 +78,7 @@ carried-quantity conversion).
 | JsonObject | identical canonical payload, the RFC 8785 (JCS) serialization of the value, so two values are equal exactly when they have the same kind and, for objects, the same member names and recursively equal member values, independent of member order and insertion spelling; arrays compare by position, strings by their code points, numbers by their IEEE binary64 value, and `null`, `true` and `false` by kind; a distinct native type |
 | Integer, rational and decimal | exact mathematical value; operands of different numeric types first require an admitted [equality conversion](#equality-conversions), or the [arithmetic operand exception](#arithmetic-operand-against-a-bounded-integer) |
 | Duration | the Quantity relation over `Quantity<s>` (FR-322 "Model-owned members"): a `Duration` is a quantity in the unit `s`, so two durations are equal exactly when their exact rational seconds are equal |
-| Quantity | identical unit and exact value equality; a top-level quantity equality expression uses the FR-142 root-value comparison schedule, while a quantity leaf inside a composite equality plan compares by exact value in its identical unit and charges only its `equality.pair`; distinct units require an explicit prior FR-142 conversion |
+| Quantity | identical unit and exact value equality; a top-level quantity equality expression uses the FR-142 root-value comparison semantics, while a quantity leaf in composite equality compares by exact value in its identical unit inside the enclosing scalar span; each additional structural child pair uses `evaluation.child-pair`; distinct units require an explicit prior FR-142 conversion |
 | Text | the FR-141 relation under the same pinned profile: normalized scalar sequence for scalar profiles and original UTF-8 bytes for `binary-utf8` |
 | String | identical Unicode scalar sequence (FSL FR-056's native `String`): no normalization, case folding or trimming, so a composed and a decomposed spelling of one character are unequal; a distinct native type, not `Text` |
 | Enumeration | the same qualified enumeration declaration and identical case; different declarations have no implicit common type |
@@ -192,25 +192,24 @@ is `ill_typed`/`operator-ineligible` under `=` and `!=`.
 
 ## Selected schedules
 
-The grammar's comparison operators `=` and `!=` select one schedule from the
-operands' common type, after any
-admitted conversion; `!=` uses the same schedule and retains the negated
-Boolean. A top-level text operand pair uses the FR-141 text schedule, an
-enumeration pair `enum.*` and a quantity pair the FR-142 top-level comparison
-schedule. A top-level pair of two floats is `numericEqual` and charges as FR-148
-states for it (`ieee.operands`, `ieee.result-retain`). Every other common type (Boolean, `Integer`, `Int[..]`, `Rational[..]`,
-`Decimal[..]`, `UUID`, `Timestamp`, `Reference<T>`, `Option<T>`, record, tuple, every collection
-kind and `Map<K, V>`) uses the equality schedule `equality.plan-form`, `equality.plan`, one
-`equality.pair` per planned pair and `equality.result-retain`; a float leaf of a
-composite plan is one planned pair, compared by `numericEqual` (or by
-`bitIdentical` inside a set, bag or ordered set), charging one `equality.pair`
-like any other leaf and no `ieee.*` point.
-`equality.plan-form` charges `occ(left) + occ(right)` work units before plan
-formation walks either operand. A top-level Boolean, numeric or reference
-comparison is therefore a one-pair plan: two plan-formation work units, then
-`value_occurrences = 1`, three more work units and one result unit, five work
-units in all, with no `decimal.*`, `integer-*` or other family charge. Inside a plan, every leaf, text, enumeration and quantity leaves
-included, charges only its planned pair.
+The grammar's comparison operators `=` and `!=` use the semantics of the
+operands' common type after any admitted conversion; `!=` uses the same
+comparison and retains the negated Boolean. The root scalar comparison is
+covered by its enclosing `evaluation.span`. Scalar arithmetic, comparison,
+division, modulus, GCD, rounding and normalization do not add routine
+per-operation W, and no IEEE-specific event is emitted. Existing S checks still
+apply to numeric and text sizes, and the final Boolean uses `result-retention`.
+
+For composite values, the root pair is covered by the enclosing span. Each
+additional reached structural child pair uses `evaluation.child-pair` in
+reference order; leaf comparisons, including IEEE values, text, enumeration and
+quantity leaves, add no separate event. Collection membership uses
+`evaluation.member-test` once before each tested member. These are the v2
+semantic boundaries: there is no preformed equality plan, atomic pair
+reservation or per-leaf charge. The comparison relation itself remains the one
+defined by this requirement: floats use `numericEqual` except inside sets,
+bags and ordered sets, where they use `bitIdentical`; collections retain their
+specified canonical ordering and type-specific equality.
 
 ## Equality conversions
 
@@ -244,19 +243,17 @@ An unbounded `Integer` source converts only to `Integer`. No conversion to or
 from `Float32` or `Float64`, and no text-profile, enumeration, record, tuple,
 option, collection-kind or other reference conversion, is an equality conversion.
 The reference upcast row is a static retyping: it keeps the FR-204 triple,
-including the most-specific type component, has no charge point, and is also
+including the most-specific type component, emits no work event, and is also
 the only implicit subsumption admitted for arguments and bindings, apart from
 the integer widening at declared parameter and payload positions below. A reference
 downcast is never implicit and no checked downcast form is selected.
 FR-148 intrinsics take FR-148 conversions under FR-148's own rules. In operand
-order before the comparison: an admitted FR-142 unit conversion charges its
-`unit.*` schedule; an admitted `Decimal`-to-`Decimal` conversion charges the
-accounting decimal-conversion schedule with no `decimal.rounding`; and an
-admitted `Int[..]`-to-`Decimal[..]`, `Rational[..;d,1]`-to-`Decimal[..]` or
-`Decimal[..]`-to-`Rational[..]` conversion charges the accounting decimal
-schedule for that conversion, with `scale_expansion` and `integer_bits` sized
-from operand bit lengths. Every other admitted equality conversion keeps the source
-magnitude, has no charge point and produces only the comparison value.
+order before the comparison: an admitted FR-142 unit conversion emits
+`reference.unit-edge` for each traversed edge; an admitted decimal conversion
+uses the enclosing scalar span with `scale_expansion` and `integer_bits` checks
+at their existing semantic boundaries and no per-operation W debit. Every
+other admitted equality conversion keeps the source
+magnitude, emits no work event and produces only the comparison value.
 
 ## Arithmetic operand against a bounded integer
 
@@ -329,7 +326,7 @@ declared type is `Integer`, or an `Int[lo2,hi2]` with `lo2 <= lo` and
 record it as one `filament.op.numeric.convert` application to the declared
 type, located at the argument. This is the exact class of the conversion
 classes below: every member of the source is a member of the target, so it has
-no obligation, rounding, loss or charge point. The function-call argument,
+no obligation, rounding, loss or work event. The function-call argument,
 the `union_value` payload term or the `tuple_value` position term then has
 exactly the declared type node, the exact match a package reader applies at
 each of the three positions. An argument whose type
@@ -413,9 +410,10 @@ expectation turns one into the other.
 
 ## Occurrence-pair plan
 
-The plan is the tree of occurrence-path pairs rooted at `$`, formed from the
-two completed operands of one type after `equality.plan-form` has charged the
-walk:
+The logical comparison tree is the tree of occurrence-path pairs rooted at
+`$`, described from the two completed operands of one type. It defines which
+structural pairs are reached; it does not reserve work atomically before
+traversal:
 
 - A Boolean, numeric, UUID, Timestamp, text, enumeration, quantity or reference pair is a
   terminal leaf.
@@ -440,37 +438,35 @@ walk:
   terminal unequal pair. Otherwise it has one child pair per key, in ascending
   FR-144 canonical key order, the pair of the two values at that key.
 
-The pair count is the number of nodes in this tree. It depends only on the two
-values, never on representation sharing, insertion order or hash order, and
-there is no early exit after an unequal pair. A set or bag is equal when every
-rank pair is equal. If plan formation finds a reference pair whose universes
-differ, the equality is `refused { code: foreign_reference, cause: foreign-universe }` after
-`equality.plan-form` and before `equality.plan`, with no further charge and no
-Boolean.
+The pair count is the number of nodes in this logical tree. It depends only on
+the two values, never on representation sharing, insertion order or hash order,
+and there is no early exit after an unequal pair. A set or bag is equal when
+every rank pair is equal. If operand completion finds a reference pair whose
+universes differ, the equality is `refused { code: foreign_reference, cause:
+foreign-universe }` before comparison and produces no Boolean.
 
-Before descent, `equality.plan` computes the complete semantic occurrence-pair
-plan and reserves its pair/work/result allowance atomically. Records, tuples,
-sequences, ordered sets, options and recursive records use declaration/index
-depth-first order. Sets and bags use rank order under their FR-144 canonical
-element key, so the pair count and Boolean are independent of insertion and
-iteration order. Once the plan is reserved, an implementation's evaluation
-order is unobservable.
+Traversal uses declaration/index depth-first order for records, tuples,
+sequences, ordered sets, options and recursive records. Sets and bags use rank
+order under their FR-144 canonical element key, so the pair count and Boolean
+are independent of insertion and iteration order. The enclosing scalar span
+covers the root pair. Before each additional reached structural pair the
+evaluator emits `evaluation.child-pair`; before testing each collection member
+it emits `evaluation.member-test`. This follows the v2 reference order and
+does not preform or reserve an all-at-once pair plan. Scalar leaf comparisons
+add no separate event.
 
-Every planned semantic occurrence-path pair receives one `equality.pair`
-charge. Immutable DAG sharing never reduces that normative charge: shared and
-duplicated representations of the same occurrence tree have identical
-accounting under `filament.value.accounting/v1`. An implementation may memoize as
-an unobservable optimization but cannot change charges, outcome or identity.
-Object references are terminal and
-do not descend into referenced state. If evaluation required to construct a nested operand returns
-undefined, refused or incomplete, no completed outer value exists and the outer
+The logical pair tree is independent of representation sharing, insertion order
+and hash order. Immutable DAG sharing may be memoized as an unobservable
+optimization, but it adds no v2 event and cannot change the outcome or
+identity. Object references are terminal and do not descend into referenced
+state. If evaluation required to construct a nested operand returns undefined,
+refused or incomplete, no completed outer value exists and the outer
 expression returns that same disposition. When several nested operands stop,
 the first one in FR-143 construction order (field declaration order, position
 order, then the left operand before the right) propagates, and no later operand
-is evaluated. If comparison traversal exhausts its
-bound, it returns incomplete and never substitutes `false`. Scalar equality primitives from FR-140 through
-FR-148 are reusable inputs; they do not by themselves satisfy the composite,
-collection and object-reference rows of this requirement.
+is evaluated. Traversal exhaustion returns incomplete and never substitutes
+`false`. Scalar equality semantics from FR-140 through FR-148 remain reusable
+inputs; they do not introduce separate v2 events.
 
 ## Acceptance Criteria
 
@@ -484,9 +480,9 @@ collection and object-reference rows of this requirement.
 | FR-149-AC-6 | Absence and explicit null remain distinct, while equal present values recursively compare their payload under the declared option/field type. | Test (TC-194) |
 | FR-149-AC-7 | A nested operand-construction non-result or exhausted recursive comparison propagates its typed disposition before any outer value/Boolean is produced. | Test (TC-194) |
 | FR-149-AC-8 | Set/bag equality matches both sides by FR-144 canonical-key rank, so insertion and iteration order change neither equality nor accounting. | Test (TC-194) |
-| FR-149-AC-9 | Top-level Boolean, exact numeric and reference equality charge exactly `equality.plan-form` and the one-pair equality schedule; a top-level pair of two floats of one type charges FR-148's `numericEqual` schedule (`ieee.operands`, `ieee.result-retain`); and `=` over a record, tuple, option, union, sequence, set, bag or ordered set holding a float leaf is admitted under the equality schedule, never `ill_typed`. | Test (TC-194) |
-| FR-149-AC-10 | Exactly the tabled equality conversions are admitted from declared bounds, every other conversion operand of `=` or `!=` is `ill_typed` before any charge even when the value fits, and admitted decimal and rational conversions charge their decimal schedule. | Test (TC-194) |
-| FR-149-AC-11 | Plan pair counts follow the structural-mismatch, keyed-rank and cardinality short-circuit rules exactly, every plan walk is charged by `equality.plan-form` before it happens, and a foreign-universe reference pair refuses after that charge and before `equality.plan`. | Test (TC-194) |
+| FR-149-AC-9 | Top-level Boolean, exact numeric, reference and floating equality use their typed comparison relations within the enclosing `evaluation.span`; no per-type IEEE or equality-plan event is emitted. Composite values with float leaves remain admitted, with additional structural child pairs charged by `evaluation.child-pair` and collection membership tests by `evaluation.member-test`. | Test (TC-194) |
+| FR-149-AC-10 | Exactly the tabled equality conversions are admitted from declared bounds, every other conversion operand of `=` or `!=` is `ill_typed` before evaluation even when the value fits, and admitted conversions retain the target-type rounding and loss semantics without introducing a per-operation accounting event. | Test (TC-194) |
+| FR-149-AC-11 | Logical pair counts follow the structural-mismatch, keyed-rank and cardinality rules exactly; the root pair is covered by the scalar span, each additional reached structural pair by `evaluation.child-pair`, and each member test by `evaluation.member-test`. No pair plan is reserved atomically. A foreign-universe reference pair refuses before comparison and produces no Boolean. | Test (TC-194) |
 | FR-149-AC-12 | Under `filament.model.complete/v1`, `Reference<Sub>` compares with `Reference<Super>` through the upcast row with no charge and unchanged identity, and a non-conforming reference pair is `ill_typed`. | Test (TC-198) |
 | FR-149-AC-13 | `<`, `<=`, `>` and `>=` over two operands of one float type are the IEEE quiet comparisons of FR-148 (false when either operand is a NaN, `-0 < +0` false, `-0 <= +0` true) and, over unlike widths, unlike rounding modes or a float and an exact type, are `ill_typed` before any charge, while `totalOrder` orders the same operands by the total order. | Test (TC-194) |
 | FR-149-AC-14 | Independently admitted UUID values with payload `00112233-4455-6677-8899-aabbccddeeff` compare equal and have equal keys; changing the final digit to `e` compares unequal. Independently admitted Timestamp values with payload `0` compare equal and have equal keys; `0` versus `1` compares unequal. Each comparison is one terminal pair under the existing equality schedule. | Test |
@@ -494,7 +490,7 @@ collection and object-reference rows of this requirement.
 | FR-149-AC-16 | Same-kind keys compare canonical payload content unsigned ASCII bytewise with a proper prefix first: Timestamp `10` orders before `2`, and `-1` before `-2`, while equal payloads have equal keys. The four ordering operators on either native refuse `ill_typed`/`operator-ineligible` before any charge; key availability creates no ordering or arithmetic capability. | Test |
 | FR-149-AC-17 | Two operands of static type `Money`, one holding a `TaxedMoney` and one a `Money` of equal shared fields, give `=` `false` and `!=` `true` in either order as one terminal unequal pair; the same holds for the record as a field, an `Option` payload, a collection element, a tuple position and a union payload. A `Child == Parent` over two different static types stays `ill_typed`/`type-mismatch`. | Test (TC-194) |
 | FR-149-AC-18 | `=` and `!=` over two event-type operands, and over `Option`, tuple or union values containing one, are `ill_typed`/`operator-ineligible` before any charge; a `Set`, `Bag` or `OrderedSet` of an event type is refused for the same reason (FR-144). | Test (TC-194) |
-| FR-149-AC-19 | With `tally` of `Int[0,3]` and the guard `earlier.tally < 3`, the relation `earlier.tally < 3 and later.tally = earlier.tally + 1` checks: the sum's interval `[1,3]` lies inside `Int[0,3]`, the sum is typed `Int[0,3]` by the expected-type rule, and the relation charges the sum's own integer-arithmetic schedule plus the equality's one-pair schedule. | Test (TC-194) |
+| FR-149-AC-19 | With `tally` of `Int[0,3]` and the guard `earlier.tally < 3`, the relation `earlier.tally < 3 and later.tally = earlier.tally + 1` checks: the sum's interval `[1,3]` lies inside `Int[0,3]`, the sum is typed `Int[0,3]` by the expected-type rule, and scalar arithmetic/comparison uses its enclosing `evaluation.span` with no per-operation or equality-pair W event. | Test (TC-194) |
 | FR-149-AC-20 | With the guard removed, `later.tally = earlier.tally + 1` over `tally` of `Int[0,3]` refuses `undefined_expression`/`unproved-range` at `earlier.tally + 1`, because the sum's interval `[1,4]` exceeds `Int[0,3]`; `recovered.tally = recovered.tally + 1` refuses the same way at its sum. No Boolean is produced and the value is not clamped. | Test (TC-194) |
 | FR-149-AC-21 | The rule applies only to a binary `+`, `-` or `*` operand of `=` or `!=` against an `Int[..]` operand, on either side and parenthesized: an `Integer` path, a call, `div`, `rem`, `count`, an unannotated `let`-bound name or unary `-` against `Int[0,3]` is `ill_typed`/`type-mismatch` without `convert`, an arithmetic operand against a `Rational[..]` or `Decimal[..]` operand is `ill_typed`, and `<`, `<=`, `>` and `>=` over the same operands supply no expected type and are accepted, so `n + 1 <= later.tally` for `n` of `Integer` and `earlier.tally + 1 <= later.tally` are well typed. | Test (TC-194) |
 | FR-149-AC-22 | The `String` values `é` (U+00E9) and U+0065 U+0301 compare unequal under `=`, two `String` values of identical scalars compare equal, a `String` and a `Text` operand are `ill_typed`/`type-mismatch` before any charge (two distinct types with no common equality type and no equality conversion), and the types `Set<Float64>`, `record F { x: Float32; }` and `union U { V(Float64), N }` are admitted both as set element types under FR-144's membership relation and as `=` operands (FR-149-AC-25 and FR-149-AC-26). | Test (TC-194) |

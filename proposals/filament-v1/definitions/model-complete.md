@@ -15,12 +15,11 @@ its always-selected closure ([package selection](value-complete.md#package-selec
 | `filament.state.graph/v1` | [Finite graphs](state-graph.md) |
 | `filament.model.complete.rules/v1` | [Normalization rules](model-complete-rules.json) |
 
-The accounting role is `filament.value.accounting/v1`, already selected by the
-complete-value root. Its model and graph charge points and its
-`ModelNormalizationLimitsV1` object are the only accounting for this root. The
-FSL `filament.state.evaluation-work/1` counter set is not selected: a package
-selecting this root is evaluated and checked only under
-`filament.value.accounting/v1`, and no caller limit is clamped to a default.
+The single `filament.value.accounting/v2` schedule applies to this root's model
+and graph work. It is not selected by a request or package lock; the former
+`/v1` accounting format is unknown. The FSL `filament.state.evaluation-work/1`
+counter set does not select or alter accounting, and no caller limit is
+clamped to a default.
 Diagnostics are interpreted by `filament.native.diagnostics/v1`; that catalog is selected by the response, not by this
 root.
 

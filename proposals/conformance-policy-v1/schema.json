@@ -42,7 +42,7 @@
         "corpus": {"$ref": "#/$defs/Nonempty"},
         "vector_id": {"$ref": "#/$defs/Nonempty"},
         "capability_id": {"$ref": "#/$defs/Nonempty"},
-        "subject": {"$ref": "urn:filament:conformance-corpus:v1#/$defs/Subject"},
+        "subject": {"$ref": "urn:filament:conformance-corpus:v2#/$defs/Subject"},
         "policy": {"$ref": "#/$defs/Policy"}
       },
       "additionalProperties": false

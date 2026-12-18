@@ -194,7 +194,7 @@ fn runtime_vectors_are_canonical_complete_operation_inputs() {
     );
     let package: Value = serde_json::from_str(PACKAGE_SCHEMA).expect("package schema");
     let registry = jsonschema::Registry::new()
-        .add("urn:filament:checked-package:v2", package)
+        .add("urn:filament:checked-package:v3", package)
         .expect("register package schema")
         .prepare()
         .expect("prepare registry");

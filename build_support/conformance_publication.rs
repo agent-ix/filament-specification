@@ -291,7 +291,7 @@ pub fn structural_references(
             .ok_or_else(|| error(PublicationErrorCode::Capability, binding.capability_id))?;
         let corpus = corpus_file(binding.corpus)
             .ok_or_else(|| error(PublicationErrorCode::Corpus, binding.corpus))?;
-        if corpus["contract_version"] != "filament.conformance-corpus/v1" {
+        if corpus["contract_version"] != "filament.conformance-corpus/v2" {
             return Err(error(PublicationErrorCode::Corpus, binding.corpus));
         }
         let vectors = corpus["vectors"]

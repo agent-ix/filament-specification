@@ -1,4 +1,5 @@
 {
+  "accounting_identity": "filament.value.accounting/v2",
   "capability_report": [
     {
       "disposition": "available",
@@ -322,7 +323,7 @@
       ]
     }
   ],
-  "contract_version": "filament.checked-package/v2",
+  "contract_version": "filament.checked-package/v3",
   "diagnostics": {
     "catalog": {
       "authority": "agent-ix",

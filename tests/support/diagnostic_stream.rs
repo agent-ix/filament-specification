@@ -33,7 +33,7 @@ fn tc_431_diagnostic_grant_preserves_native_bounds_and_scalar_vocabulary() {
         .collect();
     assert_eq!(
         names, expected,
-        "grant uses the existing ten scalar counters"
+        "grant uses all eleven required scalar counters"
     );
     let mut paths = vec![
         "/retained_bytes".to_owned(),
@@ -125,85 +125,128 @@ fn tc_431_diagnostic_stream_completion_owns_its_producer_and_cause() {
     );
 }
 
-/// Native cause payloads preserve exact charge data and the existing setting
-/// owner; the charge-point vocabulary is checked against its published source.
-#[trace("TC-431", "FR-331-AC-80")]
+/// Native accounting stops use the single event schedule and closed descriptor.
+#[trace(
+    "TC-431",
+    "FR-331-AC-101",
+    "FR-331-AC-102",
+    "FR-331-AC-103",
+    "FR-323-AC-57"
+)]
 #[test]
 fn tc_431_diagnostic_causes_preserve_native_settings_charges_and_cancellation() {
     let cause = definition("LoadBufferingDiagnosticCause");
-    let schema = parsed(SCHEMA);
-    let points = parsed(include_str!(
-        "../../proposals/filament-v1/definitions/value-accounting-charge-point-vectors.json"
-    ));
-    assert_eq!(
-        schema["$defs"]["DiagnosticChargePoint"]["enum"], points["charge_points"],
-        "one published charge-point vocabulary"
+    let accounting = definition("DiagnosticAccountingStop");
+    let paid_snapshot = json!({
+        "integer_bits":"0", "decimal_digits":"0", "scale_expansion":"0",
+        "text_input_bytes":"0", "text_scalars":"0", "normalized_scalars":"0",
+        "unit_edges":"0", "value_occurrences":"0", "work_units":"2",
+        "result_units":"0", "projection_bytes":"4"
+    });
+    let stop = json!({
+        "type":"accounting", "accounting_identity":"filament.value.accounting/v2",
+        "cause":"limit-denied", "counter":"projection_bytes",
+        "configured_bound":"8", "setting":"accounting.projection_bytes",
+        "consumed":"4", "next_charge":"5", "attempted":"9",
+        "event":{"kind":"projection-retention", "ordinal":"3", "kind_ordinal":"1", "route_position":"projection.field-map"},
+        "paid_snapshot":paid_snapshot.clone()
+    });
+    assert!(
+        accounting.is_valid(&stop),
+        "new accounting stop is admitted"
     );
-    let mut kinds: Vec<&str> = schema["$defs"]["DiagnosticScalarKind"]["enum"]
-        .as_array()
-        .expect("kinds")
-        .iter()
-        .map(|kind| kind.as_str().expect("kind"))
-        .collect();
-    kinds.push("live_occurrences");
-    for kind in kinds {
-        let setting = if kind == "live_occurrences" {
-            "evaluation.live_occurrences".to_owned()
-        } else {
-            format!("accounting.{kind}")
-        };
-        let good = json!({"type":"accounting","limit":kind,"value":"18446744073709551615","setting":setting,"consumed":"18446744073709551614","next_charge":"184467440737095516160000","charge_point":"function.call"});
-        assert!(
-            cause.is_valid(&good),
-            "{kind}: exact native accounting cause admitted"
-        );
-        for field in [
-            "type",
-            "limit",
-            "value",
-            "setting",
-            "consumed",
-            "next_charge",
-            "charge_point",
-        ] {
-            let mut missing = good.clone();
-            missing.as_object_mut().expect("cause").remove(field);
-            assert!(!cause.is_valid(&missing), "{kind}: {field} required");
-        }
-        for (field, value) in [
-            ("setting", json!("accounting.wrong")),
-            ("value", json!(1)),
-            ("consumed", json!("01")),
-            ("next_charge", json!("-1")),
-            ("charge_point", json!("private.work")),
-            ("extra", json!(true)),
-        ] {
-            let mut bad = good.clone();
-            bad[field] = value;
-            assert!(!cause.is_valid(&bad), "{kind}: invalid {field} refused");
-        }
-    }
-    for (limit, setting) in [
-        ("max_candidates", "expansion.max_candidates"),
-        ("retained_bytes", "analysis.retained_bytes"),
+    let mut former_stop = stop.clone();
+    former_stop["charge_point"] = json!("projection.retain");
+    assert!(
+        !accounting.is_valid(&former_stop),
+        "v2 stop descriptors do not admit the former charge_point member"
+    );
+    let cancellation = json!({
+        "type":"accounting", "accounting_identity":"filament.value.accounting/v2",
+        "cause":"cancelled", "limit":"2", "consumed":"2",
+        "event":{"kind":"evaluation.call", "ordinal":"2", "kind_ordinal":"1", "route_position":"evaluation.call"},
+        "paid_snapshot":paid_snapshot.clone()
+    });
+    assert!(
+        accounting.is_valid(&cancellation),
+        "valid cancellation stop"
+    );
+
+    // This schema-only check ensures a physical allocator error cannot be
+    // encoded as an accounting stop. The runtime's owning-account snapshot
+    // behavior is a separate implementation seam.
+    let physical_failure = json!({
+        "code":"resource_exhausted",
+        "cause":"allocation-failed",
+        "detail":{"requested":"4096"}
+    });
+    assert!(
+        !accounting.is_valid(&physical_failure),
+        "physical failure is not relabeled as an accounting stop"
+    );
+    for (counter, setting) in [
+        ("projection_bytes", "accounting.projection_bytes"),
+        ("work_units", "accounting.work_units"),
+        ("live_occurrences", "evaluation.live_occurrences"),
     ] {
-        let good = json!({"type":"limit-reached","limit":limit,"value":"0","setting":setting,"attempted":"18446744073709551616"});
-        assert!(
-            cause.is_valid(&good),
-            "{limit}: zero cap and exact attempted charge"
-        );
-        for field in ["limit", "value", "setting", "attempted"] {
-            let mut missing = good.clone();
-            missing.as_object_mut().expect("cause").remove(field);
-            assert!(!cause.is_valid(&missing), "{limit}: {field} required");
+        let mut valid = stop.clone();
+        valid["counter"] = json!(counter);
+        valid["setting"] = json!(setting);
+        if counter == "live_occurrences" {
+            valid["cause"] = json!("live-occurrence-limit");
         }
-        let mut bad = good.clone();
-        bad["setting"] = json!("accounting.work_units");
+        valid["event"]["kind"] = json!(match counter {
+            "projection_bytes" => "projection-retention",
+            "live_occurrences" => "live-occurrence",
+            _ => "evaluation.span",
+        });
         assert!(
-            !cause.is_valid(&bad),
-            "{limit}: setting belongs to native owner"
+            accounting.is_valid(&valid),
+            "valid {counter}/{setting} pair"
         );
     }
+    for (counter, setting, event) in [
+        (
+            "projection_bytes",
+            "model_check.max_states",
+            "projection-retention",
+        ),
+        (
+            "work_units",
+            "accounting.projection_bytes",
+            "evaluation.span",
+        ),
+        (
+            "live_occurrences",
+            "accounting.work_units",
+            "live-occurrence",
+        ),
+        (
+            "work_units",
+            "accounting.work_units",
+            "projection-retention",
+        ),
+        (
+            "projection_bytes",
+            "accounting.projection_bytes",
+            "live-occurrence",
+        ),
+    ] {
+        let mut bad = stop.clone();
+        bad["counter"] = json!(counter);
+        bad["setting"] = json!(setting);
+        bad["event"]["kind"] = json!(event);
+        assert!(
+            !accounting.is_valid(&bad),
+            "invalid counter/setting/event pair {counter}/{setting}/{event} is refused"
+        );
+    }
+    let mut unknown_event = stop.clone();
+    unknown_event["event"]["kind"] = json!("projection.private");
+    assert!(
+        !accounting.is_valid(&unknown_event),
+        "unknown event is refused"
+    );
     for source in ["requested", "deadline"] {
         let good = json!({"type":"cancelled","source":source});
         assert!(cause.is_valid(&good), "native cancellation source");

@@ -81,7 +81,7 @@ A member type not covered by the population declaration's member types is
 `foreign_reference`/`foreign-type`. A member whose most-specific type is
 abstract is `invalid_runtime_input`/`abstract-instance`.
 After the uncharged model-selection and closure checks, binding admission is
-metered by `PopulationAdmissionLimitsV1` of `filament.value.accounting/v1`: each
+metered by `PopulationAdmissionLimits` of `filament.value.accounting/v2`: each
 member in input order is charged `binding.member` and then checked for
 foreign type (each supertypes edge its coverage walk follows is charged
 `admission.ancestor-edge` against `ancestor_steps` before it is followed),
@@ -111,12 +111,14 @@ otherwise `ill_typed`/`type-mismatch`. Its type is `Set<Reference<T>>[0,N]`
 when `p` declares a maximum `N`, and the unbounded `Set<Reference<T>>` when `p`
 declares none. It contains every member whose most-specific type
 conforms to `T`, once by reference key, in canonical reference-key order; the
-input member order is never observable. `population.visit` is charged for
-every member walked, whether or not it conforms to `T`. When `p` declares a
+input member order is never observable. `reference.population-visit` is emitted
+for every member walked, whether or not it conforms to `T`. When `p` declares a
 maximum `N`, a selected count above `N` is
-`cardinality_out_of_bound`/`above-maximum` after `collection.bound`; a denied
-charge is `incomplete` with no collection. An unbounded `p` admits every
-selected count and never returns `cardinality_out_of_bound`.
+`cardinality_out_of_bound`/`above-maximum` after the member visits; the maximum
+is a semantic cardinality check, not an accounting event. A denied event grant
+is `incomplete` with no collection. An unbounded `p` admits every selected
+count and never returns `cardinality_out_of_bound`. The completed set is gated
+by `result-retention`.
 
 The `absent` of `lookup<T>(p, r) absent m` is the absence-mode keyword of the
 `lookup` primary, not the `absent` Option literal of FR-143: it follows the
@@ -189,9 +191,11 @@ population when `M` is a model alias and `P` a population of its package.
 A population binding carries its anchor: in a postcondition,
 `allInstances<T>(p)` and `lookup` read the post population, and
 `pre(allInstances<T>(p))` reads the invocation's pre population. An object
-deleted in the post state keeps its pre most-specific type. Charges are the
-`lookup.*`, `population.visit` and `collection.*` schedules of
-`filament.value.accounting/v1`. A checked downcast is outside V1.
+deleted in the post state keeps its pre most-specific type. The v2 event
+boundaries are `reference.lookup` for each reached lookup-key traversal,
+`reference.population-visit` for each walked member, and `result-retention`
+for the completed set; this requirement adds no population or
+collection-specific event. A checked downcast is outside V1.
 
 ## Acceptance Criteria
 

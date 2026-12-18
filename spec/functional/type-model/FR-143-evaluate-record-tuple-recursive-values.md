@@ -339,7 +339,7 @@ Every construction refusal above is decided by type checking before any field
 expression is evaluated. After the last field or argument completes,
 construction charges one `composite.result-retain` with
 `value_occurrences = occ(result)` and `result_units += occ(result)` under
-`filament.value.accounting/v1`, then exposes the value. Record field expressions are evaluated in field
+`filament.value.accounting/v2`, then exposes the value. Record field expressions are evaluated in field
 declaration order, regardless of the order of the source fields. Tuple
 arguments and union payload arguments are evaluated in position order. A
 union value construction charges the same `composite.result-retain` after its

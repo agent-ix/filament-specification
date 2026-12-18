@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Agent-IX
 
-//! FR-331 `filament.backend-provider/v1` schema and vector qualification.
+//! FR-331 `filament.backend-provider/v2` schema and vector qualification.
 //!
 //! The schema fixes the wire's structure; readers convert from it into their
 //! own types (FSL ADR-013 T-7). This test checks that every positive vector is
@@ -139,11 +139,11 @@ fn occurrence_source_regions<'a>(
 fn registry() -> jsonschema::Registry<'static> {
     jsonschema::Registry::new()
         .add(
-            "urn:filament:checked-package:v2",
+            "urn:filament:checked-package:v3",
             parsed(CHECKED_PACKAGE_SCHEMA),
         )
         .expect("checked-package schema registers")
-        .add("urn:filament:backend-provider:v1", parsed(SCHEMA))
+        .add("urn:filament:backend-provider:v2", parsed(SCHEMA))
         .expect("backend-provider schema registers")
         .prepare()
         .expect("registry prepares")
@@ -164,7 +164,7 @@ fn definition(name: &str) -> jsonschema::Validator {
     let registry = registry();
     jsonschema::options()
         .with_registry(&registry)
-        .build(&serde_json::json!({"$ref": format!("urn:filament:backend-provider:v1#/$defs/{name}")}))
+        .build(&serde_json::json!({"$ref": format!("urn:filament:backend-provider:v2#/$defs/{name}")}))
         .expect("definition compiles")
 }
 
@@ -818,7 +818,11 @@ fn tc_431_adverse_vectors_are_refused() {
             !whole.is_valid(&document),
             "{name} is refused by the schema"
         );
-        let path = patch[0]["path"].as_str().expect("patch path");
+        let path = vector
+            .get("refusal_path")
+            .and_then(Value::as_str)
+            .or_else(|| patch[0]["path"].as_str())
+            .expect("refusal or patch path");
         let patched = path.strip_suffix("/-").unwrap_or(path);
         let stage = definition(stage_definition(base["stage"].as_str().expect("stage")));
         let locations: Vec<String> = stage
@@ -1085,7 +1089,7 @@ fn tc_431_package_member_carries_the_v2_bytes_of_its_package() {
         bytes,
         "the bytes are already canonical"
     );
-    assert_eq!(package["contract_version"], "filament.checked-package/v2");
+    assert_eq!(package["contract_version"], "filament.checked-package/v3");
 }
 
 /// Provider V1 admits the opaque request envelope; the embedded V2 package
@@ -1271,6 +1275,68 @@ fn tc_431_kani_vectors_cover_every_table_row() {
     .map(|row| (*row).to_owned())
     .collect();
     assert_eq!(rows, table, "one Kani vector result per table row");
+}
+
+#[trace("TC-431", "FR-331-AC-80", "FR-323-AC-57")]
+#[test]
+fn tc_431_accounting_stop_schema_pairs_budget_events_and_cause_fields() {
+    // This verifies stop shape and counter/setting pairing, not runtime
+    // reservation behavior.
+    let schema = definition("DiagnosticAccountingStop");
+    let mut budget =
+        positive("linked-kani-evaluation-accounting-stop")["document"]["results"][0]
+            ["cause"]["stop"]
+            .clone();
+    assert!(schema.is_valid(&budget), "canonical budget stop is admitted");
+    let mut missing_attempted = budget.clone();
+    missing_attempted.as_object_mut().unwrap().remove("attempted");
+    assert!(
+        !schema.is_valid(&missing_attempted),
+        "budget stops require the checked attempted amount"
+    );
+
+    let mut projection_event = budget.clone();
+    projection_event["event"]["kind"] = json!("projection-retention");
+    assert!(
+        !schema.is_valid(&projection_event),
+        "projection-retention cannot name the work_units counter"
+    );
+    projection_event["counter"] = json!("projection_bytes");
+    projection_event["setting"] = json!("accounting.projection_bytes");
+    projection_event["consumed"] = json!("8");
+    projection_event["paid_snapshot"]["projection_bytes"] = json!("8");
+    assert!(
+        schema.is_valid(&projection_event),
+        "projection-retention pairs with projection_bytes"
+    );
+
+    for cause in ["cancelled", "injected-denial"] {
+        let mut non_budget = budget.clone();
+        non_budget["cause"] = json!(cause);
+        for member in [
+            "counter",
+            "configured_bound",
+            "setting",
+            "next_charge",
+            "attempted",
+            "limit",
+        ] {
+            non_budget.as_object_mut().unwrap().remove(member);
+        }
+        if cause == "cancelled" {
+            non_budget["limit"] = non_budget["consumed"].clone();
+        }
+        assert!(
+            schema.is_valid(&non_budget),
+            "{cause} stop does not require a budget counter"
+        );
+    }
+
+    budget["event"]["kind"] = json!("result-retention");
+    assert!(
+        !schema.is_valid(&budget),
+        "result-retention cannot name the work_units counter"
+    );
 }
 
 /// The item-level defects FR-290 settles per item (absent kind, unknown
@@ -3811,24 +3877,10 @@ fn statistical_verdict_wire_forms() {
     let event_false = serde_json::json!({"type": "event", "value": false});
     let schema_state = |w: &Value| witness.is_valid(w);
     let with_state = |mut w: Value| {
-        // A State is whatever the schema's State admits; reuse a published one.
-        let state = parsed(VECTORS)["positive"].as_array().unwrap().iter()
-            .find_map(|v| {
-                let mut stack = vec![v.clone()];
-                while let Some(x) = stack.pop() {
-                    match x {
-                        Value::Object(m) => {
-                            if let Some(s) = m.get("post_state") { return Some(s.clone()); }
-                            stack.extend(m.into_iter().map(|(_, v)| v));
-                        }
-                        Value::Array(a) => stack.extend(a),
-                        _ => {}
-                    }
-                }
-                None
-            })
-            .expect("a published post_state");
-        for s in w["steps"].as_array_mut().unwrap() { s["post_state"] = state.clone(); }
+        // A State is whatever the schema's State admits; use the canonical helper.
+        for (index, s) in w["steps"].as_array_mut().unwrap().iter_mut().enumerate() {
+            s["post_state"] = state(index as u32 + 1);
+        }
         w
     };
     let admitted = with_state(sample(vec![step(&send, &send, serde_json::json!([{"type": "integer", "value": "3"}])), step(&stutter, &stutter, serde_json::json!([]))], event_false.clone()));
@@ -4239,4 +4291,18 @@ fn tc_431_proved_witnessed_evidence_is_an_array_of_witness_arms() {
     assert!(!result.is_valid(&trap), "an array holds witness arms only");
     let inductive = entry(json!({"type": "inductive", "depth": 1}), json!([arm("1")]));
     assert!(!result.is_valid(&inductive), "an inductive proof carries no evidence");
+}
+
+#[test]
+#[trace("TC-431", "FR-331-AC-101")]
+fn provider_uses_one_accounting_format_without_policy_selection() {
+    let schema = validator();
+    let request = composed(&positive("diagnostic-grant-request"));
+    assert!(schema.is_valid(&request), "v2 request admitted");
+    let mut old_format = request.clone();
+    old_format["contract_version"] = json!("filament.backend-provider/v1");
+    assert!(!schema.is_valid(&old_format), "old format is unknown");
+    let mut selector = request;
+    selector["accounting_policy"] = json!("filament.value.accounting/v2");
+    assert!(!schema.is_valid(&selector), "format, not a selector, identifies accounting");
 }

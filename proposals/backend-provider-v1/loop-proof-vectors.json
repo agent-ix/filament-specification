@@ -1534,7 +1534,7 @@
         "/request/items/4/temporal": "FR-368"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [
           {

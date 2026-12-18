@@ -27,7 +27,7 @@ FR-290 capability kind and its extent, and for a `value-validity` claim of a
 function body the facts of its claim site (the function that owns it, its
 result bound, its direct conversion, its path condition, its extent roots
 and the object types it reads). The producer SHALL write these source records
-into the `filament.checked-package/v2` package: one `requirement_items` row
+into the `filament.checked-package/v3` package: one `requirement_items` row
 per record, in package order, and one `claim`/`value_validity` node per
 `value-validity` record and one `claim`/`operation_contract` node per
 `operation-contract` record. A generated `operation-contract` item for a

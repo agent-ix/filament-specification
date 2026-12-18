@@ -41,7 +41,7 @@ fn definition_validator(schema: &Value, name: &str) -> jsonschema::Validator {
 fn compile(schema: &Value) -> jsonschema::Validator {
     let registry = jsonschema::Registry::new()
         .add(
-            "urn:filament:checked-package:v2",
+            "urn:filament:checked-package:v3",
             parsed(CHECKED_PACKAGE_SCHEMA),
         )
         .expect("checked-package schema registers")
@@ -1248,7 +1248,7 @@ fn conformance_corpus_v1_fixture_is_admitted_and_invalid_shapes_are_refused() {
     let schema = parsed(SCHEMA);
     jsonschema::meta::validate(&schema).expect("Draft 2020-12 schema is valid");
     assert_eq!(
-        schema["$id"], "urn:filament:conformance-corpus:v1",
+        schema["$id"], "urn:filament:conformance-corpus:v2",
         "FR-336 contract id is fixed"
     );
     let validator = compile(&schema);
@@ -1538,6 +1538,10 @@ fn replay_request_carries_the_proved_checked_package() {
         "14 common members plus the function-only invocation and observation members"
     );
     assert_eq!(
+        fixture["package"]["accounting_identity"],
+        "filament.value.accounting/v2"
+    );
+    assert_eq!(
         fixture["source"]["invocation"], fixture["invocation"],
         "the function source and product invocation references are equal"
     );
@@ -1684,6 +1688,14 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
     assert!(request.is_valid(&fixture));
     assert_eq!(fixture["source"]["invocation"], fixture["invocation"]);
     let parameter = fixture["obligation_identity"]["node_id"].clone();
+
+    let mut unknown_accounting_policy_member = fixture.clone();
+    unknown_accounting_policy_member["accounting_policy"] =
+        json!("filament.value.accounting/v2");
+    assert!(
+        !request.is_valid(&unknown_accounting_policy_member),
+        "accounting_policy is an unknown extra request member"
+    );
 
     let mut missing_observation = fixture.clone();
     missing_observation
@@ -2021,7 +2033,7 @@ abstraction Link using P { type M::Order to \"store::Order\" { id to \"id\"; }; 
     let positive = captured_backend(&corpus, "V1-BACK-021-positive");
     assert_eq!(positive["expected"]["disposition"], "value");
     let package = &positive["expected"]["value"];
-    assert_eq!(package["contract_version"], "filament.checked-package/v2");
+    assert_eq!(package["contract_version"], "filament.checked-package/v3");
     assert_eq!(package["name"], "abstraction-rust-unit");
     assert!(
         package.get("result").is_none(),
@@ -3809,7 +3821,7 @@ fn induction_and_empty_registry_vectors_assert_the_public_wire_contracts() {
         json!({"consumer_type":"language","operation":"compile"})
     );
     let package = &positive["expected"]["value"];
-    assert_eq!(package["contract_version"], "filament.checked-package/v2");
+    assert_eq!(package["contract_version"], "filament.checked-package/v3");
     let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
     let induction = nodes
         .iter()

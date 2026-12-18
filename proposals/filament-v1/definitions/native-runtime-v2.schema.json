@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:filament:native-runtime:v2",
+  "title": "NativeRuntime v2 accounting boundary",
+  "$defs": {
+    "U64String": {"type":"string", "pattern":"^(0|[1-9][0-9]*)$"},
+    "ScalarLimits": {
+      "type":"object",
+      "required":["integer_bits","decimal_digits","scale_expansion","text_input_bytes","text_scalars","normalized_scalars","unit_edges","value_occurrences","work_units","result_units","projection_bytes"],
+      "properties":{
+        "integer_bits":{"$ref":"#/$defs/U64String"}, "decimal_digits":{"$ref":"#/$defs/U64String"},
+        "scale_expansion":{"$ref":"#/$defs/U64String"}, "text_input_bytes":{"$ref":"#/$defs/U64String"},
+        "text_scalars":{"$ref":"#/$defs/U64String"}, "normalized_scalars":{"$ref":"#/$defs/U64String"},
+        "unit_edges":{"$ref":"#/$defs/U64String"}, "value_occurrences":{"$ref":"#/$defs/U64String"},
+        "work_units":{"$ref":"#/$defs/U64String"}, "result_units":{"$ref":"#/$defs/U64String"},
+        "projection_bytes":{"$ref":"#/$defs/U64String"}
+      },
+      "additionalProperties":false
+    },
+    "CheckedPackageRef": {
+      "type":"object", "required":["contract_version","accounting_identity"],
+      "properties":{"contract_version":{"const":"filament.checked-package/v3"}, "accounting_identity":{"const":"filament.value.accounting/v2"}},
+      "additionalProperties":true
+    },
+    "PackageSelection": {
+      "oneOf":[
+        {"type":"object", "required":["file"], "properties":{"file":{"type":"string","minLength":1},"equality":{"type":"string","minLength":1},"source_package":{"type":"object","required":["identity","version"],"properties":{"identity":{"type":"string","minLength":1},"version":{"type":"string","minLength":1}},"additionalProperties":false}}, "additionalProperties":false},
+        {"type":"object", "required":["directory"], "properties":{"directory":{"type":"string","minLength":1},"source_package":{"type":"object","required":["identity","version"],"properties":{"identity":{"type":"string","minLength":1},"version":{"type":"string","minLength":1}},"additionalProperties":false}}, "additionalProperties":false},
+        {"$ref":"#/$defs/CheckedPackageRef"}
+      ]
+    }
+  },
+  "type":"object",
+  "required":["contract_version","request_id","package","state_environment","limits"],
+  "properties":{
+    "contract_version":{"const":"filament.native-runtime/v2"},
+    "request_id":{"type":"string", "minLength":1},
+    "package":{"$ref":"#/$defs/PackageSelection"},
+    "state_environment":{"type":"object"},
+    "limits":{"type":"object", "required":["accounting"], "properties":{"accounting":{"$ref":"#/$defs/ScalarLimits"}, "supplied":{"type":"object"}}, "additionalProperties":false},
+    "byte_provision":{"type":"object"}, "selection":{"type":"array", "items":{"type":"string"}},
+    "stage_limits":{"type":"object"}, "results":{"type":"array", "items":{"type":"object"}}, "replay":{"type":"object"}
+  },
+  "additionalProperties":false
+}

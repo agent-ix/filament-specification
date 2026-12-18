@@ -2021,11 +2021,7 @@
       ],
       "expected": {
         "disposition": "incomplete",
-        "limit_kind": "work_units",
-        "limit": 1,
-        "consumed": 1,
-        "next_charge": 1,
-        "charge_point": "unit.target-domain"
+        "stop_vector": "V2-OVERFLOW"
       }
     },
     {
@@ -2047,11 +2043,7 @@
       ],
       "expected": {
         "disposition": "incomplete",
-        "limit_kind": "decimal_digits",
-        "limit": 64,
-        "consumed": 0,
-        "next_charge": 4294967296,
-        "charge_point": "unit.target-domain"
+        "stop_vector": "V2-OVERFLOW"
       }
     },
     {
@@ -2154,11 +2146,7 @@
       ],
       "expected": {
         "disposition": "incomplete",
-        "limit_kind": "work_units",
-        "limit": 1,
-        "consumed": 1,
-        "next_charge": 1,
-        "charge_point": "unit.target-domain"
+        "stop_vector": "V2-OVERFLOW"
       }
     },
     {
@@ -2371,11 +2359,7 @@
       ],
       "expected": {
         "disposition": "incomplete",
-        "limit_kind": "work_units",
-        "limit": 1,
-        "consumed": 1,
-        "next_charge": 1,
-        "charge_point": "unit.target-domain"
+        "stop_vector": "V2-OVERFLOW"
       }
     }
   ]

@@ -39,18 +39,18 @@ When the complete-V1 conformance corpus is published or executed, the producer S
 
 The closed Draft 2020-12 schema and its example fixture are published in
 [conformance-corpus-v1](../../../proposals/conformance-corpus-v1/README.md).
-The schema's `$id` is `urn:filament:conformance-corpus:v1`.
+The schema's `$id` is `urn:filament:conformance-corpus:v2`.
 
 ## Corpus members
 
 | Field | Type | Multiplicity | Constraints |
 |---|---|---|---|
-| contract_version | String | 1..1 | exactly `filament.conformance-corpus/v1` |
+| contract_version | String | 1..1 | exactly `filament.conformance-corpus/v2` |
 | vectors | CorpusVector | 1..many | ordered; every vector names one primary capability |
 | results | QualificationResult | 0..many | prior outcomes only; consumers preserve these rows |
 | coverage | CorpusCoverage | 1..1 | primary capability inventory and rollups |
 
-- `contract_version` — exactly `filament.conformance-corpus/v1`.
+- `contract_version` — exactly `filament.conformance-corpus/v2`.
 - `vectors` — an ordered array of vectors. Each vector has `id`,
   `capability_id`, `class`, `subject`, `applicability`, `input` and
   `expected`. `input.files` lists source, model, operation-input, call,
@@ -115,7 +115,7 @@ published schema:
 | --- | --- | --- |
 | `function` | String | Existing function identity spelling assigned by the consumer requirement. |
 | `arguments` | Array | Each item is one `$defs.InputValue`. Items are positional: item at zero-based index `i` supplies the function's declared parameter at index `i`. |
-| `accounting` | Object | Required; any subset of the ten `filament.value.accounting/v1` counter names, each a canonical nonnegative decimal string. The adapter parses it as `u64` before constructing the call; an omitted counter uses its operation's existing default. |
+| `accounting` | Object | Required; any subset of the eleven `filament.value.accounting/v2` counter names, each a canonical nonnegative decimal string. The adapter parses it as `u64` before constructing the call; an omitted counter uses its operation's existing default. |
 
 No other call-file field is admitted. The consumer resolves the declared
 parameter names from the selected function signature, pairs each item with the
@@ -124,6 +124,15 @@ existing typed Call API; it does not add a product call wire. If an item has
 no corresponding declared parameter, the consumer reports an input-adapter
 refusal rather than dropping or reassigning it. A shorter array remains a
 prefix call and the typed operation settles the unbound declared parameters.
+
+### Accounting identity of expected stops
+
+Calls and expected stops use the single
+`filament.value.accounting/v2` schedule. The corpus format does not select an
+accounting policy, and consumers do not infer one from missing members. A
+stop comparison uses the schedule's event descriptor and public stop record;
+the prior accounting format string is unknown and cannot be used as a
+fallback.
 
 ### Population file
 
@@ -163,14 +172,14 @@ order; object maps retain their string keys.
 | `profile_selections` | `ReplayRequestWire.profile_selections`: ordered `ProfileSelection` objects `{profile, value}`. |
 | `invocation` | `ReplayRequestWire.invocation`: present only when `replay_target.members` selects `function`, where it is the actual invocation `DocumentRef`, exactly `{authority, identity, revision_namespace, revision}` as FR-012 defines it; it maps unchanged to FR-323's product `replay.invocation`. It SHALL equal `source.invocation`, which independently selects the invocation represented by the source arm. Neither value is inferred from another request field. Function requests require both references; `frame_operation` and `state_clause` requests omit both and the closed adapter refuses either on those arms. |
 | `observation` | `ReplayRequestWire.observation`: present only when `replay_target.members` selects `function`, where it is the caller-selected FR-207 `ObservationIdentity` `{authority, identity}` for the observation selected as the replay source; it maps unchanged to FR-323's product `replay.observation`, is compared with the independently resolved selected observation identity, and is never inferred from `invocation`, `request_id` or another request field. Function requests require it; `frame_operation` and `state_clause` requests omit it and the closed adapter refuses it on those arms. |
-| `package` | `ReplayRequestWire.package`: the whole proved checked-package document (`urn:filament:checked-package:v2`, `contract_version` the constant `filament.checked-package/v2`); the wire's package name is `package.name`, its sources are `package.lock.sources` and its refinement internals are `package.lock.refinement_internals`. |
+| `package` | `ReplayRequestWire.package`: the whole proved checked-package document (`urn:filament:checked-package:v3`, `contract_version` the constant `filament.checked-package/v3`, root `accounting_identity` fixed to `filament.value.accounting/v2`); the package binding selects no policy. The wire's package name is `package.name`, its sources are `package.lock.sources` and its refinement internals are `package.lock.refinement_internals`. |
 | `dependencies` | `ReplayRequestWire.dependencies`: ordered `DependencyEntryWire` objects, the schema's `$defs.DependencyEntry`: the closed top-level `{identity, sources}` entries plus an optional `refinement_internals` (a non-empty list of the checked-package `RefinementInternal` rows, the dependency lock's value; absent is the empty list), each source an `{authority, identity}` `SourceRef`. |
 | `replay_target` | `ReplayRequestWire.replay_target`: FR-323 target members under `members`, plus request fields `arguments`, `occurrence_key` and `over`. |
 | `source` | `ReplayRequestWire.source`: the FR-323 `ReplaySource`, one `witness` or `input` arm. For a function target that arm carries the source-selected four-label `invocation` `DocumentRef`; it is provenance metadata and does not supply or replace the transcript or assignments. It maps unchanged to the product `replay.source.invocation`. Non-function targets omit it. |
 | `obligation_identity` | `ReplayRequestWire.obligation_identity`: the structural obligation identity `{node_id, model, ordinal}` ([FR-201](../foundation/FR-201-canonical-identity-domain.md)); the required `model` member is `null` for no owning model or the non-empty owning-model identity string. |
 | `backend` | `ReplayRequestWire.backend`: FR-323 backend identity string, unchanged. |
 | `state_environment` | `ReplayRequestWire.state_environment`: ordered `[name, value]` string pairs, preserving the stored tuple order. |
-| `accounting_limits` | `ReplayRequestWire.accounting_limits`: complete FR-255 `ScalarLimitsV1` with all eleven required members; every numeric member is an unsigned decimal string, including the explicit `projection_bytes` limit. |
+| `accounting_limits` | `ReplayRequestWire.accounting_limits`: complete FR-255 `ScalarLimits` with all eleven required members; every numeric member is an unsigned decimal string, including the explicit `projection_bytes` limit. |
 | `stage_limits` | `ReplayRequestWire.stage_limits`: string-keyed map of FR-255 setting names to unsigned decimal strings. |
 | `supplied_limits` | `ReplayRequestWire.supplied_limits`: `null` or complete FR-323 `limits.supplied` object `{admission_work_units, conversion_work_units, numeric_magnitude_bits}`. |
 | `object_environment` | `ReplayRequestWire.object_environment`: `null` or FR-106 reference `{identity}`; identity is the closed two-member `{authority, identity}`, the FR-001 labels. |
@@ -203,7 +212,7 @@ never by position: `{"parameter": NODE_ID, "value": VALUE}`. `NODE_ID` is a node
 replay `parameter` key, an `occurrence_key` or `obligation_identity`
 `node_id`, a `DomainKey` node, a `reference`'s `universe` and `type`) has the
 checked-package `NodeId` shape: the corpus schema's `$defs.NodeId` is
-`urn:filament:checked-package:v2#/$defs/NodeId`, so a path segment is a string or
+`urn:filament:checked-package:v3#/$defs/NodeId`, so a path segment is a string or
 an index segment `{"node": i}` and never a nested node id. Every such id is
 document-held (FR-322 "Operand index segments"): an operand slot
 `{"operand": k}`, which the shared shape admits, is misplaced there and
@@ -292,11 +301,16 @@ construct a source observation from the request's `observation` member.
 ### Separate retained-frame replay request
 
 A retained frame request SHALL use the separate closed document
-`{"format":"native-frame-replay/1","request":R,"envelope":E}`. All three
-members are required. The corpus publishes this shape as
+`{"format":"native-frame-replay/2","accounting_identity":"filament.value.accounting/v2","request":R,"envelope":E}`. All four
+members are required. The fixed `accounting_identity` names the single value
+accounting contract; it does not select or negotiate accounting. The corpus publishes this shape as
 `$defs.FrameReplayRequest`; the product frame entry uses the same mapping.
-It SHALL NOT widen the generic `native-replay/1` function entry or run a
-backend. R is the existing `$defs.ReplayRequest` mapping, restricted to:
+The corpus schema admits only `native-frame-replay/2`: it refuses
+`native-frame-replay/1` and `native-replay/1` format values for this frame
+request. It SHALL NOT widen the generic `native-replay/1` function entry.
+Schema admission SHALL NOT run a backend or establish replay validity; the
+Driver's retained-frame intake owns semantic association and dispatch.
+R is the existing `$defs.ReplayRequest` mapping, restricted to:
 
 ```json
 {"members":{"frame_operation":{"object":"Config.ConfigVersion","operation":"attemptUpdate"}},"arguments":false,"occurrence_key":null,"over":null}
@@ -332,6 +346,11 @@ existing nullable nested members. A Witness retains only the admitted,
 trimmed assertion-block transcript, never decoded values beside it. Input
 retains the existing ordered canonical parameter-keyed assignments and does
 not qualify as backend witness evidence. ModelTrace is not a frame source.
+R's required `accounting_limits` and E's `run_limits` remain separate complete
+ScalarLimits values; each preserves its own eleven supplied decimal strings.
+For an admitted pair their raw values must be equal; a mismatch is a collision
+before use. Neither value is inferred from, copied over or substituted for the
+other.
 Unknown, missing and duplicate members SHALL be refused. Existing structural
 identity/value encodings, closed snake_case enum tags, decimal strings and
 ordered arrays apply unchanged. NodeIds resolve against R's proved checked
@@ -377,7 +396,8 @@ A matching pair passes this comparison; changing only E's operation refuses.
 R accounting limits correspond to E run limits. Witness comparison preserves
 admitted transcript bytes; Input comparison preserves ordered parameter keys
 and values. A mismatch refuses rather than selecting, inferring, filling or
-regenerating one side. R's stage/supplied limits stay R-owned. Only after
+regenerating one side. On such a refusal, the intake SHALL NOT dispatch, run a
+backend or regenerate a packet. R's stage/supplied limits stay R-owned. Only after
 these collision checks SHALL existing bounds admission deny requested stage
 or accounting budgets exceeding effective caller bounds with its typed owner
 failure. Bounded intake comes first: an early byte/read denial stops without
@@ -715,7 +735,7 @@ assessment; the oracle derives from authored observations and normative rules.
 | FR-336-AC-4 | The published schema admits the complete-v1 fixture and refuses a missing required member, an unknown member, and out-of-domain class, consumer-type or expected-disposition values. | Test |
 | FR-336-AC-5 | The published schema admits each `input.files[*].kind` in the closed vocabulary `source`, `model`, `input`, `call`, `object-context`, `population`, `replay-request` and `bytes`, and refuses another kind. | Test |
 | FR-336-AC-6 | The published schema admits exactly the four tagged input-value forms and the closed call-file object with required `function`, positional `arguments` containing only tagged input values, and `accounting`; it refuses an unknown tag, unknown member, named `{parameter, value}` argument object, malformed decimal or identity, and a malformed accounting decimal. It also admits a replay-provision path row with exactly the required non-empty `authority`, `identity` and `bytes_path` members and refuses a missing or extra member. The consumer adapter refuses a canonical accounting decimal greater than `u64::MAX` before constructing the call. | Test (TC-969) |
-| FR-336-AC-7 | A `replay-request` file matches the closed `$defs.ReplayRequest`: its common top-level fields, including the required proved FR-322 checked `package`, map to their `ReplayRequestWire` fields; top-level `invocation`, `source.invocation` and top-level `observation` are additionally required exactly for a `function` target and forbidden for `frame_operation` and `state_clause` targets. Each invocation reference is the closed four-label FR-012 `DocumentRef`; the source reference maps unchanged to FR-323's `replay.source.invocation`, the top-level reference maps unchanged to `replay.invocation`, and they must be equal before evaluation. `observation` is the closed two-label FR-207 `ObservationIdentity` carried unchanged to FR-323's `replay.observation` and compared with the independently selected source observation identity. Missing or malformed references are refused at their own decode pointer; two well-shaped but unequal invocation references are refused at `/invocation` in the corpus adapter and `/replay/invocation` in the product request; a missing observation is refused with `invalid_runtime_input`/`missing-member` and a null, malformed, extra-member or source-mismatched observation with `invalid_runtime_input`/`invalid-value`, at `/observation` in the corpus adapter and `/replay/observation` in the product request. No identity is inferred from another member. A request without `package` or with a `package` that is not a checked package is refused, every node id the request names resolves in that package's graph, each nested value follows its FR-323 or structural type mapping, integers use canonical decimal strings, unknown object members and tags are refused, and setting names outside FR-255 are refused by the consumer decoder. The Witness/Input result-arm distinction, FR-323 replay target members and one-result envelope remain; a semantic incomplete row retains its typed semantic cause and FR-207 path separately from an accounting limit. | Test (TC-970) |
+| FR-336-AC-7 | A `replay-request` file matches the closed `$defs.ReplayRequest`: its common top-level fields, including the required proved FR-322 checked `package` with root `accounting_identity` fixed to `filament.value.accounting/v2`, map to their `ReplayRequestWire` fields. The package binding fixes the accounting contract; the request has no accounting selector, default or separate policy member. Top-level `invocation`, `source.invocation` and top-level `observation` are additionally required exactly for a `function` target and forbidden for `frame_operation` and `state_clause` targets. Each invocation reference is the closed four-label FR-012 `DocumentRef`; the source reference maps unchanged to FR-323's `replay.source.invocation`, the top-level reference maps unchanged to `replay.invocation`, and they must be equal before evaluation. `observation` is the closed two-label FR-207 `ObservationIdentity` carried unchanged to FR-323's `replay.observation` and compared with the independently selected source observation identity. Missing or malformed references are refused at their own decode pointer; two well-shaped but unequal invocation references are refused at `/invocation` in the corpus adapter and `/replay/invocation` in the product request; a missing observation is refused with `invalid_runtime_input`/`missing-member` and a null, malformed, extra-member or source-mismatched observation with `invalid_runtime_input`/`invalid-value`, at `/observation` in the corpus adapter and `/replay/observation` in the product request. No identity is inferred from another member. A request without `package` or with a `package` that is not a checked package is refused, every node id the request names resolves in that package's graph, each nested value follows its FR-323 or structural type mapping, integers use canonical decimal strings, unknown object members and tags are refused, and setting names outside FR-255 are refused by the consumer decoder. The Witness/Input result-arm distinction, FR-323 replay target members and one-result envelope remain; a semantic incomplete row retains its typed semantic cause and FR-207 path separately from an accounting limit. | Test (TC-970) |
 | FR-336-AC-8 | For a replay-request input, each `byte_provision[*].bytes_path` resolves relative to the vector directory to exactly a path listed as `kind: bytes` in that vector; an absent, unlisted, absolute or parent-traversing path is refused before request construction. The consumer reads the referenced file as raw bytes and supplies it under the row's `{authority, identity}`. | Test (TC-970) |
 | FR-336-AC-9 | **RETIRED (source-byte integrity removed).** Withdrawn with no replacement: a `$defs.ReplayRequest` `dependencies[*].sources[*]` entry is `{authority, identity}`. | Test (TC-969), retired |
 | FR-336-AC-10 | The published schema keeps `object_environment.identity` the closed two-member `{authority, identity}` and refuses any other member. | Test (TC-969) |
@@ -732,11 +752,12 @@ assessment; the oracle derives from authored observations and normative rules.
 | FR-336-AC-21 | A function Witness/Input corpus replay supplies the invocation document and its referenced pre snapshot through ordinary byte_provision rows and listed bytes files, without new fields or input kinds. It produces the same source-observation selection as the direct document provision under FR-197-AC-24 through AC-29. Missing, conflicting, wrongly bound or wrong-role source artifacts and a mismatched request observation refuse before evaluation; failures at the product /replay/observation pointer map to adapter /observation without constructing a request echo as source provenance. | Test |
 | FR-336-AC-22 | The recording subject retains actual request/publication order, duplicate-looking rows and optional-member presence after original-owner validation. Independent witness, cause, count, attempt outcome, violation order or summary mutations fail vector and capability. Both source and genuine package positives/adverses must qualify before any five-family primary/rollup is published; uncompiled candidate handoffs remain pending. | Test |
 | FR-336-AC-23 | RecordingProjection admits complete selected rows with mandatory empty witnesses, compensation attempts and separately keyed summaries, and explicit incomplete-input retaining known rows. It refuses missing/extra fields, invalid closed labels, textual instances, attempts on another kind, complete results without summaries and incomplete dispositions with summaries. The precisely typed post-admission lifecycle-evidence refusal uses the original declined InvalidRuntimeInput record with a closed three-cause pointer diagnostic and no summaries; original shared admission must establish its exact typed document/diagnostic correlation before projection. Generic invalid-input gains no retained-row exception. Ordinary pre-row refusals instead compare the unchanged native analyze outcome after full original shared-reader admission; projection/normal-envelope hybrids are refused. | Test |
-| FR-336-AC-24 | Every schema-admitted FrameReplayRequest has the closed three-member native-frame-replay/1 document, all eleven existing packet members and explicit null trace_position; the schema admits each of the five FrameCounterexample change variants. It refuses missing/unknown fields, other formats/families, function-only invocation/observation, malformed identity/value shapes, omitted R target false/null/null sentinels and separately wrongly populated sentinels. E's target contains only frame_operation. Original node/model/declaration/document identities and array order survive the mapping. | Test |
+| FR-336-AC-24 | Every schema-admitted FrameReplayRequest has the closed four-member native-frame-replay/2 document with fixed `accounting_identity` `filament.value.accounting/v2`, all eleven existing packet members and explicit null trace_position; the corpus schema refuses `native-frame-replay/1` and `native-replay/1` format values. R.accounting_limits and E.run_limits remain separate complete eleven-member scalar-limit values and preserve their own supplied values. The schema admits each of the five FrameCounterexample change variants. It refuses missing/unknown fields, other formats/families, function-only invocation/observation, malformed identity/value shapes, omitted R target false/null/null sentinels and separately wrongly populated sentinels. E's target contains only frame_operation. Original node/model/declaration/document identities and array order survive the mapping. | Test |
 | FR-336-AC-25 | Every fresh-process Witness or Input retained intake independently resolves the operation/item from R's admitted source/proved package and full obligation identity before checking E. After separately checking R's false/null/null sentinels, it requires R.replay_target.members equal to E.replay_target including object and operation: a matching pair passes and changing only E's operation refuses. Missing/ambiguous/wrong association and each admitted raw R/E obligation, ordered profile/domain, backend, scalar-limit or complete source-content mismatch refuse before execution. Witness has no decoded shadow, Input uses no Playback and gains no backend-evidence credit; no backend is run or packet regenerated. | Test |
 | FR-336-AC-26 | Direct typed and row-based document provision give the same frame replay, including after row permutation. The genuine ConfigVersion model package needs only its original package.identity, with no invented authority. Missing post, wrong state identity/role, duplicate outer source keys and duplicate package.identity under different outer labels refuse before recompile where applicable, including identical bytes for either duplicate identity domain. Model/state bytes reach the distinct document channel; outer labels never replace package.identity, and unselected packages retain FR-323-AC-26. | Test |
 | FR-336-AC-27 | Every retained pair passes bounded intake before collision comparison: an early byte/read denial stops without comparing unread data. For an admitted pair, unequal raw scalar limits refuse as a collision even if clamping would make them equal; equal requested stage/accounting budgets above the effective caller grant receive the existing typed budget denial. No min/overwrite masks a collision. Admitted R budgets and effective ReplayLimits.input_bytes reach existing frame execution. Decode/read/work denial and cancellation at intake's final pre-dispatch check prevent dispatch; no cancellation-during-execution or new FSL Cancel interface is claimed. | Test |
 | FR-336-AC-28 | Every retained frame replay preserves FSL FR-116 settlement: a differing claimed/found change can reproduce with both retained, a permitted change is inconclusive/Verdicts and a decoded delta mismatch is inconclusive/NoValue. These are distinct from an independently selected request/package association refusal. No universal staleness or claim/found equality check is introduced; schema/synthetic passing vectors do not count as authentic backend public captures. | Test |
+| FR-336-AC-29 | The native-runtime accounting schema admits the complete v2 positive with all eleven limits and the checked-package/v3 fixed root binding. It refuses the former `filament.native-runtime/v1` format, an unknown extra `accounting_policy` member, an omitted limit and an old `charge_point` member on a stop descriptor. No default or fallback is inferred. | Test (tests/native_runtime_accounting_format.rs; TC-431 BP-103) |
 
 ## Dependencies
 

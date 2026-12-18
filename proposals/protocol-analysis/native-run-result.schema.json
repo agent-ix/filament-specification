@@ -24,7 +24,7 @@
         "format": {"const": "native-run-result/2"},
         "analysis": {"allOf": [{"$ref": "#/$defs/Analysis"}, {"properties": {"label": {"const": "refuted"}, "execution": {"const": "completed"}, "truth": {"const": "violated"}, "settlement": {"type": "object", "required": ["result"], "properties": {"result": {"const": "refuted"}}, "additionalProperties": false}}}]},
         "basis": {"const": "decisive-counterexample"},
-        "witness": {"$ref": "urn:filament:backend-provider:v1#/$defs/ProtocolSeparatingWitness"}
+        "witness": {"$ref": "urn:filament:backend-provider:v2#/$defs/ProtocolSeparatingWitness"}
       },
       "additionalProperties": false
     },
@@ -34,7 +34,7 @@
       "required": ["format", "analysis", "basis"],
       "properties": {
         "format": {"const": "native-run-result/2"},
-        "analysis": {"allOf": [{"$ref": "#/$defs/Analysis"}, {"properties": {"label": {"const": "inconclusive"}, "execution": {"const": "completed"}, "truth": {"const": "pending"}, "settlement": {"type": "object", "required": ["result", "cause"], "properties": {"result": {"const": "inconclusive"}, "cause": {"$ref": "urn:filament:backend-provider:v1#/$defs/InconclusiveCause"}}, "additionalProperties": false}}}]},
+        "analysis": {"allOf": [{"$ref": "#/$defs/Analysis"}, {"properties": {"label": {"const": "inconclusive"}, "execution": {"const": "completed"}, "truth": {"const": "pending"}, "settlement": {"type": "object", "required": ["result", "cause"], "properties": {"result": {"const": "inconclusive"}, "cause": {"$ref": "urn:filament:backend-provider:v2#/$defs/InconclusiveCause"}}, "additionalProperties": false}}}]},
         "basis": {"const": "unsettled"}
       },
       "not": {"required": ["witness"]},
@@ -72,8 +72,8 @@
       "required": ["result"],
       "properties": {
         "result": {"const": "unsupported"},
-        "cause": {"$ref": "urn:filament:backend-provider:v1#/$defs/DiagnosticCause"},
-        "diagnostic": {"$ref": "urn:filament:backend-provider:v1#/$defs/DiagnosticCause"}
+        "cause": {"$ref": "urn:filament:backend-provider:v2#/$defs/DiagnosticCause"},
+        "diagnostic": {"$ref": "urn:filament:backend-provider:v2#/$defs/DiagnosticCause"}
       },
       "oneOf": [{"required": ["cause"], "not": {"required": ["diagnostic"]}}, {"required": ["diagnostic"], "not": {"required": ["cause"]}}],
       "additionalProperties": false
@@ -96,13 +96,13 @@
               "const": "projection"
             },
             "definition_key": {
-              "$ref": "urn:filament:backend-provider:v1#/$defs/Nonempty"
+              "$ref": "urn:filament:backend-provider:v2#/$defs/Nonempty"
             },
             "role": {
-              "$ref": "urn:filament:backend-provider:v1#/$defs/Nonempty"
+              "$ref": "urn:filament:backend-provider:v2#/$defs/Nonempty"
             },
             "profile": {
-              "$ref": "urn:filament:backend-provider:v1#/$defs/Nonempty"
+              "$ref": "urn:filament:backend-provider:v2#/$defs/Nonempty"
             },
             "channels": {
               "type": "array",
@@ -113,7 +113,7 @@
             "choices": {
               "type": "array",
               "items": {
-                "$ref": "urn:filament:backend-provider:v1#/$defs/ProtocolAnalysisChoice"
+                "$ref": "urn:filament:backend-provider:v2#/$defs/ProtocolAnalysisChoice"
               }
             },
             "bounds": {
@@ -149,10 +149,10 @@
               "const": "realizability"
             },
             "definition_key": {
-              "$ref": "urn:filament:backend-provider:v1#/$defs/Nonempty"
+              "$ref": "urn:filament:backend-provider:v2#/$defs/Nonempty"
             },
             "strategy_profile": {
-              "$ref": "urn:filament:backend-provider:v1#/$defs/Nonempty"
+              "$ref": "urn:filament:backend-provider:v2#/$defs/Nonempty"
             },
             "channels": {
               "type": "array",
@@ -163,7 +163,7 @@
             "choices": {
               "type": "array",
               "items": {
-                "$ref": "urn:filament:backend-provider:v1#/$defs/ProtocolAnalysisChoice"
+                "$ref": "urn:filament:backend-provider:v2#/$defs/ProtocolAnalysisChoice"
               }
             },
             "role_knowledge": {
@@ -218,10 +218,10 @@
               ],
               "properties": {
                 "identity": {
-                  "$ref": "urn:filament:backend-provider:v1#/$defs/Nonempty"
+                  "$ref": "urn:filament:backend-provider:v2#/$defs/Nonempty"
                 },
                 "version": {
-                  "$ref": "urn:filament:backend-provider:v1#/$defs/Nonempty"
+                  "$ref": "urn:filament:backend-provider:v2#/$defs/Nonempty"
                 }
               },
               "additionalProperties": false
@@ -246,16 +246,16 @@
       ],
       "properties": {
         "channel": {
-          "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+          "$ref": "urn:filament:backend-provider:v2#/$defs/NodeId"
         },
         "sender": {
-          "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+          "$ref": "urn:filament:backend-provider:v2#/$defs/NodeId"
         },
         "receiver": {
-          "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+          "$ref": "urn:filament:backend-provider:v2#/$defs/NodeId"
         },
         "message_type": {
-          "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+          "$ref": "urn:filament:backend-provider:v2#/$defs/NodeId"
         },
         "ordering": {
           "oneOf": [
@@ -283,10 +283,10 @@
                   "const": "fifo"
                 },
                 "binder": {
-                  "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+                  "$ref": "urn:filament:backend-provider:v2#/$defs/NodeId"
                 },
                 "key": {
-                  "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+                  "$ref": "urn:filament:backend-provider:v2#/$defs/NodeId"
                 }
               },
               "additionalProperties": false

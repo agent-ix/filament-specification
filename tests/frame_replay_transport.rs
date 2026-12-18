@@ -24,6 +24,7 @@ const DUPLICATE: &[u8] = include_bytes!(
     "../proposals/conformance-corpus-v1/fixtures/frame-replay-structural/duplicate-member.json"
 );
 const PREFIX: &str = "proposals/conformance-corpus-v1/fixtures/frame-replay-structural/";
+const CAPTURED_PREFIX: &str = "proposals/conformance-corpus-v1/fixtures/frame-replay-captured/";
 
 fn parsed(text: &str) -> Value {
     operand_slots::index_view(&serde_json::from_str(text).unwrap())
@@ -36,7 +37,7 @@ fn validator(name: &str) -> jsonschema::Validator {
         "$ref": format!("#/$defs/{name}")
     });
     let registry = jsonschema::Registry::new()
-        .add("urn:filament:checked-package:v2", parsed(PACKAGE_SCHEMA))
+        .add("urn:filament:checked-package:v3", parsed(PACKAGE_SCHEMA))
         .unwrap()
         .prepare()
         .unwrap();
@@ -58,6 +59,7 @@ fn fixture() -> Value {
     request["source"] = packet["source"].clone();
     request["obligation_identity"] = packet["obligation_identity"].clone();
     request["backend"] = json!("structural-fixture-only");
+    request["accounting_limits"] = packet["run_limits"].clone();
     request["profile_selections"] = packet["profile_selections"].clone();
     assert_eq!(
         request["declared_domains"][0],
@@ -74,7 +76,12 @@ fn fixture() -> Value {
         {"authority":"frame-structural","identity":"pre","bytes_path":"frame-replay-structural/pre.json"},
         {"authority":"frame-structural","identity":"post","bytes_path":"frame-replay-structural/post.json"}
     ]);
-    json!({"format":"native-frame-replay/1","request":request,"envelope":packet})
+    json!({
+        "format":"native-frame-replay/2",
+        "accounting_identity":"filament.value.accounting/v2",
+        "request":request,
+        "envelope":packet
+    })
 }
 
 fn assert_refuses(schema: &jsonschema::Validator, value: &Value, case: &str) {
@@ -121,6 +128,20 @@ fn every_change_and_source_preserves_the_complete_packet_shape() {
             );
             assert_eq!(packet["family_payload"].as_object().unwrap().len(), 5);
             assert_eq!(packet["run_limits"].as_object().unwrap().len(), 11);
+            assert_eq!(value["accounting_identity"], "filament.value.accounting/v2");
+            assert_eq!(
+                value["request"]["package"]["accounting_identity"],
+                "filament.value.accounting/v2"
+            );
+            assert_eq!(
+                value["request"]["accounting_limits"]
+                    .as_object()
+                    .unwrap()
+                    .len(),
+                11
+            );
+            assert_eq!(value["request"]["accounting_limits"]["work_units"], "0");
+            assert_eq!(value["request"]["accounting_limits"], packet["run_limits"]);
             assert_eq!(packet["trace_position"], Value::Null);
             assert_eq!(
                 value["request"]["replay_target"]["members"],
@@ -274,6 +295,7 @@ fn target_sentinels_and_family_specific_members_refuse_wrong_shapes() {
         }
     }
     for (path, wrong) in [
+        ("/format", json!("native-frame-replay/1")),
         ("/format", json!("native-replay/1")),
         ("/request/replay_target/arguments", json!(true)),
         (
@@ -327,7 +349,28 @@ fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
     let schema = validator("FrameReplayRequest");
     let base = fixture();
     assert!(schema.is_valid(&base), "the unmutated request must admit");
+    let mut unknown_policy_member = base.clone();
+    unknown_policy_member["request"]["accounting_policy"] = json!("filament.value.accounting/v2");
+    assert_refuses(
+        &schema,
+        &unknown_policy_member,
+        "accounting_policy is an unknown extra ReplayRequest member",
+    );
+    let mut missing_accounting_identity = base.clone();
+    missing_accounting_identity
+        .as_object_mut()
+        .unwrap()
+        .remove("accounting_identity");
+    assert_refuses(
+        &schema,
+        &missing_accounting_identity,
+        "missing fixed accounting identity",
+    );
     for (path, wrong) in [
+        (
+            "/accounting_identity",
+            json!("filament.value.accounting/v1"),
+        ),
         ("/envelope/obligation_identity/model", json!("")),
         ("/envelope/obligation_identity/ordinal", json!("0")),
         ("/envelope/occurrence_key/ordinal", json!(0)),
@@ -381,7 +424,20 @@ fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
 
 #[test]
 #[trace("FR-336-AC-24")]
-fn structural_admission_does_not_claim_pair_or_duplicate_reader_validation() {
+fn schema_admits_separate_limit_fields_without_equality_semantics() {
+    let schema = validator("FrameReplayRequest");
+    let base = fixture();
+    let mut mismatched_limits = base.clone();
+    mismatched_limits["envelope"]["run_limits"]["work_units"] = json!("1");
+    assert!(
+        schema.is_valid(&mismatched_limits),
+        "schema admits the separately represented limit fields"
+    );
+}
+
+#[test]
+#[trace("FR-336-AC-24")]
+fn schema_admits_structural_mutations_without_reader_claims() {
     let schema = validator("FrameReplayRequest");
     let base = fixture();
     for (path, different) in [
@@ -390,27 +446,31 @@ fn structural_admission_does_not_claim_pair_or_duplicate_reader_validation() {
             "/envelope/replay_target/frame_operation/operation",
             json!("anotherOperation"),
         ),
-        ("/envelope/run_limits/work_units", json!("1")),
         ("/envelope/source", json!({"kind":"input","assignments":[]})),
     ] {
         let mut value = base.clone();
         *value.pointer_mut(path).unwrap() = different;
         assert!(
             schema.is_valid(&value),
-            "semantic correspondence remains the retained intake's job"
+            "the published schema admits this structural mutation"
         );
     }
+}
+
+#[test]
+#[trace("FR-336-AC-24")]
+fn duplicate_member_fixture_is_published_and_parsed_schema_shape_is_valid() {
     let collapsed: Value = serde_json::from_slice(DUPLICATE).unwrap();
     assert_eq!(collapsed, parsed(PACKET));
     assert!(
         validator("FrameWitnessPacket").is_valid(&collapsed),
-        "schema over a parsed value cannot establish raw duplicate-member refusal"
+        "schema validation applies to the parsed object shape and does not inspect duplicate lexical members"
     );
     let bytes =
         filament_specification::published_file(&format!("{PREFIX}duplicate-member.json")).unwrap();
     assert_eq!(
         bytes, DUPLICATE,
-        "the raw adverse is published for the strict consumer reader"
+        "the published raw fixture retains its duplicate lexical member"
     );
 }
 
@@ -419,6 +479,14 @@ fn structural_admission_does_not_claim_pair_or_duplicate_reader_validation() {
 fn published_document_examples_preserve_the_two_identity_domains() {
     let value = fixture();
     assert!(validator("FrameReplayRequest").is_valid(&value));
+    assert_eq!(value["format"], "native-frame-replay/2");
+    assert_eq!(value["accounting_identity"], "filament.value.accounting/v2");
+    assert_eq!(value["request"]["accounting_limits"]["work_units"], "0");
+    assert_eq!(
+        value["request"]["accounting_limits"],
+        value["envelope"]["run_limits"]
+    );
+    assert_eq!(value["envelope"]["run_limits"]["work_units"], "0");
     let file = |name: &str| {
         let bytes = filament_specification::published_file(&format!("{PREFIX}{name}")).unwrap();
         serde_json::from_slice::<Value>(bytes).unwrap()
@@ -450,4 +518,152 @@ fn published_document_examples_preserve_the_two_identity_domains() {
         file("post.json")["identity"]
     );
     // These are byte/identity examples, not document admission or frame execution.
+}
+
+fn captured_file(path: &str) -> &'static [u8] {
+    filament_specification::published_file(&format!("{CAPTURED_PREFIX}{path}"))
+        .unwrap_or_else(|| panic!("missing captured fixture {path}"))
+}
+
+fn grouped_decimal(value: u64) -> String {
+    let digits = value.to_string();
+    let mut grouped = String::with_capacity(digits.len() + digits.len() / 3);
+    for (index, digit) in digits.chars().enumerate() {
+        if index > 0 && (digits.len() - index) % 3 == 0 {
+            grouped.push(',');
+        }
+        grouped.push(digit);
+    }
+    grouped
+}
+
+fn common_prefix_len(left: &[u8], right: &[u8]) -> usize {
+    left.iter()
+        .zip(right)
+        .take_while(|(left, right)| left == right)
+        .count()
+}
+
+#[test]
+#[trace("FR-336-AC-24")]
+fn captured_frame_replay_requests_and_provenance_counts_match_raw_bytes() {
+    let schema = validator("FrameReplayRequest");
+    let cases = [
+        ("reproduced", "reproduced/request.json"),
+        ("refused", "refused/request.json"),
+        ("permitted-sibling", "permitted-sibling/request.json"),
+    ];
+    let mut requests = Vec::new();
+    for (directory, path) in cases {
+        let bytes = captured_file(path);
+        let request: Value = serde_json::from_slice(bytes).expect("captured request JSON");
+        assert!(
+            request["request"].get("accounting_policy").is_none(),
+            "{path} has no request-level accounting_policy member"
+        );
+        assert_eq!(
+            request["request"]["package"]["accounting_identity"],
+            "filament.value.accounting/v2",
+            "{path} keeps the package's root accounting binding"
+        );
+        assert!(
+            request["request"]["package"]["lock"]["definition_selections"]
+                .as_array()
+                .expect("package definition selections")
+                .iter()
+                .all(|selection| !selection["identity"]
+                    .as_str()
+                    .is_some_and(|identity| identity.starts_with("filament.value.accounting/"))),
+            "{path} has no accounting-prefixed definition selection"
+        );
+        assert_eq!(jcs_canonicalize(&request).expect("canonical request"), bytes);
+        assert!(
+            schema.is_valid(&request),
+            "{path} is admitted as FrameReplayRequest"
+        );
+        let provisions = request["request"]["byte_provision"]
+            .as_array()
+            .expect("request provision list");
+        let provision_bytes = provisions.iter().fold(0u64, |total, provision| {
+            let path = provision["bytes_path"].as_str().expect("provision path");
+            total
+                .checked_add(captured_file(&format!("{directory}/{path}")).len() as u64)
+                .expect("provision byte total fits u64")
+        });
+        requests.push((directory, bytes, request, provision_bytes));
+    }
+
+    let reproduced = &requests[0];
+    let refused = &requests[1];
+    let reproduced_operation =
+        reproduced.2["envelope"]["replay_target"]["frame_operation"]["operation"]
+            .as_str()
+            .expect("reproduced operation");
+    let refused_operation = refused.2["envelope"]["replay_target"]["frame_operation"]["operation"]
+        .as_str()
+        .expect("refused operation");
+    assert_ne!(reproduced_operation, refused_operation);
+
+    let readme = std::str::from_utf8(captured_file("README.md")).expect("captured README UTF-8");
+    let offset = readme
+        .split_once("at byte offset ")
+        .expect("documented refusal offset")
+        .1
+        .split_whitespace()
+        .next()
+        .expect("offset integer")
+        .parse::<usize>()
+        .expect("numeric byte offset");
+    let derived_offset = common_prefix_len(reproduced.1, refused.1);
+    assert_eq!(
+        offset, derived_offset,
+        "README offset is derived from the captured request pair"
+    );
+    let start = offset;
+    let end = start
+        .checked_add(refused_operation.len())
+        .expect("replacement end offset");
+    assert_eq!(
+        refused.1.get(start..end),
+        Some(refused_operation.as_bytes()),
+        "README offset points at the changed UTF-8 operation bytes"
+    );
+    let mut restored = refused.1[..start].to_vec();
+    restored.extend_from_slice(reproduced_operation.as_bytes());
+    restored.extend_from_slice(&refused.1[end..]);
+    assert_eq!(
+        restored, reproduced.1,
+        "reversing the documented operation replacement reconstructs reproduced/request.json"
+    );
+
+    let provenance: Value =
+        serde_json::from_slice(captured_file("provenance/transport-accounting.json"))
+            .expect("transport accounting JSON");
+    let transport_bytes = reproduced.1.len() as u64;
+    assert_eq!(
+        provenance["transport_bytes"].as_u64(),
+        Some(transport_bytes)
+    );
+    assert_eq!(
+        provenance["provision_bytes"].as_u64(),
+        Some(reproduced.3),
+        "provision bytes are the raw bytes at the request's listed paths"
+    );
+    let actual_total = transport_bytes
+        .checked_add(reproduced.3)
+        .expect("actual byte total fits u64");
+    assert_eq!(provenance["actual_total"].as_u64(), Some(actual_total));
+    let provenance_readme = std::str::from_utf8(captured_file("provenance/README.md"))
+        .expect("provenance README UTF-8")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(provenance_readme.contains(&format!(
+        "[Transport accounting](transport-accounting.json) records {} bytes for the current request document and its provisions",
+        grouped_decimal(actual_total)
+    )));
+
+    for request in &requests[1..] {
+        assert_eq!(request.3, reproduced.3, "{} provisions", request.0);
+    }
 }

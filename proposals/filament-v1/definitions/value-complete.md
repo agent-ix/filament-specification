@@ -13,7 +13,6 @@ Every package that selects this root also selects:
 | --- | --- |
 | `ix:native` / `1-draft` | [Edition](edition.md) |
 | `filament.state.core/v1` | [State core](state-core.md), the layer this root requires (one of the [header-selectable layers](README.md#header-selectable-layers)) |
-| `filament.value.accounting/v1` | [Scalar accounting](value-accounting.md) |
 | `filament.value.compound-unit/v1` | [Compound-unit value identity](value-compound-unit.md) |
 | `filament.value.compound-unit.schema/v1` | [Compound-unit schema](value-compound-unit.schema.json) |
 | `filament.value.compound-unit.vectors/v1` | [Compound-unit vectors](value-compound-unit-vectors.json) |

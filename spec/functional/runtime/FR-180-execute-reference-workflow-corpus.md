@@ -40,7 +40,7 @@ compensation and partial recovery.
 ## Reference verdict contract
 
 Each corpus case's source/package bytes are emitted by I04 `link_and_check`
-as `filament.checked-package/v2` with its `state` nodes; the corpus holds those
+as `filament.checked-package/v3` with its `state` nodes; the corpus holds those
 exact bytes, and the runtime admits them only
 through I04 `read`. ConfigVersion cases replay on the complete-V1 value
 runtime only.

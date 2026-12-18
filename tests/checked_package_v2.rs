@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Agent-IX
 
-//! I04 checked-package V2 and complete-value qualification vectors.
+//! I04 checked-package V3 and complete-value qualification vectors.
 
 use ix_trace_rs::trace;
 use num_bigint::BigInt;
@@ -4335,9 +4335,18 @@ fn dependency_reference_refusal(
 /// FR-451's abstraction step 1 (Identity) over every
 /// `correspondence`/`abstraction_relation` node, ascending by node id:
 /// its `semantic_type` is its own id and its `dependencies` are exactly the
-/// unique node-id-ascending `type`, `population` and `context` targets of its
-/// body.
+/// unique node-id-ascending type, population, context and relationship
+/// targets, including recursively nested `ValueView.type` targets.
 fn abstraction_identity_refusal(nodes: &[Value]) -> Result<(), Value> {
+    fn add_value_view_types(view: &Value, targets: &mut Vec<Value>) {
+        if let Some(target) = view.get("type") {
+            targets.push(target.clone());
+        }
+        for member in view["members"].as_array().into_iter().flatten() {
+            add_value_view_types(&member["view"], targets);
+        }
+    }
+
     let mut relations = nodes
         .iter()
         .filter(|node| {
@@ -4347,20 +4356,28 @@ fn abstraction_identity_refusal(nodes: &[Value]) -> Result<(), Value> {
     relations.sort_by(|left, right| node_id_order(&left["node_id"], &right["node_id"]));
     for node in relations {
         let body = &node["body"];
-        let mut expected = [
-            ("objects", "type"),
-            ("populations", "population"),
-            ("frames", "context"),
-        ]
-        .into_iter()
-        .flat_map(|(list, member)| {
-            body[list]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .map(move |entry| entry[member].clone())
-        })
-        .collect::<Vec<_>>();
+        let mut expected = Vec::new();
+        for object in body["objects"].as_array().into_iter().flatten() {
+            for field in object["fields"].as_array().into_iter().flatten() {
+                add_value_view_types(&field["view"], &mut expected);
+            }
+            expected.push(object["type"].clone());
+        }
+        for population in body["populations"].as_array().into_iter().flatten() {
+            expected.push(population["population"].clone());
+        }
+        for frame in body["frames"].as_array().into_iter().flatten() {
+            expected.push(frame["context"].clone());
+            for parameter in frame["parameters"].as_array().into_iter().flatten() {
+                add_value_view_types(&parameter["view"], &mut expected);
+            }
+            if !frame["result_view"].is_null() {
+                add_value_view_types(&frame["result_view"], &mut expected);
+            }
+        }
+        for relationship in body["relationships"].as_array().into_iter().flatten() {
+            expected.push(relationship["relationship"].clone());
+        }
         expected.sort_by(node_id_order);
         expected.dedup();
         let holds = node["semantic_type"] == node["node_id"]
@@ -6322,26 +6339,91 @@ fn tc_233_schema_names_every_fr208_systems_meaning_as_a_model_semantic_form() {
     );
 }
 
-#[trace("TC-233", "FR-322-AC-13")]
+#[trace("TC-233", "TC-2130", "FR-322-AC-13", "FR-322-AC-684")]
 #[test]
 fn tc_233_public_schema_refuses_authored_version_domain_and_node_mutations() {
     let schema = jsonschema::validator_for(&parsed_fixture(SCHEMA)).expect("I04 schema is valid");
+    let operation_catalog: Value = serde_json::from_str(OPERATION_CATALOG).expect("operation catalog JSON");
+    let strict_reader_admits = |candidate: &Value| {
+        schema.is_valid(candidate) && read_package_semantics(candidate, &operation_catalog).is_ok()
+    };
     let adverse = parsed_fixture(ADVERSE);
     for mutation in adverse["structural_mutations"]
         .as_array()
         .expect("adverse mutations are an array")
     {
         let mut candidate = parsed_fixture(POSITIVE_ALL_FAMILIES);
-        *candidate
-            .pointer_mut(
-                mutation["pointer"]
-                    .as_str()
-                    .expect("mutation pointer is a string"),
-            )
-            .expect("mutation pointer exists") = mutation["replacement"].clone();
+        if mutation["patch"].is_array() {
+            candidate = operand_slots::patched(
+                &candidate,
+                mutation["patch"].as_array().expect("mutation patch"),
+                apply_json_patch,
+            );
+        } else {
+            let pointer = mutation["pointer"]
+                .as_str()
+                .expect("mutation pointer is a string");
+            if mutation["remove"].as_bool() == Some(true) {
+                let (parent, member) = pointer.rsplit_once('/').expect("member pointer");
+                candidate
+                    .pointer_mut(parent)
+                    .and_then(Value::as_object_mut)
+                    .expect("mutation parent is an object")
+                    .remove(member)
+                    .expect("mutation member exists");
+            } else {
+                *candidate.pointer_mut(pointer).expect("mutation pointer exists") =
+                    mutation["replacement"].clone();
+            }
+        }
+        if mutation["id"] == "former-root-accounting-policy-member" {
+            assert_eq!(mutation["outcome"], "refused:unknown_member");
+            let pointer = mutation["pointer"].as_str().expect("root member pointer");
+            assert_eq!(pointer, "/accounting_policy");
+            assert!(candidate.pointer(pointer).is_some(), "mutation targets {pointer}");
+            let errors = schema
+                .iter_errors(&candidate)
+                .map(|error| error.to_string())
+                .collect::<Vec<_>>();
+            assert!(
+                errors.iter().any(|error| error.contains("accounting_policy")),
+                "closed schema excludes the member whose reader refusal is unknown_member at {pointer}: {errors:?}"
+            );
+        }
+        if [
+            "accounting-identity-in-definition-selections",
+            "accounting-identity-in-profile-selection",
+            "accounting-identity-in-assurance-profile",
+            "accounting-identity-in-edition-definition",
+        ]
+        .contains(&mutation["id"].as_str().unwrap_or_default())
+        {
+            let pointer = mutation["pointer"].as_str().expect("recorded identity pointer");
+            if mutation["id"] == "accounting-identity-in-profile-selection" {
+                assert_eq!(candidate["lock"]["profile_selections"][2]["role"], "temporal_profile");
+            }
+            if mutation["id"] == "accounting-identity-in-assurance-profile" {
+                assert_eq!(candidate["lock"]["profile_selections"][2]["role"], "assurance_profile");
+            }
+            let paths = schema
+                .iter_errors(&candidate)
+                .map(|error| error.instance_path().to_string())
+                .collect::<Vec<_>>();
+            assert!(paths.iter().any(|path| path == pointer), "schema refuses at {pointer}: {paths:?}");
+            assert_eq!(mutation["outcome"], "refused:malformed_wire");
+            assert!(
+                !strict_reader_admits(&candidate),
+                "strict reader refuses accounting identity at {pointer}"
+            );
+        }
         assert!(
             !schema.is_valid(&candidate),
             "{} must fail the public schema",
+            mutation["id"].as_str().expect("mutation id is a string")
+        );
+        assert!(
+            !strict_reader_admits(&candidate),
+            "{} must fail the schema-gated checked-package reader",
             mutation["id"].as_str().expect("mutation id is a string")
         );
     }
@@ -10176,6 +10258,49 @@ fn tc_233_every_positive_fixture_carries_owners_exactly_where_the_rule_requires(
             "model_root".to_owned(),
             "source".to_owned()
         ])
+    );
+}
+
+/// FR-451 dependencies include recursively nested value-view types; omitting
+/// the parameter type from an abstraction relation is an invalid semantic graph.
+#[trace("TC-412", "FR-451-AC-3")]
+#[test]
+fn abstraction_relation_depends_on_parameter_view_types() {
+    let catalog = parsed_fixture(OPERATION_CATALOG);
+    let package = parsed_fixture(POSITIVE_CLAUSE_OPERATIONS);
+    let relation = package["semantic_graph"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|node| node["semantic_form"] == "abstraction_relation")
+        .expect("positive fixture abstraction relation");
+    let parameter_type = relation["body"]["frames"][0]["parameters"][0]["view"]["type"].clone();
+    assert_eq!(
+        relation["dependencies"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|dep| **dep == parameter_type)
+            .count(),
+        1
+    );
+    assert_eq!(read_package_semantics(&package, &catalog), Ok(()));
+
+    let mut missing_type = package.clone();
+    let relation = missing_type["semantic_graph"]["nodes"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|node| node["semantic_form"] == "abstraction_relation")
+        .expect("positive fixture abstraction relation");
+    relation["dependencies"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|dependency| *dependency != parameter_type);
+    let relation_id = relation["node_id"].clone();
+    assert_eq!(
+        read_package_semantics(&missing_type, &catalog),
+        Err(ReadRefusal::Abstraction(relation_id))
     );
 }
 
@@ -21171,16 +21296,34 @@ fn is_foreign_key(value: &Value) -> bool {
 }
 
 fn operand_events(package: &Value) -> Vec<OperandEvent> {
-    fn walk(value: &Value, pointer: String, holder: Option<usize>, events: &mut Vec<OperandEvent>) {
+    fn walk(
+        value: &Value,
+        pointer: String,
+        holder: Option<usize>,
+        nodes: &[Value],
+        events: &mut Vec<OperandEvent>,
+    ) {
         let Value::Object(members) = value else {
             if let Value::Array(items) = value {
                 for (at, item) in items.iter().enumerate() {
-                    walk(item, format!("{pointer}/{at}"), holder, events);
+                    walk(item, format!("{pointer}/{at}"), holder, nodes, events);
                 }
             }
             return;
         };
         if is_node_id(value) {
+            // A source-map key is a copy of the graph node's NodeRef. Its
+            // operand slots therefore resolve through that node's row, just
+            // like the node-held id it copies. Other document-held NodeRefs
+            // continue to use graph index segments.
+            let holder = if pointer.starts_with("/source_map/") {
+                nodes
+                    .iter()
+                    .position(|node| node["node_id"] == *value)
+                    .or(holder)
+            } else {
+                holder
+            };
             for (position, segment) in value["path"].as_array().into_iter().flatten().enumerate() {
                 if segment.is_object() {
                     events.push(OperandEvent::Segment {
@@ -21203,7 +21346,7 @@ fn operand_events(package: &Value) -> Vec<OperandEvent> {
             match (pointer.as_str(), key.as_str()) {
                 ("/semantic_graph", "nodes") => {
                     for (index, node) in member.as_array().into_iter().flatten().enumerate() {
-                        walk(node, format!("{at}/{index}"), Some(index), events);
+                        walk(node, format!("{at}/{index}"), Some(index), nodes, events);
                     }
                 }
                 ("/semantic_graph", "operand_rows") => {
@@ -21216,12 +21359,13 @@ fn operand_events(package: &Value) -> Vec<OperandEvent> {
                 // A foreign key's `node` names the dependency's graph, checked
                 // when the dependency is bound (FR-375-AC-35), not here.
                 _ if foreign && key == "node" => {}
-                _ => walk(member, at, holder, events),
+                _ => walk(member, at, holder, nodes, events),
             }
         }
     }
     let mut events = Vec::new();
-    walk(package, String::new(), None, &mut events);
+    let nodes = package["semantic_graph"]["nodes"].as_array().map(Vec::as_slice).unwrap_or_default();
+    walk(package, String::new(), None, nodes, &mut events);
     events
 }
 
@@ -21356,6 +21500,15 @@ fn operand_refusal_with(package: &Value, dependencies: &BTreeMap<String, u64>) -
     })
 }
 
+/// A source-map occurrence key is the exact NodeRef of one graph node.
+/// Return the first row whose copied key does not name such a node.
+fn source_map_key_refusal(package: &Value, index: usize) -> Option<String> {
+    let nodes = package["semantic_graph"]["nodes"].as_array()?;
+    let entry = package["source_map"].as_array()?.get(index)?;
+    (!nodes.iter().any(|node| node["node_id"] == entry["node_id"]))
+        .then(|| format!("/source_map/{index}"))
+}
+
 /// The interned structural key of every node of a published package.
 fn published_keys(package: &Value) -> Vec<usize> {
     let viewed = operand_slots::index_view(package);
@@ -21475,6 +21628,16 @@ fn tc_233_no_published_node_id_nests_an_operand_node_id() {
     assert!(slots > 0 && index_segments > 0, "the published files hold operand slots and index segments");
     assert!(packages > 0, "the published packages carry operand rows");
 
+    let (_, positive_clause_operations) = files
+        .iter()
+        .find(|(name, _)| name == "fixtures/positive-clause-operations.json")
+        .expect("published positive clause operations fixture");
+    assert_eq!(
+        positive_clause_operations["source_map"][17]["node_id"],
+        positive_clause_operations["semantic_graph"]["nodes"][19]["node_id"],
+        "FR-322: source-map occurrence keys copy the graph NodeRef, including operand slots"
+    );
+
     let (_, witness) = files.iter().find(|(name, _)| name == MODEL_UNION_WITNESS_FILE).expect("published");
     let wire = json!({"package": "example", "path": ["Nested"], "ordinal": "0"});
     // A row's `structural_node`, a payload's `node`, and a patch value that
@@ -21579,6 +21742,10 @@ fn tc_233_node_index_vectors_refuse_at_their_loci() {
                     supplied.insert(identity.as_str().unwrap().to_owned(), library_nodes.len() as u64);
                 }
                 assert_eq!(operand_refusal_with(&package, &supplied).as_deref(), case["locus"].as_str(), "{id}");
+            }
+            "invalid_source_map" => {
+                assert_eq!(operand_refusal_with(&package, &dependencies), None, "{id}: valid segments pass operand checks");
+                assert_eq!(source_map_key_refusal(&package, 2).as_deref(), case["locus"].as_str(), "{id}");
             }
             "passes_operand_checks_with_dependency_position" => {
                 assert_eq!(operand_refusal_with(&package, &dependencies), None, "{id}");
@@ -23184,7 +23351,7 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
                 }
                 "incomplete" => {
                     assert!(case["limits"].is_array(), "{id}");
-                    assert_eq!(expected["charge_point"], "unit.target-domain", "{id}");
+                    assert_eq!(expected["stop_vector"], "V2-OVERFLOW", "{id}");
                 }
                 other => panic!("{id}: unknown disposition {other}"),
             }
@@ -23228,7 +23395,7 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
             "incomplete" => {
                 // Charge exhaustion precedes the membership decision; the limits are authoritative.
                 assert!(case["limits"].is_array(), "{id}");
-                assert_eq!(expected["charge_point"], "unit.target-domain", "{id}");
+                assert_eq!(expected["stop_vector"], "V2-OVERFLOW", "{id}");
             }
             other => panic!("{id}: unknown disposition {other}"),
         }

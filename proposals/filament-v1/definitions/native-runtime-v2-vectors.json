@@ -1,0 +1,60 @@
+{
+  "format": "filament.native-runtime/v2",
+  "schema": "native-runtime-v2.schema.json",
+  "positive": {
+    "contract_version":"filament.native-runtime/v2",
+    "request_id":"accounting-format-positive",
+    "package":{"contract_version":"filament.checked-package/v3","accounting_identity":"filament.value.accounting/v2","name":"example"},
+    "state_environment":{},
+    "limits":{"accounting":{"integer_bits":"18446744073709551615","decimal_digits":"18446744073709551615","scale_expansion":"18446744073709551615","text_input_bytes":"18446744073709551615","text_scalars":"18446744073709551615","normalized_scalars":"18446744073709551615","unit_edges":"18446744073709551615","value_occurrences":"18446744073709551615","work_units":"18446744073709551615","result_units":"18446744073709551615","projection_bytes":"18446744073709551615"}}
+  },
+  "former_format": "filament.native-runtime/v1",
+  "unknown_extra_member": "accounting_policy",
+  "checked_package_binding_refusals": [
+    {
+      "id": "nested-checked-package-accounting-v1",
+      "pointer": "/package/accounting_identity",
+      "replacement": "filament.value.accounting/v1",
+      "outcome": "refused:malformed_wire"
+    },
+    {
+      "id": "nested-checked-package-accounting-identity-missing",
+      "pointer": "/package/accounting_identity",
+      "remove": true,
+      "outcome": "refused:malformed_wire"
+    }
+  ],
+  "physical_failure_after_paid_grant": {
+    "id": "V2-PHYSICAL-FAILURE-RETAINS-OWNING-SNAPSHOT",
+    "events": [
+      {
+        "event": "evaluation.call",
+        "location": "/body/call",
+        "delta": {"work_units": "1"}
+      }
+    ],
+    "physical_failure": {
+      "code": "resource_exhausted",
+      "cause": "allocation-failed",
+      "requested": "4096"
+    },
+    "expected": {
+      "status": "failed",
+      "stop": null,
+      "failure_snapshot": null,
+      "owning_account_snapshot": {
+        "integer_bits": "0",
+        "decimal_digits": "0",
+        "scale_expansion": "0",
+        "text_input_bytes": "0",
+        "text_scalars": "0",
+        "normalized_scalars": "0",
+        "unit_edges": "0",
+        "value_occurrences": "0",
+        "work_units": "1",
+        "result_units": "0",
+        "projection_bytes": "0"
+      }
+    }
+  }
+}

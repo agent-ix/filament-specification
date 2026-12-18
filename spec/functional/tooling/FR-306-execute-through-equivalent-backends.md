@@ -39,7 +39,10 @@ each invocation; no result is cached or reused between invocations.
 ## Inputs
 
 A checked package, the selected entries, arguments, objects and accounting
-limits, the selected execution backend and its preparation limits.
+limits, the selected execution backend and its preparation limits. The package
+carries the required fixed `accounting_identity`; each backend consumes that
+same identity and limits, without selecting or defaulting another accounting
+contract.
 
 ## Outputs
 
@@ -59,6 +62,10 @@ The caller selects the backend in the request. The CLI selection is
 outside that set refuses as an unknown argument (exit 20). A name in the set
 whose backend the binary does not link refuses before any stage as
 unsupported (exit 21). A backend never substitutes another backend.
+This selector set is closed. It does not include `gpu`; a future GPU selector
+requires an approved backend and a reviewed FR-306 amendment before RES-81
+may add it. Until then `--engine gpu` is an unknown argument, not a request to
+fall back to another engine.
 
 An AOT or JIT run returns the same outcome as the interpreter for the same
 package, entry, arguments, objects and accounting limits:
@@ -74,7 +81,7 @@ package, entry, arguments, objects and accounting limits:
    the interpreter's, with the same typed cause, the same location and the
    same loss records.
 4. **Budgets.** For every accounting limit, the run is `incomplete` at the
-   same charge point and limit as the interpreter's run.
+   same accounting event descriptor and limit as the interpreter's run.
 5. **Limits.** Size and work are bounded by the caller's limits, checked
    explicitly, never by depth (FR-460); host stack exhaustion is never the
    failure. Compile work and code size are bounded by the preparation limits,
@@ -92,7 +99,7 @@ emits nothing (FR-331-AC-2).
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-306-AC-1 | The AOT and JIT backends return the interpreter's outcome, typed cause, location, loss records and `incomplete` charge point for every entry of the conformance corpus and of generated programs, and the outcome names no backend. | Test (TC-226) |
+| FR-306-AC-1 | The AOT and JIT backends return the interpreter's outcome, typed cause, location, loss records and v2 event stop descriptor for every entry of the conformance corpus and of generated programs, consume the package's same fixed `accounting_identity` and limits, and the outcome names no backend. | Test (TC-226) |
 | FR-306-AC-2 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-3 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-4 | `--engine` outside `interpreter`, `aot` and `jit` refuses as an unknown argument (exit 20); a named backend the binary does not link refuses before any stage as unsupported (exit 21); an entry a backend cannot translate settles `unsupported` for that entry only, and no backend substitutes another. | Test (TC-226) |

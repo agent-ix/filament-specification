@@ -37,7 +37,7 @@ The ContractPackage is a closed object with exactly six required members:
 - `contract_version`: exactly `filament.contract-package/v1`.
 - `package`: the closed object `{source, lowering_profile}`. `source` is the
   closed object `{identity, lock}`. `source.identity` is the `name` of the
-  admitted originating `filament.checked-package/v2` value.
+  admitted originating `filament.checked-package/v3` value.
   `source.lock` is that value's exact FR-322 lock, with the same members,
   selected identities, and ordering. It is provenance, not a second package
   or authority; the producer SHALL NOT reconstruct, normalize, or silently
@@ -348,7 +348,7 @@ first applies only the generic wire checks reused from FR-322: strict JSON
 parsing including duplicate-member rejection, then canonical-byte validation.
 It then validates
 FR-330's own exact `filament.contract-package/v1` version (it MUST NOT apply
-FR-322's `filament.checked-package/v2` version predicate to this output), and
+FR-322's `filament.checked-package/v3` version predicate to this output), and
 checks the exact top-level and nested closed shapes, node_ids and
 references, package provenance, the closed lowering-profile reference shape,
 source-map totality, and feature-accounting/request bijection

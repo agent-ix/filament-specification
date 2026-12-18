@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:filament:backend-provider:v1",
-  "title": "FR-331 BackendProviderEnvelope filament.backend-provider/v1",
+  "$id": "urn:filament:backend-provider:v2",
+  "title": "FR-331 BackendProviderEnvelope filament.backend-provider/v2",
   "description": "One envelope in three stages: the manifest stage (a plugin's hello body), the request stage (a request body) and the outcome stage (a result body). Every member names its owning requirement in its description. Readers convert from this wire into their own types (FSL ADR-013 T-7); no reader holds a copy of this schema.",
   "oneOf": [
     {"$ref": "#/$defs/ManifestStage"},
@@ -9,7 +9,7 @@
     {"$ref": "#/$defs/OutcomeStage"}
   ],
   "$defs": {
-    "ContractVersion": {"description": "FR-331: the envelope's contract identity.", "const": "filament.backend-provider/v1"},
+    "ContractVersion": {"description": "FR-331: the envelope's contract identity.", "const": "filament.backend-provider/v2"},
     "CapabilityVocabulary": {"description": "FR-331, FR-290: selects the kind vocabulary for manifest, request and results; any other value or none refuses the envelope invalid_capability/unknown-vocabulary.", "const": "filament.capability-kind/v1"},
 
     "ManifestStage": {
@@ -56,18 +56,18 @@
     "PositiveCount": {"type": "integer", "minimum": 1, "maximum": 9007199254740991},
     "U32": {"description": "ADR-014: an unsigned 32-bit index.", "type": "integer", "minimum": 0, "maximum": 4294967295},
     "U64String": {"description": "An unsigned 64-bit integer, 0 to 18446744073709551615, as its canonical decimal string, so RFC 8785 keeps every value exact.", "type": "string", "pattern": "^(0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]|1844674407370955161[0-5])$"},
-    "Decimal": {"description": "A non-negative decimal string: 0 or [1-9][0-9]* (FR-392 seed, FR-393 and FR-400 decimals).", "$ref": "urn:filament:checked-package:v2#/$defs/NonNegativeIntegerString"},
-    "IntegerString": {"$ref": "urn:filament:checked-package:v2#/$defs/IntegerString"},
-    "Rational": {"$ref": "urn:filament:checked-package:v2#/$defs/Rational"},
-    "PositiveRational": {"description": "FR-364: a strictly positive exact rational with canonical integer-string numerator and positive denominator.", "type": "object", "required": ["numerator", "denominator"], "properties": {"numerator": {"$ref": "urn:filament:checked-package:v2#/$defs/PositiveIntegerString"}, "denominator": {"$ref": "urn:filament:checked-package:v2#/$defs/PositiveIntegerString"}}, "additionalProperties": false},
+    "Decimal": {"description": "A non-negative decimal string: 0 or [1-9][0-9]* (FR-392 seed, FR-393 and FR-400 decimals).", "$ref": "urn:filament:checked-package:v3#/$defs/NonNegativeIntegerString"},
+    "IntegerString": {"$ref": "urn:filament:checked-package:v3#/$defs/IntegerString"},
+    "Rational": {"$ref": "urn:filament:checked-package:v3#/$defs/Rational"},
+    "PositiveRational": {"description": "FR-364: a strictly positive exact rational with canonical integer-string numerator and positive denominator.", "type": "object", "required": ["numerator", "denominator"], "properties": {"numerator": {"$ref": "urn:filament:checked-package:v3#/$defs/PositiveIntegerString"}, "denominator": {"$ref": "urn:filament:checked-package:v3#/$defs/PositiveIntegerString"}}, "additionalProperties": false},
     "AffineRational": {"description": "FR-364 queue-growth witness: exact value base + cycle * cycle_stride + cohort * cohort_stride; cycle and cohort are independent non-negative integer indices.", "type": "object", "required": ["base", "cycle_stride", "cohort_stride"], "properties": {"base": {"$ref": "#/$defs/Rational"}, "cycle_stride": {"$ref": "#/$defs/Rational"}, "cohort_stride": {"$ref": "#/$defs/Rational"}}, "additionalProperties": false},
     "AffineCount": {"description": "FR-364 queue-growth witness: exact natural number base + cycle * cycle_stride + cohort * cohort_stride; cycle and cohort are independent non-negative integer indices.", "type": "object", "required": ["base", "cycle_stride", "cohort_stride"], "properties": {"base": {"$ref": "#/$defs/Count"}, "cycle_stride": {"$ref": "#/$defs/Count"}, "cohort_stride": {"$ref": "#/$defs/Count"}}, "additionalProperties": false},
     "Package": {"description": "FR-331 (defined): a checked package named by its identity string, the package name member; two packages are the same exactly when their JSON values are equal.", "$ref": "#/$defs/Nonempty"},
-    "NodeId": {"$ref": "urn:filament:checked-package:v2#/$defs/NodeId"},
+    "NodeId": {"$ref": "urn:filament:checked-package:v3#/$defs/NodeId"},
     "OriginalDeclarationKey": {"description": "FR-150: the source declaration identity retained in an effective declaration identity.", "type": "object", "required": ["package", "node"], "properties": {"package": {"$ref": "#/$defs/Nonempty"}, "node": {"$ref": "#/$defs/Nonempty"}}, "additionalProperties": false},
     "EffectiveDeclarationIdentity": {"description": "FR-150: the structural effective identity of a type or member; preserves the full owner chain and original declaration key.", "type": "object", "required": ["owner_effective_type", "original"], "properties": {"owner_effective_type": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/EffectiveDeclarationIdentity"}]}, "original": {"$ref": "#/$defs/OriginalDeclarationKey"}}, "additionalProperties": false},
-    "Occurrence": {"$ref": "urn:filament:checked-package:v2#/$defs/Occurrence"},
-    "Identifier": {"$ref": "urn:filament:checked-package:v2#/$defs/Identifier"},
+    "Occurrence": {"$ref": "urn:filament:checked-package:v3#/$defs/Occurrence"},
+    "Identifier": {"$ref": "urn:filament:checked-package:v3#/$defs/Identifier"},
     "Base64Url": {
       "description": "FR-331, FR-462: RFC 4648 section 5 base64url with no padding and zero unused trailing bits, so one byte string has exactly one spelling.",
       "type": "string",
@@ -189,7 +189,7 @@
         {"properties": {"type": {"const": "boolean"}, "value": {"type": "boolean"}}, "required": ["type", "value"], "additionalProperties": false},
         {"properties": {"type": {"const": "float32"}, "bits": {"type": "string", "pattern": "^[0-9a-f]{8}$"}}, "required": ["type", "bits"], "additionalProperties": false},
         {"properties": {"type": {"const": "float64"}, "bits": {"type": "string", "pattern": "^[0-9a-f]{16}$"}}, "required": ["type", "bits"], "additionalProperties": false},
-        {"properties": {"type": {"const": "rational"}, "numerator": {"$ref": "#/$defs/IntegerString"}, "denominator": {"$ref": "urn:filament:checked-package:v2#/$defs/PositiveIntegerString"}, "unit": {"$ref": "#/$defs/Nonempty"}}, "required": ["type", "numerator", "denominator"], "additionalProperties": false},
+        {"properties": {"type": {"const": "rational"}, "numerator": {"$ref": "#/$defs/IntegerString"}, "denominator": {"$ref": "urn:filament:checked-package:v3#/$defs/PositiveIntegerString"}, "unit": {"$ref": "#/$defs/Nonempty"}}, "required": ["type", "numerator", "denominator"], "additionalProperties": false},
         {"properties": {"type": {"const": "decimal"}, "coefficient": {"$ref": "#/$defs/IntegerString"}, "scale": {"$ref": "#/$defs/IntegerString"}, "unit": {"$ref": "#/$defs/Nonempty"}}, "required": ["type", "coefficient", "scale"], "additionalProperties": false},
         {"properties": {"type": {"const": "text"}, "value": {"type": "string"}}, "required": ["type", "value"], "additionalProperties": false},
         {"properties": {"type": {"const": "option"}, "value": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/TypedValue"}]}}, "required": ["type", "value"], "additionalProperties": false},
@@ -427,7 +427,7 @@
       "type": "object",
       "required": ["package", "deadline_ms", "items"],
       "properties": {
-        "package": {"description": "FR-331, FR-462: the RFC 8785 bytes of the filament.checked-package/v2 document, unpadded base64url.", "$ref": "#/$defs/Base64Url"},
+        "package": {"description": "FR-331, FR-462: the RFC 8785 bytes of the filament.checked-package/v3 document, unpadded base64url.", "$ref": "#/$defs/Base64Url"},
         "dependencies": {"description": "FR-331 (defined): the v2 bytes of each package in the proved package's recursively derived dependency closure, including transitive-only packages, ordered by identity bytes.", "type": "array", "minItems": 1, "items": {"type": "object", "required": ["identity", "package"], "properties": {"identity": {"$ref": "#/$defs/Package"}, "package": {"$ref": "#/$defs/Base64Url"}}, "additionalProperties": false}},
         "provision": {"description": "FR-364, FR-368: the byte provision; documents keyed by authority/identity pairs and domain packages by their separate package identities, each full key once in its namespace. Readers verify ownership and canonical key order.", "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ProvisionEntry"}},
         "deadline_ms": {"description": "FR-462, FR-305: the provider deadline in milliseconds.", "$ref": "#/$defs/PositiveCount"},
@@ -1328,7 +1328,7 @@
         {"description": "FR-193 Solver methods, Proof coverage: an inductive enclosure, covering every time and jump count.", "properties": {"type": {"const": "inductive-solver"}, "method": {"const": "inductive-enclosure"}}, "required": ["type", "method"], "additionalProperties": false},
         {"properties": {"type": {"const": "witnessed"}, "sources": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/WitnessSource"}}}, "required": ["type", "sources"], "additionalProperties": false},
         {"properties": {"type": {"const": "bounded-proof"}, "checks": {"$ref": "#/$defs/PositiveCount"}}, "required": ["type", "checks"], "additionalProperties": false},
-        {"description": "FR-331: proof by the linked Verus backend for a resolved implementation function.", "properties": {"type": {"const": "verus"}, "function": {"$ref": "urn:filament:checked-package:v2#/$defs/RustPath"}, "tool": {"type": "object", "required": ["name", "version", "options"], "properties": {"name": {"const": "verus"}, "version": {"$ref": "#/$defs/Nonempty"}, "options": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": false}}, "required": ["type", "function", "tool"], "additionalProperties": false}
+        {"description": "FR-331: proof by the linked Verus backend for a resolved implementation function.", "properties": {"type": {"const": "verus"}, "function": {"$ref": "urn:filament:checked-package:v3#/$defs/RustPath"}, "tool": {"type": "object", "required": ["name", "version", "options"], "properties": {"name": {"const": "verus"}, "version": {"$ref": "#/$defs/Nonempty"}, "options": {"type": "array", "items": {"type": "string"}}}, "additionalProperties": false}}, "required": ["type", "function", "tool"], "additionalProperties": false}
       ]
     },
     "LimitReached": {"description": "FR-331, FR-408, FR-461: the one limit-stop cause. `required` is present only for a fixed-N statistical preflight stop and is its exact positive required sample count as an arbitrary-precision decimal string: no sign or leading zero. A linked Verus `solver_rlimit` uses the fixed product value as a canonical non-negative decimal string; all other `value` members retain the exact JSON Count form.", "type": "object", "required": ["type", "limit", "value", "setting"], "properties": {"type": {"const": "limit-reached"}, "limit": {"$ref": "#/$defs/LimitName"}, "value": {"oneOf": [{"$ref": "#/$defs/Count"}, {"$ref": "#/$defs/Decimal"}]}, "setting": {"$ref": "#/$defs/SettingName"}, "required": {"type": "string", "pattern": "^[1-9][0-9]*$"}}, "allOf": [{"if": {"properties": {"limit": {"const": "solver_rlimit"}}, "required": ["limit"]}, "then": {"properties": {"value": {"$ref": "#/$defs/Decimal"}, "setting": {"const": "product.verus.solver_rlimit"}}, "not": {"required": ["required"]}}, "else": {"properties": {"value": {"$ref": "#/$defs/Count"}}}}], "additionalProperties": false},
@@ -1491,7 +1491,7 @@
         {"description": "FR-331: actual post-state count and the first min(count, 2) distinct real post-states in the owner's deterministic order; zero witnesses no successor, and one is never NotMarkov.", "properties": {"type": {"const": "not-markov"}, "state": {"$ref": "#/$defs/State"}, "transition": {"$ref": "#/$defs/TransitionIdentity"}, "post_state_count": {"$ref": "#/$defs/Count", "not": {"const": 1}}, "post_states": {"type": "array", "maxItems": 2, "uniqueItems": true, "items": {"$ref": "#/$defs/State"}}}, "required": ["type", "state", "transition", "post_state_count", "post_states"], "if": {"properties": {"post_state_count": {"const": 0}}, "required": ["post_state_count"]}, "then": {"properties": {"post_states": {"maxItems": 0}}}, "else": {"properties": {"post_states": {"minItems": 2}}}, "additionalProperties": false},
         {"properties": {"type": {"const": "not-stochastic"}, "state": {"$ref": "#/$defs/State"}, "identity": {"$ref": "#/$defs/TransitionIdentity"}}, "required": ["type", "state", "identity"], "additionalProperties": false},
         {"description": "FR-331, FR-420 \"Windows on an idle tail\": no identity races on an idle tail, so idle_tail stands in place of identity.", "properties": {"type": {"const": "not-stochastic"}, "state": {"$ref": "#/$defs/State"}, "idle_tail": {"const": true}}, "required": ["type", "state", "idle_tail"], "additionalProperties": false},
-        {"properties": {"type": {"const": "total-above-draw-range"}, "total": {"$ref": "urn:filament:checked-package:v2#/$defs/PositiveIntegerString"}}, "required": ["type", "total"], "additionalProperties": false},
+        {"properties": {"type": {"const": "total-above-draw-range"}, "total": {"$ref": "urn:filament:checked-package:v3#/$defs/PositiveIntegerString"}}, "required": ["type", "total"], "additionalProperties": false},
         {"properties": {"type": {"const": "zero-weight-component"}, "component": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/State"}}}, "required": ["type", "component"], "additionalProperties": false},
         {"properties": {"type": {"const": "delay-distribution"}, "operation": {"$ref": "#/$defs/Nonempty"}}, "required": ["type", "operation"], "additionalProperties": false},
         {"properties": {"type": {"enum": ["strict-clock-constraint", "timed-form-shape", "punctual-interval"]}, "locus": {"$ref": "#/$defs/Locus"}}, "required": ["type", "locus"], "additionalProperties": false},
@@ -1813,7 +1813,7 @@
           "type": "object", "required": ["route", "unit", "scale", "form", "semantics", "reading", "projection"],
           "properties": {
             "route": {"const": "region"}, "unit": {"type": "array", "minItems": 1},
-            "scale": {"$ref": "urn:filament:checked-package:v2#/$defs/PositiveIntegerString"},
+            "scale": {"$ref": "urn:filament:checked-package:v3#/$defs/PositiveIntegerString"},
             "form": {"const": "delay-weighted-long-run"}, "semantics": {"const": "directional-limits/v1"},
             "reading": {"enum": ["liminf", "limsup"]}, "projection": {"enum": ["reset-position/v1", "observed-reset-position/v1"]}
           }, "additionalProperties": false
@@ -1918,7 +1918,7 @@
           "type": "object", "required": ["route", "unit", "scale", "form", "semantics", "reading", "projection"],
           "properties": {
             "route": {"const": "region"}, "unit": {"type": "array", "minItems": 1},
-            "scale": {"$ref": "urn:filament:checked-package:v2#/$defs/PositiveIntegerString"},
+            "scale": {"$ref": "urn:filament:checked-package:v3#/$defs/PositiveIntegerString"},
             "form": {"const": "delay-weighted-long-run"}, "semantics": {"const": "directional-limits/v1"},
             "reading": {"enum": ["liminf", "limsup"]}, "projection": {"const": "region-corner-envelope/v1"}
           }, "additionalProperties": false
@@ -1956,7 +1956,7 @@
       "required": ["identity", "scale", "bounds", "nodes", "edges", "initials"],
       "properties": {
         "identity": {"$ref": "#/$defs/CertificateIdentity"},
-        "scale": {"$ref": "urn:filament:checked-package:v2#/$defs/PositiveIntegerString"},
+        "scale": {"$ref": "urn:filament:checked-package:v3#/$defs/PositiveIntegerString"},
         "bounds": {"description": "FR-418: the LU bounds (FSL lu_bounds), one entry per discrete state and clock, ordered by the state's first node in nodes then by clock index; an absent bound is infinity.", "type": "array", "items": {"type": "object", "required": ["state", "clock", "lower", "upper"], "properties": {"state": {"$ref": "#/$defs/State"}, "clock": {"$ref": "#/$defs/Nonempty"}, "lower": {"$ref": "#/$defs/DbmBound"}, "upper": {"$ref": "#/$defs/DbmBound"}}, "additionalProperties": false}},
         "nodes": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["state", "automaton", "zone"], "properties": {"state": {"$ref": "#/$defs/State"}, "automaton": {"description": "FR-418: a claim-automaton state; in a refinement form an index into refinement.positions, the reserved index positions.len() naming no position (FSL FR-244).", "$ref": "#/$defs/Count"}, "locked": {"description": "FR-418: present, as true, exactly on a locked node; never false.", "const": true}, "zone": {"description": "FR-418: the canonical DBM as rows, entry [i][j] bounding x_i - x_j, index 0 the reference clock.", "type": "array", "items": {"type": "array", "items": {"$ref": "#/$defs/DbmBound"}}}}, "additionalProperties": false}},
         "edges": {"type": "array", "items": {"type": "object", "required": ["node", "transition", "target"], "properties": {"node": {"$ref": "#/$defs/Count"}, "transition": {"description": "The unchanged source identity or finite task template; null is a delay-only edge and never an operation.", "oneOf": [{"type": "object", "$ref": "#/$defs/CertificateTransitionIdentity"}, {"type": "null"}]}, "target": {"$ref": "#/$defs/Count"}, "part": {"description": "The zero-based convex source guard part, retained exactly from the source successor. Absent on a delay edge.", "$ref": "#/$defs/Count"}, "horizon": {"description": "The exact constraints of the source edge's horizon fragment; absence and an empty fragment are distinct.", "type": "array", "items": {"$ref": "#/$defs/ZoneHorizonConstraint"}}}, "allOf": [{"if": {"properties": {"transition": {"type": "null"}}, "required": ["transition"]}, "then": {"not": {"required": ["part"]}}}], "additionalProperties": false}},
@@ -1987,9 +1987,9 @@
         "abstraction": {"const": "bounded-subtraction-diagonal/v1"},
         "time_progress": {"description": "FR-418/FR-419: exact closure declaration; the reader recomputes closure and never trusts this declaration alone.", "type": "object", "required": ["method", "live_job_cap", "closure"], "properties": {"method": {"enum": ["closed-finite-product/v1", "closed-no-release-product/v1"]}, "live_job_cap": {"$ref": "#/$defs/Count"}, "closure": {"enum": ["recompute-all-reachable-successors/v1", "recompute-all-source-successors-no-task-release/v1"]}}, "additionalProperties": false},
         "queue_bounds": {"type": "array", "items": {"type": "object", "required": ["taskset", "task", "arrival", "interarrival", "relative_deadline", "max_jitter", "work_lower", "work_upper", "max_jobs"], "properties": {"taskset": {"$ref": "#/$defs/Nonempty"}, "task": {"$ref": "#/$defs/Nonempty"}, "arrival": {"enum": ["periodic", "sporadic"]}, "interarrival": {"$ref": "#/$defs/Rational"}, "relative_deadline": {"$ref": "#/$defs/Rational"}, "max_jitter": {"$ref": "#/$defs/Rational"}, "work_lower": {"$ref": "#/$defs/Rational"}, "work_upper": {"$ref": "#/$defs/Rational"}, "max_jobs": {"$ref": "#/$defs/PositiveCount"}}, "additionalProperties": false}},
-        "clock_ceilings": {"type": "array", "items": {"type": "object", "required": ["clock", "maximum"], "properties": {"clock": {"$ref": "#/$defs/Nonempty"}, "maximum": {"$ref": "urn:filament:checked-package:v2#/$defs/PositiveIntegerString"}}, "additionalProperties": false}},
+        "clock_ceilings": {"type": "array", "items": {"type": "object", "required": ["clock", "maximum"], "properties": {"clock": {"$ref": "#/$defs/Nonempty"}, "maximum": {"$ref": "urn:filament:checked-package:v3#/$defs/PositiveIntegerString"}}, "additionalProperties": false}},
         "diagonal_constraints": {"type": "array", "items": {"type": "object", "required": ["left", "operator", "right", "constant"], "properties": {"left": {"$ref": "#/$defs/Nonempty"}, "operator": {"enum": ["<", "<=", ">", ">="]}, "right": {"$ref": "#/$defs/Nonempty"}, "constant": {"$ref": "#/$defs/IntegerString"}}, "additionalProperties": false}},
-        "subtractions": {"type": "array", "items": {"type": "object", "required": ["transition", "clock", "constant"], "properties": {"transition": {"$ref": "#/$defs/TaskTransitionTemplate"}, "clock": {"$ref": "#/$defs/Nonempty"}, "constant": {"$ref": "urn:filament:checked-package:v2#/$defs/PositiveIntegerString"}}, "additionalProperties": false}}
+        "subtractions": {"type": "array", "items": {"type": "object", "required": ["transition", "clock", "constant"], "properties": {"transition": {"$ref": "#/$defs/TaskTransitionTemplate"}, "clock": {"$ref": "#/$defs/Nonempty"}, "constant": {"$ref": "urn:filament:checked-package:v3#/$defs/PositiveIntegerString"}}, "additionalProperties": false}}
       },
       "allOf": [
         {"description": "FR-418: a no-release closure has checked demand rows, no scheduler clocks or work transitions, and a zero live-job cap.", "if": {"properties": {"time_progress": {"properties": {"method": {"const": "closed-no-release-product/v1"}}, "required": ["method"]}}, "required": ["time_progress"]}, "then": {"properties": {"time_progress": {"properties": {"live_job_cap": {"const": 0}, "closure": {"const": "recompute-all-source-successors-no-task-release/v1"}}}, "queue_bounds": {"minItems": 1}, "clock_ceilings": {"maxItems": 0}, "diagonal_constraints": {"maxItems": 0}, "subtractions": {"maxItems": 0}}}},
@@ -2159,11 +2159,11 @@
       "additionalProperties": false
     },
     "DiagnosticScalarKind": {
-      "description": "filament.value.accounting/v1 ScalarLimitsV1 counter vocabulary.",
+      "description": "filament.value.accounting/v2 ScalarLimits counter vocabulary.",
       "enum": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units", "projection_bytes"]
     },
     "DiagnosticScalarLimits": {
-      "description": "FR-331: the existing ScalarLimitsV1 under an independent diagnostic owner, with exact u64 bounds.",
+      "description": "FR-331: the existing ScalarLimits under an independent diagnostic owner, with exact u64 bounds.",
       "type": "object",
       "required": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units", "projection_bytes"],
       "properties": {
@@ -2197,29 +2197,55 @@
       ],
       "additionalProperties": false
     },
-    "DiagnosticChargePoint": {
-      "description": "FR-331: the published filament.value.accounting/v1 charge-point vocabulary, qualified against its shared authored list.",
-      "enum": ["decimal.operands","decimal.scale-expansion","decimal.arithmetic","decimal.rounding","decimal.result-retain","text.input-bytes","text.decode-scalars","text.normalize-input","text.normalize-output","text.result-retain","ieee.round","enum.identity-read","enum.result-retain","unit.identity-read","unit.edge","unit.rational-arithmetic","unit.target-domain","unit.result-retain","integer-division.operands","integer-division.arithmetic","integer-division.domain","integer-division.result-retain","integer-modulus.operands","integer-modulus.arithmetic","integer-modulus.domain","integer-modulus.result-retain","ieee.operands","ieee.exact-intermediate","ieee.result-retain","equality.plan-form","equality.plan","equality.pair","equality.result-retain","function.call","collection.element","collection.visit","collection.member-walk","collection.member-test","collection.bound","collection.result-retain","composite.result-retain","integer-arithmetic.operands","integer-arithmetic.arithmetic","integer-arithmetic.result-retain","rational-arithmetic.operands","rational-arithmetic.arithmetic","rational-arithmetic.normalize","rational-arithmetic.result-retain","ordering.operands","ordering.arithmetic","ordering.result-retain","boolean.result-retain","model.deref","model.navigate","graph.expand","graph.edge","graph.result-retain","lookup.key","lookup.result-retain","population.visit","dispatch.select","declaration.check","temporal.visit","frame.write","frame.redefines-link","model.candidate"]
+    "AccountingEventDescriptor": {
+      "description": "STD-794: located public v2 stop descriptor; the ordered event stream is not exposed.",
+      "type": "object", "required": ["kind", "ordinal", "kind_ordinal"],
+      "properties": {
+        "kind": {"enum": ["evaluation.span", "evaluation.call", "dispatch.select", "evaluation.collection-visit", "evaluation.member-test", "evaluation.child-pair", "reference.lookup", "reference.deref", "reference.navigate", "reference.population-visit", "reference.unit-edge", "reference.reaches-node", "reference.adjacency", "reference.temporal-visit", "reference.frame-write", "reference.frame-redefines-link", "model.candidate", "search.state-discover", "search.edge-commit", "search.candidate-attempt", "route.automaton-state", "route.witness-sample", "route.witness-member", "route.walk-step", "route.relation-tuple", "route.task-expansion", "route.plan-invocation", "route.policy-read", "route.frontier-comparison", "route.goal-objective", "route.certificate-check", "route.monitor-step", "sampler.trace-step", "sampler.draw", "sampler.counted-sample", "sampler.regenerative-step", "checker.declaration", "checker.certificate", "checker.plan", "plan.key-storage", "stage.work", "solver.iteration", "replay.event", "bulk.capacity-grant", "bulk.compute-grant", "result-retention", "projection-retention", "live-occurrence"]},
+        "ordinal": {"$ref": "#/$defs/U64String"}, "kind_ordinal": {"$ref": "#/$defs/U64String"},
+        "phase": {"enum": ["capacity", "init", "cross", "finish", "gcd", "text"]}, "phase_ordinal": {"$ref": "#/$defs/U64String"},
+        "location": {"$ref": "#/$defs/ExpressionLocation"}, "route_position": {"$ref": "#/$defs/Nonempty"}
+      },
+      "allOf": [
+        {"oneOf": [{"required": ["location"], "not": {"required": ["route_position"]}}, {"required": ["route_position"], "not": {"required": ["location"]}}]},
+        {"if": {"required": ["phase"]}, "then": {"required": ["phase_ordinal"]}, "else": {"not": {"required": ["phase_ordinal"]}}}
+      ], "additionalProperties": false
+    },
+    "DiagnosticPaidSnapshot": {
+      "description": "STD-794: consumed values of all eleven ScalarLimits counters, not configured caps; excludes FSL route ledgers.",
+      "type": "object", "required": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units", "projection_bytes"],
+      "properties": {"integer_bits": {"$ref": "#/$defs/U64String"}, "decimal_digits": {"$ref": "#/$defs/U64String"}, "scale_expansion": {"$ref": "#/$defs/U64String"}, "text_input_bytes": {"$ref": "#/$defs/U64String"}, "text_scalars": {"$ref": "#/$defs/U64String"}, "normalized_scalars": {"$ref": "#/$defs/U64String"}, "unit_edges": {"$ref": "#/$defs/U64String"}, "value_occurrences": {"$ref": "#/$defs/U64String"}, "work_units": {"$ref": "#/$defs/U64String"}, "result_units": {"$ref": "#/$defs/U64String"}, "projection_bytes": {"$ref": "#/$defs/U64String"}},
+      "additionalProperties": false
     },
     "DiagnosticAccountingStop": {
-      "description": "FR-331: native Incomplete charge data with the actual configured diagnostic scalar cap. Cancellation keeps its own source instead.",
-      "type": "object", "required": ["type", "limit", "value", "setting", "consumed", "next_charge", "charge_point"],
+      "description": "FR-331: one accounting stop with the fixed identity, located event and paid snapshot.",
+      "type": "object", "required": ["type", "accounting_identity", "cause", "event", "consumed", "paid_snapshot"],
       "properties": {
-        "type": {"const": "accounting"}, "limit": {"oneOf": [{"$ref": "#/$defs/DiagnosticScalarKind"}, {"const": "live_occurrences"}]}, "value": {"$ref": "#/$defs/U64String"}, "setting": {"$ref": "#/$defs/SettingName"}, "consumed": {"$ref": "#/$defs/U64String"}, "next_charge": {"$ref": "#/$defs/Decimal"}, "charge_point": {"$ref": "#/$defs/DiagnosticChargePoint"}
+        "type": {"const": "accounting"}, "accounting_identity": {"const": "filament.value.accounting/v2"}, "cause": {"enum": ["limit-denied", "cancelled", "injected-denial", "live-occurrence-limit"]}, "counter": {"oneOf": [{"$ref": "#/$defs/DiagnosticScalarKind"}, {"const": "live_occurrences"}]}, "configured_bound": {"$ref": "#/$defs/U64String"}, "limit": {"$ref": "#/$defs/U64String"}, "setting": {"$ref": "#/$defs/SettingName"}, "consumed": {"$ref": "#/$defs/U64String"}, "next_charge": {"$ref": "#/$defs/U64String"}, "attempted": {"$ref": "#/$defs/U64String"}, "event": {"$ref": "#/$defs/AccountingEventDescriptor"}, "paid_snapshot": {"$ref": "#/$defs/DiagnosticPaidSnapshot"}
       },
       "oneOf": [
-        {"properties": {"limit": {"const": "integer_bits"}, "setting": {"const": "accounting.integer_bits"}}},
-        {"properties": {"limit": {"const": "decimal_digits"}, "setting": {"const": "accounting.decimal_digits"}}},
-        {"properties": {"limit": {"const": "scale_expansion"}, "setting": {"const": "accounting.scale_expansion"}}},
-        {"properties": {"limit": {"const": "text_input_bytes"}, "setting": {"const": "accounting.text_input_bytes"}}},
-        {"properties": {"limit": {"const": "text_scalars"}, "setting": {"const": "accounting.text_scalars"}}},
-        {"properties": {"limit": {"const": "normalized_scalars"}, "setting": {"const": "accounting.normalized_scalars"}}},
-        {"properties": {"limit": {"const": "unit_edges"}, "setting": {"const": "accounting.unit_edges"}}},
-        {"properties": {"limit": {"const": "value_occurrences"}, "setting": {"const": "accounting.value_occurrences"}}},
-        {"properties": {"limit": {"const": "work_units"}, "setting": {"const": "accounting.work_units"}}},
-        {"properties": {"limit": {"const": "result_units"}, "setting": {"const": "accounting.result_units"}}},
-        {"properties": {"limit": {"const": "projection_bytes"}, "setting": {"const": "accounting.projection_bytes"}}},
-        {"properties": {"limit": {"const": "live_occurrences"}, "setting": {"const": "evaluation.live_occurrences"}}}
+        {"properties": {"cause": {"const": "limit-denied"}}, "required": ["counter", "configured_bound", "setting", "next_charge", "attempted"], "not": {"anyOf": [{"required": ["limit"]}, {"required": ["counter"], "properties": {"counter": {"const": "live_occurrences"}}}]}},
+        {"properties": {"cause": {"const": "live-occurrence-limit"}, "counter": {"const": "live_occurrences"}, "setting": {"const": "evaluation.live_occurrences"}, "event": {"properties": {"kind": {"const": "live-occurrence"}}, "required": ["kind"]}}, "required": ["configured_bound", "next_charge", "attempted"]},
+        {"properties": {"cause": {"const": "cancelled"}}, "required": ["limit"], "not": {"anyOf": [{"required": ["counter"]}, {"required": ["configured_bound"]}, {"required": ["setting"]}, {"required": ["next_charge"]}, {"required": ["attempted"]}]}},
+        {"properties": {"cause": {"const": "injected-denial"}}, "not": {"anyOf": [{"required": ["counter"]}, {"required": ["configured_bound"]}, {"required": ["setting"]}, {"required": ["next_charge"]}, {"required": ["attempted"]}, {"required": ["limit"]}]}}
+      ],
+      "allOf": [
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "integer_bits"}}}, "then": {"properties": {"setting": {"const": "accounting.integer_bits"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "decimal_digits"}}}, "then": {"properties": {"setting": {"const": "accounting.decimal_digits"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "scale_expansion"}}}, "then": {"properties": {"setting": {"const": "accounting.scale_expansion"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "text_input_bytes"}}}, "then": {"properties": {"setting": {"const": "accounting.text_input_bytes"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "text_scalars"}}}, "then": {"properties": {"setting": {"const": "accounting.text_scalars"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "normalized_scalars"}}}, "then": {"properties": {"setting": {"const": "accounting.normalized_scalars"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "unit_edges"}}}, "then": {"properties": {"setting": {"const": "accounting.unit_edges"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "value_occurrences"}}}, "then": {"properties": {"setting": {"const": "accounting.value_occurrences"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "work_units"}}}, "then": {"properties": {"setting": {"const": "accounting.work_units"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "result_units"}}}, "then": {"properties": {"setting": {"const": "accounting.result_units"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "projection_bytes"}}}, "then": {"properties": {"setting": {"const": "accounting.projection_bytes"}}}},
+        {"if": {"required": ["counter"], "properties": {"counter": {"const": "live_occurrences"}}}, "then": {"properties": {"setting": {"const": "evaluation.live_occurrences"}}}},
+        {"if": {"required": ["cause", "event"], "properties": {"cause": {"enum": ["limit-denied", "live-occurrence-limit"]}, "event": {"properties": {"kind": {"const": "projection-retention"}}, "required": ["kind"]}}}, "then": {"properties": {"counter": {"const": "projection_bytes"}}, "required": ["counter"]}},
+        {"if": {"required": ["cause", "event"], "properties": {"cause": {"enum": ["limit-denied", "live-occurrence-limit"]}, "event": {"properties": {"kind": {"const": "result-retention"}}, "required": ["kind"]}}}, "then": {"properties": {"counter": {"const": "result_units"}}, "required": ["counter"]}},
+        {"if": {"required": ["cause", "event"], "properties": {"cause": {"enum": ["limit-denied", "live-occurrence-limit"]}, "event": {"properties": {"kind": {"const": "live-occurrence"}}, "required": ["kind"]}}}, "then": {"properties": {"cause": {"const": "live-occurrence-limit"}, "counter": {"const": "live_occurrences"}}, "required": ["counter"]}},
+        {"if": {"required": ["cause", "event"], "properties": {"cause": {"enum": ["limit-denied", "live-occurrence-limit"]}, "event": {"properties": {"kind": {"enum": ["evaluation.span", "evaluation.call", "dispatch.select", "evaluation.collection-visit", "evaluation.member-test", "evaluation.child-pair", "reference.lookup", "reference.deref", "reference.navigate", "reference.population-visit", "reference.unit-edge", "reference.reaches-node", "reference.adjacency", "reference.temporal-visit", "reference.frame-write", "reference.frame-redefines-link", "model.candidate", "search.state-discover", "search.edge-commit", "search.candidate-attempt", "route.automaton-state", "route.witness-sample", "route.witness-member", "route.walk-step", "route.relation-tuple", "route.task-expansion", "route.plan-invocation", "route.policy-read", "route.frontier-comparison", "route.goal-objective", "route.certificate-check", "route.monitor-step", "sampler.trace-step", "sampler.draw", "sampler.counted-sample", "sampler.regenerative-step", "checker.declaration", "checker.certificate", "checker.plan", "plan.key-storage", "stage.work", "solver.iteration", "replay.event", "bulk.capacity-grant", "bulk.compute-grant"]}}, "required": ["kind"]}}}, "then": {"properties": {"counter": {"$ref": "#/$defs/DiagnosticScalarKind"}}, "required": ["counter"]}}
       ],
       "additionalProperties": false
     },

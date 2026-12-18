@@ -54,6 +54,12 @@ The explicit refusal/non-conclusive mutations include:
   `s2`, whichever order the successor relation yields them in; an equal
   third post-state with the key of `s1` is not a further successor
   (FR-181-AC-16).
+- Give one parent two successors with distinct transition identities and the
+  same already-known post-state key, plus a repeated copy of the first
+  identity/post-state pair. Both distinct identities remain separate retained
+  edges in transition-identity byte order; the repeated pair coalesces to one
+  edge. Repeat with the successor relation returning the three rows in reverse
+  order and require the same retained edge list (FR-181-AC-16).
 - A subject supplied with initial states `[b, a]`, where `a`'s state-key bytes
   order before `b`'s, explores and indexes them as `[a, b]`, exactly as when
   supplied as `[a, b]`; supplied as `[a, b, a]` it has two initial states,

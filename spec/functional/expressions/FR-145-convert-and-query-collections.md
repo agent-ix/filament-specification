@@ -97,21 +97,21 @@ zero because `0 + e_1 = e_1` is exact:
    `sum` with no value: a linked `sum` whose source is not proved nonempty
    (`size(c) >= 1`) is refused as an unproved prefix is, below, and direct
    kernel evaluation of an empty source is a located undefined outcome at the
-   `sum` with no charge.
+   `sum` with no event.
 2. Otherwise the first summand `e_1` seeds the running total `t_1 = e_1` with no
    addition; `t_1` must be a member of `N`'s domain.
 3. For each `k` from 2 to `n`, in visiting order, one addition
    `t_k = t_(k-1) + e_k` of `N`'s numeric family is evaluated, followed by the
    uncharged FR-044 decision that `t_k` is a member of `N`'s domain. There are
    exactly `n - 1` additions.
-4. The final total `t_n` (or `0`) is returned with one scalar retain.
+4. The final total `t_n` (or `0`) is gated by one `result-retention` event.
 
 A linked `sum` whose prefixes are not all proved members is
 `refused { code: undefined_expression, cause: unproved-range }`. A carried
 quantity summand (FR-142 "Carried quantity sum") follows these steps over its
 exact magnitudes, its `N` being the summand's own carried type. Under direct
 kernel evaluation, a non-member seed or prefix is a located undefined outcome
-at that summand or addition; it makes no later charge and exposes no total.
+at that summand or addition; it emits no later event and exposes no total.
 
 `count<N>(x in c: p)` over a source whose size is proved at most `m` has the
 count interval `[0, m]`, or `[0, +inf)` when `c`'s size has no proved upper
@@ -120,8 +120,8 @@ bound is `0` whatever `p` is. If a linked `count` interval is not inside `N`'s
 domain, then the checker shall refuse the `count`
 `refused { code: undefined_expression, cause: unproved-range }`, as it refuses
 an unproved `sum` prefix, so a linked program never meets a count outside its
-type at run. Under direct kernel evaluation the final count is retained into
-`N`, and a count outside `N`'s domain is FR-044's
+type at run. Under direct kernel evaluation the final count is gated by
+`result-retention` into `N`, and a count outside `N`'s domain is FR-044's
 `refused { code: integer_out_of_domain, cause: outside-domain }` at the `count`:
 unlike a `sum`, a `count` has no running total in `N`, only its final value.
 
@@ -214,38 +214,44 @@ materialization.
 
 ## Accounting
 
-Every form charges the `filament.value.accounting/v1` collection family. A
-*visit* is one `collection.visit` (one work unit) charged before the binder is
-bound to that occurrence; the body, predicate or step is then evaluated with its
-own charges. *Formation* is FR-144 construction steps 2 to 4 (membership
-comparisons, `collection.bound` and `collection.result-retain`) over the
-produced occurrences in production order. A *scalar retain* is one
-`collection.result-retain` with `result_units += 1`, and an *accumulator retain*
-is one `collection.result-retain` with `value_occurrences = occ(result)` and
-`result_units += occ(result)`. Integer `+` and `*` in a step or summand charge
-the accounting `integer-arithmetic` family, and Boolean `and` and `or` charge
-`boolean.result-retain`. Each form charges exactly:
+Collection evaluation uses only the event kinds and grant order in the
+`filament.value.accounting/v2` event table. `evaluation.collection-visit`
+precedes each reached input occurrence consumed by a checked traversal;
+constructor-element and traversal hooks for one slot charge once. The nested
+body, predicate or step uses its own events, including its enclosing
+`evaluation.span`. Membership checks use `evaluation.member-test` before each
+tested member and `evaluation.child-pair` for each additional reached
+structural pair. Scalar integer addition, multiplication, Boolean operations,
+rounding and normalization add no routine per-operation work event.
 
-| Form | Charges in order |
+Result and projection storage use the shared `result-retention` and
+`projection-retention` events. A collection bound, domain check, equality
+decision, or rounding decision is not an additional event kind. Each operation
+consumes only the events whose boundaries it reaches; short-circuiting stops
+later visits, tests and nested evaluations. `sum<N>` follows the
+[collection sum order](../../../proposals/filament-v1/definitions/value-accounting.md#collection-sum-schedule)
+for its seed, later summands, domain checks and type-pinned rounding, while its
+work remains in the v2 event table; there are no per-family addition charges.
+
+| Form | V2 event scope |
 | --- | --- |
-| `map`, `collect` | a visit and body per source occurrence; then formation of the results, with membership comparisons for a set, bag or ordered-set result |
-| `filter` | a visit and predicate per source occurrence; then formation of the survivors, with no membership comparison because survivors are already distinct or grouped |
-| `flatten` | per outer occurrence, a visit of it and then a visit of each of its inner occurrences; then formation of the inner occurrences in visit order, with membership comparisons for a set, bag or ordered-set result |
-| `flatMap` | the `map` charges, then the `flatten` charges |
-| `fold` | the identity expression; then a visit and step per occurrence; then an accumulator retain |
-| `reduce` | a visit of the first occurrence, which initializes the accumulator; then a visit and step per later occurrence; then an accumulator retain; an empty source reached by direct kernel evaluation charges nothing |
-| `forall`, `exists`, `count` | a visit and predicate per occurrence until a short-circuit stops the query; then a scalar retain |
-| `sum<N>` | exactly the `filament.value.accounting/v1` [collection sum schedule](../../../proposals/filament-v1/definitions/value-accounting.md#collection-sum-schedule), including the per-family addition charges and the type-pinned rounding mode |
-| `dropFirst` | formation of the surviving occurrences only, with no visit and no membership comparison |
-| `removeOne(c, v)` | the `contains(c, v)` scan charges for every member in scan order up to and including the first equal one, or over all members when none is equal, without that scan's scalar retain; then formation of the result occurrences, with no membership comparison because the survivors are already distinct or grouped |
-| `size` | a scalar retain only |
-| `contains(c, v)` | for each member `m` in scan order until the first equal one: `collection.member-walk` (`occ(v) + occ(m)`), the FR-149 plan-formation checks, then `collection.member-test` (the planned pair count); then a scalar retain |
-| `convert` | a visit per source occurrence (for a bag to a set or ordered set, one visit per distinct member); then formation, with membership comparisons only when the source is a sequence and the target is a set, bag or ordered set |
+| `map`, `collect` | `evaluation.collection-visit` for each consumed source occurrence; nested body events; result-retention for the completed collection. |
+| `filter` | `evaluation.collection-visit` and nested predicate events for each reached source occurrence; result-retention for the survivors. |
+| `flatten` | `evaluation.collection-visit` for each reached outer and inner occurrence; result-retention for the completed collection. |
+| `flatMap` | The reached visits and nested body events of its map and flatten traversals; result-retention for the completed collection. |
+| `fold` | The identity and each reached step use their ordinary expression events; consumed source occurrences use `evaluation.collection-visit`; result-retention gates the accumulator. |
+| `reduce` | Consumed source occurrences use `evaluation.collection-visit`, and each reached step uses its ordinary expression events; result-retention gates the accumulator. An empty direct-kernel source performs no visit. |
+| `forall`, `exists`, `count` | `evaluation.collection-visit` and nested predicate events through the first short-circuit or final occurrence; result-retention gates the scalar result. |
+| `sum<N>` | `evaluation.collection-visit` for consumed occurrences; summand and addition work remains in `evaluation.span`; result-retention gates the total. |
+| `dropFirst` | The operation's reached traversal work uses `evaluation.collection-visit`; result-retention gates the completed result. |
+| `removeOne(c, v)` | The scan uses `evaluation.member-test` and any reached `evaluation.child-pair` events through the first equal member, or through the final member; result-retention gates the result. |
+| `size` | The scalar expression uses its enclosing `evaluation.span`; result-retention gates the scalar result. |
+| `contains(c, v)` | `evaluation.member-test` and any reached `evaluation.child-pair` events through the first equal member or the final member; result-retention gates the scalar result. |
+| `convert` | `evaluation.collection-visit` for each consumed source occurrence; `evaluation.member-test` for reached target membership tests; result-retention gates the completed collection. |
 
-Visits and the charges of evaluated bodies interleave in visiting order. The
-first unavailable charge returns incomplete, and no partial collection or
-accumulator is exposed. Because every per-element evaluation is preceded by a
-named charge, an unbounded source can never evaluate unmetered.
+Visits and nested events interleave in evaluation order. The first unavailable
+grant returns `incomplete`; no partial collection or accumulator is exposed.
+No per-occurrence evaluation proceeds without its applicable v2 event grant.
 
 ## Unavailable occurrences
 
@@ -280,11 +286,11 @@ The incomplete outcome is the clause evaluator's `incomplete` disposition with
 code `unavailable_observation` and cause `missing-required-valuation`
 (FR-272), located by the FR-207 runtime value path of the source collection
 followed by an `index` step holding the unavailable occurrence's zero-based
-position. For accounting, a form whose per-occurrence charge is a visit
-charges the visit of the unavailable occurrence and stops; `contains` and the
-`removeOne` scan charge no `collection.member-walk` for it, because its
-occurrence count is unknown, and stop; no form charges a retain after an
-incomplete outcome.
+position. For accounting, a traversal whose next event is
+`evaluation.collection-visit` emits it for the unavailable occurrence and
+stops; `contains` and the `removeOne` scan emit no `evaluation.member-test` for
+it, because its occurrence count is unknown, and stop. No form emits a
+retention event after an incomplete outcome.
 
 ## Acceptance Criteria
 
@@ -297,14 +303,14 @@ incomplete outcome.
 | FR-145-AC-5 | Set and bag folds or reductions refuse a function that is not both commutative and associative. | Test (TC-190) |
 | FR-145-AC-6 | Result bounds, flatten kind admission and set/bag canonical-key visit order are derived exactly as specified, and a stopped binder exposes no partial result. | Test (TC-190) |
 | FR-145-AC-7 | A kind conversion records exactly the static `CollectionLoss` property difference and refuses element conversion. | Test (TC-190) |
-| FR-145-AC-8 | Every query and conversion form charges exactly its tabled visits, membership comparisons, bound, arithmetic and retain charges in order, `contains` stops at the first equal member, and each denied charge returns incomplete with no partial result. | Test (TC-190) |
+| FR-145-AC-8 | Every query and conversion uses only the v2 events in their specified order: reached traversal occurrences use `evaluation.collection-visit`, membership checks use `evaluation.member-test`, additional structural equality work uses `evaluation.child-pair`, and retained outputs use `result-retention`; arithmetic-family work and bounds, equality and rounding decisions add no event kinds. `contains` stops at the first equal member, and an unavailable grant returns `incomplete` with no partial result. | Test (TC-190) |
 | FR-145-AC-9 | A set or bag step outside the closed syntactic catalog is `ill_typed` even when it calls a function that declares or has commutative and associative behavior. | Test (TC-190) |
-| FR-145-AC-10 | `dropFirst(c)` over a `Sequence` or `OrderedSet` returns the same kind without its first occurrence in order, is the empty collection for an empty `c`, and has the static bound `[max(a-1,0),max(b-1,0)]`; over a `Set` or a `Bag` it refuses `ill_typed`/`operator-ineligible`; and it charges the formation of the survivors only. | Test (TC-190) |
-| FR-145-AC-11 | `removeOne(c, v)` over each collection kind drops exactly one occurrence equal to `v` under the FR-144 membership relation (the first in occurrence order for a sequence, the member for a set or ordered set, one multiplicity for a bag), returns `c` unchanged when no member equals `v`, has the static bound `[max(a-1,0),b]`, refuses a `v` of another type with `ill_typed`/`type-mismatch`, and charges the `contains` scan then the formation of the result. | Test (TC-190) |
-| FR-145-AC-12 | With `type Pos = Int[1,5];`, direct kernel evaluation of `sum<Pos>(x in q: x)` over an empty `q` of `Sequence<Int[1,5]>[0,2]` is a located undefined outcome at the `sum` with no charge and no value, because `0` is not a member of `Pos`; linking it over `q: Sequence<Int[1,5]>[0,1]` refuses `undefined_expression`/`unproved-range` at the `sum`, the source not proved nonempty, and over `q: Sequence<Int[1,5]>[1,1]` is admitted. | Test (TC-190) |
+| FR-145-AC-10 | `dropFirst(c)` over a `Sequence` or `OrderedSet` returns the same kind without its first occurrence in order, is the empty collection for an empty `c`, and has the static bound `[max(a-1,0),max(b-1,0)]`; over a `Set` or a `Bag` it refuses `ill_typed`/`operator-ineligible`; and its reached traversal and retained result use only the v2 event table. | Test (TC-190) |
+| FR-145-AC-11 | `removeOne(c, v)` over each collection kind drops exactly one occurrence equal to `v` under the FR-144 membership relation (the first in occurrence order for a sequence, the member for a set or ordered set, one multiplicity for a bag), returns `c` unchanged when no member equals `v`, has the static bound `[max(a-1,0),b]`, refuses a `v` of another type with `ill_typed`/`type-mismatch`, and uses `evaluation.member-test` plus any reached `evaluation.child-pair` events for its scan, followed by `result-retention` for its result. | Test (TC-190) |
+| FR-145-AC-12 | With `type Pos = Int[1,5];`, direct kernel evaluation of `sum<Pos>(x in q: x)` over an empty `q` of `Sequence<Int[1,5]>[0,2]` is a located undefined outcome at the `sum` with no event and no value, because `0` is not a member of `Pos`; linking it over `q: Sequence<Int[1,5]>[0,1]` refuses `undefined_expression`/`unproved-range` at the `sum`, the source not proved nonempty, and over `q: Sequence<Int[1,5]>[1,1]` is admitted. | Test (TC-190) |
 | FR-145-AC-13 | Over `q: Sequence<Int[0, 9]>` with `u` an unavailable occurrence: on `[1, 1, u]`, `contains(q, 1)` is a completed `true`, `exists(x in q: x = 1)` a completed `true` and `forall(x in q: x = 2)` a completed `false`, each stopping before `u`; on `[u, 1]`, `contains(q, 1)`, `exists(x in q: x = 1)` and `forall(x in q: x = 2)` are each incomplete at `u`; on `[1, u]`, `forall(x in q: x = 1)` is incomplete at `u`. | Test (TC-1483) |
 | FR-145-AC-14 | On `[u, 1]` and on `[1, u]`, `filter(x in q: x > 0)`, `map(x in q: x + 0)`, `count<N>(x in q: x > 0)` and `sum<N>(x in q: x)` are each incomplete at `u` with no partial collection, count or total; `removeOne(q, 1)` on `[1, u]` is `[u]` and on `[u, 1]` incomplete; `dropFirst(q)` on `[u, 1]` is `[1]` and on `[1, u]` is `[u]`; `size(q)` on `[1, u]` is 2. | Test (TC-1483) |
-| FR-145-AC-15 | Each incomplete outcome of AC-13 and AC-14 carries code `unavailable_observation`, cause `missing-required-valuation`, and the complete FR-207 runtime value path of `q` followed by the `index` step of `u`'s position (0 on `[u, 1]`, 1 on `[1, u]`), preserving the selected observation, typed root subject and all ordered typed steps; a visiting form charges the visit of `u` and no retain, and `contains` charges no `collection.member-walk` for `u`; the visit and predicate of each occurrence before `u` are charged as for an available sequence, so over `forall(x in q: x = 2)` the incomplete outcome on `[2, u]` charges strictly more `work_units` than on `[u, 1]`, and both charge more than zero. | Test (TC-1483) |
+| FR-145-AC-15 | Each incomplete outcome of AC-13 and AC-14 carries code `unavailable_observation`, cause `missing-required-valuation`, and the complete FR-207 runtime value path of `q` followed by the `index` step of `u`'s position (0 on `[u, 1]`, 1 on `[1, u]`), preserving the selected observation, typed root subject and all ordered typed steps; a visiting form retains no partial result, and membership tests use only the v2 `evaluation.member-test` and `evaluation.child-pair` event boundaries reached before the unavailable occurrence. The visit and predicate of each occurrence before `u` are charged as for an available sequence, so over `forall(x in q: x = 2)` the incomplete outcome on `[2, u]` charges strictly more `work_units` than on `[u, 1]`, and both charge more than zero. | Test (TC-1483) |
 | FR-145-AC-16 | Linked, for `q` of `Sequence<Integer>[0, 5]`, `Bag<Integer>[0, 5]` and `Set<Integer>[0, 5]`: `count<Int[0, 3]>(x in q: x > 0)` is `refused { code: undefined_expression, cause: unproved-range }`; into `Int[0, 5]` and into `Integer` it is admitted; under `if size(q) <= 3` it is admitted and under `if size(q) <= 4` refused the same way; `count<Int[1, 3]>(x in q: true)` over `Sequence<Integer>[0, 3]` is refused the same way. Under direct kernel evaluation, `count<Int[0, 3]>(x in q: x)` over five `true` occurrences of `Sequence<Boolean>[0, 5]` is `refused { code: integer_out_of_domain, cause: outside-domain }` at the `count`. | Test (TC-1653) |
 
 ## Dependencies

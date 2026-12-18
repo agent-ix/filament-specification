@@ -1,5 +1,5 @@
 {
-  "contract_version": "filament.conformance-corpus/v1",
+  "contract_version": "filament.conformance-corpus/v2",
   "vectors": [
     {
       "id": "V1-PROT-019-origin-authority-mismatch-source",

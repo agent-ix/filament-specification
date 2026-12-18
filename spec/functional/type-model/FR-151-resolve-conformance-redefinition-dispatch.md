@@ -175,7 +175,7 @@ field, no writer obligation or `no-proof-form` refusal arises. The field's
 refinement axis still charges once in its existing position after multiplicity.
 
 At runtime, subsetting is checked at binding admission, charged as
-`binding.subset-value` under `PopulationAdmissionLimitsV1` and without an
+`binding.subset-value` under `PopulationAdmissionLimits` and without an
 evaluation charge, for every object of a closed population: the values of the subsetting
 feature are a subset of the values of the subsetted feature. A violation is
 `invalid_runtime_input`/`subsetting-violation`; a population whose object
@@ -259,7 +259,7 @@ arguments are evaluated, `dispatch.select` is charged, the method linked for
 the receiver's most-specific type is selected, the selected member's effective
 precondition is evaluated as an ordinary obligation whose false, undefined or
 incomplete result propagates (false is `undefined` with the catalogued reason
-`precondition-false`), and `function.call` precedes the body. Inside a
+`precondition-false`), and `evaluation.call` precedes the body. Inside a
 postcondition, the receiver's most-specific type is read from the receiver
 reference's own observation; an object deleted in the post state keeps its pre
 type.
@@ -275,10 +275,10 @@ type.
 | FR-151-AC-5 | Registration and source order cannot change the selected method or resolve an ambiguity. | Test (TC-196) |
 | FR-151-AC-6 | A narrowing field redefinition written by an exposed operation without an FR-146 establishing fact refuses `unproved-refinement` with its obligation. | Test (TC-196) |
 | FR-151-AC-7 | A false selected precondition yields `undefined` for the call and never selects a less specific method. | Test (TC-196) |
-| FR-151-AC-8 | Dispatch charges at their exact bound complete and the one-less run is incomplete at the named charge point. | Test (TC-196) |
+| FR-151-AC-8 | Dispatch charges at their exact `ModelNormalizationLimits` bound complete and the one-less run returns `stage_limit_exceeded` with the dispatch counter, configured bound, attempted count and setting. | Test (TC-196) |
 | FR-151-AC-9 | A subsetting feature whose type or multiplicity fails to conform to the subsetted feature refuses `ill_typed` with `subsetting-type` or `multiplicity-narrowing` and names both declarations; a conforming pair retains each declaration's own provenance in the effective view. | Test (TC-196) |
 | FR-151-AC-10 | At binding admission over a closed population, an object whose subsetting-feature values are not a subset of its subsetted-feature values refuses `invalid_runtime_input`/`subsetting-violation`, charged as `binding.subset-value` and with no evaluation charge. | Test (TC-196) |
-| FR-151-AC-11 | The operation effect axis charges `max(1, t)` work units, where each field write compared against `n` redefined `modifies` entries adds `n × (1 + r)` for the `r` `redefines` links walked from the written field; a write that reaches its one redefined entry through one link charges two. | Test (TC-196) |
+| FR-151-AC-11 | Effect inclusion checks each redefining frame entry against the redefined frame and follows the declared `redefines` chain. The check is charged to its owning `ModelNormalizationLimits` conformance-axis meter; it emits no scalar accounting event. | Test (TC-196) |
 | FR-151-AC-12 | With valid clauses, a model containing R03's five static failures and R08(a)'s unproved field-presence reports all six in member/axis order; reversing input declaration order changes neither charges nor failures. | Test |
 | FR-151-AC-13 | R08(b)'s actual present(self.xb) clause types and establishes presence from optional A/x despite required B/xb; R08(e) establishes [0,5] from parent Count [0,9], while R08(f)'s [0,6] refuses. A sibling or descendant-only clause cannot discharge B's obligation. | Test |
 | FR-151-AC-14 | R05's incompatible multiplicity and R08(c)'s narrowed object type reach their original FR-151 refusals, without generic assembly preemption; an independent unresolved clause name instead refuses in the earlier source/checked-fact stage before any conformance.axis charge. | Test |

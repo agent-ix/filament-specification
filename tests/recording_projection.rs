@@ -21,7 +21,7 @@ fn definition_validator(schema: &Value, name: &str) -> jsonschema::Validator {
     });
     let registry = jsonschema::Registry::new()
         .add(
-            "urn:filament:checked-package:v2",
+            "urn:filament:checked-package:v3",
             parsed(include_str!("../proposals/checked-package-v2/schema.json")),
         )
         .expect("existing checked-package schema registers")

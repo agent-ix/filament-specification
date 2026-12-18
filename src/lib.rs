@@ -60,17 +60,15 @@ pub const ACME_COLORS_DOMAIN_PACKAGE: &str =
 pub const ACME_COLORS_COMPARISON_SOURCE: &str =
     include_str!("../proposals/checked-package-v2/model-enum-comparison.native");
 
-/// `proposals/filament-v1/definitions/value-accounting-charge-point-vectors.json`:
-/// the complete charge-point spelling list of `filament.value.accounting/v1`'s
-/// ordered table, with spellings the table does not declare. A kernel compares
-/// its own `ChargePoint` set with this list.
-pub const VALUE_ACCOUNTING_CHARGE_POINT_VECTORS: &str =
-    include_str!("../proposals/filament-v1/definitions/value-accounting-charge-point-vectors.json");
+/// Hand-derived complete event schedule and stop vectors for the single
+/// `filament.value.accounting/v2` definition.
+pub const VALUE_ACCOUNTING_STOP_VECTORS: &str =
+    include_str!("../proposals/filament-v1/definitions/value-accounting-stop-vectors.json");
 
 /// `proposals/filament-v1/definitions/value-accounting-limit-kind-vectors.json`:
-/// the complete `ScalarLimitsV1` counter spelling list of
-/// `filament.value.accounting/v1`, in field order, with spellings that are not
-/// `ScalarLimitsV1` counters. It does not cover the `limit_kind` values of
+/// the complete `ScalarLimits` counter spelling list of
+/// `filament.value.accounting/v2`, in field order, with spellings that are not
+/// `ScalarLimits` counters. It does not cover the `limit_kind` values of
 /// `PopulationAdmissionLimitsV1` or `ModelNormalizationLimitsV1`. A kernel compares its own
 /// `LimitKind` set with this list.
 pub const VALUE_ACCOUNTING_LIMIT_KIND_VECTORS: &str =

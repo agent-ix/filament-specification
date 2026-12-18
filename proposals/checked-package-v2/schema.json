@@ -1,9 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:filament:checked-package:v2",
-  "title": "I04 CheckedPackageArtifactV2",
+  "$id": "urn:filament:checked-package:v3",
+  "title": "I04 CheckedPackageArtifactV3",
   "type": "object",
   "required": [
+    "accounting_identity",
     "contract_version",
     "name",
     "lock",
@@ -13,8 +14,11 @@
     "diagnostics"
   ],
   "properties": {
+    "accounting_identity": {
+      "const": "filament.value.accounting/v2"
+    },
     "contract_version": {
-      "const": "filament.checked-package/v2"
+      "const": "filament.checked-package/v3"
     },
     "name": {
       "$ref": "#/$defs/Nonempty"
@@ -930,18 +934,65 @@
           }
         },
         "edition": {
-          "$ref": "#/$defs/Selection"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Selection"
+            },
+            {
+              "properties": {
+                "definition": {
+                  "properties": {
+                    "identity": {
+                      "not": {
+                        "pattern": "^filament\\.value\\.accounting/"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
         },
         "profile_selections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Selection"
+            "allOf": [
+              {
+                "$ref": "#/$defs/Selection"
+              },
+              {
+                "properties": {
+                  "definition": {
+                    "properties": {
+                      "identity": {
+                        "not": {
+                          "pattern": "^filament\\.value\\.accounting/"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         "definition_selections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/DefinitionRef"
+            "allOf": [
+              {
+                "$ref": "#/$defs/DefinitionRef"
+              },
+              {
+                "properties": {
+                  "identity": {
+                    "not": {
+                      "pattern": "^filament\\.value\\.accounting/"
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         "required_features": {

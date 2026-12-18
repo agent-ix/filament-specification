@@ -65,7 +65,7 @@ other before reading the body. The bodies are:
 
 | Kind | Sender | Body |
 | --- | --- | --- |
-| `hello` | plugin | the FR-331 `filament.backend-provider/v1` manifest stage, whose one descriptor is the plugin's: its advertised FR-290 (kind, mode) pairs, domains, options and bounds |
+| `hello` | plugin | the FR-331 `filament.backend-provider/v2` manifest stage, whose one descriptor is the plugin's: its advertised FR-290 (kind, mode) pairs, domains, options and bounds |
 | `request` | host | the FR-331 request stage: the routed items; the checked package as `package`, the unpadded base64url spelling of its RFC 8785 v2 bytes; and the provider limits, including `deadline_ms` |
 | `result` | plugin | the FR-331 outcome stage for the request whose id it names |
 | `cancel` | host | the id of the request to cancel |

@@ -36,9 +36,9 @@ fn validator() -> jsonschema::Validator {
     )
     .expect("schema JSON");
     let registry = jsonschema::Registry::new()
-        .add("urn:filament:conformance-corpus:v1", corpus)
+        .add("urn:filament:conformance-corpus:v2", corpus)
         .expect("corpus registry")
-        .add("urn:filament:checked-package:v2", checked)
+        .add("urn:filament:checked-package:v3", checked)
         .expect("checked-package registry")
         .prepare()
         .expect("registry prepares");
@@ -66,7 +66,7 @@ fn policy(row: Value) -> Value {
 
 fn corpus() -> Value {
     // Independently authored outcome envelope; no product execution is claimed.
-    json!({"contract_version":"filament.conformance-corpus/v1","vectors":[{
+    json!({"contract_version":"filament.conformance-corpus/v2","vectors":[{
         "id":"one","capability_id":"V1-SRC-001",
         "subject":{"consumer_type":"language","operation":"compile"},
         "expected":{"disposition":"value","value":{"category":"unsupported"}}

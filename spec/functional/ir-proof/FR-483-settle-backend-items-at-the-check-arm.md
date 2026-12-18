@@ -44,7 +44,7 @@ input and settlement rules below.
 
 ## Inputs
 
-One request item that [FR-290](../../objects/protocol/FR-290-protocol-claim-kind.md) settled `supported` for the candidate, with its `request_index`, `kind`, `claim` (`{node, occurrence}`), `extent`, `options` and the candidate's name; the request's `deadline_ms`; the checked package, as the typed value of an in-process provider or the decoded `filament.checked-package/v2` bytes of a process provider ([FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md) "In-process providers", "Package bytes"); and the candidate's admitted descriptor.
+One request item that [FR-290](../../objects/protocol/FR-290-protocol-claim-kind.md) settled `supported` for the candidate, with its `request_index`, `kind`, `claim` (`{node, occurrence}`), `extent`, `options` and the candidate's name; the request's `deadline_ms`; the checked package, as the typed value of an in-process provider or the decoded `filament.checked-package/v3` bytes of a process provider ([FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md) "In-process providers", "Package bytes"); and the candidate's admitted descriptor.
 
 ## Outputs
 

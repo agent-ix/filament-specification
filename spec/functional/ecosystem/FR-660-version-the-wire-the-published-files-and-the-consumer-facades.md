@@ -20,7 +20,7 @@ relationships:
 ## Description
 
 Each Filament repository that produces or consumes the
-`filament.checked-package/v2` wire, the standard's published files or a
+`filament.checked-package/v3` wire, the standard's published files or a
 producer's public facades SHALL build against a released version or an exact
 immutable revision of every other repository that it names through Cargo. A
 change in another repository then reaches its build only when it moves its own
@@ -57,7 +57,7 @@ documents of any other document type.
    the wire's closed sets and rules (node tags, members, operation identities,
    refusal codes, reader order) is the release version of the standard that
    publishes them. A document type changes, for example from
-   `filament.checked-package/v2` to `filament.checked-package/v3`, only when
+  `filament.checked-package/v2` to `filament.checked-package/v3`, only when
    bytes admitted under the old type would be read with a different meaning.
    Any other revision keeps the document type and is a new release of the
    standard. Because readers are closed, an extension of a closed set (a new
@@ -172,7 +172,7 @@ refuses before it is linked.
 | FR-660-AC-1 | The standard's package `version` equals the release tag without its `v`; `published_file` returns the exact bytes of every file under `proposals/` by its repository-relative path, and `None` for a path outside `proposals/`, `spec/test-cases/` and `docs/v1-capability-inventory.md` and for a path under them that names no file; `published_files("proposals/checked-package-v2/fixtures/")` lists exactly the files of that directory in path order. | Test (TC-1640) |
 | FR-660-AC-2 | In a consumer of the standard's published files, `cargo metadata --locked` lists `filament-specification-qualification` from a git source pinned by a release `tag` or, for a required change before the next release, a full commit SHA with `rev`, or from a registry; every published vector the consumer runs is read through the pinned library, and no Makefile, build script, source or test of the consumer reads an environment variable or a filesystem path to locate the standard. | Test (TC-1641) |
 | FR-660-AC-3 | Every cross-repository Filament dependency in a committed manifest names a release `tag`, a full immutable commit SHA with `rev` when a required upstream change has landed before its next release, or a registry `version`; a manifest with a `branch` dependency on a Filament repository fails the consumer's pin check, naming the dependency, and no file outside `Cargo.toml` and `Cargo.lock` records an expected release version, hash or digest of another repository. | Test (TC-1642) |
-| FR-660-AC-4 | A reader built against a standard release refuses the release's positive fixture with `contract_version` replaced by `filament.checked-package/v3`, and by `filament.checked-package/v1`, as `unknown_contract_version`, with no cause, at `/contract_version`, and returns no package; a producer built against the same release writes exactly the release's document type. | Test (TC-1643) |
+| FR-660-AC-4 | A reader built against a standard release admits its positive fixture using the release's `filament.checked-package/v3` document type and refuses that fixture with `contract_version` replaced by the prior `filament.checked-package/v2` format as `unknown_contract_version`, with no cause, at `/contract_version`, returning no package; a producer built against the same release writes exactly the release's document type. | Test (TC-1643) |
 | FR-660-AC-5 | A consumer's resolved standard dependency, as `cargo metadata --offline` reports it, comes from a git source pinned by a release `tag` or a full immutable commit SHA with `rev`, or from a registry. For a tagged source, package semantic version `X.Y.Z` equals the tag without `v`; for a full-commit `rev`, no release-tag/version equality is asserted; for a registry source, the resolved package version satisfies the manifest's registry version requirement. A shortened `rev` and a resolved `branch` source fail, naming the dependency. | Test (TC-1644) |
 | FR-660-AC-6 | `published_file("spec/test-cases/TC-210-finite-simulation-reproducibility.md")` returns that file's exact bytes, and `published_files("spec/test-cases/")` lists the files of that directory in path order. | Test (TC-1640) |
 | FR-660-AC-7 | A package consumer obtains the exact inventory Markdown bytes at `docs/v1-capability-inventory.md` through both published accessors and obtains every unique inventory ID and its Required/Integrity class through the generated typed `V1_CAPABILITIES` table, whose entries contain exactly `id` and `class` without consumer/profile applicability. Editing, adding or removing an authored inventory row changes that table on rebuild, without a second maintained inventory or a fixed population count; another `docs/` path remains unpublished. | Test |

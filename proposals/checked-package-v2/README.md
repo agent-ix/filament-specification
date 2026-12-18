@@ -1,4 +1,4 @@
-# CheckedPackage V2 public interchange
+# CheckedPackage V3 public interchange
 
 This directory is the normative public transport contract for I04 immutable
 checked packages. It is intentionally a schema-and-vector boundary, not a
@@ -7,7 +7,11 @@ structures, but any external consumer receives only the contract.
 
 ## Contract contents
 
-- `schema.json` defines the closed `filament.checked-package/v2` wire shape.
+- `schema.json` defines the closed `filament.checked-package/v3` wire shape.
+- Every package carries the fixed root
+  `accounting_identity: filament.value.accounting/v2` binding. It is required
+  and never selects or negotiates accounting; `filament.checked-package/v2`
+  remains unknown.
 - Operand references (FR-322 "Operand index segments"): every node id held
   inside a node names its operands by operand slots `{"operand": k}` into that
   node's row of `semantic_graph.operand_rows`, so a node's bytes hold no graph

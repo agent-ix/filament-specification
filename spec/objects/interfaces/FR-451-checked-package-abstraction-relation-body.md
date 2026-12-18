@@ -37,9 +37,8 @@ nothing else.
 
 - **body** — `{term: "abstraction_relation", objects, populations, frames,
   relationships?}`, the first four members required and `relationships`
-  optional for compatibility with existing checked-package/v2 documents; each
-  array may be empty. Absence of `relationships` means no relationship
-  bindings, preserving packages written before this member was introduced:
+  optional when no relationship bindings are present; each array may be empty.
+  Absence of `relationships` means no relationship bindings:
   - `objects` — one entry per object binding:
     `{type: NodeRef, rust_type: RustPath, identity?: {field: RustField},
     fields: [{name: Identifier, rust_field: RustField, view: ValueView}]}`;

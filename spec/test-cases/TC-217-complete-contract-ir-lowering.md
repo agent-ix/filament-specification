@@ -13,7 +13,7 @@ relationships:
 
 ## Description
 
-Read the I04 `filament.checked-package/v2` positive, boundary, refusal, mutation
+Read the I04 `filament.checked-package/v3` positive, boundary, refusal, mutation
 and canonical-byte vectors through the real Contract IR V2 public reader;
 then lower supported complete-V1 nodes and mutate source/type/anchor/bounds plus
 unsupported nodes.

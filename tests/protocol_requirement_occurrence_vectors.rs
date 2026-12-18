@@ -16,9 +16,6 @@ const LOCAL: &str = include_str!(
 const FOREIGN: &str = include_str!(
     "../proposals/checked-package-v2/fixtures/protocol-requirement-occurrences/foreign-package.json"
 );
-const CURRENT_SCHEMA_OVERLAY: &str = include_str!(
-    "../proposals/checked-package-v2/fixtures/protocol-requirement-occurrences/current-schema-overlay.json"
-);
 const VECTORS: &str = include_str!(
     "../proposals/checked-package-v2/fixtures/protocol-requirement-occurrences/vectors.json"
 );
@@ -32,14 +29,8 @@ fn array(value: &Value) -> &[Value] {
     value.as_array().expect("fixture array")
 }
 
-fn current_schema_package(base: &Value, overlay: &Value, rows: Option<&Value>) -> Value {
+fn package_with_occurrence_rows(base: &Value, rows: Option<&Value>) -> Value {
     let mut package = base.clone();
-    let checked_term_data = package["checked_term_data"]
-        .as_object_mut()
-        .expect("base checked-term data object");
-    for (field, value) in overlay["checked_term_data"].as_object().unwrap() {
-        checked_term_data.insert(field.clone(), value.clone());
-    }
     if let Some(rows) = rows {
         package[MEMBER] = rows.clone();
     }
@@ -150,25 +141,20 @@ fn protocol_requirement_occurrence_carrier_schema() {
     }
 
     let full_schema = jsonschema::validator_for(&schema).expect("valid full package schema");
-    let overlay = parse(CURRENT_SCHEMA_OVERLAY);
     let local = parse(LOCAL);
     let foreign = parse(FOREIGN);
-    let current_local = current_schema_package(&local, &overlay, Some(rows));
+    let current_local = package_with_occurrence_rows(&local, Some(rows));
     assert!(
         full_schema.is_valid(&current_local),
-        "current-schema positive companion"
+        "local package with valid occurrence rows"
     );
     assert!(
-        full_schema.is_valid(&current_schema_package(&foreign, &overlay, None)),
-        "current-schema foreign capture companion"
+        full_schema.is_valid(&package_with_occurrence_rows(&foreign, None)),
+        "foreign package fixture"
     );
     for vector in array(&vectors["refusals"]) {
         assert!(
-            full_schema.is_valid(&current_schema_package(
-                &local,
-                &overlay,
-                Some(&vector["rows"])
-            )),
+            full_schema.is_valid(&package_with_occurrence_rows(&local, Some(&vector["rows"]))),
             "reader vector remains schema-valid: {}",
             vector["name"]
         );
@@ -291,4 +277,45 @@ fn protocol_requirement_occurrence_fixture_data() {
         conflict["expect"]["pointer"],
         "/protocol_requirement_occurrences/3/temporal_declaration_position"
     );
+}
+
+fn population_groups(package: &Value) -> (Value, Value) {
+    let viewed = operand_slots::index_view(package);
+    let nodes = array(&viewed["semantic_graph"]["nodes"]);
+    let mut bounds = Vec::new();
+    let mut domains = Vec::new();
+    for node in nodes.iter().filter(|node| {
+        matches!(node["semantic_form"].as_str(), Some("state_clause" | "temporal_clause"))
+    }) {
+        let temporal = node["semantic_form"] == "temporal_clause";
+        for occurrence in array(&node["occurrences"])
+            .iter()
+            .filter(|occurrence| occurrence["role"] == "claim")
+        {
+            bounds.push(json!({
+                "clause": node["node_id"],
+                "occurrence": occurrence,
+                "bounds": []
+            }));
+            if temporal {
+                domains.push(json!({
+                    "clause": node["node_id"],
+                    "occurrence": occurrence,
+                    "domains": []
+                }));
+            }
+        }
+    }
+    (json!(bounds), json!(domains))
+}
+
+#[test]
+#[trace("TC-233", "FR-322-AC-288")]
+fn protocol_occurrence_packages_cover_temporal_population_groups() {
+    for (name, text) in [("same-package.json", LOCAL), ("foreign-package.json", FOREIGN)] {
+        let package = parse(text);
+        let (bounds, domains) = population_groups(&package);
+        assert_eq!(package["checked_term_data"]["clause_population_bounds"], bounds, "{name}");
+        assert_eq!(package["checked_term_data"]["clause_population_domains"], domains, "{name}");
+    }
 }
