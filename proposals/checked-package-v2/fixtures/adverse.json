@@ -64,6 +64,24 @@
       "pointer": "/lock/profile_selections/2/definition/identity"
     },
     {
+      "id": "accounting-identity-in-assurance-profile",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/lock/profile_selections/-",
+          "value": {
+            "role": "assurance_profile",
+            "definition": {
+              "authority": "agent-ix",
+              "identity": "filament.value.accounting/v2"
+            }
+          }
+        }
+      ],
+      "outcome": "refused:malformed_wire",
+      "pointer": "/lock/profile_selections/2/definition/identity"
+    },
+    {
       "id": "accounting-identity-in-edition-definition",
       "patch": [
         {

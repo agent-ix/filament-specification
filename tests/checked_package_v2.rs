@@ -6393,11 +6393,18 @@ fn tc_233_public_schema_refuses_authored_version_domain_and_node_mutations() {
         if [
             "accounting-identity-in-definition-selections",
             "accounting-identity-in-profile-selection",
+            "accounting-identity-in-assurance-profile",
             "accounting-identity-in-edition-definition",
         ]
         .contains(&mutation["id"].as_str().unwrap_or_default())
         {
             let pointer = mutation["pointer"].as_str().expect("recorded identity pointer");
+            if mutation["id"] == "accounting-identity-in-profile-selection" {
+                assert_eq!(candidate["lock"]["profile_selections"][2]["role"], "temporal_profile");
+            }
+            if mutation["id"] == "accounting-identity-in-assurance-profile" {
+                assert_eq!(candidate["lock"]["profile_selections"][2]["role"], "assurance_profile");
+            }
             let paths = schema
                 .iter_errors(&candidate)
                 .map(|error| error.instance_path().to_string())

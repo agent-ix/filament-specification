@@ -21,8 +21,10 @@ Validate a complete checked-package/v3 fixture with the updated schema. Remove
 the root `accounting_identity` member and replace its value with
 `filament.value.accounting/v1` in separate copies. Change only
 `contract_version` to the prior format string in another copy. Finally,
-add the former root member `accounting_policy` in another copy, and change an
-existing `lock.profile_selections.items` entry to role `execution_accounting`
+add the former root member `accounting_policy` in another copy, and append
+accounting-identity definitions under both `temporal_profile` and
+`assurance_profile` roles in separate copies of `lock.profile_selections`.
+In another copy, change an existing selection to role `execution_accounting`
 with the accounting definition. Keep every other member equal in each case.
 
 ## Expected Results
@@ -32,6 +34,7 @@ with the accounting definition. Keep every other member equal in each case.
 | `filament.checked-package/v3` complete fixture | Admitted under the new accounting format. |
 | Missing or foreign root `accounting_identity` | Refused by the fixed schema binding. |
 | Former root member `accounting_policy` | Refused as `unknown_member` at `/accounting_policy`. |
+| Accounting identity in `temporal_profile` or `assurance_profile` selection | Refused as `malformed_wire` at `/lock/profile_selections/{i}/definition/identity`. |
 | Prior checked-package format string | Refused as an unknown format. |
 | `execution_accounting` in `lock.profile_selections.items` | Refused by the closed schema; the format itself identifies the one accounting. |
 
