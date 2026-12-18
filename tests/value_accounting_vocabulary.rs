@@ -279,7 +279,7 @@ fn tc_233_charge_stage_triples_keep_their_own_limits_type_and_contract() {
     }
 }
 
-#[trace("TC-2131", "FR-323-AC-58", "NFR-130")]
+#[trace("TC-2131")]
 #[test]
 fn tc_2131_continuation_envelope_is_preflight_and_has_no_new_debit() {
     let nfr = include_str!("../spec/non-functional/NFR-130-bound-saved-execution-continuations.md");
@@ -314,7 +314,6 @@ fn tc_2131_continuation_envelope_is_preflight_and_has_no_new_debit() {
 
 #[trace(
     "TC-278",
-    "FR-461-AC-5",
     "FR-461-AC-18",
     "FR-461-AC-19",
     "FR-323-AC-56",
@@ -331,6 +330,15 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     let normalized_definition = definition.split_whitespace().collect::<Vec<_>>().join(" ");
     assert!(definition.contains("Definition identity: `filament.value.accounting/v2`."));
     assert!(definition.contains("Consumers do not select or infer a policy"));
+    let call_row = definition
+        .lines()
+        .find(|line| line.starts_with("| `evaluation.call` |"))
+        .expect("evaluation.call event row");
+    assert!(
+        call_row.contains("Before binding arguments at each reached checked pure-function call."),
+        "evaluation.call is granted before argument binding"
+    );
+    assert!(!call_row.contains("After binding"));
 
     let vectors: Value = serde_json::from_slice(
         filament_specification::published_file(
@@ -400,6 +408,38 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
         "result_units",
         "projection_bytes",
     ];
+    let order = normalized_definition
+        .split_once("In field order:")
+        .expect("ScalarLimits field order")
+        .1
+        .split_once("There is no field-level default:")
+        .expect("end of ScalarLimits field-order statement")
+        .0;
+    let observed_order: Vec<_> = order.split('`').skip(1).step_by(2).collect();
+    assert_eq!(observed_order, expected_counters);
+    assert!(normalized_definition.contains(
+        "A simultaneous multi-counter grant checks counters in the field order above and reports the first unavailable counter."
+    ));
+
+    let power_section = normalized_definition
+        .split_once("### Integer power")
+        .expect("integer-power accounting rule")
+        .1
+        .split_once("## Value-dependent envelopes")
+        .expect("end of integer-power rule")
+        .0;
+    assert!(power_section.contains(
+        "The operation is ordinary only when updates are at most 256 and capacity is at most 512 bytes."
+    ));
+    assert!(power_section.contains(
+        "For each multiplication step, its `MultiplyCapacity` phase is exactly one `bulk.capacity-grant`, costing `ceil(C/512)` W; count this capacity grant once."
+    ));
+    assert!(power_section.contains(
+        "The operation's total W is the sum of these per-step capacity and compute phases; do not separately charge `ceil(sum(C)/512)`."
+    ));
+    assert_eq!(power_section.matches("updates are at most 256").count(), 1);
+    assert_eq!(power_section.matches("The operation's total W is").count(), 1);
+    assert_eq!(power_section.matches("ceil(sum(C)/512)").count(), 1);
     let limits = vectors["limits"].as_object().expect("complete v2 limits");
     assert_eq!(limits.len(), expected_counters.len());
     for counter in expected_counters {

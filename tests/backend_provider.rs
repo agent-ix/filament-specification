@@ -1277,7 +1277,7 @@ fn tc_431_kani_vectors_cover_every_table_row() {
     assert_eq!(rows, table, "one Kani vector result per table row");
 }
 
-#[trace("TC-431", "FR-331-AC-80", "FR-323-AC-57", "FR-461-AC-17")]
+#[trace("TC-431", "FR-331-AC-80", "FR-323-AC-57")]
 #[test]
 fn tc_431_accounting_stop_schema_pairs_budget_events_and_cause_fields() {
     // This verifies stop shape and counter/setting pairing, not runtime
