@@ -244,7 +244,7 @@ An unbounded `Integer` source converts only to `Integer`. No conversion to or
 from `Float32` or `Float64`, and no text-profile, enumeration, record, tuple,
 option, collection-kind or other reference conversion, is an equality conversion.
 The reference upcast row is a static retyping: it keeps the FR-204 triple,
-including the most-specific type component, has no charge point, and is also
+including the most-specific type component, emits no work event, and is also
 the only implicit subsumption admitted for arguments and bindings, apart from
 the integer widening at declared parameter and payload positions below. A reference
 downcast is never implicit and no checked downcast form is selected.
@@ -256,7 +256,7 @@ admitted `Int[..]`-to-`Decimal[..]`, `Rational[..;d,1]`-to-`Decimal[..]` or
 `Decimal[..]`-to-`Rational[..]` conversion charges the accounting decimal
 schedule for that conversion, with `scale_expansion` and `integer_bits` sized
 from operand bit lengths. Every other admitted equality conversion keeps the source
-magnitude, has no charge point and produces only the comparison value.
+magnitude, emits no work event and produces only the comparison value.
 
 ## Arithmetic operand against a bounded integer
 
@@ -329,7 +329,7 @@ declared type is `Integer`, or an `Int[lo2,hi2]` with `lo2 <= lo` and
 record it as one `filament.op.numeric.convert` application to the declared
 type, located at the argument. This is the exact class of the conversion
 classes below: every member of the source is a member of the target, so it has
-no obligation, rounding, loss or charge point. The function-call argument,
+no obligation, rounding, loss or work event. The function-call argument,
 the `union_value` payload term or the `tuple_value` position term then has
 exactly the declared type node, the exact match a package reader applies at
 each of the three positions. An argument whose type

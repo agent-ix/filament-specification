@@ -18,7 +18,7 @@ occurrence key, the proof bounds and declared domains, the trace position
 and the `backend` member, and that a non-replay request carries no `replay`
 property, per FSL ADR-013 O-25, O-26 and QC-8.
 Extend the same owning envelope case for the proposed supplied-phase and
-versioned accounting-policy amendments, binding FR-323-AC-10..16 and
+the single versioned accounting contract, binding FR-323-AC-10..16 and
 AC-55..56 without a new TC id.
 
 ## Preconditions
@@ -115,7 +115,7 @@ and additional spend must be observed, not inferred from equal Booleans.
 | RE-46 | `{file}` alone over FSL FR-1039-AC-1's `half` package (`-7 div 2` under `floor`), which holds no equality decision, with the `call` `half` | Admitted; `-4`, exit 0 | FR-323-AC-49 |
 | RE-47 | A complete `filament.native-runtime/v2` request and report; the same otherwise-valid request with the old `/v1` format string | The v2 request is admitted under the single accounting mechanism; the old format string is refused as unknown before consumption. No selector, default or legacy decoder exists. | FR-323-AC-55 |
 | RE-48 | V2 replay with W=0, exact W fit, and a one-unit-short bound; mutate one admitted input so its own typed schema is malformed | W=0 denies at the first logical event; exact fit completes; one-short denies at the first unadmitted event; malformed input refuses before consumption. No policy association or identity inference occurs. | FR-323-AC-55, FR-323-AC-56 |
-| RE-49 | A v2 logical denial, cancellation after grant k, qualification-injected denial, and physical allocation failure after one paid grant | Logical stops carry the new event descriptor and paid snapshot; cancellation reports pending event k+1 with no next charge; injected denial spends no grant; physical failure keeps its existing typed error and paid grants with no snapshot field added. | FR-323-AC-56, FR-323-AC-57 |
+| RE-49 | A v2 logical denial, cancellation after grant k, qualification-injected denial, and physical allocation failure after one paid grant | Logical stops carry the new event descriptor and paid snapshot; cancellation reports pending event k+1 with no next charge; injected denial spends no grant; physical failure keeps its existing typed error and no stop/snapshot field, then an owning-account `snapshot()` read returns all eleven consumed-counter fields with the paid grant unchanged. | FR-323-AC-56, FR-323-AC-57 |
 
 ## Expected Results
 

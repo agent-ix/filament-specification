@@ -1277,6 +1277,66 @@ fn tc_431_kani_vectors_cover_every_table_row() {
     assert_eq!(rows, table, "one Kani vector result per table row");
 }
 
+#[trace("TC-431", "FR-331-AC-80")]
+#[test]
+fn tc_431_accounting_stop_schema_pairs_budget_events_and_cause_fields() {
+    let schema = definition("DiagnosticAccountingStop");
+    let mut budget =
+        positive("linked-kani-evaluation-accounting-stop")["document"]["results"][0]
+            ["cause"]["stop"]
+            .clone();
+    assert!(schema.is_valid(&budget), "canonical budget stop is admitted");
+    let mut missing_attempted = budget.clone();
+    missing_attempted.as_object_mut().unwrap().remove("attempted");
+    assert!(
+        !schema.is_valid(&missing_attempted),
+        "budget stops require the checked attempted amount"
+    );
+
+    let mut projection_event = budget.clone();
+    projection_event["event"]["kind"] = json!("projection-retention");
+    assert!(
+        !schema.is_valid(&projection_event),
+        "projection-retention cannot name the work_units counter"
+    );
+    projection_event["counter"] = json!("projection_bytes");
+    projection_event["setting"] = json!("accounting.projection_bytes");
+    projection_event["consumed"] = json!("8");
+    projection_event["paid_snapshot"]["projection_bytes"] = json!("8");
+    assert!(
+        schema.is_valid(&projection_event),
+        "projection-retention pairs with projection_bytes"
+    );
+
+    for cause in ["cancelled", "injected-denial"] {
+        let mut non_budget = budget.clone();
+        non_budget["cause"] = json!(cause);
+        for member in [
+            "counter",
+            "configured_bound",
+            "setting",
+            "next_charge",
+            "attempted",
+            "limit",
+        ] {
+            non_budget.as_object_mut().unwrap().remove(member);
+        }
+        if cause == "cancelled" {
+            non_budget["limit"] = non_budget["consumed"].clone();
+        }
+        assert!(
+            schema.is_valid(&non_budget),
+            "{cause} stop does not require a budget counter"
+        );
+    }
+
+    budget["event"]["kind"] = json!("result-retention");
+    assert!(
+        !schema.is_valid(&budget),
+        "result-retention cannot name the work_units counter"
+    );
+}
+
 /// The item-level defects FR-290 settles per item (absent kind, unknown
 /// backend, unknown evidence kind) are admitted on the wire, while an item
 /// without `candidates` is refused before consumption.

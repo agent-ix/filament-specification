@@ -141,7 +141,7 @@ fn tc_431_diagnostic_causes_preserve_native_settings_charges_and_cancellation() 
         "type":"accounting", "accounting_identity":"filament.value.accounting/v2",
         "cause":"limit-denied", "counter":"projection_bytes",
         "configured_bound":"8", "setting":"accounting.projection_bytes",
-        "consumed":"4", "next_charge":"5",
+        "consumed":"4", "next_charge":"5", "attempted":"9",
         "event":{"kind":"projection-retention", "ordinal":"3", "kind_ordinal":"1", "route_position":"projection.field-map"},
         "paid_snapshot":paid_snapshot.clone()
     });

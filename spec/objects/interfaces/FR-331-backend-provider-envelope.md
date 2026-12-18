@@ -1753,7 +1753,7 @@ The diagnostic cause is exactly one of:
 - the closed accounting stop descriptor: fixed identity, cause, event, consumed amount, paid snapshot and the fields required by its cause arm
   for native accounting denial: the scalar counter, configured cap and
   consumed amount as `U64String`, exact denied amount as `Decimal`, and the
-  published accounting charge-point spelling. `setting` is exactly
+  accounting event kind. `setting` is exactly
   `accounting.<limit>` for the eleven scalar counters. A native evaluation
   session's `live_occurrences` denial instead names
   `evaluation.live_occurrences`, preserving that session's actual configured
@@ -1885,14 +1885,14 @@ A route requiring a logical stop that its bounded capability cannot report is
 refused before provider invocation. In particular, a provider cannot receive
 a projection-retention route unless its new response contract can represent
 the event descriptor. The provider does not run and repair or reinterpret an
-old charge-point response afterward. The full ordered event stream remains an
+obsolete per-operation charge response afterward. The full ordered event stream remains an
 owner boundary; the public stop carries the located denied or pending event,
 cause and consumed paid snapshot.
 
 Logical exhaustion is `incomplete` and carries no partial value. Physical
 allocation/backend failure retains its existing typed error without an added
-snapshot field; prior grants remain paid and the owner account remains
-readable.
+snapshot field. After failure, the owning account's `snapshot()` read returns
+the eleven consumed-counter fields with the prior committed grants unchanged.
 
 For framed provider requests, request identity includes the capability vocabulary, manifest, package, the request's `memory` selections ([FR-434](../../functional/memory/FR-434-select-memory-models-for-parallel.md)), each item's claim, extent with its proof bounds, options and limits (a `value-validity` or `operation-contract` item's `check.limits`, FR-483), each item's kind, extent classification, `requirements`, named backend and candidates, each `operation-contract` item's `correspondence` (FR-490), each `composition` item's `premises` and `assumptions` (FR-491), each temporal item's subject, `abstract_subject`, item kind, `stutter_closure`, fairness set, `max_depth`, `limits` and `smt_encoding` (FR-368), the `witness_samples` and `seed` of a state-graph item, each item's `fingerprint` and `spill_memory_ceiling_bytes` when present, and each item's symmetry declarations, partial-order selection and model-check `reductions.constraint`; the selected reduction is also recorded in the item's terminal record. A different temporal horizon or deterministic budget can produce a different result, so a result belongs to exactly one request identity; a wall-clock setting, a hybrid item's `hybrid.limits.max_solver_time` or a temporal item's `temporal.limits.max_solver_time` (FR-368 "SMT solver budgets"), is outside it. Result identity includes artifacts and results. The in-process form has no request identity and never reuses results, as specified above.
 Unknown contract versions, missing required properties, duplicate keys,
@@ -2148,7 +2148,7 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-100 | Linked operation replay uses a canonical body with a separate transcript artifact. Attempted native calls retain replay trust on refutation, parity and non-return. A same-label process origin refuses the trust member on identical result bytes. Proof, no-call replay and pre-call refusal omit trust. A source capture refusal preserves its pre-call phase and variant with no witness, and an exited-without-record variant retains its available exit code. Tool accounting appears only after proof launch. Settling dispositions carry neither generated artifacts nor result-only accounting. | Test |
 | FR-331-AC-101 | The `filament.backend-provider/v2` format uses one accounting mechanism and refuses the former `/v1` format as unknown. Request and outcome contain no policy selector; the manifest does not negotiate accounting policy. | Test (TC-431 BP-103) |
 | FR-331-AC-102 | Logical stops use the new closed event descriptor, stop cause and consumed paid snapshot. A projection-retention denial has exact event, counter, setting and no partial result; unknown event kinds and event/counter/setting inconsistencies refuse before consumption. | Test (TC-431 BP-103) |
-| FR-331-AC-103 | Logical exhaustion preserves the new accounting identity and no partial value. Physical allocation/backend failure retains its existing typed error without inventing a stop or snapshot field; earlier successful grants remain paid and the owner account remains readable. | Test (TC-431 BP-103) |
+| FR-331-AC-103 | Logical exhaustion preserves the new accounting identity and no partial value. Physical allocation/backend failure retains its existing typed error without inventing a stop or snapshot field; a subsequent owning-account `snapshot()` read returns all eleven consumed-counter fields with earlier successful grants unchanged. | Test (TC-431 BP-103) |
 
 ## Dependencies
 

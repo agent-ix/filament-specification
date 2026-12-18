@@ -81,7 +81,7 @@ package, entry, arguments, objects and accounting limits:
    the interpreter's, with the same typed cause, the same location and the
    same loss records.
 4. **Budgets.** For every accounting limit, the run is `incomplete` at the
-   same charge point and limit as the interpreter's run.
+   same accounting event descriptor and limit as the interpreter's run.
 5. **Limits.** Size and work are bounded by the caller's limits, checked
    explicitly, never by depth (FR-460); host stack exhaustion is never the
    failure. Compile work and code size are bounded by the preparation limits,
@@ -99,7 +99,7 @@ emits nothing (FR-331-AC-2).
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-306-AC-1 | The AOT and JIT backends return the interpreter's outcome, typed cause, location, loss records and `incomplete` charge point for every entry of the conformance corpus and of generated programs, consume the package's same fixed `accounting_identity` and limits, and the outcome names no backend. | Test (TC-226) |
+| FR-306-AC-1 | The AOT and JIT backends return the interpreter's outcome, typed cause, location, loss records and v2 event stop descriptor for every entry of the conformance corpus and of generated programs, consume the package's same fixed `accounting_identity` and limits, and the outcome names no backend. | Test (TC-226) |
 | FR-306-AC-2 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-3 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-4 | `--engine` outside `interpreter`, `aot` and `jit` refuses as an unknown argument (exit 20); a named backend the binary does not link refuses before any stage as unsupported (exit 21); an entry a backend cannot translate settles `unsupported` for that entry only, and no backend substitutes another. | Test (TC-226) |
@@ -108,7 +108,7 @@ emits nothing (FR-331-AC-2).
 | FR-306-AC-7 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-8 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-9 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
-| FR-306-AC-12 | `--engine gpu` and every selector outside `interpreter`, `aot` and `jit` refuse as an unknown argument before any stage; no engine is substituted. A future GPU selector is unavailable until its backend is approved and this requirement is amended. | Test (TC-226) |
+| FR-306-AC-10 | `--engine gpu` and every selector outside `interpreter`, `aot` and `jit` refuse as an unknown argument before any stage; no engine is substituted. A future GPU selector is unavailable until its backend is approved and this requirement is amended. | Test (TC-226) |
 
 ## Dependencies
 

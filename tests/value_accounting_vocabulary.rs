@@ -164,11 +164,14 @@ fn tc_233_charge_stage_triples_keep_their_own_limits_type_and_contract() {
     }
 }
 
-#[trace("TC-2131", "FR-323-AC-58")]
+#[trace("TC-2131")]
 #[test]
 fn tc_2131_continuation_envelope_is_preflight_and_has_no_new_debit() {
     let nfr = include_str!("../spec/non-functional/NFR-130-bound-saved-execution-continuations.md");
     let tc = include_str!("../spec/test-cases/TC-2131-bound-saved-execution-continuations.md");
+    let normalize = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let nfr = normalize(nfr);
+    let tc = normalize(tc);
     for required in [
         "32 bytes per admitted live occurrence",
         "256 bytes per live frame",
@@ -194,7 +197,7 @@ fn tc_2131_continuation_envelope_is_preflight_and_has_no_new_debit() {
     );
 }
 
-#[trace("FR-461-AC-18", "TC-426")]
+#[trace("FR-461-AC-18", "FR-323-AC-57", "TC-426")]
 #[test]
 fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     let definition = filament_specification::published_file(
@@ -258,6 +261,54 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     for row in rows {
         if row["id"] != "V2-OLD-FORMAT-UNKNOWN" {
             assert_eq!(row["identity"], "filament.value.accounting/v2");
+        }
+        match row["id"].as_str().expect("vector id") {
+            "V2-ZERO" | "V2-OVERFLOW" | "V2-SIMULTANEOUS-DENIAL" | "V2-CANCEL-PENDING" => {
+                let stop = row["expected"]["stop"]
+                    .as_object()
+                    .expect("closed stop object");
+                assert_eq!(stop["accounting_identity"], "filament.value.accounting/v2");
+                let event = stop["event"].as_object().expect("event descriptor");
+                assert_eq!(event.len(), 4, "event has kind, ordinals and one location");
+                assert!(event.contains_key("location") ^ event.contains_key("route_position"));
+                assert!(event["ordinal"].as_str().is_some());
+                assert!(event["kind_ordinal"].as_str().is_some());
+                let snapshot = stop["paid_snapshot"].as_object().expect("paid snapshot");
+                assert_eq!(snapshot.len(), expected_counters.len());
+                for counter in expected_counters {
+                    assert!(snapshot[counter].as_str().is_some(), "{counter}");
+                }
+                match stop["cause"].as_str().expect("stop cause") {
+                    "limit-denied" => {
+                        for member in [
+                            "counter",
+                            "configured_bound",
+                            "setting",
+                            "consumed",
+                            "next_charge",
+                            "attempted",
+                        ] {
+                            assert!(stop.contains_key(member), "budget stop carries {member}");
+                        }
+                        assert!(!stop.contains_key("limit"));
+                    }
+                    "cancelled" => {
+                        assert_eq!(stop["limit"], stop["consumed"]);
+                        for member in [
+                            "counter",
+                            "configured_bound",
+                            "setting",
+                            "next_charge",
+                            "attempted",
+                        ] {
+                            assert!(!stop.contains_key(member), "cancellation omits {member}");
+                        }
+                    }
+                    cause => panic!("unexpected vector stop cause {cause}"),
+                }
+            }
+            "V2-EXACT-FIT" | "V2-OLD-FORMAT-UNKNOWN" => {}
+            other => panic!("unexpected v2 vector {other}"),
         }
     }
     let old_format = rows
@@ -408,8 +459,9 @@ fn published_limit_kind_list_equals_the_limit_object() {
 }
 
 #[test]
-#[trace("TC-426", "FR-461-AC-11", "FR-461-AC-18")]
+#[trace("TC-426")]
 fn scalar_and_stage_limits_define_units_aggregation_defaults_and_settings() {
+    let definition = DEFINITION.split_whitespace().collect::<Vec<_>>().join(" ");
     for text in [
         "The `ScalarLimits` object has exactly eleven required fields",
         "native call boundary resolves an omitted caller limit to `u64::MAX`",
@@ -425,7 +477,7 @@ fn scalar_and_stage_limits_define_units_aggregation_defaults_and_settings() {
         "Its stage label is `model-normalization`, and settings are",
     ] {
         assert!(
-            DEFINITION.contains(text),
+            definition.contains(text),
             "single accounting contract states: {text}"
         );
     }

@@ -10,7 +10,7 @@ relationships:
 
 ## Description
 
-Verify that the `filament.backend-provider/v1` schema admits the zone
+Verify that the `filament.backend-provider/v2` schema admits the zone
 certificate's `state_graph` part of an `always possible` proof and refuses a
 malformed one. Scope: FR-418-AC-17.
 

@@ -612,7 +612,7 @@ owning operation's existing typed failure classification, with this phase
 context. No new blanket `failed` classification is selected for those causes.
 A pre-call stop SHALL yield no partial admitted value/replay agreement and
 report zero semantic evaluation consumption, with no evaluated FunctionCall
-or fabricated charge point. Replay preserves FSL's inconclusive/NoValue
+or fabricated accounting event descriptor. Replay preserves FSL's inconclusive/NoValue
 settlement for a pre-call limit and the distinct existing invalid/cancel/
 storage/capacity boundaries. Input byte/dependency/recompile refusals retain
 their existing precedence and are not wrapped as supplied-phase work.
@@ -655,7 +655,7 @@ partial value or replay agreement. Earlier actual successful helper spend
 SHALL NOT be reset/refunded; semantic evaluation consumption for a
 pre-evaluation conversion fault remains zero. A genuine evaluated fault
 retains its actual prior semantic charges instead. No mandatory evaluated
-charge_point or FunctionCall is fabricated for the pre-call fault.
+event descriptor or FunctionCall is fabricated for the pre-call fault.
 The original native typed fault serialization remains its owning reviewed
 contract, not an opaque map or newly invented cause/field here. Qualification
 of that binding is separate from preserving the fault route: inability to
@@ -885,8 +885,9 @@ using the former `/v1` string is refused as unknown format before consumption.
 The request's package, inputs, recordings and evidence are validated under
 their own typed contracts; no member presence or numeric limit value selects a
 different accounting schedule. Logical denials use the new public stop record.
-Physical failure keeps its existing typed error with no added snapshot field,
-preserves prior paid grants and leaves the owner account readable.
+Physical failure keeps its existing typed error with no added snapshot field.
+After failure, the owning account's `snapshot()` read returns the eleven
+consumed-counter fields with the prior committed grants unchanged.
 
 ## Acceptance Criteria
 
@@ -909,7 +910,7 @@ preserves prior paid grants and leaves the owner account readable.
 | FR-323-AC-15 | A request's `limits.supplied.numeric_magnitude_bits` B (published default 4096; omitted resolves to it, so omitted and stated 4096 have the same request identity and 4095 or 4097 differ) admits a supplied Integer and Rational whose value and every value-in-domain operand (3 Integer, 6 Rational) have bit length at most B, with zero counted as one bit, so B = 0 admits nothing; at the default a 4096-bit operand admits and a 4097-bit operand refuses. An operand at B+1 bits refuses by the `limit` cause with field `supplied.numeric_magnitude_bits`, `limit` B, `consumed` 0, `next_charge` and `counter` its bit length, the named `operand` and `event: value-visit`, stopping on the charged initiating event (the A or H spend includes that one event) before any comparison, with no further unit charged and zero evaluation consumption. A malformed B, a B missing from the wire object, a B above the u64 range or a B in `stage_limits` is a typed input refusal before consumption. | Test (TC-278) |
 | FR-323-AC-16 | NORM: for a nested retained type link comparison, the `type-comparison` event is charged first and then every numeric endpoint (4 Integer, 8 Rational, 4 Decimal) is checked against B by the AC-15 bit-length rule; the first endpoint over B refuses by the same `limit` cause with `event: type-comparison` and a `type-link-` `operand`, before the endpoint equality runs, and an endpoint at exactly B admits. | Test (TC-278) |
 | FR-323-AC-55 | A request using the `filament.native-runtime/v2` accounting boundary is admitted only with all eleven explicit scalar limits and the checked-package/v3 fixed root binding `accounting_identity: filament.value.accounting/v2`. The former `/v1` string and an added request-level selector are refused by the closed schema; no default or inference selects accounting. This schema test establishes wire shape only. | Test (TC-278-RE-47; tests/native_runtime_accounting_format.rs) |
-| FR-323-AC-56 | A malformed v2 request refuses before consumption. A logical denial returns `incomplete` with the closed event stop record and paid snapshot; cancellation after grant k identifies the pending event k+1 and has no next charge. A physical allocation/backend failure retains its original typed error and exposes no stop or snapshot field; the account owner can still read the unchanged paid prefix. No case resets prior grants or publishes a partial value. | Test (TC-278-RE-48..49; TC-431-AC-103) |
+| FR-323-AC-56 | A malformed v2 request refuses before consumption. A logical denial returns `incomplete` with the closed event stop record and paid snapshot; cancellation after grant k identifies the pending event k+1 and has no next charge. A physical allocation/backend failure retains its original typed error and exposes no stop or snapshot field; a subsequent owning-account `snapshot()` read returns all eleven consumed-counter fields with the previously committed paid prefix unchanged. No case resets prior grants or publishes a partial value. | Test (TC-278-RE-48..49; TC-431-AC-103) |
 | FR-323-AC-57 | Each v2 accounting stop has exactly the closed identity, cause, event descriptor, consumed amount and complete paid snapshot; the event has `kind`, global `ordinal`, `kind_ordinal`, optional paired bulk `phase`/`phase_ordinal`, and exactly one of `location` or `route_position`. A budget denial has its counter, configured bound, setting, next charge and attempted amount; cancellation has `limit` equal to consumed and no next charge; injected denial has no budget fields. Physical failures have no stop record. The snapshot contains consumed amounts, not caps, and excludes FSL route ledgers. | Test (TC-278-RE-49; TC-431-AC-102) |
 | FR-323-AC-58 | Before plan selection or host-body factory invocation, every interpreted task and registered host body declares and demonstrates its worst-case saved continuation footprint per live frame, including out-of-line backing. Missing, unverified and over-envelope declarations refuse preflight. The FSL reference envelope is 32 bytes per admitted live occurrence plus 256 bytes per live frame, with 128 frame bytes reserved for continuation metadata. Variable payloads use existing occurrence/span/bulk capacity; this adds no debit or public byte-limit stop. | Test (TC-2131; NFR-130) |
 | FR-323-AC-17 | A replay request for a proved package whose lock carries `refinement_internals`, with the member copied onto `package.lock` (and a dependency's own onto its `dependencies` entry), recompiles each refinement with its list; a spelling that resolves to no class refuses `missing_declaration`/`missing-name` in the recompile, located at `/package/lock/refinement_internals/<pointer>` for the proved package's value and at `/dependencies/<n>/refinement_internals/<pointer>` for the `n`th dependency entry's. None yields a result. | Test (TC-277) |

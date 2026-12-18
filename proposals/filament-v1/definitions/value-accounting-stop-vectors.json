@@ -22,7 +22,7 @@
       "identity": "filament.value.accounting/v2",
       "limits_override": {"work_units": "0"},
       "events": [{"event": "evaluation.call", "location": "/body/call", "delta": {"work_units": "1"}}],
-      "expected": {"status": "incomplete", "denied_event": "evaluation.call", "location": "/body/call", "counter": "work_units", "limit": "0", "consumed": "0", "next_charge": "1"}
+      "expected": {"status": "incomplete", "stop": {"accounting_identity": "filament.value.accounting/v2", "cause": "limit-denied", "counter": "work_units", "configured_bound": "0", "setting": "accounting.work_units", "consumed": "0", "next_charge": "1", "attempted": "1", "event": {"kind": "evaluation.call", "ordinal": "0", "kind_ordinal": "0", "location": "/body/call"}, "paid_snapshot": {"integer_bits": "0", "decimal_digits": "0", "scale_expansion": "0", "text_input_bytes": "0", "text_scalars": "0", "normalized_scalars": "0", "unit_edges": "0", "value_occurrences": "0", "work_units": "0", "result_units": "0", "projection_bytes": "0"}}}
     },
     {
       "id": "V2-EXACT-FIT",
@@ -42,7 +42,7 @@
         {"event": "evaluation.call", "location": "/body/call", "delta": {"work_units": "1"}},
         {"event": "evaluation.collection-visit", "location": "/body/fold/0", "delta": {"work_units": "1"}}
       ],
-      "expected": {"status": "incomplete", "paid_prefix": ["evaluation.call"], "denied_event": "evaluation.collection-visit", "location": "/body/fold/0", "counter": "work_units", "limit": "1", "consumed": "1", "next_charge": "1"}
+      "expected": {"status": "incomplete", "stop": {"accounting_identity": "filament.value.accounting/v2", "cause": "limit-denied", "counter": "work_units", "configured_bound": "1", "setting": "accounting.work_units", "consumed": "1", "next_charge": "1", "attempted": "2", "event": {"kind": "evaluation.collection-visit", "ordinal": "1", "kind_ordinal": "0", "location": "/body/fold/0"}, "paid_snapshot": {"integer_bits": "0", "decimal_digits": "0", "scale_expansion": "0", "text_input_bytes": "0", "text_scalars": "0", "normalized_scalars": "0", "unit_edges": "0", "value_occurrences": "0", "work_units": "1", "result_units": "0", "projection_bytes": "0"}}}
     },
     {
       "id": "V2-CANCEL-PENDING",
@@ -53,14 +53,14 @@
         {"event": "evaluation.collection-visit", "location": "/body/fold/0", "delta": {"work_units": "1"}}
       ],
       "cancel_after_grant": "evaluation.call",
-      "expected": {"status": "cancelled", "paid_prefix": ["evaluation.call"], "pending_event": "evaluation.collection-visit", "location": "/body/fold/0", "consumed": {"work_units": "1"}, "synthetic_debit": "0"}
+      "expected": {"status": "cancelled", "stop": {"accounting_identity": "filament.value.accounting/v2", "cause": "cancelled", "limit": "1", "consumed": "1", "event": {"kind": "evaluation.collection-visit", "ordinal": "1", "kind_ordinal": "0", "location": "/body/fold/0"}, "paid_snapshot": {"integer_bits": "0", "decimal_digits": "0", "scale_expansion": "0", "text_input_bytes": "0", "text_scalars": "0", "normalized_scalars": "0", "unit_edges": "0", "value_occurrences": "0", "work_units": "1", "result_units": "0", "projection_bytes": "0"}}}
     },
     {
       "id": "V2-SIMULTANEOUS-DENIAL",
       "identity": "filament.value.accounting/v2",
       "limits_override": {"integer_bits": "1", "work_units": "0"},
       "events": [{"event": "evaluation.span", "location": "/body/integer-multiply", "delta": {"integer_bits": "2", "work_units": "1"}}],
-      "expected": {"status": "incomplete", "denied_event": "evaluation.span", "location": "/body/integer-multiply", "counter": "integer_bits", "limit": "1", "consumed": "0", "next_charge": "2", "also_exceeded": ["work_units"], "precedence": "ScalarLimits field order"}
+      "expected": {"status": "incomplete", "stop": {"accounting_identity": "filament.value.accounting/v2", "cause": "limit-denied", "counter": "integer_bits", "configured_bound": "1", "setting": "accounting.integer_bits", "consumed": "0", "next_charge": "2", "attempted": "2", "event": {"kind": "evaluation.span", "ordinal": "0", "kind_ordinal": "0", "location": "/body/integer-multiply"}, "paid_snapshot": {"integer_bits": "0", "decimal_digits": "0", "scale_expansion": "0", "text_input_bytes": "0", "text_scalars": "0", "normalized_scalars": "0", "unit_edges": "0", "value_occurrences": "0", "work_units": "0", "result_units": "0", "projection_bytes": "0"}}, "precedence": "ScalarLimits field order"}
     },
     {
       "id": "V2-OLD-FORMAT-UNKNOWN",

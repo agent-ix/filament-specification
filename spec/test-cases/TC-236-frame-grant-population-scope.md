@@ -59,10 +59,13 @@ frame grants only `modifies: [T0/f]`. Run one invocation whose sole change is
 a write of `f3` on one `T3` object, so the walk follows `k = 3` `redefines`
 links (`f3` to `f2`, `f2` to `f1`, `f1` to `f`). With `work_units` limited to
 4, expect the write permitted, with exactly one `frame.write` and three
-`frame.redefines-link` charges and `work_units` consumed 4. With `work_units`
-limited to 3, expect `incomplete { limit_kind: work_units, limit: 3,
-consumed: 3, next_charge: 1, charge_point: frame.redefines-link }` and no
-frame verdict.
+`reference.frame-redefines-link` event grants and `work_units` consumed 4.
+With `work_units` limited to 3, expect `incomplete` with the complete v2
+`limit-denied` stop descriptor: fixed accounting identity, counter
+`work_units`, bound 3, setting `accounting.work_units`, consumed 3, next charge
+1, attempted 4, the denied `reference.frame-redefines-link` event with its
+global and kind ordinals and owning route position, plus the full paid snapshot;
+no frame verdict is published.
 
 Vector 6 (`modifies` naming a relationship): over a model with the relationship
 `Pump/housing` between `Pump` and `Tank`, an operation whose frame `modifies`

@@ -18,6 +18,8 @@ fn native_runtime_v2_has_one_closed_accounting_format() {
     assert_eq!(schema["$id"], "urn:filament:native-runtime:v2");
 
     let vectors: Value = serde_json::from_str(VECTORS).expect("vector JSON");
+    assert_eq!(vectors["format"], "filament.native-runtime/v2");
+    assert_eq!(vectors["schema"], "native-runtime-v2.schema.json");
     let positive = vectors["positive"].clone();
     assert!(
         validator.is_valid(&positive),
@@ -37,11 +39,11 @@ fn native_runtime_v2_has_one_closed_accounting_format() {
     old["contract_version"] = vectors["former_format"].clone();
     assert!(!validator.is_valid(&old), "former format has no fallback");
 
-    let mut selector = positive.clone();
-    selector["accounting_policy"] = json!("filament.value.accounting/v1");
+    let mut extra_policy_member = positive.clone();
+    extra_policy_member["accounting_policy"] = json!("filament.value.accounting/v1");
     assert!(
-        !validator.is_valid(&selector),
-        "request has no policy selector"
+        !validator.is_valid(&extra_policy_member),
+        "unknown extra request member is refused"
     );
 
     let mut no_binding = positive.clone();
@@ -53,6 +55,17 @@ fn native_runtime_v2_has_one_closed_accounting_format() {
         !validator.is_valid(&no_binding),
         "package binding is required"
     );
+    for foreign in [
+        "filament.value.accounting/v1",
+        "filament.value.accounting/v3",
+    ] {
+        let mut foreign_binding = positive.clone();
+        foreign_binding["package"]["accounting_identity"] = json!(foreign);
+        assert!(
+            !validator.is_valid(&foreign_binding),
+            "foreign package identity {foreign} is refused"
+        );
+    }
 
     let mut partial_limits = positive;
     partial_limits["limits"]["accounting"]
