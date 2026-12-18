@@ -29,6 +29,22 @@ and caller reports to succeed and independently confirm `(0,1)` is reachable
 under the caller's checked domains and premises. The aggregate must withhold
 caller proof credit specifically for the missing joint coverage.
 
+Keep that free-function control, and add a bound-method control with a relevant
+receiver pre-state. For example, use a stateful `Gate { enabled: bool }` and a
+bound method `matches(&self, a: bool, b: bool) -> bool`, with checked premise
+`self.enabled == (a == b)`, postcondition `result == (a == b)`, and a body that
+returns `self.enabled`. The contract proof's admitted tuples are
+`(enabled, a, b) = (true, false, false)`, `(false, false, true)`,
+`(false, true, false)`, and `(true, true, true)`: each of the receiver
+pre-state, `a`, and `b` still has both Boolean values in the proof domain. The
+caller can reach `(true, false, true)`, which the relational premise excludes.
+Require the raw bound-method contract proof and caller report entries to
+succeed, and independently show that the caller's checked domains and premises
+reach `(enabled=true, a=false, b=true)`. The aggregate must withhold caller
+proof credit specifically because that joint receiver/pre-state and argument
+tuple is absent from the proof domain, not because a raw report failed or an
+identity did not match.
+
 In a second healthy, otherwise complete run-set evidence record, replace only
 the current successful contract result with an otherwise matching successful
 contract result from another invocation. Keep the current successful caller
@@ -56,10 +72,13 @@ results are present and successful in the same invocation and their checked
 package/source lock, declaration, contract occurrence, exact generated
 contract artifact identity, caller/call-site, signature, Rust target and
 generated identities match, and the contract proof covers the complete joint
-reachable valuation set. The relationally narrowed run has successful raw
-contract and caller reports but receives no credit because `(0,1)` is outside
-the proof premise. The wrong-body raw report shows a failed contract harness
-and a successful caller harness before aggregation. The selected-caller run,
+reachable valuation set. Both relational controls have successful raw
+contract and caller reports but receive no credit because their excluded joint
+tuples are caller-reachable: `(0,1)` for the free function and
+`(enabled=true, a=false, b=true)` for the bound method. The bound-method
+control's proof domain still covers both values of each receiver/argument
+marginal. The wrong-body raw report shows a failed contract harness and a
+successful caller harness before aggregation. The selected-caller run,
 cross-invocation substitution, generated-contract mutation and each malformed
 report mutation withhold caller proof credit; the stale substitution is tested
 inside an otherwise complete paired run, not a caller-only run.
