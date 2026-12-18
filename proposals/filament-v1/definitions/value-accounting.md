@@ -334,7 +334,7 @@ partial value. The paid snapshot remains readable from the account/session.
 Do not invent a stop record or roll back earlier grants. Location encoding,
 route vocabulary/position encoding and bounded physical-allocation error
 representation remain with their owning boundaries. This is the sole live
-accounting schedule; the former charge-point schedule has no reader or
+accounting schedule; the former per-operation charge schedule has no reader or
 fallback.
 
 ## Remaining owning-boundary open points
