@@ -98,10 +98,9 @@ is evaluated. Otherwise the `case` evaluates the arm whose member matches the
 scrutinee value's active member, binds that member's payload positionally to
 the arm's bound identifiers exactly as a union value's payload is read under
 FR-143, and evaluates that arm's body, whose outcome is the `case`
-expression's outcome. Selecting the arm and binding its payload make no
-`filament.value.accounting/v2` charge: a `case` charges exactly its scrutinee's
-charges and then its selected arm body's charges, and an unselected arm body
-is neither evaluated nor charged.
+expression's outcome. Selecting the arm and binding its payload emit no event:
+the `case` emits only events from evaluating its scrutinee and selected arm
+body, and an unselected arm body is neither evaluated nor charged.
 
 ## Case result type
 

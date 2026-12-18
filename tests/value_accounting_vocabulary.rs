@@ -313,9 +313,11 @@ fn tc_2131_continuation_envelope_is_preflight_and_has_no_new_debit() {
 }
 
 #[trace(
+    "TC-278",
     "FR-461-AC-5",
     "FR-461-AC-18",
     "FR-461-AC-19",
+    "FR-323-AC-56",
     "FR-323-AC-57",
     "TC-426"
 )]
@@ -373,7 +375,10 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     assert_eq!(normalized_definition.matches("ceil(sum(C)/512)").count(), 1);
     assert!(normalized_definition.contains("do not separately charge `ceil(sum(C)/512)`"));
     assert_eq!(power["status"], "provisional-not-ratified");
-    assert_eq!(power["ratification_authority"], "STD-794 in FSpec PR #1126; proposal remains provisional until its final review approves it");
+    assert_eq!(power["ratification_authority"], "STD-794 (FSpec PR #1126)");
+    assert!(normalized_definition.contains(
+        "provisional pending a ratification disposition on ticket STD-794 (FSpec PR #1126); STD-794 is its named ratification authority"
+    ));
     assert_eq!(power["post_value"]["optional_S"]["counter"], "value_occurrences");
     assert_eq!(power["post_value"]["optional_S"]["attempted"], "3");
     assert_eq!(power["post_value"]["result_retention_R"], "1");
@@ -584,6 +589,9 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
         ])
     );
     assert_eq!(power["pre_kernel"]["work_units"], "0");
+    assert!(normalized_definition.contains(
+        "The initial S grant is the existing `evaluation.span` at the integer-power body root"
+    ));
     assert_eq!(
         power["pre_kernel"]["size_denial_precedes_work_and_allocation"],
         true

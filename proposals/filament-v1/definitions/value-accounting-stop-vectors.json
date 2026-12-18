@@ -71,7 +71,7 @@
   ],
   "integer_power_provisional": {
     "status": "provisional-not-ratified",
-    "ratification_authority": "STD-794 in FSpec PR #1126; proposal remains provisional until its final review approves it",
+    "ratification_authority": "STD-794 (FSpec PR #1126)",
     "contract": "Integer power schedule proposal for STD-794 review; it adds no event kind.",
     "independence": "Worked values are hand-derived from the provisional formula, not generated from an implementation under test.",
     "events": ["evaluation.span", "bulk.capacity-grant", "bulk.compute-grant", "result-retention"],

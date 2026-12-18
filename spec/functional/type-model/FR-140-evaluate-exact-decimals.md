@@ -112,7 +112,7 @@ An explicit conversion of a `Rational[n1,n2;d1,d2]` value with `d2 > 1`, reduced
 `n/d`, into `Decimal[c1,c2;s1,s2;m]` is exactly the division of `(n, 0)` by
 `(d, 0)` into target scale `T = s2` under mode `m`: `N = n × 10^T`, `D = d`, the
 same rounding step, `DecimalLoss` (whose exact value is `n/d`) and membership
-rule, and the accounting decimal division schedule. A rational source whose
+rule, using the same exact decimal-division and rounding semantics. A rational source whose
 denominator bound is one converts exactly as the integer `n`. The rounding
 conversion is lossy, so FR-149 never admits it as an equality conversion. FR-149
 classifies it, and every decimal-to-decimal conversion to a smaller maximum

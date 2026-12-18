@@ -185,8 +185,9 @@ Capacity0, Init0, Cross0 (256), Cross1 (144), Finish0.
 
 ### Integer power (provisional schedule proposal)
 
-This integer-power schedule is provisional pending final review on STD-794
-(FSpec PR #1126); that ticket is its ratification authority. It uses only the existing `evaluation.span`,
+This integer-power schedule is provisional pending a ratification disposition
+on ticket STD-794 (FSpec PR #1126); STD-794 is its named ratification authority.
+It uses only the existing `evaluation.span`,
 `bulk.capacity-grant`, `bulk.compute-grant` and `result-retention` event kinds.
 The span grant covers routine and non-bulk kernel work; those paths add no
 separate W debit.
@@ -207,7 +208,8 @@ resolves to one bit length. Precision or arithmetic overflow, or
 an exponent whose magnitude is wider than u64, returns `SizeOverflow` before
 work or allocation.
 
-The initial S grant sets `integer_bits` to `power_product_bits(x,e)` and
+The initial S grant is the existing `evaluation.span` at the integer-power
+body root. It sets `integer_bits` to `power_product_bits(x,e)` and
 `value_occurrences` to 2, with W=0. This grant precedes any work grant or
 allocation, so an oversized result is denied before either. A result-domain
 membership check applies only when the caller supplies a bounded integer
