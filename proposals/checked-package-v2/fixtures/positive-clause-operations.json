@@ -4371,6 +4371,9 @@
           "abstraction_relation",
           {
             "node": 10
+          },
+          {
+            "node": 6
           }
         ]
       },
