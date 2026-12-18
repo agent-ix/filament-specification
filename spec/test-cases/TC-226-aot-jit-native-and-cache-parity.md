@@ -29,6 +29,10 @@ Compares AOT and JIT runs with the interpreter. Planned.
 | EB-08 | Withdrawn: it existed only for the result cache, which is removed | Withdrawn | FR-306-AC-7, FR-331-AC-38 |
 | EB-09 | Withdrawn: it existed only for the result cache, which is removed | Withdrawn | FR-306-AC-8 |
 | EB-10 | Withdrawn: it existed only for the result cache, which is removed | Withdrawn | FR-306-AC-9 |
+| EB-11 | A checked package with two selected entries: the AOT generator supports the first and does not support a construct used by the second | The supported entry has an artifact; the unsupported entry settles `unsupported` with no artifact or checkpoint; the interpreter and any other backend are not invoked as substitutes | FR-306-AC-10 |
+| EB-12 | One checked expression node used at two source occurrences in an entry, plus an occurrence in another selected entry | Each emitted checkpoint binds to its exact FR-322 source-map occurrence; repeated node identity does not collapse occurrences, and no checkpoint names an occurrence from another entry or package | FR-306-AC-10 |
+| EB-13 | Generate the same selected entry twice with the same checked package, generator/toolchain identity, target, ABI and preparation settings; then present the artifact to a checked package with a mismatched ABI but the same entry name | The two artifact and checkpoint byte sequences match; the mismatched ABI is rejected as a typed preparation failure before the entry begins execution | FR-306-AC-11 |
+| EB-14 | A supported AOT entry whose selected accounting limit denies the next logical charge at a generated checkpoint | AOT and interpreter both return `incomplete` with the same typed cause, source occurrence, limit, setting and charged prefix; no later checkpoint is charged | FR-306-AC-12 |
 
 ## Expected Results
 

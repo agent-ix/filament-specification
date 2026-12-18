@@ -17,6 +17,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-331
     type: references
+  - target: ix://agent-ix/filament-specification/FR-322
+    type: references
   - target: ix://agent-ix/filament-specification/FR-290
     type: references
   - target: ix://agent-ix/filament-specification/FR-305
@@ -88,6 +90,23 @@ The outcome carries no member naming the backend that ran. Code generation
 negotiates per node before emission, and an item not settled `supported`
 emits nothing (FR-331-AC-2).
 
+For AOT, capability negotiation is performed for each selected entry against
+the exact checked package before that entry's artifact is emitted. The
+negotiation result is entry-scoped: an unsupported entry settles
+`unsupported`, emits no executable artifact or checkpoint, and does not cause
+another backend to run. A supported sibling entry may still produce its own
+artifact. Every emitted accounting checkpoint is bound to the exact checked
+package source occurrence in FR-322's source map. Distinct source occurrences
+of a shared expression remain distinct checkpoints; an occurrence from another
+entry or package cannot be used for the binding.
+
+An AOT artifact is bound to the checked-package ABI for which it was prepared.
+Before executing any entry, the AOT backend checks the artifact ABI against
+the selected checked package and refuses a mismatch as a typed preparation
+failure. Repeating AOT generation with the same checked package, selected
+entries, generator and toolchain identity, target, ABI, and preparation
+settings produces byte-identical artifacts and checkpoint bindings.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -101,6 +120,9 @@ emits nothing (FR-331-AC-2).
 | FR-306-AC-7 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-8 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-9 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
+| FR-306-AC-10 | Before emitting each selected AOT entry, the generator negotiates its capability against the exact checked package. An unsupported entry settles `unsupported` with no artifact or checkpoint and no backend substitution; supported siblings remain independently available. Every emitted accounting checkpoint is bound to its exact FR-322 checked-package source occurrence, with distinct occurrences kept distinct and no cross-entry or cross-package binding. | Test (TC-226) |
+| FR-306-AC-11 | For the same checked package, selected entries, generator and toolchain identity, target, ABI and preparation settings, repeated AOT generation produces byte-identical artifacts and checkpoint bindings. The AOT backend rejects an artifact whose ABI does not match the selected checked package as a typed preparation failure before executing any entry. | Test (TC-226) |
+| FR-306-AC-12 | For a supported AOT entry and an accounting limit that denies the next logical charge at a generated checkpoint, AOT returns the interpreter's same `incomplete` outcome, typed cause, source occurrence, limit, setting and charged prefix; no later checkpoint is charged. | Test (TC-226) |
 
 ## Dependencies
 
