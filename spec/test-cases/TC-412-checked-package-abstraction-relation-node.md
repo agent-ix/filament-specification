@@ -17,9 +17,10 @@ relationships:
 
 Read `correspondence`/`abstraction_relation` nodes against the published
 schema and the FR-451 reader order, and confirm that the node carries every
-binding, preserves an optional object identity projection, projects
-relationship endpoints and ordered positions, and keys a frame binding by
-its operation key. For the population-target vectors, use the P7/P8 population node
+binding, preserves an optional object identity projection and the relationship
+endpoint/position selectors, and keys a frame binding by its operation key.
+This case checks only the source-to-carrier and checked-package reader
+contract. For the population-target vectors, use the P7/P8 population node
 identity vectors from `proposals/checked-package-v2/model-owner-form-vectors.json`
 as the relation entries' targets.
 
@@ -85,7 +86,7 @@ and operand slots so the reader reaches the check under test.
 | AN-29 | Reverse the two entries without changing either mapping | The reader refuses `invalid_semantic_graph` at the order check. |
 | AN-30 | Use a scalar Rational view with empty members and no record mapping | The reader preserves the scalar view and its existing capability checks. |
 | AN-31 | Use signed 8-bit fields. Select a backend that can draw `1/2` and `2/4` but cannot draw `63/126`. | All 63 pairs `k/(2k)` for k from 1 through 63 must be covered. The backend reports a named capability refusal identifying incomplete Rational pair coverage before generation and emits no harness. Emitting a harness on the smaller set fails this case. |
-| AN-32 | A prior `abstraction_relation` body with only the required `term`, `objects`, `populations` and `frames` members | Schema and reader admit it unchanged, with no relationship binding; any item requiring a relationship still receives FR-353's scoped unbound refusal |
+| AN-32 | A prior `abstraction_relation` body with only the required `term`, `objects`, `populations` and `frames` members | Schema and reader admit it unchanged, with no relationship binding |
 | AN-33 | An object entry with `identity: {field: "key"}` and one with `identity` absent | The reader preserves `key` exactly; absence does not synthesize a field from `rust_type`, a business field or collection position |
 | AN-34 | A relationship entry targeting a declared FR-322 `relation`/`relationship` node, with direct endpoint fields and nullable position selectors agreeing with FR-152 | Admitted; the target is a dependency and relationships are ordered by target node id; reversing canonical order refuses `invalid_semantic_graph` |
 | AN-35 | Relationship row with a missing target dependency, wrong target kind, missing ordered-end position, extra unordered-end position, or endpoint positions swapped relative to the declaration | Each refuses at the first applicable FR-451 check with its specified dependency, target-kind or FR-152 position refusal; Rust field spelling is not used to infer endpoint meaning |

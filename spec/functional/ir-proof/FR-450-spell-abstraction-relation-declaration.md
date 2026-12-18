@@ -173,16 +173,18 @@ identity key is exactly the FR-204 tuple (`universe`, `type`,
 generalization-component universe, the type is the checked population
 member's most-specific effective type identity, and `object_identity` is the
 exact value of this field. Identity is independent of population membership.
-Equal tuples in different populations denote the same object and their bound
-field projections SHALL agree; a conflicting projection refuses
+Equal tuples in different populations denote the same object and population
+memberships may overlap; their bound field projections SHALL agree. A
+conflicting projection refuses
 `invalid_runtime_input`/`conflicting-identity` and names both population
-members and the differing projection. An exact duplicate member in one
-population collapses to one member when every bound projection agrees;
-inconsistent duplicate projections refuse
-`invalid_runtime_input`/`conflicting-identity`. Distinct admitted tuples
-denote distinct objects. A candidate with equal universe and object_identity
-but a different type is not admitted as another object: it refuses
-`invalid_runtime_input`/`conflicting-identity` under FR-204-AC-5.
+members and the differing projection. At population admission, repeating the
+same tuple within one population refuses
+`invalid_runtime_input`/`duplicate_object` under FR-011, even when every
+bound projection agrees. Distinct admitted tuples denote
+distinct objects. A candidate with equal universe and object_identity but a
+different type is not admitted as another object: it refuses
+`invalid_runtime_input`/`conflicting-identity` under FR-204-AC-5. FR-353 owns
+these model identity and cross-population projection semantics.
 A required identity field that is absent refuses only the item that reads
 that reference with `missing_declaration`/`missing-name`, naming the object
 type and identity member. A finite identity-key domain needed to draw keys

@@ -17,13 +17,11 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-013
     type: references
-  - target: ix://agent-ix/filament-specification/FR-450
-    type: references
-  - target: ix://agent-ix/filament-specification/FR-451
-    type: references
   - target: ix://agent-ix/filament-specification/FR-322
     type: references
   - target: ix://agent-ix/filament-specification/FR-152
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-011
     type: references
   - target: ix://agent-ix/filament-specification/FR-204
     type: references
@@ -107,15 +105,16 @@ the key field supplies the exact nonempty UTF-8 `object_identity`. Population
 membership is not part of the key. A Rust pointer, collection position or
 ordinary business field is never a substitute. The key remains stable for the
 object's lifetime. The same tuple in different populations denotes one
-object; all bound field projections of that object SHALL agree across those
-populations. An inconsistent projection refuses
+object; population memberships may overlap, and all bound field projections
+of that object SHALL agree across those populations. An inconsistent
+cross-population projection refuses
 `invalid_runtime_input`/`conflicting-identity` and names both members and the
-differing projection. An exact duplicate tuple in one population collapses to
-one set member when every bound projection agrees; inconsistent duplicate
-projections refuse `invalid_runtime_input`/`conflicting-identity`. Distinct
-admitted tuples denote distinct objects. A candidate with equal universe and
-object_identity but a different type is not admitted as another object: it
-refuses `invalid_runtime_input`/`conflicting-identity` under FR-204-AC-5. A
+differing projection. Within one population, repeated object identities
+refuse `invalid_runtime_input`/`duplicate_object` under FR-011-AC-1, including
+when their field projections agree. Distinct admitted tuples denote distinct
+objects. A candidate with equal universe and object_identity but a different
+type is not admitted as another object: it refuses
+`invalid_runtime_input`/`conflicting-identity` under FR-204-AC-5. A
 missing key binding refuses the referencing item alone. If a backend draws
 object keys and has no finite
 key domain from the checked package or request, it refuses `requires-bound`
@@ -216,6 +215,7 @@ integer fields is checked under
 | FR-353-AC-8 | For V admitting only reduced numerator 1 and denominator 2, the harness admits both `1/2` and `2/4` and rule equality holds between them. A frame requiring both members unchanged fails on that transition. Results `1/3`, `1/0` and `-1/-2` violate the declared type. A backend unable to cover all admitted pairs refuses by capability before emitting a harness. | Test (TC-412) |
 | FR-353-AC-9 | The checked package carries the identity selector's authored direct Rust field spelling unchanged when present and omits it when the source omits it; the field is not inferred from row order or business meaning. Existing checked-package/v2 bodies without the selector remain valid. | Test (TC-412) |
 | FR-353-AC-10 | The checked package carries each relationship binding's selected relationship target, collection path, source and target field selectors, and exactly the nullable position selectors required by FR-152. It preserves the authored binding and canonical target ordering; it does not define Rust collection element evaluation. | Test (TC-412) |
+| FR-353-AC-11 | Two populations may contain the same FR-204 identity tuple and denote the same object; all bound state-field projections for that tuple agree across the population memberships. An inconsistent projection refuses `invalid_runtime_input`/`conflicting-identity` naming both members and the field. Repeating one tuple within a population refuses `invalid_runtime_input`/`duplicate_object`, even if the projections agree. Equal universe and object identity with different most-specific types refuse `invalid_runtime_input`/`conflicting-identity` under FR-204-AC-5. | Test (TC-990) |
 
 ## Dependencies
 
@@ -237,6 +237,8 @@ integer fields is checked under
   relationship endpoint, direction, multiplicity and ordering semantics.
 - [FR-204](../../objects/foundation/FR-204-declared-object-identity.md)
   defines object identity equality and its conflicting-identity refusal.
+- [FR-011](../foundation/FR-011-validate-populations.md) requires duplicate
+  object identities in one population to refuse with `duplicate_object`.
 - [FR-196](FR-196-generate-kani-contracts.md) and
   [FR-350](FR-350-emit-verus-contracts.md) are the two generation paths that
   consume this relation and refuse in its absence.
