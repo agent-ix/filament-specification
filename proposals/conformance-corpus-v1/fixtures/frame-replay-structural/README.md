@@ -28,5 +28,7 @@ must run the published raw bytes through their original strict intake.
 Similarly, pair collisions, independent selection, row/document binding,
 duplicate package identities, caller denial, cancellation, differing claimed
 changes and Verdicts/NoValue require the owning semantic intake/executor.
-The [captured frame replay vectors](../frame-replay-captured/README.md)
-exercise the public CLI with the actual backend capture.
+The [captured frame replay vectors](../frame-replay-captured/README.md) retain
+historical `/1` CLI artifacts as provenance only. They do not establish a
+`/2` CLI outcome or backend replay validity. These structural examples do not
+use that capture or exercise the public CLI.

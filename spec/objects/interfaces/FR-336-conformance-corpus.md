@@ -308,6 +308,8 @@ accounting contract; it does not select or negotiate accounting. The corpus publ
 The corpus schema admits only `native-frame-replay/2`: it refuses
 `native-frame-replay/1` and `native-replay/1` format values for this frame
 request. It SHALL NOT widen the generic `native-replay/1` function entry.
+Schema admission SHALL NOT run a backend or establish replay validity; the
+Driver's retained-frame intake owns semantic association and dispatch.
 R is the existing `$defs.ReplayRequest` mapping, restricted to:
 
 ```json
@@ -394,7 +396,8 @@ A matching pair passes this comparison; changing only E's operation refuses.
 R accounting limits correspond to E run limits. Witness comparison preserves
 admitted transcript bytes; Input comparison preserves ordered parameter keys
 and values. A mismatch refuses rather than selecting, inferring, filling or
-regenerating one side. R's stage/supplied limits stay R-owned. Only after
+regenerating one side. On such a refusal, the intake SHALL NOT dispatch, run a
+backend or regenerate a packet. R's stage/supplied limits stay R-owned. Only after
 these collision checks SHALL existing bounds admission deny requested stage
 or accounting budgets exceeding effective caller bounds with its typed owner
 failure. Bounded intake comes first: an early byte/read denial stops without
