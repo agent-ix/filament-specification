@@ -46,24 +46,30 @@ fn native_runtime_v2_has_one_closed_accounting_format() {
         "unknown extra request member is refused"
     );
 
-    let mut no_binding = positive.clone();
-    no_binding["package"]
-        .as_object_mut()
-        .unwrap()
-        .remove("accounting_identity");
-    assert!(
-        !validator.is_valid(&no_binding),
-        "package binding is required"
-    );
-    for foreign in [
-        "filament.value.accounting/v1",
-        "filament.value.accounting/v3",
-    ] {
-        let mut foreign_binding = positive.clone();
-        foreign_binding["package"]["accounting_identity"] = json!(foreign);
+    for refusal in vectors["checked_package_binding_refusals"]
+        .as_array()
+        .expect("nested checked-package refusal vectors")
+    {
+        let mut candidate = positive.clone();
+        let pointer = refusal["pointer"].as_str().expect("mutation pointer");
+        if refusal["remove"].as_bool() == Some(true) {
+            let (parent, member) = pointer.rsplit_once('/').expect("member pointer");
+            candidate
+                .pointer_mut(parent)
+                .and_then(Value::as_object_mut)
+                .expect("package reference object")
+                .remove(member)
+                .expect("binding member exists");
+        } else {
+            *candidate
+                .pointer_mut(pointer)
+                .expect("binding pointer exists") = refusal["replacement"].clone();
+        }
+        assert_eq!(refusal["outcome"], "refused:malformed_wire");
         assert!(
-            !validator.is_valid(&foreign_binding),
-            "foreign package identity {foreign} is refused"
+            !validator.is_valid(&candidate),
+            "{} is refused by the native-runtime v2 schema",
+            refusal["id"]
         );
     }
 

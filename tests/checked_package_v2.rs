@@ -6322,34 +6322,51 @@ fn tc_233_schema_names_every_fr208_systems_meaning_as_a_model_semantic_form() {
     );
 }
 
-#[trace("TC-233", "FR-322-AC-13")]
+#[trace("TC-233", "TC-2130", "FR-322-AC-13", "FR-322-AC-684")]
 #[test]
 fn tc_233_public_schema_refuses_authored_version_domain_and_node_mutations() {
     let schema = jsonschema::validator_for(&parsed_fixture(SCHEMA)).expect("I04 schema is valid");
+    let operation_catalog: Value = serde_json::from_str(OPERATION_CATALOG).expect("operation catalog JSON");
+    let strict_reader_admits = |candidate: &Value| {
+        schema.is_valid(candidate) && read_package_semantics(candidate, &operation_catalog).is_ok()
+    };
     let adverse = parsed_fixture(ADVERSE);
     for mutation in adverse["structural_mutations"]
         .as_array()
         .expect("adverse mutations are an array")
     {
         let mut candidate = parsed_fixture(POSITIVE_ALL_FAMILIES);
-        let pointer = mutation["pointer"]
-            .as_str()
-            .expect("mutation pointer is a string");
-        if mutation["remove"].as_bool() == Some(true) {
-            let (parent, member) = pointer.rsplit_once('/').expect("member pointer");
-            candidate
-                .pointer_mut(parent)
-                .and_then(Value::as_object_mut)
-                .expect("mutation parent is an object")
-                .remove(member)
-                .expect("mutation member exists");
+        if mutation["patch"].is_array() {
+            candidate = operand_slots::patched(
+                &candidate,
+                mutation["patch"].as_array().expect("mutation patch"),
+                apply_json_patch,
+            );
         } else {
-            *candidate.pointer_mut(pointer).expect("mutation pointer exists") =
-                mutation["replacement"].clone();
+            let pointer = mutation["pointer"]
+                .as_str()
+                .expect("mutation pointer is a string");
+            if mutation["remove"].as_bool() == Some(true) {
+                let (parent, member) = pointer.rsplit_once('/').expect("member pointer");
+                candidate
+                    .pointer_mut(parent)
+                    .and_then(Value::as_object_mut)
+                    .expect("mutation parent is an object")
+                    .remove(member)
+                    .expect("mutation member exists");
+            } else {
+                *candidate.pointer_mut(pointer).expect("mutation pointer exists") =
+                    mutation["replacement"].clone();
+            }
         }
         assert!(
             !schema.is_valid(&candidate),
             "{} must fail the public schema",
+            mutation["id"].as_str().expect("mutation id is a string")
+        );
+        assert!(
+            !strict_reader_admits(&candidate),
+            "{} must fail the schema-gated checked-package reader",
             mutation["id"].as_str().expect("mutation id is a string")
         );
     }

@@ -19,6 +19,34 @@
       "outcome": "refused:malformed_wire"
     },
     {
+      "id": "former-root-accounting-policy-member",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/accounting_policy",
+          "value": "filament.value.accounting/v2"
+        }
+      ],
+      "outcome": "refused:malformed_wire"
+    },
+    {
+      "id": "execution-accounting-lock-row",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/lock/profile_selections/-",
+          "value": {
+            "role": "execution_accounting",
+            "definition": {
+              "authority": "agent-ix",
+              "identity": "filament.value.accounting/v2"
+            }
+          }
+        }
+      ],
+      "outcome": "refused:malformed_wire"
+    },
+    {
       "id": "unknown-semantic-node-tag",
       "pointer": "/semantic_graph/nodes/0/node_tag",
       "replacement": "future_node",

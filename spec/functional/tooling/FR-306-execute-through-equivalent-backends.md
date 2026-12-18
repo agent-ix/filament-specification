@@ -108,7 +108,6 @@ emits nothing (FR-331-AC-2).
 | FR-306-AC-7 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-8 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-9 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
-| FR-306-AC-10 | `--engine gpu` and every selector outside `interpreter`, `aot` and `jit` refuse as an unknown argument before any stage; no engine is substituted. A future GPU selector is unavailable until its backend is approved and this requirement is amended. | Test (TC-226) |
 
 ## Dependencies
 

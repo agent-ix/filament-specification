@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 const SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
 
 #[test]
-#[trace("TC-2130", "FR-322-AC-684")]
+#[trace("TC-2130", "FR-322-AC-684", "FR-306-AC-1")]
 fn checked_package_uses_one_accounting_format_without_policy_selection() {
     let schema: Value = serde_json::from_str(SCHEMA).expect("valid checked-package schema");
     let _compiled = validator_for(&schema).expect("checked-package schema compiles");
