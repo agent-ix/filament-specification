@@ -135,6 +135,12 @@
         "expected": {"status": "incomplete", "integer_bits": "64", "bounded_domain_membership": true, "optional_S": {"counter": "value_occurrences", "configured_bound": "2", "consumed": "2", "next_charge": "1", "attempted": "3"}, "stop": {"accounting_identity": "filament.value.accounting/v2", "cause": "limit-denied", "counter": "value_occurrences", "configured_bound": "2", "setting": "accounting.value_occurrences", "consumed": "2", "next_charge": "1", "attempted": "3", "event": {"kind": "evaluation.span", "ordinal": "1", "kind_ordinal": "1", "location": "/body/integer-power/result-domain"}, "paid_snapshot": {"integer_bits": "64", "decimal_digits": "0", "scale_expansion": "0", "text_input_bytes": "0", "text_scalars": "0", "normalized_scalars": "0", "unit_edges": "0", "value_occurrences": "2", "work_units": "1", "result_units": "0", "projection_bytes": "0"}}}
       },
       {
+        "id": "IP-BASE0-E5-ZERO-RESULT",
+        "base": "0",
+        "exponent": "5",
+        "expected": {"integer_bits": "1", "updates": "0", "bulk": false, "work_units": "0"}
+      },
+      {
         "id": "IP-BASE30-E19-BULK-BOUNDARY",
         "base": "1073741823",
         "exponent": "19",

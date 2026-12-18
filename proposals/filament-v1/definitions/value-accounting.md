@@ -193,8 +193,9 @@ separate W debit.
 
 For integer base `base` and exponent `exponent`, let `x = |base|` and
 `e = |exponent|`. `power_product_bits(x, e)` is the exact bit length of `x^e`,
-computed without constructing that power. It returns 1 for `e=0`, 0 for
-`x=0, e>0`, and 1 for `x=1, e>0`. For `x=2^q`, it returns checked `q*e+1`.
+computed without constructing that power. It returns 1 for `e=0`; for `e>0`,
+it returns one bit for `x=0` and `x=1`, matching the canonical integer bit
+length of zero. For `x=2^q`, it returns checked `q*e+1`.
 Otherwise set `q=floor(log2(x))` and normalize `m=x/2^q` into `[1,2)`. At
 precision `P=64`, initialize `L=floor(m*2^P)` and `U=ceil(m*2^P)`, then
 maintain outward-rounded integer bounds `L <= m^e*2^P <= U` by exponentiation

@@ -32,7 +32,7 @@ fn power_reference(base: &BigUint, exponent: u64) -> (u64, u128, u128, bool, u12
         return (1, 0, 0, false, 0);
     }
     if base == &BigUint::from(0u8) {
-        return (0, 0, 0, false, 0);
+        return (1, 0, 0, false, 0);
     }
     if base == &BigUint::from(1u8) {
         return (1, 0, 0, false, 0);
@@ -347,7 +347,7 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     assert!(normalized_definition.contains("STD-794 (FSpec PR #1126)"));
     assert!(definition.contains("power_product_bits(x,e)"));
     for formula in [
-        "returns 1 for `e=0`, 0 for `x=0, e>0`, and 1 for `x=1, e>0`",
+        "for `e>0`, it returns one bit for `x=0` and `x=1`",
         "For `x=2^q`, it returns checked `q*e+1`",
         "precision `P=64`",
         "initialize `L=floor(m*2^P)` and `U=ceil(m*2^P)`",
@@ -626,13 +626,14 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
             "IP-BASE32-E128-PHASES",
             "IP-BASE192-E4-ORDINARY-BOUNDARY",
             "IP-BASE32-E2-BOUNDED-DOMAIN-2-OF-3",
+            "IP-BASE0-E5-ZERO-RESULT",
             "IP-BASE30-E19-BULK-BOUNDARY",
             "IP-BASE32-E45-SIZE-DENIAL-BEFORE-WORK",
             "IP-EXPONENT-WIDER-THAN-U64-SIZE-OVERFLOW",
             "IP-BASE32-E128-CANCEL-AT-ENTRY",
         ])
     );
-    assert_eq!(power_by_id.len(), 10);
+    assert_eq!(power_by_id.len(), 11);
     let case = |id: &str| power_by_id[id];
     let expected = |id: &str| case(id)["expected"].clone();
     for row in power_cases {
