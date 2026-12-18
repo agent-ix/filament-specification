@@ -6377,9 +6377,18 @@ fn tc_233_public_schema_refuses_authored_version_domain_and_node_mutations() {
             }
         }
         if mutation["id"] == "former-root-accounting-policy-member" {
-            assert_eq!(mutation["outcome"], "refused:unknown_member");
-            assert_eq!(mutation["pointer"], "/accounting_policy");
-            assert!(!schema.is_valid(&candidate), "the closed v3 schema rejects the retired root member");
+            assert_eq!(mutation["outcome"], "refused:malformed_wire");
+            let pointer = mutation["pointer"].as_str().expect("root member pointer");
+            assert_eq!(pointer, "/accounting_policy");
+            assert!(candidate.pointer(pointer).is_some(), "mutation targets {pointer}");
+            let errors = schema
+                .iter_errors(&candidate)
+                .map(|error| error.to_string())
+                .collect::<Vec<_>>();
+            assert!(
+                errors.iter().any(|error| error.contains("accounting_policy")),
+                "closed schema rejects the exact member at {pointer}: {errors:?}"
+            );
         }
         if [
             "accounting-identity-in-definition-selections",

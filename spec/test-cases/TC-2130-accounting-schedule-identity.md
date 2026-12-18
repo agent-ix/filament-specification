@@ -31,7 +31,7 @@ with the accounting definition. Keep every other member equal in each case.
 | --- | --- |
 | `filament.checked-package/v3` complete fixture | Admitted under the new accounting format. |
 | Missing or foreign root `accounting_identity` | Refused by the fixed schema binding. |
-| Former root member `accounting_policy` | Refused; it is not an alias. |
+| Former root member `accounting_policy` | Refused as `malformed_wire` at `/accounting_policy` by the closed checked-package/v3 root schema. |
 | Prior checked-package format string | Refused as an unknown format. |
 | `execution_accounting` in `lock.profile_selections.items` | Refused by the closed schema; the format itself identifies the one accounting. |
 
