@@ -6376,7 +6376,10 @@ fn tc_233_public_schema_refuses_authored_version_domain_and_node_mutations() {
                     mutation["replacement"].clone();
             }
         }
-        if mutation["id"] == "accounting-identity-in-definition-selections" {
+        if mutation["id"]
+            .as_str()
+            .is_some_and(|id| id.starts_with("accounting-identity-in-definition-selections-"))
+        {
             let pointer = mutation["pointer"].as_str().expect("recorded identity pointer");
             let paths = schema
                 .iter_errors(&candidate)

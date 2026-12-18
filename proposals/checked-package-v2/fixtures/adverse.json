@@ -30,7 +30,22 @@
       "outcome": "refused:malformed_wire"
     },
     {
-      "id": "accounting-identity-in-definition-selections",
+      "id": "accounting-identity-in-definition-selections-v1",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/lock/definition_selections/0",
+          "value": {
+            "authority": "agent-ix",
+            "identity": "filament.value.accounting/v1"
+          }
+        }
+      ],
+      "outcome": "refused:malformed_wire",
+      "pointer": "/lock/definition_selections/0/identity"
+    },
+    {
+      "id": "accounting-identity-in-definition-selections-v2",
       "patch": [
         {
           "op": "add",
@@ -38,6 +53,21 @@
           "value": {
             "authority": "agent-ix",
             "identity": "filament.value.accounting/v2"
+          }
+        }
+      ],
+      "outcome": "refused:malformed_wire",
+      "pointer": "/lock/definition_selections/0/identity"
+    },
+    {
+      "id": "accounting-identity-in-definition-selections-v3",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/lock/definition_selections/0",
+          "value": {
+            "authority": "agent-ix",
+            "identity": "filament.value.accounting/v3"
           }
         }
       ],
