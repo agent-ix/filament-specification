@@ -551,6 +551,10 @@ fn captured_frame_replay_requests_and_provenance_counts_match_raw_bytes() {
         let bytes = captured_file(path);
         let request: Value = serde_json::from_slice(bytes).expect("captured request JSON");
         assert!(
+            request["request"].get("accounting_policy").is_none(),
+            "{path} has no request-level accounting_policy member"
+        );
+        assert!(
             schema.is_valid(&request),
             "{path} is admitted as FrameReplayRequest"
         );
