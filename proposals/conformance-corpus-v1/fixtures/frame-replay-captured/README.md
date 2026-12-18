@@ -13,7 +13,7 @@ those outcomes.
 
 The refusal directory changes the envelope operation from `deposit` to
 `withdraw` at `/envelope/replay_target/frame_operation/operation`. Reversing
-that one replacement at byte offset 57071 reconstructs
+that one replacement at byte offset 57124 reconstructs
 `reproduced/request.json`; it does not reconstruct the original /1 capture.
 All five provision files are byte-identical to the reproduced case.
 

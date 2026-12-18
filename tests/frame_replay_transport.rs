@@ -430,7 +430,7 @@ fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
 
 #[test]
 #[trace("FR-336-AC-24")]
-fn schema_admits_independent_limit_fields() {
+fn schema_admits_separate_limit_fields_without_equality_semantics() {
     let schema = validator("FrameReplayRequest");
     let base = fixture();
     let mut mismatched_limits = base.clone();
