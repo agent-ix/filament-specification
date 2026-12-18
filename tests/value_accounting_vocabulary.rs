@@ -437,6 +437,9 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     assert!(power_section.contains(
         "The operation's total W is the sum of these per-step capacity and compute phases; do not separately charge `ceil(sum(C)/512)`."
     ));
+    assert!(power_section.contains(
+        "A result-domain membership check applies only when the caller supplies a bounded integer domain and the computed value must be checked against it. That optional check runs after the value exists and before retention; it raises S to three value occurrences."
+    ));
     assert_eq!(power_section.matches("updates are at most 256").count(), 1);
     assert_eq!(power_section.matches("The operation's total W is").count(), 1);
     assert_eq!(power_section.matches("ceil(sum(C)/512)").count(), 1);
