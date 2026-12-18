@@ -15,9 +15,9 @@ Verify that a reader admits only its pinned release's document type and that a p
 
 ## Test Procedure
 
-Take a positive fixture of the pinned release from `proposals/checked-package-v2/fixtures/`. Replace `contract_version` with `filament.checked-package/v3` and read it; repeat with `filament.checked-package/v1`. Emit a package with the producer built against the same release.
+Take a positive checked-package/v3 fixture from `proposals/checked-package-v2/fixtures/` and read it unchanged. Replace `contract_version` with the prior `filament.checked-package/v2` format and read it again. Emit a package with the producer built against the same release.
 
 ## Expected Results
 
-- Both documents refuse `unknown_contract_version` with no cause at `/contract_version`, and no package is returned.
+- The v3 document is admitted. The prior v2 format refuses `unknown_contract_version` with no cause at `/contract_version`, and no package is returned.
 - The emitted package's `contract_version` is exactly the release's document type.

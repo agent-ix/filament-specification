@@ -7,6 +7,18 @@
       "outcome": "refused:unknown_contract_version"
     },
     {
+      "id": "missing-accounting-policy",
+      "pointer": "/accounting_policy",
+      "remove": true,
+      "outcome": "refused:malformed_wire"
+    },
+    {
+      "id": "foreign-accounting-policy",
+      "pointer": "/accounting_policy",
+      "replacement": "filament.value.accounting/v1",
+      "outcome": "refused:malformed_wire"
+    },
+    {
       "id": "unknown-semantic-node-tag",
       "pointer": "/semantic_graph/nodes/0/node_tag",
       "replacement": "future_node",

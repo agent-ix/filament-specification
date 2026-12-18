@@ -6332,13 +6332,21 @@ fn tc_233_public_schema_refuses_authored_version_domain_and_node_mutations() {
         .expect("adverse mutations are an array")
     {
         let mut candidate = parsed_fixture(POSITIVE_ALL_FAMILIES);
-        *candidate
-            .pointer_mut(
-                mutation["pointer"]
-                    .as_str()
-                    .expect("mutation pointer is a string"),
-            )
-            .expect("mutation pointer exists") = mutation["replacement"].clone();
+        let pointer = mutation["pointer"]
+            .as_str()
+            .expect("mutation pointer is a string");
+        if mutation["remove"].as_bool() == Some(true) {
+            let (parent, member) = pointer.rsplit_once('/').expect("member pointer");
+            candidate
+                .pointer_mut(parent)
+                .and_then(Value::as_object_mut)
+                .expect("mutation parent is an object")
+                .remove(member)
+                .expect("mutation member exists");
+        } else {
+            *candidate.pointer_mut(pointer).expect("mutation pointer exists") =
+                mutation["replacement"].clone();
+        }
         assert!(
             !schema.is_valid(&candidate),
             "{} must fail the public schema",

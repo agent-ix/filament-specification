@@ -12,24 +12,27 @@ relationships:
 
 ## Description
 
-Verify the checked-package format bump installs the one new accounting
-mechanism without a policy selector. The prior format string is unknown.
+Verify that checked-package/v3 binds to the one accounting mechanism through
+its fixed root `accounting_policy` value. The prior format string is unknown.
 
 ## Test Procedure
 
-Validate a complete checked-package/v3 fixture with the updated schema. Change
-only `contract_version` to the prior format string and validate again. As a
-closed-schema control, add `accounting_policy` at the root and an
-`execution_accounting` row to the lock. Keep every other member equal; the
-control checks rejection of extra members and does not negotiate accounting.
+Validate a complete checked-package/v3 fixture with the updated schema. Remove
+the root `accounting_policy` member and replace its value with
+`filament.value.accounting/v1` in separate copies. Change only
+`contract_version` to the prior format string in another copy. Finally,
+change an existing `lock.profile_selections.items` entry to role
+`execution_accounting` with the accounting definition. Keep every other member
+equal in each case.
 
 ## Expected Results
 
 | Case | Expected result |
 | --- | --- |
 | `filament.checked-package/v3` complete fixture | Admitted under the new accounting format. |
+| Missing or foreign root `accounting_policy` | Refused by the fixed schema binding. |
 | Prior checked-package format string | Refused as an unknown format. |
-| Added policy root member or lock selector | Refused by the closed schema; the format itself identifies the one accounting. |
+| `execution_accounting` in `lock.profile_selections.items` | Refused by the closed schema; the format itself identifies the one accounting. |
 
 ## Oracle
 

@@ -58,13 +58,14 @@ fn checked_package_uses_one_accounting_format_without_policy_selection() {
     );
 
     let mut lock_selector = fixture.clone();
-    lock_selector["lock"]["profile_selections"]
-        .as_array_mut()
-        .expect("profile selections")
-        .push(json!({
-            "role": "execution_accounting",
-            "definition": {"authority":"agent-ix", "identity":"filament.value.accounting/v2"}
-        }));
+    let item = lock_selector["lock"]["profile_selections"][0]
+        .as_object_mut()
+        .expect("a real profile selection item");
+    item.insert("role".to_owned(), json!("execution_accounting"));
+    item.insert(
+        "definition".to_owned(),
+        json!({"authority":"agent-ix", "identity":"filament.value.accounting/v2"}),
+    );
     assert!(
         !package_schema.is_valid(&lock_selector),
         "the closed lock has no accounting selector row"
