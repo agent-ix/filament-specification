@@ -124,16 +124,22 @@ Before emitting any artifact for an entry, the generator checks the entry and
 all transitively called checked functions in the admitted package closure
 against those tuples. It orders the closure deterministically: begin with the
 selected entry, visit each callable declaration once in breadth-first order,
-and append newly reached callees in the canonical FR-322 source-map member
-order of their call occurrences. Within a declaration, examine semantic
-occurrences in canonical FR-322 source-map member order. The first
-unsupported construct is the first failing `(declaration, occurrence)` in
-that traversal; this order is independent of hash iteration, code-generation
-walk order and backend. An unsupported result names the construct, its form,
-resolved type and operation axes, and exact checked source occurrence; it
-settles that entry `unsupported` with no artifact or checkpoint. Admission is
-per entry, so a supported sibling may still produce its own artifact. No
-interpreter or other backend substitutes for an unsupported entry.
+and append newly reached callees in the order of their call occurrences in
+the owning package's admitted serialized `source_map` array. Within a
+declaration, examine its semantic occurrences in that same array order. Do not
+sort or reconstruct the array. Each occurrence key is package-qualified by
+the checked package or dependency identity and its original array index; thus
+equal node/role/ordinal keys in different admitted packages remain distinct.
+The resulting breadth-first discovery ordinal, followed by that
+package-qualified occurrence key, totally orders unsupported candidates. A
+declaration already reached is enqueued only once, at its first call
+occurrence. The first unsupported construct is the first failing candidate in
+that order; this does not depend on hash iteration or code-generation walk
+order. An unsupported result names the construct, its form, resolved type and
+operation axes, and exact checked source occurrence; it settles that entry
+`unsupported` with no artifact or checkpoint. Admission is per entry, so a
+supported sibling may still produce its own artifact. No interpreter or other
+backend substitutes for an unsupported entry.
 
 Each emitted accounting checkpoint is bound to its exact FR-322 checked
 package source-map occurrence, including occurrences reached through
@@ -145,8 +151,10 @@ be used for the binding.
 
 An AOT artifact is bound to the checked-package ABI and accounting identity
 for which it was prepared. Before executing any entry, the AOT backend checks
-each carrier's binding and then compares the admitted request, package,
-artifact, declaration and checkpoint identities. It classifies a missing or
+the artifact ABI against the ABI of the selected checked package. An ABI
+mismatch is a typed preparation failure before any entry begins execution.
+The backend then checks each carrier's accounting binding and compares the
+admitted request, package, artifact, declaration and checkpoint identities. It classifies a missing or
 malformed required binding as `malformed accounting binding`, an identity not
 implemented by this consumer as `unsupported accounting policy`, and
 different recognized identities as `accounting policy mismatch`; each is a
@@ -170,7 +178,7 @@ bindings.
 | FR-306-AC-8 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-9 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-10 | Before emitting any selected AOT entry, the generator reports through its preparation seam qualified `(source form, resolved semantic type, operation)` tuples per entry and policy, then checks the entry and all transitively called checked functions in the admitted package closure. It selects the first unsupported construct by the specified deterministic breadth-first declaration and canonical source-map occurrence order; the disposition names every applicable tuple axis and exact occurrence and settles `unsupported` with no artifact or checkpoint. Supported siblings remain independently available and no backend substitutes. Every emitted checkpoint is bound to its exact FR-322 source occurrence, including transitive callees; a callee occurrence keeps its identity across callers, while unrelated entries and foreign packages outside the closure are rejected. | Test (TC-226) |
-| FR-306-AC-11 | For the same checked package, selected entries, generator and toolchain identity, target, ABI, explicit accounting identity and preparation settings, repeated AOT generation produces byte-identical artifacts and checkpoint bindings. Each carrier's admitted format supplies its own binding: legacy checked-package/v2 bytes bind V1; successor package bytes require V2. Missing/malformed binding, unsupported identity and recognized cross-carrier mismatch are separately typed refusals before execution. Artifacts and checkpoints bind to one exact identity and cannot cross between V1 and V2. | Test (TC-226) |
+| FR-306-AC-11 | For the same checked package, selected entries, generator and toolchain identity, target, ABI, explicit accounting identity and preparation settings, repeated AOT generation produces byte-identical artifacts and checkpoint bindings. Before execution the consumer rejects an artifact ABI that differs from the selected checked package ABI as a typed preparation failure. Each carrier's admitted format supplies its own accounting binding: legacy checked-package/v2 bytes bind V1; successor package bytes require V2. Missing/malformed binding, unsupported identity and recognized cross-carrier mismatch are separately typed refusals before execution. Artifacts and checkpoints bind to one exact identity and cannot cross between V1 and V2. | Test (TC-226) |
 | FR-306-AC-12 | For a supported AOT entry and an explicitly selected V1 or V2 schedule whose limit denies the next logical charge at a generated checkpoint, AOT returns the interpreter's same `incomplete` outcome, typed cause, exact denied event and source occurrence, limit, setting, and unchanged paid snapshot. No later checkpoint is charged, and cross-policy or unknown-policy requests refuse before execution. | Test (TC-226) |
 
 ## Dependencies
