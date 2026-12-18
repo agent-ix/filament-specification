@@ -27,9 +27,11 @@ FR-336-AC-12.
 
 Validate `proposals/conformance-corpus-v1/schema.json` as Draft 2020-12 and
 validate `fixtures/replay-request.json` against `$defs.ReplayRequest`. Confirm
-that this function-target request has the 16 `ReplayRequestWire` members,
-including `invocation`, `observation` and `package`, and that each
-nested object and tagged variant is closed. Remove `package`, and replace it
+that this function-target request has the 17 `ReplayRequestWire` members,
+including `invocation`, `observation`, `package`, and required fixed
+`accounting_policy: filament.value.accounting/v2`, and that each nested object
+and tagged variant is closed. Remove `accounting_policy`, then replace it with
+`filament.value.accounting/v1`; each is refused. Remove `package`, and replace it
 with an object that is not a checked package; each is refused. Confirm that every
 node id the request names (`replay_target`, `obligation_identity`,
 `declared_domains`, `source`) is the id of a node in the embedded package's
@@ -78,7 +80,7 @@ add the fixture member and confirm closed decoding refusal.
 
 Starting from the fixture, independently select a valid `frame_operation` and
 `state_clause` target and remove `invocation`, `source.invocation` and `observation`;
-each 14-common-member request is accepted, maps the target unchanged, and retains
+each 15-common-member request is accepted, maps the target unchanged, and retains
 all three absent without synthesizing a parameter path. Add each of the three
 members alone, then all three, to each request; the closed schema/decoder refuses
 each before evaluation. The schema therefore requires all three on the function
@@ -115,8 +117,9 @@ owning-model checks with `#[trace("TC-970", "FR-336-AC-12")]`.
 
 ## Expected Results
 
-The published function replay fixture validates with its equal source and
-top-level invocation references and its observation identity; frame-operation
+The published function replay fixture validates with its fixed
+`accounting_policy`, equal source and top-level invocation references, and its
+observation identity; frame-operation
 and state-clause requests validate only with all three absent. All documented
 source and target forms map to their named FR-323 members, structural values
 reject unknown fields and tags, and byte paths admit only listed sibling `bytes`

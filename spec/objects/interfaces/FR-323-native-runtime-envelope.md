@@ -876,14 +876,17 @@ consumption.
 ## Single accounting format
 
 There is no accounting policy selector, caller default or policy association
-join. The v2 format itself identifies the one accounting mechanism. A request
-or result using the former `/v1` string is refused as unknown format before
-consumption. The request's package, inputs, recordings and evidence are
-validated under their own typed contracts; no member presence or numeric
-limit value selects a different accounting schedule. Logical denials use the
-new public stop record. Physical failure keeps its existing typed error with
-no added snapshot field, preserves prior paid grants and leaves the owner
-account readable.
+join. The generic corpus `ReplayRequest` carries a required `accounting_policy`
+member fixed to `filament.value.accounting/v2`; it binds the request to the
+single accounting identity and is not a selector. Its checked package retains
+FR-322's separate fixed root `accounting_identity` member. The native-runtime
+v2 format itself identifies the one accounting mechanism. A request or result
+using the former `/v1` string is refused as unknown format before consumption.
+The request's package, inputs, recordings and evidence are validated under
+their own typed contracts; no member presence or numeric limit value selects a
+different accounting schedule. Logical denials use the new public stop record.
+Physical failure keeps its existing typed error with no added snapshot field,
+preserves prior paid grants and leaves the owner account readable.
 
 ## Acceptance Criteria
 

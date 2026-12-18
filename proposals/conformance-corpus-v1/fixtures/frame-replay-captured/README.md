@@ -27,7 +27,8 @@ The three request documents use FR-336's current
 `native-frame-replay/2` format and fixed
 `accounting_identity: filament.value.accounting/v2`; request
 `accounting_limits` and envelope `run_limits` are separate and equal in these
-documents. The checked packages include the required
+documents. Each nested `ReplayRequest` also carries its fixed
+`accounting_policy: filament.value.accounting/v2`. The checked packages include the required
 `clause_population_bounds` and `clause_population_domains` members. The
 historical CLI files remain provenance artifacts, not current-format results.
 
