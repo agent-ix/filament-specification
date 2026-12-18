@@ -23192,7 +23192,7 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
                 }
                 "incomplete" => {
                     assert!(case["limits"].is_array(), "{id}");
-                    assert_eq!(expected["charge_point"], "unit.target-domain", "{id}");
+                    assert_eq!(expected["stop_vector"], "V2-OVERFLOW", "{id}");
                 }
                 other => panic!("{id}: unknown disposition {other}"),
             }
@@ -23236,7 +23236,7 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
             "incomplete" => {
                 // Charge exhaustion precedes the membership decision; the limits are authoritative.
                 assert!(case["limits"].is_array(), "{id}");
-                assert_eq!(expected["charge_point"], "unit.target-domain", "{id}");
+                assert_eq!(expected["stop_vector"], "V2-OVERFLOW", "{id}");
             }
             other => panic!("{id}: unknown disposition {other}"),
         }

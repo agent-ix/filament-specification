@@ -57,11 +57,12 @@ format reader and writer.
    walk keeps grows by at most a constant per node, byte or work unit already
    charged, so the configured limits bound the stage's memory.
 4. **Reaching a limit is a stated outcome.** A stage limit settles as
-   `stage_limit_exceeded` (FR-272), and an execution budget as
-   `incomplete { limit_kind, ... }` at the denied charge
-   (`filament.value.accounting/v2`). Each names the limit, its value and its
-   setting (FR-461). A host stack exhaustion is never an outcome, because no
-   stage reaches one.
+   `stage_limit_exceeded` (FR-272), and an execution budget emits the closed
+   v2 stop descriptor at the denied event. Its event-specific fields follow
+   the canonical schedule in [value-accounting.md](../../../proposals/filament-v1/definitions/value-accounting.md);
+   the descriptor shape is shown by [`V2-OVERFLOW`](../../../proposals/filament-v1/definitions/value-accounting-stop-vectors.json).
+   Each names the limit, its value and its setting (FR-461). A host stack
+   exhaustion is never an outcome, because no stage reaches one.
 5. **Every limit has a published default.** A limit the caller does not
    configure takes its published default. Defaults are size and work values
    sized for realistic specifications, never depth values. An input that
