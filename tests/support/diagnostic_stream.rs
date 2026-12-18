@@ -277,6 +277,122 @@ fn tc_431_diagnostic_causes_preserve_native_settings_charges_and_cancellation() 
     );
 }
 
+#[trace("TC-431", "FR-331-AC-101", "FR-331-AC-102", "FR-331-AC-103")]
+#[test]
+fn tc_431_accounting_identity_and_v2_stop_descriptor_are_closed() {
+    let schema = parsed(SCHEMA);
+    let request_item = schema["$defs"]["RequestItem"].clone();
+    let account_record = schema["$defs"]["AccountingRecord"].clone();
+    let stop = schema["$defs"]["DiagnosticAccountingStop"].clone();
+
+    let v1_item = json!({
+        "request_index": 0,
+        "claim": {
+            "node": {"package": "example", "path": ["A"]},
+            "occurrence": {"role": "claim", "ordinal": 0}
+        },
+        "candidates": {"type": "set", "backends": ["kani"]}
+    });
+    let mut v2_item = v1_item.clone();
+    v2_item["accounting_identity"] = json!("filament.value.accounting/v2");
+    assert!(
+        request_item.is_valid(&v1_item),
+        "omitted identity selects v1"
+    );
+    assert!(
+        request_item.is_valid(&v2_item),
+        "explicit v2 identity admitted"
+    );
+    let mut unknown_item = v1_item.clone();
+    unknown_item["accounting_identity"] = json!("filament.value.accounting/v99");
+    assert!(
+        request_item.is_valid(&unknown_item),
+        "unknown nonempty identity reaches unsupported negotiation"
+    );
+    let mut malformed_item = v1_item.clone();
+    malformed_item["accounting_identity"] = json!(7);
+    assert!(
+        !request_item.is_valid(&malformed_item),
+        "malformed identity rejected before consumption"
+    );
+
+    let v1_record = json!({
+        "request_index": 0,
+        "settled_by": "result",
+        "tool": {"name": "kani", "version": "test"}
+    });
+    let mut v2_record = v1_record.clone();
+    v2_record["accounting_identity"] = json!("filament.value.accounting/v2");
+    assert!(
+        account_record.is_valid(&v1_record),
+        "legacy v1 record remains readable"
+    );
+    assert!(
+        account_record.is_valid(&v2_record),
+        "v2 result record admitted"
+    );
+    let disposition_record = json!({
+        "request_index": 0,
+        "settled_by": "disposition",
+        "accounting_identity": "filament.value.accounting/v2"
+    });
+    assert!(
+        !account_record.is_valid(&disposition_record),
+        "disposition has no result accounting identity"
+    );
+
+    let paid_snapshot = json!({
+        "integer_bits": "0",
+        "decimal_digits": "0",
+        "scale_expansion": "0",
+        "text_input_bytes": "0",
+        "text_scalars": "0",
+        "normalized_scalars": "0",
+        "unit_edges": "0",
+        "value_occurrences": "0",
+        "work_units": "2",
+        "result_units": "0",
+        "projection_bytes": "4"
+    });
+    let v2_projection_stop = json!({
+        "type": "accounting",
+        "accounting_identity": "filament.value.accounting/v2",
+        "limit": "projection_bytes",
+        "value": "8",
+        "setting": "accounting.projection_bytes",
+        "consumed": "4",
+        "next_charge": "5",
+        "event": {
+            "kind": "projection-retention",
+            "ordinal": "3",
+            "route_position": "projection.field-map"
+        },
+        "paid_snapshot": paid_snapshot
+    });
+    assert!(
+        stop.is_valid(&v2_projection_stop),
+        "v2 projection-retention stop admitted"
+    );
+    let mut mislabeled = v2_projection_stop.clone();
+    mislabeled["charge_point"] = json!("projection.retain");
+    assert!(
+        !stop.is_valid(&mislabeled),
+        "v2 stop is not translated to a v1 charge point"
+    );
+    let mut missing_snapshot = v2_projection_stop.clone();
+    missing_snapshot
+        .as_object_mut()
+        .expect("stop")
+        .remove("paid_snapshot");
+    assert!(
+        !stop.is_valid(&missing_snapshot),
+        "v2 stop preserves paid snapshot"
+    );
+    let mut unknown_event = v2_projection_stop;
+    unknown_event["event"]["kind"] = json!("projection.private");
+    assert!(!stop.is_valid(&unknown_event), "unknown v2 event refused");
+}
+
 /// Native incompleteness/fault/catalog-only stops and a non-Boolean result
 /// retain distinct diagnostic forms rather than changing verdict cause sets.
 #[trace("TC-431", "FR-331-AC-80")]

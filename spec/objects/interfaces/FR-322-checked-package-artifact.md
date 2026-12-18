@@ -274,6 +274,27 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   supplies a missing association. Each compensation or await body similarly
   retains its own governing `DefinitionRef`, including when its profile
   requires no clock row ("Control temporal-profile selection" below).
+  The lock MAY also carry one `profile_selections` row with role
+  `execution_accounting` to select the execution-accounting schedule for the
+  checked package, as the [v2 execution-accounting definition](../../../proposals/filament-v1/definitions/value-accounting-v2.md)
+  specifies. The row's definition is exactly
+  `{authority: "agent-ix", identity: "filament.value.accounting/v2"}` for
+  v2; it participates in the package's structural identity because it is
+  package lock content. A package in this `filament.checked-package/v2`
+  format with no such row is a legacy package and selects
+  `filament.value.accounting/v1`; that compatibility rule is attached to the
+  format, never inferred from counters, limits, runtime behavior or evidence.
+  A reader that does not support v1 SHALL refuse this legacy package before
+  execution.
+  A reader SHALL reject an explicit accounting identity it does not support
+  before execution and SHALL NOT silently fall back. At most one row may have
+  role `execution_accounting`; a repeated or conflicting row refuses as
+  `invalid_package`/`conflicting-definition` at the later row. The canonical
+  v1 representation remains the absent row, so an explicit v1 row is refused
+  as `invalid_package`/`invalid-value`. This additive selection reuses the
+  existing closed `Selection` carrier and does not change the package's
+  `contract_version`; it changes package identity only when the v2 selection
+  is present. Old v2 packages round-trip unchanged.
 - `dependency_selections` — the libraries the unit imports directly
   ([FR-307](../../functional/tooling/FR-307-package-reusable-semantic-libraries.md)):
   one `DependencySelection` per directly imported library identity, each
@@ -8290,6 +8311,21 @@ different expression ids. This structural identity and strict-reader rule
 belongs to the later FSL reader qualification route.
 
 Verification: Test (TC-1767-CP-02..CP-03; FSL reader route).
+
+### FR-322-AC-684
+
+A checked-package/v2 lock with no `execution_accounting` selection round-trips
+unchanged and selects the legacy `filament.value.accounting/v1` schedule. A
+lock with exactly one role `execution_accounting` selection for
+`{authority: "agent-ix", identity: "filament.value.accounting/v2"}` is
+admitted and selects v2; its changed lock value changes the package's
+structural identity. A duplicate or conflicting accounting selection refuses
+`invalid_package`/`conflicting-definition` at the later row, an explicit v1
+selection refuses `invalid_package`/`invalid-value` as a noncanonical legacy
+encoding, and an unknown or unsupported authority/identity refuses before
+execution without fallback. Other profile-selection rows remain preserved.
+
+Verification: Test (TC-2130).
 
 ## Dependencies
 

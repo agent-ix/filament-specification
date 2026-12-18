@@ -182,6 +182,7 @@
             "profile",
             "assurance_profile",
             "composition_profile",
+            "execution_accounting",
             "binding_contract",
             "temporal_profile",
             "protocol_profile"

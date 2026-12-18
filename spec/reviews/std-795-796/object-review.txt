@@ -1,0 +1,13 @@
+Object review — STD-795 and STD-796
+
+Inventory: FR-323 and FR-331 remain existing `value_object` requirements.
+The accounting identity, v2 event descriptor and paid snapshot are nested
+fields of their existing NativeRuntimeEnvelope and BackendProviderEnvelope
+owners. No new top-level domain object or object type is introduced.
+
+Cross-reference audit: FR-323 and FR-331 now reference one another in
+frontmatter. FR-331 retains its existing references to FR-461 for limit
+ownership. The contract text assigns route-counter vocabulary and route
+positions to their owning FSL route.
+
+Disposition: no missing domain-typed FR or standalone object artifact found.

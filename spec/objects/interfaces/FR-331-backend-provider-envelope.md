@@ -42,6 +42,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-461
     type: references
+  - target: ix://agent-ix/filament-specification/FR-323
+    type: references
   - target: ix://agent-ix/filament-specification/FR-409
     type: references
   - target: ix://agent-ix/filament-specification/FR-410
@@ -139,7 +141,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | artifacts | array of objects; `proposals/backend-provider-v1/schema.json` `OutcomeStage.artifacts` |
 | results | array of objects; `proposals/backend-provider-v1/schema.json` `OutcomeStage.results` |
 | counterexamples | array of objects; `proposals/backend-provider-v1/schema.json` `OutcomeStage.counterexamples` |
-| accounting | array of objects; `proposals/backend-provider-v1/schema.json` `OutcomeStage.accounting` |
+| accounting | array of objects; `proposals/backend-provider-v1/schema.json` `OutcomeStage.accounting`; result-settled records may echo per-item `accounting_identity` |
 
 
 - `contract_version` — exactly `filament.backend-provider/v1`.
@@ -1870,6 +1872,43 @@ qualification alone does not qualify downstream strict reading or reporting.
 
 ## Identity and validation
 
+### Accounting policy across the provider boundary
+
+Each request item MAY carry `accounting_identity`; omission selects
+`filament.value.accounting/v1` for compatibility. In a framed request, the
+selected identity is part of that item's request identity; the in-process
+form still has no reusable request identity and is run once per request, while
+retaining the selected policy for its result. A result-settled accounting record
+echoes the selected identity; omission in a legacy v1 record means v1. A
+provider response may contain items using different supported identities.
+The reader joins each result to its request item by `request_index` and checks
+that the result's one terminal accounting record echoes that item's identity.
+A provider SHALL NOT infer a policy from counters, silently retry a
+v2 item as v1, or combine counter meanings across identities. Valid v1
+records remain readable by v2-aware consumers.
+
+For v1, accounting stops retain the closed `charge_point` vocabulary,
+including `projection.retain`, with the eleven ScalarLimitsV1 counter
+meanings. For v2, the located denied or pending event descriptor is the
+public stop evidence; the full ordered event stream remains an owner boundary.
+The v2 stop record carries its policy identity, event kind and ordinal,
+checked `Location` or route position, applicable counter/cause and attempted
+increment when defined, and unchanged paid snapshot. The reader checks that
+the event kind is in the selected policy's closed vocabulary and that its
+counter and setting agree with the event. A v2 projection-retention denial is
+identified by `projection-retention`; it is not rewritten as the v1
+`projection.retain` charge point. Unknown v1 charge points and unknown v2
+event kinds are refused as `invalid_result`/`unknown-charge-point` before
+consumption. A mixed-policy response is valid only when every item's
+result-settled accounting record echoes the policy selected for that item.
+
+Logical exhaustion is `incomplete` and carries no partial value. Unsupported
+policy is `unsupported` before evaluation; malformed policy or record data
+is `invalid_runtime_input` or `invalid_result` before consumption. Physical
+allocation/backend failure is not an accounting denial: its typed error
+carries the unchanged paid snapshot and no partial value, with prior grants
+preserved.
+
 For framed provider requests, request identity includes the capability vocabulary, manifest, package, the request's `memory` selections ([FR-434](../../functional/memory/FR-434-select-memory-models-for-parallel.md)), each item's claim, extent with its proof bounds, options and limits (a `value-validity` or `operation-contract` item's `check.limits`, FR-483), each item's kind, extent classification, `requirements`, named backend and candidates, each `operation-contract` item's `correspondence` (FR-490), each `composition` item's `premises` and `assumptions` (FR-491), each temporal item's subject, `abstract_subject`, item kind, `stutter_closure`, fairness set, `max_depth`, `limits` and `smt_encoding` (FR-368), the `witness_samples` and `seed` of a state-graph item, each item's `fingerprint` and `spill_memory_ceiling_bytes` when present, and each item's symmetry declarations, partial-order selection and model-check `reductions.constraint`; the selected reduction is also recorded in the item's terminal record. A different temporal horizon or deterministic budget can produce a different result, so a result belongs to exactly one request identity; a wall-clock setting, a hybrid item's `hybrid.limits.max_solver_time` or a temporal item's `temporal.limits.max_solver_time` (FR-368 "SMT solver budgets"), is outside it. Result identity includes artifacts and results. The in-process form has no request identity and never reuses results, as specified above.
 Unknown contract versions, missing required properties, duplicate keys,
 out-of-domain values and non-canonical encodings refuse before consumption; in a result entry or a `counterexamples` entry, a missing or unknown member and a value of the wrong kind or outside its domain refuse with the `invalid_result` causes of "Result entries". A `capability_vocabulary` other than `filament.capability-kind/v1`, or none, refuses the envelope as `invalid_capability`/`unknown-vocabulary`.
@@ -2122,6 +2161,9 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-98 | A linked Kani bound-code invariant request admits an optional exact checked state-constraint occurrence for preservation only; its initial-state obligation remains unconditional. Its proved and certification-withheld forms preserve that occurrence as one distinct state-constraint scope entry in JSON and display it as a pre-state condition for preservation in text. With no selection the scope omits the entry. The schema refuses malformed selector and entry shapes, duplicate constraint entries and constraint scope on entries outside Kani `operation-contract`; the reader also refuses a claim form other than invariant. The reader refuses a missing, extra or wrong occurrence in scope and a selector whose route, claim form, clause kind, execution point or checked binding fails admission. | Test (TC-431 BP-91, BP-92; TC-218) |
 | FR-331-AC-99 | Admitting the same evaluation-stop, unwind, bound-site or replay record under its linked origin succeeds, while placing it on an inapplicable item or a same-label process origin refuses at the offending cause or member. With zero successful goal checks, an attributable failed goal proceeds to replay, a reached evaluation stop keeps its exact typed payload and checked location, and an otherwise clean cover-only report settles vacuity. In a two-operation fold a later reproduced violation or decisive stop settles the item despite earlier vacuity. The evaluation stop remains distinct from process exhaustion and undefinedness. | Test |
 | FR-331-AC-100 | Linked operation replay uses a canonical body with a separate transcript artifact. Attempted native calls retain replay trust on refutation, parity and non-return. A same-label process origin refuses the trust member on identical result bytes. Proof, no-call replay and pre-call refusal omit trust. A source capture refusal preserves its pre-call phase and variant with no witness, and an exited-without-record variant retains its available exit code. Tool accounting appears only after proof launch. Settling dispositions carry neither generated artifacts nor result-only accounting. | Test |
+| FR-331-AC-101 | A request item omitting `accounting_identity` selects v1; explicit v1 and v2 identities are admitted only when supported. Each result-settled accounting record echoes its item's identity, and two items in one response may use different policies. The reader joins the result to the request by `request_index` and refuses an accounting identity that differs from its request item, an unsupported identity before execution, and a malformed identity before consumption; each effective framed-request identity participates in request identity. In-process requests retain no reusable request identity. Legacy v1 records without the field remain readable. | Test (TC-431) |
+| FR-331-AC-102 | A v1 accounting denial admits the unchanged `projection.retain` charge point and all valid v1 records; it refuses an unknown charge point. A v2 projection-retention denial carries the v2 policy identity and `projection-retention` event descriptor, with exact checked location, denied increment and unchanged paid snapshot; it is not translated to `projection.retain`. A v2 event kind outside the selected closed vocabulary or a counter/setting inconsistent with the event is refused `invalid_result`/`unknown-charge-point`. | Test (TC-431) |
+| FR-331-AC-103 | A mixed-policy response whose v1 and v2 result/accounting pairs join to request items with matching identities is admitted; assigning an accounting record the sibling item's policy is refused. Logical exhaustion preserves the selected identity and no partial value. Physical allocation/backend failure carries a typed error and unchanged paid snapshot, preserves earlier successful grants and is not encoded as a logical accounting denial. | Test (TC-431) |
 
 ## Dependencies
 
@@ -2151,4 +2193,6 @@ certificate row bindings above carry the FSL FR-196 forms.
 
 ## Status
 
-Accepted complete-V1 boundary value contract.
+Accepted complete-V1 provider boundary. The per-item accounting identity and
+v2 stop-descriptor amendment (AC-101..103) are PROPOSED, independently
+unreviewed and UNQUALIFIED. Existing v1 records remain unchanged.

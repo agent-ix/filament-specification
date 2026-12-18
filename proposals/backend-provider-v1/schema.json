@@ -444,6 +444,7 @@
       "properties": {
         "request_index": {"description": "FR-331 (defined), AD-016: the item's zero-based position; dispositions, results, counterexamples, artifacts and accounting join on it.", "$ref": "#/$defs/Count"},
         "kind": {"description": "FR-290: the item's one required kind; absent or null settles absent-kind, any other label unknown-kind.", "oneOf": [{"type": "string"}, {"type": "null"}]},
+        "accounting_identity": {"description": "FR-331 / FR-323: selected accounting schedule for this item; absent means the compatible v1 schedule. Unknown nonempty values are admitted to negotiation and settle unsupported before evaluation.", "$ref": "#/$defs/Nonempty"},
         "claim": {"description": "FR-331 (defined): the requested claim, by its checked-package node and occurrence.", "$ref": "#/$defs/Locus"},
         "extent": {"description": "FR-290, ADR-014 (#222): the extent and its classification; absent settles absent-extent. The item-kind conditional below adds the exact domain-free composition-root arm."},
         "backend": {"description": "FR-290: the backend the caller names.", "$ref": "#/$defs/BackendId"},
@@ -2201,11 +2202,24 @@
       "description": "FR-331: the published filament.value.accounting/v1 charge-point vocabulary, qualified against its shared authored list.",
       "enum": ["decimal.operands","decimal.scale-expansion","decimal.arithmetic","decimal.rounding","decimal.result-retain","text.input-bytes","text.decode-scalars","text.normalize-input","text.normalize-output","text.result-retain","ieee.round","enum.identity-read","enum.result-retain","unit.identity-read","unit.edge","unit.rational-arithmetic","unit.target-domain","unit.result-retain","integer-division.operands","integer-division.arithmetic","integer-division.domain","integer-division.result-retain","integer-modulus.operands","integer-modulus.arithmetic","integer-modulus.domain","integer-modulus.result-retain","ieee.operands","ieee.exact-intermediate","ieee.result-retain","equality.plan-form","equality.plan","equality.pair","equality.result-retain","function.call","collection.element","collection.visit","collection.member-walk","collection.member-test","collection.bound","collection.result-retain","composite.result-retain","integer-arithmetic.operands","integer-arithmetic.arithmetic","integer-arithmetic.result-retain","rational-arithmetic.operands","rational-arithmetic.arithmetic","rational-arithmetic.normalize","rational-arithmetic.result-retain","ordering.operands","ordering.arithmetic","ordering.result-retain","boolean.result-retain","model.deref","model.navigate","graph.expand","graph.edge","graph.result-retain","lookup.key","lookup.result-retain","population.visit","dispatch.select","declaration.check","temporal.visit","frame.write","frame.redefines-link","model.candidate"]
     },
-    "DiagnosticAccountingStop": {
-      "description": "FR-331: native Incomplete charge data with the actual configured diagnostic scalar cap. Cancellation keeps its own source instead.",
-      "type": "object", "required": ["type", "limit", "value", "setting", "consumed", "next_charge", "charge_point"],
+    "AccountingEventDescriptor": {
+      "description": "FR-331 / FR-323: public v2 denied or pending event descriptor; the full stream is not exposed.",
+      "type": "object",
+      "required": ["kind", "ordinal"],
       "properties": {
-        "type": {"const": "accounting"}, "limit": {"oneOf": [{"$ref": "#/$defs/DiagnosticScalarKind"}, {"const": "live_occurrences"}]}, "value": {"$ref": "#/$defs/U64String"}, "setting": {"$ref": "#/$defs/SettingName"}, "consumed": {"$ref": "#/$defs/U64String"}, "next_charge": {"$ref": "#/$defs/Decimal"}, "charge_point": {"$ref": "#/$defs/DiagnosticChargePoint"}
+        "kind": {"enum": ["evaluation.span", "evaluation.call", "evaluation.collection-visit", "search.state-discover", "search.edge-commit", "search.candidate-attempt", "solver.iteration", "replay.event", "bulk.capacity-grant", "bulk.compute-grant", "result-retention", "projection-retention"]},
+        "ordinal": {"$ref": "#/$defs/U64String"},
+        "location": {"$ref": "#/$defs/ExpressionLocation"},
+        "route_position": {"$ref": "#/$defs/Nonempty"}
+      },
+      "oneOf": [{"required": ["location"], "not": {"required": ["route_position"]}}, {"required": ["route_position"], "not": {"required": ["location"]}}],
+      "additionalProperties": false
+    },
+    "DiagnosticAccountingStop": {
+      "description": "FR-331: native Incomplete charge data with the actual configured diagnostic scalar cap. V1 uses its closed charge_point vocabulary; v2 uses the located event descriptor. Cancellation keeps its own source instead.",
+      "type": "object", "required": ["type", "limit", "value", "setting", "consumed", "next_charge"],
+      "properties": {
+        "type": {"const": "accounting"}, "accounting_identity": {"enum": ["filament.value.accounting/v1", "filament.value.accounting/v2"]}, "limit": {"oneOf": [{"$ref": "#/$defs/DiagnosticScalarKind"}, {"const": "live_occurrences"}]}, "value": {"$ref": "#/$defs/U64String"}, "setting": {"$ref": "#/$defs/SettingName"}, "consumed": {"$ref": "#/$defs/U64String"}, "next_charge": {"$ref": "#/$defs/Decimal"}, "charge_point": {"$ref": "#/$defs/DiagnosticChargePoint"}, "event": {"$ref": "#/$defs/AccountingEventDescriptor"}, "paid_snapshot": {"$ref": "#/$defs/DiagnosticScalarLimits"}
       },
       "oneOf": [
         {"properties": {"limit": {"const": "integer_bits"}, "setting": {"const": "accounting.integer_bits"}}},
@@ -2220,6 +2234,11 @@
         {"properties": {"limit": {"const": "result_units"}, "setting": {"const": "accounting.result_units"}}},
         {"properties": {"limit": {"const": "projection_bytes"}, "setting": {"const": "accounting.projection_bytes"}}},
         {"properties": {"limit": {"const": "live_occurrences"}, "setting": {"const": "evaluation.live_occurrences"}}}
+      ],
+      "allOf": [
+        {"if": {"properties": {"accounting_identity": {"const": "filament.value.accounting/v2"}}, "required": ["accounting_identity"]}, "then": {"required": ["accounting_identity", "event", "paid_snapshot"], "not": {"required": ["charge_point"]}}},
+        {"if": {"properties": {"accounting_identity": {"const": "filament.value.accounting/v1"}}, "required": ["accounting_identity"]}, "then": {"required": ["charge_point"], "not": {"anyOf": [{"required": ["event"]}, {"required": ["paid_snapshot"]}]}}},
+        {"if": {"not": {"required": ["accounting_identity"]}}, "then": {"required": ["charge_point"], "not": {"anyOf": [{"required": ["event"]}, {"required": ["paid_snapshot"]}]}}}
       ],
       "additionalProperties": false
     },
@@ -2384,6 +2403,7 @@
       "properties": {
         "request_index": {"$ref": "#/$defs/Count"},
         "settled_by": {"enum": ["disposition", "result"]},
+        "accounting_identity": {"description": "FR-331 / FR-323: selected schedule echoed for a result-settled item; absent in a legacy v1 record means v1.", "enum": ["filament.value.accounting/v1", "filament.value.accounting/v2"]},
         "method": {"description": "FR-391, FR-399: the settlement method.", "enum": ["exploration", "reduced-exploration", "induction"]},
         "max_depth": {"description": "FR-363, FR-391: the search horizon the run used.", "$ref": "#/$defs/Count"},
         "seed": {"description": "FR-392, FR-391.", "$ref": "#/$defs/Decimal"},
@@ -2400,7 +2420,7 @@
         "failure_detail": {"$ref": "#/$defs/LinkedFailureDetail"}
       },
       "allOf": [
-        {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "load_buffering_diagnostics": false, "tool": false, "trust_assumption": false, "failure_detail": false}}},
+        {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"accounting_identity": false, "method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "load_buffering_diagnostics": false, "tool": false, "trust_assumption": false, "failure_detail": false}}},
         {"if": {"required": ["failure_detail"], "properties": {"failure_detail": {"properties": {"phase": {"enum": ["selection_probe", "final_probe"]}}}}}, "then": {"properties": {"tool": false, "trust_assumption": false}}},
         {"if": {"required": ["failure_detail"], "properties": {"failure_detail": {"properties": {"phase": {"enum": ["prepare", "build", "replay_prepare"]}}}}}, "then": {"properties": {"trust_assumption": false}}}
       ],

@@ -17,8 +17,9 @@ parameter node id, the semantic profile selections, for a function request the f
 occurrence key, the proof bounds and declared domains, the trace position
 and the `backend` member, and that a non-replay request carries no `replay`
 property, per FSL ADR-013 O-25, O-26 and QC-8.
-Extend the same owning envelope case for the proposed supplied-phase
-request/result amendment, binding FR-323-AC-10..16 without a new TC id.
+Extend the same owning envelope case for the proposed supplied-phase and
+versioned accounting-policy amendments, binding FR-323-AC-10..16 and
+AC-55..56 without a new TC id.
 
 ## Preconditions
 
@@ -112,6 +113,8 @@ and additional spend must be observed, not inferred from equal Booleans.
 | RE-44 | RE-43's request with `equality` removed | `invalid_package`/`missing-file` at `/request/package/equality`, exit 20, no member run | FR-323-AC-49 |
 | RE-45 | `{directory, equality}`; then `equality` the number 7 on the file form | `invalid-request` naming `package.equality`, before any selected file is opened | FR-323-AC-49 |
 | RE-46 | `{file}` alone over FSL FR-1039-AC-1's `half` package (`-7 div 2` under `floor`), which holds no equality decision, with the `call` `half` | Admitted; `-4`, exit 0 | FR-323-AC-49 |
+| RE-47 | The same request through a v1-only reader with `limits.accounting_identity` omitted; explicit v1 through that reader; then an explicit v2 request through a dual-policy reader | Both v1 forms select v1 and remain readable; v2 runs under the v2 schedule and changes request/evidence identity while retaining all eleven ScalarLimitsV1 units/defaults | FR-323-AC-55 |
+| RE-48 | A v2 request to a v1-only reader; an unknown identity; malformed identity type; a v2 counter denial; a typed physical failure after one paid grant | Unsupported policy before evaluation; malformed request before consumption; logical exhaustion reports v2 stop identity and no partial value; physical failure preserves the paid snapshot and no partial value | FR-323-AC-56 |
 
 ## Expected Results
 
@@ -129,6 +132,8 @@ byte-provision rule, and RE-41 shows each resolution outcome of FR-323-AC-21.
 RE-43 and RE-46 are admitted; RE-44 refuses the missing witness with
 `invalid_package`/`missing-file` and RE-45 the member shape with
 `invalid-request`, as FR-323-AC-49 states.
+RE-47 and RE-48 run the v1/v2 reader compatibility matrix and distinguish
+unknown policy, malformed request, logical exhaustion and physical failure.
 RE-12..20 and RE-23..29 require the complete typed request/result forms and distinct
 pre-call provenance of FR-323, with unchanged canonical contract_version,
 closed evaluated accounting record, byte provision/dependency precedence

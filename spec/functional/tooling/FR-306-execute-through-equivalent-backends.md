@@ -59,6 +59,10 @@ The caller selects the backend in the request. The CLI selection is
 outside that set refuses as an unknown argument (exit 20). A name in the set
 whose backend the binary does not link refuses before any stage as
 unsupported (exit 21). A backend never substitutes another backend.
+This selector set is closed. It does not include `gpu`; a future GPU selector
+requires an approved backend and a reviewed FR-306 amendment before RES-81
+may add it. Until then `--engine gpu` is an unknown argument, not a request to
+fall back to another engine.
 
 An AOT or JIT run returns the same outcome as the interpreter for the same
 package, entry, arguments, objects and accounting limits:
@@ -101,6 +105,7 @@ emits nothing (FR-331-AC-2).
 | FR-306-AC-7 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-8 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-9 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
+| FR-306-AC-10 | `--engine gpu` and every selector outside `interpreter`, `aot` and `jit` refuse as an unknown argument before any stage; no engine is substituted. A future GPU selector is unavailable until its backend is approved and this requirement is amended. | Test (TC-226) |
 
 ## Dependencies
 

@@ -1,0 +1,17 @@
+{
+  "version": "filament.checked-package.accounting-selection/v1",
+  "source": "TC-2130",
+  "requirement": "FR-322-AC-684",
+  "selection_role": "execution_accounting",
+  "v1_identity": {"authority": "agent-ix", "identity": "filament.value.accounting/v1"},
+  "v2_identity": {"authority": "agent-ix", "identity": "filament.value.accounting/v2"},
+  "cases": [
+    {"id": "legacy-absence", "profile_selections": [], "expected": "admitted-v1-legacy", "round_trip": "unchanged"},
+    {"id": "explicit-v2", "profile_selections": [{"role": "execution_accounting", "definition": {"authority": "agent-ix", "identity": "filament.value.accounting/v2"}}], "expected": "admitted-v2", "identity": "structurally-distinct-from-legacy"},
+    {"id": "duplicate-same", "profile_selections": [{"role": "execution_accounting", "definition": {"authority": "agent-ix", "identity": "filament.value.accounting/v2"}}, {"role": "execution_accounting", "definition": {"authority": "agent-ix", "identity": "filament.value.accounting/v2"}}], "expected": "refused-conflicting-definition-at-later-row"},
+    {"id": "conflicting-v1-v2", "profile_selections": [{"role": "execution_accounting", "definition": {"authority": "agent-ix", "identity": "filament.value.accounting/v1"}}, {"role": "execution_accounting", "definition": {"authority": "agent-ix", "identity": "filament.value.accounting/v2"}}], "expected": "refused-conflicting-definition-at-later-row"},
+    {"id": "noncanonical-explicit-v1", "profile_selections": [{"role": "execution_accounting", "definition": {"authority": "agent-ix", "identity": "filament.value.accounting/v1"}}], "expected": "refused-invalid-value"},
+    {"id": "unknown-identity", "profile_selections": [{"role": "execution_accounting", "definition": {"authority": "agent-ix", "identity": "filament.value.accounting/v99"}}], "expected": "refused-unsupported-before-execution-no-fallback"},
+    {"id": "wrong-authority", "profile_selections": [{"role": "execution_accounting", "definition": {"authority": "other-authority", "identity": "filament.value.accounting/v2"}}], "expected": "refused-unsupported-before-execution-no-fallback"}
+  ]
+}
