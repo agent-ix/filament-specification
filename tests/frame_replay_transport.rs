@@ -20,6 +20,9 @@ const CHANGES: &str = include_str!(
 const INPUT_SOURCE: &str = include_str!(
     "../proposals/conformance-corpus-v1/fixtures/frame-replay-structural/input-source.json"
 );
+const DUPLICATE: &[u8] = include_bytes!(
+    "../proposals/conformance-corpus-v1/fixtures/frame-replay-structural/duplicate-member.json"
+);
 const PREFIX: &str = "proposals/conformance-corpus-v1/fixtures/frame-replay-structural/";
 
 fn parsed(text: &str) -> Value {
@@ -435,6 +438,45 @@ fn schema_admits_independent_limit_fields() {
     assert!(
         schema.is_valid(&mismatched_limits),
         "schema admits the separately represented limit fields"
+    );
+}
+
+#[test]
+#[trace("FR-336-AC-24")]
+fn schema_admits_structural_mutations_without_reader_claims() {
+    let schema = validator("FrameReplayRequest");
+    let base = fixture();
+    for (path, different) in [
+        ("/envelope/backend", json!("another-backend")),
+        (
+            "/envelope/replay_target/frame_operation/operation",
+            json!("anotherOperation"),
+        ),
+        ("/envelope/source", json!({"kind":"input","assignments":[]})),
+    ] {
+        let mut value = base.clone();
+        *value.pointer_mut(path).unwrap() = different;
+        assert!(
+            schema.is_valid(&value),
+            "the published schema admits this structural mutation"
+        );
+    }
+}
+
+#[test]
+#[trace("FR-336-AC-24")]
+fn duplicate_member_fixture_is_published_and_parsed_schema_shape_is_valid() {
+    let collapsed: Value = serde_json::from_slice(DUPLICATE).unwrap();
+    assert_eq!(collapsed, parsed(PACKET));
+    assert!(
+        validator("FrameWitnessPacket").is_valid(&collapsed),
+        "schema validation applies to the parsed object shape and does not inspect duplicate lexical members"
+    );
+    let bytes =
+        filament_specification::published_file(&format!("{PREFIX}duplicate-member.json")).unwrap();
+    assert_eq!(
+        bytes, DUPLICATE,
+        "the published raw fixture retains its duplicate lexical member"
     );
 }
 
