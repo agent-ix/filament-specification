@@ -420,6 +420,10 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     let e128 = expected("IP-BASE32-E128-PHASES");
     assert_eq!(case("IP-BASE32-E128-PHASES")["exponent"], "128");
     assert_eq!(e128["work_units"], "55");
+    assert_eq!(
+        e128["work_units_basis"],
+        "sum of per-step phase grants; each MultiplyCapacity is its single bulk.capacity-grant and is not charged again"
+    );
     assert_eq!(e128["multiply_64x64"]["capacity_bytes"], "4612");
     assert_eq!(e128["multiply_64x64"]["capacity_blocks"], "10");
     assert_eq!(e128["multiply_64x64"]["total_phase_work_units"], "28");

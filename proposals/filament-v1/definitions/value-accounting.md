@@ -211,15 +211,18 @@ additional capacity `C=4A+T` bytes, where `T=0` when `min(n,m)<64`, otherwise
 The total reference updates are the sum of `2A+X` across steps; total
 additional capacity is the sum of C. The operation is ordinary only when
 updates are at most 256 and capacity is at most 512 bytes. Otherwise select
-bulk from the start. Before allocation, bulk grants one W for each started
-512 bytes of full additional capacity. Its compute grants are also fully
-determined before the kernel: in order, `MultiplyCapacity` costs
-`ceil(C/512)` W, `MultiplyInitialization` costs `ceil(A/256)` W,
-`MultiplyCrossProduct` costs `ceil(X/256)` W, and `MultiplyFinish` costs
-`ceil(A/256)` W. Each phase has zero-based block ordinals; blocks do not refund
-unused credits. The kernel then runs left-to-right square-and-multiply, with
-cancellation polls at entry and between at most 256 bounded primitives. A
-cancellation keeps all grants already paid and adds no synthetic debit.
+bulk from the start. Before allocation or kernel execution, grant the full W
+schedule in square-and-multiply step order. For each multiplication step, its
+`MultiplyCapacity` phase is exactly one `bulk.capacity-grant`, costing
+`ceil(C/512)` W; count this capacity grant once. Then `bulk.compute-grant`s pay
+`MultiplyInitialization` `ceil(A/256)` W, `MultiplyCrossProduct`
+`ceil(X/256)` W, and `MultiplyFinish` `ceil(A/256)` W, in that order. Each
+phase has zero-based block ordinals; blocks do not refund unused credits. The
+operation's total W is the sum of these per-step capacity and compute phases;
+do not separately charge `ceil(sum(C)/512)`. The kernel then runs
+left-to-right square-and-multiply, with cancellation polls at entry and
+between at most 256 bounded primitives. A cancellation keeps all grants
+already paid and adds no synthetic debit.
 After a value exists, an optional bound check raises `value_occurrences` to 3.
 Final result retention requests R=1 and W=0.
 

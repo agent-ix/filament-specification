@@ -105,6 +105,7 @@
         "limbs": "limbs(k)=k",
         "expected": {
           "work_units": "55",
+          "work_units_basis": "sum of per-step phase grants; each MultiplyCapacity is its single bulk.capacity-grant and is not charged again",
           "multiply_64x64": {
             "A": "129", "X": "4096", "capacity_bytes": "4612", "capacity_blocks": "10",
             "phase_work_units": {"MultiplyCapacity": "10", "MultiplyInitialization": "1", "MultiplyCrossProduct": "16", "MultiplyFinish": "1"},
