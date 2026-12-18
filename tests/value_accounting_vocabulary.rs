@@ -166,7 +166,7 @@ fn tc_233_charge_stage_triples_keep_their_own_limits_type_and_contract() {
     }
 }
 
-#[trace("TC-2131")]
+#[trace("TC-2131", "FR-323-AC-58", "NFR-130")]
 #[test]
 fn tc_2131_continuation_envelope_is_preflight_and_has_no_new_debit() {
     let nfr = include_str!("../spec/non-functional/NFR-130-bound-saved-execution-continuations.md");
@@ -329,6 +329,67 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
         old_format["expected"]["format"],
         "filament.native-runtime/v1"
     );
+    let paid_prefix = rows
+        .iter()
+        .find(|row| row["id"] == "V2-OVERFLOW")
+        .expect("paid-prefix denial vector");
+    assert_eq!(
+        paid_prefix["events"][0],
+        json!({"event":"evaluation.call", "location":"/body/call", "delta":{"work_units":"1"}})
+    );
+    assert_eq!(
+        paid_prefix["events"][1],
+        json!({"event":"evaluation.collection-visit", "location":"/body/fold/0", "delta":{"work_units":"1"}})
+    );
+    assert_eq!(paid_prefix["expected"]["stop"]["consumed"], "1");
+    assert_eq!(
+        paid_prefix["expected"]["stop"]["paid_snapshot"]["work_units"],
+        "1"
+    );
+    assert_eq!(
+        paid_prefix["expected"]["stop"]["event"]["ordinal"],
+        "1"
+    );
+    assert_eq!(
+        paid_prefix["expected"]["stop"]["event"]["kind"],
+        "evaluation.collection-visit"
+    );
+    assert_eq!(
+        paid_prefix["expected"]["stop"]["event"],
+        json!({"kind":"evaluation.collection-visit", "ordinal":"1", "kind_ordinal":"0", "location":"/body/fold/0"})
+    );
+    assert_eq!(
+        paid_prefix["expected"]["stop"]["paid_snapshot"],
+        json!({
+            "integer_bits":"0", "decimal_digits":"0", "scale_expansion":"0",
+            "text_input_bytes":"0", "text_scalars":"0", "normalized_scalars":"0",
+            "unit_edges":"0", "value_occurrences":"0", "work_units":"1",
+            "result_units":"0", "projection_bytes":"0"
+        })
+    );
+    let simultaneous = rows
+        .iter()
+        .find(|row| row["id"] == "V2-SIMULTANEOUS-DENIAL")
+        .expect("simultaneous denial vector");
+    assert_eq!(
+        simultaneous["expected"]["precedence"],
+        "ScalarLimits field order"
+    );
+    assert_eq!(simultaneous["expected"]["stop"]["counter"], "integer_bits");
+    assert_eq!(
+        simultaneous["expected"]["stop"]["event"]["kind"],
+        "evaluation.span"
+    );
+    assert_eq!(simultaneous["expected"]["stop"]["consumed"], "0");
+    assert_eq!(simultaneous["expected"]["stop"]["next_charge"], "2");
+    assert_eq!(
+        simultaneous["events"][0],
+        json!({"event":"evaluation.span", "location":"/body/integer-multiply", "delta":{"integer_bits":"2", "work_units":"1"}})
+    );
+    assert_eq!(
+        simultaneous["expected"]["stop"]["paid_snapshot"]["work_units"],
+        "0"
+    );
     let cancelled = rows
         .iter()
         .find(|row| row["id"] == "V2-CANCEL-PENDING")
@@ -340,6 +401,13 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     assert_eq!(
         cancelled["expected"]["stop"]["paid_snapshot"]["work_units"],
         "1"
+    );
+    assert_eq!(cancelled["cancel_after_grant"], "evaluation.call");
+    assert_eq!(cancelled["expected"]["stop"]["event"]["ordinal"], "1");
+    assert_eq!(cancelled["expected"]["stop"]["event"]["kind_ordinal"], "0");
+    assert_eq!(
+        cancelled["expected"]["stop"]["event"],
+        json!({"kind":"evaluation.collection-visit", "ordinal":"1", "kind_ordinal":"0", "location":"/body/fold/0"})
     );
     assert!(
         !cancelled["expected"]["stop"]

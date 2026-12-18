@@ -51,12 +51,14 @@ and the decoded sequence for `unicode-scalars`, and the payload byte count for
 `binary-utf8`; declared text bounds apply to that length, and a length outside
 them refuses as
 `refused { code: text_length_out_of_domain, cause: outside-domain }` with no
-value. Every applicable
-text charge up to the bound check is made first, so an exhausted counter returns
-incomplete before any bound refusal: under `nfc`, `nfd`, `nfkc` and `nfkd` the
-length-bound refusal follows every `text.normalize-output` charge, under
-`unicode-scalars` it follows `text.decode-scalars`, and under `binary-utf8` it
-follows `text.input-bytes`; in each case it precedes `text.result-retain`. Ordering is lexicographic over normalized
+value. The applicable S checks (`text_input_bytes`, `text_scalars` and, for
+normalizing profiles, `normalized_scalars`) are made before the corresponding
+byte, decode or normalization step, so an unavailable size bound returns
+incomplete before a later length refusal. Under normalizing profiles the
+length-bound refusal follows normalization; under `unicode-scalars` it follows
+decoding; under `binary-utf8` it follows byte admission. Each precedes the
+`result-retention` R gate. Scalar comparison and normalization work use the
+enclosing `evaluation.span`, with no text-specific W event. Ordering is lexicographic over normalized
 scalar values or unsigned bytes respectively. No locale, case folding,
 collation table or grapheme segmentation is implicit.
 
@@ -64,7 +66,7 @@ An enumeration value is (`declaration identity`, `member identity`). Unordered
 enumerations admit only equality/inequality. An ordering request on an
 unordered enumeration, or any comparison of members of different declarations,
 is refused by type checking with `refused { code: ill_typed }` before any
-evaluation or `enum.*` charge. An `ordered enum` additionally
+evaluation. An `ordered enum` additionally
 uses declaration order for comparison; insertion or reordering therefore
 creates a new declaration revision. Optional display strings never participate
 in equality or ordering.
@@ -103,9 +105,9 @@ it unchanged (FR-322). The same exact imported owner and declaration retain the
 same ids across otherwise different packages; an unrelated package edit cannot
 rename them. Neither id is a local name,
 source position or caller-computed assertion. Under
-`filament.value.accounting/v2`, text normalization charges the named input,
-normalization and result points before publishing a value; exhaustion is
-incomplete, not a truncated string.
+`filament.value.accounting/v2`, scalar text work is metered by
+`evaluation.span`, size by the existing S counters and publication by
+`result-retention`; exhaustion is incomplete, not a truncated string.
 
 ## Acceptance Criteria
 
@@ -114,9 +116,9 @@ incomplete, not a truncated string.
 | FR-141-AC-1 | Canonically equivalent text compares according to the selected normalization profile and distinct text remains distinct. | Test (TC-186) |
 | FR-141-AC-2 | Comparing members of different enum declarations refuses `ill_typed`; equal member spellings are never equal across declarations. | Test (TC-186) |
 | FR-141-AC-3 | Missing text bounds, invalid scalars, unordered enum ordering or an enum node whose body disagrees with its enum-value members refuses. | Test (TC-186) |
-| FR-141-AC-4 | Each text profile applies its exact length and lexicographic comparison domain, with scalar length measured after the profile's normalization and the length-bound refusal, `text_length_out_of_domain`/`outside-domain`, after that profile's last size charge and before `text.result-retain`; equal display text under different profiles remains differently typed. | Test (TC-186) |
-| FR-141-AC-5 | An unordered enumeration comparison other than equality, or any cross-declaration enumeration comparison, refuses with `ill_typed` before any charge, while an ordered enumeration follows declaration order only. | Test (TC-186) |
-| FR-141-AC-6 | Exact-bound accounting succeeds and denial of a named next text or enum charge returns incomplete without a truncated value or Boolean. | Test (TC-186) |
+| FR-141-AC-4 | Each text profile applies its exact length and lexicographic comparison domain, with scalar length measured after the profile's normalization and the length-bound refusal, `text_length_out_of_domain`/`outside-domain`, after applicable S checks and before `result-retention`; equal display text under different profiles remains differently typed. | Test (TC-186) |
+| FR-141-AC-5 | An unordered enumeration comparison other than equality, or any cross-declaration enumeration comparison, refuses with `ill_typed` before evaluation, while an ordered enumeration follows declaration order only. Scalar comparisons use the enclosing `evaluation.span` without enum-specific events. | Test (TC-186) |
+| FR-141-AC-6 | Exact-bound S/R checks and the enclosing scalar span admit the comparison; denial at a v2 event or size/retention gate returns incomplete without a truncated value or Boolean. | Test (TC-186) |
 | FR-141-AC-7 | The `enum_value` node of a case of a model variant type, `Tier` with `Gold`, has the member id over `declaration_node_id` the `model`/`variant_type` node id of `Tier` and `case` `Gold`; two units that select the package as `Config` and as `Cfg` derive equal ids for `Tier` and for `Gold`, and `Gold` of one equals `Gold` of the other. A case name changed in the package yields a new member id, and `Tier::Gold` and `Level::Gold` are unequal. | Test (TC-940) |
 | FR-141-AC-8 | A variant type with cases `Gold`, `Gold Plus`, `2x` and `Café` is admitted, each case has its own member key over its exact name, the four keys are pairwise distinct, and `Gold` and `Gold Plus` are unequal. A `Set` of those cases orders `2x`, `Café`, `Gold`, `Gold Plus` (ascending UTF-8 bytes). An `enum_value` node of an ordinary `scalar_type`/`enum` whose case is not an identifier refuses `invalid_semantic_graph` at that node, since the case is not among the declaration's members. | Test (TC-942) |
 

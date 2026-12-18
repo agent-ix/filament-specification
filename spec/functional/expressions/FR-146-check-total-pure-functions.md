@@ -509,8 +509,9 @@ body is linked.
 
 An FR-148 IEEE-to-`Rational[..]` conversion carries no body obligation. The
 FR-044 exception exempts it from static domain proof, and FR-148 decides it at
-evaluation: a NaN or infinite operand is undefined after `ieee.operands`, and a
-finite non-member is `refused { code: ieee_rational_out_of_domain, cause: outside-domain }`. Both are
+evaluation within the enclosing `evaluation.span`: a NaN or infinite operand is
+undefined, and a finite non-member is
+`refused { code: ieee_rational_out_of_domain, cause: outside-domain }`. Both are
 evaluation outcomes that propagate; neither refuses linking. An FR-478
 text-to-number conversion likewise carries no body obligation. At evaluation,
 text that is not a number for its target is undefined. A number outside an
@@ -557,9 +558,10 @@ checking stage, the limit, its value, its setting
 node that could not proceed. It is never an `ill_typed`, `undefined_expression`
 or admission verdict, and a host stack exhaustion is never an outcome.
 
-Each call charges `function.call` under `filament.value.accounting/v2` before its
-arguments are bound. Arguments are evaluated left to right before that charge.
-Execution fuel is the `work_units` limit. Its exhaustion returns `incomplete`
+Each reached call emits the v2 `evaluation.call` event after its arguments are
+evaluated left to right and before they are bound. Scalar work in the arguments
+uses their enclosing `evaluation.span` events; there is no per-operation call
+charge. Execution fuel is the `work_units` limit. Its exhaustion returns `incomplete`
 with the complete v2 limit-denied stop descriptor for the first denied event:
 fixed accounting identity, counter and configured bound, `accounting.work_units`
 setting, consumed and attempted amounts, next charge, event kind and ordinals,
@@ -576,7 +578,7 @@ no call depth turns into an outcome (FR-460).
 | FR-146-AC-3 | I/O, mutation, reflection, ambient access or wrong argument/result typing refuses even in an unreachable branch. | Test (TC-191) |
 | FR-146-AC-4 | A mutually recursive component is admitted only when every substituted cycle edge decreases the shared lexicographic measure. | Test (TC-191) |
 | FR-146-AC-5 | Exhausting execution fuel for an admitted function returns incomplete without changing the function's totality verdict. | Test (TC-191) |
-| FR-146-AC-6 | Each call charges `function.call` after argument evaluation and before binding, and an unproved partial-operation precondition refuses as `undefined_expression` while runtime typed refusals propagate. | Test (TC-191) |
+| FR-146-AC-6 | Each reached call emits `evaluation.call` after argument evaluation and before binding; scalar argument work uses `evaluation.span`, with no function-specific event. An unproved partial-operation precondition refuses as `undefined_expression` while runtime typed refusals propagate. | Test (TC-191) |
 | FR-146-AC-7 | A missing, mismatched or undecreasing measure in a recursive component is `undefined_expression` with cause `unproved-decrease`, a non-recursive function needs no measure, and a call to a non-function declaration or an undeclared name refuses with its named code. | Test (TC-191) |
 | FR-146-AC-8 | Definedness and decrease proofs admit exactly the closed measure elements (integer, cardinality and structural), guard facts, interval rules and decrease forms, `deref` and IEEE-to-`Rational` conversion have no body obligation, a duplicate function name is `ambiguous_declaration`, and a checking limit exceeded is `stage_limit_exceeded` naming the limit, its value and its setting. | Test (TC-191) |
 | FR-146-AC-9 | Rational `+`, `-`, `*`, `/` and unary `-` range proofs use exactly the numerator and denominator interval rules, a rational divisor whose numerator interval contains zero is `unproved-nonzero` without a nonzero fact, a quantity division by a quantity literal of nonzero magnitude (integer, decimal or `rational(n,d)`), or by the negation of such a literal, is admitted with FR-142's quotient unit and value and no range obligation, a quantity negation is admitted with no obligation, and every other quantity division in a linked body, including one by a zero-magnitude literal, is `unproved-nonzero`. | Test (TC-191) |

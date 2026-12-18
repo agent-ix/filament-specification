@@ -259,7 +259,7 @@ arguments are evaluated, `dispatch.select` is charged, the method linked for
 the receiver's most-specific type is selected, the selected member's effective
 precondition is evaluated as an ordinary obligation whose false, undefined or
 incomplete result propagates (false is `undefined` with the catalogued reason
-`precondition-false`), and `function.call` precedes the body. Inside a
+`precondition-false`), and `evaluation.call` precedes the body. Inside a
 postcondition, the receiver's most-specific type is read from the receiver
 reference's own observation; an object deleted in the post state keeps its pre
 type.

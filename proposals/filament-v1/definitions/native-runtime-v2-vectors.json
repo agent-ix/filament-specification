@@ -23,5 +23,38 @@
       "remove": true,
       "outcome": "refused:malformed_wire"
     }
-  ]
+  ],
+  "physical_failure_after_paid_grant": {
+    "id": "V2-PHYSICAL-FAILURE-RETAINS-OWNING-SNAPSHOT",
+    "events": [
+      {
+        "event": "evaluation.call",
+        "location": "/body/call",
+        "delta": {"work_units": "1"}
+      }
+    ],
+    "physical_failure": {
+      "code": "resource_exhausted",
+      "cause": "allocation-failed",
+      "requested": "4096"
+    },
+    "expected": {
+      "status": "failed",
+      "stop": null,
+      "failure_snapshot": null,
+      "owning_account_snapshot": {
+        "integer_bits": "0",
+        "decimal_digits": "0",
+        "scale_expansion": "0",
+        "text_input_bytes": "0",
+        "text_scalars": "0",
+        "normalized_scalars": "0",
+        "unit_edges": "0",
+        "value_occurrences": "0",
+        "work_units": "1",
+        "result_units": "0",
+        "projection_bytes": "0"
+      }
+    }
+  }
 }

@@ -126,7 +126,13 @@ fn tc_431_diagnostic_stream_completion_owns_its_producer_and_cause() {
 }
 
 /// Native accounting stops use the single event schedule and closed descriptor.
-#[trace("TC-431", "FR-331-AC-101", "FR-331-AC-102", "FR-331-AC-103")]
+#[trace(
+    "TC-431",
+    "FR-331-AC-101",
+    "FR-331-AC-102",
+    "FR-331-AC-103",
+    "FR-323-AC-57"
+)]
 #[test]
 fn tc_431_diagnostic_causes_preserve_native_settings_charges_and_cancellation() {
     let cause = definition("LoadBufferingDiagnosticCause");
@@ -164,6 +170,19 @@ fn tc_431_diagnostic_causes_preserve_native_settings_charges_and_cancellation() 
     assert!(
         accounting.is_valid(&cancellation),
         "valid cancellation stop"
+    );
+
+    // This schema-only check ensures a physical allocator error cannot be
+    // encoded as an accounting stop. The runtime's owning-account snapshot
+    // behavior is a separate implementation seam.
+    let physical_failure = json!({
+        "code":"resource_exhausted",
+        "cause":"allocation-failed",
+        "detail":{"requested":"4096"}
+    });
+    assert!(
+        !accounting.is_valid(&physical_failure),
+        "physical failure is not relabeled as an accounting stop"
     );
     for (counter, setting) in [
         ("projection_bytes", "accounting.projection_bytes"),

@@ -11,7 +11,13 @@ const VECTORS: &str =
     include_str!("../proposals/filament-v1/definitions/native-runtime-v2-vectors.json");
 
 #[test]
-#[trace("TC-278", "FR-323-AC-55", "FR-336-AC-29", "FR-461-AC-18")]
+#[trace(
+    "TC-278",
+    "FR-323-AC-55",
+    "FR-323-AC-56",
+    "FR-336-AC-29",
+    "FR-461-AC-18"
+)]
 fn native_runtime_v2_has_one_closed_accounting_format() {
     let schema: Value = serde_json::from_str(SCHEMA).expect("schema JSON");
     let validator = validator_for(&schema).expect("native-runtime schema compiles");
@@ -75,6 +81,32 @@ fn native_runtime_v2_has_one_closed_accounting_format() {
             refusal["id"]
         );
     }
+
+    let physical = &vectors["physical_failure_after_paid_grant"];
+    assert_eq!(physical["id"], "V2-PHYSICAL-FAILURE-RETAINS-OWNING-SNAPSHOT");
+    assert_eq!(
+        physical["events"][0],
+        json!({
+            "event":"evaluation.call",
+            "location":"/body/call",
+            "delta":{"work_units":"1"}
+        })
+    );
+    assert_eq!(physical["physical_failure"]["code"], "resource_exhausted");
+    assert_eq!(physical["physical_failure"]["cause"], "allocation-failed");
+    assert_eq!(physical["physical_failure"]["requested"], "4096");
+    assert_eq!(physical["expected"]["status"], "failed");
+    assert!(physical["expected"]["stop"].is_null());
+    assert!(physical["expected"]["failure_snapshot"].is_null());
+    assert_eq!(
+        physical["expected"]["owning_account_snapshot"],
+        json!({
+            "integer_bits":"0", "decimal_digits":"0", "scale_expansion":"0",
+            "text_input_bytes":"0", "text_scalars":"0", "normalized_scalars":"0",
+            "unit_edges":"0", "value_occurrences":"0", "work_units":"1",
+            "result_units":"0", "projection_bytes":"0"
+        })
+    );
 
     let mut partial_limits = positive;
     partial_limits["limits"]["accounting"]

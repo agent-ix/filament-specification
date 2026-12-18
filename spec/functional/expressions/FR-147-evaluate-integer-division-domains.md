@@ -95,15 +95,12 @@ Before evaluation, a
 finite I13 consumer without complete operand, intermediate and result bounds
 returns the per-item `requires-bound` negotiation disposition without narrowing
 mathematical integers. That provider disposition is not an evaluator outcome.
-`div` and `rem` are each a single-result operation charged at exactly
-`integer-division.operands`, `integer-division.arithmetic`,
-`integer-division.domain` and `integer-division.result-retain`, in that order,
-with the measures defined by `filament.value.accounting/v2`. `mod` is a single-result operation charged at exactly
-`integer-modulus.operands`, `integer-modulus.arithmetic`,
-`integer-modulus.domain` and `integer-modulus.result-retain`, in that order,
-with the measures defined by `filament.value.accounting/v2`. For `div`/`rem` and
-`mod`, the zero-divisor undefined check follows the operands charge and
-precedes the arithmetic charge; an undefined outcome makes no later charge.
+`div`, `rem` and `mod` are scalar operations within their enclosing
+`evaluation.span`; they add no per-operator W event. Existing `integer_bits` S
+checks apply at the operand and result boundaries, and a completed quotient or
+remainder passes `result-retention`. The zero-divisor undefined check follows
+operand evaluation and precedes arithmetic; an undefined outcome performs no
+later semantic step or retention.
 
 ## Checking
 
@@ -153,8 +150,8 @@ not exempt because it needs no law.
 | FR-147-AC-2 | Division by zero is undefined and produces no numeric value. | Test (TC-192) |
 | FR-147-AC-3 | I13 negotiation for a finite backend lacking a complete derived domain returns `requires-bound` instead of invoking evaluation or narrowing mathematical integers. | Test (TC-192) |
 | FR-147-AC-4 | Positive and negative dividend/divisor vectors distinguish truncating, floor and Euclidean results while preserving `a = b*q + r`. | Test (TC-192) |
-| FR-147-AC-5 | `mod` returns the Euclidean remainder independently of the selected `div`/`rem` law; an attempted explicit non-Euclidean `mod` selection is refused, while every zero divisor, including `mod`'s, is undefined after the operands charge and before the arithmetic charge, without emitting a quotient or remainder. `mod` exact-bound accounting consumes its four named `integer-modulus` charges, and denial of any of them returns incomplete without a remainder. | Test (TC-192) |
-| FR-147-AC-6 | Exact-bound accounting of `div` and of `rem` consumes their four named `integer-division` charges and succeeds, and denial of a named next integer-division charge returns incomplete with no quotient or remainder; a zero divisor is undefined after the operands charge and before the arithmetic charge. | Test (TC-192) |
+| FR-147-AC-5 | `mod` returns the Euclidean remainder independently of the selected `div`/`rem` law; an attempted explicit non-Euclidean `mod` selection is refused. Every zero divisor, including `mod`'s, is undefined after operand evaluation and before arithmetic, with no quotient or remainder. Scalar work uses `evaluation.span`, size checks use `integer_bits`, and result retention uses the v2 R gate. | Test (TC-192) |
+| FR-147-AC-6 | Exact-bound scalar limits admit `div` and `rem`; denial at a v2 event or S/R gate returns incomplete with no quotient or remainder. A zero divisor is undefined after operand evaluation and before arithmetic. | Test (TC-192) |
 | FR-147-AC-7 | In a locked qualification run with a registered SMT backend advertising mathematical-integer semantics, the corpus settles at least one integer-division obligation `proved` through that backend via the I13 negotiation path. | Test (TC-192, TC-266) |
 | FR-147-AC-8 | In that same locked run, the corpus settles at least one integer-division obligation `refuted` through that backend via the I13 negotiation path; the AC-3 `requires-bound` finite-backend negotiation disposition is unchanged in a locked run with no such backend registered. | Test (TC-192, TC-266) |
 | FR-147-AC-9 | Under each profile, a bounded consumer's `div` whose quotient is outside its domain returns `refused { code: division_out_of_domain, cause: quotient-outside-domain }`, a `rem` whose remainder is outside it returns `refused { code: division_out_of_domain, cause: remainder-outside-domain }`, and a `mod` whose Euclidean remainder is outside it returns `refused { code: modulo_out_of_domain, cause: outside-domain }`; no refusal exposes a member. | Test (TC-192) |

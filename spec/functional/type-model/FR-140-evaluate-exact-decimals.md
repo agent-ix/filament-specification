@@ -155,16 +155,15 @@ source-admitted counterpart. A `Rational` to `Decimal` conversion in source is
 literals, because the integer operands of that division need not be members of
 `R`.
 
-Under `filament.value.accounting/v2`, the evaluator charges the named decimal
-points and counters before a power-of-ten expansion, coefficient operation or
-result retention. The first unavailable charge returns incomplete accounting
-without attempting a smaller or floating approximation. The zero-divisor
-undefined check follows `decimal.operands` and precedes
-`decimal.scale-expansion`; strict `exact` refusal at a rounding step follows
-`decimal.arithmetic` and precedes `decimal.rounding`; membership refusal
-follows `decimal.rounding`, or `decimal.arithmetic` when no rounding step
-occurs, and precedes `decimal.result-retain`. Undefined and refused outcomes
-make no later charge.
+Under `filament.value.accounting/v2`, decimal arithmetic and rounding execute
+inside the enclosing `evaluation.span`; they add no per-operation W event.
+Existing `integer_bits`, `decimal_digits` and `scale_expansion` S checks apply
+before the corresponding expansion or coefficient operation, and completed
+results pass the `result-retention` R gate. The semantic ordering remains:
+zero-divisor undefined is detected before arithmetic; strict `exact` refusal
+occurs at the rounding decision; membership refusal occurs after rounding (or
+after arithmetic when no rounding is needed) and before result retention. An
+undefined or refused outcome performs no later semantic step or retention.
 
 ## Acceptance Criteria
 
@@ -175,8 +174,8 @@ make no later charge.
 | FR-140-AC-3 | A result that is not an integer multiple of `10^-T` refuses under `exact` with `inexact_decimal`/`nonzero-discarded-digit`, while a non-`exact` mode returns the rounded value plus a canonical-rational loss record; a result outside the declared range refuses under every mode. | Test (TC-185) |
 | FR-140-AC-4 | The six rounding modes produce their declared result on positive and negative half-way values and `exact` refuses every nonzero discarded digit. | Test (TC-185) |
 | FR-140-AC-5 | Division by zero is undefined, while a value whose membership coefficient `c*` or membership scale `s*` is outside the target domain is refused with `decimal_out_of_domain`/`outside-domain`, except a `sum` seed or running total, which is FR-145's located undefined outcome; neither produces a value or uses a floating intermediate. A declaration with `lo > hi`, `smin > smax` or `smax > u32::MAX` refuses type checking with `ill_typed`. Membership charges nothing and is total up to scale `u32::MAX`. | Test (TC-185, TC-233) |
-| FR-140-AC-6 | Exact-bound accounting succeeds and denial of a named next decimal charge returns incomplete without a value or an implementation-specific retry; zero-divisor, strict-`exact` and membership outcomes occur at their defined charge positions, and all-zero discarded digits make no `decimal.rounding` charge. | Test (TC-185) |
-| FR-140-AC-7 | A `Rational` to `Decimal` conversion follows the decimal division rule and schedule at target scale `smax`, decimal operands and result share one named type, and a `decimal(c,s)` literal without a unique expected type is `ill_typed` with cause `ambiguous-literal`. | Test (TC-185) |
+| FR-140-AC-6 | Exact-bound scalar limits admit the operation; a denied v2 event or S/R gate returns incomplete without a value or retry. Zero-divisor, strict-`exact` and membership outcomes retain their semantic order, and all-zero discarded digits produce no rounding loss. | Test (TC-185) |
+| FR-140-AC-7 | A `Rational` to `Decimal` conversion follows the decimal division semantics at target scale `smax`; scalar work uses `evaluation.span`, S checks guard size, and the result passes `result-retention`. Decimal operands and result share one named type, and a `decimal(c,s)` literal without a unique expected type is `ill_typed` with cause `ambiguous-literal`. | Test (TC-185) |
 | FR-140-AC-8 | A `decimal(c,s)` source literal that is not a member of its unique expected type (`decimal(150,2)` in `Decimal[-9,9;0,0;exact]`, `decimal(1234,3)` in `Decimal[-1000,1000;0,1;exact]`) is `refused { code: ill_typed, cause: type-mismatch }` at type checking before any charge or evaluation; accordingly, the source expressions in TC-185 D13 and D18 are not expressible from source and their evaluator-boundary vectors do not assert source admission. A member literal spelled at a scale above `smax` (`decimal(100,2)` in `Decimal[-9,9;0,0;exact]`) is admitted and retained as spelled. | Test (TC-185) |
 | FR-140-AC-9 | A source `Decimal[lo, hi; smin, smax]` written without a rounding mode (as a type annotation, a `convert` target or a `Quantity` carrier) is a syntax refusal at parse and reaches no type check, while `Decimal[lo, hi; smin, smax; exact]` checks; the spelling without a mode stays the domain notation of diagnostic payloads and denotes mode `exact` in a wire or semantic form that omits it. | Test (TC-185) |
 
