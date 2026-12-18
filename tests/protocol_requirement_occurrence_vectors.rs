@@ -292,3 +292,44 @@ fn protocol_requirement_occurrence_fixture_data() {
         "/protocol_requirement_occurrences/3/temporal_declaration_position"
     );
 }
+
+fn population_groups(package: &Value) -> (Value, Value) {
+    let viewed = operand_slots::index_view(package);
+    let nodes = array(&viewed["semantic_graph"]["nodes"]);
+    let mut bounds = Vec::new();
+    let mut domains = Vec::new();
+    for node in nodes.iter().filter(|node| {
+        matches!(node["semantic_form"].as_str(), Some("state_clause" | "temporal_clause"))
+    }) {
+        let temporal = node["semantic_form"] == "temporal_clause";
+        for occurrence in array(&node["occurrences"])
+            .iter()
+            .filter(|occurrence| occurrence["role"] == "claim")
+        {
+            bounds.push(json!({
+                "clause": node["node_id"],
+                "occurrence": occurrence,
+                "bounds": []
+            }));
+            if temporal {
+                domains.push(json!({
+                    "clause": node["node_id"],
+                    "occurrence": occurrence,
+                    "domains": []
+                }));
+            }
+        }
+    }
+    (json!(bounds), json!(domains))
+}
+
+#[test]
+#[trace("TC-233", "FR-322-AC-288")]
+fn protocol_occurrence_packages_cover_temporal_population_groups() {
+    for (name, text) in [("same-package.json", LOCAL), ("foreign-package.json", FOREIGN)] {
+        let package = parse(text);
+        let (bounds, domains) = population_groups(&package);
+        assert_eq!(package["checked_term_data"]["clause_population_bounds"], bounds, "{name}");
+        assert_eq!(package["checked_term_data"]["clause_population_domains"], domains, "{name}");
+    }
+}
