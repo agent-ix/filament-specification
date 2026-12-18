@@ -64,14 +64,18 @@ unsupported (exit 21). A backend never substitutes another backend.
 
 There is one accounting schedule: the coarse logical accounting identified
 by `filament.value.accounting/v2` (STD-794). The identity is carried by the
-new checked-package, request, artifact, capability-declaration and checkpoint
-formats; it is not a selector or a caller choice. A format carrying accounting
-uses its bumped version and one reader. An older format string is unknown and
-is rejected as an unknown format; no legacy reader, conversion, alias or
-fallback is provided. Entry admission, artifacts, checkpoints and stop
-records carry the same fixed identity. Accounting preparation limits and
-cancellation remain separate from logical evaluation limits, stops and
-cancellation.
+bumped `filament.checked-package/v3`,
+`filament.codegen.aot-translation/v2` and
+`filament.codegen.aot-checkpoints/v2` formats. The capability declaration is
+inside the AOT translation format; the AOT request is an in-memory typed value,
+not a serialized format. The identity is not a selector or a caller choice.
+Each changed format has one current version and one reader. The previous
+checked-package/v2, AOT translation/v1 and AOT checkpoints/v1 strings are
+unknown and rejected before admission or execution; no legacy reader,
+conversion, alias or fallback is provided. Entry admission, artifacts,
+checkpoints and stop records carry the same fixed identity. Preparation
+`compile_work_units`, `code_bytes` and cancellation remain separate from
+logical evaluation limits, stops and cancellation.
 
 An AOT or JIT run returns the same outcome as the interpreter for the same
 package, entry, arguments, objects and accounting limits:
@@ -135,16 +139,19 @@ package source-map occurrence, including occurrences reached through
 transitive calls in the admitted package closure. A callee occurrence keeps
 its own identity when reached from multiple callers; distinct occurrences of
 a shared expression remain distinct checkpoints. An occurrence belonging to
-an unrelated entry or a foreign package outside the admitted closure cannot
-be used for the binding.
+an unrelated entry or a foreign package outside the admitted closure fails
+the complete preparation with a typed package or occurrence correspondence
+refusal before any artifact or checkpoint is emitted.
 
 An AOT artifact is bound to the checked-package ABI and fixed accounting
 identity for which it was prepared. Before executing any entry, the AOT
 backend checks the artifact ABI against the ABI of the selected checked
 package. An ABI mismatch is a typed preparation failure before any entry
-begins execution. The backend admits only the single current artifact format
-and verifies that its carried accounting identity is
-`filament.value.accounting/v2`; older format strings are unknown formats.
+begins execution. The backend admits only
+`filament.codegen.aot-translation/v2` and
+`filament.codegen.aot-checkpoints/v2`, and verifies that each carries
+`filament.value.accounting/v2`; the previous format strings are typed unknown
+format refusals before execution.
 Repeating AOT generation with the same checked package, selected entries,
 generator and toolchain identity, target, ABI, accounting identity, and
 preparation settings produces byte-identical artifacts and checkpoint
@@ -163,9 +170,10 @@ bindings.
 | FR-306-AC-7 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-8 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-9 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
-| FR-306-AC-10 | Before emitting any selected AOT entry, the generator reports through its preparation seam qualified `(source form, resolved semantic type, operation)` tuples for the fixed accounting identity, then checks the entry and all transitively called checked functions in the admitted package closure. It selects the first unsupported construct by the specified deterministic breadth-first declaration and canonical source-map occurrence order; the disposition names every applicable tuple axis and exact occurrence and settles `unsupported` with no artifact or checkpoint. Supported siblings remain independently available and no backend substitutes. Every emitted checkpoint is bound to its exact FR-322 source occurrence, including transitive callees; a callee occurrence keeps its identity across callers, while unrelated entries and foreign packages outside the closure are rejected. | Test (TC-226) |
-| FR-306-AC-11 | For the same checked package, selected entries, generator and toolchain identity, target, ABI and preparation settings, repeated AOT generation produces byte-identical artifacts and checkpoint bindings. Before execution the consumer rejects an artifact ABI that differs from the selected checked package ABI as a typed preparation failure. The new checked-package, request, artifact, declaration and checkpoint formats carry the fixed accounting identity `filament.value.accounting/v2`; older format strings are unknown and are not read. | Test (TC-226) |
-| FR-306-AC-12 | For a supported AOT entry whose logical limit denies the next charge at a generated checkpoint, AOT returns the interpreter's same `incomplete` outcome, typed cause, exact denied event and source occurrence, limit, setting, and unchanged paid snapshot under `filament.value.accounting/v2`. No later checkpoint is charged. Preparation meter exhaustion or cancellation remains a typed preparation result and is not a logical evaluation stop. | Test (TC-226) |
+| FR-306-AC-10 | Before emission, the generator reports qualified `(source form, resolved semantic type, operation)` tuples for the fixed accounting identity. It checks each entry and its transitive closure in breadth-first declaration and canonical source-map occurrence order; the first unsupported construct names every applicable tuple axis and exact occurrence and settles `unsupported` with no output for that entry. | Test (TC-226) |
+| FR-306-AC-11 | For identical checked package, entries, generator, toolchain, target, ABI and preparation inputs, repeated AOT generation produces byte-identical artifacts and checkpoint bindings. Before execution, an artifact ABI mismatch is a typed preparation refusal. `filament.checked-package/v3`, `filament.codegen.aot-translation/v2` and `filament.codegen.aot-checkpoints/v2` carry the fixed accounting identity; their previous version strings are unknown and refused before admission or execution. The capability declaration is covered by the translation format; the request is not serialized. | Test (TC-226) |
+| FR-306-AC-12 | Every checkpoint binds the exact FR-322 source occurrence, including transitive callees; one callee occurrence retains its identity across callers and distinct occurrences remain distinct. An unrelated-entry or outside-closure occurrence causes a typed whole-preparation correspondence refusal before any artifact or checkpoint is emitted. | Test (TC-226) |
+| FR-306-AC-13 | For a supported AOT entry whose logical limit denies the next charge at a generated checkpoint, AOT returns the interpreter's same `incomplete` outcome, typed cause, exact denied event and source occurrence, limit, setting, and unchanged paid snapshot under `filament.value.accounting/v2`. No later checkpoint is charged. Preparation `compile_work_units` or `code_bytes` exhaustion and cancellation remain typed preparation results, never logical evaluation stops. | Test (TC-226) |
 
 ## Dependencies
 
