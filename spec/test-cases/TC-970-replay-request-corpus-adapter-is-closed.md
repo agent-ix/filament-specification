@@ -80,7 +80,7 @@ add the fixture member and confirm closed decoding refusal.
 
 Starting from the fixture, independently select a valid `frame_operation` and
 `state_clause` target and remove `invocation`, `source.invocation` and `observation`;
-each 15-common-member request is accepted, maps the target unchanged, and retains
+each 14-common-member request is accepted, maps the target unchanged, and retains
 all three absent without synthesizing a parameter path. Add each of the three
 members alone, then all three, to each request; the closed schema/decoder refuses
 each before evaluation. The schema therefore requires all three on the function

@@ -24,6 +24,7 @@ const DUPLICATE: &[u8] = include_bytes!(
     "../proposals/conformance-corpus-v1/fixtures/frame-replay-structural/duplicate-member.json"
 );
 const PREFIX: &str = "proposals/conformance-corpus-v1/fixtures/frame-replay-structural/";
+const CAPTURED_PREFIX: &str = "proposals/conformance-corpus-v1/fixtures/frame-replay-captured/";
 
 fn parsed(text: &str) -> Value {
     operand_slots::index_view(&serde_json::from_str(text).unwrap())
@@ -517,4 +518,120 @@ fn published_document_examples_preserve_the_two_identity_domains() {
         file("post.json")["identity"]
     );
     // These are byte/identity examples, not document admission or frame execution.
+}
+
+fn captured_file(path: &str) -> &'static [u8] {
+    filament_specification::published_file(&format!("{CAPTURED_PREFIX}{path}"))
+        .unwrap_or_else(|| panic!("missing captured fixture {path}"))
+}
+
+fn grouped_decimal(value: u64) -> String {
+    let digits = value.to_string();
+    let mut grouped = String::with_capacity(digits.len() + digits.len() / 3);
+    for (index, digit) in digits.chars().enumerate() {
+        if index > 0 && (digits.len() - index) % 3 == 0 {
+            grouped.push(',');
+        }
+        grouped.push(digit);
+    }
+    grouped
+}
+
+#[test]
+#[trace("FR-336-AC-24")]
+fn captured_frame_replay_requests_and_provenance_counts_match_raw_bytes() {
+    let schema = validator("FrameReplayRequest");
+    let cases = [
+        ("reproduced", "reproduced/request.json"),
+        ("refused", "refused/request.json"),
+        ("permitted-sibling", "permitted-sibling/request.json"),
+    ];
+    let mut requests = Vec::new();
+    for (directory, path) in cases {
+        let bytes = captured_file(path);
+        let request: Value = serde_json::from_slice(bytes).expect("captured request JSON");
+        assert!(
+            schema.is_valid(&request),
+            "{path} is admitted as FrameReplayRequest"
+        );
+        let provisions = request["request"]["byte_provision"]
+            .as_array()
+            .expect("request provision list");
+        let provision_bytes = provisions.iter().fold(0u64, |total, provision| {
+            let path = provision["bytes_path"].as_str().expect("provision path");
+            total
+                .checked_add(captured_file(&format!("{directory}/{path}")).len() as u64)
+                .expect("provision byte total fits u64")
+        });
+        requests.push((directory, bytes, request, provision_bytes));
+    }
+
+    let reproduced = &requests[0];
+    let refused = &requests[1];
+    let reproduced_operation =
+        reproduced.2["envelope"]["replay_target"]["frame_operation"]["operation"]
+            .as_str()
+            .expect("reproduced operation");
+    let refused_operation = refused.2["envelope"]["replay_target"]["frame_operation"]["operation"]
+        .as_str()
+        .expect("refused operation");
+    assert_ne!(reproduced_operation, refused_operation);
+
+    let readme = std::str::from_utf8(captured_file("README.md")).expect("captured README UTF-8");
+    let offset = readme
+        .split_once("at byte offset ")
+        .expect("documented refusal offset")
+        .1
+        .split_whitespace()
+        .next()
+        .expect("offset integer")
+        .parse::<usize>()
+        .expect("numeric byte offset");
+    let start = offset;
+    let end = start
+        .checked_add(refused_operation.len())
+        .expect("replacement end offset");
+    assert_eq!(
+        refused.1.get(start..end),
+        Some(refused_operation.as_bytes()),
+        "README offset points at the changed UTF-8 operation bytes"
+    );
+    let mut restored = refused.1[..start].to_vec();
+    restored.extend_from_slice(reproduced_operation.as_bytes());
+    restored.extend_from_slice(&refused.1[end..]);
+    assert_eq!(
+        restored, reproduced.1,
+        "reversing the documented operation replacement reconstructs reproduced/request.json"
+    );
+
+    let provenance: Value =
+        serde_json::from_slice(captured_file("provenance/transport-accounting.json"))
+            .expect("transport accounting JSON");
+    let transport_bytes = reproduced.1.len() as u64;
+    assert_eq!(
+        provenance["transport_bytes"].as_u64(),
+        Some(transport_bytes)
+    );
+    assert_eq!(
+        provenance["provision_bytes"].as_u64(),
+        Some(reproduced.3),
+        "provision bytes are the raw bytes at the request's listed paths"
+    );
+    let actual_total = transport_bytes
+        .checked_add(reproduced.3)
+        .expect("actual byte total fits u64");
+    assert_eq!(provenance["actual_total"].as_u64(), Some(actual_total));
+    let provenance_readme = std::str::from_utf8(captured_file("provenance/README.md"))
+        .expect("provenance README UTF-8")
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ");
+    assert!(provenance_readme.contains(&format!(
+        "records {} bytes for the current request document and its provisions",
+        grouped_decimal(actual_total)
+    )));
+
+    for request in &requests[1..] {
+        assert_eq!(request.3, reproduced.3, "{} provisions", request.0);
+    }
 }
