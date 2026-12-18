@@ -1052,9 +1052,8 @@ field-binding      = member-name, 'to', rust-field,
                      [ value-view ], ';' ;
 population-binding = 'population', model-name, 'to', rust-path, ';' ;
 relationship-binding = 'relationship', model-name, 'to', rust-path, '{',
-                       relationship-endpoint-binding,
-                       relationship-endpoint-binding,
-                       { relationship-position-binding }, '}', ';' ;
+                       { relationship-endpoint-binding |
+                         relationship-position-binding }, '}', ';' ;
 relationship-endpoint-binding = ('source' | 'target'), 'field', rust-field, ';' ;
 relationship-position-binding = ('source_position' | 'target_position'),
                                  'field', rust-field, ';' ;

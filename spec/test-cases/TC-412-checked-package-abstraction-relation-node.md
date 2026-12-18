@@ -89,7 +89,8 @@ and operand slots so the reader reaches the check under test.
 | AN-33 | An object entry with `identity: {field: "key"}` and one with `identity` absent | The reader preserves `key` exactly; absence does not synthesize a field from `rust_type`, a business field or collection position |
 | AN-34 | A relationship entry targeting a declared FR-322 `relation`/`relationship` node, with direct endpoint fields and nullable position selectors agreeing with FR-152 | Admitted; the target is a dependency and relationships are ordered by target node id; reversing canonical order refuses `invalid_semantic_graph` |
 | AN-35 | Relationship row with a missing target dependency, wrong target kind, missing ordered-end position, extra unordered-end position, or endpoint positions swapped relative to the declaration | Each refuses at the first applicable FR-451 check with its specified dependency, target-kind or FR-152 position refusal; Rust field spelling is not used to infer endpoint meaning |
-| AN-36 | Two relationship rows with equal source/target references but distinct admitted row identities; then the same rows in reversed Rust collection order | Both rows remain distinct and both packages project the same relationship extent; collection order does not define endpoint order or row identity |
+| AN-36 | Two relationship binding entries with distinct declared target nodes, serialized in target-node order and then reversed | The canonical order is admitted; reversed entries refuse `invalid_semantic_graph` |
+| AN-37 | Two relationship binding entries target the same relationship declaration but name different Rust collections | `invalid_model_binding`/`conflicting-binding`, naming both entries and the relationship key |
 
 ## Expected Results
 

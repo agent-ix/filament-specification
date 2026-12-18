@@ -25,6 +25,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-152
     type: references
+  - target: ix://agent-ix/filament-specification/FR-204
+    type: references
   - target: ix://agent-ix/filament-specification/FR-307
     type: references
   - target: ix://agent-ix/filament-specification/FR-140
@@ -98,18 +100,28 @@ value use T's view; `&mut T` has distinct before and after values. `Rc<T>`,
 `Arc<T>` and raw pointers refuse by name. FSL `Reference<T>` is not a Rust
 pointer view and requires a separate stable object-identity binding. That
 binding is the object row's authored direct key field. A reference's model
-identity is the full triple (selected model universe, most-specific effective
-object type, object key). The universe and type come from the checked model
-and projected object row; the object key comes from the FR-450 identity
-field. A Rust pointer, collection position or ordinary business field is
-never a substitute. The key field's value is the exact nonempty UTF-8 key; it
-remains stable for the object's lifetime and is unique among live objects in
-one population. A missing key binding refuses the referencing item alone. If
-a backend draws object keys and has no finite key domain from the checked
-package or request, it refuses `requires-bound` with the type node and key
-domain. A reference read resolves the exact triple within the selected
-observation, while its checked static type may be an upcast view of the
-most-specific type.
+identity is exactly the FR-204 tuple (`universe`, `type`, `object_identity`):
+the universe is the object's checked generalization-component universe, the
+type is the population member's most-specific effective type identity, and
+the key field supplies the exact nonempty UTF-8 `object_identity`. Population
+membership is not part of the key. A Rust pointer, collection position or
+ordinary business field is never a substitute. The key remains stable for the
+object's lifetime. The same tuple in different populations denotes one
+object; all bound field projections of that object SHALL agree across those
+populations. An inconsistent projection refuses
+`invalid_runtime_input`/`conflicting-identity` and names both members and the
+differing projection. An exact duplicate tuple in one population collapses to
+one set member when every bound projection agrees; inconsistent duplicate
+projections refuse `invalid_runtime_input`/`conflicting-identity`. Distinct
+admitted tuples denote distinct objects. A candidate with equal universe and
+object_identity but a different type is not admitted as another object: it
+refuses `invalid_runtime_input`/`conflicting-identity` under FR-204-AC-5. A
+missing key binding refuses the referencing item alone. If a backend draws
+object keys and has no finite
+key domain from the checked package or request, it refuses `requires-bound`
+with the type node and key domain. A reference read resolves the exact triple
+within the selected observation, while its checked static type may be an
+upcast view of the most-specific type.
 
 For a Rust record bound to a Rational field, parameter or result, the
 binding SHALL state `means M::V` and map the two signed integer members
@@ -202,8 +214,8 @@ integer fields is checked under
 | FR-353-AC-6 | Removing VersionAdvances' field mapping while retaining its object binding refuses the selected item `missing_declaration`/`missing-name`, naming the field, model and locus. Keeping the field mapping but changing its Rust name to one absent from the admitted target refuses `invalid_model_binding`/`malformed-declaration`, naming the binding and attempted target. Both refuse before emission, preserving independent siblings. | Test |
 | FR-353-AC-7 | The relation's typed value view is shared by Kani, Verus and concrete execution through the FR-307 binding export. Identity meanings require no statement for `bool`, signed integers and same-named record/enum members; scale, unit, text profile, set-versus-sequence and every renamed member require a view statement. An omitted required statement refuses with `invalid_model_binding`/`unpreserved-model-meaning` naming the member and the source form to add. `&T`, `&mut T` and `Box<T>` use T's view (`&mut T` has before and after values); `Rc<T>`, `Arc<T>` and raw pointers refuse; FSL `Reference<T>` requires stable object identity. `usize`/`isize` use target width and evidence names the target. `f32`/`f64` preserve the FSL IEEE NaN and signed-zero meanings and are not Decimal. | Test |
 | FR-353-AC-8 | For V admitting only reduced numerator 1 and denominator 2, the harness admits both `1/2` and `2/4` and rule equality holds between them. A frame requiring both members unchanged fails on that transition. Results `1/3`, `1/0` and `-1/-2` violate the declared type. A backend unable to cover all admitted pairs refuses by capability before emitting a harness. | Test (TC-412) |
-| FR-353-AC-9 | For two object rows in one population, their authored nonempty UTF-8 identity fields produce distinct `ObjectReference` identities whose universe is the selected model universe and whose effective type is each row's checked most-specific type. Reordering the collection preserves both identities; changing one key yields a delete/create delta, not the identity of another row. Equal object text under a different universe or effective type is not equal identity. A reference read without a required identity field refuses only its item; a backend that must draw an unbounded key domain refuses `requires-bound` with the type node and domain. | Test (TC-412) |
-| FR-353-AC-10 | A relationship extent projects each row's source and target through the bound object identity fields and preserves each admitted row. It carries exactly the end positions required by FR-152; collection order does not define model order, and duplicate endpoint pairs remain distinct where admitted. A missing relationship binding refuses only its consumer; an endpoint that does not resolve to an object identity, an invalid end type, or a missing, extra or lossy ordered-position projection refuses with its item or binding locus before generation. | Test (TC-412) |
+| FR-353-AC-9 | The checked package carries the identity selector's authored direct Rust field spelling unchanged when present and omits it when the source omits it; the field is not inferred from row order or business meaning. Existing checked-package/v2 bodies without the selector remain valid. | Test (TC-412) |
+| FR-353-AC-10 | The checked package carries each relationship binding's selected relationship target, collection path, source and target field selectors, and exactly the nullable position selectors required by FR-152. It preserves the authored binding and canonical target ordering; it does not define Rust collection element evaluation. | Test (TC-412) |
 
 ## Dependencies
 
@@ -223,6 +235,8 @@ integer fields is checked under
   defines the checked relationship declaration node.
 - [FR-152](../type-model/FR-152-bind-systems-model-structures.md) defines
   relationship endpoint, direction, multiplicity and ordering semantics.
+- [FR-204](../../objects/foundation/FR-204-declared-object-identity.md)
+  defines object identity equality and its conflicting-identity refusal.
 - [FR-196](FR-196-generate-kani-contracts.md) and
   [FR-350](FR-350-emit-verus-contracts.md) are the two generation paths that
   consume this relation and refuse in its absence.
