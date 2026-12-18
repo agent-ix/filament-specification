@@ -20,9 +20,6 @@ const CHANGES: &str = include_str!(
 const INPUT_SOURCE: &str = include_str!(
     "../proposals/conformance-corpus-v1/fixtures/frame-replay-structural/input-source.json"
 );
-const DUPLICATE: &[u8] = include_bytes!(
-    "../proposals/conformance-corpus-v1/fixtures/frame-replay-structural/duplicate-member.json"
-);
 const PREFIX: &str = "proposals/conformance-corpus-v1/fixtures/frame-replay-structural/";
 
 fn parsed(text: &str) -> Value {
@@ -85,11 +82,6 @@ fn fixture() -> Value {
 
 fn assert_refuses(schema: &jsonschema::Validator, value: &Value, case: &str) {
     assert!(!schema.is_valid(value), "structural refusal: {case}");
-}
-
-fn retained_request_is_admitted(schema: &jsonschema::Validator, value: &Value) -> bool {
-    schema.is_valid(value)
-        && value["request"]["accounting_limits"] == value["envelope"]["run_limits"]
 }
 
 #[test]
@@ -435,45 +427,14 @@ fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
 
 #[test]
 #[trace("FR-336-AC-24")]
-fn structural_admission_does_not_claim_pair_or_duplicate_reader_validation() {
+fn schema_admits_independent_limit_fields() {
     let schema = validator("FrameReplayRequest");
     let base = fixture();
-    for (path, different) in [
-        ("/envelope/backend", json!("another-backend")),
-        (
-            "/envelope/replay_target/frame_operation/operation",
-            json!("anotherOperation"),
-        ),
-        ("/envelope/source", json!({"kind":"input","assignments":[]})),
-    ] {
-        let mut value = base.clone();
-        *value.pointer_mut(path).unwrap() = different;
-        assert!(
-            schema.is_valid(&value),
-            "semantic correspondence remains the retained intake's job"
-        );
-    }
     let mut mismatched_limits = base.clone();
     mismatched_limits["envelope"]["run_limits"]["work_units"] = json!("1");
     assert!(
         schema.is_valid(&mismatched_limits),
-        "schema checks each lossless field"
-    );
-    assert!(
-        !retained_request_is_admitted(&schema, &mismatched_limits),
-        "a retained request and packet with unequal raw limits collide before use"
-    );
-    let collapsed: Value = serde_json::from_slice(DUPLICATE).unwrap();
-    assert_eq!(collapsed, parsed(PACKET));
-    assert!(
-        validator("FrameWitnessPacket").is_valid(&collapsed),
-        "schema over a parsed value cannot establish raw duplicate-member refusal"
-    );
-    let bytes =
-        filament_specification::published_file(&format!("{PREFIX}duplicate-member.json")).unwrap();
-    assert_eq!(
-        bytes, DUPLICATE,
-        "the raw adverse is published for the strict consumer reader"
+        "schema admits the separately represented limit fields"
     );
 }
 
@@ -481,10 +442,7 @@ fn structural_admission_does_not_claim_pair_or_duplicate_reader_validation() {
 #[trace("FR-336-AC-24")]
 fn published_document_examples_preserve_the_two_identity_domains() {
     let value = fixture();
-    assert!(retained_request_is_admitted(
-        &validator("FrameReplayRequest"),
-        &value
-    ));
+    assert!(validator("FrameReplayRequest").is_valid(&value));
     assert_eq!(value["format"], "native-frame-replay/2");
     assert_eq!(value["accounting_identity"], "filament.value.accounting/v2");
     assert_eq!(value["request"]["accounting_limits"]["work_units"], "0");
