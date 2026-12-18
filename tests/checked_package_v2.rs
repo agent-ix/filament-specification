@@ -6381,9 +6381,12 @@ fn tc_233_public_schema_refuses_authored_version_domain_and_node_mutations() {
             assert_eq!(mutation["pointer"], "/accounting_policy");
             assert!(!schema.is_valid(&candidate), "the closed v3 schema rejects the retired root member");
         }
-        if mutation["id"]
-            .as_str()
-            .is_some_and(|id| id.starts_with("accounting-identity-in-definition-selections-"))
+        if [
+            "accounting-identity-in-definition-selections",
+            "accounting-identity-in-profile-selection",
+            "accounting-identity-in-edition-definition",
+        ]
+        .contains(&mutation["id"].as_str().unwrap_or_default())
         {
             let pointer = mutation["pointer"].as_str().expect("recorded identity pointer");
             let paths = schema
@@ -6392,6 +6395,10 @@ fn tc_233_public_schema_refuses_authored_version_domain_and_node_mutations() {
                 .collect::<Vec<_>>();
             assert!(paths.iter().any(|path| path == pointer), "schema refuses at {pointer}: {paths:?}");
             assert_eq!(mutation["outcome"], "refused:malformed_wire");
+            assert!(
+                !strict_reader_admits(&candidate),
+                "strict reader refuses accounting identity at {pointer}"
+            );
         }
         assert!(
             !schema.is_valid(&candidate),

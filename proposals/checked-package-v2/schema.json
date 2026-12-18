@@ -934,12 +934,46 @@
           }
         },
         "edition": {
-          "$ref": "#/$defs/Selection"
+          "allOf": [
+            {
+              "$ref": "#/$defs/Selection"
+            },
+            {
+              "properties": {
+                "definition": {
+                  "properties": {
+                    "identity": {
+                      "not": {
+                        "pattern": "^filament\\.value\\.accounting/"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
         },
         "profile_selections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/Selection"
+            "allOf": [
+              {
+                "$ref": "#/$defs/Selection"
+              },
+              {
+                "properties": {
+                  "definition": {
+                    "properties": {
+                      "identity": {
+                        "not": {
+                          "pattern": "^filament\\.value\\.accounting/"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         "definition_selections": {
