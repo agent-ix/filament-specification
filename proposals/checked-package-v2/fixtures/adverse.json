@@ -30,6 +30,21 @@
       "outcome": "refused:malformed_wire"
     },
     {
+      "id": "accounting-identity-in-definition-selections",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/lock/definition_selections/0",
+          "value": {
+            "authority": "agent-ix",
+            "identity": "filament.value.accounting/v2"
+          }
+        }
+      ],
+      "outcome": "refused:malformed_wire",
+      "pointer": "/lock/definition_selections/0/identity"
+    },
+    {
       "id": "execution-accounting-lock-row",
       "patch": [
         {

@@ -6376,6 +6376,15 @@ fn tc_233_public_schema_refuses_authored_version_domain_and_node_mutations() {
                     mutation["replacement"].clone();
             }
         }
+        if mutation["id"] == "accounting-identity-in-definition-selections" {
+            let pointer = mutation["pointer"].as_str().expect("recorded identity pointer");
+            let paths = schema
+                .iter_errors(&candidate)
+                .map(|error| error.instance_path().to_string())
+                .collect::<Vec<_>>();
+            assert!(paths.iter().any(|path| path == pointer), "schema refuses at {pointer}: {paths:?}");
+            assert_eq!(mutation["outcome"], "refused:malformed_wire");
+        }
         assert!(
             !schema.is_valid(&candidate),
             "{} must fail the public schema",

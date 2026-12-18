@@ -945,7 +945,20 @@
         "definition_selections": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/DefinitionRef"
+            "allOf": [
+              {
+                "$ref": "#/$defs/DefinitionRef"
+              },
+              {
+                "properties": {
+                  "identity": {
+                    "not": {
+                      "pattern": "^filament\\.value\\.accounting/"
+                    }
+                  }
+                }
+              }
+            ]
           }
         },
         "required_features": {
