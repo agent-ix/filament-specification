@@ -1,5 +1,4 @@
 {
-  "accounting_policy": "filament.value.accounting/v2",
   "profile_selections": [],
   "package": {
     "accounting_identity": "filament.value.accounting/v2",

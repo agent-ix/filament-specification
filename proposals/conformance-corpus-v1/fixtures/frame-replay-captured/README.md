@@ -13,7 +13,7 @@ those outcomes.
 
 The refusal directory changes the envelope operation from `deposit` to
 `withdraw` at `/envelope/replay_target/frame_operation/operation`. Reversing
-that one replacement at byte offset 57124 reconstructs
+that one replacement at byte offset 1085 reconstructs
 `reproduced/request.json`; it does not reconstruct the original /1 capture.
 All five provision files are byte-identical to the reproduced case.
 
@@ -25,10 +25,10 @@ versions, backend launches, and original output files.
 
 The three request documents use FR-336's current
 `native-frame-replay/2` format and fixed
-`accounting_identity: filament.value.accounting/v2`; request
-`accounting_limits` and envelope `run_limits` are separate and equal in these
-documents. Each nested `ReplayRequest` also carries its fixed
-`accounting_policy: filament.value.accounting/v2`. The checked packages include the required
+`accounting_identity: filament.value.accounting/v2`; each embedded checked
+package carries its fixed root `accounting_identity` with the same value.
+Request `accounting_limits` and envelope `run_limits` are separate and equal in
+these documents. The checked packages include the required
 `clause_population_bounds` and `clause_population_domains` members. The
 historical CLI files remain provenance artifacts, not current-format results.
 

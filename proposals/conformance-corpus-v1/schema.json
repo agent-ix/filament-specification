@@ -1563,7 +1563,6 @@
         "obligation_identity",
         "backend",
         "state_environment",
-        "accounting_policy",
         "accounting_limits",
         "stage_limits",
         "supplied_limits",
@@ -1607,9 +1606,6 @@
         },
         "state_environment": {
           "$ref": "#/$defs/StateEnvironment"
-        },
-        "accounting_policy": {
-          "const": "filament.value.accounting/v2"
         },
         "accounting_limits": {
           "$ref": "#/$defs/ScalarLimits"

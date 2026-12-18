@@ -39,11 +39,14 @@ fn native_runtime_v2_has_one_closed_accounting_format() {
     old["contract_version"] = vectors["former_format"].clone();
     assert!(!validator.is_valid(&old), "former format has no fallback");
 
-    let mut extra_policy_member = positive.clone();
-    extra_policy_member["accounting_policy"] = json!("filament.value.accounting/v1");
+    let mut unknown_extra_member = positive.clone();
+    let member = vectors["unknown_extra_member"]
+        .as_str()
+        .expect("unknown extra request member name");
+    unknown_extra_member[member] = json!("filament.value.accounting/v2");
     assert!(
-        !validator.is_valid(&extra_policy_member),
-        "unknown extra request member is refused"
+        !validator.is_valid(&unknown_extra_member),
+        "{member} is an unknown extra request member"
     );
 
     for refusal in vectors["checked_package_binding_refusals"]

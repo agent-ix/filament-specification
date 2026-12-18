@@ -1534,8 +1534,12 @@ fn replay_request_carries_the_proved_checked_package() {
     );
     assert_eq!(
         fixture.as_object().expect("request is an object").len(),
-        17,
-        "15 common members plus the function-only invocation and observation members"
+        16,
+        "14 common members plus the function-only invocation and observation members"
+    );
+    assert_eq!(
+        fixture["package"]["accounting_identity"],
+        "filament.value.accounting/v2"
     );
     assert_eq!(
         fixture["source"]["invocation"], fixture["invocation"],
@@ -1685,26 +1689,13 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
     assert_eq!(fixture["source"]["invocation"], fixture["invocation"]);
     let parameter = fixture["obligation_identity"]["node_id"].clone();
 
-    let mut missing_accounting_identity = fixture.clone();
-    missing_accounting_identity
-        .as_object_mut()
-        .expect("request is an object")
-        .remove("accounting_policy");
+    let mut unknown_accounting_policy_member = fixture.clone();
+    unknown_accounting_policy_member["accounting_policy"] =
+        json!("filament.value.accounting/v2");
     assert!(
-        !request.is_valid(&missing_accounting_identity),
-        "the fixed request accounting identity is required"
+        !request.is_valid(&unknown_accounting_policy_member),
+        "accounting_policy is an unknown extra request member"
     );
-    for foreign in [
-        "filament.value.accounting/v1",
-        "filament.value.accounting/v3",
-    ] {
-        let mut wrong_accounting_identity = fixture.clone();
-        wrong_accounting_identity["accounting_policy"] = json!(foreign);
-        assert!(
-            !request.is_valid(&wrong_accounting_identity),
-            "foreign request accounting identity {foreign} is refused"
-        );
-    }
 
     let mut missing_observation = fixture.clone();
     missing_observation

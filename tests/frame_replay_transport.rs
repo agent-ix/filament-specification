@@ -129,7 +129,7 @@ fn every_change_and_source_preserves_the_complete_packet_shape() {
             assert_eq!(packet["run_limits"].as_object().unwrap().len(), 11);
             assert_eq!(value["accounting_identity"], "filament.value.accounting/v2");
             assert_eq!(
-                value["request"]["accounting_policy"],
+                value["request"]["package"]["accounting_identity"],
                 "filament.value.accounting/v2"
             );
             assert_eq!(
@@ -348,15 +348,12 @@ fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
     let schema = validator("FrameReplayRequest");
     let base = fixture();
     assert!(schema.is_valid(&base), "the unmutated request must admit");
-    let mut missing_request_identity = base.clone();
-    missing_request_identity["request"]
-        .as_object_mut()
-        .unwrap()
-        .remove("accounting_policy");
+    let mut unknown_policy_member = base.clone();
+    unknown_policy_member["request"]["accounting_policy"] = json!("filament.value.accounting/v2");
     assert_refuses(
         &schema,
-        &missing_request_identity,
-        "missing nested ReplayRequest accounting identity",
+        &unknown_policy_member,
+        "accounting_policy is an unknown extra ReplayRequest member",
     );
     let mut missing_accounting_identity = base.clone();
     missing_accounting_identity
@@ -369,10 +366,6 @@ fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
         "missing fixed accounting identity",
     );
     for (path, wrong) in [
-        (
-            "/request/accounting_policy",
-            json!("filament.value.accounting/v1"),
-        ),
         (
             "/accounting_identity",
             json!("filament.value.accounting/v1"),

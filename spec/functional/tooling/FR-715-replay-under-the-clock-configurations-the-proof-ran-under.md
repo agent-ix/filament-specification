@@ -38,8 +38,11 @@ makes the replay's configuration the proof's by construction.
 ## Inputs
 
 A `native-replay/1` request file `{format, request}` whose `request`
-carries FR-336's replay request mapping ("Replay request file"), and the
-files its byte provision names.
+carries FR-336's replay request mapping ("Replay request file"), including
+the proved checked package with its fixed root
+`accounting_identity: filament.value.accounting/v2`, and the files its byte
+provision names. The generic request has no separate accounting identity or
+policy member.
 
 ## Outputs
 
