@@ -58,6 +58,7 @@ fn fixture() -> Value {
     request["source"] = packet["source"].clone();
     request["obligation_identity"] = packet["obligation_identity"].clone();
     request["backend"] = json!("structural-fixture-only");
+    request["accounting_limits"]["work_units"] = json!("7");
     request["profile_selections"] = packet["profile_selections"].clone();
     assert_eq!(
         request["declared_domains"][0],
@@ -74,7 +75,12 @@ fn fixture() -> Value {
         {"authority":"frame-structural","identity":"pre","bytes_path":"frame-replay-structural/pre.json"},
         {"authority":"frame-structural","identity":"post","bytes_path":"frame-replay-structural/post.json"}
     ]);
-    json!({"format":"native-frame-replay/1","request":request,"envelope":packet})
+    json!({
+        "format":"native-frame-replay/2",
+        "accounting_identity":"filament.value.accounting/v2",
+        "request":request,
+        "envelope":packet
+    })
 }
 
 fn assert_refuses(schema: &jsonschema::Validator, value: &Value, case: &str) {
@@ -121,6 +127,10 @@ fn every_change_and_source_preserves_the_complete_packet_shape() {
             );
             assert_eq!(packet["family_payload"].as_object().unwrap().len(), 5);
             assert_eq!(packet["run_limits"].as_object().unwrap().len(), 11);
+            assert_eq!(value["accounting_identity"], "filament.value.accounting/v2");
+            assert_eq!(value["request"]["accounting_limits"].as_object().unwrap().len(), 11);
+            assert_eq!(value["request"]["accounting_limits"]["work_units"], "7");
+            assert_eq!(packet["run_limits"]["work_units"], "0");
             assert_eq!(packet["trace_position"], Value::Null);
             assert_eq!(
                 value["request"]["replay_target"]["members"],
@@ -274,7 +284,7 @@ fn target_sentinels_and_family_specific_members_refuse_wrong_shapes() {
         }
     }
     for (path, wrong) in [
-        ("/format", json!("native-replay/1")),
+        ("/format", json!("native-frame-replay/1")),
         ("/request/replay_target/arguments", json!(true)),
         (
             "/request/replay_target/occurrence_key",
@@ -327,7 +337,18 @@ fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
     let schema = validator("FrameReplayRequest");
     let base = fixture();
     assert!(schema.is_valid(&base), "the unmutated request must admit");
+    let mut missing_accounting_identity = base.clone();
+    missing_accounting_identity
+        .as_object_mut()
+        .unwrap()
+        .remove("accounting_identity");
+    assert_refuses(
+        &schema,
+        &missing_accounting_identity,
+        "missing fixed accounting identity",
+    );
     for (path, wrong) in [
+        ("/accounting_identity", json!("filament.value.accounting/v1")),
         ("/envelope/obligation_identity/model", json!("")),
         ("/envelope/obligation_identity/ordinal", json!("0")),
         ("/envelope/occurrence_key/ordinal", json!(0)),
@@ -419,6 +440,10 @@ fn structural_admission_does_not_claim_pair_or_duplicate_reader_validation() {
 fn published_document_examples_preserve_the_two_identity_domains() {
     let value = fixture();
     assert!(validator("FrameReplayRequest").is_valid(&value));
+    assert_eq!(value["format"], "native-frame-replay/2");
+    assert_eq!(value["accounting_identity"], "filament.value.accounting/v2");
+    assert_eq!(value["request"]["accounting_limits"]["work_units"], "7");
+    assert_eq!(value["envelope"]["run_limits"]["work_units"], "0");
     let file = |name: &str| {
         let bytes = filament_specification::published_file(&format!("{PREFIX}{name}")).unwrap();
         serde_json::from_slice::<Value>(bytes).unwrap()

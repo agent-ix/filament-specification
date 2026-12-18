@@ -1725,9 +1725,10 @@
     },
     "FrameReplayRequest": {
       "type": "object",
-      "required": ["format", "request", "envelope"],
+      "required": ["format", "accounting_identity", "request", "envelope"],
       "properties": {
-        "format": {"const": "native-frame-replay/1"},
+        "format": {"const": "native-frame-replay/2"},
+        "accounting_identity": {"const": "filament.value.accounting/v2"},
         "request": {
           "allOf": [
             {"$ref": "#/$defs/ReplayRequest"},

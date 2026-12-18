@@ -24,10 +24,11 @@ remains a recorded gap. The Protocol section lists the grounded pairs;
 V1-PROT-003 includes its language compile pair and distinct-package
 linked-assembly tool pair.
 
-FR-336 publishes the separate `native-frame-replay/1` mapping as
+FR-336 publishes the separate `native-frame-replay/2` mapping with fixed
+`accounting_identity` `filament.value.accounting/v2` as
 `$defs.FrameReplayRequest`. The [structural examples](fixtures/frame-replay-structural/README.md)
 exercise its packet and change shapes. The [captured frame replay vectors](fixtures/frame-replay-captured/README.md)
-exercise the public CLI against retained backend evidence. The generic
+record the public CLI outcomes against retained backend evidence. The generic
 `runtime/replay` adapter still accepts `ReplayRequest`.
 
 The corpus has four top-level members:
