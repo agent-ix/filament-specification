@@ -36,7 +36,7 @@ fn validator(name: &str) -> jsonschema::Validator {
         "$ref": format!("#/$defs/{name}")
     });
     let registry = jsonschema::Registry::new()
-        .add("urn:filament:checked-package:v2", parsed(PACKAGE_SCHEMA))
+        .add("urn:filament:checked-package:v3", parsed(PACKAGE_SCHEMA))
         .unwrap()
         .prepare()
         .unwrap();

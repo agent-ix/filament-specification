@@ -19,7 +19,7 @@ fn parsed(text: &str) -> Value {
 
 fn validator() -> jsonschema::Validator {
     let registry = jsonschema::Registry::new()
-        .add("urn:filament:checked-package:v2", parsed(CHECKED_PACKAGE_SCHEMA))
+        .add("urn:filament:checked-package:v3", parsed(CHECKED_PACKAGE_SCHEMA))
         .expect("checked-package schema registers")
         .add("urn:filament:backend-provider:v2", parsed(SCHEMA))
         .expect("backend-provider schema registers")
@@ -34,7 +34,7 @@ fn validator() -> jsonschema::Validator {
 fn task_search_validator() -> jsonschema::Validator {
     let registry = jsonschema::Registry::new()
         .add(
-            "urn:filament:checked-package:v2",
+            "urn:filament:checked-package:v3",
             parsed(CHECKED_PACKAGE_SCHEMA),
         )
         .expect("checked-package schema registers")

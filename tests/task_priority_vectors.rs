@@ -22,7 +22,7 @@ fn definition(name: &str) -> jsonschema::Validator {
     let schema = parsed(SCHEMA);
     let registry = jsonschema::Registry::new()
         .add(
-            "urn:filament:checked-package:v2",
+            "urn:filament:checked-package:v3",
             parsed(CHECKED_PACKAGE_SCHEMA),
         )
         .expect("checked-package schema registers")

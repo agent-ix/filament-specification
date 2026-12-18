@@ -16,7 +16,7 @@ fn parsed(source: &'static str) -> Value {
 
 fn validator(schema: Value) -> jsonschema::Validator {
     let registry = jsonschema::Registry::new()
-        .add("urn:filament:checked-package:v2", parsed(CHECKED_SCHEMA))
+        .add("urn:filament:checked-package:v3", parsed(CHECKED_SCHEMA))
         .expect("checked-package schema registers")
         .add("urn:filament:backend-provider:v2", parsed(BACKEND_SCHEMA))
         .expect("backend-provider schema registers")

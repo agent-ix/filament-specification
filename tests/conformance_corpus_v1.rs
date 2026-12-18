@@ -41,7 +41,7 @@ fn definition_validator(schema: &Value, name: &str) -> jsonschema::Validator {
 fn compile(schema: &Value) -> jsonschema::Validator {
     let registry = jsonschema::Registry::new()
         .add(
-            "urn:filament:checked-package:v2",
+            "urn:filament:checked-package:v3",
             parsed(CHECKED_PACKAGE_SCHEMA),
         )
         .expect("checked-package schema registers")

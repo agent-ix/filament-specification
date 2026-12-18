@@ -972,7 +972,7 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "urn:filament:checked-package:v2#/$defs/RefinementInternal"
+            "$ref": "urn:filament:checked-package:v3#/$defs/RefinementInternal"
           }
         }
       },
@@ -1584,7 +1584,7 @@
           "$ref": "#/$defs/ObservationIdentity"
         },
         "package": {
-          "$ref": "urn:filament:checked-package:v2"
+          "$ref": "urn:filament:checked-package:v3"
         },
         "dependencies": {
           "type": "array",
@@ -1752,7 +1752,7 @@
                   "not": {"pattern": "\\s"}
                 },
                 "operation": {
-                  "$ref": "urn:filament:checked-package:v2#/$defs/Identifier",
+                  "$ref": "urn:filament:checked-package:v3#/$defs/Identifier",
                   "not": {"pattern": "\\s"}
                 }
               }
@@ -2423,7 +2423,7 @@
       "additionalProperties": false
     },
     "NodeId": {
-      "$ref": "urn:filament:checked-package:v2#/$defs/NodeId"
+      "$ref": "urn:filament:checked-package:v3#/$defs/NodeId"
     },
     "SourceRef": {
       "type": "object",
