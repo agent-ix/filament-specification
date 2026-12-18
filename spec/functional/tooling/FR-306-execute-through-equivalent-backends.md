@@ -17,8 +17,6 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-331
     type: references
-  - target: ix://agent-ix/filament-specification/FR-322
-    type: references
   - target: ix://agent-ix/filament-specification/FR-290
     type: references
   - target: ix://agent-ix/filament-specification/FR-305
@@ -41,7 +39,9 @@ each invocation; no result is cached or reused between invocations.
 ## Inputs
 
 A checked package, the selected entries, arguments, objects and accounting
-limits, the selected execution backend and its preparation limits.
+limits, including the explicit accounting identity
+`filament.value.accounting/v1` or `filament.value.accounting/v2`, the selected
+execution backend and its preparation limits.
 
 ## Outputs
 
@@ -61,6 +61,18 @@ The caller selects the backend in the request. The CLI selection is
 outside that set refuses as an unknown argument (exit 20). A name in the set
 whose backend the binary does not link refuses before any stage as
 unsupported (exit 21). A backend never substitutes another backend.
+
+The request selects exactly one accounting identity for the run. V1 and V2
+are distinct schedules; neither identity is inferred from limits, counters,
+package defaults or artifact contents. A missing, unknown or crossed
+accounting identity is a typed preparation refusal before execution. The
+selected identity is bound into entry admission, every artifact and
+checkpoint, and the stop record. The consumer verifies that the request,
+checked package, artifact and checkpoint all name the same identity before
+execution. V1 keeps the schedule published by
+`filament.value.accounting/v1`; V2 uses only the schedule published by
+`filament.value.accounting/v2` (STD-794). An artifact prepared for one cannot
+be used under the other.
 
 An AOT or JIT run returns the same outcome as the interpreter for the same
 package, entry, arguments, objects and accounting limits:
@@ -90,22 +102,33 @@ The outcome carries no member naming the backend that ran. Code generation
 negotiates per node before emission, and an item not settled `supported`
 emits nothing (FR-331-AC-2).
 
-For AOT, capability negotiation is performed for each selected entry against
-the exact checked package before that entry's artifact is emitted. The
-negotiation result is entry-scoped: an unsupported entry settles
-`unsupported`, emits no executable artifact or checkpoint, and does not cause
-another backend to run. A supported sibling entry may still produce its own
-artifact. Every emitted accounting checkpoint is bound to the exact checked
-package source occurrence in FR-322's source map. Distinct source occurrences
-of a shared expression remain distinct checkpoints; an occurrence from another
-entry or package cannot be used for the binding.
+The AOT generator's consumer-facing capability declaration is owned by the
+generator preparation seam: for each selected entry and selected accounting
+identity, it reports the qualified source forms it can emit. It lists only
+forms qualified for that pair. Before emitting any artifact for an entry, the
+generator checks the entry and every transitively called checked function in
+the admitted package closure against that declaration. An unsupported result
+names the first unsupported construct and its checked source occurrence, and
+settles that entry `unsupported` with no artifact or checkpoint. Admission is
+per entry, so a supported sibling may still produce its own artifact. No
+interpreter or other backend substitutes for an unsupported entry.
 
-An AOT artifact is bound to the checked-package ABI for which it was prepared.
-Before executing any entry, the AOT backend checks the artifact ABI against
-the selected checked package and refuses a mismatch as a typed preparation
-failure. Repeating AOT generation with the same checked package, selected
-entries, generator and toolchain identity, target, ABI, and preparation
-settings produces byte-identical artifacts and checkpoint bindings.
+Each emitted accounting checkpoint is bound to its exact FR-322 checked
+package source-map occurrence, including occurrences reached through
+transitive calls in the admitted package closure. A callee occurrence keeps
+its own identity when reached from multiple callers; distinct occurrences of
+a shared expression remain distinct checkpoints. An occurrence belonging to
+an unrelated entry or a foreign package outside the admitted closure cannot
+be used for the binding.
+
+An AOT artifact is bound to the checked-package ABI and accounting identity
+for which it was prepared. Before executing any entry, the AOT backend checks
+the artifact ABI and accounting identity against the request and selected
+checked package and refuses a mismatch as a typed preparation failure.
+Repeating AOT generation with the same checked package, selected entries,
+generator and toolchain identity, target, ABI, accounting identity, and
+preparation settings produces byte-identical artifacts and checkpoint
+bindings.
 
 ## Acceptance Criteria
 
@@ -120,9 +143,9 @@ settings produces byte-identical artifacts and checkpoint bindings.
 | FR-306-AC-7 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-8 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-9 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
-| FR-306-AC-10 | Before emitting each selected AOT entry, the generator negotiates its capability against the exact checked package. An unsupported entry settles `unsupported` with no artifact or checkpoint and no backend substitution; supported siblings remain independently available. Every emitted accounting checkpoint is bound to its exact FR-322 checked-package source occurrence, with distinct occurrences kept distinct and no cross-entry or cross-package binding. | Test (TC-226) |
-| FR-306-AC-11 | For the same checked package, selected entries, generator and toolchain identity, target, ABI and preparation settings, repeated AOT generation produces byte-identical artifacts and checkpoint bindings. The AOT backend rejects an artifact whose ABI does not match the selected checked package as a typed preparation failure before executing any entry. | Test (TC-226) |
-| FR-306-AC-12 | For a supported AOT entry and an accounting limit that denies the next logical charge at a generated checkpoint, AOT returns the interpreter's same `incomplete` outcome, typed cause, source occurrence, limit, setting and charged prefix; no later checkpoint is charged. | Test (TC-226) |
+| FR-306-AC-10 | Before emitting any selected AOT entry, the generator reports through its preparation seam the qualified forms supported for that entry and selected accounting identity, then checks the entry and all transitively called checked functions in the admitted package closure. An unsupported disposition names the construct and occurrence and settles `unsupported` with no artifact or checkpoint; supported siblings remain independently available and no backend substitutes. Every emitted checkpoint is bound to its exact FR-322 source occurrence, including transitive callees; a callee occurrence keeps its identity across callers, while unrelated entries and foreign packages outside the closure are rejected. | Test (TC-226) |
+| FR-306-AC-11 | For the same checked package, selected entries, generator and toolchain identity, target, ABI, explicit accounting identity and preparation settings, repeated AOT generation produces byte-identical artifacts and checkpoint bindings. Missing, unknown or crossed accounting identity and ABI mismatch are typed preparation refusals before execution; artifacts and checkpoints are bound to one exact accounting identity and cannot cross between V1 and V2. | Test (TC-226) |
+| FR-306-AC-12 | For a supported AOT entry and an explicitly selected V1 or V2 schedule whose limit denies the next logical charge at a generated checkpoint, AOT returns the interpreter's same `incomplete` outcome, typed cause, exact denied event and source occurrence, limit, setting, and unchanged paid snapshot. No later checkpoint is charged, and cross-policy or unknown-policy requests refuse before execution. | Test (TC-226) |
 
 ## Dependencies
 
