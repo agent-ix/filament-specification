@@ -99,7 +99,7 @@ polling. This event-kind set is closed; adding any event family requires a succe
 | `evaluation.span` | Before each contiguous span of at most 64 checked expression nodes. Scalar arithmetic, comparison, division, modulus, gcd, rounding and normalization add no routine per-operation W; existing S checks remain. |
 | `evaluation.call` | Before binding arguments at each reached checked pure-function call. |
 | `dispatch.select` | Once before selecting a checked linked entry, after arguments; selected body's call is a separate event. No per-candidate dispatch debit; candidate-set size retains its S gate. |
-| `evaluation.collection-visit` | Before each reached input element consumed by a checked traversal. Constructor-element and visit hooks for the same slot in one traversal charge once. |
+| `evaluation.collection-visit` | Before each reached input element consumed by a checked traversal, each consumed composite-constructor input slot, and each nested `ValueType` node before inspection. Constructor-element and visit hooks for the same slot in one traversal charge once. |
 | `evaluation.member-test` | Once before testing each collection member. |
 | `evaluation.child-pair` | Once per additional reached structural child pair for membership or standalone equality, in reference order. The root pair is covered by the member event or enclosing scalar span; leaf scalar comparisons add no pair event. |
 | `reference.lookup` | Before each lookup-key traversal. |
@@ -139,8 +139,8 @@ polling. This event-kind set is closed; adding any event family requires a succe
 | `stage.work` | At each stage's declared work increment under its own setting and validation order; stage budgets are not scalar W. |
 | `solver.iteration` | Before each canonical solver iteration, charged to its owning route counter. |
 | `replay.event` | In selected route's canonical replay order; nested evaluation, trial and checker events retain their own counters. |
-| `bulk.capacity-grant` | Select bulk from the start if the whole size-derived reference envelope exceeds 256 primitive updates **or** additional evaluation-owned canonical capacity exceeds 512 bytes. Both thresholds are inclusive for ordinary treatment. Before allocation, charge one W per started 512 bytes of full additional capacity. |
-| `bulk.compute-grant` | Before a value-dependent kernel, charge one W per started block of 256 reference updates **per phase**. Do not skip or refund unused credits. |
+| `bulk.capacity-grant` | Select bulk from the start if the whole size-derived reference envelope exceeds 256 primitive updates **or** additional evaluation-owned canonical capacity exceeds 512 bytes. Both thresholds are inclusive for ordinary treatment. Before allocation, charge one W per started 512 bytes of full additional capacity. Composite preparation uses `CompositeCapacity`, including its forced one-block grant when other preparation work selects bulk and the slot buffer is at most 512 bytes. |
+| `bulk.compute-grant` | Before a value-dependent kernel or composite preparation, charge one W per started block of 256 reference updates **per phase**. Composite `CompositePrepare` blocks are pregranted in canonical order before comparisons or callbacks. Do not skip or refund unused credits. |
 | `result-retention` | Before result retention, gate R after W; adds no W. |
 | `projection-retention` | Before projection copy, gate P after R; adds no W. |
 
@@ -249,6 +249,31 @@ ordinary/bulk boundaries, result-size denial before work/allocation, large
 power totals, size overflow and cancellation ordering. They are ratified with
 this schedule in STD-794.
 
+### Composite preparation (provisional)
+
+This schedule records the composite construction and comparison envelope in
+IR-1719 FND-024, based on filament-exact PR #243. It is explicitly provisional
+pending STD-794 review in this FSpec PR. It remains under the sole
+`filament.value.accounting/v2` identity and uses only the existing
+`evaluation.collection-visit`, `bulk.capacity-grant` and
+`bulk.compute-grant` event kinds; the phase names below do not add event kinds,
+selectors, or a successor format.
+
+| Item | Provisional rule |
+| --- | --- |
+| Constructor slot capacity | For record shape with `n` fields and input with `m` fields, canonical slot-buffer bytes are `B=32*n+64` (two 16-byte-per-field arrays plus a 64-byte header). If `B>512`, pregrant `ceil(B/512)` `CompositeCapacity` W blocks before allocation. If constructor census or comparison work selects bulk while `B<=512`, force exactly one `CompositeCapacity` block before the corresponding preparation grants. |
+| Constructor census | Let `C=n+m`. Apply the `value_occurrences` size gate for the combined census before inspection. If `C>256`, pregrant `ceil(C/256)` ordered `CompositePrepare` W blocks in constructor input order. Charge one `evaluation.collection-visit` before consuming each constructor input slot. |
+| Identity comparisons | Let `S` be the sum of `comparison_work_bound` over shape-member identities and `T` the sum over input-member identities. The checked comparison envelope is `U=3*m*S + (3*n + max(m-1,0))*T`. If `U>256`, pregrant `ceil(U/256)` ordered `CompositePrepare` W blocks before identity/text-byte comparisons or callbacks. `CompositeCapacity` precedes these preparation grants. |
+| Nested `ValueType` comparisons | First size-gate the combined `value_occurrences` and `unit_edges` census; if its size-derived count exceeds 256, pregrant its ordered `ceil(census/256)` `CompositePrepare` blocks. Then size-gate scalar bit bounds, charge one `evaluation.collection-visit` per nested `ValueType` node before inspecting it, and pregrant the identity-comparison `U` blocks before identity/text-byte comparisons. |
+| Map task stack | The task workspace is 32 bytes per task; `task_count=2*stored_occurrences` for maps and 1 otherwise. Apply the same 512-canonical-byte `CompositeCapacity` blocks before allocating the task stack. |
+
+When both constructor census and identity comparison envelopes exceed 256,
+pregrant `CompositeCapacity` first, then
+`indicator(C>256)*ceil(C/256)` `CompositePrepare` blocks, then
+`indicator(U>256)*ceil(U/256)` `CompositePrepare` blocks, before the work each
+envelope covers. Composite and nested collection visits remain ordered before
+inspection; their existing event kind is not replaced by a bulk phase.
+
 ## Value-dependent envelopes and bounded polling
 
 Charge the complete size-derived reference envelope before entering a
@@ -317,7 +342,8 @@ The public v2 stop record has a closed JSON shape:
 The descriptor object's `kind` is from the closed table above (or
 `live-occurrence`); `ordinal` is the next/denied global W grant, `kind_ordinal`
 is the per-kind ordinal. Bulk `phase` is one of `capacity`, `init`, `cross`,
-`finish`, `gcd` or `text`, and `phase_ordinal` is zero-based in that phase.
+`finish`, `gcd`, `text`, `CompositeCapacity` or `CompositePrepare`, and
+`phase_ordinal` is zero-based in that phase.
 Location's internal encoding and route-position vocabulary/encoding remain
 with FSL. JSON decimal fields are canonical unsigned 64-bit decimal strings;
 omitted optional fields are absent, not null.

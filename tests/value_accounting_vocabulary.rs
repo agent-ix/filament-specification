@@ -11,6 +11,8 @@ use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
 const DEFINITION: &str = include_str!("../proposals/filament-v1/definitions/value-accounting.md");
+const FR_461: &str = include_str!("../spec/functional/foundation/FR-461-name-the-limit-value-and-setting.md");
+const TC_426: &str = include_str!("../spec/test-cases/TC-426-limit-outcomes-name-their-setting.md");
 
 fn ceil_div(numerator: u128, denominator: u128) -> u128 {
     numerator / denominator + u128::from(numerator % denominator != 0)
@@ -454,7 +456,7 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
         .split_once("### Integer power")
         .expect("integer-power accounting rule")
         .1
-        .split_once("## Value-dependent envelopes")
+        .split_once("### Composite preparation (provisional)")
         .expect("end of integer-power rule")
         .0;
     assert!(!power_section.contains("provisional"));
@@ -700,6 +702,52 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
             "{kind}"
         );
     }
+    let descriptor_phases = normalized_definition
+        .split_once("Bulk `phase` is one of")
+        .expect("closed bulk descriptor phase list")
+        .1
+        .split_once("Location's internal encoding")
+        .expect("end of closed bulk descriptor phase list")
+        .0;
+    assert!(descriptor_phases.contains("`CompositeCapacity`"));
+    assert!(descriptor_phases.contains("`CompositePrepare`"));
+    let composite_schedule = normalized_definition
+        .split_once("### Composite preparation (provisional)")
+        .expect("provisional composite accounting section")
+        .1
+        .split_once("## Value-dependent envelopes")
+        .expect("end of provisional composite accounting section")
+        .0;
+    for formula in [
+        "provisional pending STD-794 review in this FSpec PR",
+        "sole `filament.value.accounting/v2` identity",
+        "uses only the existing `evaluation.collection-visit`, `bulk.capacity-grant` and `bulk.compute-grant` event kinds",
+        "B=32*n+64",
+        "ceil(B/512)",
+        "force exactly one `CompositeCapacity` block",
+        "C=n+m",
+        "`value_occurrences` size gate for the combined census before inspection",
+        "ceil(C/256)",
+        "comparison_work_bound",
+        "U=3*m*S + (3*n + max(m-1,0))*T",
+        "ceil(U/256)",
+        "before identity/text-byte comparisons or callbacks",
+        "First size-gate the combined `value_occurrences` and `unit_edges` census",
+        "pregrant its ordered `ceil(census/256)` `CompositePrepare` blocks",
+        "Then size-gate scalar bit bounds, charge one `evaluation.collection-visit` per nested `ValueType` node before inspecting it, and pregrant the identity-comparison `U` blocks before identity/text-byte comparisons",
+        "32 bytes per task",
+        "task_count=2*stored_occurrences",
+        "CompositeCapacity` first, then `indicator(C>256)*ceil(C/256)` `CompositePrepare` blocks, then `indicator(U>256)*ceil(U/256)` `CompositePrepare` blocks",
+    ] {
+        assert!(
+            composite_schedule.contains(formula),
+            "composite schedule includes {formula}"
+        );
+    }
+    assert!(FR_461.contains("| FR-461-AC-20 |"));
+    assert!(FR_461.contains("Test (TC-426 LS-17)"));
+    assert!(TC_426.contains("| LS-17 |"));
+    assert!(TC_426.contains("FR-461-AC-20"));
     let power_cases = power["cases"].as_array().expect("power cases");
     let power_by_id: BTreeMap<_, _> = power_cases
         .iter()
