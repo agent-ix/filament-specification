@@ -58,7 +58,7 @@ fn fixture() -> Value {
     request["source"] = packet["source"].clone();
     request["obligation_identity"] = packet["obligation_identity"].clone();
     request["backend"] = json!("structural-fixture-only");
-    request["accounting_limits"]["work_units"] = json!("7");
+    request["accounting_limits"] = packet["run_limits"].clone();
     request["profile_selections"] = packet["profile_selections"].clone();
     assert_eq!(
         request["declared_domains"][0],
@@ -128,9 +128,15 @@ fn every_change_and_source_preserves_the_complete_packet_shape() {
             assert_eq!(packet["family_payload"].as_object().unwrap().len(), 5);
             assert_eq!(packet["run_limits"].as_object().unwrap().len(), 11);
             assert_eq!(value["accounting_identity"], "filament.value.accounting/v2");
-            assert_eq!(value["request"]["accounting_limits"].as_object().unwrap().len(), 11);
-            assert_eq!(value["request"]["accounting_limits"]["work_units"], "7");
-            assert_eq!(packet["run_limits"]["work_units"], "0");
+            assert_eq!(
+                value["request"]["accounting_limits"]
+                    .as_object()
+                    .unwrap()
+                    .len(),
+                11
+            );
+            assert_eq!(value["request"]["accounting_limits"]["work_units"], "0");
+            assert_eq!(value["request"]["accounting_limits"], packet["run_limits"]);
             assert_eq!(packet["trace_position"], Value::Null);
             assert_eq!(
                 value["request"]["replay_target"]["members"],
@@ -285,6 +291,7 @@ fn target_sentinels_and_family_specific_members_refuse_wrong_shapes() {
     }
     for (path, wrong) in [
         ("/format", json!("native-frame-replay/1")),
+        ("/format", json!("native-replay/1")),
         ("/request/replay_target/arguments", json!(true)),
         (
             "/request/replay_target/occurrence_key",
@@ -348,7 +355,10 @@ fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
         "missing fixed accounting identity",
     );
     for (path, wrong) in [
-        ("/accounting_identity", json!("filament.value.accounting/v1")),
+        (
+            "/accounting_identity",
+            json!("filament.value.accounting/v1"),
+        ),
         ("/envelope/obligation_identity/model", json!("")),
         ("/envelope/obligation_identity/ordinal", json!("0")),
         ("/envelope/occurrence_key/ordinal", json!(0)),
@@ -442,7 +452,11 @@ fn published_document_examples_preserve_the_two_identity_domains() {
     assert!(validator("FrameReplayRequest").is_valid(&value));
     assert_eq!(value["format"], "native-frame-replay/2");
     assert_eq!(value["accounting_identity"], "filament.value.accounting/v2");
-    assert_eq!(value["request"]["accounting_limits"]["work_units"], "7");
+    assert_eq!(value["request"]["accounting_limits"]["work_units"], "0");
+    assert_eq!(
+        value["request"]["accounting_limits"],
+        value["envelope"]["run_limits"]
+    );
     assert_eq!(value["envelope"]["run_limits"]["work_units"], "0");
     let file = |name: &str| {
         let bytes = filament_specification::published_file(&format!("{PREFIX}{name}")).unwrap();

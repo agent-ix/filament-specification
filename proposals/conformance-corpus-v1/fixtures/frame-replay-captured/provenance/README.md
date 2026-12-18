@@ -25,6 +25,6 @@ that playback without a further backend launch. The retained source,
 domain model, and invocation documents are in the input closures beside
 each request.
 
-[Transport accounting](transport-accounting.json) records 64,379 bytes for
-the original request and its provisions. The capture checked exact
+[Transport accounting](transport-accounting.json) records 64,545 bytes for
+the current request document and its provisions. The capture checked exact
 and one-short output limits, cancellation, and I/O failure.

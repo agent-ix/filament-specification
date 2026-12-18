@@ -28,8 +28,8 @@ FR-336 publishes the separate `native-frame-replay/2` mapping with fixed
 `accounting_identity` `filament.value.accounting/v2` as
 `$defs.FrameReplayRequest`. The [structural examples](fixtures/frame-replay-structural/README.md)
 exercise its packet and change shapes. The [captured frame replay vectors](fixtures/frame-replay-captured/README.md)
-record the public CLI outcomes against retained backend evidence. The generic
-`runtime/replay` adapter still accepts `ReplayRequest`.
+preserve historical /1 CLI artifacts and do not qualify the current /2
+request. The generic `runtime/replay` adapter still accepts `ReplayRequest`.
 
 The corpus has four top-level members:
 
@@ -451,7 +451,7 @@ unsupported capability/fidelity outcomes below retain their own meanings.
 | V1-BACK-003 | No command vector: whole-package lowering under `CompleteLoweringProfileV2` is a Contract IR library operation; the standard defines no command request. Existing `tests/it/checked_package_v2_lowering.rs::tc_050_every_family_lowers_with_its_exact_closure_and_identity` carries IR TC-050, whose artifact references FSpec TC-217. Strict reader mutations are separate evidence in `tc_044_reader_refuses_strict_wire_and_identity_mutations` and `tc_048_fspec_adverse_mutations_refuse_as_recorded`; these tests were not rerun here. |
 | V1-BACK-004 | Captured default-engine source/package function results for Boolean, large Integer, reduced Rational and Sequence, with the same requests' own `call.accounting.work_units:0` yielding typed incomplete outcomes at S6a (exit 22), not an input refusal. No engine operand or AOT/JIT claim. A function-context graph operation is not admitted by the checked profile, so no graph function is credited; temporal/protocol execution remains with the TEMP/PROT vectors. Source adapter and public package-command evidence are distinguished above. |
 | V1-BACK-005 | No vector: Kani proof-harness work is deferred with the IR phase by the 2026-12-13 decision, existing QSL-4266. FR-834-AC-22/23 retain their planned/unrun clause-harness boundary; cohort C's generator reports `V2ValueClauseNotRendered`. An unrelated pre-read or unsupported-only output does not establish generated harnesses. |
-| V1-BACK-006 | [Captured CLI vectors](fixtures/frame-replay-captured/README.md) reproduce the Kani Twin counterexample (exit 10) and refuse an envelope target collision (exit 20). The permitted sibling settles Inconclusive (exit 0). Official `runtime/replay` qualification still needs retained-frame adapter support. |
+| V1-BACK-006 | Recorded gap: the available CLI outputs were captured by the native-frame-replay/1 Driver and do not qualify the current native-frame-replay/2 request. Evidence requires the IR-1736 retained-frame reader test and a capture from a /2-capable Driver; official `runtime/replay` qualification remains open. |
 | V1-BACK-007 | Needs the OCL mapper's measured output regions and the typed unrepresented disposition at the mapper; no mapper adapter or measured refusal exists. |
 | V1-BACK-008 | Needs the SysML/KerML mapper's measured output and the typed `unrepresented` mapping result; no adapter exists. |
 | V1-BACK-009 | Needs a FRETish mapper adapter; the adverse oracle is the allowed set `{unrepresented, refused}`, which a single `expected` disposition cannot hold. |
