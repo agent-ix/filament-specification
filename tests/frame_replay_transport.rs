@@ -537,6 +537,13 @@ fn grouped_decimal(value: u64) -> String {
     grouped
 }
 
+fn common_prefix_len(left: &[u8], right: &[u8]) -> usize {
+    left.iter()
+        .zip(right)
+        .take_while(|(left, right)| left == right)
+        .count()
+}
+
 #[test]
 #[trace("FR-336-AC-24")]
 fn captured_frame_replay_requests_and_provenance_counts_match_raw_bytes() {
@@ -554,6 +561,22 @@ fn captured_frame_replay_requests_and_provenance_counts_match_raw_bytes() {
             request["request"].get("accounting_policy").is_none(),
             "{path} has no request-level accounting_policy member"
         );
+        assert_eq!(
+            request["request"]["package"]["accounting_identity"],
+            "filament.value.accounting/v2",
+            "{path} keeps the package's root accounting binding"
+        );
+        assert!(
+            request["request"]["package"]["lock"]["definition_selections"]
+                .as_array()
+                .expect("package definition selections")
+                .iter()
+                .all(|selection| !selection["identity"]
+                    .as_str()
+                    .is_some_and(|identity| identity.starts_with("filament.value.accounting/"))),
+            "{path} has no accounting-prefixed definition selection"
+        );
+        assert_eq!(jcs_canonicalize(&request).expect("canonical request"), bytes);
         assert!(
             schema.is_valid(&request),
             "{path} is admitted as FrameReplayRequest"
@@ -591,6 +614,11 @@ fn captured_frame_replay_requests_and_provenance_counts_match_raw_bytes() {
         .expect("offset integer")
         .parse::<usize>()
         .expect("numeric byte offset");
+    let derived_offset = common_prefix_len(reproduced.1, refused.1);
+    assert_eq!(
+        offset, derived_offset,
+        "README offset is derived from the captured request pair"
+    );
     let start = offset;
     let end = start
         .checked_add(refused_operation.len())
@@ -631,7 +659,7 @@ fn captured_frame_replay_requests_and_provenance_counts_match_raw_bytes() {
         .collect::<Vec<_>>()
         .join(" ");
     assert!(provenance_readme.contains(&format!(
-        "records {} bytes for the current request document and its provisions",
+        "[Transport accounting](transport-accounting.json) records {} bytes for the current request document and its provisions",
         grouped_decimal(actual_total)
     )));
 
