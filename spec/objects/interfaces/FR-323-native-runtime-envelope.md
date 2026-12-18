@@ -168,8 +168,8 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   the `package` reference that names it.
 - `selection` — ordered clause/function identifiers.
 - `state_environment` — typed anchors, values, object populations, frames and invocation captures.
-- `limits` — the selected accounting identity and the
-  scalar limit object: `ScalarLimits`,
+- `limits` — the scalar limit object for the single accounting mechanism:
+  `ScalarLimits`,
   plus `PopulationAdmissionLimits` when the request binds a population.
   Work maps to `work_units`, output to `result_units`, and retained runtime
   projections to cumulative `projection_bytes`; allocation sizes otherwise use
