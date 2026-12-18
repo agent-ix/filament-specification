@@ -349,12 +349,10 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     .expect("v2 stop-vector JSON");
     assert_eq!(
         vectors["version"],
-        "filament.value.accounting-stop-vectors/v2"
+        "filament.value.accounting-stop-vectors/v3"
     );
     assert_eq!(vectors["definition"], "filament.value.accounting/v2");
-    let power = &vectors["integer_power_provisional"];
-    assert!(definition.contains("### Integer power (provisional schedule proposal)"));
-    assert!(normalized_definition.contains("STD-794 (FSpec PR #1126)"));
+    let power = &vectors["integer_power"];
     assert!(definition.contains("power_product_bits(x,e)"));
     for formula in [
         "for `e>0`, it returns one bit for `x=0` and `x=1`",
@@ -382,11 +380,13 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     // Capacity is charged once per multiplication step, never again in aggregate.
     assert_eq!(normalized_definition.matches("ceil(sum(C)/512)").count(), 1);
     assert!(normalized_definition.contains("do not separately charge `ceil(sum(C)/512)`"));
-    assert_eq!(power["status"], "provisional-not-ratified");
-    assert_eq!(power["ratification_authority"], "STD-794 (FSpec PR #1126)");
-    assert!(normalized_definition.contains(
-        "provisional pending a ratification disposition on ticket STD-794 (FSpec PR #1126); STD-794 is its named ratification authority"
-    ));
+    assert_eq!(power["status"], "ratified");
+    assert_eq!(power["ratified_by"], "STD-794 (FSpec PR #1126)");
+    assert!(power["contract"]
+        .as_str()
+        .unwrap()
+        .contains("ratified in STD-794"));
+    assert!(!power.to_string().contains("provisional"));
     assert_eq!(power["post_value"]["optional_S"]["counter"], "value_occurrences");
     assert_eq!(power["post_value"]["optional_S"]["attempted"], "3");
     assert_eq!(power["post_value"]["result_retention_R"], "1");
@@ -428,6 +428,10 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
         .split_once("## Value-dependent envelopes")
         .expect("end of integer-power rule")
         .0;
+    assert!(!power_section.contains("provisional"));
+    assert!(power_section.contains(
+        "This is the normative integer-power schedule, ratified in STD-794 (FSpec PR #1126)."
+    ));
     assert!(power_section.contains(
         "The operation is ordinary only when updates are at most 256 and capacity is at most 512 bytes."
     ));
@@ -614,10 +618,11 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
         "cancellation adds no synthetic debit member"
     );
 
-    let power = vectors["integer_power_provisional"]
+    let power = vectors["integer_power"]
         .as_object()
-        .expect("provisional integer-power cases");
-    assert_eq!(power["status"], "provisional-not-ratified");
+        .expect("ratified integer-power cases");
+    assert_eq!(power["status"], "ratified");
+    assert_eq!(power["ratified_by"], "STD-794 (FSpec PR #1126)");
     assert!(
         power["independence"]
             .as_str()

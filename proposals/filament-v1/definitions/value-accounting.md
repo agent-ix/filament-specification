@@ -183,10 +183,10 @@ multiply Location with consumed 3,939, next charge 1 and no value. For
 only its enclosing span (one W). For 20×20 the total is six W: Span,
 Capacity0, Init0, Cross0 (256), Cross1 (144), Finish0.
 
-### Integer power (provisional schedule proposal)
+### Integer power
 
-This integer-power schedule is provisional pending a ratification disposition
-on ticket STD-794 (FSpec PR #1126); STD-794 is its named ratification authority.
+This is the normative integer-power schedule, ratified in STD-794 (FSpec PR
+#1126).
 It uses only the existing `evaluation.span`,
 `bulk.capacity-grant`, `bulk.compute-grant` and `result-retention` event kinds.
 The span grant covers routine and non-bulk kernel work; those paths add no
@@ -244,10 +244,10 @@ already paid and adds no synthetic debit.
 After a value exists, an optional bound check raises `value_occurrences` to 3.
 Final result retention requests R=1 and W=0.
 
-`value-accounting-stop-vectors.json` includes provisional worked cases for
+`value-accounting-stop-vectors.json` includes normative worked cases for
 ordinary/bulk boundaries, result-size denial before work/allocation, large
-power totals, size overflow and cancellation ordering. Their status is
-provisional with this schedule proposal.
+power totals, size overflow and cancellation ordering. They are ratified with
+this schedule in STD-794.
 
 ## Value-dependent envelopes and bounded polling
 
