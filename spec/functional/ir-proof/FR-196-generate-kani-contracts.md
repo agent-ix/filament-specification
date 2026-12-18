@@ -255,6 +255,38 @@ claim route issues no separate obligation record for a clause, and the generator
 carries the node and occurrence unchanged into the harness and the artifact
 source map.
 
+### Function-contract call abstraction
+
+A call MAY be replaced by a contract abstraction only when the selected checked
+function declaration has its own `proof_for_contract` obligation in the same
+Kani run set as the caller harness. The contract proof and caller SHALL use the
+same checked package and source/dependency lock, function declaration and
+contract occurrence, ordered parameter and result types, and generated Rust
+target identity. The run evidence SHALL identify both harnesses and their
+results so the provider can join them to those checked identities. A proof from
+an earlier or separate invocation, a contract selected by name without the
+checked binding, or a caller result without the corresponding contract proof
+result does not authorize abstraction.
+
+The provider SHALL report the caller as `proved` only when every contract
+proof required by that caller is present and successful in that same run set.
+A missing, failed, duplicated, filtered or ambiguous contract result, or an
+invocation that treats the contract as trusted, SHALL withhold proof credit for
+the caller. The Kani process exit status or caller harness result alone is not
+sufficient evidence. In these cases the provider preserves the ordinary
+inlined call or returns the applicable typed refusal; it does not substitute an
+unproved contract.
+
+At an abstracted call, each contract `requires` predicate is checked as a
+call-site obligation; it is not an assumption. The contract's `ensures`
+predicates constrain the nondeterministic result and the `modifies` write set
+governs the memory that the abstraction may havoc. The assumptions introduced
+by those postconditions and by Kani's type-validity constraints on havoced
+state SHALL be listed in the typed assumption manifest against their checked
+contract occurrences, types and target/write-set. The manifest SHALL distinguish
+these assumptions from the checked `requires` obligations. No untyped or
+caller-supplied assumption may authorize a call abstraction.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -270,6 +302,8 @@ source map.
 | FR-196-AC-9 | An eligible invariant item's preservation harness receives the admitted checked constraint occurrence, and its source map and run and replay evidence retain it. The initial-state obligation is unchanged. For the same claim and FR-201 base obligation, absence and different selected occurrences, including two on the same node, produce distinct Kani obligation identities. A selection naming a missing node or occurrence, a non-constraint clause, a point-bearing constraint, a different package or proof context, an ineligible item form or route is refused before harness generation. | Test (TC-218) |
 | FR-196-AC-10 | The linked deposit precondition checks definedness throughout balance `0..7`, succeeds at the defined false balances 5, 6 and 7, and generates and proves with the Rust method absent. A control whose expression stops at 7 settles `evaluation-stopped` even if every true case completes. A projected admission cover counts only with a proved joint completion under premises 1 through 3 and equivalent premise and selected evaluation outcomes across admitted full inputs sharing a projection. A reached projected cover without either proof gives no proof credit and leaves an otherwise clean report inconclusive. | Test |
 | FR-196-AC-11 | The deposit postcondition restrictions admit exactly 15 pairs. The generated fixture uses the named public Exact functions for clause addition and ordering. A missing, extra or wrong restriction on any member prevents proof credit. Admission covers contribute zero successful goal checks. An otherwise clean cover-only report or unsatisfied required cover settles vacuity. A failed goal or reached evaluation stop retains its FR-331 settlement even with zero successful goal checks, and a missing required summary is a tool defect. | Test |
+| FR-196-AC-12 | A call is abstracted only with a successful proof for its exact checked function contract in the same Kani run set as the caller. Evidence identifies and joins both harnesses to the same checked package/source lock, declaration, contract occurrence, signature and Rust target. The caller is not reported `proved` when the proof result is absent, failed, duplicated, filtered, ambiguous, trusted or from another invocation, even if the caller report says success. | Test (TC-2128) |
+| FR-196-AC-13 | The typed assumption manifest classifies each `requires` as a checked call-site obligation, not an assumption. It lists every postcondition and havoc/type-validity assumption against its exact checked contract occurrence, types and target/write-set; omission, wrong-kind classification or identity mismatch prevents caller proof credit. | Test (TC-2129) |
 
 ## Dependencies
 
