@@ -199,7 +199,13 @@ fn tc_2131_continuation_envelope_is_preflight_and_has_no_new_debit() {
     );
 }
 
-#[trace("FR-461-AC-18", "FR-461-AC-19", "FR-323-AC-57", "TC-426")]
+#[trace(
+    "FR-461-AC-5",
+    "FR-461-AC-18",
+    "FR-461-AC-19",
+    "FR-323-AC-57",
+    "TC-426"
+)]
 #[test]
 fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     let definition = filament_specification::published_file(

@@ -28,6 +28,10 @@ names a construct whose meaning is `filament.meaning.model.value-type/v1`; every
 object type's construct meaning is `filament.meaning.model.object-type/v1`. Effective type identities are TC-195 N02's:
 `A` < `B` < `C` < `D` in ascending identity order.
 
+The per-axis work totals below belong to the conformance-axis meter in
+`ModelNormalizationLimits`. They describe normalization work and do not add
+per-operation event kinds to the scalar accounting schedule.
+
 Fixtures:
 
 - **G** (domain package `test/orders`, ModelSelection `{identity: test/orders}`): F2's types and supertypes; `Count`;
