@@ -183,6 +183,51 @@ multiply Location with consumed 3,939, next charge 1 and no value. For
 only its enclosing span (one W). For 20×20 the total is six W: Span,
 Capacity0, Init0, Cross0 (256), Cross1 (144), Finish0.
 
+### Integer power (provisional schedule proposal)
+
+This integer-power schedule is provisional and is carried into STD-794 review;
+it is not stated as ratified. It uses only the existing `evaluation.span`,
+`bulk.capacity-grant`, `bulk.compute-grant` and `result-retention` event kinds.
+The span grant covers routine and non-bulk kernel work; those paths add no
+separate W debit.
+
+For integer base `base` and exponent `exponent`, let `b = bits(|base|)` and
+`e = |exponent|`. The initial S grant sets `integer_bits` to
+`power_product_bits(|base|, e)` and `value_occurrences` to 2, with W=0. This
+grant precedes any work grant or allocation, so an oversized result is denied
+before either. The trivial result case `e=0` returns 1; `base=0` and
+`|base|=1` also have no multiply steps. An exponent wider than u64, or overflow
+in checked envelope arithmetic, returns `SizeOverflow` before work or
+allocation.
+
+For a nontrivial exponent, compute `limbs(k) = max(1, ceil(k*b/32))`. Start
+with `k=1`; visit the exponent bits below its top bit from high to low. For
+each bit, first square using operands of `limbs(k) × limbs(k)` and set `k=2k`;
+if that bit is set, then multiply by the base using `limbs(2k) × limbs(1)` and
+set `k=k+1`. For a multiplication with n and m limbs, `A=n+m+1`, `X=n*m`, and
+additional capacity `C=4A+T` bytes, where `T=0` when `min(n,m)<64`, otherwise
+`T=4*(8*max(n,m)+512)` bytes of Karatsuba scratch.
+
+The total reference updates are the sum of `2A+X` across steps; total
+additional capacity is the sum of C. The operation is ordinary only when
+updates are at most 256 and capacity is at most 512 bytes. Otherwise select
+bulk from the start. Before allocation, bulk grants one W for each started
+512 bytes of full additional capacity. Its compute grants are also fully
+determined before the kernel: in order, `MultiplyCapacity` costs
+`ceil(C/512)` W, `MultiplyInitialization` costs `ceil(A/256)` W,
+`MultiplyCrossProduct` costs `ceil(X/256)` W, and `MultiplyFinish` costs
+`ceil(A/256)` W. Each phase has zero-based block ordinals; blocks do not refund
+unused credits. The kernel then runs left-to-right square-and-multiply, with
+cancellation polls at entry and between at most 256 bounded primitives. A
+cancellation keeps all grants already paid and adds no synthetic debit.
+After a value exists, an optional bound check raises `value_occurrences` to 3.
+Final result retention requests R=1 and W=0.
+
+`value-accounting-stop-vectors.json` includes provisional worked cases for
+ordinary/bulk boundaries, result-size denial before work/allocation, large
+power totals, size overflow and cancellation ordering. Their status is
+provisional with this schedule proposal.
+
 ## Value-dependent envelopes and bounded polling
 
 Charge the complete size-derived reference envelope before entering a

@@ -68,5 +68,84 @@
       "events": [],
       "expected": {"status": "refused", "before_execution": true, "reason": "unknown-format", "format": "filament.native-runtime/v1"}
     }
-  ]
+  ],
+  "integer_power_provisional": {
+    "status": "provisional-not-ratified",
+    "contract": "Integer power schedule proposal for STD-794 review; it adds no event kind.",
+    "independence": "Worked values are hand-derived from the provisional formula, not generated from an implementation under test.",
+    "events": ["evaluation.span", "bulk.capacity-grant", "bulk.compute-grant", "result-retention"],
+    "pre_kernel": {"S": ["integer_bits=power_product_bits(|base|, |exponent|)", "value_occurrences=2"], "work_units": "0", "size_denial_precedes_work_and_allocation": true},
+    "post_value": {"optional_S": "value_occurrences=3", "result_retention_R": "1", "result_retention_W": "0"},
+    "cases": [
+      {
+        "id": "IP-BASE32-E18-ORDINARY",
+        "base": "4294967295",
+        "exponent": "18",
+        "limbs": "limbs(k)=k",
+        "expected": {"updates": "202", "bulk": false, "work_units": "0"}
+      },
+      {
+        "id": "IP-BASE32-E19-BULK",
+        "base": "4294967295",
+        "exponent": "19",
+        "limbs": "limbs(k)=k",
+        "expected": {"updates": "260", "bulk": true, "work_units": "24"}
+      },
+      {
+        "id": "IP-BASE32-E45-LARGE-SIZE",
+        "base": "4294967295",
+        "exponent": "45",
+        "limbs": "limbs(k)=k",
+        "expected": {"integer_bits": "1440", "bulk": true, "work_units": "33"}
+      },
+      {
+        "id": "IP-BASE32-E128-PHASES",
+        "base": "4294967295",
+        "exponent": "128",
+        "limbs": "limbs(k)=k",
+        "expected": {
+          "work_units": "55",
+          "multiply_64x64": {
+            "A": "129", "X": "4096", "capacity_bytes": "4612", "capacity_blocks": "10",
+            "phase_work_units": {"MultiplyCapacity": "10", "MultiplyInitialization": "1", "MultiplyCrossProduct": "16", "MultiplyFinish": "1"},
+            "total_phase_work_units": "28"
+          },
+          "cancellation": {"poll_at_entry": true, "poll_interval_max_primitives": "256", "paid_work_units_retained": "55", "synthetic_debit": "0"}
+        }
+      },
+      {
+        "id": "IP-BASE192-E4-ORDINARY-BOUNDARY",
+        "base": "6277101735386680763835789423207666416102355444464034512895",
+        "exponent": "4",
+        "limbs": "limbs(k)=6k",
+        "expected": {"updates": "256", "bulk": false, "work_units": "0"}
+      },
+      {
+        "id": "IP-BASE30-E19-BULK-BOUNDARY",
+        "base": "1073741823",
+        "exponent": "19",
+        "limbs": "limbs(k)=ceil(30k/32)",
+        "expected": {"updates": "257", "bulk": true, "work_units": "24"}
+      },
+      {
+        "id": "IP-BASE32-E45-SIZE-DENIAL-BEFORE-WORK",
+        "base": "4294967295",
+        "exponent": "45",
+        "limits_override": {"integer_bits": "1439", "work_units": "0"},
+        "expected": {"status": "size-denied", "attempted_integer_bits": "1440", "work_units_committed": "0", "allocation_started": false, "reason": "S grant precedes work and allocation"}
+      },
+      {
+        "id": "IP-EXPONENT-WIDER-THAN-U64-SIZE-OVERFLOW",
+        "base": "2",
+        "exponent": "18446744073709551616",
+        "expected": {"status": "SizeOverflow", "work_units_committed": "0", "allocation_started": false}
+      },
+      {
+        "id": "IP-BASE32-E128-CANCEL-AT-ENTRY",
+        "base": "4294967295",
+        "exponent": "128",
+        "expected": {"status": "cancelled", "bulk_work_units_already_paid": "55", "kernel_primitives_completed": "0", "paid_work_units_retained": "55", "synthetic_debit": "0"}
+      }
+    ]
+  }
 }
