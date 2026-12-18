@@ -6377,7 +6377,7 @@ fn tc_233_public_schema_refuses_authored_version_domain_and_node_mutations() {
             }
         }
         if mutation["id"] == "former-root-accounting-policy-member" {
-            assert_eq!(mutation["outcome"], "refused:malformed_wire");
+            assert_eq!(mutation["outcome"], "refused:unknown_member");
             let pointer = mutation["pointer"].as_str().expect("root member pointer");
             assert_eq!(pointer, "/accounting_policy");
             assert!(candidate.pointer(pointer).is_some(), "mutation targets {pointer}");
@@ -6387,7 +6387,7 @@ fn tc_233_public_schema_refuses_authored_version_domain_and_node_mutations() {
                 .collect::<Vec<_>>();
             assert!(
                 errors.iter().any(|error| error.contains("accounting_policy")),
-                "closed schema rejects the exact member at {pointer}: {errors:?}"
+                "closed schema excludes the member whose reader refusal is unknown_member at {pointer}: {errors:?}"
             );
         }
         if [

@@ -27,7 +27,7 @@
           "value": "filament.value.accounting/v2"
         }
       ],
-      "outcome": "refused:malformed_wire",
+      "outcome": "refused:unknown_member",
       "pointer": "/accounting_policy"
     },
     {
