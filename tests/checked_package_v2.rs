@@ -21289,16 +21289,34 @@ fn is_foreign_key(value: &Value) -> bool {
 }
 
 fn operand_events(package: &Value) -> Vec<OperandEvent> {
-    fn walk(value: &Value, pointer: String, holder: Option<usize>, events: &mut Vec<OperandEvent>) {
+    fn walk(
+        value: &Value,
+        pointer: String,
+        holder: Option<usize>,
+        nodes: &[Value],
+        events: &mut Vec<OperandEvent>,
+    ) {
         let Value::Object(members) = value else {
             if let Value::Array(items) = value {
                 for (at, item) in items.iter().enumerate() {
-                    walk(item, format!("{pointer}/{at}"), holder, events);
+                    walk(item, format!("{pointer}/{at}"), holder, nodes, events);
                 }
             }
             return;
         };
         if is_node_id(value) {
+            // A source-map key is a copy of the graph node's NodeRef. Its
+            // operand slots therefore resolve through that node's row, just
+            // like the node-held id it copies. Other document-held NodeRefs
+            // continue to use graph index segments.
+            let holder = if pointer.starts_with("/source_map/") {
+                nodes
+                    .iter()
+                    .position(|node| node["node_id"] == *value)
+                    .or(holder)
+            } else {
+                holder
+            };
             for (position, segment) in value["path"].as_array().into_iter().flatten().enumerate() {
                 if segment.is_object() {
                     events.push(OperandEvent::Segment {
@@ -21321,7 +21339,7 @@ fn operand_events(package: &Value) -> Vec<OperandEvent> {
             match (pointer.as_str(), key.as_str()) {
                 ("/semantic_graph", "nodes") => {
                     for (index, node) in member.as_array().into_iter().flatten().enumerate() {
-                        walk(node, format!("{at}/{index}"), Some(index), events);
+                        walk(node, format!("{at}/{index}"), Some(index), nodes, events);
                     }
                 }
                 ("/semantic_graph", "operand_rows") => {
@@ -21334,12 +21352,13 @@ fn operand_events(package: &Value) -> Vec<OperandEvent> {
                 // A foreign key's `node` names the dependency's graph, checked
                 // when the dependency is bound (FR-375-AC-35), not here.
                 _ if foreign && key == "node" => {}
-                _ => walk(member, at, holder, events),
+                _ => walk(member, at, holder, nodes, events),
             }
         }
     }
     let mut events = Vec::new();
-    walk(package, String::new(), None, &mut events);
+    let nodes = package["semantic_graph"]["nodes"].as_array().map(Vec::as_slice).unwrap_or_default();
+    walk(package, String::new(), None, nodes, &mut events);
     events
 }
 
@@ -21474,6 +21493,15 @@ fn operand_refusal_with(package: &Value, dependencies: &BTreeMap<String, u64>) -
     })
 }
 
+/// A source-map occurrence key is the exact NodeRef of one graph node.
+/// Return the first row whose copied key does not name such a node.
+fn source_map_key_refusal(package: &Value, index: usize) -> Option<String> {
+    let nodes = package["semantic_graph"]["nodes"].as_array()?;
+    let entry = package["source_map"].as_array()?.get(index)?;
+    (!nodes.iter().any(|node| node["node_id"] == entry["node_id"]))
+        .then(|| format!("/source_map/{index}"))
+}
+
 /// The interned structural key of every node of a published package.
 fn published_keys(package: &Value) -> Vec<usize> {
     let viewed = operand_slots::index_view(package);
@@ -21593,6 +21621,16 @@ fn tc_233_no_published_node_id_nests_an_operand_node_id() {
     assert!(slots > 0 && index_segments > 0, "the published files hold operand slots and index segments");
     assert!(packages > 0, "the published packages carry operand rows");
 
+    let (_, positive_clause_operations) = files
+        .iter()
+        .find(|(name, _)| name == "fixtures/positive-clause-operations.json")
+        .expect("published positive clause operations fixture");
+    assert_eq!(
+        positive_clause_operations["source_map"][17]["node_id"],
+        positive_clause_operations["semantic_graph"]["nodes"][19]["node_id"],
+        "FR-322: source-map occurrence keys copy the graph NodeRef, including operand slots"
+    );
+
     let (_, witness) = files.iter().find(|(name, _)| name == MODEL_UNION_WITNESS_FILE).expect("published");
     let wire = json!({"package": "example", "path": ["Nested"], "ordinal": "0"});
     // A row's `structural_node`, a payload's `node`, and a patch value that
@@ -21697,6 +21735,10 @@ fn tc_233_node_index_vectors_refuse_at_their_loci() {
                     supplied.insert(identity.as_str().unwrap().to_owned(), library_nodes.len() as u64);
                 }
                 assert_eq!(operand_refusal_with(&package, &supplied).as_deref(), case["locus"].as_str(), "{id}");
+            }
+            "invalid_source_map" => {
+                assert_eq!(operand_refusal_with(&package, &dependencies), None, "{id}: valid segments pass operand checks");
+                assert_eq!(source_map_key_refusal(&package, 2).as_deref(), case["locus"].as_str(), "{id}");
             }
             "passes_operand_checks_with_dependency_position" => {
                 assert_eq!(operand_refusal_with(&package, &dependencies), None, "{id}");

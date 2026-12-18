@@ -255,14 +255,14 @@
           "op": "replace",
           "path": "/source_map/2/node_id/path/3",
           "value": {
-            "operand": 0
+            "node": 1
           }
         }
       ],
       "schema": "valid",
-      "expected": "malformed_wire",
-      "locus": "/source_map/2/node_id/path/3/operand",
-      "note": "an operand slot in a document-held id"
+      "expected": "invalid_source_map",
+      "locus": "/source_map/2",
+      "note": "an in-range index-form key that is not an exact graph NodeRef copy"
     },
     {
       "id": "NI-18",
