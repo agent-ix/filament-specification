@@ -26,14 +26,14 @@ fn definition(name: &str) -> jsonschema::Validator {
             parsed(CHECKED_PACKAGE_SCHEMA),
         )
         .expect("checked-package schema registers")
-        .add("urn:filament:backend-provider:v1", schema)
+        .add("urn:filament:backend-provider:v2", schema)
         .expect("backend-provider schema registers")
         .prepare()
         .expect("registry prepares");
     jsonschema::options()
         .with_registry(&registry)
         .build(&json!({
-            "$ref": format!("urn:filament:backend-provider:v1#/$defs/{name}")
+            "$ref": format!("urn:filament:backend-provider:v2#/$defs/{name}")
         }))
         .expect("schema definition compiles")
 }

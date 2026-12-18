@@ -1,8 +1,8 @@
 [
   {
-    "limits_type": "ScalarLimitsV1",
+    "limits_type": "ScalarLimits",
     "stage": "value-evaluation",
-    "accounting_contract": "filament.value.accounting/v1"
+    "accounting_contract": "filament.value.accounting/v2"
   },
   {
     "limits_type": "ModelNormalizationLimitsV1",

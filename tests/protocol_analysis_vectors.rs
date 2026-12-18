@@ -18,7 +18,7 @@ fn validator(schema: Value) -> jsonschema::Validator {
     let registry = jsonschema::Registry::new()
         .add("urn:filament:checked-package:v2", parsed(CHECKED_SCHEMA))
         .expect("checked-package schema registers")
-        .add("urn:filament:backend-provider:v1", parsed(BACKEND_SCHEMA))
+        .add("urn:filament:backend-provider:v2", parsed(BACKEND_SCHEMA))
         .expect("backend-provider schema registers")
         .prepare()
         .expect("schema registry prepares");
@@ -37,15 +37,15 @@ fn vectors() -> Value {
 #[test]
 fn published_protocol_vectors_bind_witnesses_to_authored_assessed_roots() {
     let root_validator = validator(json!({
-        "$ref": "urn:filament:backend-provider:v1#/$defs/ProtocolSeparatingWitness/properties/value_path/properties/root"
+        "$ref": "urn:filament:backend-provider:v2#/$defs/ProtocolSeparatingWitness/properties/value_path/properties/root"
     }));
     let universe_validator = validator(json!({
-        "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+        "$ref": "urn:filament:backend-provider:v2#/$defs/NodeId"
     }));
     let type_validator = validator(json!({
         "type": "array",
         "minItems": 1,
-        "items": {"$ref": "urn:filament:backend-provider:v1#/$defs/OriginalDeclarationKey"}
+        "items": {"$ref": "urn:filament:backend-provider:v2#/$defs/OriginalDeclarationKey"}
     }));
     let vectors = vectors();
     for group in ["projection", "realizability"] {
@@ -193,7 +193,7 @@ fn protocol_result_schema_rejects_missing_refutation_witness_and_unknown_kind() 
 fn native_result_key_numbers_are_distinct_from_counterexample_key_strings() {
     let native_validator = validator(parsed(RESULT_SCHEMA));
     let body_key_validator = validator(json!({
-        "$ref": "urn:filament:backend-provider:v1#/$defs/ProtocolAnalysisKey"
+        "$ref": "urn:filament:backend-provider:v2#/$defs/ProtocolAnalysisKey"
     }));
     let vectors = vectors();
     let native = &vectors["projection"][0]["expected"];
@@ -229,7 +229,7 @@ fn native_result_key_numbers_are_distinct_from_counterexample_key_strings() {
 fn published_keys_retain_producer_context_and_canonical_source_premises() {
     let vectors = vectors();
     let node_validator = validator(json!({
-        "$ref": "urn:filament:backend-provider:v1#/$defs/NodeId"
+        "$ref": "urn:filament:backend-provider:v2#/$defs/NodeId"
     }));
     for group in ["projection", "realizability"] {
         for case in vectors[group].as_array().unwrap() {

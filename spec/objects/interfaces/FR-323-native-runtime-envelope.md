@@ -53,26 +53,26 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 
 | Field | Derivation note |
 |---|---|
-| contract_version | exactly `filament.native-runtime/v1` |
+| contract_version | exactly `filament.native-runtime/v2` |
 | package | exact FR-322 checked-package reference |
 | byte_provision | present on a replay request only |
 | selection | ordered clause/function identifiers |
 | state_environment | JSON object: typed anchors, values, object populations, frames and invocation captures (retained bullet) |
-| limits | the selected accounting identity and `filament.value.accounting/v1` limit objects |
+| limits | the scalar limits for the one logical accounting mechanism |
 | stage_limits | present on a replay request |
 | results | one ordered typed disposition per selected item |
 | replay | present only on a replay request; carries one of `function`, `frame_operation` or `state_clause` (sub-members, see Field sources); a function request also carries its actual invocation `DocumentRef` and caller-selected FR-207 `ObservationIdentity` |
 
 
-- `contract_version` — exactly `filament.native-runtime/v1`.
+- `contract_version` — exactly `filament.native-runtime/v2`; the former `/v1` format is unknown.
 - `request_id` — the identity assigned to the request, compared as an exact string. It is not computed from the other members.
 - `package` — exact FR-322 checked-package reference; a non-replay request
-  carries the reference alone, and the reference is the same checked-package v2
+  carries the reference alone, and the reference is the same checked-package v3
   document a replay request carries (a corpus schema for a non-replay request is
   added when the first non-replay corpus vector lands). A request that
   selects an existing package by path (FSL FR-100, FR-1039) carries the
   reference as one closed selection: `{"file": P}` or
-  `{"file": P, "equality": E}`, `P` the path of a checked-package v2 file
+  `{"file": P, "equality": E}`, `P` the path of a checked-package v3 file
   and `E`, an optional string, the path of that package's equality witness
   file (FSL FR-531's equality file, the `equality.json` an FSL FR-517
   handoff writes); or `{"directory": D}`, the path of an FSL FR-517 handoff
@@ -89,7 +89,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   `equality` that is not a string, refuses `invalid-request` naming
   `package.equality` before any selected file is opened. In a replay request `package` is the proved
   FR-322 checked-package document itself (its `contract_version` is the constant
-  `filament.checked-package/v2`), which supplies the package `name`, its lock
+  `filament.checked-package/v3`), which supplies the package `name`, its lock
   `sources` and, when its lock has one, the lock's `refinement_internals`; the
   request's `dependencies` are separate `{identity, sources}` entries, as the
   corpus schema's `$defs.ReplayRequest` states them
@@ -169,7 +169,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 - `selection` — ordered clause/function identifiers.
 - `state_environment` — typed anchors, values, object populations, frames and invocation captures.
 - `limits` — the selected accounting identity and the
-  `filament.value.accounting/v1` limit objects: `ScalarLimitsV1`,
+  scalar limit object: `ScalarLimits`,
   plus `PopulationAdmissionLimitsV1` when the request binds a population.
   Work maps to `work_units`, output to `result_units`, and retained runtime
   projections to cumulative `projection_bytes`; allocation sizes otherwise use
@@ -385,13 +385,11 @@ naming the target.
 
 ## Supplied-value phase amendment
 
-This is a PROPOSED amendment of this closed bootstrap envelope, not a claim
-of a released reader or qualified implementation. Its
-`contract_version` remains exactly `filament.native-runtime/v1`; no compatibility
-reader, private extension or alternate version is introduced. The existing
-closed validation, byte-provision/dependency precedence and replay-only
-members remain unchanged. The authoritative producer/consumer reader must
-implement and qualify this amended shape before claiming it is supported.
+This is the successor `filament.native-runtime/v2` envelope. The former `/v1`
+format is unknown; no compatibility reader or alternate version is defined.
+The closed validation, byte-provision/dependency precedence and replay-only
+members are defined by this format. The authoritative producer/consumer reader
+must implement and qualify this shape before claiming it is supported.
 
 ### Request ceilings
 
@@ -411,7 +409,7 @@ same names. The members are `supplied.admission_work_units` (A) and
 `supplied.conversion_work_units` (H), each with the published default
 16777216 units. Caller API omission SHALL be resolved from each field's own
 published default into this complete effective wire object before
-consumption and request identity calculation. Existing ScalarLimitsV1 and
+consumption and request identity calculation. Existing ScalarLimits and
 population omission/default rules SHALL NOT change. A default is never
 derived from the evaluation allowance, the population admission ceiling or
 any stage setting.
@@ -443,7 +441,7 @@ The `limits.supplied` object carries a third member,
 `numeric_magnitude_bits` (B): an exact unsigned 64-bit count of bits, the
 caller-owned finite magnitude bound for supplied Integer and Rational
 admission, with the published default 4096 bits. It is the only carrier of B.
-B is not `integer_bits` of `ScalarLimitsV1` (an evaluation counter that keeps
+B is not `integer_bits` of `ScalarLimits` (an evaluation counter that keeps
 its own meaning and its `u64::MAX` default), is not a FSL family check
 constant, and is not declared per type or per argument. The effective wire
 object is complete: `admission_work_units`, `conversion_work_units` and
@@ -617,7 +615,7 @@ their existing precedence and are not wrapped as supplied-phase work.
 
 `supplied` SHALL be absent on evaluated semantic outcomes. An evaluated
 accounting `incomplete` retains EXACTLY `limit_kind, limit, consumed,
-next_charge, charge_point` under `filament.value.accounting/v1`; this amendment
+next_charge, charge_point` under `filament.value.accounting/v2`; this amendment
 adds nothing to that record. A pre-call limit uses the separate envelope
 context above and SHALL NOT instantiate that kernel record. No reader may
 fill its mandatory charge_point with FunctionCall, omit phase provenance or
@@ -862,38 +860,23 @@ category's verdict.
 ## Identity and validation
 
 Two requests are equal exactly when every semantic input and limit is equal, compared componentwise, and two results exactly when their canonical per-item results are also equal. Neither `request_id` nor any result identity is computed from those members.
-A document whose `contract_version` is not `filament.native-runtime/v1`, missing required properties, duplicate keys,
-out-of-domain values and non-canonical encodings refuse before consumption.
+The request/report format is `filament.native-runtime/v2`. It carries the one
+logical accounting mechanism and its new stop records. The former `/v1`
+format string is unknown. Unknown format strings, missing required members,
+duplicate keys, out-of-domain values and non-canonical encodings refuse before
+consumption.
 
-## Accounting policy selection
+## Single accounting format
 
-`limits.accounting_identity`, when present, is exactly one supported
-accounting-definition identity. An absent member selects
-`filament.value.accounting/v1`, preserving requests written before the
-versioned successor. The effective selected identity, including this default,
-is part of request and result/evidence identity. The eleven `ScalarLimitsV1`
-counters keep their units, defaults, names and aggregation rules under either
-identity; selecting v2 changes the ordered logical checkpoint schedule only.
-
-A reader that supports v1 and v2 SHALL apply the selected definition to the
-whole request. It SHALL NOT infer the identity from counter values, use v1 as
-a fallback after a v2 selection, or reinterpret existing v1 results as v2.
-An unrecognized or recognized-but-unsupported identity is an
-`unsupported` policy disposition before evaluation. A missing, malformed,
-duplicate or wrongly typed identity member is `invalid_runtime_input` before
-evaluation. The unsupported-policy and malformed-request outcomes are not
-logical exhaustion. An evaluated denial is `incomplete` with the selected
-policy identity and its owning stop record. A physical failure is a typed
-failure outside logical accounting and carries the unchanged paid snapshot;
-it publishes no partial value and does not erase earlier successful grants.
-
-For compatibility, a v1 producer's omitted identity is read as v1 by either
-reader version. A v2 producer sent to a v1-only reader is refused as
-unsupported before evaluation. A v2-aware producer selects v1 when addressing
-a v1-only reader and selects v2 only when the consumer supports it; it never
-silently retries a v2 request as v1. Both reader versions continue to accept
-valid v1 requests and records. These rules do not change the envelope's
-`contract_version` or the v1 limit object.
+There is no accounting policy selector, caller default or policy association
+join. The v2 format itself identifies the one accounting mechanism. A request
+or result using the former `/v1` string is refused as unknown format before
+consumption. The request's package, inputs, recordings and evidence are
+validated under their own typed contracts; no member presence or numeric
+limit value selects a different accounting schedule. Logical denials use the
+new public stop record. Physical failure keeps its existing typed error with
+no added snapshot field, preserves prior paid grants and leaves the owner
+account readable.
 
 ## Acceptance Criteria
 
@@ -908,15 +891,17 @@ valid v1 requests and records. These rules do not change the envelope's
 | FR-323-AC-7 | A replay request's `package` is the proved checked-package document, whose lock `sources` are the proved package's own, and the request carries one `dependencies` entry per identity in its derived closure, in ascending UTF-8 identity order, each carrying that dependency's `identity` and own lock `sources`, including transitive-only dependencies. The executor refuses by the first rule of its order: swapped or repeated entries `invalid_package`/`invalid-value` at `/dependencies` before any recompile; an entry whose source shares the authority and identity of another source `invalid_package`/`conflicting-definition` naming both; a removed entry `missing_import`/`missing-selection`; an entry no import in the dependency tree reaches `invalid_package`/`invalid-value`. An edit removing an export the proved package calls instead refuses in the recompile, `missing_declaration`/`missing-name`. None yields a result. | Test (TC-277) |
 | FR-323-AC-8 | A replay request's `stage_limits` accepts exactly the names listed in Field sources (the three certificate-check names only in a request whose `ModelGraph` evidence carries a zone certificate; any other replay refuses them as any other recognized setting), applies each value only to its corresponding recompile-stage, package-emission, accounting or replay-checker bound; an omitted `accounting.*` entry retains its explicit `accounting_limits` member, and any other omitted bound retains its published default; `replay.input_bytes` is supplied to the replay reader and is not a `stage_limits` entry. Any other recognized setting, unknown setting or depth name refuses `invalid_runtime_input`/`unknown-member` naming the exact entry before replay work. | Test (TC-426) |
 | FR-323-AC-9 | Withdrawn: the replay comparison of the recompiled checked package with a supplied one is removed; replay recompiles the supplied inputs and uses the result. | Withdrawn |
-| FR-323-AC-10 | Applicable replay/non-replay requests carry complete effective u64 `limits.supplied` A/H ceilings and B (AC-15), independent of unchanged ScalarLimitsV1, PopulationAdmissionLimitsV1 and per-argument C/occ. Zero permits no event; either changed ceiling changes request identity. Supplied fields in `stage_limits` refuse before stages run. No absent ceiling borrows evaluator/population/stage work; a ceiling omitted at the caller API resolves to its own published default 16777216, while a wire `limits.supplied` object that is incomplete or malformed refuses before consumption. | Test (TC-278) |
+| FR-323-AC-10 | Applicable replay/non-replay requests carry complete effective u64 `limits.supplied` A/H ceilings and B (AC-15), independent of unchanged ScalarLimits, PopulationAdmissionLimitsV1 and per-argument C/occ. Zero permits no event; either changed ceiling changes request identity. Supplied fields in `stage_limits` refuse before stages run. No absent ceiling borrows evaluator/population/stage work; a ceiling omitted at the caller API resolves to its own published default 16777216, while a wire `limits.supplied` object that is incomplete or malformed refuses before consumption. | Test (TC-278) |
 | FR-323-AC-11 | A supported fixture's independently enumerated A/H event sequence denies at zero/one-less and completes at exact ceiling when other bounds fit. Its actual pre-call limit result preserves supplied phase, parameter/locus, actual event, configured ceiling, successful prefix, denied amount and checked attempted count/overflow, with zero evaluation consumption and no kernel charge_point/FunctionCall. Its evaluated counterpart retains the unchanged accounting incomplete record without supplied context. | Test (TC-278) |
 | FR-323-AC-12 | Actual supplied invalid input, original caller cancellation, fallible storage denial and checked representation capacity failure preserve their distinct reviewed native typed cause/provenance; storage reports the real request in native bytes/additional-elements, not a work limit. Paired identical input/environment/nonzero-budget cold/warm runs preserve count and first denial; nested/multiple arguments neither reset nor double debit. After removal of storage denial, retry retains the successful prefix/original Cancel and matches a fresh attempt with identical input/environment and the same initial nonzero spend: independently expected cumulative spend/result at exact and first-denial record at one-less, without reset/refund or partial state. Malformed/unknown/mixed-origin context refuses interpretation, never a successful or guessed native cause. | Test (TC-278) |
 | FR-323-AC-13 | Qualification of each supplied helper/cause arm identifies actual input/work/peak-storage/Cancel/fallible-route premises and reviewed typed mapping. Omitting any premise blocks qualification without creating a runtime unsupported/error result. Decimal remains a mandatory positive path once IR-718/IR-719 capability and typed integration enable it; its tiny allocation falsifier and future union baseline remain explicit prerequisites, not proof from numerical hypotheses. | Analysis (TC-278 RE-21) |
 | FR-323-AC-14 | An existing typed replay conversion InternalFault supplied at its owning seam retains Failed/internal-failure classification, actual replay stage/invariant/provenance and unavailable basis, with supplied context absent, no ordinary InputRefusal/Inconclusive coercion, no synthetic kernel payload and zero semantic consumption/no added mapping charge. Compare with an ordinary input refusal and a genuine evaluated fault retaining its earlier charges. A five-arm-only serializer that drops/coerces the pre-call fault fails the control; original successful helper prefix is not reset/refunded. | Test (TC-278) |
 | FR-323-AC-15 | A request's `limits.supplied.numeric_magnitude_bits` B (published default 4096; omitted resolves to it, so omitted and stated 4096 have the same request identity and 4095 or 4097 differ) admits a supplied Integer and Rational whose value and every value-in-domain operand (3 Integer, 6 Rational) have bit length at most B, with zero counted as one bit, so B = 0 admits nothing; at the default a 4096-bit operand admits and a 4097-bit operand refuses. An operand at B+1 bits refuses by the `limit` cause with field `supplied.numeric_magnitude_bits`, `limit` B, `consumed` 0, `next_charge` and `counter` its bit length, the named `operand` and `event: value-visit`, stopping on the charged initiating event (the A or H spend includes that one event) before any comparison, with no further unit charged and zero evaluation consumption. A malformed B, a B missing from the wire object, a B above the u64 range or a B in `stage_limits` is a typed input refusal before consumption. | Test (TC-278) |
 | FR-323-AC-16 | NORM: for a nested retained type link comparison, the `type-comparison` event is charged first and then every numeric endpoint (4 Integer, 8 Rational, 4 Decimal) is checked against B by the AC-15 bit-length rule; the first endpoint over B refuses by the same `limit` cause with `event: type-comparison` and a `type-link-` `operand`, before the endpoint equality runs, and an endpoint at exactly B admits. | Test (TC-278) |
-| FR-323-AC-55 | A v1 producer with no `limits.accounting_identity` is interpreted as `filament.value.accounting/v1` by both v1-only and dual-policy readers, and valid explicit v1 requests and records remain readable. A dual-policy reader applies explicitly selected v2 to the whole request, retains all eleven unchanged ScalarLimitsV1 counters/defaults, and includes the effective identity in request and evidence identity. A v2 producer sent to a v1-only reader is unsupported before evaluation; a dual-policy producer never retries v2 as v1. | Test (TC-278) |
-| FR-323-AC-56 | The reader distinguishes unsupported/unknown policy (`unsupported` before evaluation), malformed identity/request (`invalid_runtime_input` before evaluation), logical counter exhaustion (`incomplete` with selected identity and stop record), and physical failure (typed failure with unchanged paid snapshot). No case changes counter units, wraps arithmetic, resets prior grants or publishes a partial value. | Test (TC-278) |
+| FR-323-AC-55 | The request/result use `filament.native-runtime/v2`; the prior `/v1` string is refused as unknown format. No accounting selector, default, inference or policy join is present. The request's limits and the logical accounting descriptor are interpreted only by the one accounting mechanism. | Test (TC-278) |
+| FR-323-AC-56 | A malformed v2 request refuses before consumption; logical exhaustion is `incomplete` with the new event stop record, and physical failure retains its existing typed error without an added snapshot field. No case resets prior grants or publishes a partial value. | Test (TC-278) |
+| FR-323-AC-57 | The v2 stop record carries the new cause, event `{kind, ordinal, kind_ordinal, phase?, phase_ordinal?, location xor route_position}`, consumed values for all scalar counters, and the applicable denial fields. Snapshot values are consumed amounts, not configured caps, and exclude route-owned ledgers. Cancellation names the pending event and has no next charge. | Test (TC-278) |
+| FR-323-AC-58 | Before plan selection or host-body factory invocation, every interpreted task and registered host body declares and demonstrates its worst-case saved continuation footprint per live frame, including out-of-line backing. Missing, unverified and over-envelope declarations refuse preflight. The FSL reference envelope is 32 bytes per admitted live occurrence plus 256 bytes per live frame, with 128 frame bytes reserved for continuation metadata. Variable payloads use existing occurrence/span/bulk capacity; this adds no debit or public byte-limit stop. | Test (TC-2131; NFR-130) |
 | FR-323-AC-17 | A replay request for a proved package whose lock carries `refinement_internals`, with the member copied onto `package.lock` (and a dependency's own onto its `dependencies` entry), recompiles each refinement with its list; a spelling that resolves to no class refuses `missing_declaration`/`missing-name` in the recompile, located at `/package/lock/refinement_internals/<pointer>` for the proved package's value and at `/dependencies/<n>/refinement_internals/<pointer>` for the `n`th dependency entry's. None yields a result. | Test (TC-277) |
 | FR-323-AC-18 | A function counterexample's replay request carries `function` and no `frame_operation` or `state_clause`; a frame counterexample's carries `frame_operation` (`object` and `operation`) and no `function` or `state_clause`; and a state-clause counterexample's, an operation's postcondition included, carries `state_clause` and no `function` or `frame_operation`. A frame or a state-clause request carries no `arguments` and no occurrence key (one that carries either is refused by AC-19). | Test (TC-278) |
 | FR-323-AC-19 | A replay request with none of `function`, `frame_operation` and `state_clause` refuses `invalid_runtime_input`/`missing-member` at `/replay`; one with `function` and `frame_operation` refuses `invalid_runtime_input`/`invalid-value` at `/replay/frame_operation`, and one with `state_clause` and either other member, or with all three members, at `/replay/state_clause`; and a frame or a state-clause request carrying `arguments` or an occurrence key refuses `invalid_runtime_input`/`unknown-member` at `/replay/arguments` or `/replay/occurrence_key`; each at decode before the byte-provision rule and any recompile, so a request with two members and a missing provision entry reports the member refusal. | Test (TC-278) |
@@ -997,7 +982,6 @@ valid v1 requests and records. These rules do not change the envelope's
 ## Status
 
 Accepted complete-V1 boundary value contract.
-The QSL-681 supplied-phase amendment and AC-10..16, and the v2 accounting
-policy selection amendment and AC-55..56, are PROPOSED, independently
-unreviewed and UNQUALIFIED. No implementation, typed native mapping, helper
-proof or acceptance execution is claimed.
+The supplied-phase amendment and the `filament.native-runtime/v2` format
+requirements remain subject to implementation qualification. No typed native
+mapping, helper proof or acceptance execution is claimed here.

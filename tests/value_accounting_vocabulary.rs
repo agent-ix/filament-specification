@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Agent-IX
 
-//! The published charge-point vocabulary and the diagnostic causes that
+//! The published event vocabulary and the diagnostic causes that
 //! distinguish stage limits from accounting charges.
 
-use filament_specification::VALUE_ACCOUNTING_CHARGE_POINT_VECTORS;
+use filament_specification::VALUE_ACCOUNTING_STOP_VECTORS;
 use ix_trace_rs::trace;
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -105,9 +105,9 @@ fn tc_233_charge_stage_triples_keep_their_own_limits_type_and_contract() {
         .collect();
     let expected = BTreeSet::from([
         (
-            "ScalarLimitsV1",
+            "ScalarLimits",
             "value-evaluation",
-            "filament.value.accounting/v1",
+            "filament.value.accounting/v2",
         ),
         (
             "ModelNormalizationLimitsV1",
@@ -138,7 +138,7 @@ fn tc_233_charge_stage_triples_keep_their_own_limits_type_and_contract() {
             );
         }
         assert!(row.contains(
-            "`ScalarLimitsV1` counter with accounting contract `filament.value.accounting/v1`"
+            "`ScalarLimits` counter with accounting contract `filament.value.accounting/v2`"
         ));
         assert!(row.contains("independent of the diagnostic's FR-273 producer stage"));
         let cancelled = text
@@ -148,9 +148,9 @@ fn tc_233_charge_stage_triples_keep_their_own_limits_type_and_contract() {
         assert!(cancelled.contains("as for `resource_exhausted`"));
     }
     let definition = DEFINITION.split_whitespace().collect::<Vec<_>>().join(" ");
-    assert!(definition.contains("label of every `ScalarLimitsV1` charge SHALL be `value-evaluation`, and its accounting contract SHALL be `filament.value.accounting/v1`"));
+    assert!(definition.contains("label of every `ScalarLimits` charge SHALL be `value-evaluation`, and its accounting contract SHALL be `filament.value.accounting/v2`"));
     for (limits, stage, _) in &actual {
-        if *limits != "ScalarLimitsV1" {
+        if *limits != "ScalarLimits" {
             assert!(definition.contains(&format!("`{stage}` for every `{limits}` counter")));
         }
     }
@@ -168,16 +168,16 @@ fn tc_233_charge_stage_triples_keep_their_own_limits_type_and_contract() {
 #[test]
 fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     let definition = filament_specification::published_file(
-        "proposals/filament-v1/definitions/value-accounting-v2.md",
+        "proposals/filament-v1/definitions/value-accounting.md",
     )
     .expect("published v2 accounting definition");
     let definition = std::str::from_utf8(definition).expect("UTF-8 definition");
     assert!(definition.contains("Definition identity: `filament.value.accounting/v2`."));
-    assert!(definition.contains("V1 and its\nevidence remain unchanged."));
+    assert!(definition.contains("Consumers do not select or infer a policy"));
 
     let vectors: Value = serde_json::from_slice(
         filament_specification::published_file(
-            "proposals/filament-v1/definitions/value-accounting-v2-stop-vectors.json",
+            "proposals/filament-v1/definitions/value-accounting-stop-vectors.json",
         )
         .expect("published v2 accounting vectors"),
     )
@@ -217,20 +217,25 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     assert_eq!(
         ids,
         BTreeSet::from([
-            "V1-IDENTITY-REMAINS-V1",
+            "V2-OLD-FORMAT-UNKNOWN",
             "V2-CANCEL-PENDING",
             "V2-EXACT-FIT",
             "V2-OVERFLOW",
             "V2-SIMULTANEOUS-DENIAL",
-            "V2-UNKNOWN-IDENTITY",
             "V2-ZERO",
         ])
     );
     for row in rows {
-        if row["id"] != "V2-UNKNOWN-IDENTITY" && row["id"] != "V1-IDENTITY-REMAINS-V1" {
+        if row["id"] != "V2-OLD-FORMAT-UNKNOWN" {
             assert_eq!(row["identity"], "filament.value.accounting/v2");
         }
     }
+    let old_format = rows
+        .iter()
+        .find(|row| row["id"] == "V2-OLD-FORMAT-UNKNOWN")
+        .expect("old format vector");
+    assert_eq!(old_format["format"], "filament.native-runtime/v1");
+    assert_eq!(old_format["expected"]["format"], "filament.native-runtime/v1");
     let cancelled = rows
         .iter()
         .find(|row| row["id"] == "V2-CANCEL-PENDING")
@@ -243,95 +248,6 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     assert_eq!(cancelled["expected"]["synthetic_debit"], "0");
 }
 
-/// Every backtick-quoted charge-point spelling in `text`: lowercase
-/// hyphenated words around one dot (`equality.plan-form`).
-fn spellings(text: &str) -> Vec<String> {
-    let mut found = Vec::new();
-    for (index, part) in text.split('`').enumerate() {
-        if index % 2 == 1 && is_spelling(part) {
-            found.push(part.to_owned());
-        }
-    }
-    found
-}
-
-fn is_spelling(candidate: &str) -> bool {
-    let word = |w: &str| {
-        !w.is_empty()
-            && !w.starts_with('-')
-            && !w.ends_with('-')
-            && w.bytes().all(|b| b.is_ascii_lowercase() || b == b'-')
-    };
-    candidate
-        .split_once('.')
-        .is_some_and(|(a, b)| word(a) && word(b))
-}
-
-fn first_appearance(cells: impl Iterator<Item = String>) -> Vec<String> {
-    let mut seen = BTreeSet::new();
-    let mut ordered = Vec::new();
-    for cell in cells {
-        for spelling in spellings(&cell) {
-            if seen.insert(spelling.clone()) {
-                ordered.push(spelling);
-            }
-        }
-    }
-    ordered
-}
-
-/// The table body under `heading` whose header row starts with `header`:
-/// the rows after the delimiter row, up to the first non-table line.
-fn table_rows(definition: &str, heading: Option<&str>, header: &str) -> Vec<Vec<String>> {
-    let text = match heading {
-        Some(h) => definition.split(h).nth(1).expect("heading is present"),
-        None => definition,
-    };
-    let mut lines = text.lines().skip_while(|l| !l.starts_with(header));
-    assert!(lines.next().is_some(), "table header {header:?} is present");
-    lines
-        .skip(1)
-        .take_while(|l| l.starts_with('|'))
-        .map(|l| {
-            l.trim_matches('|')
-                .split('|')
-                .map(|c| c.trim().to_owned())
-                .collect()
-        })
-        .collect()
-}
-
-fn table_vocabulary(definition: &str) -> Vec<String> {
-    let rows = table_rows(
-        definition,
-        Some("## Ordered charge points"),
-        "| Operation family",
-    );
-    assert!(!rows.is_empty());
-    first_appearance(rows.into_iter().map(|r| r[1].clone()))
-}
-
-fn amount_vocabulary(definition: &str) -> Vec<String> {
-    let rows = table_rows(definition, None, "| Charge point |");
-    assert!(!rows.is_empty());
-    first_appearance(rows.into_iter().map(|r| r[0].clone()))
-}
-
-/// The comparison the first test asserts: the list equals the ordered table
-/// of `definition` and the amount table names the same points.
-fn compare(published: &[String], definition: &str) -> Result<(), String> {
-    let table = table_vocabulary(definition);
-    if published != table {
-        return Err("published list and ordered table differ".to_owned());
-    }
-    let amounts: BTreeSet<_> = amount_vocabulary(definition).into_iter().collect();
-    let declared: BTreeSet<_> = table.into_iter().collect();
-    if amounts != declared {
-        return Err("amount table and ordered table differ".to_owned());
-    }
-    Ok(())
-}
-
 fn strings(value: &Value) -> Vec<String> {
     value
         .as_array()
@@ -342,89 +258,47 @@ fn strings(value: &Value) -> Vec<String> {
 }
 
 #[test]
-#[trace("TC-426", "FR-461-AC-9")]
-fn published_charge_point_list_equals_the_ordered_table() {
-    let vectors: Value = serde_json::from_str(VALUE_ACCOUNTING_CHARGE_POINT_VECTORS).expect("JSON");
-    let table = table_vocabulary(DEFINITION);
-    let published = strings(&vectors["charge_points"]);
-    assert_eq!(compare(&published, DEFINITION), Ok(()));
-    let unique: BTreeSet<_> = table.iter().collect();
-    assert_eq!(unique.len(), table.len(), "a spelling is declared once");
-
-    // Both tables name the same points: every charged point has an amount
-    // row and every amount row names a declared point.
-    let declared: BTreeSet<_> = table.iter().cloned().collect();
-
-    // The points the kernel also carries are declared.
-    for required in [
-        "equality.plan-form",
-        "frame.write",
-        "frame.redefines-link",
-        "declaration.check",
-        "temporal.visit",
-        "model.candidate",
-    ] {
-        assert!(declared.contains(required), "{required} is declared");
-    }
-}
-
-#[test]
-#[trace("TC-426", "FR-461-AC-10")]
-fn undeclared_spellings_are_not_in_the_vocabulary() {
-    let vectors: Value = serde_json::from_str(VALUE_ACCOUNTING_CHARGE_POINT_VECTORS).expect("JSON");
-    let declared: BTreeSet<_> = table_vocabulary(DEFINITION).into_iter().collect();
-    let undeclared = strings(&vectors["undeclared"]);
-    assert!(!undeclared.is_empty());
-    for spelling in undeclared {
-        assert!(
-            !declared.contains(&spelling),
-            "{spelling:?} must stay undeclared"
-        );
-    }
-}
-
-#[test]
-#[trace("TC-426", "FR-461-AC-10")]
-fn a_one_sided_change_to_either_list_is_detected() {
-    let vectors: Value = serde_json::from_str(VALUE_ACCOUNTING_CHARGE_POINT_VECTORS).expect("JSON");
-    let published = strings(&vectors["charge_points"]);
-    assert_eq!(compare(&published, DEFINITION), Ok(()));
-
-    // List side: drop a spelling, add an undeclared one.
-    assert!(compare(&published[1..], DEFINITION).is_err());
-    let mut added = published.clone();
-    added.push("temporal.visits".to_owned());
-    assert!(compare(&added, DEFINITION).is_err());
-
-    // Table side: remove one declared spelling from the definition text.
-    let victim = format!("`{}`", published[3]);
-    let edited = DEFINITION.replacen(&victim, "`edited-away`", 1);
-    assert_ne!(edited, DEFINITION);
-    assert!(compare(&published, &edited).is_err());
+#[trace("TC-426", "FR-461-AC-9", "FR-461-AC-10")]
+fn stop_vectors_use_only_events_in_the_single_schedule() {
+    let vectors: Value = serde_json::from_str(VALUE_ACCOUNTING_STOP_VECTORS).expect("JSON");
+    assert_eq!(vectors["definition"], "filament.value.accounting/v2");
+    let section = DEFINITION
+        .split("## Closed event kinds and order")
+        .nth(1)
+        .expect("event schedule")
+        .split("\n## ")
+        .next()
+        .expect("event schedule body");
+    let declared: BTreeSet<String> = section
+        .lines()
+        .filter(|line| line.starts_with("| `"))
+        .filter_map(|line| line.split('|').nth(1))
+        .map(|cell| cell.trim().trim_matches('`').to_owned())
+        .collect();
+    let vector_events: BTreeSet<String> = vectors["vectors"]
+        .as_array()
+        .expect("vectors")
+        .iter()
+        .flat_map(|vector| vector["events"].as_array().into_iter().flatten())
+        .map(|event| event["event"].as_str().expect("event").to_owned())
+        .collect();
+    assert!(!declared.is_empty());
+    assert!(!vector_events.is_empty());
+    assert!(vector_events.is_subset(&declared));
 }
 
 // ---- `limit_kind` vocabulary (FR-461-AC-11) ----
 
 use filament_specification::VALUE_ACCOUNTING_LIMIT_KIND_VECTORS;
 
-/// The `ScalarLimitsV1` counters: the backtick-quoted field names of the
-/// field list in the Limit object, which runs from `limits for` to the
-/// sentence end. Fail closed on a missing list, a non-field token or a
-/// duplicate.
+/// The `ScalarLimits` counters in the definition's field order.
 fn limit_kind_vocabulary(definition: &str) -> Vec<String> {
-    let section = definition
-        .split("## Limit object")
-        .nth(1)
-        .expect("Limit object section is present")
-        .split("\n## ")
-        .next()
-        .expect("section body");
-    let list = section
-        .split_once("limits for")
-        .expect("field list follows `limits for`")
+    let list = definition
+        .split_once("In field order:")
+        .expect("field order")
         .1
         .split_once(". ")
-        .expect("field list ends at its sentence")
+        .expect("field list terminates")
         .0;
     let mut found = Vec::new();
     for (index, part) in list.split('`').enumerate() {
@@ -501,7 +375,7 @@ fn published_limit_kind_list_equals_the_limit_object() {
 }
 
 /// The spellings of `undeclared` the definition contradicts: a declared
-/// `ScalarLimitsV1` counter, a `limit_kind` value any limit object of the
+/// `ScalarLimits` counter, a `limit_kind` value any limit object of the
 /// definition names, or any backticked word of it.
 fn undeclared_violations(definition: &str, undeclared: &[String]) -> Vec<String> {
     let declared: BTreeSet<_> = limit_kind_vocabulary(definition).into_iter().collect();

@@ -131,7 +131,7 @@ relationships:
 ## Description
 
 When a native complete-V1 package completes linking and checking, the producer
-SHALL use the immutable `filament.checked-package/v2` contract below rather than
+SHALL use the immutable `filament.checked-package/v3` contract below rather than
 an untyped map, display string or implementation-local structure. Its normative
 closed schema and independent vectors are the I04 public boundary; native
 parser/CST and implementation-private package values are not part of that
@@ -205,7 +205,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 
 | Field | Derivation note |
 |---|---|
-| contract_version | exactly `filament.checked-package/v2` |
+| contract_version | exactly `filament.checked-package/v3` |
 | name | non-empty package identity; equal only when UTF-8 bytes are equal |
 | lock | source-document, edition, ordered semantic, assurance and composition profile selections, dependency and required-feature identities; entries are `{authority, identity}` |
 | lock_dependency_selections | lock member `/lock/dependency_selections`; one `{identity}` per directly imported library, strictly ascending UTF-8 byte order; multiplicity when none not stated in source; see Field sources |
@@ -229,7 +229,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | diagnostics | catalog-qualified, stage-qualified typed causes with exact loci; type and multiplicity not stated in source; see Field sources |
 
 
-- `contract_version` — exactly `filament.checked-package/v2`, the document-type
+- `contract_version` — exactly `filament.checked-package/v3`, the document-type
   tag that tells a checked package apart from every other document.
 - `name` — the package identity: a non-empty string, the library identity an
   importer names, the domain package identity or the compilation unit's own
@@ -274,27 +274,12 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   supplies a missing association. Each compensation or await body similarly
   retains its own governing `DefinitionRef`, including when its profile
   requires no clock row ("Control temporal-profile selection" below).
-  The lock MAY also carry one `profile_selections` row with role
-  `execution_accounting` to select the execution-accounting schedule for the
-  checked package, as the [v2 execution-accounting definition](../../../proposals/filament-v1/definitions/value-accounting-v2.md)
-  specifies. The row's definition is exactly
-  `{authority: "agent-ix", identity: "filament.value.accounting/v2"}` for
-  v2; it participates in the package's structural identity because it is
-  package lock content. A package in this `filament.checked-package/v2`
-  format with no such row is a legacy package and selects
-  `filament.value.accounting/v1`; that compatibility rule is attached to the
-  format, never inferred from counters, limits, runtime behavior or evidence.
-  A reader that does not support v1 SHALL refuse this legacy package before
-  execution.
-  A reader SHALL reject an explicit accounting identity it does not support
-  before execution and SHALL NOT silently fall back. At most one row may have
-  role `execution_accounting`; a repeated or conflicting row refuses as
-  `invalid_package`/`conflicting-definition` at the later row. The canonical
-  v1 representation remains the absent row, so an explicit v1 row is refused
-  as `invalid_package`/`invalid-value`. This additive selection reuses the
-  existing closed `Selection` carrier and does not change the package's
-  `contract_version`; it changes package identity only when the v2 selection
-  is present. Old v2 packages round-trip unchanged.
+  The package format is `filament.checked-package/v3`. Its format string
+  identifies the single accounting mechanism; no `accounting_policy` root
+  member or `execution_accounting` lock row selects between policies. The old
+  `/v2` format string is unknown. The existing schema path
+  `proposals/checked-package-v2/schema.json` publishes the revised `/v3`
+  schema; old accounting-selection vectors are removed.
 - `dependency_selections` — the libraries the unit imports directly
   ([FR-307](../../functional/tooling/FR-307-package-reusable-semantic-libraries.md)):
   one `DependencySelection` per directly imported library identity, each
@@ -5467,7 +5452,7 @@ base, exponent, and no law, mode, member, constraint or leaves.
   "Operation families, groups and constraints".
 - Evaluation is FR-142's: the base in its canonical root raised to `n`, with
   `x ^ 0` exactly one for every `x`, a zero base under a negative exponent
-  undefined, and the unit schedule of `filament.value.accounting/v1` (TC-187 U12,
+  undefined, and the unit schedule of `filament.value.accounting/v2` (TC-187 U12,
   U13 and U21). The wire carries no evaluation result.
 
 ## Identity and validation
@@ -5480,7 +5465,7 @@ wire shape and canonical bytes, then admits the graph. A domain package's
 identity names the document the reader reads and is recorded by its `model_root`
 node. A model carries no digest and the reader makes no content check of that
 document ("Model-owned members" step 1). A document whose `contract_version` is not
-`filament.checked-package/v2` is not a checked package. Such a document, missing or duplicate
+`filament.checked-package/v3` is not a checked package. Such a document, missing or duplicate
 members, out-of-domain values, cross-domain substitutions,
 unknown required features and non-canonical encodings refuse before consumption.
 An unknown object member is a V2 refusal. An unrecognized `node_tag` refuses
@@ -8314,16 +8299,11 @@ Verification: Test (TC-1767-CP-02..CP-03; FSL reader route).
 
 ### FR-322-AC-684
 
-A checked-package/v2 lock with no `execution_accounting` selection round-trips
-unchanged and selects the legacy `filament.value.accounting/v1` schedule. A
-lock with exactly one role `execution_accounting` selection for
-`{authority: "agent-ix", identity: "filament.value.accounting/v2"}` is
-admitted and selects v2; its changed lock value changes the package's
-structural identity. A duplicate or conflicting accounting selection refuses
-`invalid_package`/`conflicting-definition` at the later row, an explicit v1
-selection refuses `invalid_package`/`invalid-value` as a noncanonical legacy
-encoding, and an unknown or unsupported authority/identity refuses before
-execution without fallback. Other profile-selection rows remain preserved.
+The checked-package contract and schema use the single accounting mechanism
+under `filament.checked-package/v3`. The former `/v2` string is unknown. No
+policy selector or package/request policy join exists; the format binds the
+package to the one accounting definition. The closed schema refuses added
+policy members and lock selectors.
 
 Verification: Test (TC-2130).
 

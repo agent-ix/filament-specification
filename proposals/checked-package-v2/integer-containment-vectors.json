@@ -645,7 +645,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -1319,7 +1319,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -1870,7 +1870,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -2545,7 +2545,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -3095,7 +3095,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -4223,7 +4223,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -5215,7 +5215,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -6207,7 +6207,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -7391,7 +7391,7 @@
           "probabilistic_claims": [],
           "protocol_locations": []
         },
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -8960,7 +8960,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -10023,7 +10023,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -10852,7 +10852,7 @@
           "probabilistic_claims": [],
           "protocol_locations": []
         },
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -12422,7 +12422,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -13501,7 +13501,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -14579,7 +14579,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -15831,7 +15831,7 @@
           "probabilistic_claims": [],
           "protocol_locations": []
         },
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -17400,7 +17400,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -18878,7 +18878,7 @@
           "probabilistic_claims": [],
           "protocol_locations": []
         },
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -20448,7 +20448,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -21535,7 +21535,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -22456,7 +22456,7 @@
             "feature": "filament.value.complete/v1"
           }
         ],
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",

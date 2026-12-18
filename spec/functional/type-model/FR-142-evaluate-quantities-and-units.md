@@ -162,7 +162,7 @@ names no base dimension, so it creates no base-dimension obligation.
 
 The checker SHALL admit no unit mapping of a refused dimension. A refusal
 refuses the package, as every other refusal of this requirement does, and the
-`filament.checked-package/v2` strict reader refuses the same shapes, as an
+`filament.checked-package/v3` strict reader refuses the same shapes, as an
 already-built package, with `invalid_semantic_graph` (FR-322), not with these causes.
 
 A unit is affine exactly when the offset of its composed mapping to the

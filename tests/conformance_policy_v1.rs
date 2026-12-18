@@ -66,7 +66,7 @@ fn policy(row: Value) -> Value {
 
 fn corpus() -> Value {
     // Independently authored outcome envelope; no product execution is claimed.
-    json!({"contract_version":"filament.conformance-corpus/v1","vectors":[{
+    json!({"contract_version":"filament.conformance-corpus/v2","vectors":[{
         "id":"one","capability_id":"V1-SRC-001",
         "subject":{"consumer_type":"language","operation":"compile"},
         "expected":{"disposition":"value","value":{"category":"unsupported"}}

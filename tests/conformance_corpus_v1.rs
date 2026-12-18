@@ -2021,7 +2021,7 @@ abstraction Link using P { type M::Order to \"store::Order\" { id to \"id\"; }; 
     let positive = captured_backend(&corpus, "V1-BACK-021-positive");
     assert_eq!(positive["expected"]["disposition"], "value");
     let package = &positive["expected"]["value"];
-    assert_eq!(package["contract_version"], "filament.checked-package/v2");
+    assert_eq!(package["contract_version"], "filament.checked-package/v3");
     assert_eq!(package["name"], "abstraction-rust-unit");
     assert!(
         package.get("result").is_none(),
@@ -3809,7 +3809,7 @@ fn induction_and_empty_registry_vectors_assert_the_public_wire_contracts() {
         json!({"consumer_type":"language","operation":"compile"})
     );
     let package = &positive["expected"]["value"];
-    assert_eq!(package["contract_version"], "filament.checked-package/v2");
+    assert_eq!(package["contract_version"], "filament.checked-package/v3");
     let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
     let induction = nodes
         .iter()

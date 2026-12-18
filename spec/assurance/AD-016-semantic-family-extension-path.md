@@ -137,7 +137,7 @@ resolves them. A ticket with an opened issue cites it, as in TK-04 (IR #144).
 
 | Field | Contract |
 | --- | --- |
-| Owner | Wire `filament.checked-package/v2` (QSpec I04 schema). Producer: FSL checked-package/v2 emitter (new in WP6; module path `OPEN — decided in WP6`, distinct from `protocol_artifact::checked_handoff`). Consumer: IR `CheckedPackageV2::read` (`v2/mod.rs:622`) + `CheckedPackageV2::lower` (`v2/lower.rs:135`) in `filament-contract-model`. |
+| Owner | Wire `filament.checked-package/v3` (QSpec I04 schema). Producer: FSL checked-package/v2 emitter (new in WP6; module path `OPEN — decided in WP6`, distinct from `protocol_artifact::checked_handoff`). Consumer: IR `CheckedPackageV2::read` (`v2/mod.rs:622`) + `CheckedPackageV2::lower` (`v2/lower.rs:135`) in `filament-contract-model`. |
 | Typed in → out | `CheckedPackage` → v2 JSON bytes → `CheckedPackageV2` → IR node |
 | Identity retained | Checked node id and `DeclarationKey`, as v2 wire strings; IR holds them as read-only `CheckedNodeId`/`CheckedDomainPackageRef` and never re-derives them |
 | Model / bound | v2 `bounded_domain` and `model_population` forms; the finite domain travels once, in this form |
@@ -553,7 +553,7 @@ predictions, re-walked on landed code in WP11.**
 | Choice | Consequence |
 | --- | --- |
 | One owner and typed contract per pipeline arrow | Every family follows the same seven arrows; no stage chooses its own refusal. |
-| `filament.checked-package/v2` is the only FSL → IR seam | IR reads the v2 wire only, never FSL types; FSL's native lowering admits no new families. |
+| `filament.checked-package/v3` is the only FSL → IR seam | IR reads the v2 wire only, never FSL types; FSL's native lowering admits no new families. |
 | CG `negotiate_*` is the single capability negotiation point | FSL admission stays language-only; IR stays target-neutral. |
 | FSL is the sole source-location minter; spans travel by occurrence key | RT reports, CG tags, replay resolves; no layer re-mints a span. |
 | Replay: packet type in FSL (`fsl-replay` `WitnessEnvelope`) built by CG, request built by CG, call made by Driver, executor in FSL | Reconstruction sits with the schema that types Kani's byte vectors. IR names no FSL type. |

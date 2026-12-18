@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:filament:checked-package:v2",
-  "title": "I04 CheckedPackageArtifactV2",
+  "$id": "urn:filament:checked-package:v3",
+  "title": "I04 CheckedPackageArtifactV3",
   "type": "object",
   "required": [
     "contract_version",
@@ -14,7 +14,7 @@
   ],
   "properties": {
     "contract_version": {
-      "const": "filament.checked-package/v2"
+      "const": "filament.checked-package/v3"
     },
     "name": {
       "$ref": "#/$defs/Nonempty"
@@ -182,7 +182,6 @@
             "profile",
             "assurance_profile",
             "composition_profile",
-            "execution_accounting",
             "binding_contract",
             "temporal_profile",
             "protocol_profile"

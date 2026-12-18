@@ -52,7 +52,7 @@ invariants:
 
 ## Public boundary
 
-`filament.checked-package/v2` is the complete-V1 I04 interchange emitted for
+`filament.checked-package/v3` is the complete-V1 I04 interchange emitted for
 checked packages. Its normative closed schema and independently authored
 vectors are published under
 [`proposals/checked-package-v2`](../../../proposals/checked-package-v2/). The

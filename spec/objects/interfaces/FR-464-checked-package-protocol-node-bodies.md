@@ -322,7 +322,7 @@ continues to list distinct structural targets, and the activation relation
 continues to derive from that set.
 
 `protocol_requirement_occurrences` is an optional top-level array of
-`filament.checked-package/v2`. It carries authored temporal-occurrence
+`filament.checked-package/v3`. It carries authored temporal-occurrence
 provenance separately from the protocol nodes' structural definition; it does
 not duplicate that definition or the activation relation. The producer SHALL write it whenever a local
 protocol has a nonempty structural `requirements` set. If every local

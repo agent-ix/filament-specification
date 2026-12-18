@@ -35,38 +35,38 @@
       "name": "linked-kani-populated-no-link-precondition",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331","/counterexamples/0/counterexample":"FR-331","/counterexamples/0/counterexample/bound":"FR-485","/counterexamples/0/counterexample/executions/0/context_object":"FR-485"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"refuted","cause":{"type":"undefined-evaluation","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","divide"]},"occurrence":{"role":"expression","ordinal":0}}},"cause":"division-by-zero"},"counterexample":0}],"counterexamples":[{"request_index":0,"backend":"kani","counterexample":{"type":"contract-counterexample","obligation":"definedness","violated":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry"]},"occurrence":{"role":"claim","ordinal":0}},"bound":false,"executions":[{"operation":{"ordinal":0,"package":"example","path":["Account","deposit"]},"context_object":{"type":"reference","universe":{"package":"example","path":["AccountModel"],"ordinal":0},"object_type":{"owner_effective_type":null,"original":{"package":"example","node":"Account"}},"identity":"02"},"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"0"}},{"name":"AccountModel::accounts","value":{"type":"map","entries":[{"key":{"type":"reference","universe":{"package":"example","path":["AccountModel"],"ordinal":0},"object_type":{"owner_effective_type":null,"original":{"package":"example","node":"Account"}},"identity":"01"},"value":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"1"}}]}},{"key":{"type":"reference","universe":{"package":"example","path":["AccountModel"],"ordinal":0},"object_type":{"owner_effective_type":null,"original":{"package":"example","node":"Account"}},"identity":"02"},"value":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"0"}}]}}]}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":null,"post_state":null}]}}],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"refuted","cause":{"type":"undefined-evaluation","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","divide"]},"occurrence":{"role":"expression","ordinal":0}}},"cause":"division-by-zero"},"counterexample":0}],"counterexamples":[{"request_index":0,"backend":"kani","counterexample":{"type":"contract-counterexample","obligation":"definedness","violated":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry"]},"occurrence":{"role":"claim","ordinal":0}},"bound":false,"executions":[{"operation":{"ordinal":0,"package":"example","path":["Account","deposit"]},"context_object":{"type":"reference","universe":{"package":"example","path":["AccountModel"],"ordinal":0},"object_type":{"owner_effective_type":null,"original":{"package":"example","node":"Account"}},"identity":"02"},"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"0"}},{"name":"AccountModel::accounts","value":{"type":"map","entries":[{"key":{"type":"reference","universe":{"package":"example","path":["AccountModel"],"ordinal":0},"object_type":{"owner_effective_type":null,"original":{"package":"example","node":"Account"}},"identity":"01"},"value":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"1"}}]}},{"key":{"type":"reference","universe":{"package":"example","path":["AccountModel"],"ordinal":0},"object_type":{"owner_effective_type":null,"original":{"package":"example","node":"Account"}},"identity":"02"},"value":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"0"}}]}}]}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":null,"post_state":null}]}}],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
     },
     {
       "name": "linked-kani-no-link-precondition-definedness",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331","/counterexamples/0/counterexample":"FR-331","/counterexamples/0/counterexample/bound":"FR-485"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"refuted","cause":{"type":"undefined-evaluation","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"expression","ordinal":0}}},"cause":"absent-key"},"counterexample":0}],"counterexamples":[{"request_index":0,"backend":"kani","counterexample":{"type":"contract-counterexample","obligation":"definedness","violated":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry"]},"occurrence":{"role":"claim","ordinal":0}},"bound":false,"executions":[{"operation":{"ordinal":0,"package":"example","path":["Account","deposit"]},"context_object":null,"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":null,"post_state":null}]}}],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"refuted","cause":{"type":"undefined-evaluation","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"expression","ordinal":0}}},"cause":"absent-key"},"counterexample":0}],"counterexamples":[{"request_index":0,"backend":"kani","counterexample":{"type":"contract-counterexample","obligation":"definedness","violated":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry"]},"occurrence":{"role":"claim","ordinal":0}},"bound":false,"executions":[{"operation":{"ordinal":0,"package":"example","path":["Account","deposit"]},"context_object":null,"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":null,"post_state":null}]}}],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
     },
     {
       "name": "linked-kani-replay-source-capture-refused",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331","/accounting/0/failure_detail":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"replay-refused"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"failure_detail":{"type":"source_capture_refused","phase":"replay_prepare"}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"replay-refused"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"failure_detail":{"type":"source_capture_refused","phase":"replay_prepare"}}]}
     },
     {
       "name": "linked-kani-replay-exited-without-record",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331","/accounting/0/trust_assumption":"FR-331","/accounting/0/failure_detail":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"replay-refused"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"trust_assumption":"user_code_runs_as_written","failure_detail":{"type":"exited_without_record","phase":"run","exit_code":0}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"replay-refused"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"trust_assumption":"user_code_runs_as_written","failure_detail":{"type":"exited_without_record","phase":"run","exit_code":0}}]}
     },
     {
       "name": "linked-kani-later-preservation-refutation",
       "stage": "outcome",
       "owners": {"/results/0/counterexample":"FR-331","/counterexamples/0/counterexample":"FR-331","/accounting/0/trust_assumption":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[{"request_index":0,"kind":"kani-transcript","identity":"deposit-preservation-transcript","bytes":"YQ","source_map":[]}],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"refuted","counterexample":0}],"counterexamples":[{"request_index":0,"backend":"kani","counterexample":{"type":"contract-counterexample","obligation":"preservation","violated":{"node":{"ordinal":0,"package":"example","path":["Account","balanceLimit"]},"occurrence":{"role":"claim","ordinal":0}},"bound":true,"executions":[{"operation":{"ordinal":0,"package":"example","path":["Account","deposit"]},"context_object":null,"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"1"}}],"result":{"type":"null"},"post_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"5"}}]},"concrete":{"receiver":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"1"}}],"result":{"type":"null"},"post_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"5"}}]}}}]}}],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"trust_assumption":"user_code_runs_as_written"}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[{"request_index":0,"kind":"kani-transcript","identity":"deposit-preservation-transcript","bytes":"YQ","source_map":[]}],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"refuted","counterexample":0}],"counterexamples":[{"request_index":0,"backend":"kani","counterexample":{"type":"contract-counterexample","obligation":"preservation","violated":{"node":{"ordinal":0,"package":"example","path":["Account","balanceLimit"]},"occurrence":{"role":"claim","ordinal":0}},"bound":true,"executions":[{"operation":{"ordinal":0,"package":"example","path":["Account","deposit"]},"context_object":null,"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"1"}}],"result":{"type":"null"},"post_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"5"}}]},"concrete":{"receiver":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"1"}}],"result":{"type":"null"},"post_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"5"}}]}}}]}}],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"trust_assumption":"user_code_runs_as_written"}]}
     },
     {
       "name": "linked-kani-missing-agreement",
       "stage": "outcome",
       "owners": {"/dispositions/0/diagnostic":"FR-272"},
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{
           "request_index": 0,
@@ -95,97 +95,97 @@
       "name": "linked-kani-deposit-precondition-defined",
       "stage": "outcome",
       "owners": {"/results/0/basis":"FR-331","/results/0/scope":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"proved","basis":{"type":"bounded-proof","checks":1},"certification":"uncertified","scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Account"]},"occurrence":{"role":"generated","ordinal":0},"members":["balance"]},"lower":"0","upper":"7"}]}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"proved","basis":{"type":"bounded-proof","checks":1},"certification":"uncertified","scope":[{"kind":"effective-range","locus":{"node":{"ordinal":0,"package":"example","path":["Account"]},"occurrence":{"role":"generated","ordinal":0},"members":["balance"]},"lower":"0","upper":"7"}]}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
     },
     {
       "name": "linked-kani-evaluation-accounting-stop",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"evaluation-stopped","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"claim","ordinal":0}}},"stop":{"type":"accounting","limit":"work_units","value":"8","setting":"accounting.work_units","consumed":"8","next_charge":"1","charge_point":"ordering.arithmetic"}}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"evaluation-stopped","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"claim","ordinal":0}}},"stop":{"type":"accounting","accounting_identity":"filament.value.accounting/v2","cause":"limit-denied","counter":"work_units","configured_bound":"8","setting":"accounting.work_units","consumed":"8","next_charge":"1","event":{"kind":"evaluation.span","ordinal":"8","kind_ordinal":"2","route_position":"evaluation.span"},"paid_snapshot":{"integer_bits":"0","decimal_digits":"0","scale_expansion":"0","text_input_bytes":"0","text_scalars":"0","normalized_scalars":"0","unit_edges":"0","value_occurrences":"0","work_units":"8","result_units":"0","projection_bytes":"0"}}}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
     },
     {
       "name": "linked-kani-evaluation-capacity-stop",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"evaluation-stopped","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"claim","ordinal":0}}},"stop":{"type":"capacity","owner":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"claim","ordinal":0}},"required":"9","available":"8"}}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"evaluation-stopped","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"claim","ordinal":0}}},"stop":{"type":"capacity","owner":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"claim","ordinal":0}},"required":"9","available":"8"}}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
     },
     {
       "name": "linked-kani-evaluation-refused",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"evaluation-stopped","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"claim","ordinal":0}}},"stop":{"type":"refused","diagnostic":{"code":"invalid_runtime_input","cause":"invalid-value"}}}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"evaluation-stopped","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"claim","ordinal":0}}},"stop":{"type":"refused","diagnostic":{"code":"invalid_runtime_input","cause":"invalid-value"}}}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
     },
     {
       "name": "linked-kani-evaluation-fault",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"evaluation-stopped","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"claim","ordinal":0}}},"stop":{"type":"fault","diagnostic":{"code":"runtime_invariant","cause":"established-invariant-broken","detail":{"kind":"operation-contract"}}}}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"evaluation-stopped","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"claim","ordinal":0}}},"stop":{"type":"fault","diagnostic":{"code":"runtime_invariant","cause":"established-invariant-broken","detail":{"kind":"operation-contract"}}}}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
     },
     {
       "name": "linked-kani-executed-memory-limit",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331","/accounting/0/tool":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"incomplete","cause":{"type":"limit-reached","limit":"memory_bytes","value":8192,"setting":"kani.memory_bytes"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"incomplete","cause":{"type":"limit-reached","limit":"memory_bytes","value":8192,"setting":"kani.memory_bytes"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
     },
     {
       "name": "linked-kani-unwind",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"unwind"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"unwind"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
     },
     {
       "name": "linked-kani-unavailable-before-launch",
       "stage": "outcome",
       "owners": {"/results/0/diagnostic":"FR-331","/accounting/0/failure_detail":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"unsupported","diagnostic":{"code":"unsupported_projection","cause":"tool-unavailable","detail":{"kind":"operation-contract","backend":"kani","absent":"kani"}}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","failure_detail":{"type":"unavailable","phase":"final_probe"}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"unsupported","diagnostic":{"code":"unsupported_projection","cause":"tool-unavailable","detail":{"kind":"operation-contract","backend":"kani","absent":"kani"}}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","failure_detail":{"type":"unavailable","phase":"final_probe"}}]}
     },
     {
       "name": "linked-kani-bound-site",
       "stage": "outcome",
       "owners": {"/dispositions/0/bound_site":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"requires-bound","bound_site":{"type_node":{"ordinal":0,"package":"example","path":["Account","Balance"]},"domain":{"type":"node","node":{"ordinal":0,"package":"example","path":["Account"]},"path":[0]}}}],"artifacts":[],"results":[],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"disposition"}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"requires-bound","bound_site":{"type_node":{"ordinal":0,"package":"example","path":["Account","Balance"]},"domain":{"type":"node","node":{"ordinal":0,"package":"example","path":["Account"]},"path":[0]}}}],"artifacts":[],"results":[],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"disposition"}]}
     },
     {
       "name": "linked-kani-bound-site-type-only",
       "stage": "outcome",
       "owners": {"/dispositions/0/bound_site":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"requires-bound","bound_site":{"type_node":{"ordinal":0,"package":"example","path":["Account","Balance"]}}}],"artifacts":[],"results":[],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"disposition"}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"requires-bound","bound_site":{"type_node":{"ordinal":0,"package":"example","path":["Account","Balance"]}}}],"artifacts":[],"results":[],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"disposition"}]}
     },
     {
       "name": "linked-kani-observed-deposit-refutation",
       "stage": "outcome",
       "owners": {"/results/0/counterexample":"FR-331","/counterexamples/0/counterexample":"FR-331","/accounting/0/trust_assumption":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[{"request_index":0,"kind":"kani-transcript","identity":"deposit-postcondition-member-transcript","bytes":"YQ","source_map":[]}],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"refuted","counterexample":0}],"counterexamples":[{"request_index":0,"backend":"kani","counterexample":{"type":"contract-counterexample","obligation":"postcondition","violated":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","exit"]},"occurrence":{"role":"claim","ordinal":0}},"bound":true,"executions":[{"operation":{"ordinal":0,"package":"example","path":["Account","deposit"]},"context_object":null,"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":{"type":"null"},"post_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"concrete":{"receiver":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":{"type":"null"},"post_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]}}}]}}],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"trust_assumption":"user_code_runs_as_written"}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[{"request_index":0,"kind":"kani-transcript","identity":"deposit-postcondition-member-transcript","bytes":"YQ","source_map":[]}],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"refuted","counterexample":0}],"counterexamples":[{"request_index":0,"backend":"kani","counterexample":{"type":"contract-counterexample","obligation":"postcondition","violated":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","exit"]},"occurrence":{"role":"claim","ordinal":0}},"bound":true,"executions":[{"operation":{"ordinal":0,"package":"example","path":["Account","deposit"]},"context_object":null,"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":{"type":"null"},"post_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"concrete":{"receiver":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":{"type":"null"},"post_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]}}}]}}],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"trust_assumption":"user_code_runs_as_written"}]}
     },
     {
       "name": "linked-kani-no-call-definedness-refutation",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331","/counterexamples/0/counterexample":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"refuted","cause":{"type":"undefined-evaluation","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"claim","ordinal":0}}},"cause":"absent-key"},"counterexample":0}],"counterexamples":[{"request_index":0,"backend":"kani","counterexample":{"type":"contract-counterexample","obligation":"definedness","violated":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry"]},"occurrence":{"role":"claim","ordinal":0}},"bound":true,"executions":[{"operation":{"ordinal":0,"package":"example","path":["Account","deposit"]},"context_object":null,"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":null,"post_state":null,"concrete":{"receiver":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":null,"post_state":null}}]}}],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"refuted","cause":{"type":"undefined-evaluation","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"claim","ordinal":0}}},"cause":"absent-key"},"counterexample":0}],"counterexamples":[{"request_index":0,"backend":"kani","counterexample":{"type":"contract-counterexample","obligation":"definedness","violated":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry"]},"occurrence":{"role":"claim","ordinal":0}},"bound":true,"executions":[{"operation":{"ordinal":0,"package":"example","path":["Account","deposit"]},"context_object":null,"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":null,"post_state":null,"concrete":{"receiver":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"pre_state":{"type":"record","name":"{\"node\":\"Account\",\"package\":\"example\"}","fields":[{"name":"balance","value":{"type":"integer","value":"4"}}]},"arguments":[{"parameter":"{\"node\":\"amount\",\"package\":\"example\"}","value":{"type":"integer","value":"3"}}],"result":null,"post_state":null}}]}}],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"}}]}
     },
     {
       "name": "linked-kani-observed-replay-parity",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331","/accounting/0/trust_assumption":"FR-331","/accounting/0/failure_detail":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"replay-parity"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"trust_assumption":"user_code_runs_as_written","failure_detail":{"type":"replay_parity","phase":"confirm","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"claim","ordinal":0}}}}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"replay-parity"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"trust_assumption":"user_code_runs_as_written","failure_detail":{"type":"replay_parity","phase":"confirm","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Account","deposit","entry","compare"]},"occurrence":{"role":"claim","ordinal":0}}}}}]}
     },
     {
       "name": "linked-kani-replay-aborted",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331","/accounting/0/trust_assumption":"FR-331","/accounting/0/failure_detail":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"replay-refused"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"trust_assumption":"user_code_runs_as_written","failure_detail":{"type":"aborted","phase":"run","signal":6}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"replay-refused"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"trust_assumption":"user_code_runs_as_written","failure_detail":{"type":"aborted","phase":"run","signal":6}}]}
     },
     {
       "name": "linked-kani-vacuous-member",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331","/accounting/0/failure_detail":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"kani_vacuous_proof"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"failure_detail":{"type":"vacuous","phase":"backend","member":{"ordinal":0,"package":"example","path":["Account","deposit"]}}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"inconclusive","cause":{"type":"kani_vacuous_proof"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"failure_detail":{"type":"vacuous","phase":"backend","member":{"ordinal":0,"package":"example","path":["Account","deposit"]}}}]}
     },
     {
       "name": "linked-kani-missing-cover-summary",
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331","/accounting/0/failure_detail":"FR-331"},
-      "document": {"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"failed","cause":{"type":"tool-failure","defect":"missing-terminal-record"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"failure_detail":{"type":"missing_cover_summary","phase":"backend","member":{"ordinal":0,"package":"example","path":["Account","deposit"]}}}]}
+      "document": {"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"kani","kind":"operation-contract","result":"failed","cause":{"type":"tool-failure","defect":"missing-terminal-record"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","tool":{"name":"kani","version":"test-executable"},"failure_detail":{"type":"missing_cover_summary","phase":"backend","member":{"ordinal":0,"package":"example","path":["Account","deposit"]}}}]}
     },
     {
       "name": "kani-state-constraint-request",
@@ -194,7 +194,7 @@
         "/request/items/0/state_constraint": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [{"backend":"kani","tool":{"name":"filament-contract-codegen","version":"0.1.2"},"advertises":[{"kind":"operation-contract","mode":"bounded"}],"domains":["integer"],"bounds":{"max_cases":10000}}],
         "request": {
@@ -214,7 +214,7 @@
         "/results/1/scope": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {"request_index":0,"disposition":"supported"},
@@ -237,7 +237,7 @@
       "stage": "outcome",
       "owners": {"/results/0/cause":"FR-331","/results/0/scope/1":"FR-331"},
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index":0,"disposition":"supported"}],
         "artifacts": [],
@@ -258,7 +258,7 @@
         "/results/1/scope": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -305,7 +305,7 @@
       "stage": "outcome",
       "owners": {"/results/0/scope": "FR-331"},
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index":0,"disposition":"supported"}],
         "artifacts": [],
@@ -319,7 +319,7 @@
       "stage": "outcome",
       "owners": {"/results/0/scope": "FR-331"},
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index":0,"disposition":"supported"}],
         "artifacts": [],
@@ -333,7 +333,7 @@
       "stage": "outcome",
       "owners": {"/results/0/scope": "FR-331"},
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index":0,"disposition":"supported"}],
         "artifacts": [],
@@ -352,7 +352,7 @@
         "/accounting/0/tool/version": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -444,7 +444,7 @@
       "name": "diagnostic-native-stop-outcome", "stage": "outcome",
       "owners": {"/accounting/0/load_buffering_diagnostics": "FR-331", "/accounting/1/load_buffering_diagnostics": "FR-331", "/accounting/2/load_buffering_diagnostics": "FR-331", "/accounting/3/load_buffering_diagnostics": "FR-331", "/accounting/4/load_buffering_diagnostics": "FR-331"},
       "document": {
-        "contract_version": "filament.backend-provider/v1", "capability_vocabulary": "filament.capability-kind/v1",
+        "contract_version": "filament.backend-provider/v2", "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index": 0, "disposition": "supported"}, {"request_index": 1, "disposition": "supported"}, {"request_index": 2, "disposition": "supported"}, {"request_index": 3, "disposition": "supported"}, {"request_index": 4, "disposition": "supported"}],
         "artifacts": [], "counterexamples": [],
         "results": [
@@ -467,7 +467,7 @@
       "name": "diagnostic-undefined-payload-outcome", "stage": "outcome",
       "owners": {"/accounting/0/load_buffering_diagnostics": "FR-331"},
       "document": {
-        "contract_version": "filament.backend-provider/v1", "capability_vocabulary": "filament.capability-kind/v1",
+        "contract_version": "filament.backend-provider/v2", "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index": 0, "disposition": "supported"}], "artifacts": [], "counterexamples": [],
         "results": [{"request_index": 0, "backend": "fsl-model-check", "kind": "temporal-satisfaction", "result": "proved", "certification": "certified", "basis": {"type": "bounded-complete", "depth": 3}}],
         "accounting": [{"request_index": 0, "settled_by": "result", "load_buffering_diagnostics": {"owner": "memory.load-buffering-shape", "status": "incomplete", "warnings": [], "usage": {"work_units": "17", "retained_bytes": "128"}, "cause": {"type": "undefined-evaluation", "where": {"locus": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "read"]}, "occurrence": {"role": "expression", "ordinal": 0}}}, "cause": "absent-key", "detail": {"binding": "Senders", "key": "sender-7"}}}}]
@@ -477,7 +477,7 @@
       "name": "diagnostic-grant-request", "stage": "request",
       "owners": {"/request/diagnostics": "FR-331"},
       "document": {
-        "contract_version": "filament.backend-provider/v1", "capability_vocabulary": "filament.capability-kind/v1",
+        "contract_version": "filament.backend-provider/v2", "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [{"backend": "fsl-model-check", "tool": {"name": "fsl-analyze", "version": "0.1.0"}, "advertises": [{"kind": "temporal-satisfaction", "mode": "unbounded"}], "fairness_kinds": []}],
         "request": {
           "deadline_ms": 600000,
@@ -490,7 +490,7 @@
       "name": "diagnostic-stream-outcome", "stage": "outcome",
       "owners": {"/accounting/0/load_buffering_diagnostics": "FR-331", "/accounting/1/load_buffering_diagnostics": "FR-331", "/accounting/2/load_buffering_diagnostics": "FR-331", "/accounting/3/load_buffering_diagnostics": "FR-331"},
       "document": {
-        "contract_version": "filament.backend-provider/v1", "capability_vocabulary": "filament.capability-kind/v1",
+        "contract_version": "filament.backend-provider/v2", "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index": 0, "disposition": "supported"}, {"request_index": 1, "disposition": "supported"}, {"request_index": 2, "disposition": "supported"}, {"request_index": 3, "disposition": "supported"}],
         "artifacts": [], "counterexamples": [],
         "results": [
@@ -517,7 +517,7 @@
         "/results/3/cause": "FR-412"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -626,7 +626,7 @@
         "/manifest/0/bounds": "FR-461"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [
           {
@@ -679,7 +679,7 @@
         "/request/items/0/options": "FR-196"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [
           {
@@ -727,7 +727,7 @@
         "/request/items/0/extent/bounds/0/kind": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [
           {
@@ -874,7 +874,7 @@
         "/request/items/2/probabilistic/evidence": "FR-290"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [
           {
@@ -998,7 +998,7 @@
         "/accounting/1/settled_by": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -1088,7 +1088,7 @@
         "/artifacts/1/kind": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -1148,7 +1148,7 @@
         "/counterexamples/0/counterexample/values/0/value": "FR-181"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -1208,7 +1208,7 @@
         "/results/2/cause": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -1279,7 +1279,7 @@
         "/results/3/cause": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -1389,7 +1389,7 @@
         "/results/5/diagnostic": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -1529,7 +1529,7 @@
         "/dispositions/2/diagnostic": "FR-290"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -1611,7 +1611,7 @@
         "/request/items/0/spill_memory_ceiling_bytes": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [
           {
@@ -1791,7 +1791,7 @@
         "/results/6/cause": "FR-363"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -2019,7 +2019,7 @@
         "/counterexamples/0/counterexample": "FR-364"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -2104,7 +2104,7 @@
         "/results/6/certification": "FR-385"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -2320,7 +2320,7 @@
         "/results/8/certification": "FR-305"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -2523,8 +2523,8 @@
         ]
       }
     },
-    {"name":"hybrid-rejection-and-proof-not-certified-outcome","stage":"outcome","owners":{"/results/0/cause/at":"FR-331","/results/1/cause/at":"FR-331","/results/2/cause/at":"FR-331","/results/3/cause/at":"FR-331","/results/4/cause/at":"FR-331","/results/5/cause/at":"FR-331","/results/6/cause/at":"FR-331","/results/7/cause/at":"FR-331","/results/8/cause/at":"FR-331","/results/9/cause/at":"FR-331","/results/10/cause/at":"FR-331","/results/11/cause":"FR-331","/results/12/cause":"FR-331"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"},{"request_index":1,"disposition":"supported"},{"request_index":2,"disposition":"supported"},{"request_index":3,"disposition":"supported"},{"request_index":4,"disposition":"supported"},{"request_index":5,"disposition":"supported"},{"request_index":6,"disposition":"supported"},{"request_index":7,"disposition":"supported"},{"request_index":8,"disposition":"supported"},{"request_index":9,"disposition":"supported"},{"request_index":10,"disposition":"supported"},{"request_index":11,"disposition":"supported"},{"request_index":12,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"box-shape","at":"/certificate/boxes/Moving"}},{"request_index":1,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"a","at":"/certificate/boxes/Moving"}},{"request_index":2,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"b","at":"/certificate/boxes/M"}},{"request_index":3,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"c","at":"/certificate/boxes/Stopped"}},{"request_index":4,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"d","at":"/certificate"}},{"request_index":5,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"initial","at":"/certificate/steps/0"}},{"request_index":6,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"picard","at":"/certificate/steps/3"}},{"request_index":7,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"successor","at":"/certificate/steps/6"}},{"request_index":8,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"jump","at":"/certificate/steps/160"}},{"request_index":9,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"coverage","at":"/certificate/steps/159"}},{"request_index":10,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"claim","at":"/certificate/steps/10"}},{"request_index":11,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"proof-not-certified","basis":{"type":"inductive-solver","method":"inductive-enclosure"},"certification":"uncertified"}},{"request_index":12,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"proof-not-certified","basis":{"type":"exhaustive"},"certification":"trusted"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result"},{"request_index":1,"settled_by":"result"},{"request_index":2,"settled_by":"result"},{"request_index":3,"settled_by":"result"},{"request_index":4,"settled_by":"result"},{"request_index":5,"settled_by":"result"},{"request_index":6,"settled_by":"result"},{"request_index":7,"settled_by":"result"},{"request_index":8,"settled_by":"result"},{"request_index":9,"settled_by":"result"},{"request_index":10,"settled_by":"result"},{"request_index":11,"settled_by":"result"},{"request_index":12,"settled_by":"result"}]}},
-    {"name":"observed-memory-limit-outcome","stage":"outcome","owners":{"/results/0/cause":"FR-462"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"example-plugin","kind":"temporal-satisfaction","result":"failed","cause":{"type":"tool-failure","defect":"observed-memory-limit","limit":1048576,"value":1048577}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result"}]}},
+    {"name":"hybrid-rejection-and-proof-not-certified-outcome","stage":"outcome","owners":{"/results/0/cause/at":"FR-331","/results/1/cause/at":"FR-331","/results/2/cause/at":"FR-331","/results/3/cause/at":"FR-331","/results/4/cause/at":"FR-331","/results/5/cause/at":"FR-331","/results/6/cause/at":"FR-331","/results/7/cause/at":"FR-331","/results/8/cause/at":"FR-331","/results/9/cause/at":"FR-331","/results/10/cause/at":"FR-331","/results/11/cause":"FR-331","/results/12/cause":"FR-331"},"document":{"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"},{"request_index":1,"disposition":"supported"},{"request_index":2,"disposition":"supported"},{"request_index":3,"disposition":"supported"},{"request_index":4,"disposition":"supported"},{"request_index":5,"disposition":"supported"},{"request_index":6,"disposition":"supported"},{"request_index":7,"disposition":"supported"},{"request_index":8,"disposition":"supported"},{"request_index":9,"disposition":"supported"},{"request_index":10,"disposition":"supported"},{"request_index":11,"disposition":"supported"},{"request_index":12,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"box-shape","at":"/certificate/boxes/Moving"}},{"request_index":1,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"a","at":"/certificate/boxes/Moving"}},{"request_index":2,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"b","at":"/certificate/boxes/M"}},{"request_index":3,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"c","at":"/certificate/boxes/Stopped"}},{"request_index":4,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"d","at":"/certificate"}},{"request_index":5,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"initial","at":"/certificate/steps/0"}},{"request_index":6,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"picard","at":"/certificate/steps/3"}},{"request_index":7,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"successor","at":"/certificate/steps/6"}},{"request_index":8,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"jump","at":"/certificate/steps/160"}},{"request_index":9,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"coverage","at":"/certificate/steps/159"}},{"request_index":10,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"certificate-rejected","rule":"claim","at":"/certificate/steps/10"}},{"request_index":11,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"proof-not-certified","basis":{"type":"inductive-solver","method":"inductive-enclosure"},"certification":"uncertified"}},{"request_index":12,"backend":"example-plugin","kind":"temporal-satisfaction","result":"inconclusive","cause":{"type":"proof-not-certified","basis":{"type":"exhaustive"},"certification":"trusted"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result"},{"request_index":1,"settled_by":"result"},{"request_index":2,"settled_by":"result"},{"request_index":3,"settled_by":"result"},{"request_index":4,"settled_by":"result"},{"request_index":5,"settled_by":"result"},{"request_index":6,"settled_by":"result"},{"request_index":7,"settled_by":"result"},{"request_index":8,"settled_by":"result"},{"request_index":9,"settled_by":"result"},{"request_index":10,"settled_by":"result"},{"request_index":11,"settled_by":"result"},{"request_index":12,"settled_by":"result"}]}},
+    {"name":"observed-memory-limit-outcome","stage":"outcome","owners":{"/results/0/cause":"FR-462"},"document":{"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"example-plugin","kind":"temporal-satisfaction","result":"failed","cause":{"type":"tool-failure","defect":"observed-memory-limit","limit":1048576,"value":1048577}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result"}]}},
     {
       "name": "certificate-rejected-loci",
       "stage": "outcome",
@@ -2558,7 +2558,7 @@
         "/results/26/cause": "FR-418"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -3197,7 +3197,7 @@
         "/results/6/cause": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -3379,7 +3379,7 @@
         "/results/6/cause": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -3698,7 +3698,7 @@
         "/results/16/cause": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -4152,7 +4152,7 @@
         "/results/3/evidence": "FR-391"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -4335,7 +4335,7 @@
         "/request/items/1/probabilistic/limits": "FR-411"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [
           {
@@ -4456,7 +4456,7 @@
         "/results/2/cause": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -4685,7 +4685,7 @@
         "/results/3/certification": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -4808,7 +4808,7 @@
         "/results/2/certificate/steps/1/from": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -5107,7 +5107,7 @@
         "/manifest/1/bounds/max_solver_time": "FR-193"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [
           {
@@ -5308,7 +5308,7 @@
         "/results/1/cause": "FR-193"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -5441,7 +5441,7 @@
         "/results/1/cause/trace/loop": "FR-193"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -5780,7 +5780,7 @@
         "/results/1/cause/replay": "FR-193"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -6127,7 +6127,7 @@
         "/results/0/cause": "FR-468"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -6177,7 +6177,7 @@
         "/counterexamples/0/counterexample": "FR-364"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -6234,7 +6234,7 @@
         "/counterexamples/0/counterexample": "FR-364"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -6316,7 +6316,7 @@
         "/results/4/ordering_restrictions": "FR-439"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -6531,7 +6531,7 @@
         "/results/0/task_search": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -6679,7 +6679,7 @@
         "/results/0/cause": "FR-461"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -6725,7 +6725,7 @@
         "/results/0/cause/required": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -6771,7 +6771,7 @@
         "/results/0/cause": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -6827,7 +6827,7 @@
       },
       "description": "FR-368 Item kinds, claim, extent, position, limits and the refinement item's abstract_subject. Items 0 and 1 are the caller's authored clauses over two subjects, item 2 a refinement item over subject 0 (its node id is an illustrative value: the package fixture holds no refinement node); items 3 to 6 are the derived items, grouped by subject in order of first occurrence and, within a subject, deadlock-freedom, time-lock-freedom, race-freedom. Anchors are the fixture's model_root node (occurrence role generated, ordinal 0) for the model subject and its Example::Handshake protocol clause node (declaration, ordinal 0) for the protocol subject. The authored and refinement items carry max_depth and limits; the derived items carry none and take the provider defaults. The refinement item's abstract package is positive-dependency-library.json, whose identity is abstract_subject.identity and whose v2 bytes the test composition adds as the request's one dependency, as it adds package.",
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [
           {
@@ -7381,7 +7381,7 @@
       },
       "description": "FR-331 and FR-418: a non-zeno-mismatch certificate rejection identifies the non_zeno member.",
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -7434,7 +7434,7 @@
       },
       "description": "FR-331 Zone node, Zone edge, Zone edge step and Certificate member loci of FSL FR-245's refinement-form rules: initial-mismatch at a node, post-differs at an edge, step-fails at an edge with its verdict, and malformed at each member FR-418 adds.",
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -7739,7 +7739,7 @@
         "/counterexamples/0/counterexample/queue_growth": "FR-364"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -9741,7 +9741,7 @@
         "/counterexamples/0/counterexample/kind": "FR-364"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -9835,7 +9835,7 @@
         "/results/0/task_search": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -9983,7 +9983,7 @@
         "/results/0/task_search": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -10120,7 +10120,7 @@
         "/results/0/cause": "FR-059"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -10156,7 +10156,7 @@
         "/results/0/cause": "FR-059"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -10193,7 +10193,7 @@
         "/results/0/certificate": "FR-412"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -10252,7 +10252,7 @@
         "/results/0/cause": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -10305,7 +10305,7 @@
         "/results/1/cause": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -10397,10 +10397,10 @@
         ]
       }
     },
-    {"name": "protocol-analysis-histories-outcome", "stage": "outcome", "owners": {"/counterexamples/0/counterexample": "FR-331"}, "document": {"contract_version": "filament.backend-provider/v1", "capability_vocabulary": "filament.capability-kind/v1", "dispositions": [{"request_index": 0, "disposition": "supported"}], "artifacts": [], "results": [{"request_index": 0, "backend": "fsl-native", "kind": "realizability", "result": "refuted", "counterexample": 0}], "counterexamples": [{"request_index": 0, "backend": "fsl-native", "counterexample": {"type": "protocol-analysis-counterexample", "key": {"kind": "realizability", "definition_key": "pkg/Def", "strategy_profile": "bounded-static", "channels": [{"channel": {"package": "pkg", "path": ["C"], "ordinal": 0}, "sender": {"package": "pkg", "path": ["buyer"], "ordinal": 0}, "receiver": {"package": "pkg", "path": ["seller"], "ordinal": 0}, "message_type": {"package": "pkg", "path": ["MessageA"], "ordinal": 0}, "ordering": {"kind": "unordered"}, "delivery": {"kind": "between", "lower": "0", "upper": "18446744073709551615"}, "capacity": {"kind": "literal", "value": "18446744073709551615"}, "overflow": {"kind": "reject"}}], "choices": [], "role_knowledge": null, "environment": [], "bounds": {"max_depth": "18446744073709551615", "max_history": "3"}, "analyzer": {"identity": "fsl-analyze::protocol_analysis", "version": "0.1.0"}}, "separating_witness": {"deciding_element": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"obligation\"]}", "value_path": {"kind": "runtime_value", "root": {"observation": {"authority": "native", "identity": "run-1"}, "subject": {"tag": "object", "universe": "u", "type": "Buyer", "object_identity": "buyer-1"}}, "steps": []}, "trace_position": "0"}, "kind": "indistinguishable-histories", "role": {"package": "pkg", "path": ["buyer"], "ordinal": 0}, "history_a": {"initial": "0", "steps": [{"successor": "0", "transition": {"type": "protocol-transition", "step": "send", "thread": {"type": "thread-path", "instance": "0", "steps": []}, "node": "SendA", "record": {"type": "boolean", "value": true}}, "send_record": {"type": "send-record", "channel": "pkg/C", "payload": {"type": "boolean", "value": true}, "outcome": "accepted", "displaced": null}}]}, "history_b": {"initial": "1", "steps": [{"successor": "0", "transition": {"type": "protocol-transition", "step": "send", "thread": {"type": "thread-path", "instance": "0", "steps": []}, "node": "SendA", "record": {"type": "boolean", "value": true}}, "send_record": {"type": "send-record", "channel": "pkg/C", "payload": {"type": "boolean", "value": true}, "outcome": "accepted", "displaced": null}}]}, "action_a": {"kind": "send", "node": {"package": "pkg", "path": ["SendA"], "ordinal": 0}}, "action_b": {"kind": "send", "node": {"package": "pkg", "path": ["SendB"], "ordinal": 0}}, "obligation": {"package": "pkg", "path": ["obligation"], "ordinal": 0}}}], "accounting": [{"request_index": 0, "settled_by": "result", "tool": {"name": "fsl-analyze", "version": "0.1.0"}}]}},
-    {"name": "protocol-analysis-environment-outcome", "stage": "outcome", "owners": {"/counterexamples/0/counterexample": "FR-331"}, "document": {"contract_version": "filament.backend-provider/v1", "capability_vocabulary": "filament.capability-kind/v1", "dispositions": [{"request_index": 0, "disposition": "supported"}], "artifacts": [], "results": [{"request_index": 0, "backend": "fsl-native", "kind": "realizability", "result": "refuted", "counterexample": 0}], "counterexamples": [{"request_index": 0, "backend": "fsl-native", "counterexample": {"type": "protocol-analysis-counterexample", "key": {"kind": "realizability", "definition_key": "pkg/Def", "strategy_profile": "bounded-static", "channels": [{"channel": {"package": "pkg", "path": ["C"], "ordinal": 0}, "sender": {"package": "pkg", "path": ["buyer"], "ordinal": 0}, "receiver": {"package": "pkg", "path": ["seller"], "ordinal": 0}, "message_type": {"package": "pkg", "path": ["MessageA"], "ordinal": 0}, "ordering": {"kind": "unordered"}, "delivery": {"kind": "between", "lower": "0", "upper": "18446744073709551615"}, "capacity": {"kind": "symbolic", "name": "capacity", "value": "18446744073709551615"}, "overflow": {"kind": "reject"}}], "choices": [], "role_knowledge": null, "environment": [], "bounds": {"max_depth": "18446744073709551615", "max_history": "3"}, "analyzer": {"identity": "fsl-analyze::protocol_analysis", "version": "0.1.0"}}, "separating_witness": {"deciding_element": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"obligation\"]}", "value_path": {"kind": "runtime_value", "root": {"observation": {"authority": "native", "identity": "run-1"}, "subject": {"tag": "object", "universe": "u", "type": "Buyer", "object_identity": "buyer-1"}}, "steps": []}, "trace_position": "0"}, "kind": "environment-defeat", "defeats_per_branch": [{"play": {"initial": "0", "steps": [{"successor": "0", "transition": {"type": "protocol-transition", "step": "send", "thread": {"type": "thread-path", "instance": "0", "steps": []}, "node": "SendA", "record": {"type": "boolean", "value": true}}, "send_record": {"type": "send-record", "channel": "pkg/C", "payload": {"type": "boolean", "value": true}, "outcome": "accepted", "displaced": null}}]}}], "obligation": {"package": "pkg", "path": ["obligation"], "ordinal": 0}}}], "accounting": [{"request_index": 0, "settled_by": "result", "tool": {"name": "fsl-analyze", "version": "0.1.0"}}]}},
-    {"name": "protocol-analysis-projection-choice-outcome", "stage": "outcome", "owners": {"/counterexamples/0/counterexample": "FR-331"}, "document": {"contract_version": "filament.backend-provider/v1", "capability_vocabulary": "filament.capability-kind/v1", "dispositions": [{"request_index": 0, "disposition": "supported"}], "artifacts": [], "results": [{"request_index": 0, "backend": "fsl-native", "kind": "local-projection", "result": "refuted", "counterexample": 0}], "counterexamples": [{"request_index": 0, "backend": "fsl-native", "counterexample": {"type": "protocol-analysis-counterexample", "key": {"kind": "projection", "definition_key": "pkg/Def", "role": "buyer", "profile": "bounded-static", "channels": [{"channel": {"package": "pkg", "path": ["C"], "ordinal": 0}, "sender": {"package": "pkg", "path": ["buyer"], "ordinal": 0}, "receiver": {"package": "pkg", "path": ["seller"], "ordinal": 0}, "message_type": {"package": "pkg", "path": ["MessageA"], "ordinal": 0}, "ordering": {"kind": "unordered"}, "delivery": {"kind": "between", "lower": "0", "upper": "18446744073709551615"}, "capacity": {"kind": "symbolic", "name": "capacity", "value": null}, "overflow": {"kind": "reject"}}], "choices": [], "bounds": {"max_depth": "18446744073709551615"}}, "separating_witness": {"deciding_element": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"obligation\"]}", "value_path": {"kind": "runtime_value", "root": {"observation": {"authority": "native", "identity": "run-1"}, "subject": {"tag": "object", "universe": "u", "type": "Buyer", "object_identity": "buyer-1"}}, "steps": []}, "trace_position": "0"}, "kind": "projection", "role": {"package": "pkg", "path": ["buyer"], "ordinal": 0}, "decision": {"kind": "choice", "choice": {"package": "pkg", "path": ["Choice"], "ordinal": 0}, "owner": {"kind": "environment"}, "cases": [{"package": "pkg", "path": ["CaseA"], "ordinal": 0}, {"package": "pkg", "path": ["CaseB"], "ordinal": 0}], "paths": [[{"node": {"package": "pkg", "path": ["SendA"], "ordinal": 0}, "port": "enter"}], []], "actions": [{"direction": "send", "peer": {"package": "pkg", "path": ["seller"], "ordinal": 0}, "message_type": {"package": "pkg", "path": ["MessageA"], "ordinal": 0}, "at": {"node": {"package": "pkg", "path": ["SendA"], "ordinal": 0}, "port": "enter"}}, null]}}}], "accounting": [{"request_index": 0, "settled_by": "result", "tool": {"name": "fsl-analyze", "version": "0.1.0"}}]}},
-    {"name": "protocol-analysis-projection-instance-outcome", "stage": "outcome", "owners": {"/counterexamples/0/counterexample": "FR-331"}, "document": {"contract_version": "filament.backend-provider/v1", "capability_vocabulary": "filament.capability-kind/v1", "dispositions": [{"request_index": 0, "disposition": "supported"}], "artifacts": [], "results": [{"request_index": 0, "backend": "fsl-native", "kind": "local-projection", "result": "refuted", "counterexample": 0}], "counterexamples": [{"request_index": 0, "backend": "fsl-native", "counterexample": {"type": "protocol-analysis-counterexample", "key": {"kind": "projection", "definition_key": "pkg/Def", "role": "buyer", "profile": "bounded-static", "channels": [{"channel": {"package": "pkg", "path": ["C"], "ordinal": 0}, "sender": {"package": "pkg", "path": ["buyer"], "ordinal": 0}, "receiver": {"package": "pkg", "path": ["seller"], "ordinal": 0}, "message_type": {"package": "pkg", "path": ["MessageA"], "ordinal": 0}, "ordering": {"kind": "unordered"}, "delivery": {"kind": "between", "lower": "0", "upper": "18446744073709551615"}, "capacity": {"kind": "literal", "value": "18446744073709551615"}, "overflow": {"kind": "reject"}}], "choices": [], "bounds": {"max_depth": "18446744073709551615"}}, "separating_witness": {"deciding_element": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"obligation\"]}", "value_path": {"kind": "runtime_value", "root": {"observation": {"authority": "native", "identity": "run-1"}, "subject": {"tag": "object", "universe": "u", "type": "Buyer", "object_identity": "buyer-1"}}, "steps": []}, "trace_position": "0"}, "kind": "projection", "role": {"package": "pkg", "path": ["buyer"], "ordinal": 0}, "decision": {"kind": "acting-instance", "event": {"node": {"package": "pkg", "path": ["SendA"], "ordinal": 0}, "port": "enter"}, "owner": {"kind": "environment"}, "instances": ["0", "1"], "maximum": "2"}}}], "accounting": [{"request_index": 0, "settled_by": "result", "tool": {"name": "fsl-analyze", "version": "0.1.0"}}]}},
+    {"name": "protocol-analysis-histories-outcome", "stage": "outcome", "owners": {"/counterexamples/0/counterexample": "FR-331"}, "document": {"contract_version": "filament.backend-provider/v2", "capability_vocabulary": "filament.capability-kind/v1", "dispositions": [{"request_index": 0, "disposition": "supported"}], "artifacts": [], "results": [{"request_index": 0, "backend": "fsl-native", "kind": "realizability", "result": "refuted", "counterexample": 0}], "counterexamples": [{"request_index": 0, "backend": "fsl-native", "counterexample": {"type": "protocol-analysis-counterexample", "key": {"kind": "realizability", "definition_key": "pkg/Def", "strategy_profile": "bounded-static", "channels": [{"channel": {"package": "pkg", "path": ["C"], "ordinal": 0}, "sender": {"package": "pkg", "path": ["buyer"], "ordinal": 0}, "receiver": {"package": "pkg", "path": ["seller"], "ordinal": 0}, "message_type": {"package": "pkg", "path": ["MessageA"], "ordinal": 0}, "ordering": {"kind": "unordered"}, "delivery": {"kind": "between", "lower": "0", "upper": "18446744073709551615"}, "capacity": {"kind": "literal", "value": "18446744073709551615"}, "overflow": {"kind": "reject"}}], "choices": [], "role_knowledge": null, "environment": [], "bounds": {"max_depth": "18446744073709551615", "max_history": "3"}, "analyzer": {"identity": "fsl-analyze::protocol_analysis", "version": "0.1.0"}}, "separating_witness": {"deciding_element": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"obligation\"]}", "value_path": {"kind": "runtime_value", "root": {"observation": {"authority": "native", "identity": "run-1"}, "subject": {"tag": "object", "universe": "u", "type": "Buyer", "object_identity": "buyer-1"}}, "steps": []}, "trace_position": "0"}, "kind": "indistinguishable-histories", "role": {"package": "pkg", "path": ["buyer"], "ordinal": 0}, "history_a": {"initial": "0", "steps": [{"successor": "0", "transition": {"type": "protocol-transition", "step": "send", "thread": {"type": "thread-path", "instance": "0", "steps": []}, "node": "SendA", "record": {"type": "boolean", "value": true}}, "send_record": {"type": "send-record", "channel": "pkg/C", "payload": {"type": "boolean", "value": true}, "outcome": "accepted", "displaced": null}}]}, "history_b": {"initial": "1", "steps": [{"successor": "0", "transition": {"type": "protocol-transition", "step": "send", "thread": {"type": "thread-path", "instance": "0", "steps": []}, "node": "SendA", "record": {"type": "boolean", "value": true}}, "send_record": {"type": "send-record", "channel": "pkg/C", "payload": {"type": "boolean", "value": true}, "outcome": "accepted", "displaced": null}}]}, "action_a": {"kind": "send", "node": {"package": "pkg", "path": ["SendA"], "ordinal": 0}}, "action_b": {"kind": "send", "node": {"package": "pkg", "path": ["SendB"], "ordinal": 0}}, "obligation": {"package": "pkg", "path": ["obligation"], "ordinal": 0}}}], "accounting": [{"request_index": 0, "settled_by": "result", "tool": {"name": "fsl-analyze", "version": "0.1.0"}}]}},
+    {"name": "protocol-analysis-environment-outcome", "stage": "outcome", "owners": {"/counterexamples/0/counterexample": "FR-331"}, "document": {"contract_version": "filament.backend-provider/v2", "capability_vocabulary": "filament.capability-kind/v1", "dispositions": [{"request_index": 0, "disposition": "supported"}], "artifacts": [], "results": [{"request_index": 0, "backend": "fsl-native", "kind": "realizability", "result": "refuted", "counterexample": 0}], "counterexamples": [{"request_index": 0, "backend": "fsl-native", "counterexample": {"type": "protocol-analysis-counterexample", "key": {"kind": "realizability", "definition_key": "pkg/Def", "strategy_profile": "bounded-static", "channels": [{"channel": {"package": "pkg", "path": ["C"], "ordinal": 0}, "sender": {"package": "pkg", "path": ["buyer"], "ordinal": 0}, "receiver": {"package": "pkg", "path": ["seller"], "ordinal": 0}, "message_type": {"package": "pkg", "path": ["MessageA"], "ordinal": 0}, "ordering": {"kind": "unordered"}, "delivery": {"kind": "between", "lower": "0", "upper": "18446744073709551615"}, "capacity": {"kind": "symbolic", "name": "capacity", "value": "18446744073709551615"}, "overflow": {"kind": "reject"}}], "choices": [], "role_knowledge": null, "environment": [], "bounds": {"max_depth": "18446744073709551615", "max_history": "3"}, "analyzer": {"identity": "fsl-analyze::protocol_analysis", "version": "0.1.0"}}, "separating_witness": {"deciding_element": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"obligation\"]}", "value_path": {"kind": "runtime_value", "root": {"observation": {"authority": "native", "identity": "run-1"}, "subject": {"tag": "object", "universe": "u", "type": "Buyer", "object_identity": "buyer-1"}}, "steps": []}, "trace_position": "0"}, "kind": "environment-defeat", "defeats_per_branch": [{"play": {"initial": "0", "steps": [{"successor": "0", "transition": {"type": "protocol-transition", "step": "send", "thread": {"type": "thread-path", "instance": "0", "steps": []}, "node": "SendA", "record": {"type": "boolean", "value": true}}, "send_record": {"type": "send-record", "channel": "pkg/C", "payload": {"type": "boolean", "value": true}, "outcome": "accepted", "displaced": null}}]}}], "obligation": {"package": "pkg", "path": ["obligation"], "ordinal": 0}}}], "accounting": [{"request_index": 0, "settled_by": "result", "tool": {"name": "fsl-analyze", "version": "0.1.0"}}]}},
+    {"name": "protocol-analysis-projection-choice-outcome", "stage": "outcome", "owners": {"/counterexamples/0/counterexample": "FR-331"}, "document": {"contract_version": "filament.backend-provider/v2", "capability_vocabulary": "filament.capability-kind/v1", "dispositions": [{"request_index": 0, "disposition": "supported"}], "artifacts": [], "results": [{"request_index": 0, "backend": "fsl-native", "kind": "local-projection", "result": "refuted", "counterexample": 0}], "counterexamples": [{"request_index": 0, "backend": "fsl-native", "counterexample": {"type": "protocol-analysis-counterexample", "key": {"kind": "projection", "definition_key": "pkg/Def", "role": "buyer", "profile": "bounded-static", "channels": [{"channel": {"package": "pkg", "path": ["C"], "ordinal": 0}, "sender": {"package": "pkg", "path": ["buyer"], "ordinal": 0}, "receiver": {"package": "pkg", "path": ["seller"], "ordinal": 0}, "message_type": {"package": "pkg", "path": ["MessageA"], "ordinal": 0}, "ordering": {"kind": "unordered"}, "delivery": {"kind": "between", "lower": "0", "upper": "18446744073709551615"}, "capacity": {"kind": "symbolic", "name": "capacity", "value": null}, "overflow": {"kind": "reject"}}], "choices": [], "bounds": {"max_depth": "18446744073709551615"}}, "separating_witness": {"deciding_element": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"obligation\"]}", "value_path": {"kind": "runtime_value", "root": {"observation": {"authority": "native", "identity": "run-1"}, "subject": {"tag": "object", "universe": "u", "type": "Buyer", "object_identity": "buyer-1"}}, "steps": []}, "trace_position": "0"}, "kind": "projection", "role": {"package": "pkg", "path": ["buyer"], "ordinal": 0}, "decision": {"kind": "choice", "choice": {"package": "pkg", "path": ["Choice"], "ordinal": 0}, "owner": {"kind": "environment"}, "cases": [{"package": "pkg", "path": ["CaseA"], "ordinal": 0}, {"package": "pkg", "path": ["CaseB"], "ordinal": 0}], "paths": [[{"node": {"package": "pkg", "path": ["SendA"], "ordinal": 0}, "port": "enter"}], []], "actions": [{"direction": "send", "peer": {"package": "pkg", "path": ["seller"], "ordinal": 0}, "message_type": {"package": "pkg", "path": ["MessageA"], "ordinal": 0}, "at": {"node": {"package": "pkg", "path": ["SendA"], "ordinal": 0}, "port": "enter"}}, null]}}}], "accounting": [{"request_index": 0, "settled_by": "result", "tool": {"name": "fsl-analyze", "version": "0.1.0"}}]}},
+    {"name": "protocol-analysis-projection-instance-outcome", "stage": "outcome", "owners": {"/counterexamples/0/counterexample": "FR-331"}, "document": {"contract_version": "filament.backend-provider/v2", "capability_vocabulary": "filament.capability-kind/v1", "dispositions": [{"request_index": 0, "disposition": "supported"}], "artifacts": [], "results": [{"request_index": 0, "backend": "fsl-native", "kind": "local-projection", "result": "refuted", "counterexample": 0}], "counterexamples": [{"request_index": 0, "backend": "fsl-native", "counterexample": {"type": "protocol-analysis-counterexample", "key": {"kind": "projection", "definition_key": "pkg/Def", "role": "buyer", "profile": "bounded-static", "channels": [{"channel": {"package": "pkg", "path": ["C"], "ordinal": 0}, "sender": {"package": "pkg", "path": ["buyer"], "ordinal": 0}, "receiver": {"package": "pkg", "path": ["seller"], "ordinal": 0}, "message_type": {"package": "pkg", "path": ["MessageA"], "ordinal": 0}, "ordering": {"kind": "unordered"}, "delivery": {"kind": "between", "lower": "0", "upper": "18446744073709551615"}, "capacity": {"kind": "literal", "value": "18446744073709551615"}, "overflow": {"kind": "reject"}}], "choices": [], "bounds": {"max_depth": "18446744073709551615"}}, "separating_witness": {"deciding_element": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"obligation\"]}", "value_path": {"kind": "runtime_value", "root": {"observation": {"authority": "native", "identity": "run-1"}, "subject": {"tag": "object", "universe": "u", "type": "Buyer", "object_identity": "buyer-1"}}, "steps": []}, "trace_position": "0"}, "kind": "projection", "role": {"package": "pkg", "path": ["buyer"], "ordinal": 0}, "decision": {"kind": "acting-instance", "event": {"node": {"package": "pkg", "path": ["SendA"], "ordinal": 0}, "port": "enter"}, "owner": {"kind": "environment"}, "instances": ["0", "1"], "maximum": "2"}}}], "accounting": [{"request_index": 0, "settled_by": "result", "tool": {"name": "fsl-analyze", "version": "0.1.0"}}]}},
     {
       "name": "composition-premises-assumptions-request",
       "stage": "request",
@@ -10409,7 +10409,7 @@
         "/request/items/0/assumptions": "FR-491"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [
           {
@@ -10506,7 +10506,7 @@
         "/counterexamples/0/counterexample": "FR-492"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -10560,7 +10560,7 @@
         "/results/0/cause": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -10598,7 +10598,7 @@
         "/counterexamples/0/counterexample/scheduler/entries/0/choice": "FR-413"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -10696,7 +10696,7 @@
       },
       "description": "FR-393 ItemEvidence: a proved single-existential item over two instances p then q carries one witness arm per instance, in instance order.",
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -10789,7 +10789,7 @@
         "/results/0/cause": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [
           {
@@ -10829,7 +10829,7 @@
         "/request/items/0/spill_memory_ceiling_bytes": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [{
           "backend": "fsl-protocol",
@@ -10869,7 +10869,7 @@
         "/request/items/0/temporal/item_kind": "FR-368"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [{
           "backend": "fsl-protocol",
@@ -10907,7 +10907,7 @@
         "/request/items/0/temporal/limits/max_compensation_definitions": "FR-059"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [{
           "backend": "fsl-protocol",
@@ -10937,7 +10937,7 @@
         "/request/items/0/spill_memory_ceiling_bytes": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "manifest": [{
           "backend": "fsl-protocol",
@@ -10979,7 +10979,7 @@
       "stage": "outcome",
       "owners": {"/results/0/cause": "FR-331", "/accounting/0/fingerprint": "FR-331", "/accounting/0/spill_memory_ceiling_bytes": "FR-331"},
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index": 0, "disposition": "supported"}],
         "artifacts": [],
@@ -10994,7 +10994,7 @@
       "description": "Authored boundary for global-conformance-deadlock-request. The 37-byte ceiling stops the search before the first initial key input.",
       "owners": {"/results/0/cause": "FR-331", "/accounting/0/fingerprint": "FR-331", "/accounting/0/spill_memory_ceiling_bytes": "FR-331"},
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index": 0, "disposition": "supported"}],
         "artifacts": [],
@@ -11009,7 +11009,7 @@
       "description": "Authored boundary for global-conformance-search-request. The first seen-set write fails on the first initial key after fingerprinting it and before any successor candidate.",
       "owners": {"/results/0/cause": "FR-331", "/accounting/0/fingerprint": "FR-331", "/accounting/0/spill_memory_ceiling_bytes": "FR-331"},
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index": 0, "disposition": "supported"}],
         "artifacts": [],
@@ -11026,7 +11026,7 @@
         "/accounting/0/fingerprint": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index": 0, "disposition": "supported"}],
         "artifacts": [],
@@ -11043,7 +11043,7 @@
         "/accounting/0/fingerprint": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index": 0, "disposition": "supported"}],
         "artifacts": [],
@@ -11060,7 +11060,7 @@
         "/accounting/0/spill_memory_ceiling_bytes": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index": 0, "disposition": "supported"}],
         "artifacts": [],
@@ -11077,7 +11077,7 @@
         "/accounting/0/spill_memory_ceiling_bytes": "FR-331"
       },
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index": 0, "disposition": "supported"}],
         "artifacts": [],
@@ -11086,18 +11086,18 @@
         "accounting": [{"request_index": 0, "settled_by": "result", "spill_memory_ceiling_bytes": 1048576}]
       }
     },
-    {"name":"operation-contract-invariant-request","stage":"request","owners":{"/manifest/0/fairness_kinds":"FR-368","/manifest/0/reductions":"FR-382","/request/provision":"FR-364","/request/items/0/temporal/subject":"FR-368","/request/items/0/temporal/item_kind":"FR-368","/request/items/0/temporal/fairness":"FR-368","/request/items/0/temporal/max_depth":"FR-368","/request/items/0/temporal/limits/max_states":"FR-368","/request/items/0/temporal/limits/max_clocks":"FR-415","/request/items/0/temporal/limits/max_walk_steps":"FR-392","/request/items/0/temporal/limits/max_solver_steps":"FR-368","/request/items/0/temporal/limits/max_solver_time":"FR-368","/request/items/0/temporal/smt_encoding/max_constants":"FR-368","/request/items/0/temporal/witness_samples":"FR-392","/request/items/0/temporal/seed":"FR-392","/request/items/0/reductions":"FR-382","/request/items/0/temporal/subject/proof_bounds/0/kind":"FR-331","/request/items/0/temporal/limits/max_task_product_work":"FR-415","/request/items/0/fingerprint":"FR-331","/request/items/0/spill_memory_ceiling_bytes":"FR-331"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","manifest":[{"backend":"fsl-model-check","tool":{"name":"fsl-analyze","version":"0.1.0"},"advertises":[{"kind":"temporal-satisfaction","mode":"bounded"},{"kind":"temporal-satisfaction","mode":"unbounded"}],"fairness_kinds":["strong","weak"],"reductions":["constraint","partial-order","symmetry"],"bounds":{"max_automaton_states":100000,"max_states":1000000,"max_transitions":10000000},"domains":["collection","integer","population","recursive"]}],"request":{"deadline_ms":600000,"provision":[{"authority":"example","identity":"initial-states-1","bytes":"e30"}],"items":[{"request_index":0,"kind":"operation-contract","claim":{"node":{"ordinal":0,"package":"example","path":["Example","Tank"]},"occurrence":{"role":"claim","ordinal":0}},"extent":{"classification":"unbounded","domains":[{"domain":{"type":"node","node":{"ordinal":0,"package":"example","path":["Example","Tank"]},"path":[]},"kind":"infinite-trace"}],"finite_bound_available":false},"candidates":{"type":"set","backends":["fsl-model-check"]},"reductions":{"symmetry":[],"partial_order":{"proviso":"breadth-first-revisit"}},"fingerprint":{"bits":128,"seed":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"},"spill_memory_ceiling_bytes":1048576,"temporal":{"subject":{"initial_states":[{"authority":"example","identity":"initial-states-1"}],"universes":[],"proof_bounds":[{"domain":{"type":"population","member_type":{"ordinal":0,"package":"example","path":["Example","Account"]},"ordinal":0},"kind":"population","bound":{"type":"cardinality","maximum":3}}]},"item_kind":"formula","fairness":[{"kind":"weak","operation":"Example::Session::step","granularity":"whole"}],"max_depth":40,"limits":{"max_states":250000,"max_clocks":1024,"max_walk_steps":64,"max_solver_steps":1000,"max_solver_time":5,"max_task_product_work":1048576},"smt_encoding":{"max_constants":1048576},"witness_samples":4,"seed":"42"}}]}},"description":"FR-625 reachable-state operation-contract invariant routed to EN-1; fingerprint and spill options apply to its state-key search."},
-    {"name":"ordinary-operation-contract-check-request","stage":"request","owners":{"/request/items/0/check/limits/max_cases":"FR-483"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","manifest":[{"backend":"fsl-model-check","tool":{"name":"fsl-analyze","version":"0.1.0"},"advertises":[{"kind":"temporal-satisfaction","mode":"bounded"},{"kind":"temporal-satisfaction","mode":"unbounded"}],"fairness_kinds":["strong","weak"],"reductions":["constraint","partial-order","symmetry"],"bounds":{"max_automaton_states":100000,"max_states":1000000,"max_transitions":10000000},"domains":["collection","integer","population","recursive"]}],"request":{"deadline_ms":600000,"provision":[{"authority":"example","identity":"initial-states-1","bytes":"e30"}],"items":[{"request_index":0,"kind":"operation-contract","claim":{"node":{"ordinal":0,"package":"example","path":["Example","Tank"]},"occurrence":{"role":"claim","ordinal":0}},"candidates":{"type":"set","backends":["fsl-model-check"]},"check":{"limits":{"max_cases":100}}}]}},"description":"FR-483 ordinary operation-contract check arm; not an EN-1 state-model invariant."},
-    {"name":"invariant-spill-memory-ceiling-reached","stage":"outcome","owners":{"/results/0/cause":"FR-331","/accounting/0/spill_memory_ceiling_bytes":"FR-331"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"fsl-model-check","kind":"operation-contract","result":"incomplete","cause":{"type":"limit-reached","limit":"spill_memory_bytes","value":1048576,"setting":"model_check.spill_memory_ceiling_bytes"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","spill_memory_ceiling_bytes":1048576}]},"description":"FR-625 EN-1-routed reachable-state operation-contract invariant, stopped at its spill-memory ceiling."},
-    {"name":"invariant-spill-storage-failed","stage":"outcome","owners":{"/results/0/cause":"FR-331","/accounting/0/spill_memory_ceiling_bytes":"FR-331"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"fsl-model-check","kind":"operation-contract","result":"failed","cause":{"type":"spill-storage-failed","store":"frontier","operation":"write","category":"no-space","segment":"3"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","spill_memory_ceiling_bytes":1048576}]},"description":"FR-625 EN-1-routed reachable-state operation-contract invariant, failed on spill-store I/O."},
-    {"name":"diagnostic-semantic-incomplete-outcome","stage":"outcome","owners":{"/accounting/0/load_buffering_diagnostics":"FR-331"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"fsl-model-check","kind":"temporal-satisfaction","result":"proved","certification":"certified","basis":{"type":"bounded-complete","depth":3}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","load_buffering_diagnostics":{"owner":"memory.load-buffering-shape","status":"incomplete","warnings":[],"usage":{"work_units":"17","retained_bytes":"128"},"cause":{"type":"semantic-incomplete","code":"unavailable_observation","cause":"missing-required-valuation","fields":null,"location":{"declaration":{"kind":"expression"},"path":[]},"where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Example","read"]},"occurrence":{"role":"expression","ordinal":0}},"position":1},"value_path":{"kind":"runtime_value","root":{"observation":{"authority":"agent-ix","identity":"obs-1"},"subject":{"tag":"object","universe":"{\"ordinal\":0,\"package\":\"example\",\"path\":[\"Example\",\"Universe\"]}","type":"[{\"node\":\"[101]\",\"package\":\"example\"}]","object_identity":"17"}},"steps":[{"tag":"member","name":"owner"},{"tag":"reference","object":{"universe":"{\"ordinal\":0,\"package\":\"fixture\",\"path\":[\"[117]\"]}","type":"[{\"node\":\"[101]\",\"package\":\"example\"}]","object_identity":"object-2"}},{"tag":"member","name":"items"},{"tag":"index","index":1}]}}}}]}},
-    {"name":"diagnostic-semantic-incomplete-built-root","stage":"outcome","owners":{"/accounting/0/load_buffering_diagnostics":"FR-331"},"document":{"contract_version":"filament.backend-provider/v1","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"fsl-model-check","kind":"temporal-satisfaction","result":"proved","certification":"certified","basis":{"type":"bounded-complete","depth":3}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","load_buffering_diagnostics":{"owner":"memory.load-buffering-shape","status":"incomplete","warnings":[],"usage":{"work_units":"17","retained_bytes":"128"},"cause":{"type":"semantic-incomplete","code":"unavailable_observation","cause":"missing-required-valuation","fields":null,"location":{"declaration":{"kind":"expression"},"path":["9007199254740993"]},"where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Example","read"]},"occurrence":{"role":"expression","ordinal":0}},"position":1},"value_path":{"kind":"runtime_value","root":{"observation":{"authority":"agent-ix","identity":"obs-1"},"subject":{"tag":"built","occurrence":{"node_id":"{\"ordinal\":0,\"package\":\"example\",\"path\":[\"expression\",\"collection\"]}","role":"expression","ordinal":"9007199254740993"}}},"steps":[{"tag":"index","index":"18446744073709551615"}]}}}}]}},
+    {"name":"operation-contract-invariant-request","stage":"request","owners":{"/manifest/0/fairness_kinds":"FR-368","/manifest/0/reductions":"FR-382","/request/provision":"FR-364","/request/items/0/temporal/subject":"FR-368","/request/items/0/temporal/item_kind":"FR-368","/request/items/0/temporal/fairness":"FR-368","/request/items/0/temporal/max_depth":"FR-368","/request/items/0/temporal/limits/max_states":"FR-368","/request/items/0/temporal/limits/max_clocks":"FR-415","/request/items/0/temporal/limits/max_walk_steps":"FR-392","/request/items/0/temporal/limits/max_solver_steps":"FR-368","/request/items/0/temporal/limits/max_solver_time":"FR-368","/request/items/0/temporal/smt_encoding/max_constants":"FR-368","/request/items/0/temporal/witness_samples":"FR-392","/request/items/0/temporal/seed":"FR-392","/request/items/0/reductions":"FR-382","/request/items/0/temporal/subject/proof_bounds/0/kind":"FR-331","/request/items/0/temporal/limits/max_task_product_work":"FR-415","/request/items/0/fingerprint":"FR-331","/request/items/0/spill_memory_ceiling_bytes":"FR-331"},"document":{"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","manifest":[{"backend":"fsl-model-check","tool":{"name":"fsl-analyze","version":"0.1.0"},"advertises":[{"kind":"temporal-satisfaction","mode":"bounded"},{"kind":"temporal-satisfaction","mode":"unbounded"}],"fairness_kinds":["strong","weak"],"reductions":["constraint","partial-order","symmetry"],"bounds":{"max_automaton_states":100000,"max_states":1000000,"max_transitions":10000000},"domains":["collection","integer","population","recursive"]}],"request":{"deadline_ms":600000,"provision":[{"authority":"example","identity":"initial-states-1","bytes":"e30"}],"items":[{"request_index":0,"kind":"operation-contract","claim":{"node":{"ordinal":0,"package":"example","path":["Example","Tank"]},"occurrence":{"role":"claim","ordinal":0}},"extent":{"classification":"unbounded","domains":[{"domain":{"type":"node","node":{"ordinal":0,"package":"example","path":["Example","Tank"]},"path":[]},"kind":"infinite-trace"}],"finite_bound_available":false},"candidates":{"type":"set","backends":["fsl-model-check"]},"reductions":{"symmetry":[],"partial_order":{"proviso":"breadth-first-revisit"}},"fingerprint":{"bits":128,"seed":"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"},"spill_memory_ceiling_bytes":1048576,"temporal":{"subject":{"initial_states":[{"authority":"example","identity":"initial-states-1"}],"universes":[],"proof_bounds":[{"domain":{"type":"population","member_type":{"ordinal":0,"package":"example","path":["Example","Account"]},"ordinal":0},"kind":"population","bound":{"type":"cardinality","maximum":3}}]},"item_kind":"formula","fairness":[{"kind":"weak","operation":"Example::Session::step","granularity":"whole"}],"max_depth":40,"limits":{"max_states":250000,"max_clocks":1024,"max_walk_steps":64,"max_solver_steps":1000,"max_solver_time":5,"max_task_product_work":1048576},"smt_encoding":{"max_constants":1048576},"witness_samples":4,"seed":"42"}}]}},"description":"FR-625 reachable-state operation-contract invariant routed to EN-1; fingerprint and spill options apply to its state-key search."},
+    {"name":"ordinary-operation-contract-check-request","stage":"request","owners":{"/request/items/0/check/limits/max_cases":"FR-483"},"document":{"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","manifest":[{"backend":"fsl-model-check","tool":{"name":"fsl-analyze","version":"0.1.0"},"advertises":[{"kind":"temporal-satisfaction","mode":"bounded"},{"kind":"temporal-satisfaction","mode":"unbounded"}],"fairness_kinds":["strong","weak"],"reductions":["constraint","partial-order","symmetry"],"bounds":{"max_automaton_states":100000,"max_states":1000000,"max_transitions":10000000},"domains":["collection","integer","population","recursive"]}],"request":{"deadline_ms":600000,"provision":[{"authority":"example","identity":"initial-states-1","bytes":"e30"}],"items":[{"request_index":0,"kind":"operation-contract","claim":{"node":{"ordinal":0,"package":"example","path":["Example","Tank"]},"occurrence":{"role":"claim","ordinal":0}},"candidates":{"type":"set","backends":["fsl-model-check"]},"check":{"limits":{"max_cases":100}}}]}},"description":"FR-483 ordinary operation-contract check arm; not an EN-1 state-model invariant."},
+    {"name":"invariant-spill-memory-ceiling-reached","stage":"outcome","owners":{"/results/0/cause":"FR-331","/accounting/0/spill_memory_ceiling_bytes":"FR-331"},"document":{"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"fsl-model-check","kind":"operation-contract","result":"incomplete","cause":{"type":"limit-reached","limit":"spill_memory_bytes","value":1048576,"setting":"model_check.spill_memory_ceiling_bytes"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","spill_memory_ceiling_bytes":1048576}]},"description":"FR-625 EN-1-routed reachable-state operation-contract invariant, stopped at its spill-memory ceiling."},
+    {"name":"invariant-spill-storage-failed","stage":"outcome","owners":{"/results/0/cause":"FR-331","/accounting/0/spill_memory_ceiling_bytes":"FR-331"},"document":{"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"fsl-model-check","kind":"operation-contract","result":"failed","cause":{"type":"spill-storage-failed","store":"frontier","operation":"write","category":"no-space","segment":"3"}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","spill_memory_ceiling_bytes":1048576}]},"description":"FR-625 EN-1-routed reachable-state operation-contract invariant, failed on spill-store I/O."},
+    {"name":"diagnostic-semantic-incomplete-outcome","stage":"outcome","owners":{"/accounting/0/load_buffering_diagnostics":"FR-331"},"document":{"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"fsl-model-check","kind":"temporal-satisfaction","result":"proved","certification":"certified","basis":{"type":"bounded-complete","depth":3}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","load_buffering_diagnostics":{"owner":"memory.load-buffering-shape","status":"incomplete","warnings":[],"usage":{"work_units":"17","retained_bytes":"128"},"cause":{"type":"semantic-incomplete","code":"unavailable_observation","cause":"missing-required-valuation","fields":null,"location":{"declaration":{"kind":"expression"},"path":[]},"where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Example","read"]},"occurrence":{"role":"expression","ordinal":0}},"position":1},"value_path":{"kind":"runtime_value","root":{"observation":{"authority":"agent-ix","identity":"obs-1"},"subject":{"tag":"object","universe":"{\"ordinal\":0,\"package\":\"example\",\"path\":[\"Example\",\"Universe\"]}","type":"[{\"node\":\"[101]\",\"package\":\"example\"}]","object_identity":"17"}},"steps":[{"tag":"member","name":"owner"},{"tag":"reference","object":{"universe":"{\"ordinal\":0,\"package\":\"fixture\",\"path\":[\"[117]\"]}","type":"[{\"node\":\"[101]\",\"package\":\"example\"}]","object_identity":"object-2"}},{"tag":"member","name":"items"},{"tag":"index","index":1}]}}}}]}},
+    {"name":"diagnostic-semantic-incomplete-built-root","stage":"outcome","owners":{"/accounting/0/load_buffering_diagnostics":"FR-331"},"document":{"contract_version":"filament.backend-provider/v2","capability_vocabulary":"filament.capability-kind/v1","dispositions":[{"request_index":0,"disposition":"supported"}],"artifacts":[],"results":[{"request_index":0,"backend":"fsl-model-check","kind":"temporal-satisfaction","result":"proved","certification":"certified","basis":{"type":"bounded-complete","depth":3}}],"counterexamples":[],"accounting":[{"request_index":0,"settled_by":"result","load_buffering_diagnostics":{"owner":"memory.load-buffering-shape","status":"incomplete","warnings":[],"usage":{"work_units":"17","retained_bytes":"128"},"cause":{"type":"semantic-incomplete","code":"unavailable_observation","cause":"missing-required-valuation","fields":null,"location":{"declaration":{"kind":"expression"},"path":["9007199254740993"]},"where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Example","read"]},"occurrence":{"role":"expression","ordinal":0}},"position":1},"value_path":{"kind":"runtime_value","root":{"observation":{"authority":"agent-ix","identity":"obs-1"},"subject":{"tag":"built","occurrence":{"node_id":"{\"ordinal\":0,\"package\":\"example\",\"path\":[\"expression\",\"collection\"]}","role":"expression","ordinal":"9007199254740993"}}},"steps":[{"tag":"index","index":"18446744073709551615"}]}}}}]}},
     {
       "name": "verus-fixed-solver-rlimit-incomplete",
       "stage": "outcome",
       "owners": {"/results/0/cause": "FR-331"},
       "document": {
-        "contract_version": "filament.backend-provider/v1",
+        "contract_version": "filament.backend-provider/v2",
         "capability_vocabulary": "filament.capability-kind/v1",
         "dispositions": [{"request_index": 0, "disposition": "supported"}],
         "artifacts": [],
@@ -12114,7 +12114,7 @@
           "op": "replace",
           "path": "/request/package",
           "value": {
-            "contract_version": "filament.checked-package/v2"
+            "contract_version": "filament.checked-package/v3"
           }
         }
       ]

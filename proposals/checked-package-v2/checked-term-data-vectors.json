@@ -4990,7 +4990,7 @@
           "probabilistic_claims": [],
           "protocol_locations": []
         },
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -5007,10 +5007,6 @@
             {
               "authority": "agent-ix",
               "identity": "filament.value.complete/v1"
-            },
-            {
-              "authority": "agent-ix",
-              "identity": "filament.value.accounting/v1"
             },
             {
               "authority": "agent-ix",
@@ -9010,7 +9006,7 @@
           "probabilistic_claims": [],
           "protocol_locations": []
         },
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -9027,10 +9023,6 @@
             {
               "authority": "agent-ix",
               "identity": "filament.value.complete/v1"
-            },
-            {
-              "authority": "agent-ix",
-              "identity": "filament.value.accounting/v1"
             },
             {
               "authority": "agent-ix",
@@ -12834,7 +12826,7 @@
           "probabilistic_claims": [],
           "protocol_locations": []
         },
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -12851,10 +12843,6 @@
             {
               "authority": "agent-ix",
               "identity": "filament.value.complete/v1"
-            },
-            {
-              "authority": "agent-ix",
-              "identity": "filament.value.accounting/v1"
             },
             {
               "authority": "agent-ix",
@@ -17069,7 +17057,7 @@
           "probabilistic_claims": [],
           "protocol_locations": []
         },
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -17086,10 +17074,6 @@
             {
               "authority": "agent-ix",
               "identity": "filament.value.complete/v1"
-            },
-            {
-              "authority": "agent-ix",
-              "identity": "filament.value.accounting/v1"
             },
             {
               "authority": "agent-ix",
@@ -21288,7 +21272,7 @@
           "probabilistic_claims": [],
           "protocol_locations": []
         },
-        "contract_version": "filament.checked-package/v2",
+        "contract_version": "filament.checked-package/v3",
         "diagnostics": {
           "catalog": {
             "authority": "agent-ix",
@@ -21305,10 +21289,6 @@
             {
               "authority": "agent-ix",
               "identity": "filament.value.complete/v1"
-            },
-            {
-              "authority": "agent-ix",
-              "identity": "filament.value.accounting/v1"
             },
             {
               "authority": "agent-ix",

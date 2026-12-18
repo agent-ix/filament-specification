@@ -56,7 +56,7 @@ a clock, or silently performs a later stage.
 | `parse` | Read source into syntax | source bytes, source identity, S1 and S2 limits | the parsed source |
 | `select` | Admit the domain packages a unit's `model` declarations select (FR-154) | domain package documents keyed by domain package identity (one per identity), the unit's model selections (identity only) | the admitted models |
 | `check` | Check and link | the parsed source, the admitted models, the dependency input, the lock evidence | the checked package |
-| `package` | Emit the checked package (FR-322) | the checked package | the emitted `filament.checked-package/v2` bytes with their source provision |
+| `package` | Emit the checked package (FR-322) | the checked package | the emitted `filament.checked-package/v3` bytes with their source provision |
 | `execute` | Call a checked function or evaluate a checked clause | the checked package, the selected entry, arguments, objects, accounting limits, the selected execution backend (FR-306); when the request asks to settle the called function's requirement items, their backend selection, the provider registry and provider limits (FR-775) | the evaluation or a typed call failure, and one FR-331 terminal record per settled requirement item (FR-775) |
 | `monitor` | Check a supplied finite or lasso trace against temporal clauses | the checked package, clause selections, a trace | one verdict per clause |
 | `analyze` | Decide claims over every behaviour with an in-process engine | the checked package, claim items, the subject binding, engine limits | one FR-331 terminal record per item |

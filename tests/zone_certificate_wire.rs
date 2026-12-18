@@ -21,13 +21,13 @@ fn validator() -> jsonschema::Validator {
     let registry = jsonschema::Registry::new()
         .add("urn:filament:checked-package:v2", parsed(CHECKED_PACKAGE_SCHEMA))
         .expect("checked-package schema registers")
-        .add("urn:filament:backend-provider:v1", parsed(SCHEMA))
+        .add("urn:filament:backend-provider:v2", parsed(SCHEMA))
         .expect("backend-provider schema registers")
         .prepare()
         .expect("registry prepares");
     jsonschema::options()
         .with_registry(&registry)
-        .build(&json!({"$ref": "urn:filament:backend-provider:v1#/$defs/ZoneCertificate"}))
+        .build(&json!({"$ref": "urn:filament:backend-provider:v2#/$defs/ZoneCertificate"}))
         .expect("ZoneCertificate definition compiles")
 }
 
@@ -38,13 +38,13 @@ fn task_search_validator() -> jsonschema::Validator {
             parsed(CHECKED_PACKAGE_SCHEMA),
         )
         .expect("checked-package schema registers")
-        .add("urn:filament:backend-provider:v1", parsed(SCHEMA))
+        .add("urn:filament:backend-provider:v2", parsed(SCHEMA))
         .expect("backend-provider schema registers")
         .prepare()
         .expect("registry prepares");
     jsonschema::options()
         .with_registry(&registry)
-        .build(&json!({"$ref": "urn:filament:backend-provider:v1#/$defs/TaskSearchEvidence"}))
+        .build(&json!({"$ref": "urn:filament:backend-provider:v2#/$defs/TaskSearchEvidence"}))
         .expect("TaskSearchEvidence definition compiles")
 }
 

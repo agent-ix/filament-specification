@@ -1,4 +1,4 @@
-# Backend provider envelope `filament.backend-provider/v1`
+# Backend provider envelope `filament.backend-provider/v2`
 
 This directory is the normative wire contract of the
 [FR-331](../../spec/objects/interfaces/FR-331-backend-provider-envelope.md)
@@ -21,9 +21,9 @@ admission evidence.
 ## Contents
 
 - `schema.json` is the closed Draft 2020-12 schema
-  `urn:filament:backend-provider:v1`. Every member's description names its
+  `urn:filament:backend-provider:v2`. Every member's description names its
   owning requirement. It references the checked-package schema
-  `urn:filament:checked-package:v2` for `NodeId`, `Occurrence`,
+  `urn:filament:checked-package:v3` for `NodeId`, `Occurrence`,
   `Rational` and the decimal-string forms, so those shapes have one
   definition.
 - `vectors.json` holds positive vectors, each with an `owners` map from a JSON
@@ -55,7 +55,7 @@ admission evidence.
   policy-order vectors for FR-419/FR-364. The Rust qualification test checks
   each carrier against the wire schema, checks priority against the declared
   task value, and recomputes the authored EDF/fixed-priority vector orders.
-- `tests/backend_provider_v1.rs` validates every vector against the schema
+- `tests/backend_provider.rs` validates every vector against the schema
   and checks the package-bytes rule (TC-431).
 - `tests/task_priority_vectors.rs` runs the FR-419/FR-364 priority vectors;
   these QSpec checks do not replace the independent FSL strict-reader tests.
@@ -82,7 +82,7 @@ descriptor as its provider gave it.
 ## Package bytes
 
 `request.package` is the RFC 8785 byte string of the
-`filament.checked-package/v2` document, spelled as RFC 4648 section 5 base64url
+`filament.checked-package/v3` document, spelled as RFC 4648 section 5 base64url
 with no padding and zero unused trailing bits, so one byte string has one
 spelling and the frame keeps one RFC 8785 encoding. A reader decodes
 `package` and admits it with the v2 reader.

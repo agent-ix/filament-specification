@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:filament:backend-provider:v1",
-  "title": "FR-331 BackendProviderEnvelope filament.backend-provider/v1",
+  "$id": "urn:filament:backend-provider:v2",
+  "title": "FR-331 BackendProviderEnvelope filament.backend-provider/v2",
   "description": "One envelope in three stages: the manifest stage (a plugin's hello body), the request stage (a request body) and the outcome stage (a result body). Every member names its owning requirement in its description. Readers convert from this wire into their own types (FSL ADR-013 T-7); no reader holds a copy of this schema.",
   "oneOf": [
     {"$ref": "#/$defs/ManifestStage"},
@@ -9,7 +9,7 @@
     {"$ref": "#/$defs/OutcomeStage"}
   ],
   "$defs": {
-    "ContractVersion": {"description": "FR-331: the envelope's contract identity.", "const": "filament.backend-provider/v1"},
+    "ContractVersion": {"description": "FR-331: the envelope's contract identity.", "const": "filament.backend-provider/v2"},
     "CapabilityVocabulary": {"description": "FR-331, FR-290: selects the kind vocabulary for manifest, request and results; any other value or none refuses the envelope invalid_capability/unknown-vocabulary.", "const": "filament.capability-kind/v1"},
 
     "ManifestStage": {
@@ -427,7 +427,7 @@
       "type": "object",
       "required": ["package", "deadline_ms", "items"],
       "properties": {
-        "package": {"description": "FR-331, FR-462: the RFC 8785 bytes of the filament.checked-package/v2 document, unpadded base64url.", "$ref": "#/$defs/Base64Url"},
+        "package": {"description": "FR-331, FR-462: the RFC 8785 bytes of the filament.checked-package/v3 document, unpadded base64url.", "$ref": "#/$defs/Base64Url"},
         "dependencies": {"description": "FR-331 (defined): the v2 bytes of each package in the proved package's recursively derived dependency closure, including transitive-only packages, ordered by identity bytes.", "type": "array", "minItems": 1, "items": {"type": "object", "required": ["identity", "package"], "properties": {"identity": {"$ref": "#/$defs/Package"}, "package": {"$ref": "#/$defs/Base64Url"}}, "additionalProperties": false}},
         "provision": {"description": "FR-364, FR-368: the byte provision; documents keyed by authority/identity pairs and domain packages by their separate package identities, each full key once in its namespace. Readers verify ownership and canonical key order.", "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/ProvisionEntry"}},
         "deadline_ms": {"description": "FR-462, FR-305: the provider deadline in milliseconds.", "$ref": "#/$defs/PositiveCount"},
@@ -444,7 +444,6 @@
       "properties": {
         "request_index": {"description": "FR-331 (defined), AD-016: the item's zero-based position; dispositions, results, counterexamples, artifacts and accounting join on it.", "$ref": "#/$defs/Count"},
         "kind": {"description": "FR-290: the item's one required kind; absent or null settles absent-kind, any other label unknown-kind.", "oneOf": [{"type": "string"}, {"type": "null"}]},
-        "accounting_identity": {"description": "FR-331 / FR-323: selected accounting schedule for this item; absent means the compatible v1 schedule. Unknown nonempty values are admitted to negotiation and settle unsupported before evaluation.", "$ref": "#/$defs/Nonempty"},
         "claim": {"description": "FR-331 (defined): the requested claim, by its checked-package node and occurrence.", "$ref": "#/$defs/Locus"},
         "extent": {"description": "FR-290, ADR-014 (#222): the extent and its classification; absent settles absent-extent. The item-kind conditional below adds the exact domain-free composition-root arm."},
         "backend": {"description": "FR-290: the backend the caller names.", "$ref": "#/$defs/BackendId"},
@@ -2160,11 +2159,11 @@
       "additionalProperties": false
     },
     "DiagnosticScalarKind": {
-      "description": "filament.value.accounting/v1 ScalarLimitsV1 counter vocabulary.",
+      "description": "filament.value.accounting/v2 ScalarLimits counter vocabulary.",
       "enum": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units", "projection_bytes"]
     },
     "DiagnosticScalarLimits": {
-      "description": "FR-331: the existing ScalarLimitsV1 under an independent diagnostic owner, with exact u64 bounds.",
+      "description": "FR-331: the existing ScalarLimits under an independent diagnostic owner, with exact u64 bounds.",
       "type": "object",
       "required": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units", "projection_bytes"],
       "properties": {
@@ -2198,47 +2197,37 @@
       ],
       "additionalProperties": false
     },
-    "DiagnosticChargePoint": {
-      "description": "FR-331: the published filament.value.accounting/v1 charge-point vocabulary, qualified against its shared authored list.",
-      "enum": ["decimal.operands","decimal.scale-expansion","decimal.arithmetic","decimal.rounding","decimal.result-retain","text.input-bytes","text.decode-scalars","text.normalize-input","text.normalize-output","text.result-retain","ieee.round","enum.identity-read","enum.result-retain","unit.identity-read","unit.edge","unit.rational-arithmetic","unit.target-domain","unit.result-retain","integer-division.operands","integer-division.arithmetic","integer-division.domain","integer-division.result-retain","integer-modulus.operands","integer-modulus.arithmetic","integer-modulus.domain","integer-modulus.result-retain","ieee.operands","ieee.exact-intermediate","ieee.result-retain","equality.plan-form","equality.plan","equality.pair","equality.result-retain","function.call","collection.element","collection.visit","collection.member-walk","collection.member-test","collection.bound","collection.result-retain","composite.result-retain","integer-arithmetic.operands","integer-arithmetic.arithmetic","integer-arithmetic.result-retain","rational-arithmetic.operands","rational-arithmetic.arithmetic","rational-arithmetic.normalize","rational-arithmetic.result-retain","ordering.operands","ordering.arithmetic","ordering.result-retain","boolean.result-retain","model.deref","model.navigate","graph.expand","graph.edge","graph.result-retain","lookup.key","lookup.result-retain","population.visit","dispatch.select","declaration.check","temporal.visit","frame.write","frame.redefines-link","model.candidate"]
-    },
     "AccountingEventDescriptor": {
-      "description": "FR-331 / FR-323: public v2 denied or pending event descriptor; the full stream is not exposed.",
-      "type": "object",
-      "required": ["kind", "ordinal"],
+      "description": "STD-794: located public v2 stop descriptor; the ordered event stream is not exposed.",
+      "type": "object", "required": ["kind", "ordinal", "kind_ordinal"],
       "properties": {
-        "kind": {"enum": ["evaluation.span", "evaluation.call", "evaluation.collection-visit", "search.state-discover", "search.edge-commit", "search.candidate-attempt", "solver.iteration", "replay.event", "bulk.capacity-grant", "bulk.compute-grant", "result-retention", "projection-retention"]},
-        "ordinal": {"$ref": "#/$defs/U64String"},
-        "location": {"$ref": "#/$defs/ExpressionLocation"},
-        "route_position": {"$ref": "#/$defs/Nonempty"}
+        "kind": {"enum": ["evaluation.span", "evaluation.call", "dispatch.select", "evaluation.collection-visit", "evaluation.member-test", "evaluation.child-pair", "reference.lookup", "reference.deref", "reference.navigate", "reference.population-visit", "reference.unit-edge", "reference.reaches-node", "reference.adjacency", "reference.temporal-visit", "reference.frame-write", "reference.frame-redefines-link", "model.candidate", "search.state-discover", "search.edge-commit", "search.candidate-attempt", "route.automaton-state", "route.witness-sample", "route.witness-member", "route.walk-step", "route.relation-tuple", "route.task-expansion", "route.plan-invocation", "route.policy-read", "route.frontier-comparison", "route.goal-objective", "route.certificate-check", "route.monitor-step", "sampler.trace-step", "sampler.draw", "sampler.counted-sample", "sampler.regenerative-step", "checker.declaration", "checker.certificate", "checker.plan", "plan.key-storage", "stage.work", "solver.iteration", "replay.event", "bulk.capacity-grant", "bulk.compute-grant", "result-retention", "projection-retention", "live-occurrence"]},
+        "ordinal": {"$ref": "#/$defs/U64String"}, "kind_ordinal": {"$ref": "#/$defs/U64String"},
+        "phase": {"enum": ["capacity", "init", "cross", "finish", "gcd", "text"]}, "phase_ordinal": {"$ref": "#/$defs/U64String"},
+        "location": {"$ref": "#/$defs/ExpressionLocation"}, "route_position": {"$ref": "#/$defs/Nonempty"}
       },
-      "oneOf": [{"required": ["location"], "not": {"required": ["route_position"]}}, {"required": ["route_position"], "not": {"required": ["location"]}}],
+      "allOf": [
+        {"oneOf": [{"required": ["location"], "not": {"required": ["route_position"]}}, {"required": ["route_position"], "not": {"required": ["location"]}}]},
+        {"if": {"required": ["phase"]}, "then": {"required": ["phase_ordinal"]}, "else": {"not": {"required": ["phase_ordinal"]}}}
+      ], "additionalProperties": false
+    },
+    "DiagnosticPaidSnapshot": {
+      "description": "STD-794: consumed values of all eleven ScalarLimits counters, not configured caps; excludes FSL route ledgers.",
+      "type": "object", "required": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units", "projection_bytes"],
+      "properties": {"integer_bits": {"$ref": "#/$defs/U64String"}, "decimal_digits": {"$ref": "#/$defs/U64String"}, "scale_expansion": {"$ref": "#/$defs/U64String"}, "text_input_bytes": {"$ref": "#/$defs/U64String"}, "text_scalars": {"$ref": "#/$defs/U64String"}, "normalized_scalars": {"$ref": "#/$defs/U64String"}, "unit_edges": {"$ref": "#/$defs/U64String"}, "value_occurrences": {"$ref": "#/$defs/U64String"}, "work_units": {"$ref": "#/$defs/U64String"}, "result_units": {"$ref": "#/$defs/U64String"}, "projection_bytes": {"$ref": "#/$defs/U64String"}},
       "additionalProperties": false
     },
     "DiagnosticAccountingStop": {
-      "description": "FR-331: native Incomplete charge data with the actual configured diagnostic scalar cap. V1 uses its closed charge_point vocabulary; v2 uses the located event descriptor. Cancellation keeps its own source instead.",
-      "type": "object", "required": ["type", "limit", "value", "setting", "consumed", "next_charge"],
+      "description": "FR-331: one accounting stop with the fixed identity, located event and paid snapshot.",
+      "type": "object", "required": ["type", "accounting_identity", "cause", "event", "consumed", "paid_snapshot"],
       "properties": {
-        "type": {"const": "accounting"}, "accounting_identity": {"enum": ["filament.value.accounting/v1", "filament.value.accounting/v2"]}, "limit": {"oneOf": [{"$ref": "#/$defs/DiagnosticScalarKind"}, {"const": "live_occurrences"}]}, "value": {"$ref": "#/$defs/U64String"}, "setting": {"$ref": "#/$defs/SettingName"}, "consumed": {"$ref": "#/$defs/U64String"}, "next_charge": {"$ref": "#/$defs/Decimal"}, "charge_point": {"$ref": "#/$defs/DiagnosticChargePoint"}, "event": {"$ref": "#/$defs/AccountingEventDescriptor"}, "paid_snapshot": {"$ref": "#/$defs/DiagnosticScalarLimits"}
+        "type": {"const": "accounting"}, "accounting_identity": {"const": "filament.value.accounting/v2"}, "cause": {"enum": ["limit-denied", "cancelled", "injected-denial", "live-occurrence-limit"]}, "counter": {"oneOf": [{"$ref": "#/$defs/DiagnosticScalarKind"}, {"const": "live_occurrences"}]}, "configured_bound": {"$ref": "#/$defs/U64String"}, "limit": {"$ref": "#/$defs/U64String"}, "setting": {"$ref": "#/$defs/SettingName"}, "consumed": {"$ref": "#/$defs/U64String"}, "next_charge": {"oneOf": [{"$ref": "#/$defs/U64String"}, {"$ref": "#/$defs/Decimal"}]}, "attempted": {"$ref": "#/$defs/U64String"}, "event": {"$ref": "#/$defs/AccountingEventDescriptor"}, "paid_snapshot": {"$ref": "#/$defs/DiagnosticPaidSnapshot"}
       },
       "oneOf": [
-        {"properties": {"limit": {"const": "integer_bits"}, "setting": {"const": "accounting.integer_bits"}}},
-        {"properties": {"limit": {"const": "decimal_digits"}, "setting": {"const": "accounting.decimal_digits"}}},
-        {"properties": {"limit": {"const": "scale_expansion"}, "setting": {"const": "accounting.scale_expansion"}}},
-        {"properties": {"limit": {"const": "text_input_bytes"}, "setting": {"const": "accounting.text_input_bytes"}}},
-        {"properties": {"limit": {"const": "text_scalars"}, "setting": {"const": "accounting.text_scalars"}}},
-        {"properties": {"limit": {"const": "normalized_scalars"}, "setting": {"const": "accounting.normalized_scalars"}}},
-        {"properties": {"limit": {"const": "unit_edges"}, "setting": {"const": "accounting.unit_edges"}}},
-        {"properties": {"limit": {"const": "value_occurrences"}, "setting": {"const": "accounting.value_occurrences"}}},
-        {"properties": {"limit": {"const": "work_units"}, "setting": {"const": "accounting.work_units"}}},
-        {"properties": {"limit": {"const": "result_units"}, "setting": {"const": "accounting.result_units"}}},
-        {"properties": {"limit": {"const": "projection_bytes"}, "setting": {"const": "accounting.projection_bytes"}}},
-        {"properties": {"limit": {"const": "live_occurrences"}, "setting": {"const": "evaluation.live_occurrences"}}}
-      ],
-      "allOf": [
-        {"if": {"properties": {"accounting_identity": {"const": "filament.value.accounting/v2"}}, "required": ["accounting_identity"]}, "then": {"required": ["accounting_identity", "event", "paid_snapshot"], "not": {"required": ["charge_point"]}}},
-        {"if": {"properties": {"accounting_identity": {"const": "filament.value.accounting/v1"}}, "required": ["accounting_identity"]}, "then": {"required": ["charge_point"], "not": {"anyOf": [{"required": ["event"]}, {"required": ["paid_snapshot"]}]}}},
-        {"if": {"not": {"required": ["accounting_identity"]}}, "then": {"required": ["charge_point"], "not": {"anyOf": [{"required": ["event"]}, {"required": ["paid_snapshot"]}]}}}
+        {"properties": {"cause": {"const": "limit-denied"}}, "required": ["counter", "configured_bound", "setting", "next_charge"], "not": {"required": ["limit"]}},
+        {"properties": {"cause": {"const": "live-occurrence-limit"}, "counter": {"const": "live_occurrences"}, "setting": {"const": "evaluation.live_occurrences"}}, "required": ["configured_bound", "next_charge"]},
+        {"properties": {"cause": {"const": "cancelled"}}, "required": ["limit"], "not": {"anyOf": [{"required": ["counter"]}, {"required": ["configured_bound"]}, {"required": ["setting"]}, {"required": ["next_charge"]}, {"required": ["attempted"]}]}},
+        {"properties": {"cause": {"const": "injected-denial"}}, "not": {"anyOf": [{"required": ["counter"]}, {"required": ["configured_bound"]}, {"required": ["setting"]}, {"required": ["next_charge"]}, {"required": ["attempted"]}, {"required": ["limit"]}]}}
       ],
       "additionalProperties": false
     },
@@ -2403,7 +2392,6 @@
       "properties": {
         "request_index": {"$ref": "#/$defs/Count"},
         "settled_by": {"enum": ["disposition", "result"]},
-        "accounting_identity": {"description": "FR-331 / FR-323: selected schedule echoed for a result-settled item; absent in a legacy v1 record means v1.", "enum": ["filament.value.accounting/v1", "filament.value.accounting/v2"]},
         "method": {"description": "FR-391, FR-399: the settlement method.", "enum": ["exploration", "reduced-exploration", "induction"]},
         "max_depth": {"description": "FR-363, FR-391: the search horizon the run used.", "$ref": "#/$defs/Count"},
         "seed": {"description": "FR-392, FR-391.", "$ref": "#/$defs/Decimal"},
@@ -2420,7 +2408,7 @@
         "failure_detail": {"$ref": "#/$defs/LinkedFailureDetail"}
       },
       "allOf": [
-        {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"accounting_identity": false, "method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "load_buffering_diagnostics": false, "tool": false, "trust_assumption": false, "failure_detail": false}}},
+        {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "load_buffering_diagnostics": false, "tool": false, "trust_assumption": false, "failure_detail": false}}},
         {"if": {"required": ["failure_detail"], "properties": {"failure_detail": {"properties": {"phase": {"enum": ["selection_probe", "final_probe"]}}}}}, "then": {"properties": {"tool": false, "trust_assumption": false}}},
         {"if": {"required": ["failure_detail"], "properties": {"failure_detail": {"properties": {"phase": {"enum": ["prepare", "build", "replay_prepare"]}}}}}, "then": {"properties": {"trust_assumption": false}}}
       ],

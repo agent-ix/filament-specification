@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:filament:conformance-corpus:v1",
+  "$id": "urn:filament:conformance-corpus:v2",
   "title": "Filament complete-V1 conformance corpus",
   "description": "FR-336: closed transport structure for independently authored complete-V1 qualification vectors.",
   "type": "object",
@@ -12,7 +12,7 @@
   ],
   "properties": {
     "contract_version": {
-      "const": "filament.conformance-corpus/v1"
+      "const": "filament.conformance-corpus/v2"
     },
     "vectors": {
       "type": "array",

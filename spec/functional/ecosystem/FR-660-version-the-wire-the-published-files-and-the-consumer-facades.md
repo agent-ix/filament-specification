@@ -20,7 +20,7 @@ relationships:
 ## Description
 
 Each Filament repository that produces or consumes the
-`filament.checked-package/v2` wire, the standard's published files or a
+`filament.checked-package/v3` wire, the standard's published files or a
 producer's public facades SHALL build against a released version or an exact
 immutable revision of every other repository that it names through Cargo. A
 change in another repository then reaches its build only when it moves its own
@@ -57,7 +57,7 @@ documents of any other document type.
    the wire's closed sets and rules (node tags, members, operation identities,
    refusal codes, reader order) is the release version of the standard that
    publishes them. A document type changes, for example from
-   `filament.checked-package/v2` to `filament.checked-package/v3`, only when
+   `filament.checked-package/v3` to `filament.checked-package/v3`, only when
    bytes admitted under the old type would be read with a different meaning.
    Any other revision keeps the document type and is a new release of the
    standard. Because readers are closed, an extension of a closed set (a new

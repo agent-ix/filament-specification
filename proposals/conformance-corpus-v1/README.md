@@ -1,17 +1,12 @@
 # Complete-V1 conformance corpus v1
 
-This corpus version's accounting limits and expected stops select
-`filament.value.accounting/v1`. The corpus-v1 fixtures are not reinterpreted
-under later schedules. A successor schedule uses a separate oracle with an
-explicit definition identity on the oracle and on each stop vector; consumers
-must refuse unknown or mismatched identities rather than infer a policy from
-equal output values. The independently authored v2 vectors are in
-`../filament-v1/definitions/value-accounting-v2-stop-vectors.json` and name
-`filament.value.accounting/v2`.
+All corpus accounting limits and expected stops use the single
+`filament.value.accounting/v2` schedule. The corpus does not select or infer
+an accounting policy; the prior accounting format is unknown.
 
 This proposal defines the wire shape owned by QSpec FR-336. `schema.json` is
 the closed Draft 2020-12 structural schema identified by
-`filament.conformance-corpus/v1`.
+`filament.conformance-corpus/v2`.
 `fixtures/complete-v1.json` contains the formatter example and positive and
 refusal source vectors for the 13 section-1 V1-SRC capabilities and the 34
 section-2 V1-TYPE capabilities. Section 3 has pairs for all 29 V1-EXPR

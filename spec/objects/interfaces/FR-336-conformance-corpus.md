@@ -39,18 +39,18 @@ When the complete-V1 conformance corpus is published or executed, the producer S
 
 The closed Draft 2020-12 schema and its example fixture are published in
 [conformance-corpus-v1](../../../proposals/conformance-corpus-v1/README.md).
-The schema's `$id` is `urn:filament:conformance-corpus:v1`.
+The schema's `$id` is `urn:filament:conformance-corpus:v2`.
 
 ## Corpus members
 
 | Field | Type | Multiplicity | Constraints |
 |---|---|---|---|
-| contract_version | String | 1..1 | exactly `filament.conformance-corpus/v1` |
+| contract_version | String | 1..1 | exactly `filament.conformance-corpus/v2` |
 | vectors | CorpusVector | 1..many | ordered; every vector names one primary capability |
 | results | QualificationResult | 0..many | prior outcomes only; consumers preserve these rows |
 | coverage | CorpusCoverage | 1..1 | primary capability inventory and rollups |
 
-- `contract_version` — exactly `filament.conformance-corpus/v1`.
+- `contract_version` — exactly `filament.conformance-corpus/v2`.
 - `vectors` — an ordered array of vectors. Each vector has `id`,
   `capability_id`, `class`, `subject`, `applicability`, `input` and
   `expected`. `input.files` lists source, model, operation-input, call,
@@ -115,7 +115,7 @@ published schema:
 | --- | --- | --- |
 | `function` | String | Existing function identity spelling assigned by the consumer requirement. |
 | `arguments` | Array | Each item is one `$defs.InputValue`. Items are positional: item at zero-based index `i` supplies the function's declared parameter at index `i`. |
-| `accounting` | Object | Required; any subset of the ten `filament.value.accounting/v1` counter names, each a canonical nonnegative decimal string. The adapter parses it as `u64` before constructing the call; an omitted counter uses its operation's existing default. |
+| `accounting` | Object | Required; any subset of the ten `filament.value.accounting/v2` counter names, each a canonical nonnegative decimal string. The adapter parses it as `u64` before constructing the call; an omitted counter uses its operation's existing default. |
 
 No other call-file field is admitted. The consumer resolves the declared
 parameter names from the selected function signature, pairs each item with the
@@ -125,25 +125,14 @@ no corresponding declared parameter, the consumer reports an input-adapter
 refusal rather than dropping or reassigning it. A shorter array remains a
 prefix call and the typed operation settles the unbound declared parameters.
 
-### Accounting-policy identity of expected stops
+### Accounting identity of expected stops
 
-The `filament.conformance-corpus/v1` contract and its call `accounting`
-members select `filament.value.accounting/v1`. An expected stop authored for
-that corpus therefore describes v1 charge points and cannot be reused as an
-expected stop under another accounting schedule. A successor schedule uses a
-separately identified oracle whose definition identity is explicit on the
-oracle and on each expected-stop vector. A consumer SHALL select the named
-definition before comparing a stop; an unknown identity or a vector whose
-identity does not match the selected definition is a refusal, never an
-implicit v1 fallback. Equal result values do not make different stop
-identities or locations equivalent.
-
-The v2 stop vectors in
-`proposals/filament-v1/definitions/value-accounting-v2-stop-vectors.json`
-are such a separate oracle: each case names
-`filament.value.accounting/v2`, while the existing corpus-v1 fixtures keep
-their v1 meaning. Paired acceptance cases use equal values with different
-stops to ensure a stale v1 expected stop cannot pass as v2.
+Calls and expected stops use the single
+`filament.value.accounting/v2` schedule. The corpus format does not select an
+accounting policy, and consumers do not infer one from missing members. A
+stop comparison uses the schedule's event descriptor and public stop record;
+the prior accounting format string is unknown and cannot be used as a
+fallback.
 
 ### Population file
 
@@ -183,14 +172,14 @@ order; object maps retain their string keys.
 | `profile_selections` | `ReplayRequestWire.profile_selections`: ordered `ProfileSelection` objects `{profile, value}`. |
 | `invocation` | `ReplayRequestWire.invocation`: present only when `replay_target.members` selects `function`, where it is the actual invocation `DocumentRef`, exactly `{authority, identity, revision_namespace, revision}` as FR-012 defines it; it maps unchanged to FR-323's product `replay.invocation`. It SHALL equal `source.invocation`, which independently selects the invocation represented by the source arm. Neither value is inferred from another request field. Function requests require both references; `frame_operation` and `state_clause` requests omit both and the closed adapter refuses either on those arms. |
 | `observation` | `ReplayRequestWire.observation`: present only when `replay_target.members` selects `function`, where it is the caller-selected FR-207 `ObservationIdentity` `{authority, identity}` for the observation selected as the replay source; it maps unchanged to FR-323's product `replay.observation`, is compared with the independently resolved selected observation identity, and is never inferred from `invocation`, `request_id` or another request field. Function requests require it; `frame_operation` and `state_clause` requests omit it and the closed adapter refuses it on those arms. |
-| `package` | `ReplayRequestWire.package`: the whole proved checked-package document (`urn:filament:checked-package:v2`, `contract_version` the constant `filament.checked-package/v2`); the wire's package name is `package.name`, its sources are `package.lock.sources` and its refinement internals are `package.lock.refinement_internals`. |
+| `package` | `ReplayRequestWire.package`: the whole proved checked-package document (`urn:filament:checked-package:v2`, `contract_version` the constant `filament.checked-package/v3`); the wire's package name is `package.name`, its sources are `package.lock.sources` and its refinement internals are `package.lock.refinement_internals`. |
 | `dependencies` | `ReplayRequestWire.dependencies`: ordered `DependencyEntryWire` objects, the schema's `$defs.DependencyEntry`: the closed top-level `{identity, sources}` entries plus an optional `refinement_internals` (a non-empty list of the checked-package `RefinementInternal` rows, the dependency lock's value; absent is the empty list), each source an `{authority, identity}` `SourceRef`. |
 | `replay_target` | `ReplayRequestWire.replay_target`: FR-323 target members under `members`, plus request fields `arguments`, `occurrence_key` and `over`. |
 | `source` | `ReplayRequestWire.source`: the FR-323 `ReplaySource`, one `witness` or `input` arm. For a function target that arm carries the source-selected four-label `invocation` `DocumentRef`; it is provenance metadata and does not supply or replace the transcript or assignments. It maps unchanged to the product `replay.source.invocation`. Non-function targets omit it. |
 | `obligation_identity` | `ReplayRequestWire.obligation_identity`: the structural obligation identity `{node_id, model, ordinal}` ([FR-201](../foundation/FR-201-canonical-identity-domain.md)); the required `model` member is `null` for no owning model or the non-empty owning-model identity string. |
 | `backend` | `ReplayRequestWire.backend`: FR-323 backend identity string, unchanged. |
 | `state_environment` | `ReplayRequestWire.state_environment`: ordered `[name, value]` string pairs, preserving the stored tuple order. |
-| `accounting_limits` | `ReplayRequestWire.accounting_limits`: complete FR-255 `ScalarLimitsV1` with all eleven required members; every numeric member is an unsigned decimal string, including the explicit `projection_bytes` limit. |
+| `accounting_limits` | `ReplayRequestWire.accounting_limits`: complete FR-255 `ScalarLimits` with all eleven required members; every numeric member is an unsigned decimal string, including the explicit `projection_bytes` limit. |
 | `stage_limits` | `ReplayRequestWire.stage_limits`: string-keyed map of FR-255 setting names to unsigned decimal strings. |
 | `supplied_limits` | `ReplayRequestWire.supplied_limits`: `null` or complete FR-323 `limits.supplied` object `{admission_work_units, conversion_work_units, numeric_magnitude_bits}`. |
 | `object_environment` | `ReplayRequestWire.object_environment`: `null` or FR-106 reference `{identity}`; identity is the closed two-member `{authority, identity}`, the FR-001 labels. |
@@ -757,7 +746,7 @@ assessment; the oracle derives from authored observations and normative rules.
 | FR-336-AC-26 | Direct typed and row-based document provision give the same frame replay, including after row permutation. The genuine ConfigVersion model package needs only its original package.identity, with no invented authority. Missing post, wrong state identity/role, duplicate outer source keys and duplicate package.identity under different outer labels refuse before recompile where applicable, including identical bytes for either duplicate identity domain. Model/state bytes reach the distinct document channel; outer labels never replace package.identity, and unselected packages retain FR-323-AC-26. | Test |
 | FR-336-AC-27 | Every retained pair passes bounded intake before collision comparison: an early byte/read denial stops without comparing unread data. For an admitted pair, unequal raw scalar limits refuse as a collision even if clamping would make them equal; equal requested stage/accounting budgets above the effective caller grant receive the existing typed budget denial. No min/overwrite masks a collision. Admitted R budgets and effective ReplayLimits.input_bytes reach existing frame execution. Decode/read/work denial and cancellation at intake's final pre-dispatch check prevent dispatch; no cancellation-during-execution or new FSL Cancel interface is claimed. | Test |
 | FR-336-AC-28 | Every retained frame replay preserves FSL FR-116 settlement: a differing claimed/found change can reproduce with both retained, a permitted change is inconclusive/Verdicts and a decoded delta mismatch is inconclusive/NoValue. These are distinct from an independently selected request/package association refusal. No universal staleness or claim/found equality check is introduced; schema/synthetic passing vectors do not count as authentic backend public captures. | Test |
-| FR-336-AC-29 | The corpus-v1 call limits and expected stops select `filament.value.accounting/v1`; a separately versioned stop oracle names its own definition identity on the oracle and each vector. Equal result values with distinct v1/v2 stop identities or locations compare according to the selected policy, so a stale v1 expected stop cannot pass under v2; unknown or mismatched policy identities refuse without fallback. | Test (TC-231) |
+| FR-336-AC-29 | Corpus call limits and expected stops use the single `filament.value.accounting/v2` schedule and its event descriptors. The corpus has no accounting selector or inferred default; the prior accounting format is unknown. | Test (TC-231) |
 
 ## Dependencies
 

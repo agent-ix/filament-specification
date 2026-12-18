@@ -1,7 +1,7 @@
 {
   "format": "filament.checked-handoff.selection/1",
   "package": {
-    "contract_version": "filament.checked-package/v2",
+    "contract_version": "filament.checked-package/v3",
     "package_name": "analyze-unit",
     "unit": "sources/source/program.fsl",
     "unit_sha256": "3acf23b7354c5b1a0225f537e828dec84bc85de62ef156634afbfdfdf9713e74",

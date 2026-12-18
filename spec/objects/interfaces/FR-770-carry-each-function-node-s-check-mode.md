@@ -13,7 +13,7 @@ relationships:
 
 ## Description
 
-Every `function` node of a `filament.checked-package/v2` package SHALL carry
+Every `function` node of a `filament.checked-package/v3` package SHALL carry
 the closed member `check_mode`, whose value is exactly one of the strings
 `linked` and `kernel`. It records how the producer's checker treated the
 body's definedness obligations:

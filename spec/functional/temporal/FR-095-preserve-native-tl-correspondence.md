@@ -32,7 +32,7 @@ native operator, predicate, clock, capture, history and closure meaning.
 
 ## Inputs
 
-An admitted `filament.checked-package/v2` package, its FSL FR-515 checked temporal
+An admitted `filament.checked-package/v3` package, its FSL FR-515 checked temporal
 subject view and the FSL FR-527 classification of that subject against FR-045's
 support table; the native owner's admitted evaluation evidence and actual
 FR-052 report; total-Boolean predicate projections that Contract IR FR-350

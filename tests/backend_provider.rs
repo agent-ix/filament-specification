@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Agent-IX
 
-//! FR-331 `filament.backend-provider/v1` schema and vector qualification.
+//! FR-331 `filament.backend-provider/v2` schema and vector qualification.
 //!
 //! The schema fixes the wire's structure; readers convert from it into their
 //! own types (FSL ADR-013 T-7). This test checks that every positive vector is
@@ -139,11 +139,11 @@ fn occurrence_source_regions<'a>(
 fn registry() -> jsonschema::Registry<'static> {
     jsonschema::Registry::new()
         .add(
-            "urn:filament:checked-package:v2",
+            "urn:filament:checked-package:v3",
             parsed(CHECKED_PACKAGE_SCHEMA),
         )
         .expect("checked-package schema registers")
-        .add("urn:filament:backend-provider:v1", parsed(SCHEMA))
+        .add("urn:filament:backend-provider:v2", parsed(SCHEMA))
         .expect("backend-provider schema registers")
         .prepare()
         .expect("registry prepares")
@@ -164,7 +164,7 @@ fn definition(name: &str) -> jsonschema::Validator {
     let registry = registry();
     jsonschema::options()
         .with_registry(&registry)
-        .build(&serde_json::json!({"$ref": format!("urn:filament:backend-provider:v1#/$defs/{name}")}))
+        .build(&serde_json::json!({"$ref": format!("urn:filament:backend-provider:v2#/$defs/{name}")}))
         .expect("definition compiles")
 }
 
@@ -1085,7 +1085,7 @@ fn tc_431_package_member_carries_the_v2_bytes_of_its_package() {
         bytes,
         "the bytes are already canonical"
     );
-    assert_eq!(package["contract_version"], "filament.checked-package/v2");
+    assert_eq!(package["contract_version"], "filament.checked-package/v3");
 }
 
 /// Provider V1 admits the opaque request envelope; the embedded V2 package
@@ -4239,4 +4239,18 @@ fn tc_431_proved_witnessed_evidence_is_an_array_of_witness_arms() {
     assert!(!result.is_valid(&trap), "an array holds witness arms only");
     let inductive = entry(json!({"type": "inductive", "depth": 1}), json!([arm("1")]));
     assert!(!result.is_valid(&inductive), "an inductive proof carries no evidence");
+}
+
+#[test]
+#[trace("TC-431", "FR-331-AC-101")]
+fn provider_uses_one_accounting_format_without_policy_selection() {
+    let schema = validator();
+    let request = positive("diagnostic-grant-request")["document"].clone();
+    assert!(schema.is_valid(&request), "v2 request admitted");
+    let mut old_format = request.clone();
+    old_format["contract_version"] = json!("filament.backend-provider/v1");
+    assert!(!schema.is_valid(&old_format), "old format is unknown");
+    let mut selector = request;
+    selector["accounting_policy"] = json!("filament.value.accounting/v2");
+    assert!(!schema.is_valid(&selector), "format, not a selector, identifies accounting");
 }

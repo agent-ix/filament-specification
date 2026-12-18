@@ -24,7 +24,7 @@ QSpec places the formal value and type system in subsystem S2, owned by
 `filament-spec-language` and `filament-contract-model`, and places Contract IR
 downstream of the checked package:
 [FR-195](../functional/ir-proof/FR-195-lower-complete-contract-ir.md) lowers an
-already-admitted `filament.checked-package/v2` into contract IR, and
+already-admitted `filament.checked-package/v3` into contract IR, and
 `ix://agent-ix/filament-contract-ir/AD-003` agrees that native Filament is the sole
 semantic authority.
 

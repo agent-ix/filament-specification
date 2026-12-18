@@ -132,7 +132,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 
 | Field | Derivation note |
 |---|---|
-| contract_version | exactly `filament.backend-provider/v1` |
+| contract_version | exactly `filament.backend-provider/v2` |
 | manifest | array of backend descriptors, minItems 1; `proposals/backend-provider-v1/schema.json` `Manifest` |
 | request | JSON object; `proposals/backend-provider-v1/schema.json` `Request` |
 | temporal | JSON object; `proposals/backend-provider-v1/schema.json` `Temporal` |
@@ -141,10 +141,10 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | artifacts | array of objects; `proposals/backend-provider-v1/schema.json` `OutcomeStage.artifacts` |
 | results | array of objects; `proposals/backend-provider-v1/schema.json` `OutcomeStage.results` |
 | counterexamples | array of objects; `proposals/backend-provider-v1/schema.json` `OutcomeStage.counterexamples` |
-| accounting | array of objects; `proposals/backend-provider-v1/schema.json` `OutcomeStage.accounting`; result-settled records may echo per-item `accounting_identity` |
+| accounting | array of the one-accounting stop records; `proposals/backend-provider-v1/schema.json` `OutcomeStage.accounting` |
 
 
-- `contract_version` — exactly `filament.backend-provider/v1`.
+- `contract_version` — exactly `filament.backend-provider/v2`.
 - `capability_vocabulary` — exactly `filament.capability-kind/v1`; it selects the FR-290 vocabulary for every kind in `manifest`, `request` and `results`.
 - `manifest` — one backend descriptor per registered backend in the registry snapshot: backend identity, advertised (FR-290 kind, mode) pairs, domains, options, bounds, where the backend declares one its obligation-form set (FR-349), the state-space reductions it applies, a subset of `symmetry`, `partial-order` and `constraint` (FR-382), the state-graph claim forms it decides (`state_graph_forms`, below), and, for `probabilistic-satisfaction`, its advertised evidence kinds (FR-290). A backend that advertises `temporal-satisfaction` also carries its `fairness_kinds` ([FR-368](../../functional/temporal/FR-368-negotiate-temporal-model-check-items.md)). A backend that advertises `temporal-satisfaction` may also carry `state_graph_forms`, a nonempty, duplicate-free subset of `possible`, `always-possible` and `unique-path` (FR-390). Its absence means it decides no state-graph claim form. A descriptor that does not advertise `temporal-satisfaction` carries no `state_graph_forms`. A backend that advertises `temporal-satisfaction` may also carry `memory_models`, the memory models it decides for items over a subject with a weak `parallel`, a nonempty set drawn from `sc`, `tso` and `ra` by the names of the `memory` clause ([FR-439](../../functional/memory/FR-439-bound-replay-and-report-weak-memory-runs.md) routes by it). A descriptor with no `memory_models` advertises `sc` only, so, of the items over a subject with a weak `parallel`, it receives only those resolved to `sc`; a descriptor that does not advertise `temporal-satisfaction` carries none. A backend that advertises `temporal-satisfaction` may also carry `dynamics`, the dynamics it decides, a nonempty set drawn from `discrete` and `hybrid`; a descriptor with no `dynamics` decides `discrete` only, a descriptor whose `dynamics` holds `hybrid` carries both hybrid solver budgets in `bounds`, and negotiation routes by it ([FR-193](../../functional/analysis/FR-193-analyze-continuous-hybrid-models.md) "Routing a hybrid item"). Every descriptor carries `tool` ("Backend tool" below). Backend identities are unique.
 - `request` — in the frame form sent to a process provider, the checked package as `package` ("Package bytes" below); in the in-process form ("In-process providers" below), the checked package as a typed value and no `package`; in both forms, the provider deadline `deadline_ms` and the requested items: each item's claim, its proof bounds (the substituted `ProofBound`s of its `extent`, and a temporal item's `subject.proof_bounds`), its `options`, its `requirements` (the hybrid-dynamics requirement of a hybrid item, FR-193 "Routing a hybrid item") and its own limits (`temporal.limits`, `probabilistic.limits`, `hybrid.limits`); there is no request-level `domains` or `limits` member. For each item, its one required FR-290 kind, its extent and #222 extent classification (`bounded` or `unbounded`), the backend the caller names when it names one, its `candidates`, and for a model-check item its `reductions` selection (FR-382); for a `probabilistic-satisfaction` item, its evidence kind (`statistical` or `exact`) and, for `statistical`, its method (`okamoto`, `sprt`, `clopper-pearson` or `regenerative` with `min_cycles`), seed, `max_witnesses`, `workers` (default 1), for a timed subject its grid exponent `q` and `max_sample_steps` (default `2^24`), and `StatisticalLimits{max_samples, max_draws, max_cycle_steps}` ([FR-408](../../functional/analysis/FR-408-settle-probabilistic-claims-statistically.md)), or, for `exact`, `ExactProbLimits` ([FR-411](../../functional/analysis/FR-411-settle-probabilistic-claims-exactly.md)). Every limit has the published default that [FR-461](../../functional/foundation/FR-461-name-the-limit-value-and-setting.md) gives it, and `max_sample_steps` defaults to `2^24`.
@@ -728,7 +728,7 @@ and the probed version.
 
 The normative wire of this value is the closed JSON schema
 [`proposals/backend-provider-v1/schema.json`](../../../proposals/backend-provider-v1/schema.json)
-(`urn:filament:backend-provider:v1`), with its positive and adverse vectors in
+(`urn:filament:backend-provider:v2`), with its positive and adverse vectors in
 [`vectors.json`](../../../proposals/backend-provider-v1/vectors.json). Each
 schema member names its owning requirement. For a Verus basis or cause, the
 result reader also checks the origin against the admitted registration.
@@ -752,7 +752,7 @@ One envelope has three stages. Each is a closed object carrying
 ### Package bytes
 
 `request.package` SHALL be the RFC 8785 byte string of the
-`filament.checked-package/v2` document
+`filament.checked-package/v3` document
 ([FR-322](FR-322-checked-package-artifact.md)), spelled as RFC 4648 section 5
 base64url with no padding and zero unused trailing bits, so that one byte
 string has exactly one spelling and the frame keeps one RFC 8785 encoding.
@@ -1698,8 +1698,8 @@ contract; broader disclosure requires a separately versioned specification.
 `request.diagnostics.load_buffering`, when present, is the caller's explicit
 grant for the `memory.load-buffering-shape` producer. It contains exactly
 `retained_bytes`, `scalar_limits` and `expansion_limits`. `scalar_limits`
-contains all eleven `ScalarLimitsV1` counters from
-`filament.value.accounting/v1`: `integer_bits`, `decimal_digits`,
+contains all eleven `ScalarLimits` counters from
+`filament.value.accounting/v2`: `integer_bits`, `decimal_digits`,
 `scale_expansion`, `text_input_bytes`, `text_scalars`, `normalized_scalars`,
 `unit_edges`, `value_occurrences`, `work_units`, `result_units` and
 `projection_bytes`.
@@ -1872,42 +1872,27 @@ qualification alone does not qualify downstream strict reading or reporting.
 
 ## Identity and validation
 
-### Accounting policy across the provider boundary
+### Single accounting across the provider boundary
 
-Each request item MAY carry `accounting_identity`; omission selects
-`filament.value.accounting/v1` for compatibility. In a framed request, the
-selected identity is part of that item's request identity; the in-process
-form still has no reusable request identity and is run once per request, while
-retaining the selected policy for its result. A result-settled accounting record
-echoes the selected identity; omission in a legacy v1 record means v1. A
-provider response may contain items using different supported identities.
-The reader joins each result to its request item by `request_index` and checks
-that the result's one terminal accounting record echoes that item's identity.
-A provider SHALL NOT infer a policy from counters, silently retry a
-v2 item as v1, or combine counter meanings across identities. Valid v1
-records remain readable by v2-aware consumers.
+The provider format is `filament.backend-provider/v2`, with one accounting
+mechanism for manifest, request and outcome. The former `/v1` string is
+unknown. No policy selector, provider-advertised policy list, dual reader or
+cross-policy response exists. Requests and outcomes use the same new event
+schedule, and the accounting stop carries the fixed identity string
+`filament.value.accounting/v2` as diagnostic identity, never as a selector.
 
-For v1, accounting stops retain the closed `charge_point` vocabulary,
-including `projection.retain`, with the eleven ScalarLimitsV1 counter
-meanings. For v2, the located denied or pending event descriptor is the
-public stop evidence; the full ordered event stream remains an owner boundary.
-The v2 stop record carries its policy identity, event kind and ordinal,
-checked `Location` or route position, applicable counter/cause and attempted
-increment when defined, and unchanged paid snapshot. The reader checks that
-the event kind is in the selected policy's closed vocabulary and that its
-counter and setting agree with the event. A v2 projection-retention denial is
-identified by `projection-retention`; it is not rewritten as the v1
-`projection.retain` charge point. Unknown v1 charge points and unknown v2
-event kinds are refused as `invalid_result`/`unknown-charge-point` before
-consumption. A mixed-policy response is valid only when every item's
-result-settled accounting record echoes the policy selected for that item.
+A route requiring a logical stop that its bounded capability cannot report is
+refused before provider invocation. In particular, a provider cannot receive
+a projection-retention route unless its new response contract can represent
+the event descriptor. The provider does not run and repair or reinterpret an
+old charge-point response afterward. The full ordered event stream remains an
+owner boundary; the public stop carries the located denied or pending event,
+cause and consumed paid snapshot.
 
-Logical exhaustion is `incomplete` and carries no partial value. Unsupported
-policy is `unsupported` before evaluation; malformed policy or record data
-is `invalid_runtime_input` or `invalid_result` before consumption. Physical
-allocation/backend failure is not an accounting denial: its typed error
-carries the unchanged paid snapshot and no partial value, with prior grants
-preserved.
+Logical exhaustion is `incomplete` and carries no partial value. Physical
+allocation/backend failure retains its existing typed error without an added
+snapshot field; prior grants remain paid and the owner account remains
+readable.
 
 For framed provider requests, request identity includes the capability vocabulary, manifest, package, the request's `memory` selections ([FR-434](../../functional/memory/FR-434-select-memory-models-for-parallel.md)), each item's claim, extent with its proof bounds, options and limits (a `value-validity` or `operation-contract` item's `check.limits`, FR-483), each item's kind, extent classification, `requirements`, named backend and candidates, each `operation-contract` item's `correspondence` (FR-490), each `composition` item's `premises` and `assumptions` (FR-491), each temporal item's subject, `abstract_subject`, item kind, `stutter_closure`, fairness set, `max_depth`, `limits` and `smt_encoding` (FR-368), the `witness_samples` and `seed` of a state-graph item, each item's `fingerprint` and `spill_memory_ceiling_bytes` when present, and each item's symmetry declarations, partial-order selection and model-check `reductions.constraint`; the selected reduction is also recorded in the item's terminal record. A different temporal horizon or deterministic budget can produce a different result, so a result belongs to exactly one request identity; a wall-clock setting, a hybrid item's `hybrid.limits.max_solver_time` or a temporal item's `temporal.limits.max_solver_time` (FR-368 "SMT solver budgets"), is outside it. Result identity includes artifacts and results. The in-process form has no request identity and never reuses results, as specified above.
 Unknown contract versions, missing required properties, duplicate keys,
@@ -2161,9 +2146,9 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-98 | A linked Kani bound-code invariant request admits an optional exact checked state-constraint occurrence for preservation only; its initial-state obligation remains unconditional. Its proved and certification-withheld forms preserve that occurrence as one distinct state-constraint scope entry in JSON and display it as a pre-state condition for preservation in text. With no selection the scope omits the entry. The schema refuses malformed selector and entry shapes, duplicate constraint entries and constraint scope on entries outside Kani `operation-contract`; the reader also refuses a claim form other than invariant. The reader refuses a missing, extra or wrong occurrence in scope and a selector whose route, claim form, clause kind, execution point or checked binding fails admission. | Test (TC-431 BP-91, BP-92; TC-218) |
 | FR-331-AC-99 | Admitting the same evaluation-stop, unwind, bound-site or replay record under its linked origin succeeds, while placing it on an inapplicable item or a same-label process origin refuses at the offending cause or member. With zero successful goal checks, an attributable failed goal proceeds to replay, a reached evaluation stop keeps its exact typed payload and checked location, and an otherwise clean cover-only report settles vacuity. In a two-operation fold a later reproduced violation or decisive stop settles the item despite earlier vacuity. The evaluation stop remains distinct from process exhaustion and undefinedness. | Test |
 | FR-331-AC-100 | Linked operation replay uses a canonical body with a separate transcript artifact. Attempted native calls retain replay trust on refutation, parity and non-return. A same-label process origin refuses the trust member on identical result bytes. Proof, no-call replay and pre-call refusal omit trust. A source capture refusal preserves its pre-call phase and variant with no witness, and an exited-without-record variant retains its available exit code. Tool accounting appears only after proof launch. Settling dispositions carry neither generated artifacts nor result-only accounting. | Test |
-| FR-331-AC-101 | A request item omitting `accounting_identity` selects v1; explicit v1 and v2 identities are admitted only when supported. Each result-settled accounting record echoes its item's identity, and two items in one response may use different policies. The reader joins the result to the request by `request_index` and refuses an accounting identity that differs from its request item, an unsupported identity before execution, and a malformed identity before consumption; each effective framed-request identity participates in request identity. In-process requests retain no reusable request identity. Legacy v1 records without the field remain readable. | Test (TC-431) |
-| FR-331-AC-102 | A v1 accounting denial admits the unchanged `projection.retain` charge point and all valid v1 records; it refuses an unknown charge point. A v2 projection-retention denial carries the v2 policy identity and `projection-retention` event descriptor, with exact checked location, denied increment and unchanged paid snapshot; it is not translated to `projection.retain`. A v2 event kind outside the selected closed vocabulary or a counter/setting inconsistent with the event is refused `invalid_result`/`unknown-charge-point`. | Test (TC-431) |
-| FR-331-AC-103 | A mixed-policy response whose v1 and v2 result/accounting pairs join to request items with matching identities is admitted; assigning an accounting record the sibling item's policy is refused. Logical exhaustion preserves the selected identity and no partial value. Physical allocation/backend failure carries a typed error and unchanged paid snapshot, preserves earlier successful grants and is not encoded as a logical accounting denial. | Test (TC-431) |
+| FR-331-AC-101 | The `filament.backend-provider/v2` format uses one accounting mechanism and refuses the former `/v1` format as unknown. Request and outcome contain no policy selector; the manifest does not negotiate accounting policy. | Test (TC-431 BP-103) |
+| FR-331-AC-102 | Logical stops use the new closed event descriptor, stop cause and consumed paid snapshot. A projection-retention denial has exact event, counter, setting and no partial result; unknown event kinds and event/counter/setting inconsistencies refuse before consumption. | Test (TC-431 BP-103) |
+| FR-331-AC-103 | Logical exhaustion preserves the new accounting identity and no partial value. Physical allocation/backend failure retains its existing typed error without inventing a stop or snapshot field; earlier successful grants remain paid and the owner account remains readable. | Test (TC-431 BP-103) |
 
 ## Dependencies
 
