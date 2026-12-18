@@ -48,7 +48,7 @@ fn cases() -> Vec<Value> {
 
 fn outcome_validator() -> jsonschema::Validator {
     let registry = jsonschema::Registry::new()
-        .add("urn:filament:checked-package:v2", parsed(CHECKED_PACKAGE_SCHEMA))
+        .add("urn:filament:checked-package:v3", parsed(CHECKED_PACKAGE_SCHEMA))
         .expect("checked-package schema registers")
         .add("urn:filament:backend-provider:v2", parsed(SCHEMA))
         .expect("backend-provider schema registers")
@@ -357,7 +357,7 @@ fn proof_basis_certification_and_limits_follow_fr_483() {
     assert!(check_limit(&by_id("SH-11")).unwrap() > default_limit(&by_id("SH-11")).unwrap());
     // check.limits.max_cases is a wire member: a count of at least one, on the two kinds only.
     let registry = jsonschema::Registry::new()
-        .add("urn:filament:checked-package:v2", parsed(CHECKED_PACKAGE_SCHEMA))
+        .add("urn:filament:checked-package:v3", parsed(CHECKED_PACKAGE_SCHEMA))
         .unwrap()
         .add("urn:filament:backend-provider:v2", parsed(SCHEMA))
         .unwrap()
@@ -1333,7 +1333,7 @@ fn schema_refuses_a_malformed_contract_counterexample() {
 #[test]
 fn descriptors_for_these_kinds_must_publish_a_positive_max_cases() {
     let registry = jsonschema::Registry::new()
-        .add("urn:filament:checked-package:v2", parsed(CHECKED_PACKAGE_SCHEMA))
+        .add("urn:filament:checked-package:v3", parsed(CHECKED_PACKAGE_SCHEMA))
         .unwrap()
         .add("urn:filament:backend-provider:v2", parsed(SCHEMA))
         .unwrap()
