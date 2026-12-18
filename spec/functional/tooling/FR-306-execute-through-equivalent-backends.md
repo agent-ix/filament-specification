@@ -150,12 +150,31 @@ package. An ABI mismatch is a typed preparation failure before any entry
 begins execution. The backend admits only
 `filament.codegen.aot-translation/v2` and
 `filament.codegen.aot-checkpoints/v2`, and verifies that each carries
-`filament.value.accounting/v2`; the previous format strings are typed unknown
-format refusals before execution.
+`filament.value.accounting/v2`; an unknown format string is a typed refusal
+before execution.
 Repeating AOT generation with the same checked package, selected entries,
 generator and toolchain identity, target, ABI, accounting identity, and
 preparation settings produces byte-identical artifacts and checkpoint
 bindings.
+
+The canonical JSON document `filament.codegen.aot-translation/v2` has root
+members `format`, `binding` and `nodes`. `format` is the exact format identity.
+`binding` contains the ordered checked-package closure, the entry capability
+declaration, the same-run `PackageAbi` and the owner-supplied producer
+identity. The declaration contains the package source identity, selected
+entry, the fixed `filament.value.accounting/v2` identity and the qualified
+capability tuples. Each node contains its closure package index, checked IR
+node, structural node key and ordered source occurrences. Each source
+occurrence contains its package index, original FR-322 source-map index and
+occurrence record.
+
+The canonical JSON document `filament.codegen.aot-checkpoints/v2` has root
+members `format`, `binding` and `sites`; `binding` has the same members and
+values as the translation document. Each site contains an owner-defined
+logical checkpoint-family identity and its package-qualified source
+occurrence. Both formats are defined here as the sole current translation and
+checkpoint document formats; they carry the same fixed accounting identity
+and have no selector field.
 
 ## Acceptance Criteria
 
@@ -172,7 +191,7 @@ bindings.
 | FR-306-AC-9 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-10 | `--engine gpu` and every selector outside `interpreter`, `aot` and `jit` refuse as an unknown argument before any stage; no engine is substituted. A future GPU selector is unavailable until its backend is approved and this requirement is amended. | Test (TC-226) |
 | FR-306-AC-11 | Before emission, the generator reports qualified `(source form, resolved semantic type, operation)` tuples for the fixed accounting identity. It checks each entry and its transitive closure in breadth-first declaration and canonical source-map occurrence order; the first unsupported construct names every applicable tuple axis and exact occurrence and returns a typed per-entry `unsupported` result with no artifact or checkpoint for that entry. A supported sibling still produces its artifact and checkpoint. | Test (TC-226) |
-| FR-306-AC-12 | For identical checked package, entries, generator, toolchain, target, ABI and preparation inputs, repeated AOT generation produces byte-identical artifacts and checkpoint bindings. When `fsl-aot` receives the built artifact from the generator, it compares that artifact's ABI with the same-run `PackageAbi`; an ABI mismatch returns `PrepareFailure::AbiMismatch` before any child invocation. The sole admitted formats are `filament.checked-package/v3`, `filament.codegen.aot-translation/v2` and `filament.codegen.aot-checkpoints/v2`, each carrying only `filament.value.accounting/v2`. The exact prior strings `filament.checked-package/v2`, `filament.codegen.aot-translation/v1` and `filament.codegen.aot-checkpoints/v1` each return a typed unknown-format refusal before admission or execution. A current translation/v2 document carrying `filament.value.accounting/v1` also returns a typed refusal before admission or execution. The capability declaration is covered by the translation format; the request is not serialized. | Test (TC-226) |
+| FR-306-AC-12 | For identical checked package, entries, generator, toolchain, target, ABI and preparation inputs, repeated AOT generation produces byte-identical artifacts and checkpoint bindings. When `fsl-aot` receives the built artifact from the generator, it compares that artifact's ABI with the same-run `PackageAbi`; an ABI mismatch returns `PrepareFailure::AbiMismatch` before any child invocation. The sole admitted formats are `filament.checked-package/v3`, `filament.codegen.aot-translation/v2` and `filament.codegen.aot-checkpoints/v2`, each carrying only `filament.value.accounting/v2`. The exact prior checked-package string `filament.checked-package/v2` returns a typed unknown-format refusal before admission. A current translation/v2 or checkpoint/v2 document carrying `filament.value.accounting/v1` returns a typed refusal before admission or execution. The capability declaration is covered by the translation format; the request is not serialized. | Test (TC-226) |
 | FR-306-AC-13 | Every checkpoint binds the exact FR-322 source occurrence, including transitive callees; one callee occurrence retains its identity across callers and distinct occurrences remain distinct. An unrelated entry returns typed `PreparationError::MissingLoweredEntry`; an occurrence from outside the admitted closure returns typed `PreparationError::PackageCorrespondence`. Each is a whole-preparation refusal before any artifact or checkpoint is emitted. | Test (TC-226) |
 | FR-306-AC-14 | For a supported AOT entry whose logical limit denies the next charge at a generated checkpoint, AOT returns the interpreter's same `incomplete` outcome, typed cause, exact denied event and source occurrence, limit, setting, and unchanged paid snapshot under `filament.value.accounting/v2`. No later checkpoint is charged. | Test (TC-226) |
 | FR-306-AC-15 | Preparation `compile_work_units` or `code_bytes` exhaustion returns `PrepareFailure::Limit`; preparation cancellation returns `PrepareFailure::Cancelled`. Neither produces an artifact or logical evaluation stop. | Test (TC-226) |
