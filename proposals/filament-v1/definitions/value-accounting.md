@@ -185,26 +185,41 @@ Capacity0, Init0, Cross0 (256), Cross1 (144), Finish0.
 
 ### Integer power (provisional schedule proposal)
 
-This integer-power schedule is provisional and is carried into STD-794 review;
-it is not stated as ratified. It uses only the existing `evaluation.span`,
+This integer-power schedule is provisional pending final review on STD-794
+(FSpec PR #1126); that ticket is its ratification authority. It uses only the existing `evaluation.span`,
 `bulk.capacity-grant`, `bulk.compute-grant` and `result-retention` event kinds.
 The span grant covers routine and non-bulk kernel work; those paths add no
 separate W debit.
 
-For integer base `base` and exponent `exponent`, let `b = bits(|base|)` and
-`e = |exponent|`. The initial S grant sets `integer_bits` to
-`power_product_bits(|base|, e)` and `value_occurrences` to 2, with W=0. This
-grant precedes any work grant or allocation, so an oversized result is denied
-before either. The trivial result case `e=0` returns 1; `base=0` and
-`|base|=1` also have no multiply steps. An exponent wider than u64, or overflow
-in checked envelope arithmetic, returns `SizeOverflow` before work or
-allocation.
+For integer base `base` and exponent `exponent`, let `x = |base|` and
+`e = |exponent|`. `power_product_bits(x, e)` is the exact bit length of `x^e`,
+computed without constructing that power. It returns 1 for `e=0`, 0 for
+`x=0, e>0`, and 1 for `x=1, e>0`. For `x=2^q`, it returns checked `q*e+1`.
+Otherwise set `q=floor(log2(x))` and normalize `m=x/2^q` into `[1,2)`. At
+precision `P=64`, initialize `L=floor(m*2^P)` and `U=ceil(m*2^P)`, then
+maintain outward-rounded integer bounds `L <= m^e*2^P <= U` by exponentiation
+by squaring; every fixed-point multiplication rounds the lower product down
+and the upper product up. If `L` and `U` have the same bit length `h`, return
+checked `q*e+h-P`; otherwise double P and refine the bounds. Because
+non-power-of-two `x` cannot yield a power-of-two `x^e`, this refinement
+resolves to one bit length. Precision or arithmetic overflow, or
+an exponent whose magnitude is wider than u64, returns `SizeOverflow` before
+work or allocation.
+
+The initial S grant sets `integer_bits` to `power_product_bits(x,e)` and
+`value_occurrences` to 2, with W=0. This grant precedes any work grant or
+allocation, so an oversized result is denied before either. A result-domain
+membership check applies only when the caller supplies a bounded integer
+domain and the computed value must be checked against it. That optional check
+runs after the value exists and before retention; it raises S to three value
+occurrences. With no bounded result domain, this third occurrence grant is
+omitted.
 
 For a nontrivial exponent, compute `limbs(k) = max(1, ceil(k*b/32))`. Start
 with `k=1`; visit the exponent bits below its top bit from high to low. For
 each bit, first square using operands of `limbs(k) × limbs(k)` and set `k=2k`;
-if that bit is set, then multiply by the base using `limbs(2k) × limbs(1)` and
-set `k=k+1`. For a multiplication with n and m limbs, `A=n+m+1`, `X=n*m`, and
+if that bit is set, multiply by the base using the current `limbs(k) ×
+limbs(1)` and set `k=k+1`. For a multiplication with n and m limbs, `A=n+m+1`, `X=n*m`, and
 additional capacity `C=4A+T` bytes, where `T=0` when `min(n,m)<64`, otherwise
 `T=4*(8*max(n,m)+512)` bytes of Karatsuba scratch.
 

@@ -6,10 +6,123 @@
 
 use filament_specification::VALUE_ACCOUNTING_STOP_VECTORS;
 use ix_trace_rs::trace;
+use num_bigint::BigUint;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
 const DEFINITION: &str = include_str!("../proposals/filament-v1/definitions/value-accounting.md");
+
+fn ceil_div(numerator: u128, denominator: u128) -> u128 {
+    numerator / denominator + u128::from(numerator % denominator != 0)
+}
+
+fn multiply_capacity(n: u128, m: u128) -> (u128, u128, u128) {
+    let a = n + m + 1;
+    let x = n * m;
+    let scratch = if n.min(m) < 64 {
+        0
+    } else {
+        4 * (8 * n.max(m) + 512)
+    };
+    (a, x, 4 * a + scratch)
+}
+
+fn power_reference(base: &BigUint, exponent: u64) -> (u64, u128, u128, bool, u128) {
+    if exponent == 0 {
+        return (1, 0, 0, false, 0);
+    }
+    if base == &BigUint::from(0u8) {
+        return (0, 0, 0, false, 0);
+    }
+    if base == &BigUint::from(1u8) {
+        return (1, 0, 0, false, 0);
+    }
+
+    let b = base.bits();
+    let q = b - 1;
+    let power_of_two = base.to_bytes_le().iter().map(|byte| byte.count_ones()).sum::<u32>() == 1;
+    let integer_bits = if power_of_two {
+        q.checked_mul(exponent).and_then(|bits| bits.checked_add(1)).expect("test exponent does not overflow")
+    } else {
+        let mut precision = 64u64;
+        loop {
+            let scale = BigUint::from(1u8) << precision as usize;
+            let scaled_numerator = base << precision as usize;
+            let shift = q as usize;
+            let lower_base = &scaled_numerator >> shift;
+            let remainder = &scaled_numerator - (&lower_base << shift);
+            let upper_base = if remainder == BigUint::from(0u8) {
+                lower_base.clone()
+            } else {
+                &lower_base + 1u8
+            };
+            let multiply_floor = |left: &BigUint, right: &BigUint| (left * right) >> precision as usize;
+            let multiply_ceil = |left: &BigUint, right: &BigUint| {
+                let product = left * right;
+                let quotient = &product >> precision as usize;
+                if (&quotient << precision as usize) == product {
+                    quotient
+                } else {
+                    quotient + 1u8
+                }
+            };
+            let mut result_lower = scale.clone();
+            let mut result_upper = scale.clone();
+            let mut factor_lower = lower_base;
+            let mut factor_upper = upper_base;
+            let mut remaining = exponent;
+            while remaining != 0 {
+                if remaining & 1 == 1 {
+                    result_lower = multiply_floor(&result_lower, &factor_lower);
+                    result_upper = multiply_ceil(&result_upper, &factor_upper);
+                }
+                remaining >>= 1;
+                if remaining != 0 {
+                    factor_lower = multiply_floor(&factor_lower, &factor_lower);
+                    factor_upper = multiply_ceil(&factor_upper, &factor_upper);
+                }
+            }
+            if result_lower.bits() == result_upper.bits() {
+                let h = result_lower.bits();
+                break q * exponent + h - precision;
+            }
+            precision = precision.checked_mul(2).expect("test precision does not overflow");
+        }
+    };
+
+    let mut updates = 0u128;
+    let mut total_capacity = 0u128;
+    let mut steps = Vec::new();
+    let mut k = 1u128;
+    let top = 63 - exponent.leading_zeros() as usize;
+    for bit in (0..top).rev() {
+        let n = ceil_div(k * b as u128, 32).max(1);
+        steps.push((n, n));
+        let (a, x, c) = multiply_capacity(n, n);
+        updates += 2 * a + x;
+        total_capacity += c;
+        k *= 2;
+        if (exponent >> bit) & 1 == 1 {
+            let n = ceil_div(k * b as u128, 32).max(1);
+            let m = ceil_div(b as u128, 32).max(1);
+            steps.push((n, m));
+            let (a, x, c) = multiply_capacity(n, m);
+            updates += 2 * a + x;
+            total_capacity += c;
+            k += 1;
+        }
+    }
+    let bulk = updates > 256 || total_capacity > 512;
+    let work = if bulk {
+        steps.iter().map(|(n, m)| {
+            let (a, x, c) = multiply_capacity(*n, *m);
+            ceil_div(c, 512) + ceil_div(a, 256) + ceil_div(x, 256) + ceil_div(a, 256)
+        }).sum()
+    } else {
+        0
+    };
+    (integer_bits, updates, total_capacity, bulk, work)
+}
 
 #[trace("TC-233", "FR-272-AC-10")]
 #[test]
@@ -213,6 +326,7 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     )
     .expect("published v2 accounting definition");
     let definition = std::str::from_utf8(definition).expect("UTF-8 definition");
+    let normalized_definition = definition.split_whitespace().collect::<Vec<_>>().join(" ");
     assert!(definition.contains("Definition identity: `filament.value.accounting/v2`."));
     assert!(definition.contains("Consumers do not select or infer a policy"));
 
@@ -230,9 +344,35 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     assert_eq!(vectors["definition"], "filament.value.accounting/v2");
     let power = &vectors["integer_power_provisional"];
     assert!(definition.contains("### Integer power (provisional schedule proposal)"));
-    assert!(definition.contains("power_product_bits(|base|, e)"));
+    assert!(normalized_definition.contains("STD-794 (FSpec PR #1126)"));
+    assert!(definition.contains("power_product_bits(x,e)"));
+    for formula in [
+        "returns 1 for `e=0`, 0 for `x=0, e>0`, and 1 for `x=1, e>0`",
+        "For `x=2^q`, it returns checked `q*e+1`",
+        "precision `P=64`",
+        "initialize `L=floor(m*2^P)` and `U=ceil(m*2^P)`",
+        "double P and refine the bounds",
+        "returns `SizeOverflow` before work or allocation",
+        "ceil(k*b/32)",
+        "`A=n+m+1`, `X=n*m`",
+        "`C=4A+T` bytes",
+        "`T=0` when `min(n,m)<64`",
+        "`T=4*(8*max(n,m)+512)` bytes",
+        "updates are at most 256 and capacity is at most 512 bytes",
+        "count this capacity grant once",
+        "`ceil(C/512)` W",
+        "`ceil(A/256)` W",
+        "`ceil(X/256)` W",
+        "do not separately charge `ceil(sum(C)/512)`",
+        "bounded integer domain",
+        "before retention",
+    ] {
+        assert!(normalized_definition.contains(formula), "power formula includes {formula}");
+    }
     assert_eq!(power["status"], "provisional-not-ratified");
-    assert_eq!(power["post_value"]["optional_S"], "value_occurrences=3");
+    assert_eq!(power["ratification_authority"], "STD-794 in FSpec PR #1126; proposal remains provisional until its final review approves it");
+    assert_eq!(power["post_value"]["optional_S"]["counter"], "value_occurrences");
+    assert_eq!(power["post_value"]["optional_S"]["attempted"], "3");
     assert_eq!(power["post_value"]["result_retention_R"], "1");
     assert_eq!(power["post_value"]["result_retention_W"], "0");
     assert_eq!(
@@ -436,7 +576,7 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
     assert_eq!(
         power["pre_kernel"]["S"],
         json!([
-            "integer_bits=power_product_bits(|base|, |exponent|)",
+            "integer_bits=power_product_bits(x,e)",
             "value_occurrences=2"
         ])
     );
@@ -445,7 +585,8 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
         power["pre_kernel"]["size_denial_precedes_work_and_allocation"],
         true
     );
-    assert_eq!(power["post_value"]["optional_S"], "value_occurrences=3");
+    assert_eq!(power["post_value"]["optional_S"]["counter"], "value_occurrences");
+    assert_eq!(power["post_value"]["optional_S"]["trigger"], "only when a supplied bounded integer result domain requires membership validation");
     assert_eq!(power["post_value"]["result_retention_R"], "1");
     assert_eq!(power["post_value"]["result_retention_W"], "0");
     assert_eq!(
@@ -484,15 +625,140 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
             "IP-BASE32-E45-LARGE-SIZE",
             "IP-BASE32-E128-PHASES",
             "IP-BASE192-E4-ORDINARY-BOUNDARY",
+            "IP-BASE32-E2-BOUNDED-DOMAIN-2-OF-3",
             "IP-BASE30-E19-BULK-BOUNDARY",
             "IP-BASE32-E45-SIZE-DENIAL-BEFORE-WORK",
             "IP-EXPONENT-WIDER-THAN-U64-SIZE-OVERFLOW",
             "IP-BASE32-E128-CANCEL-AT-ENTRY",
         ])
     );
-    assert_eq!(power_by_id.len(), 9);
+    assert_eq!(power_by_id.len(), 10);
     let case = |id: &str| power_by_id[id];
     let expected = |id: &str| case(id)["expected"].clone();
+    for row in power_cases {
+        let id = row["id"].as_str().expect("power vector id");
+        let exponent_text = row["exponent"].as_str().expect("power exponent");
+        let Ok(exponent) = exponent_text.parse::<u64>() else {
+            assert_eq!(expected(id)["status"], "SizeOverflow");
+            continue;
+        };
+        let base = row["base"]
+            .as_str()
+            .expect("power base")
+            .parse::<BigUint>()
+            .expect("decimal integer base");
+        let (bits, updates, _capacity, bulk, work) = power_reference(&base, exponent);
+        let result = expected(id);
+        if result.get("updates").is_some() {
+            assert_eq!(result["updates"], updates.to_string(), "{id} updates");
+        }
+        if result.get("bulk").is_some() {
+            assert_eq!(result["bulk"], bulk, "{id} bulk threshold");
+        }
+        if result.get("work_units").is_some() {
+            assert_eq!(result["work_units"], work.to_string(), "{id} phase grants");
+        }
+        if result.get("integer_bits").is_some() {
+            assert_eq!(result["integer_bits"], bits.to_string(), "{id} result bits");
+        }
+        if result.get("stop").is_some() && id == "IP-BASE32-E45-SIZE-DENIAL-BEFORE-WORK" {
+            assert_eq!(result["stop"]["attempted"], bits.to_string(), "{id} S request");
+            assert_eq!(result["stop"]["paid_snapshot"]["work_units"], "0");
+        }
+        if id == "IP-BASE32-E2-BOUNDED-DOMAIN-2-OF-3" {
+            let domain = &row["bounded_result_domain"];
+            let value = base.pow(exponent as u32);
+            assert!(value >= domain["minimum"].as_str().unwrap().parse().unwrap());
+            assert!(value <= domain["maximum"].as_str().unwrap().parse().unwrap());
+            assert_eq!(bits, 64);
+            assert_eq!(result["optional_S"]["attempted"], "3");
+            assert_eq!(result["stop"]["event"]["ordinal"], "1");
+            assert_eq!(result["stop"]["event"]["kind_ordinal"], "1");
+            assert_eq!(result["stop"]["paid_snapshot"]["value_occurrences"], "2");
+            assert_eq!(result["stop"]["paid_snapshot"]["integer_bits"], "64");
+            assert_eq!(result["stop"]["paid_snapshot"], json!({
+                "integer_bits":"64", "decimal_digits":"0", "scale_expansion":"0",
+                "text_input_bytes":"0", "text_scalars":"0", "normalized_scalars":"0",
+                "unit_edges":"0", "value_occurrences":"2", "work_units":"1",
+                "result_units":"0", "projection_bytes":"0"
+            }));
+            let stop_members: BTreeSet<_> = result["stop"]
+                .as_object()
+                .unwrap()
+                .keys()
+                .map(String::as_str)
+                .collect();
+            assert_eq!(stop_members, BTreeSet::from([
+                "accounting_identity", "cause", "counter", "configured_bound", "setting",
+                "consumed", "next_charge", "attempted", "event", "paid_snapshot"
+            ]));
+        }
+        if id == "IP-BASE32-E128-PHASES" {
+            assert!(bulk);
+            assert_eq!(work, 55);
+            let (a, x, c) = multiply_capacity(64, 64);
+            assert_eq!((a, x, c), (129, 4096, 4612));
+            assert_eq!(
+                ceil_div(c, 512) + ceil_div(a, 256) + ceil_div(x, 256) + ceil_div(a, 256),
+                28
+            );
+        }
+        if id == "IP-BASE32-E45-SIZE-DENIAL-BEFORE-WORK" {
+            let stop = &result["stop"];
+            assert_eq!(stop["accounting_identity"], "filament.value.accounting/v2");
+            assert_eq!(stop["cause"], "limit-denied");
+            assert_eq!(stop["counter"], "integer_bits");
+            assert_eq!(stop["configured_bound"], "1439");
+            assert_eq!(stop["setting"], "accounting.integer_bits");
+            assert_eq!(stop["consumed"], "0");
+            assert_eq!(stop["next_charge"], "1440");
+            assert_eq!(stop["attempted"], "1440");
+            assert_eq!(stop["event"], json!({"kind":"evaluation.span", "ordinal":"0", "kind_ordinal":"0", "location":"/body/integer-power"}));
+            assert_eq!(stop["paid_snapshot"], json!({
+                "integer_bits":"0", "decimal_digits":"0", "scale_expansion":"0",
+                "text_input_bytes":"0", "text_scalars":"0", "normalized_scalars":"0",
+                "unit_edges":"0", "value_occurrences":"0", "work_units":"0",
+                "result_units":"0", "projection_bytes":"0"
+            }));
+            assert!(!result["allocation_started"].as_bool().unwrap());
+            let stop_members: BTreeSet<_> = stop
+                .as_object()
+                .unwrap()
+                .keys()
+                .map(String::as_str)
+                .collect();
+            assert_eq!(stop_members, BTreeSet::from([
+                "accounting_identity", "cause", "counter", "configured_bound", "setting",
+                "consumed", "next_charge", "attempted", "event", "paid_snapshot"
+            ]));
+        }
+        if id == "IP-BASE32-E128-CANCEL-AT-ENTRY" {
+            let stop = &result["stop"];
+            assert_eq!(row["granted_event_prefix"]["event_count"], "55");
+            assert_eq!(stop["accounting_identity"], "filament.value.accounting/v2");
+            assert_eq!(stop["cause"], "cancelled");
+            assert_eq!(stop["limit"], "55");
+            assert_eq!(stop["consumed"], "55");
+            assert_eq!(stop["event"]["ordinal"], "55");
+            assert_eq!(stop["event"], json!({"kind":"evaluation.span", "ordinal":"55", "kind_ordinal":"0", "location":"/body/integer-power/kernel"}));
+            assert_eq!(stop["paid_snapshot"], json!({
+                "integer_bits":"0", "decimal_digits":"0", "scale_expansion":"0",
+                "text_input_bytes":"0", "text_scalars":"0", "normalized_scalars":"0",
+                "unit_edges":"0", "value_occurrences":"2", "work_units":"55",
+                "result_units":"0", "projection_bytes":"0"
+            }));
+            assert_eq!(stop["limit"], stop["consumed"]);
+            let stop_members: BTreeSet<_> = stop
+                .as_object()
+                .unwrap()
+                .keys()
+                .map(String::as_str)
+                .collect();
+            assert_eq!(stop_members, BTreeSet::from([
+                "accounting_identity", "cause", "limit", "consumed", "event", "paid_snapshot"
+            ]));
+        }
+    }
     assert_eq!(case("IP-BASE32-E18-ORDINARY")["base"], "4294967295");
     assert_eq!(case("IP-BASE32-E18-ORDINARY")["exponent"], "18");
     assert_eq!(expected("IP-BASE32-E18-ORDINARY")["updates"], "202");
@@ -536,7 +802,7 @@ fn v2_accounting_vectors_preserve_counter_identity_and_stop_boundaries() {
         case("IP-BASE32-E45-SIZE-DENIAL-BEFORE-WORK")["exponent"],
         "45"
     );
-    assert_eq!(denial["attempted_integer_bits"], "1440");
+    assert_eq!(denial["stop"]["attempted"], "1440");
     assert_eq!(denial["work_units_committed"], "0");
     assert_eq!(denial["allocation_started"], false);
     assert_eq!(

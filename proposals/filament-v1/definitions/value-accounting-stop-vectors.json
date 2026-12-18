@@ -71,11 +71,12 @@
   ],
   "integer_power_provisional": {
     "status": "provisional-not-ratified",
+    "ratification_authority": "STD-794 in FSpec PR #1126; proposal remains provisional until its final review approves it",
     "contract": "Integer power schedule proposal for STD-794 review; it adds no event kind.",
     "independence": "Worked values are hand-derived from the provisional formula, not generated from an implementation under test.",
     "events": ["evaluation.span", "bulk.capacity-grant", "bulk.compute-grant", "result-retention"],
-    "pre_kernel": {"S": ["integer_bits=power_product_bits(|base|, |exponent|)", "value_occurrences=2"], "work_units": "0", "size_denial_precedes_work_and_allocation": true},
-    "post_value": {"optional_S": "value_occurrences=3", "result_retention_R": "1", "result_retention_W": "0"},
+    "pre_kernel": {"S": ["integer_bits=power_product_bits(x,e)", "value_occurrences=2"], "work_units": "0", "size_denial_precedes_work_and_allocation": true},
+    "post_value": {"optional_S": {"counter": "value_occurrences", "attempted": "3", "trigger": "only when a supplied bounded integer result domain requires membership validation", "order": "after the result exists and before result retention", "omitted_when": "no bounded result domain is supplied"}, "result_retention_R": "1", "result_retention_W": "0"},
     "cases": [
       {
         "id": "IP-BASE32-E18-ORDINARY",
@@ -122,6 +123,18 @@
         "expected": {"updates": "256", "bulk": false, "work_units": "0"}
       },
       {
+        "id": "IP-BASE32-E2-BOUNDED-DOMAIN-2-OF-3",
+        "base": "4294967295",
+        "exponent": "2",
+        "bounded_result_domain": {"minimum": "0", "maximum": "18446744073709551615"},
+        "limits_override": {"value_occurrences": "2"},
+        "events": [
+          {"event": "evaluation.span", "location": "/body/integer-power", "delta": {"integer_bits": "64", "value_occurrences": "2", "work_units": "1"}},
+          {"event": "evaluation.span", "location": "/body/integer-power/result-domain", "delta": {"value_occurrences": "1"}}
+        ],
+        "expected": {"status": "incomplete", "integer_bits": "64", "bounded_domain_membership": true, "optional_S": {"counter": "value_occurrences", "configured_bound": "2", "consumed": "2", "next_charge": "1", "attempted": "3"}, "stop": {"accounting_identity": "filament.value.accounting/v2", "cause": "limit-denied", "counter": "value_occurrences", "configured_bound": "2", "setting": "accounting.value_occurrences", "consumed": "2", "next_charge": "1", "attempted": "3", "event": {"kind": "evaluation.span", "ordinal": "1", "kind_ordinal": "1", "location": "/body/integer-power/result-domain"}, "paid_snapshot": {"integer_bits": "64", "decimal_digits": "0", "scale_expansion": "0", "text_input_bytes": "0", "text_scalars": "0", "normalized_scalars": "0", "unit_edges": "0", "value_occurrences": "2", "work_units": "1", "result_units": "0", "projection_bytes": "0"}}}
+      },
+      {
         "id": "IP-BASE30-E19-BULK-BOUNDARY",
         "base": "1073741823",
         "exponent": "19",
@@ -133,7 +146,8 @@
         "base": "4294967295",
         "exponent": "45",
         "limits_override": {"integer_bits": "1439", "work_units": "0"},
-        "expected": {"status": "size-denied", "attempted_integer_bits": "1440", "work_units_committed": "0", "allocation_started": false, "reason": "S grant precedes work and allocation"}
+        "events": [{"event": "evaluation.span", "location": "/body/integer-power", "delta": {"integer_bits": "1440", "value_occurrences": "2"}}],
+        "expected": {"status": "incomplete", "stop": {"accounting_identity": "filament.value.accounting/v2", "cause": "limit-denied", "counter": "integer_bits", "configured_bound": "1439", "setting": "accounting.integer_bits", "consumed": "0", "next_charge": "1440", "attempted": "1440", "event": {"kind": "evaluation.span", "ordinal": "0", "kind_ordinal": "0", "location": "/body/integer-power"}, "paid_snapshot": {"integer_bits": "0", "decimal_digits": "0", "scale_expansion": "0", "text_input_bytes": "0", "text_scalars": "0", "normalized_scalars": "0", "unit_edges": "0", "value_occurrences": "0", "work_units": "0", "result_units": "0", "projection_bytes": "0"}}, "work_units_committed": "0", "allocation_started": false, "reason": "initial S grant precedes work and allocation"}
       },
       {
         "id": "IP-EXPONENT-WIDER-THAN-U64-SIZE-OVERFLOW",
@@ -145,7 +159,9 @@
         "id": "IP-BASE32-E128-CANCEL-AT-ENTRY",
         "base": "4294967295",
         "exponent": "128",
-        "expected": {"status": "cancelled", "bulk_work_units_already_paid": "55", "kernel_primitives_completed": "0", "paid_work_units_retained": "55", "synthetic_debit": "0"}
+        "cancel_after_grant": "all per-step bulk grants, at kernel entry",
+        "granted_event_prefix": {"event_count": "55", "work_units": "55", "each_event_is_one_bulk_phase_block": true},
+        "expected": {"status": "cancelled", "bulk_work_units_already_paid": "55", "kernel_primitives_completed": "0", "paid_work_units_retained": "55", "synthetic_debit": "0", "stop": {"accounting_identity": "filament.value.accounting/v2", "cause": "cancelled", "limit": "55", "consumed": "55", "event": {"kind": "evaluation.span", "ordinal": "55", "kind_ordinal": "0", "location": "/body/integer-power/kernel"}, "paid_snapshot": {"integer_bits": "0", "decimal_digits": "0", "scale_expansion": "0", "text_input_bytes": "0", "text_scalars": "0", "normalized_scalars": "0", "unit_edges": "0", "value_occurrences": "2", "work_units": "55", "result_units": "0", "projection_bytes": "0"}}}
       }
     ]
   }
