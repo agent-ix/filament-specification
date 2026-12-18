@@ -639,7 +639,7 @@
       "outcome": "admitted",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -1314,7 +1314,7 @@
       "outcome": "admitted",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -1866,7 +1866,7 @@
       "locus": "/semantic_graph/nodes/6",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -2542,7 +2542,7 @@
       "locus": "/semantic_graph/nodes/5",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -3093,7 +3093,7 @@
       "outcome": "admitted",
       "convert_nodes": 1,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -4222,7 +4222,7 @@
       "locus": "/semantic_graph/nodes/10/body/arguments/1",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -5215,7 +5215,7 @@
       "locus": "/semantic_graph/nodes/10/body/arguments/1",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -6208,7 +6208,7 @@
       "locus": "/semantic_graph/nodes/10",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -7353,7 +7353,7 @@
       "outcome": "admitted",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -8963,7 +8963,7 @@
       "outcome": "admitted",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -10027,7 +10027,7 @@
       "outcome": "admitted",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -10817,7 +10817,7 @@
       "locus": "/semantic_graph/nodes/13",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -12428,7 +12428,7 @@
       "locus": "/semantic_graph/nodes/9",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -13508,7 +13508,7 @@
       "outcome": "admitted",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -14587,7 +14587,7 @@
       "outcome": "refused:ill_typed/operator-ineligible",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -15800,7 +15800,7 @@
       "outcome": "admitted",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -17410,7 +17410,7 @@
       "outcome": "admitted",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -18849,7 +18849,7 @@
       "locus": "/semantic_graph/nodes/13",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -20460,7 +20460,7 @@
       "locus": "/semantic_graph/nodes/10/body/arguments/1",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -21548,7 +21548,7 @@
       "outcome": "admitted",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -22470,7 +22470,7 @@
       "outcome": "refused:ill_typed/operator-ineligible",
       "convert_nodes": 0,
       "package": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",

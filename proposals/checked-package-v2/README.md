@@ -9,7 +9,7 @@ structures, but any external consumer receives only the contract.
 
 - `schema.json` defines the closed `filament.checked-package/v3` wire shape.
 - Every package carries the fixed root
-  `accounting_policy: filament.value.accounting/v2` binding. It is required
+  `accounting_identity: filament.value.accounting/v2` binding. It is required
   and never selects or negotiates accounting; `filament.checked-package/v2`
   remains unknown.
 - Operand references (FR-322 "Operand index segments"): every node id held

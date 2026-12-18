@@ -7,14 +7,14 @@
       "outcome": "refused:unknown_contract_version"
     },
     {
-      "id": "missing-accounting-policy",
-      "pointer": "/accounting_policy",
+      "id": "missing-accounting-identity",
+      "pointer": "/accounting_identity",
       "remove": true,
       "outcome": "refused:malformed_wire"
     },
     {
-      "id": "foreign-accounting-policy",
-      "pointer": "/accounting_policy",
+      "id": "foreign-accounting-identity",
+      "pointer": "/accounting_identity",
       "replacement": "filament.value.accounting/v1",
       "outcome": "refused:malformed_wire"
     },

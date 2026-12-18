@@ -39,7 +39,10 @@ each invocation; no result is cached or reused between invocations.
 ## Inputs
 
 A checked package, the selected entries, arguments, objects and accounting
-limits, the selected execution backend and its preparation limits.
+limits, the selected execution backend and its preparation limits. The package
+carries the required fixed `accounting_identity`; each backend consumes that
+same identity and limits, without selecting or defaulting another accounting
+contract.
 
 ## Outputs
 
@@ -96,7 +99,7 @@ emits nothing (FR-331-AC-2).
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-306-AC-1 | The AOT and JIT backends return the interpreter's outcome, typed cause, location, loss records and `incomplete` charge point for every entry of the conformance corpus and of generated programs, and the outcome names no backend. | Test (TC-226) |
+| FR-306-AC-1 | The AOT and JIT backends return the interpreter's outcome, typed cause, location, loss records and `incomplete` charge point for every entry of the conformance corpus and of generated programs, consume the package's same fixed `accounting_identity` and limits, and the outcome names no backend. | Test (TC-226) |
 | FR-306-AC-2 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-3 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-4 | `--engine` outside `interpreter`, `aot` and `jit` refuses as an unknown argument (exit 20); a named backend the binary does not link refuses before any stage as unsupported (exit 21); an entry a backend cannot translate settles `unsupported` for that entry only, and no backend substitutes another. | Test (TC-226) |

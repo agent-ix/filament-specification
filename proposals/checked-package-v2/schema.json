@@ -4,7 +4,7 @@
   "title": "I04 CheckedPackageArtifactV3",
   "type": "object",
   "required": [
-    "accounting_policy",
+    "accounting_identity",
     "contract_version",
     "name",
     "lock",
@@ -14,7 +14,7 @@
     "diagnostics"
   ],
   "properties": {
-    "accounting_policy": {
+    "accounting_identity": {
       "const": "filament.value.accounting/v2"
     },
     "contract_version": {

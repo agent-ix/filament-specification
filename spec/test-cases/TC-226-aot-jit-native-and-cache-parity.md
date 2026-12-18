@@ -19,7 +19,7 @@ Compares AOT and JIT runs with the interpreter. Planned.
 
 | Row | Input | Expected | AC |
 | --- | --- | --- | --- |
-| EB-01 | Every entry of the conformance corpus and of generated programs through the interpreter, AOT and JIT, including undefined, refused and budget-exhausted runs | Each backend returns the interpreter's outcome, typed cause, location, loss records and `incomplete` charge point, and no outcome names a backend | FR-306-AC-1 |
+| EB-01 | Every entry of the conformance corpus and of generated programs through the interpreter, AOT and JIT, including undefined, refused and budget-exhausted runs | Each backend consumes the checked package's same fixed `accounting_identity` and limits, returns the interpreter's outcome, typed cause, location, loss records and `incomplete` charge point, and no outcome names a backend | FR-306-AC-1 |
 | EB-02 | Withdrawn: it existed only for the result cache, which is removed | Withdrawn | FR-306-AC-2 |
 | EB-03 | Withdrawn: it existed only for the result cache, which is removed | Withdrawn | FR-306-AC-3 |
 | EB-04 | `--engine fast` and `--engine gpu`; `--engine jit` on a binary that does not link the JIT; an entry the JIT cannot translate | Each unknown selector exits `20` before any stage; an unavailable linked selector exits `21` before any stage; that entry settles `unsupported` and the interpreter is not run in its place. No GPU selector is accepted until FR-306 is amended after backend approval. | FR-306-AC-4, FR-306-AC-12 |

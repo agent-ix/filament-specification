@@ -13,24 +13,25 @@ relationships:
 ## Description
 
 Verify that checked-package/v3 binds to the one accounting mechanism through
-its fixed root `accounting_policy` value. The prior format string is unknown.
+its fixed root `accounting_identity` value. The prior format string is unknown.
 
 ## Test Procedure
 
 Validate a complete checked-package/v3 fixture with the updated schema. Remove
-the root `accounting_policy` member and replace its value with
+the root `accounting_identity` member and replace its value with
 `filament.value.accounting/v1` in separate copies. Change only
 `contract_version` to the prior format string in another copy. Finally,
-change an existing `lock.profile_selections.items` entry to role
-`execution_accounting` with the accounting definition. Keep every other member
-equal in each case.
+add the former root member `accounting_policy` in another copy, and change an
+existing `lock.profile_selections.items` entry to role `execution_accounting`
+with the accounting definition. Keep every other member equal in each case.
 
 ## Expected Results
 
 | Case | Expected result |
 | --- | --- |
 | `filament.checked-package/v3` complete fixture | Admitted under the new accounting format. |
-| Missing or foreign root `accounting_policy` | Refused by the fixed schema binding. |
+| Missing or foreign root `accounting_identity` | Refused by the fixed schema binding. |
+| Former root member `accounting_policy` | Refused; it is not an alias. |
 | Prior checked-package format string | Refused as an unknown format. |
 | `execution_accounting` in `lock.profile_selections.items` | Refused by the closed schema; the format itself identifies the one accounting. |
 

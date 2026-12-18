@@ -25,7 +25,7 @@ fn native_runtime_v2_has_one_closed_accounting_format() {
     );
     assert_eq!(positive["contract_version"], "filament.native-runtime/v2");
     assert_eq!(
-        positive["package"]["accounting_policy"],
+        positive["package"]["accounting_identity"],
         "filament.value.accounting/v2"
     );
     assert_eq!(
@@ -48,7 +48,7 @@ fn native_runtime_v2_has_one_closed_accounting_format() {
     no_binding["package"]
         .as_object_mut()
         .unwrap()
-        .remove("accounting_policy");
+        .remove("accounting_identity");
     assert!(
         !validator.is_valid(&no_binding),
         "package binding is required"

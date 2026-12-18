@@ -176,7 +176,7 @@ requirements.
 
 | Field | Type | Multiplicity | Constraints |
 |---|---|---|---|
-| accounting_policy | String | 1..1 | Exactly `filament.value.accounting/v2`; fixed binding, not a selector. |
+| accounting_identity | String | 1..1 | Exactly `filament.value.accounting/v2`; fixed binding to the sole accounting identity. |
 | contract_version | String | 1..1 |  |
 | name | String | 1..1 |  |
 | lock | JsonObject | 1..1 |  |
@@ -206,7 +206,7 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 
 | Field | Derivation note |
 |---|---|
-| accounting_policy | Exactly `filament.value.accounting/v2`; required root binding to the sole accounting contract, never a policy selector. |
+| accounting_identity | Exactly `filament.value.accounting/v2`; required root binding to the sole accounting contract. |
 | contract_version | exactly `filament.checked-package/v3` |
 | name | non-empty package identity; equal only when UTF-8 bytes are equal |
 | lock | source-document, edition, ordered semantic, assurance and composition profile selections, dependency and required-feature identities; entries are `{authority, identity}` |
@@ -231,9 +231,8 @@ Type and Multiplicity above were derived from the retained text below. Where tha
 | diagnostics | catalog-qualified, stage-qualified typed causes with exact loci; type and multiplicity not stated in source; see Field sources |
 
 
-- `accounting_policy` — exactly `filament.value.accounting/v2`; this required
-  root value binds the package to the single accounting contract and is never
-  interpreted as a selector.
+- `accounting_identity` — exactly `filament.value.accounting/v2`; this required
+  root value binds the package to the single accounting contract.
 - `contract_version` — exactly `filament.checked-package/v3`, the document-type
   tag that tells a checked package apart from every other document.
 - `name` — the package identity: a non-empty string, the library identity an
@@ -280,8 +279,8 @@ Type and Multiplicity above were derived from the retained text below. Where tha
   retains its own governing `DefinitionRef`, including when its profile
   requires no clock row ("Control temporal-profile selection" below).
   The package format is `filament.checked-package/v3`. Its fixed root
-  `accounting_policy` value `filament.value.accounting/v2` binds the package to
-  the single accounting mechanism; it is never a selector. No
+  `accounting_identity` value `filament.value.accounting/v2` binds the package to
+  the single accounting mechanism. No
   `execution_accounting` lock row selects accounting. The old
   `/v2` format string is unknown. The existing schema path
   `proposals/checked-package-v2/schema.json` publishes the revised `/v3`
@@ -8195,7 +8194,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-677 | The required census accounts for every admitted population of a standalone temporal clause or a state constraint at its exact occurrence and distinguishes finite from unbounded declarations. Deleting a population from the census, deleting the census group, or removing a required bound link while keeping its finite declaration refuses. Changing a census declaration to unbounded in every occurrence and removing its links admits when all other joins hold, recording a different package contract. An invariant and a constraint with equal conditions have separate bound groups and authority. The constraint has no FR-825 requirement record. | Test |
 | FR-322-AC-682 | For a state constraint anchored at `Base`, declare four populations: one over `Base`, one over its subtype `Child`, a mixed population over `EarlierUnrelated` and sibling `Other`, and one over `EarlierUnrelated` alone. Give the first two populations maximum one and leave the other two unbounded. In the mixed population, `EarlierUnrelated` has the smallest original member identity and only `Other` covers a concrete type `Both` that conforms to `Base`. For a condition with no population reads, the admitted census has exactly the two finite populations and the mixed population, with their original model and population identities and maxima in declaration-key order. Omitting any of the three refuses at the applicable `domains` list. The `bounds` list is empty. When the admitted condition also walks or names the population over `EarlierUnrelated` alone, the census includes it once under the same ordering rule and the `bounds` list remains empty. | Test |
 | FR-322-AC-683 | The state-constraint bound-link vector below admits an anchor-only finite entry without a link and a condition-read finite entry with a link. It refuses an extra anchor-only link, a missing condition-read link, and conflicting maxima for the same original population pair at the specified member or list. | Test |
-| FR-322-AC-684 | The sole `filament.checked-package/v3` schema requires root `accounting_policy` equal to `filament.value.accounting/v2`; a missing or foreign fixed binding and an item of `lock.profile_selections` with role `execution_accounting` are rejected. The prior `/v2` contract string is unknown, with no fallback. The root value binds the package to the single accounting contract. | Test (TC-2130) |
+| FR-322-AC-684 | The sole `filament.checked-package/v3` schema requires root `accounting_identity` equal to `filament.value.accounting/v2`; a missing or foreign fixed binding, including `filament.value.accounting/v1`, the former root member `accounting_policy`, and an item of `lock.profile_selections` with role `execution_accounting` are rejected. The prior `filament.checked-package/v2` contract string is unknown, with no fallback. The root value binds the package to the single accounting contract. | Test (TC-2130) |
 | FR-322-AC-678 | With distinct emitting-unit and selected-model identities, all admitted executable candidate body and guard handles receive their checker name, including a body with no terms. The typed read gives the selected body or guard's original location, and base and override produce different results. Deleting all term rows of a body or guard with terms refuses at `/checked_term_data/body_locations` and names the handle and its independently stored name. Wrong handles, swapped names, extra rows and duplicate term keys refuse. A foreign body reaches an emitting-package application twice and shares it with another function. All three visits require distinct rows and retain their owners' ranks and paths. A dependency listed beside that edge and a reference to an application with a third package key each contribute no visit to that body. Removing an eligible visit refuses even with the excluded dependencies present. | Test |
 | FR-322-AC-679 | In the two-variable `Braking` model, the source and package reads return the same node, role, ordinal and construct region for each rational-zero use in `Moving`'s invariant and rate of `a`, the guard and first reset value of its sole authored transition, and `Stopped`'s invariant and both rates. The ordinals are distinct within each construct and increase in the listed slot order. | Test |
 | FR-322-AC-680 | Remove the highest-ordinal rational-zero occurrence of that `Braking` package from both the node's occurrences and the source map. With the remaining occurrence keys still valid, the selected hybrid read refuses with `hybrid-occurrence-count` for the rational-zero node in `Stopped`, expected three and observed two. | Test |

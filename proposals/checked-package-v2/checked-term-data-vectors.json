@@ -4975,7 +4975,7 @@
     ],
     "packages": {
       "f": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -8992,7 +8992,7 @@
         ]
       },
       "h": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -12813,7 +12813,7 @@
         ]
       },
       "record": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -17045,7 +17045,7 @@
         ]
       },
       "tuple": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",
@@ -21261,7 +21261,7 @@
         ]
       },
       "shared_parents": {
-        "accounting_policy": "filament.value.accounting/v2",
+        "accounting_identity": "filament.value.accounting/v2",
         "capability_report": [
           {
             "disposition": "available",

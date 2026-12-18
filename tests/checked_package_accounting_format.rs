@@ -18,7 +18,7 @@ fn checked_package_uses_one_accounting_format_without_policy_selection() {
         "filament.checked-package/v3"
     );
     assert_eq!(
-        schema["properties"]["accounting_policy"]["const"],
+        schema["properties"]["accounting_identity"]["const"],
         "filament.value.accounting/v2"
     );
 
@@ -32,7 +32,10 @@ fn checked_package_uses_one_accounting_format_without_policy_selection() {
         "fixed accounting binding is admitted"
     );
     let mut missing = fixture.clone();
-    missing.as_object_mut().unwrap().remove("accounting_policy");
+    missing
+        .as_object_mut()
+        .unwrap()
+        .remove("accounting_identity");
     assert!(
         !package_schema.is_valid(&missing),
         "missing root binding is refused"
@@ -42,12 +45,18 @@ fn checked_package_uses_one_accounting_format_without_policy_selection() {
         "filament.value.accounting/v3",
     ] {
         let mut mismatch = fixture.clone();
-        mismatch["accounting_policy"] = json!(foreign);
+        mismatch["accounting_identity"] = json!(foreign);
         assert!(
             !package_schema.is_valid(&mismatch),
             "foreign binding {foreign} is refused"
         );
     }
+    let mut obsolete_member = fixture.clone();
+    obsolete_member["accounting_policy"] = json!("filament.value.accounting/v2");
+    assert!(
+        !package_schema.is_valid(&obsolete_member),
+        "the former root member is not an alias"
+    );
 
     let version = validator_for(&schema["properties"]["contract_version"])
         .expect("contract version validator compiles");

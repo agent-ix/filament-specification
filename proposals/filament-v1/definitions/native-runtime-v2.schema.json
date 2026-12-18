@@ -18,8 +18,8 @@
       "additionalProperties":false
     },
     "CheckedPackageRef": {
-      "type":"object", "required":["contract_version","accounting_policy"],
-      "properties":{"contract_version":{"const":"filament.checked-package/v3"}, "accounting_policy":{"const":"filament.value.accounting/v2"}},
+      "type":"object", "required":["contract_version","accounting_identity"],
+      "properties":{"contract_version":{"const":"filament.checked-package/v3"}, "accounting_identity":{"const":"filament.value.accounting/v2"}},
       "additionalProperties":true
     },
     "PackageSelection": {
