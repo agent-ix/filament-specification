@@ -119,8 +119,9 @@ setting.
    names the remedy, the plan-declared capture binding, so Behavior 3 and 4 do
    not apply to it.
    The statistical worker count `statistical.workers` (FR-408 "Workers") is a resource choice, not a limit: it takes no limit row and no limit name, and no limit outcome names it. It is a request setting that the library and analysis operation's `--limit statistical.workers=<n>` accept as a positive integer and the analysis request carries as the statistical request's `workers`; the value 0 is refused with `invalid_runtime_input`/`invalid-value` (FR-408-AC-16). Replay does not run a statistical request and does not carry this setting. The other worker counts are not registered here.
-6. **Execution budgets name their counter.** An `incomplete` execution
-   outcome names its `filament.value.accounting/v1` counter, for example
+6. **Execution budgets name their counter and policy.** An `incomplete` execution
+   outcome names its selected `filament.value.accounting/v1` or
+   `filament.value.accounting/v2` counter, for example
    `work_units`, as its limit. A counter of the evaluation meter, one of the
    eleven `ScalarLimitsV1` counters (`integer_bits`, `decimal_digits`,
    `scale_expansion`, `text_input_bytes`, `text_scalars`,
@@ -144,7 +145,18 @@ setting.
    bytes are cumulative for that request; candidates are per expansion.
    A diagnostic denial reports its actual configured cap and denied charge
    under that owner and never settles the verdict incomplete. This does not
-   alter ordinary execution or engine limit outcomes above.
+   alter ordinary execution or engine limit outcomes above. The selected
+   accounting identity is explicit in the request and resulting evidence; it
+   selects one ordered schedule and is not inferred from counter values,
+   charge amounts or evidence contents. A reader that does not support the
+   selected identity refuses before execution. V2 preserves all eleven
+   `ScalarLimitsV1` counters, units, aggregation rules and setting names from
+   v1 while versioning the ordered logical event schedule and stop
+   observations. A v1 identity continues to select the v1 schedule and
+   evidence interpretation. The definition and independent vectors are
+   [value-accounting-v2.md](../../../proposals/filament-v1/definitions/value-accounting-v2.md)
+   and
+   [value-accounting-v2-stop-vectors.json](../../../proposals/filament-v1/definitions/value-accounting-v2-stop-vectors.json).
 7. **Rendering.** A rendered limit diagnostic states the limit, the
    configured value, the count reached, the locus and the setting, for
    example: S3 node limit 100000 reached (100001) at `f`; raise it with
@@ -172,6 +184,7 @@ setting.
 | FR-461-AC-15 | A task item omitting `temporal.limits.max_check_work` uses 100000 work units; explicitly setting 100000 gives the same effective bound and outcome. An explicit positive bound admitted by the library limits type, the task request or the analysis operation's `--limit zone_check.max_check_work=<n>` is used as supplied, including a value above 100000, and zero is refused before proof work. A stop at this bound names `max_check_work`, its effective value and `zone_check.max_check_work`; changing it does not change `zone_check.max_task_product_work` or `plan_search.max_check_work`. | Test (TC-426) |
 | FR-461-AC-16 | A `ModelGraph` replay whose evidence carries a valid zone certificate, with `certificate_check.max_certificate_bytes` 1 in its `stage_limits`, settles `Stopped` naming the limit `max_certificate_bytes`, the value 1 and the setting `certificate_check.max_certificate_bytes`, as the direct check under the same bound does, and certifies nothing; with the bound at the bytes the check charges it reproduces, and with `certificate_check.max_working_bytes` or `certificate_check.max_rank` in `stage_limits` it refuses before replay work naming the entry. | Test (TC-426) |
 | FR-461-AC-17 | A funded runtime snapshot charges its requested retained projection bytes cumulatively to `projection_bytes` before each `Reserve { bytes: B }` allocation or copy: a funded projection preserves every requested field, and an unavailable `projection.retain` charge returns `incomplete { limit_kind: projection_bytes, consumed, next_charge: B, charge_point: projection.retain }` before that reservation, leaving all meter counters unchanged. `projection_bytes` is cumulative, and zero refuses every positive-byte charge. `ScalarLimitsV1` requires an explicit `projection_bytes` member and supplies no field-level default. At the FSL native run-request boundary, an omitted `call.accounting.projection_bytes` uses `u64::MAX`. For replay, `accounting_limits.projection_bytes` is the base, and a replay `stage_limits` entry `accounting.projection_bytes=B` replaces it with B before the meter is constructed. Each resolved effective bound reaches the meter. | Test |
+| FR-461-AC-18 | A request selecting `filament.value.accounting/v2` carries the same eleven `ScalarLimitsV1` counters, units, aggregation rules and setting names as v1, and emits the v2 ordered event prefix and pending-event cancellation location from the independent v2 vectors. A v1 selection continues to use v1 vectors. Every unknown or unsupported accounting identity refuses before execution and is never inferred from limits or evidence. | Test (TC-426) |
 
 ## Dependencies
 
