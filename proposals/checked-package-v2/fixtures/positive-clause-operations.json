@@ -4370,10 +4370,10 @@
           "correspondence",
           "abstraction_relation",
           {
-            "node": 10
+            "operand": 0
           },
           {
-            "node": 6
+            "operand": 1
           }
         ]
       },
