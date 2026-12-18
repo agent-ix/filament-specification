@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Agent-IX
 
-//! I04 checked-package V2 and complete-value qualification vectors.
+//! I04 checked-package V3 and complete-value qualification vectors.
 
 use ix_trace_rs::trace;
 use num_bigint::BigInt;

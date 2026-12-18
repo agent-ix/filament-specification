@@ -3,7 +3,7 @@
     {
       "id": "unknown-contract-version",
       "pointer": "/contract_version",
-      "replacement": "filament.checked-package/v3",
+      "replacement": "filament.checked-package/v2",
       "outcome": "refused:unknown_contract_version"
     },
     {
