@@ -63,16 +63,26 @@ whose backend the binary does not link refuses before any stage as
 unsupported (exit 21). A backend never substitutes another backend.
 
 The request selects exactly one accounting identity for the run. V1 and V2
-are distinct schedules; neither identity is inferred from limits, counters,
-package defaults or artifact contents. A missing, unknown or crossed
-accounting identity is a typed preparation refusal before execution. The
-selected identity is bound into entry admission, every artifact and
-checkpoint, and the stop record. The consumer verifies that the request,
-checked package, artifact and checkpoint all name the same identity before
-execution. V1 keeps the schedule published by
-`filament.value.accounting/v1`; V2 uses only the schedule published by
-`filament.value.accounting/v2` (STD-794). An artifact prepared for one cannot
-be used under the other.
+are distinct schedules; neither identity is inferred from limits or counters.
+The carrier's admitted format supplies its policy binding: the legacy
+`filament.checked-package/v2` bytes bind V1 and remain byte-for-byte valid;
+they are never edited or relabeled. A successor checked-package format binds
+V2 through its required accounting-identity member. A legacy request format
+that uniquely binds V1 remains a V1 request; a successor request format
+requires its explicit V2 member. A missing required member or a malformed
+binding refuses as `malformed accounting binding`. A well-formed identity
+outside the reader's supported set refuses as `unsupported accounting
+policy`. Only after each carrier's own identity is admitted does the consumer
+compare request, package, artifact, capability declaration and checkpoint;
+different recognized identities refuse as `accounting policy mismatch`.
+Thus old V2 package bytes presented to a dual-policy consumer with a V2
+request are a mismatch, while a V2-only consumer given those V1-bound bytes
+reports unsupported V1. No default, request, parent carrier, artifact or
+capability declaration supplies a missing required member. The selected
+identity is bound through entry admission, artifact, checkpoints and stop.
+V1 retains the schedule published by `filament.value.accounting/v1`; V2 uses
+only `filament.value.accounting/v2` (STD-794). Neither identity is converted,
+aliased or tolerated as the other.
 
 An AOT or JIT run returns the same outcome as the interpreter for the same
 package, entry, arguments, objects and accounting limits:
@@ -103,12 +113,24 @@ negotiates per node before emission, and an item not settled `supported`
 emits nothing (FR-331-AC-2).
 
 The AOT generator's consumer-facing capability declaration is owned by the
-generator preparation seam: for each selected entry and selected accounting
-identity, it reports the qualified source forms it can emit. It lists only
-forms qualified for that pair. Before emitting any artifact for an entry, the
-generator checks the entry and every transitively called checked function in
-the admitted package closure against that declaration. An unsupported result
-names the first unsupported construct and its checked source occurrence, and
+generator preparation seam. Each declaration row identifies the selected
+entry, accounting identity, source form, resolved semantic type and operation
+(or an explicit `not-applicable` value for an axis that does not apply), and
+declares support only for that exact tuple. A form-only declaration does not
+qualify all types or operations of that form. The declaration contains only
+qualified tuples; it is not an allowlist of guessed or unqualified forms.
+
+Before emitting any artifact for an entry, the generator checks the entry and
+all transitively called checked functions in the admitted package closure
+against those tuples. It orders the closure deterministically: begin with the
+selected entry, visit each callable declaration once in breadth-first order,
+and append newly reached callees in the canonical FR-322 source-map member
+order of their call occurrences. Within a declaration, examine semantic
+occurrences in canonical FR-322 source-map member order. The first
+unsupported construct is the first failing `(declaration, occurrence)` in
+that traversal; this order is independent of hash iteration, code-generation
+walk order and backend. An unsupported result names the construct, its form,
+resolved type and operation axes, and exact checked source occurrence; it
 settles that entry `unsupported` with no artifact or checkpoint. Admission is
 per entry, so a supported sibling may still produce its own artifact. No
 interpreter or other backend substitutes for an unsupported entry.
@@ -123,8 +145,12 @@ be used for the binding.
 
 An AOT artifact is bound to the checked-package ABI and accounting identity
 for which it was prepared. Before executing any entry, the AOT backend checks
-the artifact ABI and accounting identity against the request and selected
-checked package and refuses a mismatch as a typed preparation failure.
+each carrier's binding and then compares the admitted request, package,
+artifact, declaration and checkpoint identities. It classifies a missing or
+malformed required binding as `malformed accounting binding`, an identity not
+implemented by this consumer as `unsupported accounting policy`, and
+different recognized identities as `accounting policy mismatch`; each is a
+typed preparation refusal before execution.
 Repeating AOT generation with the same checked package, selected entries,
 generator and toolchain identity, target, ABI, accounting identity, and
 preparation settings produces byte-identical artifacts and checkpoint
@@ -143,8 +169,8 @@ bindings.
 | FR-306-AC-7 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-8 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-9 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
-| FR-306-AC-10 | Before emitting any selected AOT entry, the generator reports through its preparation seam the qualified forms supported for that entry and selected accounting identity, then checks the entry and all transitively called checked functions in the admitted package closure. An unsupported disposition names the construct and occurrence and settles `unsupported` with no artifact or checkpoint; supported siblings remain independently available and no backend substitutes. Every emitted checkpoint is bound to its exact FR-322 source occurrence, including transitive callees; a callee occurrence keeps its identity across callers, while unrelated entries and foreign packages outside the closure are rejected. | Test (TC-226) |
-| FR-306-AC-11 | For the same checked package, selected entries, generator and toolchain identity, target, ABI, explicit accounting identity and preparation settings, repeated AOT generation produces byte-identical artifacts and checkpoint bindings. Missing, unknown or crossed accounting identity and ABI mismatch are typed preparation refusals before execution; artifacts and checkpoints are bound to one exact accounting identity and cannot cross between V1 and V2. | Test (TC-226) |
+| FR-306-AC-10 | Before emitting any selected AOT entry, the generator reports through its preparation seam qualified `(source form, resolved semantic type, operation)` tuples per entry and policy, then checks the entry and all transitively called checked functions in the admitted package closure. It selects the first unsupported construct by the specified deterministic breadth-first declaration and canonical source-map occurrence order; the disposition names every applicable tuple axis and exact occurrence and settles `unsupported` with no artifact or checkpoint. Supported siblings remain independently available and no backend substitutes. Every emitted checkpoint is bound to its exact FR-322 source occurrence, including transitive callees; a callee occurrence keeps its identity across callers, while unrelated entries and foreign packages outside the closure are rejected. | Test (TC-226) |
+| FR-306-AC-11 | For the same checked package, selected entries, generator and toolchain identity, target, ABI, explicit accounting identity and preparation settings, repeated AOT generation produces byte-identical artifacts and checkpoint bindings. Each carrier's admitted format supplies its own binding: legacy checked-package/v2 bytes bind V1; successor package bytes require V2. Missing/malformed binding, unsupported identity and recognized cross-carrier mismatch are separately typed refusals before execution. Artifacts and checkpoints bind to one exact identity and cannot cross between V1 and V2. | Test (TC-226) |
 | FR-306-AC-12 | For a supported AOT entry and an explicitly selected V1 or V2 schedule whose limit denies the next logical charge at a generated checkpoint, AOT returns the interpreter's same `incomplete` outcome, typed cause, exact denied event and source occurrence, limit, setting, and unchanged paid snapshot. No later checkpoint is charged, and cross-policy or unknown-policy requests refuse before execution. | Test (TC-226) |
 
 ## Dependencies
