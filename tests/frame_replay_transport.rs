@@ -327,12 +327,12 @@ fn target_sentinels_and_family_specific_members_refuse_wrong_shapes() {
 }
 
 #[test]
-#[trace("FR-336-AC-24")]
-fn frame_packet_value_limits_must_match_request() {
+#[trace("FR-336-AC-25", "FR-336-AC-27")]
+fn frame_pair_value_limit_mismatch_is_a_pre_dispatch_collision() {
     let schema = validator("FrameReplayRequest");
     let mut value = fixture();
     assert!(schema.is_valid(&value));
-    assert!(frame_value_limits_match(&value), "matching effective limits admit");
+    assert!(frame_value_limits_match(&value), "matching effective limits pass collision comparison");
     value["envelope"]["value_limits"]["integer_bits"] = json!("4095");
     assert!(schema.is_valid(&value), "both sides retain their closed value-limit shapes");
     assert!(

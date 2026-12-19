@@ -2212,7 +2212,7 @@
         "bound": {"$ref": "#/$defs/U64String"},
         "needed": {"$ref": "#/$defs/DiagnosticNeededSize"},
         "unit": {"$ref": "#/$defs/Nonempty"},
-        "where": {"$ref": "#/$defs/Where"},
+        "where": {"allOf": [{"$ref": "#/$defs/Where"}, {"required": ["locus"]}]},
         "call_stack": {"type": "array", "items": {"$ref": "#/$defs/Locus"}},
         "position": {"$ref": "#/$defs/Count"}
       },

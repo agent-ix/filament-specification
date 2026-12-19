@@ -53,6 +53,21 @@ gives the same integer floor; that floor plus one is the exact magnitude-bit
 size. If `|base|` is a power of two, use `e * log2(|base|) + 1`
 directly with checked arithmetic. Handle exponent zero, exponent one and bases
 `0`, `1` and `−1` by their exact mathematical results before refinement.
+Refinement uses a bounded workspace arena. For a refinement at fractional
+precision `p`, let `b` be the magnitude-bit length of `|base|` and
+`q = ceil(log2(e + 1))`. The checked byte request is
+`64 + 4 * ceil((b + p + q + 2) / 8)`; the four limb buffers hold the interval
+endpoints, their products by `e`, and multiplication temporaries. The
+implementation SHALL check this request before allocating the next refinement
+step and SHALL use no refinement storage outside the admitted arena. Start at
+`p = 32` and double `p` after an ambiguous interval, with checked arithmetic.
+If the next request exceeds the operation's admitted workspace grant, return
+a top-level `Physical` stop with nested `PhysicalStop` class `workspace`,
+setting `workspace.bytes`, the grant as `bound`, and the checked request as
+`requested`; it SHALL NOT continue refinement or turn this denial into a
+semantic value-limit stop. Power-of-two bases and the exact special cases do
+not enter refinement. A fitting workspace lets the interval continue until
+the exact size is distinguished.
 If checked arithmetic cannot represent the exact size, report the greatest
 representable numeric lower bound established by the calculation as
 `at-least`; otherwise use `exact`. For example, `3^2` has exact size 4 bits,

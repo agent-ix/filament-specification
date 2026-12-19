@@ -149,6 +149,12 @@ fn tc_431_diagnostic_causes_preserve_value_stops_and_cancellation() {
         "call_stack": []
     });
     assert!(cause.is_valid(&stop), "complete portable value stop admitted");
+    let mut missing_operation_locus = stop.clone();
+    missing_operation_locus["where"] = json!({"position": 2});
+    assert!(
+        !cause.is_valid(&missing_operation_locus),
+        "operation-origin value stop requires its source locus"
+    );
     for field in ["cause", "setting", "bound", "needed", "unit", "where", "call_stack"] {
         let mut missing = stop.clone();
         missing.as_object_mut().expect("stop").remove(field);
@@ -399,7 +405,9 @@ fn tc_431_diagnostic_native_stops_keep_class_and_structured_catalog_data() {
     });
     assert!(cause.is_valid(&physical), "physical denial carries one outer locus and stack");
     let mut contradictory_inner_locus = physical.clone();
-    contradictory_inner_locus["physical"]["where"] = json!({"locus":"different"});
+    let mut valid_inner_locus = physical["where"].clone();
+    valid_inner_locus["locus"]["node"]["path"][0] = json!("Another");
+    contradictory_inner_locus["physical"]["where"] = valid_inner_locus;
     assert!(!cause.is_valid(&contradictory_inner_locus), "nested physical locus is forbidden");
 }
 

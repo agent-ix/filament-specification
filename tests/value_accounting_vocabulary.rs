@@ -165,6 +165,8 @@ fn frame_replay_and_package_fixtures_have_no_accounting_identity_or_rows() {
 fn value_limit_definition_has_eight_limits_and_portable_stops() {
     const DEFINITION: &str =
         include_str!("../proposals/filament-v1/definitions/value-accounting.md");
+    const QUANTITY_VECTORS: &str =
+        include_str!("../spec/test-cases/TC-187-quantity-and-unit-conversion.md");
     let listed: BTreeSet<_> = VALUE_LIMITS
         .iter()
         .filter(|setting| DEFINITION.contains(&format!("`{setting}`")))
@@ -201,4 +203,18 @@ fn value_limit_definition_has_eight_limits_and_portable_stops() {
     ] {
         assert!(!DEFINITION.contains(removed), "removed contract term {removed}");
     }
+    let power_sizing = QUANTITY_VECTORS
+        .lines()
+        .find(|line| line.starts_with("| U13 |"))
+        .expect("U13 power-size qualification row");
+    assert!(power_sizing.contains("stops on the exponent operand"));
+    assert!(power_sizing.contains("admits the 65-bit exponent and stops on the result"));
+    assert!(power_sizing.contains("3^2` with 83 workspace bytes returns top-level `Physical`"));
+    assert!(power_sizing.contains("with 84 bytes it refines and returns a value-limit stop"));
+    let sum_size = QUANTITY_VECTORS
+        .lines()
+        .find(|line| line.starts_with("| U46 |"))
+        .expect("U46 final-prefix qualification row");
+    assert!(sum_size.contains("bound 2 admits the operands"));
+    assert!(sum_size.contains("bound: 2, needed: {kind: exact, size: 3}"));
 }
