@@ -917,7 +917,8 @@ fn tc_431_value_limit_stop_vectors_keep_portable_context() {
     assert_eq!(stop["call_stack"], json!([]));
     assert!(whole.is_valid(&document), "the published positive is admitted");
 
-    let adverse = parsed(VECTORS)["adverse"]
+    let vectors = parsed(VECTORS);
+    let adverse = vectors["adverse"]
         .as_array()
         .expect("adverse vectors");
     for name in [
