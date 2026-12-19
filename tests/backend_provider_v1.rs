@@ -834,6 +834,66 @@ fn tc_431_adverse_vectors_are_refused() {
     }
 }
 
+/// Physical admission failures keep the top-level Physical class and a
+/// nested workspace/storage payload, separate from semantic value stops.
+#[trace("TC-431", "FR-331-AC-80", "FR-272-AC-16")]
+#[test]
+fn tc_431_workspace_and_storage_stops_use_physical_shape() {
+    let stream = definition("LoadBufferingDiagnosticCause");
+    let linked = definition("LinkedEvaluationStop");
+    for class in ["workspace", "storage"] {
+        let setting = if class == "workspace" {
+            "evaluation.workspace_bytes"
+        } else {
+            "analysis.retained_bytes"
+        };
+        let stop = json!({
+            "type": "physical-stop",
+            "physical": {
+                "class": class,
+                "setting": setting,
+                "bound": "64",
+                "requested": "65",
+                "unit": "bytes"
+            }
+        });
+        assert!(stream.is_valid(&stop), "{class} stop is admitted");
+        assert!(linked.is_valid(&stop), "{class} linked stop is admitted");
+
+        let mut with_cause = stop.clone();
+        with_cause["cause"] = json!("workspace-limit");
+        assert!(!stream.is_valid(&with_cause), "physical stop has no top-level cause");
+        let mut with_needed = stop.clone();
+        with_needed["physical"]["needed"] = json!(65);
+        assert!(!stream.is_valid(&with_needed), "physical stop has requested, not semantic needed");
+        assert!(!linked.is_valid(&with_needed), "linked physical stop has no semantic needed");
+
+        let mut missing_requested = stop.clone();
+        missing_requested["physical"].as_object_mut().unwrap().remove("requested");
+        assert!(!stream.is_valid(&missing_requested), "physical stop requires requested bytes");
+        assert!(!linked.is_valid(&missing_requested), "linked physical stop requires requested bytes");
+
+        let mut unknown_class = stop.clone();
+        unknown_class["physical"]["class"] = json!("value");
+        assert!(!stream.is_valid(&unknown_class), "physical stop class is closed");
+        assert!(!linked.is_valid(&unknown_class), "linked physical stop class is closed");
+
+        let mut extra_member = stop.clone();
+        extra_member["physical"]["diagnostic_work"] = json!(65);
+        assert!(!stream.is_valid(&extra_member), "physical stop has a closed shape");
+        assert!(!linked.is_valid(&extra_member), "linked physical stop has a closed shape");
+    }
+    let value_stop = json!({
+        "type": "limit-stop", "cause": "value-limit", "setting": "value.integer_bits",
+        "bound": "8", "needed": "9", "unit": "bits"
+    });
+    assert!(stream.is_valid(&value_stop));
+    assert!(!stream.is_valid(&json!({
+        "type": "limit-stop", "cause": "workspace-limit", "setting": "evaluation.workspace_bytes",
+        "bound": "64", "needed": "65", "unit": "bytes"
+    })));
+}
+
 /// BP-68: a fixed-N `limit-reached` carries its exact arbitrary-precision
 /// `required` count as a positive decimal string, an ordinary reached limit
 /// carries no `required`, and every other spelling is refused at that member.

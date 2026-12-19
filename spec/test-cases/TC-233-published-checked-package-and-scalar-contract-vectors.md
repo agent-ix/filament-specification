@@ -284,8 +284,11 @@ and FR-272 and require each to list exactly FR-272-AC-10's causes. Check
 the four stage-limit payload keys and the cause each row assigns to output
 retention, E4 use-location work and storage, and I2 native-join storage.
 Parse the FR-272 rows of `unknown_wire`, `unknown_required_feature`, `unknown_contract_version` and `unknown_required_capability` and the `Diagnostic` schema's pairing of `unsupported-wire` and `unsupported-feature`, and require FR-322-AC-78's one pairing. Parse the `invalid_package` cause row in FR-272 and the `Diagnostic` schema, and require `stale-node-key` in both with pairing only to `invalid_package`; a schema-valid `Diagnostic` with that cause and code admits, while the same cause paired with `invalid_semantic_graph` fails the schema (FR-272-AC-33, FR-322-AC-78). Parse the rows of the eight FR-322 reader codes in both and require FR-272-AC-22's causes and payload names, and FR-271 to hold one row for each (FR-271-AC-7). Parse
-the `resource_exhausted` and `cancelled` rows of both and require each to list
-exactly FR-272-AC-16's causes and payload keys, and the `conflicting_declaration`
+the `resource_exhausted` and `cancelled` rows of both and require the
+value/search/live-frame/input and allocation causes, semantic stop keys,
+cancellation source, and nested physical workspace/storage fields to match
+FR-272-AC-16. Confirm physical denials have no semantic cause or `needed`, and
+the `conflicting_declaration`
 rows to list exactly FR-272-AC-17's cause and payload keys. Parse the
 `runtime_invariant` rows of both and require FR-272-AC-18's cause and
 population-identity payload keys. Parse the `invalid_result` rows of both and
@@ -835,8 +838,9 @@ The ten stage-limit causes distinguish `output-bytes-exceeded` for
 carries `work-budget-exceeded`. E4 use-location storage and I2 native-join
 storage carry `logical-storage-exceeded`. Both rows name `kind`, `bound`,
 `actual` and `setting` as payload keys, and
-the `resource_exhausted` and `cancelled` rows of both each list exactly
-FR-272-AC-16's causes and payload keys; the `conflicting_declaration` rows each list
+the `resource_exhausted` and `cancelled` rows of both match FR-272-AC-16's
+semantic causes and stop keys, cancellation source, and nested physical
+workspace/storage form; the `conflicting_declaration` rows each list
 exactly FR-272-AC-17's cause and payload keys; the `invalid_capability` rows each list FR-272-AC-27's two causes and payload keys; the `runtime_invariant` rows each
 list FR-272-AC-18's cause and keys and the `stage` rule matches FR-272-AC-19; the rows of FR-272-AC-11's twelve codes each list exactly that criterion's
 causes and payload keys, every one of them a canonical FR-272 payload name;

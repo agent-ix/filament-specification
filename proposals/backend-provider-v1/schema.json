@@ -2194,16 +2194,36 @@
       "additionalProperties": false
     },
     "DiagnosticValueLimitStop": {
-      "description": "FR-331: portable stop for value, workspace, storage, search, live-frame, or input bounds. Deadline and cancellation stops remain separate and no stop is a verdict.",
+      "description": "FR-331: portable stop for semantic value, search, live-frame, or input bounds. Physical workspace/storage denials use DiagnosticPhysicalStop; deadline and cancellation stops remain separate and no stop is a verdict.",
       "type": "object", "required": ["type", "cause", "setting", "bound", "needed", "unit"],
       "properties": {
         "type": {"const": "limit-stop"},
-        "cause": {"enum": ["value-limit", "workspace-limit", "storage-limit", "search-limit", "live-frames", "input-limit"]},
+        "cause": {"enum": ["value-limit", "search-limit", "live-frames", "input-limit"]},
         "setting": {"$ref": "#/$defs/SettingName"},
         "bound": {"$ref": "#/$defs/U64String"},
         "needed": {"oneOf": [{"$ref": "#/$defs/U64String"}, {"const": "at-least"}, {"const": "unrepresentable"}]},
         "unit": {"$ref": "#/$defs/Nonempty"},
         "where": {"$ref": "#/$defs/Where"}
+      },
+      "additionalProperties": false
+    },
+    "DiagnosticPhysicalStop": {
+      "description": "FR-331: portable projection of a top-level Physical stop with nested PhysicalStop workspace/storage admission details; it is not a semantic value-limit cause.",
+      "type": "object", "required": ["type", "physical"],
+      "properties": {
+        "type": {"const": "physical-stop"},
+        "physical": {
+          "type": "object", "required": ["class", "setting", "bound", "requested", "unit"],
+          "properties": {
+            "class": {"enum": ["workspace", "storage"]},
+            "setting": {"$ref": "#/$defs/SettingName"},
+            "bound": {"$ref": "#/$defs/U64String"},
+            "requested": {"$ref": "#/$defs/U64String"},
+            "unit": {"const": "bytes"},
+            "where": {"$ref": "#/$defs/Where"}
+          },
+          "additionalProperties": false
+        }
       },
       "additionalProperties": false
     },
@@ -2292,6 +2312,7 @@
       "oneOf": [
         {"$ref": "#/$defs/DiagnosticLimitReached"},
         {"$ref": "#/$defs/DiagnosticValueLimitStop"},
+        {"$ref": "#/$defs/DiagnosticPhysicalStop"},
         {"type": "object", "required": ["type", "source"], "properties": {"type": {"const": "cancelled"}, "source": {"enum": ["requested", "deadline"]}}, "additionalProperties": false},
         {"type": "object", "required": ["type", "diagnostic"], "properties": {"type": {"const": "refused"}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}}, "additionalProperties": false},
         {"$ref": "#/$defs/DiagnosticNativeStopped"},
@@ -2341,6 +2362,7 @@
       "type": "object",
       "oneOf": [
         {"$ref": "#/$defs/DiagnosticValueLimitStop"},
+        {"$ref": "#/$defs/DiagnosticPhysicalStop"},
         {"$ref": "#/$defs/DiagnosticLimitReached"},
         {"required": ["type", "owner", "required", "available"], "properties": {"type": {"const": "capacity"}, "owner": {"$ref": "#/$defs/Locus"}, "required": {"$ref": "#/$defs/U64String"}, "available": {"$ref": "#/$defs/U64String"}}, "additionalProperties": false},
         {"required": ["type", "diagnostic"], "properties": {"type": {"enum": ["refused", "fault"]}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}}, "additionalProperties": false}

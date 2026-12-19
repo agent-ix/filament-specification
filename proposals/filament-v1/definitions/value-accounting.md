@@ -83,19 +83,30 @@ may disable its default deadline for a long offline job.
 
 ## Stops
 
-Every route reports a portable stop record. Its `cause` is one of
-`value-limit`, `workspace-limit`, `storage-limit`, `search-limit`,
-`live-frames`, `deadline`, `cancelled`, or `input-limit`. For a configured
-limit, the record names `setting`, `bound`, `needed`, and its unit. It also
-contains the operation's source `location` and call stack, and the route's
-search `position` when one exists (such as a state, step, sample, candidate or
-replay event).
+Every route reports a portable stop record. Semantic, search, live-frame,
+deadline, cancellation and input stops use `cause` values `value-limit`,
+`search-limit`, `live-frames`, `deadline`, `cancelled` and `input-limit`. For a
+configured value, search, live-frame or input limit, the record names
+`setting`, `bound`, `needed`, and its unit. It also contains the operation's
+source `location` and call stack, and the route's search `position` when one
+exists (such as a state, step, sample, candidate or replay event).
 
-Value, workspace, storage, search, live-frame and input-limit stops are
-deterministic for the same package, inputs and limits. Deadline and
-cancellation stops may differ by backend or machine. They settle as stops,
-never as semantic verdicts; an independent checker that stops establishes
-nothing about the checked claim.
+Workspace and storage denials are physical stops, not additional top-level
+causes and not semantic value-limit refusals. Their portable form nests a
+`PhysicalStop` under the top-level `Physical` stop as
+`physical-stop { class, setting, bound, requested, unit }`; `class` is
+`workspace` or `storage`, `bound` is the configured byte limit, and `requested`
+is the exact requested byte count. These records do not use semantic `needed`.
+This projection preserves QSL-4936 §7 R1's per-owner storage reservations and
+§7 R2's per-operation workspace admission within §3.6's physical-stop
+taxonomy; §3.4's `cause` values remain for the other portable stop classes.
+
+Value, search, live-frame and input-limit stops are deterministic for the same
+package, inputs and limits. Workspace and storage denials are deterministic
+for the same owner, request and admission order. Deadline and cancellation
+stops may differ by backend or machine. All settle as stops, never as semantic
+verdicts; an independent checker that stops establishes nothing about the
+checked claim.
 
 The diagnostic evaluator step counter has one `u64` per execution, shared
 across nested evaluator loops, calls and resumes, and numbered from one. An
