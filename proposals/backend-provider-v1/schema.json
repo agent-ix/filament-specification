@@ -2230,8 +2230,7 @@
             "setting": {"$ref": "#/$defs/SettingName"},
             "bound": {"$ref": "#/$defs/U64String"},
             "requested": {"$ref": "#/$defs/U64String"},
-            "unit": {"const": "bytes"},
-            "where": {"$ref": "#/$defs/Where"}
+            "unit": {"const": "bytes"}
           },
           "additionalProperties": false
         },

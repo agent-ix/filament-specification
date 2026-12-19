@@ -1334,6 +1334,12 @@ fn conformance_corpus_v1_fixture_is_admitted_and_invalid_shapes_are_refused() {
         "value_limits": {"integer_bits": "128", "value_occurrences": "0"}
     });
     assert!(call_validator.is_valid(&valid_call));
+    let mut max_u64_limit = valid_call.clone();
+    max_u64_limit["value_limits"]["integer_bits"] = json!("18446744073709551615");
+    assert!(call_validator.is_valid(&max_u64_limit), "U64 maximum is admitted");
+    let mut overflow_u64_limit = valid_call.clone();
+    overflow_u64_limit["value_limits"]["integer_bits"] = json!("18446744073709551616");
+    assert!(!call_validator.is_valid(&overflow_u64_limit), "U64 overflow is refused before call construction");
 
     let mut unknown_tag = valid_call.clone();
     unknown_tag["arguments"][0]["kind"] = json!("text");

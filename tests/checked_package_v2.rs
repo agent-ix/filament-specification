@@ -10203,11 +10203,31 @@ fn tc_233_every_positive_fixture_carries_owners_exactly_where_the_rule_requires(
 fn abstraction_relation_depends_on_parameter_view_types() {
     let catalog = parsed_fixture(OPERATION_CATALOG);
     let mut package = parsed_fixture(POSITIVE_CLAUSE_OPERATIONS);
-    let reference_type = json!({
+    let rational_type = json!({
         "ordinal": 0,
         "package": "example",
-        "path": ["composite_type", "reference", {"operand": 0}]
+        "path": ["scalar_type", "rational"]
     });
+    let integer_type = json!({
+        "ordinal": 0,
+        "package": "example",
+        "path": ["scalar_type", "integer"]
+    });
+    let rational_node = json!({
+        "body": {"members": [], "term": "aggregate"},
+        "dependencies": [],
+        "node_id": rational_type,
+        "node_tag": "scalar_type",
+        "occurrences": [{"ordinal": 0, "role": "type"}],
+        "schema_version": "filament.checked-semantic-graph/v2",
+        "semantic_form": "rational",
+        "semantic_type": rational_type
+    });
+    let nodes = package["semantic_graph"]["nodes"].as_array_mut().unwrap();
+    let insert_at = nodes.iter().position(|node| node["node_id"]["path"][0] == "scalar_type" && node["node_id"]["path"][1] == "string").unwrap();
+    nodes.insert(insert_at, rational_node);
+    let package_schema = jsonschema::validator_for(&parsed_fixture(SCHEMA)).unwrap();
+    assert!(package_schema.is_valid(&package), "Rational view fixture is schema-valid");
     {
         let relation = package["semantic_graph"]["nodes"]
             .as_array_mut()
@@ -10215,13 +10235,15 @@ fn abstraction_relation_depends_on_parameter_view_types() {
             .iter_mut()
             .find(|node| node["semantic_form"] == "abstraction_relation")
             .expect("positive fixture abstraction relation");
-        relation["body"]["frames"][0]["parameters"][0]["view"]["members"] = json!([{
-            "name": "nested",
-            "rust_name": "nested",
-            "view": {"type": reference_type, "members": []}
-        }]);
+        relation["body"]["frames"][0]["parameters"][0]["view"] = json!({
+            "type": rational_type,
+            "members": [
+                {"name":"denominator", "rust_name":"denominator", "view":{"type":integer_type,"members":[]}},
+                {"name":"numerator", "rust_name":"numerator", "view":{"type":integer_type,"members":[]}}
+            ]
+        });
         let dependencies = relation["dependencies"].as_array_mut().unwrap();
-        dependencies.push(reference_type.clone());
+        dependencies.push(rational_type.clone());
         dependencies.sort_by(|left, right| node_id_order(left, right));
     }
     let relation = package["semantic_graph"]["nodes"]

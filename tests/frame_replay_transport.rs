@@ -94,9 +94,9 @@ fn every_change_and_source_preserves_the_complete_packet_shape() {
         "occurrence_key",
         "profile_selections",
         "replay_target",
-        "run_limits",
         "source",
         "trace_position",
+        "value_limits",
     ];
     let changes = parsed(CHANGES);
     assert_eq!(
@@ -120,7 +120,8 @@ fn every_change_and_source_preserves_the_complete_packet_shape() {
                 expected_members
             );
             assert_eq!(packet["family_payload"].as_object().unwrap().len(), 5);
-            assert_eq!(packet["run_limits"].as_object().unwrap().len(), 11);
+            assert_eq!(packet["value_limits"].as_object().unwrap().len(), 8);
+            assert_eq!(packet["value_limits"], value["request"]["value_limits"]);
             assert_eq!(packet["trace_position"], Value::Null);
             assert_eq!(
                 value["request"]["replay_target"]["members"],
@@ -319,6 +320,20 @@ fn target_sentinels_and_family_specific_members_refuse_wrong_shapes() {
     let mut value = base;
     value["request"]["observation"] = json!({"authority":"a","identity":"i"});
     assert_refuses(&schema, &value, "function-only observation");
+}
+
+#[test]
+#[trace("FR-336-AC-24")]
+fn frame_packet_value_limits_must_match_request() {
+    let schema = validator("FrameReplayRequest");
+    let mut value = fixture();
+    assert!(schema.is_valid(&value));
+    value["envelope"]["value_limits"]["integer_bits"] = json!("4095");
+    assert!(schema.is_valid(&value), "both sides retain their closed value-limit shapes");
+    assert_ne!(
+        value["envelope"]["value_limits"], value["request"]["value_limits"],
+        "R/E effective value-limit collision is visible to intake comparison"
+    );
 }
 
 #[test]
