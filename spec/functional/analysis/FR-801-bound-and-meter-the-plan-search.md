@@ -29,7 +29,7 @@ whenever a limit, a deadline or a cancellation stops it first.
 ## Inputs
 
 The plan space (FR-800); the request's planner limits, deadline and
-cancellation; the evaluation meter's `filament.value.accounting/v1` limits.
+cancellation; the evaluation meter's `value limits and stops` limits.
 
 ## Outputs
 
@@ -101,12 +101,13 @@ The settings are distinct from the verification planner's
 
 - Every expression evaluation the search or the checker performs (the
   model's operations, clauses and invariants, the policy clauses, the goal
-  and the objective) SHALL charge the evaluation meter, whose limits are the
-  eleven `ScalarLimitsV1` counters with the settings `accounting.<counter>`
-  (FR-461 Behavior 6). A meter is built fresh for each request.
-- A denied charge SHALL stop the search. The stop is `incomplete` with
-  cause `limit-reached{limit, value, setting}` naming the member or counter,
-  the bound in force and the count the denied charge would have reached.
+  and the objective) SHALL apply the eight semantic value limits in the
+  [value limits and stops](../../../proposals/filament-v1/definitions/value-accounting.md)
+  definition. A value-limit stop carries the portable stop record and does
+  not change planner or checker work counts.
+- A denied stage-owned planner or checker limit SHALL stop the search with
+  `incomplete`, naming that limit and its configured bound. It does not
+  report a generic evaluator counter or denied operation charge.
 - A caller cancellation stops it `incomplete` with `cancelled{source:
   requested}`, and the request deadline with `cancelled{source: deadline}`
   (FR-331 incomplete causes).
@@ -208,7 +209,6 @@ their per-applied-step search charge.
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-801-AC-1 | Over FR-650-AC-1's counter with `plan_search.max_states` set to 2, the result is `incomplete` with `limit-reached{limit: max_states, value: 2, setting: plan_search.max_states}`, and rerunning with `--limit plan_search.max_states=1000` returns `optimal`. | Test (TC-1951) |
-| FR-801-AC-2 | With `accounting.work_units` set below the work the goal evaluations need, the result is `incomplete` naming `accounting.work_units`, not a `plan_search` setting. | Test (TC-1951) |
 | FR-801-AC-3 | A cancelled run is `incomplete` with `cancelled{source: requested}`; a run past its deadline with `cancelled{source: deadline}`; each carries its best plan as `feasible` when one was found and never `infeasible`. | Test (TC-1951) |
 | FR-801-AC-4 | Over a model where `inc, dec` returns to the start state, the search admits one node for the start state at each step count and reports `states` equal to the number of distinct nodes, not the number of plan prefixes. | Test (TC-1951) |
 | FR-801-AC-5 | A goal `Reach.steps[0].operation = M::Op::double` disables merging: `states` equals the number of admissible prefixes, and the result is still `optimal` with the plan whose first step is `double`. | Test (TC-1951) |
@@ -216,7 +216,7 @@ their per-applied-step search charge.
 | FR-801-AC-7 | FR-650-AC-1's request with no `limits` member writes an outcome whose `limits` is exactly `{plan_search.max_states: 10000000, plan_search.max_work: 100000000, plan_search.max_certificate_entries: 16777216, plan_search.max_check_work: 100000000, plan_search.max_state_key_bytes: 1048576}`; the same request with `limits` `{max_states: 500}` lists `plan_search.max_states` 500 and the four other defaults. `limits.max_work` 0, `-1`, `1.5` and 18446744073709551616 each refuse `invalid_runtime_input`/`invalid-value` at `/limits/max_work`, `"10"` refuses `wrong-value-kind` there, and `limits.max_steps` refuses `unknown-member` at `/limits/max_steps`, each exit `20` before any search. | Test (TC-2003) |
 | FR-801-AC-8 | Over the counter (FR-650 "The counter fixture"), `plan_search.max_states` 2 gives `incomplete` with `explored` `{states: 2, work: 6}` (initial admission and goal evaluation; `inc` applied, node `(2, 1)` admitted and its goal evaluated; `double` applied and compared with node `(2, 1)`; `inc` from `(2, 1)` applied and its admission denied) and plan `null`; `plan_search.max_work` 1 gives `incomplete` with `explored` `{states: 1, work: 1}`, the denied charge being the application of `inc` to the initial node; two runs of each give byte-identical documents. | Test (TC-1951) |
 | FR-801-AC-9 | TC-1951's invocation fixture with domain `Int[1,1]`, false goal and empty policy completes with `explored` `{states: 4, work: 5}`: one disabled invocation, one invocation admitting three distinct outcomes, and three goal evaluations. Rejected raw frame trials charge only evaluation accounting; no extra invocation work is charged per trial or outcome. | Test (TC-1951) |
-| FR-801-AC-10 | With `plan_search.max_work` 1, TC-1951's fixture stops `incomplete` with `explored` `{states: 1, work: 1}` before its second invocation. With `accounting.work_units` 1 instead, the denied count 2 gives `limit-reached{limit: work_units, value: 1, setting: accounting.work_units}`, `{states: 1, work: 2}`, and no partial outcome list or ordinal. | Test (TC-1951) |
+| FR-801-AC-10 | With `plan_search.max_work` 1, TC-1951's fixture stops `incomplete` with `explored` `{states: 1, work: 1}` before its second invocation, with no partial outcome list or ordinal. | Test (TC-1951) |
 | FR-801-AC-11 | TC-1951's four-entry closure certificate with three outgoing outcome records costs exactly seven `plan_search.max_check_work` units: four entry reads and three distinct successor outcomes rederived. Bound 7 suffices; bound 6 stops the checker on charge 7 naming `plan_search.max_check_work`. Raw trials and invocation count do not replace the per-outcome checker charge. | Test (TC-1951) |
 
 ## Dependencies

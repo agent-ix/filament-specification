@@ -799,7 +799,8 @@ fn located_at_patch(error: &str, patched: &str) -> bool {
 fn tc_431_adverse_vectors_are_refused() {
     let whole = validator();
     let frs = spec_fr_ids();
-    let adverse = parsed(VECTORS)["adverse"]
+    let vectors = parsed(VECTORS);
+    let adverse = vectors["adverse"]
         .as_array()
         .expect("adverse vectors")
         .clone();
@@ -834,6 +835,111 @@ fn tc_431_adverse_vectors_are_refused() {
     }
 }
 
+/// Physical admission failures keep the top-level Physical class and a
+/// nested workspace/storage payload, separate from semantic value stops.
+#[trace("TC-431", "FR-331-AC-80", "FR-272-AC-16")]
+#[test]
+fn tc_431_workspace_and_storage_stops_use_physical_shape() {
+    let stream = definition("LoadBufferingDiagnosticCause");
+    let linked = definition("LinkedEvaluationStop");
+    for class in ["workspace", "storage"] {
+        let setting = if class == "workspace" {
+            "evaluation.workspace_bytes"
+        } else {
+            "analysis.retained_bytes"
+        };
+        let stop = json!({
+            "type": "physical-stop",
+            "physical": {
+                "class": class,
+                "setting": setting,
+                "bound": "64",
+                "requested": "65",
+                "unit": "bytes"
+            },
+            "where": {"locus": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "read"]}, "occurrence": {"role": "expression", "ordinal": 0}}},
+            "call_stack": [],
+            "position": 2
+        });
+        assert!(stream.is_valid(&stop), "{class} stop is admitted");
+        assert!(linked.is_valid(&stop), "{class} linked stop is admitted");
+
+        let mut with_cause = stop.clone();
+        with_cause["cause"] = json!("workspace-limit");
+        assert!(!stream.is_valid(&with_cause), "physical stop has no top-level cause");
+        let mut with_needed = stop.clone();
+        with_needed["physical"]["needed"] = json!(65);
+        assert!(!stream.is_valid(&with_needed), "physical stop has requested, not semantic needed");
+        assert!(!linked.is_valid(&with_needed), "linked physical stop has no semantic needed");
+
+        let mut missing_requested = stop.clone();
+        missing_requested["physical"].as_object_mut().unwrap().remove("requested");
+        assert!(!stream.is_valid(&missing_requested), "physical stop requires requested bytes");
+        assert!(!linked.is_valid(&missing_requested), "linked physical stop requires requested bytes");
+
+        let mut unknown_class = stop.clone();
+        unknown_class["physical"]["class"] = json!("value");
+        assert!(!stream.is_valid(&unknown_class), "physical stop class is closed");
+        assert!(!linked.is_valid(&unknown_class), "linked physical stop class is closed");
+
+        let mut extra_member = stop.clone();
+        extra_member["physical"]["diagnostic_work"] = json!(65);
+        assert!(!stream.is_valid(&extra_member), "physical stop has a closed shape");
+        assert!(!linked.is_valid(&extra_member), "linked physical stop has a closed shape");
+    }
+    let value_stop = json!({
+        "type": "limit-stop", "cause": "value-limit", "setting": "value.integer_bits",
+        "bound": "8", "needed": {"kind": "exact", "size": "9"}, "unit": "bits",
+        "where": {"locus": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "read"]}, "occurrence": {"role": "expression", "ordinal": 0}}},
+        "call_stack": []
+    });
+    assert!(stream.is_valid(&value_stop));
+    assert!(!stream.is_valid(&json!({
+        "type": "limit-stop", "cause": "workspace-limit", "setting": "evaluation.workspace_bytes",
+        "bound": "64", "needed": {"kind": "exact", "size": "65"}, "unit": "bytes",
+        "where": {"locus": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "read"]}, "occurrence": {"role": "expression", "ordinal": 0}}},
+        "call_stack": []
+    })));
+}
+
+/// TC-431 value-stop records retain complete portable context; removing a
+/// required location or call stack is rejected at the nested stop.
+#[trace("TC-431", "FR-331-AC-80")]
+#[test]
+fn tc_431_value_limit_stop_vectors_keep_portable_context() {
+    let whole = validator();
+    let document = composed(&positive("linked-kani-evaluation-value-limit-stop"));
+    let stop = &document["results"][0]["cause"]["stop"];
+    assert_eq!(stop["type"], "limit-stop");
+    assert_eq!(stop["setting"], "value.integer_bits");
+    assert_eq!(stop["needed"], json!({"kind":"exact","size":"9"}));
+    assert!(stop.get("where").is_some());
+    assert_eq!(stop["call_stack"], json!([]));
+    assert!(whole.is_valid(&document), "the published positive is admitted");
+
+    let vectors = parsed(VECTORS);
+    let adverse = vectors["adverse"]
+        .as_array()
+        .expect("adverse vectors");
+    for (name, missing_field) in [
+        ("linked-evaluation-stop-without-locus", "where"),
+        ("linked-evaluation-stop-without-call-stack", "call_stack"),
+    ] {
+        let vector = adverse
+            .iter()
+            .find(|vector| vector["name"] == name)
+            .unwrap_or_else(|| panic!("{name} is published"));
+        let mut candidate = document.clone();
+        assert_eq!(apply(&mut candidate, &vector["patch"][0]), Ok(()), "{name}");
+        assert_eq!(
+            candidate["results"][0]["cause"]["stop"].get(missing_field),
+            None,
+            "{name} omits only the required {missing_field} field"
+        );
+        assert!(!whole.is_valid(&candidate), "{name} is refused");
+    }
+}
+
 /// BP-68: a fixed-N `limit-reached` carries its exact arbitrary-precision
 /// `required` count as a positive decimal string, an ordinary reached limit
 /// carries no `required`, and every other spelling is refused at that member.
@@ -849,7 +955,7 @@ fn tc_431_fixed_sample_preflight_required_is_an_exact_positive_string() {
         json!("921034100000000000000000000000000000000")
     );
     assert!(whole.is_valid(&preflight), "the exact count is admitted");
-    let ordinary = composed(&positive("limit-reached-accounting-setting"));
+    let ordinary = composed(&positive("limit-reached-model-check-states"));
     assert_eq!(ordinary["results"][0]["cause"]["type"], "limit-reached");
     assert_eq!(ordinary["results"][0]["cause"].get("required"), None);
     assert!(whole.is_valid(&ordinary), "an ordinary reached limit needs no count");

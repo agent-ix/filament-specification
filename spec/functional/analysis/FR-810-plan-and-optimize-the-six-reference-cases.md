@@ -81,15 +81,11 @@ defines. The three operations therefore act on one selected server at a
 time; an operation's postcondition on `self` grants no writes to another
 server.
 
-O1's published `plan.json` SHALL set `accounting.work_units` to
-`100000000` under [FR-805](FR-805-read-the-plan-request-and-write-the-plan-outcome.md)'s
-existing request interface, leaving every other accounting counter
-unconfigured. The O1 conformance run SHALL use that published request
-without a caller accounting override. This case-specific evaluation bound
-leaves the global accounting defaults and normative charges unchanged;
-unconfigured counters retain their published defaults. The configured
-value is a sufficient bound, not a statement of consumed work or the
-minimum sufficient allowance.
+O1's published `plan.json` SHALL use the finite value limits and stage-owned
+plan-search bounds defined by the current request interfaces. The O1
+conformance run SHALL use that published request without an override that
+weakens those bounds. Its result does not expose a generic evaluation meter
+or per-operation charge schedule.
 
 O3's published `plan.json` SHALL state `i2` `{"work_units": 2000000}` under
 FR-805's request interface, so its package read does not rest on the

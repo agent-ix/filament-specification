@@ -49,16 +49,21 @@ multiply-add performs one rounding after the unrounded product and sum.
 
 The grammar's `exact` spelling, including an omitted optional rounding spelling,
 is a strict language policy rather than a sixth IEEE rounding direction. The
-evaluator computes the exact real intermediate and succeeds only when the
-selected width represents it without discarded information. An inexact, overflow
+evaluator computes the exact real intermediate in checked operation-specific
+workspace and succeeds only when the selected width represents it without
+discarded information. The exact intermediate is not a language-level value
+and is not subject to `integer_bits`; only admitted operands and the rounded
+language-level result are value-limited. Workspace exhaustion is a physical
+stop, so an implementation's exact or bounded fast-path arithmetic cannot
+change a completed value-limit outcome. An inexact, overflow
 or tiny-and-inexact result is refused as
 `refused { code: ieee_not_exact, cause: rounding-required }` with its would-be
 flags and no rounded substitute. The refusal carries only the would-be flag set, never would-be bits,
 and those flags are the flags the same operation would return under
 `nearest-even`, so overflow and tininess follow that direction. Inexactness at
 an IEEE width is decided by the fixed-width rounding step, so a strict `exact`
-refusal follows `ieee.round` and precedes `ieee.result-retain`; decimal and unit
-targets instead decide inexactness analytically before their sizing charge.
+refusal follows that step; decimal and unit targets instead decide inexactness
+analytically from their exact value.
 Exact subnormal results remain admissible. Invalid operations and division by
 zero retain the deterministic IEEE exceptional result and flag defined below
 because they do not substitute a rounded finite value.
@@ -107,7 +112,7 @@ payload. The exact qualified intrinsic identities are
 
 Every IEEE operation or comparison whose IEEE operands differ in width, or that
 mixes an IEEE operand with an exact type, is refused by type checking with
-`refused { code: ill_typed }` before any charge, until an explicit conversion
+`refused { code: ill_typed }` before evaluation, until an explicit conversion
 selects a common type. A user declaration bound to a reserved qualified
 intrinsic identity refuses package admission as `refused { code:
 invalid_package, cause: conflicting-definition }`.
@@ -130,12 +135,11 @@ value, either zero included, forms its exact reduced rational, with negative
 zero becoming zero. Because the IEEE operand is a runtime bit pattern, this
 conversion is exempt from FR-044's static result-bound proof: membership is
 decided at evaluation, where the reduced numerator must lie in `[lo, hi]` and
-the positive denominator in `[dmin, dmax]`. Membership charges nothing, and a
-non-member returns the runtime refusal `refused { code:
-ieee_rational_out_of_domain, cause: outside-domain }` after `ieee.exact-intermediate` and before
-`ieee.result-retain`. FR-148 defines no conversion from an IEEE value to
+the positive denominator in `[dmin, dmax]`. A non-member returns the runtime
+refusal `refused { code: ieee_rational_out_of_domain, cause: outside-domain }`.
+FR-148 defines no conversion from an IEEE value to
 `Decimal`, `Integer` or `Int[..]`; a direct IEEE conversion to those types is
-refused `ill_typed` with no charge, and an IEEE value reaches exact arithmetic
+refused `ill_typed`, and an IEEE value reaches exact arithmetic
 only as `Rational[..]`. Conversion of a `Rational[..]` quantity into a decimal
 or integer target remains governed by FR-142 and is unaffected. Explicit
 conversion of any exact integer, rational or decimal value to an IEEE width
@@ -154,9 +158,7 @@ NaN, quiet or signaling, keeps its payload and quiet bit and changes its sign,
 so a signaling NaN stays signaling. Negation sets no flag, consumes no NaN and
 never refuses, so `-(-x)` has the bits of `x` for every `x`. It is the
 operation `filament.op.ieee.float32.negate` or `filament.op.ieee.float64.negate`
-(FR-322) and charges `ieee.operands` (the width as `integer_bits`, one value
-occurrence, one work unit) and `ieee.result-retain` (one work unit, one result
-unit).
+(FR-322) and checks the operand and result against applicable value limits.
 
 **Comparison operators.** The grammar's comparison operators over two operands
 of one float type are the IEEE quiet comparisons (except for the signaling-NaN flag stated below), built from the three distinct
@@ -177,14 +179,14 @@ operations above and from the Boolean connectives. Write `N(x)` for
   comparison would be lost state outside the result. Operands of unlike width or rounding mode, or a float against an exact
   type, are refused by type checking as stated above.
 
-The comparison operators are defined by these compositions, so their charges
-are the charges of the operations composed. [FR-149](../type-model/FR-149-apply-complete-equality-matrix.md)
+The comparison operators are defined by these compositions.
+[FR-149](../type-model/FR-149-apply-complete-equality-matrix.md)
 extends `=` and `!=` to a structure that holds a float.
 
 Before decoding retained operands or constructing an exact-real intermediate,
-the evaluator charges only the named IEEE points and counters from
-`filament.value.accounting/v1`. An unavailable charge returns incomplete without a
-partial bit pattern or a host-float retry. I13 negotiation for a backend missing the
+the evaluator checks applicable value limits and a checked workspace bound. A
+stop exposes no partial bit pattern and does not trigger a host-float retry.
+I13 negotiation for a backend missing the
 selected width, operation, rounding direction, NaN/flag policy or resource proof
 returns a per-item `unsupported` or `requires-bound` disposition without
 changing package/profile admission and without substituting decimal, rational or
@@ -200,13 +202,13 @@ host floating point.
 | FR-148-AC-4 | A fused multiply-add vector demonstrates its single-rounding result separately from a multiply followed by add. | Test (TC-193) |
 | FR-148-AC-5 | The same NaN and signed-zero bit vectors distinguish numeric equality, total ordering and bit identity. | Test (TC-193) |
 | FR-148-AC-6 | Signaling/quiet NaN propagation, invalid/divide-by-zero/overflow/underflow/inexact flags and strict `exact` refusal (`ieee_not_exact`/`rounding-required`, carrying the `nearest-even` would-be flags) follow the closed profile without global state. | Test (TC-193) |
-| FR-148-AC-7 | A concrete binary64 limit tuple succeeds, while denial of the named final IEEE charge returns incomplete without bits or flags. | Test (TC-193) |
-| FR-148-AC-8 | Mixed-width or IEEE-with-exact operations and comparisons refuse `ill_typed` before any charge; zero operands take the finite charge path with IEEE signed-zero results; strict `exact` refuses after `ieee.round` with `nearest-even` would-be flags and no bits. | Test (TC-193) |
-| FR-148-AC-9 | Width, IEEE-to-exact and exact-to-IEEE conversions charge the IEEE points at their stated sizes and positions; NaN width conversion keeps sign and payload, or refuses an unrepresentable payload after `ieee.operands` and before `ieee.result-retain` with no flags. | Test (TC-193) |
+| FR-148-AC-7 | A binary64 operation whose operands and rounded result fit their value limits returns the specified bits and flags even when its exact implementation intermediate is larger; a value-limit stop is limited to an oversized semantic operand or rounded result and publishes no bits or flags. A checked workspace denial is a physical stop, never a semantic value-limit result. | Test (TC-193) |
+| FR-148-AC-8 | Mixed-width or IEEE-with-exact operations and comparisons refuse `ill_typed` before evaluation; zero operands produce IEEE signed-zero results; strict `exact` refuses with `nearest-even` would-be flags and no bits. | Test (TC-193) |
+| FR-148-AC-9 | Width, IEEE-to-exact and exact-to-IEEE conversions preserve the specified rounding and NaN sign/payload; an unrepresentable result stops without flags or bits. | Test (TC-193) |
 | FR-148-AC-10 | A user declaration bound to a reserved qualified intrinsic identity returns `refused { code: invalid_package, cause: conflicting-definition }` at package admission. | Test (TC-193) |
 | FR-148-AC-11 | Negation of `0x3f800000` is `0xbf800000`, of `0x00000000` is `0x80000000`, of `0x80000000` is `0x00000000`, of `0x7f800000` is `0xff800000`, of the signaling NaN `0x7f800001` is `0xff800001` and of the quiet NaN `0xffc00005` is `0x7fc00005`, at binary64 the same patterns widened (`0x7ff0000000000001` is `0xfff0000000000001`); each under `nearest-even`, `toward-zero` and strict `exact` with no flag and no refusal, and `-(-x)` is `x` bit for bit for every listed pattern. | Test (TC-193) |
 | FR-148-AC-12 | With `p0` `0x0000000000000000`, `n0` `0x8000000000000000`, `one` `0x3ff0000000000000`, `pinf` `0x7ff0000000000000`, `qnan` `0x7ff8000000000000` and `snan` `0x7ff0000000000001`: `n0 = p0`, `n0 <= p0`, `p0 >= n0`, `one < pinf`, `pinf <= pinf`, `qnan != qnan` and `qnan != one` are true; `n0 < p0`, `p0 > n0`, `qnan = qnan`, `qnan < one`, `qnan <= one`, `one > qnan`, `one >= qnan`, `snan < one` and `snan = snan` are false, with no flag; the binary32 patterns `0x00000000`, `0x80000000`, `0x3f800000`, `0x7f800000`, `0x7fc00000` and `0x7f800001` give the same results. | Test (TC-193) |
-| FR-148-AC-13 | Negation under `ScalarLimitsV1 { integer_bits: 32, decimal_digits: 0, scale_expansion: 0, text_input_bytes: 0, text_scalars: 0, normalized_scalars: 0, unit_edges: 0, value_occurrences: 1, work_units: 2, result_units: 1, projection_bytes: 1 }` of binary32 `0x3f800000` is `0xbf800000` after exactly `ieee.operands` and `ieee.result-retain`; with `work_units: 1` it is `incomplete { limit_kind: work_units, limit: 1, consumed: 1, next_charge: 1, charge_point: ieee.result-retain }`, and denying `ieee.operands` is incomplete with no bits. | Test (TC-193) |
+| FR-148-AC-13 | Negation of binary32 `0x3f800000` is `0xbf800000`; a value-limit stop publishes no bits. | Test (TC-193) |
 
 ## Dependencies
 

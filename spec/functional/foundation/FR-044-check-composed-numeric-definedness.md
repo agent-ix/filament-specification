@@ -44,7 +44,7 @@ convert integer operands or introduce quotient rounding.
 
 At evaluation, the evaluator decides a bounded integer or `Rational[..]`
 arithmetic result's membership in its result domain after normalization and
-before retaining it (`filament.value.accounting/v1`). A result outside that domain,
+before retaining it (`value limits and stops`). A result outside that domain,
 other than a `sum` seed or prefix, is refused with no value, as
 `refused { code: integer_out_of_domain, cause: outside-domain }` or
 `refused { code: rational_out_of_domain, cause: outside-domain }`,
@@ -69,7 +69,7 @@ undefined outcome, not a refusal.
 | FR-044-AC-7 | An exact nonzero guard permits an otherwise total rational quotient only where that operand's guard fact holds; an unguarded possible zero divisor or a guard for another value cannot discharge the obligation. | Test (TC-044) |
 | FR-044-AC-8 | Where `filament.value.complete/v1` is selected, a minimum-only or wholly unbounded integer declaration is admitted as a mathematical integer, and a finite consumer lacking a complete derived domain returns the FR-147 `requires-bound` negotiation disposition. | Test (TC-192) |
 | FR-044-AC-9 | Where `filament.value.complete/v1` is selected, an explicitly declared binary32 or binary64 operand is admitted and checked under FR-148; where `filament.state.core/v1` is selected without it, the same declaration refuses at its source location. General implicit conversion outside FR-149's complete-value rational `/` promotion, its `Int[..]` expected-type rule and its integer widening at declared parameter and payload positions, a saturating result and a machine-width inference refuse under both selections. | Test |
-| FR-044-AC-10 | At evaluation, a bounded integer or `Rational[..]` arithmetic result outside its result domain, other than a `sum` seed or prefix, is `refused { code: integer_out_of_domain, cause: outside-domain }` or `refused { code: rational_out_of_domain, cause: outside-domain }` with no value, as FR-044, `filament.value.accounting/v1` and the native-diagnostics catalog each state; a `sum` seed or running total outside `N`'s domain is FR-145's located undefined outcome (TC-190 Q12), and each of the three documents states that carve-out. | Test (TC-233) |
+| FR-044-AC-10 | At evaluation, a bounded integer or `Rational[..]` arithmetic result outside its result domain, other than a `sum` seed or prefix, is `refused { code: integer_out_of_domain, cause: outside-domain }` or `refused { code: rational_out_of_domain, cause: outside-domain }` with no value, as FR-044, `value limits and stops` and the native-diagnostics catalog each state; a `sum` seed or running total outside `N`'s domain is FR-145's located undefined outcome (TC-190 Q12), and each of the three documents states that carve-out. | Test (TC-233) |
 
 ## Dependencies
 

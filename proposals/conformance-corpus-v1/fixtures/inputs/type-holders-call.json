@@ -1,1 +1,1 @@
-{"accounting":{},"arguments":[{"kind":"population","name":"ix://conformance/multiplicity/holders"}],"function":"f"}
+{"arguments":[{"kind":"population","name":"ix://conformance/multiplicity/holders"}],"function":"f","value_limits":{}}

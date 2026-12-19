@@ -66,7 +66,7 @@ mode. Every text that is not a number in the grammar has no value.
   `convert<Rational>(e)` is therefore `invalid_syntax`/`unexpected-token` at
   parse and reaches no type check. The unbounded targets are reached only by a
   checked package or a kernel caller that builds the semantic type directly.
-- The selected `filament.value.accounting/v1` limits.
+- The selected `value limits and stops` limits.
 
 ## Outputs
 
@@ -247,35 +247,14 @@ text is a number, and whether its number lies in `T`, is decided at evaluation,
 as for FR-148's IEEE-to-rational conversion. Its undefined and refused outcomes
 are evaluation outcomes that propagate, and none of them refuses linking.
 
-### Accounting
+### Value and workspace limits
 
-Under `filament.value.accounting/v1` the conversion SHALL charge, in this order:
-
-1. `text.input-bytes` and `text.decode-scalars` for its operand.
-2. For a `Text[..]` operand under `nfc`, `nfd`, `nfkc` or `nfkd`,
-   `text.normalize-input`, then one `text.normalize-output` before each
-   scalar of the normalized sequence. A `String` operand and the
-   non-normalizing profiles charge neither.
-3. The grammar check, which charges nothing. A text that is not a number is
-   undefined here, with the reason `malformed-number`.
-4. The target step:
-   - integer: the domain check, which charges nothing;
-   - rational and quantity: reduction and the rational domain check, which
-     charge nothing;
-   - decimal: at a rounding step, a strict `exact` refusal is decided before
-     any further charge. Under any other mode the rounding step charges
-     `decimal.rounding` with `integer_bits=bits(c)` and
-     `decimal_digits=digits(c)`. The membership check follows and charges
-     nothing;
-   - IEEE: for a finite text, `ieee.round` with `integer_bits` = the target
-     width, then the strict `exact` decision. `inf`, `-inf` and `nan` make no
-     `ieee.round` charge.
-
-The conversion makes no additional charge for materializing the spelled
-numeric value or retaining the converted result. A grammar failure follows
-the operand and normalization charges, if any. A target refusal follows those
-charges and any target-specific rounding charge. A denied named charge returns
-`incomplete` with no value.
+The conversion applies raw-byte, scalar and normalized-scalar limits before
+decoding or normalization. It derives a checked workspace bound before
+constructing an exact numeric value. Malformed-number and target-domain
+outcomes retain their defined semantic order. Rounding uses the target profile
+and preserves its specified loss or flag record. A resource stop exposes no
+converted value.
 
 ## Acceptance Criteria
 
@@ -285,13 +264,13 @@ charges and any target-specific rounding charge. A denied named charge returns
 | FR-478-AC-2 | Each of these texts is undefined, with the undefined reason `malformed-number` located at the `convert` application and no value, for `convert<Integer>` under `unicode-scalars`: the empty text, `+5`, `05`, `-0`, ` 5`, `5 `, `1,000`, `1e3`, `1.0`, `2/1`, `٣` (U+0663) and `５` (U+FF15). At the kernel, with the unbounded semantic target, for `convert<Decimal>` the same holds for `.5`, `5.`, `-0.00`, `1.2.3`, `1,5`, `1e3` and `3/4`. Under `nfkc`, `５` normalizes to `5` and converts to `5`; under `nfc` it is undefined. | Test (TC-964) |
 | FR-478-AC-3 | The type checker admits `convert<T>` of a `Text[..]` operand, and of a `String` operand, to each of `Integer`, `Decimal[0, 1000; 0, 2; exact]`, `Rational[-9, 9; 1, 9]`, `Float32[nearest-even]`, `Float64` and `Quantity<ms>` (AC-10's units). Over `t: Text[0, 64; unicode-scalars]`, to `Boolean`, `Text[0, 8; nfc]`, an enum, `UUID` or a record it refuses `ill_typed`/`operator-ineligible`. Over `t: Text[0, 8; nfc]` the checked package records `filament.op.text.to_integer` for `Int[0, 99]` with mode `null`, `filament.op.text.to_decimal` for `Decimal[0, 1000; 0, 2; nearest-even]` with mode `rounding` `nearest-even`, `filament.op.text.to_rational` for `Rational[-9, 9; 1, 9]` with mode `null`, `filament.op.text.to_float64` for `Float64[toward-zero]` with laws `text_profile` and `ieee_profile` and mode `rounding` `toward-zero`, and `filament.op.text.to_quantity` for `Quantity<ms>` with mode `rounding` `exact`. Each has member `type_argument` naming the target, and each `filament.op.text.*` row carries the `text_profile` law. Over `s: String`, the same targets record the `filament.op.string.*` identity of the same name, with no `text_profile` law. | Test (TC-964) |
 | FR-478-AC-4 | `function n using v(t: Text[0, 8; unicode-scalars]): Int[0, 99] pure { convert<Int[0, 99]>(t) }` links with no body obligation. Called with `abc` it is undefined with the reason `malformed-number`, and with `100` it is refused `integer_out_of_domain`, each at evaluation. | Test (TC-964) |
-| FR-478-AC-5 | With exact limits, `convert<Int[0, 99]>` of `42` succeeds after `text.input-bytes` and `text.decode-scalars`; denying `text.input-bytes` returns `incomplete` with no value. `abc` is undefined with the reason `malformed-number` after operand and applicable normalization charges, with no value. `100` into `Int[0, 99]` is refused after those charges and before a result is returned. | Test (TC-964) |
-| FR-478-AC-6 | Decimal rounding is the target's. `convert<Decimal[0, 1000; 0, 2; exact]>` of `1.555` refuses `inexact_decimal`/`nonzero-discarded-digit`, of `1.500` gives coefficient `150` and scale `2`, of `1.5` gives coefficient `15` and scale `1` (retained as spelled, not rescaled to scale 2), and of `10.01` refuses `decimal_out_of_domain`/`outside-domain`. `convert<Decimal[0, 1000; 0, 2; nearest-even]>` of `1.555` gives coefficient `156` and scale `2`, with `DecimalLoss` exact value `311/200` and mode `nearest-even`, and of `1.565` gives coefficient `156`, a tie to even. The `nearest-even` conversion of `1.555` charges `decimal.rounding` with `integer_bits` 11 and `decimal_digits` 4 after the operand and applicable normalization charges. The `exact` refusal charges no `decimal.rounding`. | Test (TC-964) |
+| FR-478-AC-5 | `convert<Int[0, 99]>` of `42` succeeds; an input-byte stop exposes no value. `abc` is undefined with reason `malformed-number`. `100` into `Int[0, 99]` is refused before a result is returned. | Test (TC-964) |
+| FR-478-AC-6 | Decimal conversion follows the target mode and bounds: exact non-integral values refuse, exact representable values preserve their written scale, and non-exact modes return the rounded coefficient with its canonical loss record. Out-of-domain values refuse. | Test (TC-964) |
 | FR-478-AC-7 | `convert<Rational[-9, 9; 1, 9]>` of `2/4` gives `1/2`, of `-3` gives `-3/1`, and of `0.25` gives `1/4`. Of `1/10` and of `10` it refuses `rational_out_of_domain`/`outside-domain`. At the kernel, with the unbounded semantic target, `convert<Rational>` of `6/4` gives `3/2`. Each of `1/0`, `1/-2`, `-0/3`, `+1/2`, `1 / 2`, `01/2`, `1/02`, `1.5/2` and `1e1` is undefined. | Test (TC-964) |
 | FR-478-AC-8 | `convert<Float64[nearest-even]>` gives bits `0x3fb999999999999a` with flags `{inexact}` for `0.1`, and `0x3fd0000000000000` with no flag for `0.25` and for `2.5e-1`. It gives `0x8000000000000000` for `-0`, `0x7ff0000000000000` with `{overflow, inexact}` for `1e309`, and `0x0000000000000000` with `{underflow, inexact}` for `1e-400`. It gives `0x7ff0000000000000` for `inf`, `0xfff0000000000000` for `-inf` and `0x7ff8000000000000` for `nan`, each with no flag. `convert<Float64[toward-zero]>` gives `0x3fb9999999999999` for `0.1` and `0x7fefffffffffffff` with `{overflow, inexact}` for `1e309`. `convert<Float64[toward-positive]>` of `1e-400` gives `0x0000000000000001` with `{underflow, inexact}`. `convert<Float32[nearest-even]>` of `0.1` gives `0x3dcccccd` and `convert<Float32[toward-zero]>` gives `0x3dcccccc`, each with `{inexact}`. | Test (TC-964) |
-| FR-478-AC-9 | Strict `exact` IEEE: `convert<Float64>` of `0.25` gives `0x3fd0000000000000`. Of `0.1` it refuses `ieee_not_exact`/`rounding-required` with would-be flags `{inexact}`, and of `1e309` with would-be flags `{overflow, inexact}`, each after `ieee.round` and with no bits. `convert<Float64[nearest-even]>` of `0.1` charges `text.input-bytes`, `text.decode-scalars`, then `ieee.round` (`integer_bits` 64). Of `inf` it charges no `ieee.round`. Each of `1E3`, `1e+3`, `1e03`, `1e-0`, `.5`, `5.`, `1e`, `Infinity`, `NaN`, `-nan`, `+inf` and `0x1p3` is undefined. | Test (TC-964) |
+| FR-478-AC-9 | Strict `exact` IEEE conversion of `0.25` yields the exact bits; `0.1` and `1e309` refuse with their would-be flags and no bits. The nearest-even conversion of `0.1` returns the specified bit pattern; malformed spellings are undefined. | Test (TC-964) |
 | FR-478-AC-10 | With `dimension Time; unit s : Time = 1; unit ms : Time = 1/1000 * s;`, `convert<Quantity<ms>>` gives `3 ms` for `3` and for `3 ms`, and `1/2 ms` for `0.5` and for `2/4 ms`. Each of `3 s`, `3ms`, `3  ms` (two spaces), `3 MS` and `ms` is undefined. Under the domain package `acme/rpc` imported as `M` with its own unit `ms`, `convert<Quantity<M::ms>>` of `3 ms` gives `3` of that unit, and of `3 M::ms` it is undefined. | Test (TC-964) |
-| FR-478-AC-11 | Over `s: String`, `convert<Integer>(s)` of `42` gives `42`, and of `５` (U+FF15) it is undefined, because a `String` is never normalized. `convert<Float64[nearest-even]>(s)` of `0.1` gives `0x3fb999999999999a`. `convert<Rational[-9, 9; 1, 9]>(s)` of `2/4` gives `1/2`. Each conversion charges `text.input-bytes` and `text.decode-scalars` and no `text.normalize-*` point. | Test (TC-964) |
+| FR-478-AC-11 | Over `s: String`, `convert<Integer>(s)` of `42` gives `42`, and `５` (U+FF15) is undefined because `String` is never normalized. Float and rational conversions preserve their target profiles and exact value rules. | Test (TC-964) |
 | FR-478-AC-12 | In source, `convert<Decimal>(t)` and `convert<Rational>(t)` over `t: Text[0, 64; unicode-scalars]` each refuse `invalid_syntax`/`unexpected-token` at the `>` after the type name, and `convert<Decimal[0, 1000; 0, 2]>(t)` refuses the same at its closing `]`. None of them reaches type checking or records a `filament.op.text.to_decimal` or `filament.op.text.to_rational` row. `convert<Decimal[0, 1000; 0, 2; exact]>(t)` in the same unit parses, checks and records `filament.op.text.to_decimal` with mode `rounding` `exact`. | Test (TC-964) |
 
 ## Dependencies

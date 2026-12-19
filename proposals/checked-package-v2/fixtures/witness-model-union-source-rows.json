@@ -21,10 +21,6 @@
       },
       {
         "authority": "agent-ix",
-        "identity": "filament.value.accounting/v1"
-      },
-      {
-        "authority": "agent-ix",
         "identity": "filament.value.compound-unit/v1"
       },
       {
@@ -2997,13 +2993,13 @@
         },
         "dependencies": [],
         "node_id": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "model",
             "object_type",
             "ix://acme/shapes/Holder"
-          ],
-          "ordinal": 0
+          ]
         },
         "node_tag": "model",
         "occurrences": [
@@ -3020,13 +3016,13 @@
         "schema_version": "filament.checked-semantic-graph/v2",
         "semantic_form": "object_type",
         "semantic_type": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "model",
             "object_type",
             "ix://acme/shapes/Holder"
-          ],
-          "ordinal": 0
+          ]
         }
       },
       {
@@ -3036,13 +3032,13 @@
         },
         "dependencies": [],
         "node_id": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "model",
             "record_value_type",
             "ix://acme/shapes/Wrapper"
-          ],
-          "ordinal": 0
+          ]
         },
         "node_tag": "model",
         "occurrences": [
@@ -3059,13 +3055,13 @@
         "schema_version": "filament.checked-semantic-graph/v2",
         "semantic_form": "record_value_type",
         "semantic_type": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "model",
             "record_value_type",
             "ix://acme/shapes/Wrapper"
-          ],
-          "ordinal": 0
+          ]
         }
       },
       {
@@ -3075,13 +3071,13 @@
         },
         "dependencies": [],
         "node_id": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "model",
             "record_value_type",
             "ix://acme/shapes/Node"
-          ],
-          "ordinal": 0
+          ]
         },
         "node_tag": "model",
         "occurrences": [
@@ -3098,13 +3094,13 @@
         "schema_version": "filament.checked-semantic-graph/v2",
         "semantic_form": "record_value_type",
         "semantic_type": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "model",
             "record_value_type",
             "ix://acme/shapes/Node"
-          ],
-          "ordinal": 0
+          ]
         }
       },
       {
@@ -3114,13 +3110,13 @@
         },
         "dependencies": [],
         "node_id": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "model",
             "record_value_type",
             "ix://acme/shapes/Orphan"
-          ],
-          "ordinal": 0
+          ]
         },
         "node_tag": "model",
         "occurrences": [
@@ -3137,13 +3133,13 @@
         "schema_version": "filament.checked-semantic-graph/v2",
         "semantic_form": "record_value_type",
         "semantic_type": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "model",
             "record_value_type",
             "ix://acme/shapes/Orphan"
-          ],
-          "ordinal": 0
+          ]
         }
       },
       {
@@ -3153,13 +3149,13 @@
         },
         "dependencies": [],
         "node_id": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "model",
             "variant_type",
             "ix://acme/shapes/Link"
-          ],
-          "ordinal": 0
+          ]
         },
         "node_tag": "model",
         "occurrences": [
@@ -3176,13 +3172,13 @@
         "schema_version": "filament.checked-semantic-graph/v2",
         "semantic_form": "variant_type",
         "semantic_type": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "model",
             "variant_type",
             "ix://acme/shapes/Link"
-          ],
-          "ordinal": 0
+          ]
         }
       },
       {
@@ -3192,13 +3188,13 @@
         },
         "dependencies": [],
         "node_id": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "model",
             "variant_type",
             "ix://acme/shapes/Mix"
-          ],
-          "ordinal": 0
+          ]
         },
         "node_tag": "model",
         "occurrences": [
@@ -3215,29 +3211,29 @@
         "schema_version": "filament.checked-semantic-graph/v2",
         "semantic_form": "variant_type",
         "semantic_type": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "model",
             "variant_type",
             "ix://acme/shapes/Mix"
-          ],
-          "ordinal": 0
+          ]
         }
       },
       {
         "body": {
-          "term": "aggregate",
-          "members": []
+          "members": [],
+          "term": "aggregate"
         },
         "dependencies": [],
         "node_id": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "scalar_type",
             "dimension",
             "ix://acme/shapes/dimension/Time"
-          ],
-          "ordinal": 0
+          ]
         },
         "node_tag": "scalar_type",
         "occurrences": [
@@ -3254,39 +3250,39 @@
         "schema_version": "filament.checked-semantic-graph/v2",
         "semantic_form": "dimension",
         "semantic_type": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "scalar_type",
             "dimension",
             "ix://acme/shapes/dimension/Time"
-          ],
-          "ordinal": 0
+          ]
         }
       },
       {
         "body": {
-          "term": "aggregate",
-          "members": []
+          "members": [],
+          "term": "aggregate"
         },
         "dependencies": [
           {
+            "ordinal": 0,
             "package": "acme/shapes",
             "path": [
               "scalar_type",
               "dimension",
               "ix://acme/shapes/dimension/Time"
-            ],
-            "ordinal": 0
+            ]
           }
         ],
         "node_id": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "scalar_type",
             "unit",
             "ix://acme/shapes/unit/ms"
-          ],
-          "ordinal": 0
+          ]
         },
         "node_tag": "scalar_type",
         "occurrences": [
@@ -3303,13 +3299,13 @@
         "schema_version": "filament.checked-semantic-graph/v2",
         "semantic_form": "unit",
         "semantic_type": {
+          "ordinal": 0,
           "package": "acme/shapes",
           "path": [
             "scalar_type",
             "dimension",
             "ix://acme/shapes/dimension/Time"
-          ],
-          "ordinal": 0
+          ]
         }
       },
       {
@@ -4772,13 +4768,13 @@
     },
     {
       "node_id": {
+        "ordinal": 0,
         "package": "acme/shapes",
         "path": [
           "model",
           "object_type",
           "ix://acme/shapes/Holder"
-        ],
-        "ordinal": 0
+        ]
       },
       "ordinal": 0,
       "regions": [
@@ -4795,13 +4791,13 @@
     },
     {
       "node_id": {
+        "ordinal": 0,
         "package": "acme/shapes",
         "path": [
           "model",
           "record_value_type",
           "ix://acme/shapes/Wrapper"
-        ],
-        "ordinal": 0
+        ]
       },
       "ordinal": 0,
       "regions": [
@@ -4818,13 +4814,13 @@
     },
     {
       "node_id": {
+        "ordinal": 0,
         "package": "acme/shapes",
         "path": [
           "model",
           "record_value_type",
           "ix://acme/shapes/Node"
-        ],
-        "ordinal": 0
+        ]
       },
       "ordinal": 0,
       "regions": [
@@ -4841,13 +4837,13 @@
     },
     {
       "node_id": {
+        "ordinal": 0,
         "package": "acme/shapes",
         "path": [
           "model",
           "record_value_type",
           "ix://acme/shapes/Orphan"
-        ],
-        "ordinal": 0
+        ]
       },
       "ordinal": 0,
       "regions": [
@@ -4864,13 +4860,13 @@
     },
     {
       "node_id": {
+        "ordinal": 0,
         "package": "acme/shapes",
         "path": [
           "model",
           "variant_type",
           "ix://acme/shapes/Link"
-        ],
-        "ordinal": 0
+        ]
       },
       "ordinal": 0,
       "regions": [
@@ -4887,13 +4883,13 @@
     },
     {
       "node_id": {
+        "ordinal": 0,
         "package": "acme/shapes",
         "path": [
           "model",
           "variant_type",
           "ix://acme/shapes/Mix"
-        ],
-        "ordinal": 0
+        ]
       },
       "ordinal": 0,
       "regions": [
@@ -4910,13 +4906,13 @@
     },
     {
       "node_id": {
+        "ordinal": 0,
         "package": "acme/shapes",
         "path": [
           "scalar_type",
           "dimension",
           "ix://acme/shapes/dimension/Time"
-        ],
-        "ordinal": 0
+        ]
       },
       "ordinal": 0,
       "regions": [
@@ -4933,13 +4929,13 @@
     },
     {
       "node_id": {
+        "ordinal": 0,
         "package": "acme/shapes",
         "path": [
           "scalar_type",
           "unit",
           "ix://acme/shapes/unit/ms"
-        ],
-        "ordinal": 0
+        ]
       },
       "ordinal": 0,
       "regions": [

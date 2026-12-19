@@ -81,6 +81,10 @@ fn assert_refuses(schema: &jsonschema::Validator, value: &Value, case: &str) {
     assert!(!schema.is_valid(value), "structural refusal: {case}");
 }
 
+fn frame_value_limits_match(value: &Value) -> bool {
+    value["request"]["value_limits"] == value["envelope"]["value_limits"]
+}
+
 #[test]
 #[trace("FR-336-AC-24")]
 fn every_change_and_source_preserves_the_complete_packet_shape() {
@@ -94,9 +98,9 @@ fn every_change_and_source_preserves_the_complete_packet_shape() {
         "occurrence_key",
         "profile_selections",
         "replay_target",
-        "run_limits",
         "source",
         "trace_position",
+        "value_limits",
     ];
     let changes = parsed(CHANGES);
     assert_eq!(
@@ -120,7 +124,8 @@ fn every_change_and_source_preserves_the_complete_packet_shape() {
                 expected_members
             );
             assert_eq!(packet["family_payload"].as_object().unwrap().len(), 5);
-            assert_eq!(packet["run_limits"].as_object().unwrap().len(), 11);
+            assert_eq!(packet["value_limits"].as_object().unwrap().len(), 8);
+            assert_eq!(packet["value_limits"], value["request"]["value_limits"]);
             assert_eq!(packet["trace_position"], Value::Null);
             assert_eq!(
                 value["request"]["replay_target"]["members"],
@@ -187,7 +192,7 @@ fn missing_and_extra_members_refuse_each_closed_frame_object() {
             "/envelope/occurrence_key",
             "/envelope/replay_target",
             "/envelope/replay_target/frame_operation",
-            "/envelope/run_limits",
+            "/envelope/value_limits",
             "/envelope/source",
             "/envelope/family_payload",
             "/envelope/family_payload/occurrence",
@@ -322,6 +327,21 @@ fn target_sentinels_and_family_specific_members_refuse_wrong_shapes() {
 }
 
 #[test]
+#[trace("FR-336-AC-25", "FR-336-AC-27")]
+fn frame_pair_value_limit_mismatch_is_a_pre_dispatch_collision() {
+    let schema = validator("FrameReplayRequest");
+    let mut value = fixture();
+    assert!(schema.is_valid(&value));
+    assert!(frame_value_limits_match(&value), "matching effective limits pass collision comparison");
+    value["envelope"]["value_limits"]["integer_bits"] = json!("4095");
+    assert!(schema.is_valid(&value), "both sides retain their closed value-limit shapes");
+    assert!(
+        !frame_value_limits_match(&value),
+        "mismatched R/E effective value limits refuse before dispatch"
+    );
+}
+
+#[test]
 #[trace("FR-336-AC-24")]
 fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
     let schema = validator("FrameReplayRequest");
@@ -334,8 +354,8 @@ fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
         ("/envelope/occurrence_key/ordinal", json!("00")),
         ("/envelope/clause_node", json!("node-text")),
         ("/envelope/clause_node/path", json!([{"nested":0}])),
-        ("/envelope/run_limits/work_units", json!(0)),
-        ("/envelope/run_limits/work_units", json!("01")),
+        ("/envelope/value_limits/integer_bits", json!(0)),
+        ("/envelope/value_limits/integer_bits", json!("01")),
         (
             "/envelope/family_payload/invocation",
             json!({"authority":"a","identity":"i","revision_namespace":"r","revision":"1"}),
@@ -390,7 +410,7 @@ fn structural_admission_does_not_claim_pair_or_duplicate_reader_validation() {
             "/envelope/replay_target/frame_operation/operation",
             json!("anotherOperation"),
         ),
-        ("/envelope/run_limits/work_units", json!("1")),
+        ("/envelope/value_limits/integer_bits", json!("1")),
         ("/envelope/source", json!({"kind":"input","assignments":[]})),
     ] {
         let mut value = base.clone();

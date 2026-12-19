@@ -37,7 +37,7 @@ nothing else.
 
 - **body** — `{term: "abstraction_relation", objects, populations, frames,
   relationships?}`, the first four members required and `relationships`
-  optional for compatibility with existing checked-package/v2 documents; each
+  optional; each
   array may be empty. Absence of `relationships` means no relationship
   bindings, preserving packages written before this member was introduced:
   - `objects` — one entry per object binding:

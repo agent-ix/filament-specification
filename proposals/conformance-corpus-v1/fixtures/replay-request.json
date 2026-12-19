@@ -1,5 +1,73 @@
 {
-  "profile_selections": [],
+  "backend": "fixture.backend",
+  "byte_provision": [],
+  "declared_domains": [
+    {
+      "bound": {
+        "kind": "integer_range",
+        "lower": "0",
+        "upper": "9"
+      },
+      "domain": {
+        "kind": "node",
+        "node": {
+          "ordinal": 0,
+          "package": "test/predicates",
+          "path": [
+            "bounded_domain",
+            "integer_range",
+            "min",
+            {
+              "node": 0
+            },
+            "0",
+            "max",
+            "9"
+          ]
+        },
+        "path": [
+          "0"
+        ]
+      },
+      "kind": {
+        "kind": "integer"
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "identity": "test/predicates",
+      "sources": [
+        {
+          "authority": "agent-ix",
+          "identity": "test/predicates"
+        }
+      ]
+    }
+  ],
+  "invocation": {
+    "authority": "test",
+    "identity": "invocations/example-check",
+    "revision": "1",
+    "revision_namespace": "test"
+  },
+  "object_environment": null,
+  "obligation_identity": {
+    "model": null,
+    "node_id": {
+      "ordinal": 0,
+      "package": "example",
+      "path": [
+        "App",
+        "check"
+      ]
+    },
+    "ordinal": 0
+  },
+  "observation": {
+    "authority": "test",
+    "identity": "observations/example-check"
+  },
   "package": {
     "capability_report": [
       {
@@ -389,121 +457,51 @@
       }
     ]
   },
-  "dependencies": [
-    {
-      "identity": "test/predicates",
-      "sources": [
-        {
-          "authority": "agent-ix",
-          "identity": "test/predicates"
-        }
-      ]
-    }
-  ],
-  "invocation": {
-    "authority": "test",
-    "identity": "invocations/example-check",
-    "revision_namespace": "test",
-    "revision": "1"
-  },
-  "observation": {
-    "authority": "test",
-    "identity": "observations/example-check"
-  },
+  "profile_selections": [],
   "replay_target": {
+    "arguments": false,
     "members": {
       "function": "check"
     },
-    "arguments": false,
     "occurrence_key": {
       "node_id": {
+        "ordinal": 0,
         "package": "example",
         "path": [
           "App",
           "check"
-        ],
-        "ordinal": 0
+        ]
       },
-      "role": "declaration",
-      "ordinal": "0"
+      "ordinal": "0",
+      "role": "declaration"
     },
     "over": null
   },
   "source": {
-    "kind": "input",
     "assignments": [],
     "invocation": {
       "authority": "test",
       "identity": "invocations/example-check",
-      "revision_namespace": "test",
-      "revision": "1"
-    }
-  },
-  "obligation_identity": {
-    "node_id": {
-      "package": "example",
-      "path": [
-        "App",
-        "check"
-      ],
-      "ordinal": 0
+      "revision": "1",
+      "revision_namespace": "test"
     },
-    "model": null,
-    "ordinal": 0
-  },
-  "backend": "fixture.backend",
-  "state_environment": [],
-  "accounting_limits": {
-    "integer_bits": "0",
-    "decimal_digits": "0",
-    "scale_expansion": "0",
-    "text_input_bytes": "0",
-    "text_scalars": "0",
-    "normalized_scalars": "0",
-    "unit_edges": "0",
-    "value_occurrences": "0",
-    "work_units": "0",
-    "result_units": "0", "projection_bytes": "0"
+    "kind": "input"
   },
   "stage_limits": {},
+  "state_environment": [],
   "supplied_limits": {
     "admission_work_units": "0",
     "conversion_work_units": "0",
     "numeric_magnitude_bits": "0"
   },
-  "object_environment": null,
-  "declared_domains": [
-    {
-      "domain": {
-        "kind": "node",
-        "node": {
-          "package": "test/predicates",
-          "path": [
-            "bounded_domain",
-            "integer_range",
-            "min",
-            {
-              "node": 0
-            },
-            "0",
-            "max",
-            "9"
-          ],
-          "ordinal": 0
-        },
-        "path": [
-          "0"
-        ]
-      },
-      "kind": {
-        "kind": "integer"
-      },
-      "bound": {
-        "kind": "integer_range",
-        "lower": "0",
-        "upper": "9"
-      }
-    }
-  ],
-  "byte_provision": []
+  "value_limits": {
+    "integer_bits": "4096",
+    "decimal_digits": "4096",
+    "scale_expansion": "4096",
+    "text_input_bytes": "1048576",
+    "text_scalars": "1048576",
+    "normalized_scalars": "1048576",
+    "unit_edges": "256",
+    "value_occurrences": "1048576"
+  }
 }

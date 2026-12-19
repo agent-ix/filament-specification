@@ -34,7 +34,7 @@ fn authored(tc: TestCase) -> String {
 }
 
 /// Authored vector rows per test case, in `TestCase::ALL` order.
-const ROWS: [usize; 5] = [29, 18, 70, 18, 36];
+const ROWS: [usize; 5] = [29, 18, 70, 18, 37];
 
 #[test]
 #[trace("TC-185", "TC-186", "TC-187", "TC-192", "TC-193")]
@@ -80,6 +80,23 @@ fn api_exports_every_authored_vector_row_exactly_once() {
         }
         total += got.len();
     }
-    assert_eq!(total, 171);
-    assert_eq!(QUALIFICATION_VECTORS.len(), 171);
+    assert_eq!(total, 172);
+    assert_eq!(QUALIFICATION_VECTORS.len(), 172);
+
+    // D26/D27 are source-level TC-185 qualifications outside the exported
+    // Vector table; keep their semantic operand/refusal expectations aligned.
+    let tc185 = authored(TestCase::Tc185);
+    let d26 = tc185
+        .lines()
+        .find(|line| line.starts_with("| D26 |"))
+        .expect("TC-185 D26 source case");
+    assert!(d26.contains("then set `integer_bits: 8`, then 6"));
+    assert!(d26.contains("bound 8 also completes when workspace fits"));
+    assert!(d26.contains("bound 6 stops before multiplication"));
+    assert!(d26.contains("needed: {kind: exact, size: 7}"));
+    let d27 = tc185
+        .lines()
+        .find(|line| line.starts_with("| D27 |"))
+        .expect("TC-185 D27 source case");
+    assert!(d27.contains("needed: {kind: exact, size: 2}"));
 }
