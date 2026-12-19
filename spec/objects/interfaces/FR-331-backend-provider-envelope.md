@@ -1722,9 +1722,10 @@ item's required diagnostic frontier, with exactly `owner`, `status`,
 `memory.load-buffering-shape`. `warnings` is an array, possibly empty, of
 the existing closed `memory.load-buffering-shape{load, store}` Warning
 entries; both endpoint transition identities are preserved. `usage` holds
-`retained_bytes` as `U64String`: actual retained reservation of the request's
-diagnostic owner at this stream's settlement. Snapshots follow settlement
-order and are not summed. Usage cannot exceed its grant.
+`work_units` and `retained_bytes` as `U64String`: the stage-owned discrete
+diagnostic visits and actual retained reservation of the request's diagnostic
+owner at this stream's settlement. Snapshots follow settlement order and are
+not summed. Usage cannot exceed its grant.
 
 `status: complete` means the item's entire required load-buffering frontier
 was exhausted; it carries no cause. Complete with an empty array establishes

@@ -206,7 +206,7 @@ An operand of `=` or `!=` whose expression, ignoring parentheses, is
 `convert<T>(e)` is an equality conversion from the static type `S` of `e`. It is
 admitted only when (`S`, `T`) is in the closed table below and the other operand
 then has type `T`. Every other equality conversion is
-`refused { code: ill_typed }` before any charge, even when the particular value
+`refused { code: ill_typed }` before evaluating either operand, even when the particular value
 would fit. The same `convert` reached another way, such as through a `let`
 binding, remains an ordinary FR-140, FR-142 or FR-148 conversion with its loss
 record, and the equality then compares the completed values. Admission is

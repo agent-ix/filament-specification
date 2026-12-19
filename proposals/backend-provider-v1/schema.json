@@ -2175,9 +2175,12 @@
       "additionalProperties": false
     },
     "DiagnosticUsage": {
-      "description": "FR-331: retained bytes admitted for the request owner at item settlement.",
-      "type": "object", "required": ["retained_bytes"],
-      "properties": {"retained_bytes": {"$ref": "#/$defs/U64String"}},
+      "description": "FR-331: stage-owned diagnostic visits and retained bytes admitted for the request owner at item settlement.",
+      "type": "object", "required": ["work_units", "retained_bytes"],
+      "properties": {
+        "work_units": {"$ref": "#/$defs/U64String"},
+        "retained_bytes": {"$ref": "#/$defs/U64String"}
+      },
       "additionalProperties": false
     },
     "DiagnosticLimitReached": {
