@@ -81,6 +81,10 @@ fn assert_refuses(schema: &jsonschema::Validator, value: &Value, case: &str) {
     assert!(!schema.is_valid(value), "structural refusal: {case}");
 }
 
+fn frame_value_limits_match(value: &Value) -> bool {
+    value["request"]["value_limits"] == value["envelope"]["value_limits"]
+}
+
 #[test]
 #[trace("FR-336-AC-24")]
 fn every_change_and_source_preserves_the_complete_packet_shape() {
@@ -328,11 +332,12 @@ fn frame_packet_value_limits_must_match_request() {
     let schema = validator("FrameReplayRequest");
     let mut value = fixture();
     assert!(schema.is_valid(&value));
+    assert!(frame_value_limits_match(&value), "matching effective limits admit");
     value["envelope"]["value_limits"]["integer_bits"] = json!("4095");
     assert!(schema.is_valid(&value), "both sides retain their closed value-limit shapes");
-    assert_ne!(
-        value["envelope"]["value_limits"], value["request"]["value_limits"],
-        "R/E effective value-limit collision is visible to intake comparison"
+    assert!(
+        !frame_value_limits_match(&value),
+        "mismatched R/E effective value limits refuse before dispatch"
     );
 }
 
