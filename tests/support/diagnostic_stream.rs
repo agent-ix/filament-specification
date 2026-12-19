@@ -6,8 +6,8 @@ use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
-/// The explicit grant admits zero and the full native u64 range, while every
-/// counter stays required and the scalar vocabulary stays shared.
+/// The explicit grant admits zero and the full native u64 range, while all
+/// eight semantic value limits stay required.
 #[trace("TC-431", "FR-331-AC-78")]
 #[test]
 fn tc_431_diagnostic_grant_preserves_native_bounds_and_scalar_vocabulary() {
@@ -16,24 +16,27 @@ fn tc_431_diagnostic_grant_preserves_native_bounds_and_scalar_vocabulary() {
     let good = &document["request"]["diagnostics"]["load_buffering"];
     assert!(grant.is_valid(good), "explicit zero and u64::MAX bounds");
     let limits = &good["scalar_limits"];
-    let published = parsed(include_str!(
-        "../../proposals/filament-v1/definitions/value-accounting-limit-kind-vectors.json"
-    ));
     let names: BTreeSet<&str> = limits
         .as_object()
         .expect("scalar limits")
         .keys()
         .map(String::as_str)
         .collect();
-    let expected: BTreeSet<&str> = published["limit_kinds"]
-        .as_array()
-        .expect("published scalar kinds")
-        .iter()
-        .map(|kind| kind.as_str().expect("kind"))
-        .collect();
+    let expected: BTreeSet<&str> = [
+        "integer_bits",
+        "decimal_digits",
+        "scale_expansion",
+        "text_input_bytes",
+        "text_scalars",
+        "normalized_scalars",
+        "unit_edges",
+        "value_occurrences",
+    ]
+    .into_iter()
+    .collect();
     assert_eq!(
         names, expected,
-        "grant uses the existing ten scalar counters"
+        "grant uses the eight semantic value limits"
     );
     let mut paths = vec![
         "/retained_bytes".to_owned(),
@@ -125,63 +128,26 @@ fn tc_431_diagnostic_stream_completion_owns_its_producer_and_cause() {
     );
 }
 
-/// Native cause payloads preserve exact charge data and the existing setting
-/// owner; the charge-point vocabulary is checked against its published source.
+/// Native cause payloads preserve the portable value-stop record and its
+/// owning setting without evaluator counters or charge points.
 #[trace("TC-431", "FR-331-AC-80")]
 #[test]
-fn tc_431_diagnostic_causes_preserve_native_settings_charges_and_cancellation() {
+fn tc_431_diagnostic_causes_preserve_value_stops_and_cancellation() {
     let cause = definition("LoadBufferingDiagnosticCause");
     let schema = parsed(SCHEMA);
-    let points = parsed(include_str!(
-        "../../proposals/filament-v1/definitions/value-accounting-charge-point-vectors.json"
-    ));
-    assert_eq!(
-        schema["$defs"]["DiagnosticChargePoint"]["enum"], points["charge_points"],
-        "one published charge-point vocabulary"
-    );
-    let mut kinds: Vec<&str> = schema["$defs"]["DiagnosticScalarKind"]["enum"]
-        .as_array()
-        .expect("kinds")
-        .iter()
-        .map(|kind| kind.as_str().expect("kind"))
-        .collect();
-    kinds.push("live_occurrences");
-    for kind in kinds {
-        let setting = if kind == "live_occurrences" {
-            "evaluation.live_occurrences".to_owned()
-        } else {
-            format!("accounting.{kind}")
-        };
-        let good = json!({"type":"accounting","limit":kind,"value":"18446744073709551615","setting":setting,"consumed":"18446744073709551614","next_charge":"184467440737095516160000","charge_point":"function.call"});
-        assert!(
-            cause.is_valid(&good),
-            "{kind}: exact native accounting cause admitted"
-        );
-        for field in [
-            "type",
-            "limit",
-            "value",
-            "setting",
-            "consumed",
-            "next_charge",
-            "charge_point",
-        ] {
-            let mut missing = good.clone();
-            missing.as_object_mut().expect("cause").remove(field);
-            assert!(!cause.is_valid(&missing), "{kind}: {field} required");
-        }
-        for (field, value) in [
-            ("setting", json!("accounting.wrong")),
-            ("value", json!(1)),
-            ("consumed", json!("01")),
-            ("next_charge", json!("-1")),
-            ("charge_point", json!("private.work")),
-            ("extra", json!(true)),
-        ] {
-            let mut bad = good.clone();
-            bad[field] = value;
-            assert!(!cause.is_valid(&bad), "{kind}: invalid {field} refused");
-        }
+    assert!(schema["$defs"].get("DiagnosticChargePoint").is_none());
+    assert!(schema["$defs"].get("DiagnosticAccountingStop").is_none());
+    let stop = json!({"type":"limit-stop","cause":"value-limit","setting":"integer_bits","bound":"8","needed":"9","unit":"bits","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Example","read"]},"occurrence":{"role":"expression","ordinal":0}}}});
+    assert!(cause.is_valid(&stop), "portable value stop admitted");
+    for field in ["cause", "setting", "bound", "needed", "unit"] {
+        let mut missing = stop.clone();
+        missing.as_object_mut().expect("stop").remove(field);
+        assert!(!cause.is_valid(&missing), "missing {field} refused");
+    }
+    for field in ["consumed", "next_charge", "charge_point", "work_units"] {
+        let mut bad = stop.clone();
+        bad[field] = json!("1");
+        assert!(!cause.is_valid(&bad), "legacy {field} refused");
     }
     for (limit, setting) in [
         ("max_candidates", "expansion.max_candidates"),
