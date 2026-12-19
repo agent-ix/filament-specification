@@ -192,7 +192,7 @@ fn missing_and_extra_members_refuse_each_closed_frame_object() {
             "/envelope/occurrence_key",
             "/envelope/replay_target",
             "/envelope/replay_target/frame_operation",
-            "/envelope/run_limits",
+            "/envelope/value_limits",
             "/envelope/source",
             "/envelope/family_payload",
             "/envelope/family_payload/occurrence",
@@ -354,8 +354,8 @@ fn identity_integer_and_variant_mutations_refuse_without_alternate_spellings() {
         ("/envelope/occurrence_key/ordinal", json!("00")),
         ("/envelope/clause_node", json!("node-text")),
         ("/envelope/clause_node/path", json!([{"nested":0}])),
-        ("/envelope/run_limits/work_units", json!(0)),
-        ("/envelope/run_limits/work_units", json!("01")),
+        ("/envelope/value_limits/integer_bits", json!(0)),
+        ("/envelope/value_limits/integer_bits", json!("01")),
         (
             "/envelope/family_payload/invocation",
             json!({"authority":"a","identity":"i","revision_namespace":"r","revision":"1"}),
@@ -410,7 +410,7 @@ fn structural_admission_does_not_claim_pair_or_duplicate_reader_validation() {
             "/envelope/replay_target/frame_operation/operation",
             json!("anotherOperation"),
         ),
-        ("/envelope/run_limits/work_units", json!("1")),
+        ("/envelope/value_limits/integer_bits", json!("1")),
         ("/envelope/source", json!({"kind":"input","assignments":[]})),
     ] {
         let mut value = base.clone();
