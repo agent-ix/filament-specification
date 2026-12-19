@@ -310,7 +310,7 @@ sentinels do not introduce function arguments or a request occurrence.
 E SHALL encode the existing typed
 `WitnessPacket<FrameCounterexample>` for reconstruction as
 `WitnessEnvelope<FrameCounterexample>` (FSL FR-070/FR-116), not a second
-envelope contract. Its exactly eleven required members are:
+envelope contract. Its exactly ten required members are:
 
 | Member | Existing typed value mapping |
 | --- | --- |
@@ -319,7 +319,6 @@ envelope contract. Its exactly eleven required members are:
 | `clause_node` | The selected frame's FR-322 document-held NodeId. |
 | `replay_target` | Exactly `{frame_operation:{object,operation}}`. |
 | `profile_selections` | Ordered existing ProfileSelection objects. |
-| `run_limits` | Complete existing ScalarLimits, all eleven decimal-string members. |
 | `declared_domains` | Ordered existing DeclaredDomain objects. |
 | `backend` | The original backend identity string. |
 | `trace_position` | Explicit null for this family; omission is refused. |

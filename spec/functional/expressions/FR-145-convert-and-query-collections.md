@@ -97,21 +97,22 @@ zero because `0 + e_1 = e_1` is exact:
    `sum` with no value: a linked `sum` whose source is not proved nonempty
    (`size(c) >= 1`) is refused as an unproved prefix is, below, and direct
    kernel evaluation of an empty source is a located undefined outcome at the
-   `sum` with no charge.
+   `sum` with no value stop.
 2. Otherwise the first summand `e_1` seeds the running total `t_1 = e_1` with no
    addition; `t_1` must be a member of `N`'s domain.
 3. For each `k` from 2 to `n`, in visiting order, one addition
    `t_k = t_(k-1) + e_k` of `N`'s numeric family is evaluated, followed by the
-   uncharged FR-044 decision that `t_k` is a member of `N`'s domain. There are
+   FR-044 decision that `t_k` is a member of `N`'s domain. There are
    exactly `n - 1` additions.
-4. The final total `t_n` (or `0`) is returned with one scalar retain.
+4. The final total `t_n` (or `0`) is returned only if it fits the applicable
+   value limits and owner storage bound.
 
 A linked `sum` whose prefixes are not all proved members is
 `refused { code: undefined_expression, cause: unproved-range }`. A carried
 quantity summand (FR-142 "Carried quantity sum") follows these steps over its
 exact magnitudes, its `N` being the summand's own carried type. Under direct
 kernel evaluation, a non-member seed or prefix is a located undefined outcome
-at that summand or addition; it makes no later charge and exposes no total.
+at that summand or addition; it exposes no total.
 
 `count<N>(x in c: p)` over a source whose size is proved at most `m` has the
 count interval `[0, m]`, or `[0, +inf)` when `c`'s size has no proved upper
@@ -173,7 +174,7 @@ guard fact on that path. Without the proof, linking returns
 unreachable branch carries no obligation. Therefore no linked subject evaluates
 an empty `reduce`. Only direct kernel evaluation of an unlinked expression over
 supplied values, which makes no definedness judgment, can meet one, and it
-returns a located undefined outcome with no charge.
+returns a located undefined outcome.
 
 For a set or bag, a step is commutative and associative only when all of the
 following hold: its body is `acc OP t` or `t OP acc`; `acc` does not occur in
@@ -255,11 +256,9 @@ The incomplete outcome is the clause evaluator's `incomplete` disposition with
 code `unavailable_observation` and cause `missing-required-valuation`
 (FR-272), located by the FR-207 runtime value path of the source collection
 followed by an `index` step holding the unavailable occurrence's zero-based
-position. For accounting, a form whose per-occurrence charge is a visit
-charges the visit of the unavailable occurrence and stops; `contains` and the
-`removeOne` scan charge no `collection.member-walk` for it, because its
-occurrence count is unknown, and stop; no form charges a retain after an
-incomplete outcome.
+position. The operations traverse known occurrences in deterministic order.
+An unavailable occurrence stops forms that require its value, and an
+incomplete result exposes no partial collection or scalar result.
 
 ## Acceptance Criteria
 
@@ -272,14 +271,14 @@ incomplete outcome.
 | FR-145-AC-5 | Set and bag folds or reductions refuse a function that is not both commutative and associative. | Test (TC-190) |
 | FR-145-AC-6 | Result bounds, flatten kind admission and set/bag canonical-key visit order are derived exactly as specified, and a stopped binder exposes no partial result. | Test (TC-190) |
 | FR-145-AC-7 | A kind conversion records exactly the static `CollectionLoss` property difference and refuses element conversion. | Test (TC-190) |
-| FR-145-AC-8 | Every query and conversion form charges exactly its tabled visits, membership comparisons, bound, arithmetic and retain charges in order, `contains` stops at the first equal member, and each denied charge returns incomplete with no partial result. | Test (TC-190) |
+| FR-145-AC-8 | Every query and conversion form follows its specified deterministic traversal and membership order; `contains` stops at the first equal member, and a bounded stop returns no partial result. | Test (TC-190) |
 | FR-145-AC-9 | A set or bag step outside the closed syntactic catalog is `ill_typed` even when it calls a function that declares or has commutative and associative behavior. | Test (TC-190) |
-| FR-145-AC-10 | `dropFirst(c)` over a `Sequence` or `OrderedSet` returns the same kind without its first occurrence in order, is the empty collection for an empty `c`, and has the static bound `[max(a-1,0),max(b-1,0)]`; over a `Set` or a `Bag` it refuses `ill_typed`/`operator-ineligible`; and it charges the formation of the survivors only. | Test (TC-190) |
-| FR-145-AC-11 | `removeOne(c, v)` over each collection kind drops exactly one occurrence equal to `v` under the FR-144 membership relation (the first in occurrence order for a sequence, the member for a set or ordered set, one multiplicity for a bag), returns `c` unchanged when no member equals `v`, has the static bound `[max(a-1,0),b]`, refuses a `v` of another type with `ill_typed`/`type-mismatch`, and charges the `contains` scan then the formation of the result. | Test (TC-190) |
-| FR-145-AC-12 | With `type Pos = Int[1,5];`, direct kernel evaluation of `sum<Pos>(x in q: x)` over an empty `q` of `Sequence<Int[1,5]>[0,2]` is a located undefined outcome at the `sum` with no charge and no value, because `0` is not a member of `Pos`; linking it over `q: Sequence<Int[1,5]>[0,1]` refuses `undefined_expression`/`unproved-range` at the `sum`, the source not proved nonempty, and over `q: Sequence<Int[1,5]>[1,1]` is admitted. | Test (TC-190) |
+| FR-145-AC-10 | `dropFirst(c)` over a `Sequence` or `OrderedSet` returns the same kind without its first occurrence in order, is the empty collection for an empty `c`, and has the static bound `[max(a-1,0),max(b-1,0)]`; over a `Set` or a `Bag` it refuses `ill_typed`/`operator-ineligible`. | Test (TC-190) |
+| FR-145-AC-11 | `removeOne(c, v)` over each collection kind drops exactly one occurrence equal to `v` under the FR-144 membership relation (the first in occurrence order for a sequence, the member for a set or ordered set, one multiplicity for a bag), returns `c` unchanged when no member equals `v`, has the static bound `[max(a-1,0),b]`, refuses a `v` of another type with `ill_typed`/`type-mismatch`, and follows the `contains` scan before forming its result. | Test (TC-190) |
+| FR-145-AC-12 | With `type Pos = Int[1,5];`, direct kernel evaluation of `sum<Pos>(x in q: x)` over an empty `q` of `Sequence<Int[1,5]>[0,2]` is a located undefined outcome at the `sum` with no value, because `0` is not a member of `Pos`; linking it over `q: Sequence<Int[1,5]>[0,1]` refuses `undefined_expression`/`unproved-range` at the `sum`, the source not proved nonempty, and over `q: Sequence<Int[1,5]>[1,1]` is admitted. | Test (TC-190) |
 | FR-145-AC-13 | Over `q: Sequence<Int[0, 9]>` with `u` an unavailable occurrence: on `[1, 1, u]`, `contains(q, 1)` is a completed `true`, `exists(x in q: x = 1)` a completed `true` and `forall(x in q: x = 2)` a completed `false`, each stopping before `u`; on `[u, 1]`, `contains(q, 1)`, `exists(x in q: x = 1)` and `forall(x in q: x = 2)` are each incomplete at `u`; on `[1, u]`, `forall(x in q: x = 1)` is incomplete at `u`. | Test (TC-1483) |
 | FR-145-AC-14 | On `[u, 1]` and on `[1, u]`, `filter(x in q: x > 0)`, `map(x in q: x + 0)`, `count<N>(x in q: x > 0)` and `sum<N>(x in q: x)` are each incomplete at `u` with no partial collection, count or total; `removeOne(q, 1)` on `[1, u]` is `[u]` and on `[u, 1]` incomplete; `dropFirst(q)` on `[u, 1]` is `[1]` and on `[1, u]` is `[u]`; `size(q)` on `[1, u]` is 2. | Test (TC-1483) |
-| FR-145-AC-15 | Each incomplete outcome of AC-13 and AC-14 carries code `unavailable_observation`, cause `missing-required-valuation`, and the complete FR-207 runtime value path of `q` followed by the `index` step of `u`'s position (0 on `[u, 1]`, 1 on `[1, u]`), preserving the selected observation, typed root subject and all ordered typed steps; a visiting form charges the visit of `u` and no retain, and `contains` charges no `collection.member-walk` for `u`; the visit and predicate of each occurrence before `u` are charged as for an available sequence, so over `forall(x in q: x = 2)` the incomplete outcome on `[2, u]` charges strictly more `work_units` than on `[u, 1]`, and both charge more than zero. | Test (TC-1483) |
+| FR-145-AC-15 | Each incomplete outcome of AC-13 and AC-14 carries code `unavailable_observation`, cause `missing-required-valuation`, and the complete FR-207 runtime value path of `q` followed by the `index` step of `u`'s position (0 on `[u, 1]`, 1 on `[1, u]`), preserving the selected observation, typed root subject and all ordered typed steps. | Test (TC-1483) |
 | FR-145-AC-16 | Linked, for `q` of `Sequence<Integer>[0, 5]`, `Bag<Integer>[0, 5]` and `Set<Integer>[0, 5]`: `count<Int[0, 3]>(x in q: x > 0)` is `refused { code: undefined_expression, cause: unproved-range }`; into `Int[0, 5]` and into `Integer` it is admitted; under `if size(q) <= 3` it is admitted and under `if size(q) <= 4` refused the same way; `count<Int[1, 3]>(x in q: true)` over `Sequence<Integer>[0, 3]` is refused the same way. Under direct kernel evaluation, `count<Int[0, 3]>(x in q: x)` over five `true` occurrences of `Sequence<Boolean>[0, 5]` is `refused { code: integer_out_of_domain, cause: outside-domain }` at the `count`. | Test (TC-1653) |
 
 ## Dependencies

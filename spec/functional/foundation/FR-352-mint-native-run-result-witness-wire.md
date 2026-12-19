@@ -174,7 +174,7 @@ the run and, when a setting raises it, how to raise it
 
 | `limit` | `setting` |
 | --- | --- |
-| an accounting counter, such as `work_units` | `accounting.<counter>` |
+| a semantic value limit | the setting named by the portable value-stop record |
 | `evaluation.live_occurrences` | `evaluation.live_occurrences` |
 | `max_candidates` | `expansion.max_candidates` |
 

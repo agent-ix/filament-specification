@@ -63,7 +63,7 @@ restate a fact the package already holds.
 | --- | --- | --- | --- |
 | `declaration` | optional (Selection) | optional (Selection) | optional (Selection) |
 | `limits` | optional, `synthesis.*` names below | optional, FR-801's names | optional, FR-801's names |
-| `accounting` | optional, `ScalarLimitsV1` counters | as FR-805 | as FR-805 |
+| `value_limits` | optional subset of the eight semantic value settings | as FR-805 | as FR-805 |
 | `i2` | not admitted (refused `unknown-member` at `/i2` once the kind is known; the request's `i2` bound still governs the package read before then) | optional, as FR-805 | optional, as FR-805 |
 | `deadline_ms` | optional | as FR-805 | as FR-805 |
 | `initial` | not admitted | required (FR-805) | not admitted |
@@ -85,7 +85,7 @@ restate a fact the package already holds.
   100000000). Each is an unsigned integer of at least 1; `0` refuses
   `invalid-value`, and any other name refuses `unknown-member`, at
   `/limits/<member>`. The independent checker runs under the request's
-  `accounting`, not under these limits, so a limit on the search never
+  value-limit settings, not under these limits, so a limit on the search never
   weakens the check.
 - Every pointer is relative to the synthesis request object; a host
   surface prefixes it as FR-805 states, so the native runtime's member
@@ -165,7 +165,7 @@ obligation set the request did not state.
   otherwise.
 - `limits` lists both `synthesis.*` limits in force with defaults filled.
 - `cause` is FR-801's `limit-reached{limit, value, setting}` (the setting
-  `synthesis.max_candidates`, `synthesis.max_work`, an `accounting` counter
+  `synthesis.max_candidates`, `synthesis.max_work`, a value-limit stop
   or `deadline_ms`) or `cancelled` on `incomplete`; FR-193's
   `unsupported_projection`/`unsupported-requested-capability` on
   `unsupported`; the provider's FR-331 failure on `failed`; and `null`

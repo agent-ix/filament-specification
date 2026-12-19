@@ -101,12 +101,13 @@ The settings are distinct from the verification planner's
 
 - Every expression evaluation the search or the checker performs (the
   model's operations, clauses and invariants, the policy clauses, the goal
-  and the objective) SHALL charge the evaluation meter, whose limits are the
-  eleven `ScalarLimitsV1` counters with the settings `accounting.<counter>`
-  (FR-461 Behavior 6). A meter is built fresh for each request.
-- A denied charge SHALL stop the search. The stop is `incomplete` with
-  cause `limit-reached{limit, value, setting}` naming the member or counter,
-  the bound in force and the count the denied charge would have reached.
+  and the objective) SHALL apply the eight semantic value limits in the
+  [value limits and stops](../../../proposals/filament-v1/definitions/value-accounting.md)
+  definition. A value-limit stop carries the portable stop record and does
+  not change planner or checker work counts.
+- A denied stage-owned planner or checker limit SHALL stop the search with
+  `incomplete`, naming that limit and its configured bound. It does not
+  report a generic evaluator counter or denied operation charge.
 - A caller cancellation stops it `incomplete` with `cancelled{source:
   requested}`, and the request deadline with `cancelled{source: deadline}`
   (FR-331 incomplete causes).
