@@ -71,7 +71,8 @@ scale never decides it. This differs from `Rational` bounds, which check the
 normalized numerator and denominator, because a decimal scale is
 representational: `Decimal[0,10000;2,2;exact]` admits `1` and `1.1` as `1.00` and
 `1.10`. Membership is decided without materializing `c*` (for example by
-comparing digit counts and exact magnitudes), makes no accounting charge and is
+comparing digit counts and exact magnitudes), allocates no coefficient-sized
+intermediate and is
 total for every well-formed `smin` and `smax` up to `u32::MAX`. The target
 scale of a result is `smax`.
 
@@ -80,7 +81,7 @@ written or, for a computed result, (`v × 10^T`, `T`) at that result's target
 scale `T`. An FR-478 text-to-decimal conversion is the one computed result
 retained as spelled, like a literal: a spelled scale at most `T` keeps its
 spelled coefficient/scale, so `1.5` into `Decimal[0,1000;0,2;exact]` retains
-(`15`, `1`), and only a spelled scale above `T` is retained at `T`; operations and accounting use retained representations, never a
+(`15`, `1`), and only a spelled scale above `T` is retained at `T`; operations use retained representations, never a
 normalized form. Addition/subtraction align to the greater operand scale using exact powers of
 ten. Multiplication multiplies coefficients and adds scales. Unary negation
 negates the coefficient. Division by a divisor whose normalized coefficient is
@@ -112,7 +113,8 @@ An explicit conversion of a `Rational[n1,n2;d1,d2]` value with `d2 > 1`, reduced
 `n/d`, into `Decimal[c1,c2;s1,s2;m]` is exactly the division of `(n, 0)` by
 `(d, 0)` into target scale `T = s2` under mode `m`: `N = n × 10^T`, `D = d`, the
 same rounding step, `DecimalLoss` (whose exact value is `n/d`) and membership
-rule, and the accounting decimal division schedule. A rational source whose
+rule, and the same value-limit and checked-workspace requirements as decimal
+division. A rational source whose
 denominator bound is one converts exactly as the integer `n`. The rounding
 conversion is lossy, so FR-149 never admits it as an equality conversion. FR-149
 classifies it, and every decimal-to-decimal conversion to a smaller maximum
@@ -141,12 +143,11 @@ is not a member of its unique expected type under the membership rule above, for
 example `decimal(150,2)` in a type whose `smax` is 0, is
 `refused { code: ill_typed, cause: type-mismatch }` at type checking, the
 literal's value needing a scale or coefficient its expected type does not
-admit, before any accounting charge and with no value; membership charges
-nothing. (`decimal_out_of_domain` stays the evaluator's value refusal for a
+admit, before evaluation and with no value. (`decimal_out_of_domain` stays the evaluator's value refusal for a
 computed decimal result.) No source form feeds an operation an operand outside the shared type.
 A retained operand may nevertheless carry a scale above the target scale `T`
 when it is a member whose normalized scale is at most `smax` (for example
-`decimal(100,2)` in a scale-0 type), so the accounting behavior for retained
+`decimal(100,2)` in a scale-0 type), so value-limit checks for retained
 operands wider than the target is expressible in source. TC-185 also names
 evaluator-boundary vectors that supply retained operands to the evaluator
 directly; each such vector states that it is not a source form and names its
@@ -155,16 +156,11 @@ source-admitted counterpart. A `Rational` to `Decimal` conversion in source is
 literals, because the integer operands of that division need not be members of
 `R`.
 
-Under `filament.value.accounting/v1`, the evaluator charges the named decimal
-points and counters before a power-of-ten expansion, coefficient operation or
-result retention. The first unavailable charge returns incomplete accounting
-without attempting a smaller or floating approximation. The zero-divisor
-undefined check follows `decimal.operands` and precedes
-`decimal.scale-expansion`; strict `exact` refusal at a rounding step follows
-`decimal.arithmetic` and precedes `decimal.rounding`; membership refusal
-follows `decimal.rounding`, or `decimal.arithmetic` when no rounding step
-occurs, and precedes `decimal.result-retain`. Undefined and refused outcomes
-make no later charge.
+The evaluator checks operand and result value limits and derives a checked
+workspace bound before any power-of-ten expansion or coefficient operation.
+It does not construct a value whose size is already known to exceed a limit.
+Division-by-zero, strict-`exact` and membership outcomes preserve their
+semantic order; a failed outcome exposes no value or later result.
 
 ## Acceptance Criteria
 
@@ -174,10 +170,10 @@ make no later charge.
 | FR-140-AC-2 | Exact representable arithmetic returns the mathematical result without rounding. | Test (TC-185) |
 | FR-140-AC-3 | A result that is not an integer multiple of `10^-T` refuses under `exact` with `inexact_decimal`/`nonzero-discarded-digit`, while a non-`exact` mode returns the rounded value plus a canonical-rational loss record; a result outside the declared range refuses under every mode. | Test (TC-185) |
 | FR-140-AC-4 | The six rounding modes produce their declared result on positive and negative half-way values and `exact` refuses every nonzero discarded digit. | Test (TC-185) |
-| FR-140-AC-5 | Division by zero is undefined, while a value whose membership coefficient `c*` or membership scale `s*` is outside the target domain is refused with `decimal_out_of_domain`/`outside-domain`, except a `sum` seed or running total, which is FR-145's located undefined outcome; neither produces a value or uses a floating intermediate. A declaration with `lo > hi`, `smin > smax` or `smax > u32::MAX` refuses type checking with `ill_typed`. Membership charges nothing and is total up to scale `u32::MAX`. | Test (TC-185, TC-233) |
-| FR-140-AC-6 | Exact-bound accounting succeeds and denial of a named next decimal charge returns incomplete without a value or an implementation-specific retry; zero-divisor, strict-`exact` and membership outcomes occur at their defined charge positions, and all-zero discarded digits make no `decimal.rounding` charge. | Test (TC-185) |
-| FR-140-AC-7 | A `Rational` to `Decimal` conversion follows the decimal division rule and schedule at target scale `smax`, decimal operands and result share one named type, and a `decimal(c,s)` literal without a unique expected type is `ill_typed` with cause `ambiguous-literal`. | Test (TC-185) |
-| FR-140-AC-8 | A `decimal(c,s)` source literal that is not a member of its unique expected type (`decimal(150,2)` in `Decimal[-9,9;0,0;exact]`, `decimal(1234,3)` in `Decimal[-1000,1000;0,1;exact]`) is `refused { code: ill_typed, cause: type-mismatch }` at type checking before any charge or evaluation; accordingly, the source expressions in TC-185 D13 and D18 are not expressible from source and their evaluator-boundary vectors do not assert source admission. A member literal spelled at a scale above `smax` (`decimal(100,2)` in `Decimal[-9,9;0,0;exact]`) is admitted and retained as spelled. | Test (TC-185) |
+| FR-140-AC-5 | Division by zero is undefined, while a value whose membership coefficient `c*` or membership scale `s*` is outside the target domain is refused with `decimal_out_of_domain`/`outside-domain`, except a `sum` seed or running total, which is FR-145's located undefined outcome; neither produces a value or uses a floating intermediate. A declaration with `lo > hi`, `smin > smax` or `smax > u32::MAX` refuses type checking with `ill_typed`. Membership is total up to scale `u32::MAX`. | Test (TC-185, TC-233) |
+| FR-140-AC-6 | Value limits are checked before constructing oversized operands, intermediates or results; zero-divisor, strict-`exact` and membership outcomes preserve their defined semantic order and expose no value on failure. | Test (TC-185) |
+| FR-140-AC-7 | A `Rational` to `Decimal` conversion follows the decimal division rule at target scale `smax`, decimal operands and result share one named type, and a `decimal(c,s)` literal without a unique expected type is `ill_typed` with cause `ambiguous-literal`. | Test (TC-185) |
+| FR-140-AC-8 | A `decimal(c,s)` source literal that is not a member of its unique expected type (`decimal(150,2)` in `Decimal[-9,9;0,0;exact]`, `decimal(1234,3)` in `Decimal[-1000,1000;0,1;exact]`) is `refused { code: ill_typed, cause: type-mismatch }` at type checking before evaluation; accordingly, the source expressions in TC-185 D13 and D18 are not expressible from source and their evaluator-boundary vectors do not assert source admission. A member literal spelled at a scale above `smax` (`decimal(100,2)` in `Decimal[-9,9;0,0;exact]`) is admitted and retained as spelled. | Test (TC-185) |
 | FR-140-AC-9 | A source `Decimal[lo, hi; smin, smax]` written without a rounding mode (as a type annotation, a `convert` target or a `Quantity` carrier) is a syntax refusal at parse and reaches no type check, while `Decimal[lo, hi; smin, smax; exact]` checks; the spelling without a mode stays the domain notation of diagnostic payloads and denotes mode `exact` in a wire or semantic form that omits it. | Test (TC-185) |
 
 ## Dependencies

@@ -1696,28 +1696,23 @@ contract; broader disclosure requires a separately versioned specification.
 `request.diagnostics.load_buffering`, when present, is the caller's explicit
 grant for the `memory.load-buffering-shape` producer. It contains exactly
 `retained_bytes`, `scalar_limits` and `expansion_limits`. `scalar_limits`
-contains all eleven `ScalarLimitsV1` counters from
-`filament.value.accounting/v1`: `integer_bits`, `decimal_digits`,
+contains exactly the eight value limits: `integer_bits`, `decimal_digits`,
 `scale_expansion`, `text_input_bytes`, `text_scalars`, `normalized_scalars`,
-`unit_edges`, `value_occurrences`, `work_units`, `result_units` and
-`projection_bytes`.
+`unit_edges` and `value_occurrences`.
 `expansion_limits` contains exactly `max_candidates`. Every grant member is
 a canonical unsigned 64-bit decimal string (`U64String`); zero is a valid
 allowance. There is no omitted-member default or private diagnostic grant.
 The same typed grant is supplied to an in-process provider.
 
-One independent diagnostic budget and work scope owns the whole request,
-shared by all its diagnostic items, invocations, contexts and meters. It is
-never recreated per item or context. Work and retained-byte charges are
-cumulative, charged before admission and never refunded; denied charges do
-not increase usage. Other scalar counters keep the accounting definition's
-native cumulative or high-water semantics. `max_candidates` instead bounds
-one expansion under `expansion.max_candidates`; its candidate counter starts
-at zero for each expansion, while that expansion's work charges still use
-the shared diagnostic work scope. Retention uses `analysis.retained_bytes`
-and scalar limits use `accounting.<counter>` under this diagnostic owner,
-separate from every verdict owner (FR-461). These are existing settings, not
-new defaults or a second accounting vocabulary.
+One independent diagnostic owner holds the request-wide byte reservation,
+shared by all its diagnostic items, invocations and contexts. It is never
+recreated per item or context. Storage is reserved before growth and released
+when data is dropped; retained logical size includes spilled keys. The eight
+value limits bound semantic values and do not accumulate work. `max_candidates`
+bounds one expansion under `expansion.max_candidates`; its candidate count
+starts at zero for each expansion. Retention uses `analysis.retained_bytes`
+and value limits use their named settings under this diagnostic owner,
+separate from every verdict owner (FR-461).
 
 When this grant is supplied, each supported protocol item on which the
 load-buffering pre-check applies and whose result settles SHALL carry
@@ -1727,10 +1722,9 @@ item's required diagnostic frontier, with exactly `owner`, `status`,
 `memory.load-buffering-shape`. `warnings` is an array, possibly empty, of
 the existing closed `memory.load-buffering-shape{load, store}` Warning
 entries; both endpoint transition identities are preserved. `usage` holds
-`work_units` and `retained_bytes` as `U64String`: actual cumulative admitted
-usage of the request's diagnostic owner at this stream's settlement, rather
-than per-item deltas or a reset counter. Snapshots follow settlement order
-and are not summed. Usage cannot exceed its corresponding grant.
+`retained_bytes` as `U64String`: actual retained reservation of the request's
+diagnostic owner at this stream's settlement. Snapshots follow settlement
+order and are not summed. Usage cannot exceed its grant.
 
 `status: complete` means the item's entire required load-buffering frontier
 was exhausted; it carries no cause. Complete with an empty array establishes
@@ -1748,18 +1742,11 @@ The diagnostic cause is exactly one of:
   retained-byte denial: the exact native limit and existing dotted setting,
   configured cap `value` as `U64String`, and denied attempted total as
   canonical nonnegative `Decimal` (which may exceed u64).
-- `accounting{limit, value, setting, consumed, next_charge, charge_point}`
-  for native accounting denial: the scalar counter, configured cap and
-  consumed amount as `U64String`, exact denied amount as `Decimal`, and the
-  published accounting charge-point spelling. `setting` is exactly
-  `accounting.<limit>` for the eleven scalar counters. A native evaluation
-  session's `live_occurrences` denial instead names
-  `evaluation.live_occurrences`, preserving that session's actual configured
-  cap (the setting already owned by FR-352). It is not an additional scalar
-  grant member or an `accounting.live_occurrences` default; the caller must
-  supply the existing evaluation-session policy through its owning API.
-  Native cancellation is represented by the next case,
-  never disguised as a work shortage.
+- `limit-stop{cause, setting, bound, needed, unit[, where]}` for a portable
+  value, workspace, storage, search, live-frame or input limit. It carries the
+  operation location and relevant search position where available. Deadline
+  and cancellation are represented by the `cancelled` case, never disguised
+  as a shortage of work.
 - `cancelled{source}` with `source` exactly `requested` or `deadline`,
   preserving the observed native cancellation source under diagnostic stop
   ownership, whether local or forwarded from the request.
@@ -2087,9 +2074,9 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-76 | A completed fingerprint search under FR-331-AC-75 without a counterexample admits `inconclusive` cause `fingerprint-collision-bound{bits, seed, key_inputs}` and matching accounting echo, with no basis, certification or certificate. Malformed or missing cause fields, a mismatched request and use on a non-search result including recording and compensation-only assessment are refused. A replayed counterexample remains ordinary `refuted`. | Test (TC-431) |
 | FR-331-AC-77 | A spill-ceiling stop admits `incomplete` cause `limit-reached{limit: spill_memory_bytes, value, setting: model_check.spill_memory_ceiling_bytes}` with the requested ceiling. A frontier or seen-set I/O failure admits `failed` cause `spill-storage-failed{store, operation, category, segment?}` with the closed enums and no platform path/message. Both require a matching spill request under FR-331-AC-75. Missing or extra fields, unknown enum values, malformed segment and use on a non-search result including recording and compensation-only assessment are refused. | Test (TC-431) |
 | FR-331-AC-78 | The request schema admits an explicit `diagnostics.load_buffering` grant with all eleven scalar counters, retained bytes and per-expansion candidates as canonical u64 strings, including zero and u64::MAX; missing, extra, numeric, negative, leading-zero and overflowing members refuse. One request-wide diagnostic owner shares cumulative work/retention across all invocations without resetting per context; expansion candidates alone reset per expansion. | Test (TC-431) |
-| FR-331-AC-79 | The accounting schema admits complete and incomplete load-buffering streams with empty and nonempty warning arrays; every stream requires its exact producer owner, status and actual cumulative work/retained usage. Incomplete requires its cause; complete refuses a cause. Missing, unknown, extra or malformed members refuse, as do unrelated warning kinds inside this stream and a stream on disposition-settled accounting. | Test (TC-431) |
-| FR-331-AC-80 | Diagnostic candidate/retention denials preserve the actual limit, configured cap, setting and attempted total; accounting denials preserve scalar kind, configured cap, consumed amount, exact next charge and published charge point with the matching setting; cancellation preserves requested/deadline; refusals, undefined evaluations and unavailable contexts preserve their structured native causes. Native admission incomplete/fault and catalog-only stops preserve their actual outcome class and original diagnostic code, cause and structured data in native-stopped; a native NotBoolean remains distinct as non-boolean. The schema admits these owned forms and refuses malformed, missing and extra members, unknown native outcome classes, mismatched scalar settings, unknown charge points and use of a bare DiagnosticCause as completion. Ordinary verdict LimitReached remains unchanged, including exact_prob.max_product_working_bytes admission. | Test (TC-431) |
-| FR-331-AC-81 | A missing grant or a nonapplicable/disposition-settled item has no completion stream and establishes no no-warning fact. With a grant, every applicable result-settled item carries its stream, including an unavailable-context incomplete stream. Complete means the required frontier is exhausted; insufficient allowance retains validated pairs and reports incomplete, while zero allowance completes only if no charge is owed. Cumulative usage snapshots stay within the grant and are not summed as per-item deltas. | Test (TC-431) |
+| FR-331-AC-79 | The accounting schema admits complete and incomplete load-buffering streams with empty and nonempty warning arrays; every stream requires its exact producer owner, status and actual retained-byte usage. Incomplete requires its cause; complete refuses a cause. Missing, unknown, extra or malformed members refuse, as do unrelated warning kinds inside this stream and a stream on disposition-settled accounting. | Test (TC-431) |
+| FR-331-AC-80 | Diagnostic candidate/retention denials preserve the actual limit, configured cap, setting and attempted total; portable value/workspace/storage/search/input stops preserve cause, bound, needed size, unit and setting; cancellation preserves requested/deadline; refusals, undefined evaluations and unavailable contexts preserve their structured native causes. Native admission incomplete/fault and catalog-only stops preserve their actual outcome class and original diagnostic code, cause and structured data in native-stopped; a native NotBoolean remains distinct as non-boolean. The schema admits these owned forms and refuses malformed, missing and extra members, unknown native outcome classes, mismatched limit/setting pairs and use of a bare DiagnosticCause as completion. Ordinary verdict LimitReached remains unchanged, including exact_prob.max_product_working_bytes admission. | Test (TC-431) |
+| FR-331-AC-81 | A missing grant or a nonapplicable/disposition-settled item has no completion stream and establishes no no-warning fact. With a grant, every applicable result-settled item carries its stream, including an unavailable-context incomplete stream. Complete means the required frontier is exhausted; insufficient storage or candidate allowance retains validated pairs and reports incomplete, while zero allowance completes only if no bound is owed. Retained-byte snapshots stay within the grant and are not summed as per-item deltas. | Test (TC-431) |
 | FR-331-AC-82 | Load-buffering stream entries retain the existing load/store transition identities and closed-member refusal; legacy Warning entries remain admitted and fairness/cross-check warnings may accompany a stream in the ordinary warning list. Load-buffering completion certifies no other warning producer. Diagnostic stops leave verdict, value, label, basis, counterexample, evidence, semantic identities and verdict usage unchanged, while genuine verdict-phase cancellation remains authoritative. | Test (TC-431) |
 | FR-331-AC-83 | Existing published-file accessors expose the exact authored provider schema/vector bytes with the new grant, usage and completion definitions. TC-431 qualifies schema admission/refusal only; downstream strict-reader/report and native producer checks remain separate obligations. | Test (TC-431) |
 | FR-331-AC-84 | An incomplete load-buffering diagnostic stream carrying a refused `invalid_model_transition` diagnostic admits all three FR-272 variants with their exact typed payloads, including every constructor-site arm and the full native u64 argument index. It refuses malformed, missing, extra or cross-code variant/site/index fields and refuses these semantic refusals disguised as native-stopped. Other catalogued refusals, input-byte and allocation causes remain admitted, and enclosing completion, warning identities and verdict members are unchanged. | Test |

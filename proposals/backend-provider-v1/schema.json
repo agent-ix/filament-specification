@@ -2158,14 +2158,10 @@
       },
       "additionalProperties": false
     },
-    "DiagnosticScalarKind": {
-      "description": "filament.value.accounting/v1 ScalarLimitsV1 counter vocabulary.",
-      "enum": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units", "projection_bytes"]
-    },
     "DiagnosticScalarLimits": {
-      "description": "FR-331: the existing ScalarLimitsV1 under an independent diagnostic owner, with exact u64 bounds.",
+      "description": "FR-331: the eight semantic value limits under an independent diagnostic owner, with exact u64 bounds.",
       "type": "object",
-      "required": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences", "work_units", "result_units", "projection_bytes"],
+      "required": ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes", "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences"],
       "properties": {
         "integer_bits": {"$ref": "#/$defs/U64String"},
         "decimal_digits": {"$ref": "#/$defs/U64String"},
@@ -2174,17 +2170,14 @@
         "text_scalars": {"$ref": "#/$defs/U64String"},
         "normalized_scalars": {"$ref": "#/$defs/U64String"},
         "unit_edges": {"$ref": "#/$defs/U64String"},
-        "value_occurrences": {"$ref": "#/$defs/U64String"},
-        "work_units": {"$ref": "#/$defs/U64String"},
-        "result_units": {"$ref": "#/$defs/U64String"},
-        "projection_bytes": {"$ref": "#/$defs/U64String"}
+        "value_occurrences": {"$ref": "#/$defs/U64String"}
       },
       "additionalProperties": false
     },
     "DiagnosticUsage": {
-      "description": "FR-331: actual cumulative admitted request-owner usage at item settlement; snapshots are not summed. Denied charges add nothing.",
-      "type": "object", "required": ["work_units", "retained_bytes"],
-      "properties": {"work_units": {"$ref": "#/$defs/U64String"}, "retained_bytes": {"$ref": "#/$defs/U64String"}},
+      "description": "FR-331: retained bytes admitted for the request owner at item settlement.",
+      "type": "object", "required": ["retained_bytes"],
+      "properties": {"retained_bytes": {"$ref": "#/$defs/U64String"}},
       "additionalProperties": false
     },
     "DiagnosticLimitReached": {
@@ -2197,30 +2190,18 @@
       ],
       "additionalProperties": false
     },
-    "DiagnosticChargePoint": {
-      "description": "FR-331: the published filament.value.accounting/v1 charge-point vocabulary, qualified against its shared authored list.",
-      "enum": ["decimal.operands","decimal.scale-expansion","decimal.arithmetic","decimal.rounding","decimal.result-retain","text.input-bytes","text.decode-scalars","text.normalize-input","text.normalize-output","text.result-retain","ieee.round","enum.identity-read","enum.result-retain","unit.identity-read","unit.edge","unit.rational-arithmetic","unit.target-domain","unit.result-retain","integer-division.operands","integer-division.arithmetic","integer-division.domain","integer-division.result-retain","integer-modulus.operands","integer-modulus.arithmetic","integer-modulus.domain","integer-modulus.result-retain","ieee.operands","ieee.exact-intermediate","ieee.result-retain","equality.plan-form","equality.plan","equality.pair","equality.result-retain","function.call","collection.element","collection.visit","collection.member-walk","collection.member-test","collection.bound","collection.result-retain","composite.result-retain","integer-arithmetic.operands","integer-arithmetic.arithmetic","integer-arithmetic.result-retain","rational-arithmetic.operands","rational-arithmetic.arithmetic","rational-arithmetic.normalize","rational-arithmetic.result-retain","ordering.operands","ordering.arithmetic","ordering.result-retain","boolean.result-retain","model.deref","model.navigate","graph.expand","graph.edge","graph.result-retain","lookup.key","lookup.result-retain","population.visit","dispatch.select","declaration.check","temporal.visit","frame.write","frame.redefines-link","model.candidate"]
-    },
-    "DiagnosticAccountingStop": {
-      "description": "FR-331: native Incomplete charge data with the actual configured diagnostic scalar cap. Cancellation keeps its own source instead.",
-      "type": "object", "required": ["type", "limit", "value", "setting", "consumed", "next_charge", "charge_point"],
+    "DiagnosticValueLimitStop": {
+      "description": "FR-331: portable stop for value, workspace, storage, search, live-frame, or input bounds. Deadline and cancellation stops remain separate and no stop is a verdict.",
+      "type": "object", "required": ["type", "cause", "setting", "bound", "needed", "unit"],
       "properties": {
-        "type": {"const": "accounting"}, "limit": {"oneOf": [{"$ref": "#/$defs/DiagnosticScalarKind"}, {"const": "live_occurrences"}]}, "value": {"$ref": "#/$defs/U64String"}, "setting": {"$ref": "#/$defs/SettingName"}, "consumed": {"$ref": "#/$defs/U64String"}, "next_charge": {"$ref": "#/$defs/Decimal"}, "charge_point": {"$ref": "#/$defs/DiagnosticChargePoint"}
+        "type": {"const": "limit-stop"},
+        "cause": {"enum": ["value-limit", "workspace-limit", "storage-limit", "search-limit", "live-frames", "input-limit"]},
+        "setting": {"$ref": "#/$defs/SettingName"},
+        "bound": {"$ref": "#/$defs/U64String"},
+        "needed": {"oneOf": [{"$ref": "#/$defs/U64String"}, {"const": "at-least"}, {"const": "unrepresentable"}]},
+        "unit": {"$ref": "#/$defs/Nonempty"},
+        "where": {"$ref": "#/$defs/Where"}
       },
-      "oneOf": [
-        {"properties": {"limit": {"const": "integer_bits"}, "setting": {"const": "accounting.integer_bits"}}},
-        {"properties": {"limit": {"const": "decimal_digits"}, "setting": {"const": "accounting.decimal_digits"}}},
-        {"properties": {"limit": {"const": "scale_expansion"}, "setting": {"const": "accounting.scale_expansion"}}},
-        {"properties": {"limit": {"const": "text_input_bytes"}, "setting": {"const": "accounting.text_input_bytes"}}},
-        {"properties": {"limit": {"const": "text_scalars"}, "setting": {"const": "accounting.text_scalars"}}},
-        {"properties": {"limit": {"const": "normalized_scalars"}, "setting": {"const": "accounting.normalized_scalars"}}},
-        {"properties": {"limit": {"const": "unit_edges"}, "setting": {"const": "accounting.unit_edges"}}},
-        {"properties": {"limit": {"const": "value_occurrences"}, "setting": {"const": "accounting.value_occurrences"}}},
-        {"properties": {"limit": {"const": "work_units"}, "setting": {"const": "accounting.work_units"}}},
-        {"properties": {"limit": {"const": "result_units"}, "setting": {"const": "accounting.result_units"}}},
-        {"properties": {"limit": {"const": "projection_bytes"}, "setting": {"const": "accounting.projection_bytes"}}},
-        {"properties": {"limit": {"const": "live_occurrences"}, "setting": {"const": "evaluation.live_occurrences"}}}
-      ],
       "additionalProperties": false
     },
     "DiagnosticUndefinedEvaluation": {
@@ -2307,7 +2288,7 @@
       "description": "FR-331: diagnostic-owned stop; never a verdict stop or bare result/disposition DiagnosticCause.",
       "oneOf": [
         {"$ref": "#/$defs/DiagnosticLimitReached"},
-        {"$ref": "#/$defs/DiagnosticAccountingStop"},
+        {"$ref": "#/$defs/DiagnosticValueLimitStop"},
         {"type": "object", "required": ["type", "source"], "properties": {"type": {"const": "cancelled"}, "source": {"enum": ["requested", "deadline"]}}, "additionalProperties": false},
         {"type": "object", "required": ["type", "diagnostic"], "properties": {"type": {"const": "refused"}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}}, "additionalProperties": false},
         {"$ref": "#/$defs/DiagnosticNativeStopped"},
@@ -2356,7 +2337,7 @@
       "description": "FR-331: a reached evaluator stop, preserving its original payload. Process cancellation and limits have separate terminal causes.",
       "type": "object",
       "oneOf": [
-        {"$ref": "#/$defs/DiagnosticAccountingStop"},
+        {"$ref": "#/$defs/DiagnosticValueLimitStop"},
         {"$ref": "#/$defs/DiagnosticLimitReached"},
         {"required": ["type", "owner", "required", "available"], "properties": {"type": {"const": "capacity"}, "owner": {"$ref": "#/$defs/Locus"}, "required": {"$ref": "#/$defs/U64String"}, "available": {"$ref": "#/$defs/U64String"}}, "additionalProperties": false},
         {"required": ["type", "diagnostic"], "properties": {"type": {"enum": ["refused", "fault"]}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}}, "additionalProperties": false}

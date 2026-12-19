@@ -445,8 +445,7 @@
       "type": "object",
       "required": [
         "function",
-        "arguments",
-        "accounting"
+        "arguments"
       ],
       "properties": {
         "function": {
@@ -458,45 +457,6 @@
           "items": {
             "$ref": "#/$defs/InputValue"
           }
-        },
-        "accounting": {
-          "type": "object",
-          "properties": {
-            "work_units": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "result_units": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "projection_bytes": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "integer_bits": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "decimal_digits": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "scale_expansion": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "text_input_bytes": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "text_scalars": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "normalized_scalars": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "unit_edges": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "value_occurrences": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            }
-          },
-          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -988,10 +948,7 @@
         "text_scalars",
         "normalized_scalars",
         "unit_edges",
-        "value_occurrences",
-        "work_units",
-        "result_units",
-        "projection_bytes"
+        "value_occurrences"
       ],
       "properties": {
         "integer_bits": {
@@ -1016,15 +973,6 @@
           "$ref": "#/$defs/UnsignedDecimal"
         },
         "value_occurrences": {
-          "$ref": "#/$defs/UnsignedDecimal"
-        },
-        "work_units": {
-          "$ref": "#/$defs/UnsignedDecimal"
-        },
-        "result_units": {
-          "$ref": "#/$defs/UnsignedDecimal"
-        },
-        "projection_bytes": {
           "$ref": "#/$defs/UnsignedDecimal"
         }
       },
@@ -1563,7 +1511,6 @@
         "obligation_identity",
         "backend",
         "state_environment",
-        "accounting_limits",
         "stage_limits",
         "supplied_limits",
         "object_environment",
@@ -1606,9 +1553,6 @@
         },
         "state_environment": {
           "$ref": "#/$defs/StateEnvironment"
-        },
-        "accounting_limits": {
-          "$ref": "#/$defs/ScalarLimits"
         },
         "stage_limits": {
           "type": "object",
@@ -1784,7 +1728,7 @@
       "type": "object",
       "required": [
         "obligation_identity", "occurrence_key", "clause_node", "replay_target",
-        "profile_selections", "run_limits", "declared_domains", "backend",
+        "profile_selections", "declared_domains", "backend",
         "trace_position", "source", "family_payload"
       ],
       "properties": {
@@ -1793,7 +1737,6 @@
         "clause_node": {"$ref": "#/$defs/NodeId"},
         "replay_target": {"$ref": "#/$defs/FrameTargetMembers"},
         "profile_selections": {"type": "array", "items": {"$ref": "#/$defs/ProfileSelection"}},
-        "run_limits": {"$ref": "#/$defs/ScalarLimits"},
         "declared_domains": {"type": "array", "items": {"$ref": "#/$defs/DeclaredDomain"}},
         "backend": {"$ref": "#/$defs/Nonempty"},
         "trace_position": {"type": "null"},

@@ -29,7 +29,7 @@ whenever a limit, a deadline or a cancellation stops it first.
 ## Inputs
 
 The plan space (FR-800); the request's planner limits, deadline and
-cancellation; the evaluation meter's `filament.value.accounting/v1` limits.
+cancellation; the evaluation meter's `value limits and stops` limits.
 
 ## Outputs
 

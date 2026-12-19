@@ -58,9 +58,7 @@ of support is a request disposition, not a static source failure.
 
 The complete value root `filament.value.complete/v1` uses the closed semantic
 selections in [AD-005](../../spec/assurance/AD-005-complete-value-expression-system.md).
-Every package selecting that root retains `filament.value.accounting/v1` and its
-exact supplied definition bytes; no evaluator or backend may substitute a local
-cost model. It retains `filament.value.compound-unit/v1` with its schema and
+It retains `filament.value.compound-unit/v1` with its schema and
 vectors, and every rule artifact of the complete-value package selection as a separate
 DefinitionRef.
 Text-bearing packages retain `filament.value.text.unicode-17.0.0/v1`; integer

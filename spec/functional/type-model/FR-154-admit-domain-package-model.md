@@ -942,8 +942,9 @@ select a meaning.
 A declaration key carries no digest and no digest domain. Two domain package
 documents with equal nodes yield equal declaration keys.
 
-Intake charges `normalize.record` under `ModelNormalizationLimitsV1` of
-`filament.value.accounting/v1` once per declaration, ascending by declaration key.
+Intake visits declarations once in ascending declaration-key order under the
+independent model-normalization record bound. A denied stage bound exposes no
+partial model.
 Admission checks are decided before the first charge.
 
 ## Acceptance Criteria

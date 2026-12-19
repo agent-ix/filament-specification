@@ -28,8 +28,8 @@ host stack.
 
 An input of any nesting depth (source text, a semantic graph, a value, a JSON
 document or a wire artifact) and the caller's resource limits for the stage:
-input bytes, node and edge counts, occurrence and diagnostic counts, rational
-bits, work units and time.
+input bytes, node and edge counts, occurrence and diagnostic counts, value
+sizes, stage-specific counts and time.
 
 ## Outputs
 
@@ -44,26 +44,30 @@ format reader and writer.
 
 1. **Depth is not a limit.** Nesting depth is bounded only by the caller's
    resource limits: input bytes, node and edge counts, occurrence and
-   diagnostic counts, rational bits, work units and time. No stage has a depth limit kind,
+   diagnostic counts, value sizes, stage-specific counts and time. No stage has a depth limit kind,
    a caller depth setting, a compile-time depth ceiling or a constant sized
    to a stack. An input that fits the stage's resource limits is admitted or
    refused on its content, whatever its depth.
 2. **Stack use does not grow with input.** Every structure walk, including
    the copy, comparison, rendering and release of a recursive value,
-   uses memory that the stage's node, byte or work limits already charge. A
+   uses memory bounded by the stage's node, byte or storage limits. A
    walk never uses host call-stack frames in proportion to input size or
    depth.
-3. **Memory is bounded by the configured limits.** Every working structure a
-   walk keeps grows by at most a constant per node, byte or work unit already
-   charged, so the configured limits bound the stage's memory.
+3. **Memory is bounded by storage limits.** Each owner of retained or working
+   data has a byte limit. It reserves that capacity before growing and
+   releases it when the data is dropped. This applies to builders and their
+   keys, suspended computations and pending operands, mandatory retained
+   checker data, optional caches, and spilled keys counted by their logical
+   retained size. Optional caches may skip entries or evict them at the cap.
+   These storage limits bound memory independently of how many operations a
+   stage performs.
 4. **Reaching a limit is a stated outcome.** A stage limit settles as
    `stage_limit_exceeded` (FR-272), and an execution budget as
-   `incomplete { limit_kind, ... }` at the denied charge
-   (`filament.value.accounting/v1`). Each names the limit, its value and its
-   setting (FR-461). A host stack exhaustion is never an outcome, because no
-   stage reaches one.
+   `incomplete` with a portable stop record naming the cause and relevant
+   limit setting, bound and needed size or count (FR-461). A host stack
+   exhaustion is never an outcome, because no stage reaches one.
 5. **Every limit has a published default.** A limit the caller does not
-   configure takes its published default. Defaults are size and work values
+   configure takes its published default. Defaults are value, storage, stage-count and time limits
    sized for realistic specifications, never depth values. An input that
    does not fit the defaults runs under limits the caller raises to fit it.
    Omission alone selects a default: an explicit positive bound admitted by
@@ -76,7 +80,7 @@ format reader and writer.
 call-nesting statements are this rule applied to the checker and the
 evaluator. [FR-322](../../objects/interfaces/FR-322-checked-package-artifact.md)
 fixes the JSON depth of a checked package by its schema, so its reader
-charges bytes, nodes, edges, occurrences, diagnostics and work.
+limits bytes, nodes, edges, occurrences and diagnostics.
 
 ## Acceptance Criteria
 

@@ -212,40 +212,15 @@ conversion of a collection of references into a `symmetric` population is refuse
 by FR-381. The authored target bound is checked after coalescing and before
 materialization.
 
-## Accounting
+## Value and storage limits
 
-Every form charges the `filament.value.accounting/v1` collection family. A
-*visit* is one `collection.visit` (one work unit) charged before the binder is
-bound to that occurrence; the body, predicate or step is then evaluated with its
-own charges. *Formation* is FR-144 construction steps 2 to 4 (membership
-comparisons, `collection.bound` and `collection.result-retain`) over the
-produced occurrences in production order. A *scalar retain* is one
-`collection.result-retain` with `result_units += 1`, and an *accumulator retain*
-is one `collection.result-retain` with `value_occurrences = occ(result)` and
-`result_units += occ(result)`. Integer `+` and `*` in a step or summand charge
-the accounting `integer-arithmetic` family, and Boolean `and` and `or` charge
-`boolean.result-retain`. Each form charges exactly:
-
-| Form | Charges in order |
-| --- | --- |
-| `map`, `collect` | a visit and body per source occurrence; then formation of the results, with membership comparisons for a set, bag or ordered-set result |
-| `filter` | a visit and predicate per source occurrence; then formation of the survivors, with no membership comparison because survivors are already distinct or grouped |
-| `flatten` | per outer occurrence, a visit of it and then a visit of each of its inner occurrences; then formation of the inner occurrences in visit order, with membership comparisons for a set, bag or ordered-set result |
-| `flatMap` | the `map` charges, then the `flatten` charges |
-| `fold` | the identity expression; then a visit and step per occurrence; then an accumulator retain |
-| `reduce` | a visit of the first occurrence, which initializes the accumulator; then a visit and step per later occurrence; then an accumulator retain; an empty source reached by direct kernel evaluation charges nothing |
-| `forall`, `exists`, `count` | a visit and predicate per occurrence until a short-circuit stops the query; then a scalar retain |
-| `sum<N>` | exactly the `filament.value.accounting/v1` [collection sum schedule](../../../proposals/filament-v1/definitions/value-accounting.md#collection-sum-schedule), including the per-family addition charges and the type-pinned rounding mode |
-| `dropFirst` | formation of the surviving occurrences only, with no visit and no membership comparison |
-| `removeOne(c, v)` | the `contains(c, v)` scan charges for every member in scan order up to and including the first equal one, or over all members when none is equal, without that scan's scalar retain; then formation of the result occurrences, with no membership comparison because the survivors are already distinct or grouped |
-| `size` | a scalar retain only |
-| `contains(c, v)` | for each member `m` in scan order until the first equal one: `collection.member-walk` (`occ(v) + occ(m)`), the FR-149 plan-formation checks, then `collection.member-test` (the planned pair count); then a scalar retain |
-| `convert` | a visit per source occurrence (for a bag to a set or ordered set, one visit per distinct member); then formation, with membership comparisons only when the source is a sequence and the target is a set, bag or ordered set |
-
-Visits and the charges of evaluated bodies interleave in visiting order. The
-first unavailable charge returns incomplete, and no partial collection or
-accumulator is exposed. Because every per-element evaluation is preceded by a
-named charge, an unbounded source can never evaluate unmetered.
+Every form applies the `value_occurrences` limit to its operands and result,
+and derives a checked workspace bound before allocating or traversing an
+intermediate collection. Forms preserve source or canonical visit order as
+stated above, including short-circuiting and membership semantics. A workspace,
+storage or value-limit stop exposes no partial result. Each route also inherits
+the finite monotonic deadline required by the value-limits definition. These
+bounds do not prescribe a generic per-operation work schedule.
 
 ## Unavailable occurrences
 

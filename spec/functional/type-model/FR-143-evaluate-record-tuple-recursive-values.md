@@ -115,12 +115,12 @@ evaluating package. A supplied composite value whose declaration key is neither 
 key of that package's graph nor, for a model record value type or event type, a
 declaration key of the evaluating package's selected document is
 `refused { code: invalid_runtime_input, cause: wrong-value-kind }` during input
-validation, before any evaluation or charge. A supplied union value names its
+validation, before evaluation. A supplied union value names its
 union by declaration key, its active member by that member's
 [FR-441](../../objects/interfaces/FR-441-union-member-key.md) member key, and
 its payload values in position order. Input validation refuses it with
 `refused { code: invalid_runtime_input, cause: wrong-value-kind }`, before any
-evaluation or charge, when its member key is not the key of a member of that
+evaluation, when its member key is not the key of a member of that
 union, when its payload count differs from that member's declared payload
 arity, or when a payload value is not a value of the member's declared type at
 its position. Input validation walks each payload value exactly as it walks a
@@ -195,7 +195,7 @@ exactly that type, whatever `T` is, and a `Clock`-bearing `T` is no exception
 not a clock read). A position with no unique expected type, such as both
 operands of `=` or `!=`, the right side of an unannotated `let`, or the operand
 of `present` or `value`, is `refused { code: ill_typed, cause: ambiguous-literal }`
-before any charge. A position whose expected type is not an option, such as an
+before evaluation. A position whose expected type is not an option, such as an
 `Integer` field, a `Reference<T>` or a collection, is
 `refused { code: ill_typed, cause: type-mismatch }`. A `?` field is not an
 `Option<T>` position (Field presence): `P { b: absent }` for `b: Integer?` is
@@ -273,8 +273,8 @@ payload checked against the element type:
   because its payload names its type.
 
 `Some` is the constructor's spelling, case-sensitive; `some` is an ordinary
-identifier. Evaluation completes `e`, then charges one `composite.result-retain`
-with `value_occurrences = occ(result)` and `result_units += occ(result)`, `occ`
+identifier. Evaluation completes `e`, then checks the completed option's
+`value_occurrences` and `occ(result)`, where `occ`
 of a present option being one plus `occ` of its payload; a stopped `e`
 propagates and no option exists. The checked package records `Some(e)` as one
 `value`/`option_value` node over the payload (FR-322), never as an application.
@@ -301,8 +301,8 @@ Positions are read with brackets rather than `.n` because brackets already mean
 "select by position" in the grammar, and `p.0.1` would collide with the decimal
 spelling of a quantity magnitude such as `0.1 s`.
 
-Evaluation completes `p` and then retains the selected value, charging exactly
-what a record field projection `r.f` charges. The checked package records the
+Evaluation completes `p` and returns the selected value after applicable value
+limits are checked. The checked package records the
 read as one `filament.op.tuple.project` application whose member is
 `{kind: "position", declaration: P, position: n}` (FR-322), located at the read.
 
@@ -336,19 +336,17 @@ escapes through `Option`.
 ## Construction evaluation order
 
 Every construction refusal above is decided by type checking before any field
-expression is evaluated. After the last field or argument completes,
-construction charges one `composite.result-retain` with
-`value_occurrences = occ(result)` and `result_units += occ(result)` under
-`filament.value.accounting/v1`, then exposes the value. Record field expressions are evaluated in field
+expression is evaluated. After the last field or argument completes, the
+constructed value is checked against its applicable value limits before it is
+exposed. Record field expressions are evaluated in field
 declaration order, regardless of the order of the source fields. Tuple
 arguments and union payload arguments are evaluated in position order. A
-union value construction charges the same `composite.result-retain` after its
-last payload argument completes; a nullary member's construction evaluates no
-argument and charges it at once. `occ` of a union value is one plus `occ` of
+union value is checked after its last payload argument completes; a nullary
+member's construction evaluates no argument. `occ` of a union value is one plus `occ` of
 each of its payload values, so a nullary union value has `occ` one. The first field or argument whose
 outcome is undefined, refused or incomplete stops construction. That outcome
-becomes the construction's outcome, no later field or argument is evaluated or
-charged, and no record, tuple or union value exists. Operands of a binary expression are
+becomes the construction's outcome, no later field or argument is evaluated,
+and no record, tuple or union value exists. Operands of a binary expression are
 evaluated left and then right, so a stopped left operand prevents evaluation of
 the right operand.
 
@@ -384,18 +382,18 @@ and equality.
 | FR-143-AC-5 | Canonical field ordering does not make equal-shaped values of different declared record types equal. Two operands of one static record type whose most-specific declarations differ, such as a `TaxedMoney` and a `Money` with equal shared fields at `Money`, are unequal: `=` is `false` and `!=` is `true`, in either operand order, and neither is a refusal. | Test (TC-188) |
 | FR-143-AC-6 | Declaration identity is the producer-assigned record/tuple/union node key compared only within one checked package; a model record value type or event type is identified by its model node key instead. | Test (TC-188) |
 | FR-143-AC-7 | The recursion rule admits exactly the declaration graphs whose unnamed-edge and non-escaping-edge subgraphs are both acyclic, and names each refused cycle. | Test (TC-188) |
-| FR-143-AC-8 | Record fields are evaluated in declaration order, the first stopped field propagates its outcome with no later field evaluated or charged, and a completed construction charges `composite.result-retain`. | Test (TC-188) |
+| FR-143-AC-8 | Record fields are evaluated in declaration order; the first stopped field propagates its outcome with no later field evaluated, and completed constructions satisfy applicable value limits before exposure. | Test (TC-188) |
 | FR-143-AC-9 | `Reference<T>` admits only a model object type, and a runtime composite value from another checked package is `invalid_runtime_input` before evaluation, except a model record value type or event type value, whose key is its model node key and is admitted when it is a declaration key of the evaluating package's selected document. | Test (TC-188) |
 | FR-143-AC-10 | A `?` field projection is admitted only under `present` or `value`, an unguarded `value` is `undefined_expression` with cause `unproved-presence`, and any other use is `ill_typed` with cause `type-mismatch`. | Test (TC-188) |
 | FR-143-AC-11 | Under `filament.model.complete/v1`, a reference obtained by navigation, lookup or `allInstances` carries the object's most-specific effective type, and no other source creates a reference. | Test (TC-198) |
 | FR-143-AC-12 | A `union-decl` construction admits exactly one declared member with its declared payload arity, two union values compare equal exactly when their active member and payload positions match, and equal member shapes from different declared unions never become interchangeable. | Test (TC-262) |
 | FR-143-AC-13 | The recursion rule treats a union member payload position as a named edge on the same basis as a record field, so a union recursion is admitted exactly when it escapes. | Test (TC-263) |
-| FR-143-AC-14 | `Shape::Rect(2, 3)` evaluates `2` then `3`, then charges one `composite.result-retain` with `value_occurrences = 3` and `result_units += 3`; `Shape::Empty` charges one `composite.result-retain` with `value_occurrences = 1` and evaluates nothing; a stopped first payload argument propagates its outcome with the second argument neither evaluated nor charged and no `composite.result-retain`. | Test (TC-399) |
-| FR-143-AC-15 | A supplied `Shape` argument is refused `invalid_runtime_input`/`wrong-value-kind` before any evaluation or charge when its member key is a member key of another union, when its member key is no member's key, when it carries one payload value for `Rect`, and when its `Circle` payload is a `Text` value; a well-formed supplied `Shape::Rect(2, 3)` is admitted. | Test (TC-400) |
+| FR-143-AC-14 | `Shape::Rect(2, 3)` evaluates `2` then `3` and checks the resulting three value occurrences; `Shape::Empty` has one value occurrence and evaluates nothing; a stopped first payload argument propagates its outcome with the second argument neither evaluated nor a value exposed. | Test (TC-399) |
+| FR-143-AC-15 | A supplied `Shape` argument is refused `invalid_runtime_input`/`wrong-value-kind` before evaluation when its member key is a member key of another union, when its member key is no member's key, when it carries one payload value for `Rect`, and when its `Circle` payload is a `Text` value; a well-formed supplied `Shape::Rect(2, 3)` is admitted. | Test (TC-400) |
 | FR-143-AC-16 | A package selecting `filament.value.complete/v1` with exactly the always-selected definitions and no trigger admits a union declaration, its construction and a `case` over it, and its selection equals that of the same package with the union replaced by a record. | Test (TC-400) |
 | FR-143-AC-17 | Two units that select one model under different aliases (`model M = ...` and `model N = ...`) give `Money` and `TaxedMoney` the same declaration keys, each equal to the record's model node key; a `TaxedMoney` built in one unit equals the same value built in the other, and a `Set<Money>` holding a `Money` and a `TaxedMoney` orders its two members identically in both. | Test (TC-188) |
 | FR-143-AC-18 | `absent` takes its `Option<T>` from the unique expected type of its position and denotes the `none` of that type: the write `self.v = absent` for `v: Option<Clock>` and for `v: Option<Integer>`, the argument for an `Option<Integer>` parameter, a function result typed `Option<Integer>`, an `if` branch whose other branch is an `Option<Integer>` operand, the record field `v: absent` for `v: Option<Integer>`, and either operand of `=` against an `Option<Integer>` operand are admitted; `(lookup<M::A>(p, r) absent empty) = absent` is true for a key `p` does not hold and false for one it holds; `x = y` of two `Option<Integer>`-typed operands (parameters or fields, not literals) that both hold no value is true, and `x = absent` is true exactly when `x` holds none; the literal against the literal, `absent = absent`, has no expected type and is refused (FR-143-AC-19). | Test (TC-188) |
-| FR-143-AC-19 | An `absent` with no unique expected type (both operands of `=`, `let x = absent in x`, `present(absent)`, `value(absent)`) is `refused { code: ill_typed, cause: ambiguous-literal }` before any charge, and one whose expected type is not an option (an `Integer` field or parameter, a `Reference<T>`, a `Set<Integer>`) is `refused { code: ill_typed, cause: type-mismatch }`; neither is read as the `none` of a guessed type. | Test (TC-188) |
+| FR-143-AC-19 | An `absent` with no unique expected type (both operands of `=`, `let x = absent in x`, `present(absent)`, `value(absent)`) is `refused { code: ill_typed, cause: ambiguous-literal }` before evaluation, and one whose expected type is not an option (an `Integer` field or parameter, a `Reference<T>`, a `Set<Integer>`) is `refused { code: ill_typed, cause: type-mismatch }`; neither is read as the `none` of a guessed type. | Test (TC-188) |
 | FR-143-AC-20 | A `?` field takes no `absent` literal: `P { a: 1, b: absent }` for `b: Integer?` is `refused { code: ill_typed, cause: type-mismatch }` while omitting `b` still constructs the absent slot, and `null` for an `Option<Integer>` parameter stays `ill_typed`. `lookup<M::A>(p, r) absent undefined`, `absent empty` and `absent refused` parse as before, the `absent` after the `)` introducing the mode, and `lookup<M::A>(p, r) absent absent` is not a mode and is `refused { code: invalid_syntax, cause: unexpected-token }`. | Test (TC-188) |
 | FR-143-AC-21 | `Some(3)` as the body of a function with result `Option<Int[0, 9]>`, as an argument for an `Option<Int[0, 9]>` parameter and as the operand of `=` against an `Option<Int[0, 9]>` parameter is admitted with type `Option<Int[0, 9]>`, and `value(Some(3))` under its presence fact is `3`; `Some(30)` at each of those positions is `ill_typed`/`type-mismatch` at `30`; `Some(b)` for `b: Int[0, 9]` is admitted and for `b: Int[0, 3]` is `type-mismatch` at `b`; `Some(3)` at an `Integer` result is `type-mismatch` at `Some(3)`; `let x = Some(3) in x` has type `Option<Integer>`; `Some(1)` in a state clause outside any refinement is the option constructor, not a call; and every admitted `Some(e)` is one `value`/`option_value` node. | Test (TC-1323) |
 | FR-143-AC-22 | For `tuple Pair(Boolean, Integer);` and `p: Pair`, `p[0]` is typed `Boolean` and `p[1]` `Integer`, each one `filament.op.tuple.project` with member `{kind: "position", declaration: Pair, position: n}`; for `tuple Nest(Pair, Integer);` `q[0][1]` is typed `Integer`; `p[2]` and `p[i]` for a parameter `i: Int[0, 1]` are `ill_typed`/`operator-ineligible` at the index; and `p.0` is `invalid_syntax`/`unexpected-token` at `0`. | Test (TC-1322) |

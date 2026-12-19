@@ -80,15 +80,12 @@ under FR-204-AC-5.
 A member type not covered by the population declaration's member types is
 `foreign_reference`/`foreign-type`. A member whose most-specific type is
 abstract is `invalid_runtime_input`/`abstract-instance`.
-After the uncharged model-selection and closure checks, binding admission is
-metered by `PopulationAdmissionLimitsV1` of `filament.value.accounting/v1`: each
-member in input order is charged `binding.member` and then checked for
-foreign type (each supertypes edge its coverage walk follows is charged
-`admission.ancestor-edge` against `ancestor_steps` before it is followed),
-abstract type and duplicate identity or conflicting identity, and each
-subsetting value set is charged `binding.subset-value` before its FR-151 check.
-Admission stops at the first refusal, and a denied charge is incomplete with no
-binding.
+After model-selection and closure checks, binding admission applies its
+independent population-admission bounds while visiting members in input order.
+Each member is checked for foreign type (coverage walks are bounded by
+`ancestor_steps`), abstract type and duplicate or conflicting identity; each
+subsetting value set is checked before its FR-151 rule. Admission stops at the
+first refusal and exposes no binding.
 
 The model-profile gate of the shared grammar covers `lookup`, a dispatched call
 and an `operation-body` (an `abstraction-decl` by FR-450). It does not cover
@@ -189,9 +186,9 @@ population when `M` is a model alias and `P` a population of its package.
 A population binding carries its anchor: in a postcondition,
 `allInstances<T>(p)` and `lookup` read the post population, and
 `pre(allInstances<T>(p))` reads the invocation's pre population. An object
-deleted in the post state keeps its pre most-specific type. Charges are the
-`lookup.*`, `population.visit` and `collection.*` schedules of
-`filament.value.accounting/v1`. A checked downcast is outside V1.
+deleted in the post state keeps its pre most-specific type. Lookup and
+population traversal preserve canonical order and obey the applicable
+value, storage and finite-deadline limits. A checked downcast is outside V1.
 
 ## Acceptance Criteria
 
@@ -199,7 +196,7 @@ deleted in the post state keeps its pre most-specific type. Charges are the
 | --- | --- | --- |
 | FR-153-AC-1 | Closed all-instances returns every and only member of the selected typed population in canonical reference-key order. | Test (TC-198) |
 | FR-153-AC-2 | Unknown object or subtype closure returns incomplete, and a missing key follows the query's absence mode. | Test (TC-198) |
-| FR-153-AC-3 | Foreign universe or type keys and conflicting identity entries refuse with their named causes without ambient fallback; a repeated member key within one population refuses `invalid_runtime_input`/`duplicate_object`; a known count above the declared maximum refuses `cardinality_out_of_bound`, while a denied charge is incomplete. | Test (TC-198) |
+| FR-153-AC-3 | Foreign universe or type keys and conflicting identity entries refuse with their named causes without ambient fallback; a repeated member key within one population refuses `invalid_runtime_input`/`duplicate_object`; a known count above the declared maximum refuses `cardinality_out_of_bound`; a resource stop exposes no partial result. | Test (TC-198) |
 | FR-153-AC-4 | Each absence mode produces its distinct undefined, empty or refused result. | Test (TC-198) |
 | FR-153-AC-5 | All-instances includes closed subtype populations exactly once and emits no partial population when closure is unknown. | Test (TC-198) |
 | FR-153-AC-6 | A subtype object seen through supertype and subtype queries has one reference key whose type component is its most-specific type. | Test (TC-198) |
