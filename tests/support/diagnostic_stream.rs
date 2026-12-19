@@ -41,6 +41,7 @@ fn tc_431_diagnostic_grant_preserves_native_bounds_and_scalar_vocabulary() {
     let mut paths = vec![
         "/retained_bytes".to_owned(),
         "/expansion_limits/max_candidates".to_owned(),
+        "/expansion_limits/max_frontier_visits".to_owned(),
     ];
     paths.extend(names.iter().map(|kind| format!("/scalar_limits/{kind}")));
     for path in paths {
@@ -93,7 +94,7 @@ fn tc_431_diagnostic_stream_completion_owns_its_producer_and_cause() {
         for (field, value) in [
             ("status", json!("unknown")),
             ("owner", json!("fairness.strong-would-exclude")),
-            ("usage", json!({"work_units":"0"})),
+            ("usage", json!({"frontier_visits":"0"})),
             ("warnings", Value::Null),
         ] {
             let mut bad = good.clone();
@@ -137,9 +138,18 @@ fn tc_431_diagnostic_causes_preserve_value_stops_and_cancellation() {
     let schema = parsed(SCHEMA);
     assert!(schema["$defs"].get("DiagnosticChargePoint").is_none());
     assert!(schema["$defs"].get("DiagnosticAccountingStop").is_none());
-    let stop = json!({"type":"limit-stop","cause":"value-limit","setting":"integer_bits","bound":"8","needed":"9","unit":"bits","where":{"locus":{"node":{"ordinal":0,"package":"example","path":["Example","read"]},"occurrence":{"role":"expression","ordinal":0}}}});
-    assert!(cause.is_valid(&stop), "portable value stop admitted");
-    for field in ["cause", "setting", "bound", "needed", "unit"] {
+    let stop = json!({
+        "type": "limit-stop",
+        "cause": "value-limit",
+        "setting": "value.integer_bits",
+        "bound": "8",
+        "needed": {"kind": "exact", "size": "9"},
+        "unit": "bits",
+        "where": {"locus": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "read"]}, "occurrence": {"role": "expression", "ordinal": 0}}},
+        "call_stack": []
+    });
+    assert!(cause.is_valid(&stop), "complete portable value stop admitted");
+    for field in ["cause", "setting", "bound", "needed", "unit", "where", "call_stack"] {
         let mut missing = stop.clone();
         missing.as_object_mut().expect("stop").remove(field);
         assert!(!cause.is_valid(&missing), "missing {field} refused");
@@ -149,8 +159,29 @@ fn tc_431_diagnostic_causes_preserve_value_stops_and_cancellation() {
         bad[field] = json!("1");
         assert!(!cause.is_valid(&bad), "legacy {field} refused");
     }
+    for needed in [
+        json!({"kind":"exact","size":"9"}),
+        json!({"kind":"at-least","size":"10"}),
+        json!({"kind":"unrepresentable"}),
+    ] {
+        let mut admitted = stop.clone();
+        admitted["needed"] = needed;
+        assert!(cause.is_valid(&admitted), "tagged size is admitted");
+    }
+    for needed in [
+        json!("at-least"),
+        json!({"kind":"at-least"}),
+        json!({"kind":"exact","size":9}),
+        json!({"kind":"exact","size":"09"}),
+        json!({"kind":"unknown","size":"9"}),
+    ] {
+        let mut refused = stop.clone();
+        refused["needed"] = needed;
+        assert!(!cause.is_valid(&refused), "malformed tagged size is refused");
+    }
     for (limit, setting) in [
         ("max_candidates", "expansion.max_candidates"),
+        ("max_frontier_visits", "expansion.max_frontier_visits"),
         ("retained_bytes", "analysis.retained_bytes"),
     ] {
         let good = json!({"type":"limit-reached","limit":limit,"value":"0","setting":setting,"attempted":"18446744073709551616"});
@@ -171,8 +202,12 @@ fn tc_431_diagnostic_causes_preserve_value_stops_and_cancellation() {
         );
     }
     for source in ["requested", "deadline"] {
-        let good = json!({"type":"cancelled","source":source});
-        assert!(cause.is_valid(&good), "native cancellation source");
+        let good = json!({
+            "type": "cancelled", "source": source,
+            "where": {"locus": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "read"]}, "occurrence": {"role": "expression", "ordinal": 0}}},
+            "call_stack": [], "position": 3
+        });
+        assert!(cause.is_valid(&good), "native cancellation retains portable context");
         for bad in [
             json!({"type":"cancelled"}),
             json!({"type":"cancelled","source":"timeout"}),

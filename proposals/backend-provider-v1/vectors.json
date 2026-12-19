@@ -157,29 +157,29 @@
       ]
     },
     {
-      "base": "linked-kani-evaluation-accounting-stop",
+      "base": "linked-kani-evaluation-value-limit-stop",
       "name": "linked-evaluation-stop-without-locus",
       "owner": "FR-331",
       "patch": [
         {
           "op": "remove",
-          "path": "/results/0/cause/where"
+          "path": "/results/0/cause/stop/where"
         }
       ]
     },
     {
-      "base": "linked-kani-evaluation-accounting-stop",
-      "name": "linked-evaluation-stop-without-attempted-charge",
+      "base": "linked-kani-evaluation-value-limit-stop",
+      "name": "linked-evaluation-stop-without-call-stack",
       "owner": "FR-331",
       "patch": [
         {
           "op": "remove",
-          "path": "/results/0/cause/stop/next_charge"
+          "path": "/results/0/cause/stop/call_stack"
         }
       ]
     },
     {
-      "base": "linked-kani-evaluation-accounting-stop",
+      "base": "linked-kani-evaluation-value-limit-stop",
       "name": "linked-evaluation-stop-with-cancellation",
       "owner": "FR-331",
       "patch": [
@@ -1007,12 +1007,13 @@
     },
     {
       "base": "diagnostic-grant-request",
-      "name": "diagnostic-grant-missing-scalar",
+      "name": "diagnostic-grant-rejects-generic-work-unit",
       "owner": "FR-331",
       "patch": [
         {
-          "op": "remove",
-          "path": "/request/diagnostics/load_buffering/scalar_limits/work_units"
+          "op": "add",
+          "path": "/request/diagnostics/load_buffering/scalar_limits/work_units",
+          "value": "1"
         }
       ]
     },
@@ -2654,14 +2655,14 @@
       ]
     },
     {
-      "base": "limit-reached-accounting-setting",
-      "name": "limit-reached-bare-accounting-counter",
+      "base": "limit-reached-model-check-states",
+      "name": "limit-reached-model-check-states-undotted-setting",
       "owner": "FR-461",
       "patch": [
         {
           "op": "replace",
           "path": "/results/0/cause/setting",
-          "value": "work_units"
+          "value": "max_states"
         }
       ]
     },
@@ -7569,7 +7570,7 @@
           "outcome": "evaluation-stopped"
         }
       ],
-      "outcome_vector": "linked-kani-evaluation-accounting-stop"
+      "outcome_vector": "linked-kani-evaluation-value-limit-stop"
     }
   ],
   "kani_report_settlement": [
@@ -7587,7 +7588,7 @@
     },
     {
       "id": "zero-success-with-reached-stop",
-      "outcome_vector": "linked-kani-evaluation-accounting-stop",
+      "outcome_vector": "linked-kani-evaluation-value-limit-stop",
       "report": {
         "attributable_playback": false,
         "failed_goals": 0,
@@ -8378,13 +8379,34 @@
             "backend": "kani",
             "cause": {
               "stop": {
-                "charge_point": "ordering.arithmetic",
-                "consumed": "8",
-                "limit": "work_units",
-                "next_charge": "1",
-                "setting": "accounting.work_units",
-                "type": "accounting",
-                "value": "8"
+                "bound": "8",
+                "call_stack": [],
+                "cause": "value-limit",
+                "needed": {
+                  "kind": "exact",
+                  "size": "9"
+                },
+                "setting": "value.integer_bits",
+                "type": "limit-stop",
+                "unit": "bits",
+                "where": {
+                  "locus": {
+                    "node": {
+                      "ordinal": 0,
+                      "package": "example",
+                      "path": [
+                        "Account",
+                        "deposit",
+                        "entry",
+                        "compare"
+                      ]
+                    },
+                    "occurrence": {
+                      "ordinal": 0,
+                      "role": "claim"
+                    }
+                  }
+                }
               },
               "type": "evaluation-stopped",
               "where": {
@@ -8412,7 +8434,7 @@
           }
         ]
       },
-      "name": "linked-kani-evaluation-accounting-stop",
+      "name": "linked-kani-evaluation-value-limit-stop",
       "owners": {
         "/results/0/cause": "FR-331"
       },
@@ -10206,7 +10228,7 @@
               "status": "incomplete",
               "usage": {
                 "retained_bytes": "128",
-                "work_units": "17"
+                "frontier_visits": "17"
               },
               "warnings": []
             },
@@ -10231,7 +10253,7 @@
               "status": "incomplete",
               "usage": {
                 "retained_bytes": "128",
-                "work_units": "17"
+                "frontier_visits": "17"
               },
               "warnings": []
             },
@@ -10256,7 +10278,7 @@
               "status": "incomplete",
               "usage": {
                 "retained_bytes": "128",
-                "work_units": "17"
+                "frontier_visits": "17"
               },
               "warnings": []
             },
@@ -10277,7 +10299,7 @@
               "status": "incomplete",
               "usage": {
                 "retained_bytes": "128",
-                "work_units": "17"
+                "frontier_visits": "17"
               },
               "warnings": []
             },
@@ -10293,7 +10315,7 @@
               "status": "incomplete",
               "usage": {
                 "retained_bytes": "128",
-                "work_units": "17"
+                "frontier_visits": "17"
               },
               "warnings": []
             },
@@ -10428,7 +10450,7 @@
               "status": "incomplete",
               "usage": {
                 "retained_bytes": "128",
-                "work_units": "17"
+                "frontier_visits": "17"
               },
               "warnings": []
             },
@@ -10491,7 +10513,8 @@
           "diagnostics": {
             "load_buffering": {
               "expansion_limits": {
-                "max_candidates": "0"
+                "max_candidates": "0",
+                "max_frontier_visits": "0"
               },
               "retained_bytes": "18446744073709551615",
               "scalar_limits": {
@@ -10549,7 +10572,7 @@
               "status": "complete",
               "usage": {
                 "retained_bytes": "0",
-                "work_units": "0"
+                "frontier_visits": "0"
               },
               "warnings": []
             },
@@ -10568,7 +10591,7 @@
               "status": "complete",
               "usage": {
                 "retained_bytes": "128",
-                "work_units": "11"
+                "frontier_visits": "11"
               },
               "warnings": [
                 {
@@ -10601,7 +10624,7 @@
               "status": "incomplete",
               "usage": {
                 "retained_bytes": "128",
-                "work_units": "11"
+                "frontier_visits": "11"
               },
               "warnings": []
             },
@@ -10621,7 +10644,7 @@
               "status": "incomplete",
               "usage": {
                 "retained_bytes": "128",
-                "work_units": "11"
+                "frontier_visits": "11"
               },
               "warnings": [
                 {
@@ -17292,10 +17315,10 @@
         "accounting": [
           {
             "limits": {
-              "work_units": 4096
+              "max_states": 4096
             },
             "reached": [
-              "work_units"
+              "max_states"
             ],
             "request_index": 0,
             "settled_by": "result"
@@ -17315,8 +17338,8 @@
           {
             "backend": "fsl-prob",
             "cause": {
-              "limit": "work_units",
-              "setting": "accounting.work_units",
+              "limit": "max_states",
+              "setting": "model_check.max_states",
               "type": "limit-reached",
               "value": 4096
             },
@@ -17326,7 +17349,7 @@
           }
         ]
       },
-      "name": "limit-reached-accounting-setting",
+      "name": "limit-reached-model-check-states",
       "owners": {
         "/results/0/cause": "FR-461"
       },
@@ -23386,7 +23409,7 @@
               "status": "incomplete",
               "usage": {
                 "retained_bytes": "128",
-                "work_units": "17"
+                "frontier_visits": "17"
               },
               "warnings": []
             },
@@ -23487,7 +23510,7 @@
               "status": "incomplete",
               "usage": {
                 "retained_bytes": "128",
-                "work_units": "17"
+                "frontier_visits": "17"
               },
               "warnings": []
             },
@@ -23613,7 +23636,7 @@
         "FR-331-AC-99",
         "FR-331-AC-100"
       ],
-      "base": "linked-kani-evaluation-accounting-stop",
+      "base": "linked-kani-evaluation-value-limit-stop",
       "context": {
         "backend": "kani",
         "kind": "operation-contract",

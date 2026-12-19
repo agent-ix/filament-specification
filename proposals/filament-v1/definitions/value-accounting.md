@@ -28,10 +28,14 @@ operation whose mathematical result exceeds a limit SHALL return a
 expression still checks each language-level operation boundary; for example,
 the multiplication in `(a * b) / b` is checked before division.
 
-`needed` SHALL be `exact` when the size is known, `at-least` when a lower bound
-proves the limit is exceeded, or `unrepresentable` when the exact size cannot
-be represented. A workspace denial is distinct from a value-limit refusal.
-Each operation defines the order in which simultaneous failures are reported.
+`needed` SHALL be a closed tagged value: `{"kind":"exact","size":"N"}`
+for an exact size, `{"kind":"at-least","size":"N"}` for a numeric lower
+bound that proves the limit is exceeded, or `{"kind":"unrepresentable"}`
+when neither an exact size nor a useful representable lower bound is
+available. Sizes are canonical nonnegative decimal strings in the stop's
+unit. A bare `at-least` without a numeric lower bound is invalid. A workspace
+denial is distinct from a value-limit refusal. Each operation defines the
+order in which simultaneous failures are reported.
 
 ### V2 — bounded workspace
 
@@ -40,8 +44,21 @@ workspace bound from every admitted dimension of the operation. It SHALL
 refuse before work when a proven lower bound exceeds the value limit, and may
 proceed when its checked workspace bound fits. Bounds are operation-specific:
 integer products use at most `2B` bits; rational sums at most `2B+1`; powers
-are admitted from the bracket `[e(b−1)+1, e·b]` without building the power to
-report its size; decimal scratch is bounded by input bits, digits and scale;
+use the bracket `[e(b−1)+1, e·b]` as a fast bound. The portable
+For an integer-valued power with nonnegative integer exponent `e`, the
+`power_product_bits(base, e)` rule resolves an ambiguous bracket without
+constructing the power: for an integer `base` with `|base| > 1`, refine a certified fixed-
+point interval for `log2(|base|)` until multiplying both ends by `e`
+gives the same integer floor; that floor plus one is the exact magnitude-bit
+size. If `|base|` is a power of two, use `e * log2(|base|) + 1`
+directly with checked arithmetic. Handle exponent zero, exponent one and bases
+`0`, `1` and `−1` by their exact mathematical results before refinement.
+If checked arithmetic cannot represent the exact size, report the greatest
+representable numeric lower bound established by the calculation as
+`at-least`; otherwise use `exact`. For example, `3^2` has exact size 4 bits,
+so under `integer_bits: 3` the stop is
+`{"kind":"exact","size":"4"}` rather than a refusal based on the
+inconclusive `[3,4]` bracket. Decimal scratch is bounded by input bits, digits and scale;
 unit paths are checked per edge; text operands and combined scratch are
 bounded separately; set and map builders admit source length and count only
 distinct members; equality admits payload bytes and type-graph nodes.

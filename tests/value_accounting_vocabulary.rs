@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Agent-IX
 
 use ix_trace_rs::trace;
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
 const VALUE_LIMITS: [&str; 8] = [
@@ -62,7 +62,7 @@ fn reject_legacy_package_identities(value: &Value) {
     }
 }
 
-#[trace("TC-426", "FR-461-AC-8", "FR-461-AC-9", "FR-461-AC-10", "FR-461-AC-11")]
+#[trace("TC-426", "FR-461-AC-9")]
 #[test]
 fn published_value_limit_schemas_have_no_charge_counters() {
     let corpus: Value = value(include_str!(
@@ -109,6 +109,21 @@ fn published_value_limit_schemas_have_no_charge_counters() {
         }
     }
     assert!(!corpus.to_string().contains("accounting_limits"));
+    let physical_stop = &provider["$defs"]["DiagnosticPhysicalStop"];
+    assert_eq!(
+        physical_stop["properties"]["physical"]["properties"]["class"]["enum"],
+        json!(["workspace", "storage"])
+    );
+    for required in ["class", "setting", "bound", "requested", "unit"] {
+        assert!(
+            physical_stop["properties"]["physical"]["required"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|field| field == required),
+            "PhysicalStop requires {required}"
+        );
+    }
 }
 
 #[trace("TC-426", "FR-331-AC-79", "FR-331-AC-80")]
@@ -145,7 +160,7 @@ fn frame_replay_and_package_fixtures_have_no_accounting_identity_or_rows() {
     }
 }
 
-#[trace("TC-426", "FR-461-AC-5", "FR-461-AC-17")]
+#[trace("TC-426")]
 #[test]
 fn value_limit_definition_has_eight_limits_and_portable_stops() {
     const DEFINITION: &str =
@@ -158,13 +173,19 @@ fn value_limit_definition_has_eight_limits_and_portable_stops() {
     assert_eq!(listed, expected_value_limits());
     for required in [
         "value-limit",
-        "workspace-limit",
-        "storage-limit",
+        "physical-stop",
+        "PhysicalStop",
+        "power_product_bits",
+        "certified fixed-",
+        "workspace",
+        "storage",
+        "requested",
         "search-limit",
         "live-frames",
         "deadline",
         "cancelled",
         "at-least",
+        "numeric lower bound",
         "unrepresentable",
         "monotonic deadline",
         "counter is diagnostic only",

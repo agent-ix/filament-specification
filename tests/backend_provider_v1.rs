@@ -855,7 +855,10 @@ fn tc_431_workspace_and_storage_stops_use_physical_shape() {
                 "bound": "64",
                 "requested": "65",
                 "unit": "bytes"
-            }
+            },
+            "where": {"locus": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "read"]}, "occurrence": {"role": "expression", "ordinal": 0}}},
+            "call_stack": [],
+            "position": 2
         });
         assert!(stream.is_valid(&stop), "{class} stop is admitted");
         assert!(linked.is_valid(&stop), "{class} linked stop is admitted");
@@ -885,13 +888,57 @@ fn tc_431_workspace_and_storage_stops_use_physical_shape() {
     }
     let value_stop = json!({
         "type": "limit-stop", "cause": "value-limit", "setting": "value.integer_bits",
-        "bound": "8", "needed": "9", "unit": "bits"
+        "bound": "8", "needed": {"kind": "exact", "size": "9"}, "unit": "bits",
+        "where": {"locus": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "read"]}, "occurrence": {"role": "expression", "ordinal": 0}}},
+        "call_stack": []
     });
     assert!(stream.is_valid(&value_stop));
     assert!(!stream.is_valid(&json!({
         "type": "limit-stop", "cause": "workspace-limit", "setting": "evaluation.workspace_bytes",
-        "bound": "64", "needed": "65", "unit": "bytes"
+        "bound": "64", "needed": {"kind": "exact", "size": "65"}, "unit": "bytes",
+        "where": {"locus": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "read"]}, "occurrence": {"role": "expression", "ordinal": 0}}},
+        "call_stack": []
     })));
+}
+
+/// TC-431 value-stop records retain complete portable context; removing a
+/// required location or call stack is rejected at the nested stop.
+#[trace("TC-431", "FR-331-AC-80")]
+#[test]
+fn tc_431_value_limit_stop_vectors_keep_portable_context() {
+    let whole = validator();
+    let document = composed(&positive("linked-kani-evaluation-value-limit-stop"));
+    let stop = &document["results"][0]["cause"]["stop"];
+    assert_eq!(stop["type"], "limit-stop");
+    assert_eq!(stop["setting"], "value.integer_bits");
+    assert_eq!(stop["needed"], json!({"kind":"exact","size":"9"}));
+    assert!(stop.get("where").is_some());
+    assert_eq!(stop["call_stack"], json!([]));
+    assert!(whole.is_valid(&document), "the published positive is admitted");
+
+    let adverse = parsed(VECTORS)["adverse"]
+        .as_array()
+        .expect("adverse vectors");
+    for name in [
+        "linked-evaluation-stop-without-locus",
+        "linked-evaluation-stop-without-call-stack",
+    ] {
+        let vector = adverse
+            .iter()
+            .find(|vector| vector["name"] == name)
+            .unwrap_or_else(|| panic!("{name} is published"));
+        let mut candidate = document.clone();
+        assert_eq!(apply(&mut candidate, &vector["patch"][0]), Ok(()), "{name}");
+        assert!(!whole.is_valid(&candidate), "{name} is refused");
+        let paths: Vec<String> = whole
+            .iter_errors(&candidate)
+            .map(|error| error.instance_path().to_string())
+            .collect();
+        assert!(
+            paths.iter().any(|path| path == "/results/0/cause/stop"),
+            "{name} fails the stop's required portable field: {paths:?}"
+        );
+    }
 }
 
 /// BP-68: a fixed-N `limit-reached` carries its exact arbitrary-precision
@@ -909,7 +956,7 @@ fn tc_431_fixed_sample_preflight_required_is_an_exact_positive_string() {
         json!("921034100000000000000000000000000000000")
     );
     assert!(whole.is_valid(&preflight), "the exact count is admitted");
-    let ordinary = composed(&positive("limit-reached-accounting-setting"));
+    let ordinary = composed(&positive("limit-reached-model-check-states"));
     assert_eq!(ordinary["results"][0]["cause"]["type"], "limit-reached");
     assert_eq!(ordinary["results"][0]["cause"].get("required"), None);
     assert!(whole.is_valid(&ordinary), "an ordinary reached limit needs no count");

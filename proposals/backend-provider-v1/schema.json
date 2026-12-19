@@ -2148,13 +2148,13 @@
     },
 
     "LoadBufferingDiagnosticGrant": {
-      "description": "FR-331: one request-wide diagnostic owner; work/retention never reset per context, candidates bound each expansion. All bounds explicit; zero is real.",
+      "description": "FR-331: one request-wide diagnostic owner; frontier visits and retention never reset per context, candidates bound each expansion. All bounds explicit; zero is real.",
       "type": "object",
       "required": ["retained_bytes", "scalar_limits", "expansion_limits"],
       "properties": {
         "retained_bytes": {"$ref": "#/$defs/U64String"},
         "scalar_limits": {"$ref": "#/$defs/DiagnosticScalarLimits"},
-        "expansion_limits": {"type": "object", "required": ["max_candidates"], "properties": {"max_candidates": {"$ref": "#/$defs/U64String"}}, "additionalProperties": false}
+        "expansion_limits": {"type": "object", "required": ["max_candidates", "max_frontier_visits"], "properties": {"max_candidates": {"$ref": "#/$defs/U64String"}, "max_frontier_visits": {"$ref": "#/$defs/U64String"}}, "additionalProperties": false}
       },
       "additionalProperties": false
     },
@@ -2175,10 +2175,10 @@
       "additionalProperties": false
     },
     "DiagnosticUsage": {
-      "description": "FR-331: stage-owned diagnostic visits and retained bytes admitted for the request owner at item settlement.",
-      "type": "object", "required": ["work_units", "retained_bytes"],
+      "description": "FR-331: owner-specific frontier-pair visits and retained bytes admitted for the request owner at item settlement.",
+      "type": "object", "required": ["frontier_visits", "retained_bytes"],
       "properties": {
-        "work_units": {"$ref": "#/$defs/U64String"},
+        "frontier_visits": {"$ref": "#/$defs/U64String"},
         "retained_bytes": {"$ref": "#/$defs/U64String"}
       },
       "additionalProperties": false
@@ -2186,30 +2186,41 @@
     "DiagnosticLimitReached": {
       "description": "FR-331: diagnostic candidate/retention denial, preserving configured cap and exact denied attempted total. Ordinary verdict LimitReached is unchanged.",
       "type": "object", "required": ["type", "limit", "value", "setting", "attempted"],
-      "properties": {"type": {"const": "limit-reached"}, "limit": {"enum": ["max_candidates", "retained_bytes"]}, "value": {"$ref": "#/$defs/U64String"}, "setting": {"enum": ["expansion.max_candidates", "analysis.retained_bytes"]}, "attempted": {"$ref": "#/$defs/Decimal"}},
+      "properties": {"type": {"const": "limit-reached"}, "limit": {"enum": ["max_candidates", "max_frontier_visits", "retained_bytes"]}, "value": {"$ref": "#/$defs/U64String"}, "setting": {"enum": ["expansion.max_candidates", "expansion.max_frontier_visits", "analysis.retained_bytes"]}, "attempted": {"$ref": "#/$defs/Decimal"}},
       "oneOf": [
         {"properties": {"limit": {"const": "max_candidates"}, "setting": {"const": "expansion.max_candidates"}}},
+        {"properties": {"limit": {"const": "max_frontier_visits"}, "setting": {"const": "expansion.max_frontier_visits"}}},
         {"properties": {"limit": {"const": "retained_bytes"}, "setting": {"const": "analysis.retained_bytes"}}}
       ],
       "additionalProperties": false
     },
+    "DiagnosticNeededSize": {
+      "description": "FR-331: closed size statement for a portable limit stop; lower bounds carry their numeric minimum.",
+      "oneOf": [
+        {"type": "object", "required": ["kind", "size"], "properties": {"kind": {"const": "exact"}, "size": {"$ref": "#/$defs/Decimal"}}, "additionalProperties": false},
+        {"type": "object", "required": ["kind", "size"], "properties": {"kind": {"const": "at-least"}, "size": {"$ref": "#/$defs/Decimal"}}, "additionalProperties": false},
+        {"type": "object", "required": ["kind"], "properties": {"kind": {"const": "unrepresentable"}}, "additionalProperties": false}
+      ]
+    },
     "DiagnosticValueLimitStop": {
       "description": "FR-331: portable stop for semantic value, search, live-frame, or input bounds. Physical workspace/storage denials use DiagnosticPhysicalStop; deadline and cancellation stops remain separate and no stop is a verdict.",
-      "type": "object", "required": ["type", "cause", "setting", "bound", "needed", "unit"],
+      "type": "object", "required": ["type", "cause", "setting", "bound", "needed", "unit", "where", "call_stack"],
       "properties": {
         "type": {"const": "limit-stop"},
         "cause": {"enum": ["value-limit", "search-limit", "live-frames", "input-limit"]},
         "setting": {"$ref": "#/$defs/SettingName"},
         "bound": {"$ref": "#/$defs/U64String"},
-        "needed": {"oneOf": [{"$ref": "#/$defs/U64String"}, {"const": "at-least"}, {"const": "unrepresentable"}]},
+        "needed": {"$ref": "#/$defs/DiagnosticNeededSize"},
         "unit": {"$ref": "#/$defs/Nonempty"},
-        "where": {"$ref": "#/$defs/Where"}
+        "where": {"$ref": "#/$defs/Where"},
+        "call_stack": {"type": "array", "items": {"$ref": "#/$defs/Locus"}},
+        "position": {"$ref": "#/$defs/Count"}
       },
       "additionalProperties": false
     },
     "DiagnosticPhysicalStop": {
       "description": "FR-331: portable projection of a top-level Physical stop with nested PhysicalStop workspace/storage admission details; it is not a semantic value-limit cause.",
-      "type": "object", "required": ["type", "physical"],
+      "type": "object", "required": ["type", "physical", "where", "call_stack"],
       "properties": {
         "type": {"const": "physical-stop"},
         "physical": {
@@ -2223,7 +2234,10 @@
             "where": {"$ref": "#/$defs/Where"}
           },
           "additionalProperties": false
-        }
+        },
+        "where": {"$ref": "#/$defs/Where"},
+        "call_stack": {"type": "array", "items": {"$ref": "#/$defs/Locus"}},
+        "position": {"$ref": "#/$defs/Count"}
       },
       "additionalProperties": false
     },
@@ -2313,7 +2327,7 @@
         {"$ref": "#/$defs/DiagnosticLimitReached"},
         {"$ref": "#/$defs/DiagnosticValueLimitStop"},
         {"$ref": "#/$defs/DiagnosticPhysicalStop"},
-        {"type": "object", "required": ["type", "source"], "properties": {"type": {"const": "cancelled"}, "source": {"enum": ["requested", "deadline"]}}, "additionalProperties": false},
+        {"type": "object", "required": ["type", "source"], "properties": {"type": {"const": "cancelled"}, "source": {"enum": ["requested", "deadline"]}, "where": {"$ref": "#/$defs/Where"}, "call_stack": {"type": "array", "items": {"$ref": "#/$defs/Locus"}}, "position": {"$ref": "#/$defs/Count"}}, "additionalProperties": false},
         {"type": "object", "required": ["type", "diagnostic"], "properties": {"type": {"const": "refused"}, "diagnostic": {"$ref": "#/$defs/DiagnosticCause"}}, "additionalProperties": false},
         {"$ref": "#/$defs/DiagnosticNativeStopped"},
         {"$ref": "#/$defs/DiagnosticSemanticIncomplete"},
@@ -2396,8 +2410,8 @@
         "fingerprint": {"description": "FR-331: when the item used fingerprint mode, echoes the selected width, exact seed and number of canonical state-key input occurrences; present for clean outcomes and replayed violations.", "$ref": "#/$defs/FingerprintAccounting"},
         "spill_memory_ceiling_bytes": {"description": "FR-331: the caller-selected resident-memory ceiling applied to the spill-backed frontier and seen set, echoed when supplied.", "$ref": "#/$defs/PositiveCount"},
         "witness_samples": {"description": "FR-392.", "$ref": "#/$defs/Count"},
-        "limits": {"description": "FR-331 accounting limit scope; FR-391, FR-392, FR-408, FR-439, FR-428: effective consumed item-owned producing-configuration limits, including defaults and checker budgets explicitly assigned to the item kind; excludes independent auxiliary limits, host compilation/provision budgets and computed working ceilings.", "$ref": "#/$defs/CountMap"},
-        "reached": {"description": "FR-331 accounting limit scope; FR-439, FR-428: only limits in the item-owned limits map that the run reached; an independently configured auxiliary stop does not mark a same-named item-owned limit reached.", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/LimitName"}},
+        "limits": {"description": "FR-331: effective consumed item-owned producing-configuration limits, including defaults and checker budgets explicitly assigned to the item kind; excludes independent auxiliary limits, host compilation/provision budgets and computed working ceilings.", "$ref": "#/$defs/CountMap"},
+        "reached": {"description": "FR-331: only limits in the item-owned limits map that the run reached; an independently configured auxiliary stop does not mark a same-named item-owned limit reached.", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/LimitName"}},
         "constraint": {"description": "FR-382, FR-385: the state constraint the run used.", "$ref": "#/$defs/NodeId"},
         "warnings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/Warning"}},
         "load_buffering_diagnostics": {"$ref": "#/$defs/LoadBufferingDiagnosticStream"},

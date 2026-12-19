@@ -49,8 +49,13 @@ multiply-add performs one rounding after the unrounded product and sum.
 
 The grammar's `exact` spelling, including an omitted optional rounding spelling,
 is a strict language policy rather than a sixth IEEE rounding direction. The
-evaluator computes the exact real intermediate and succeeds only when the
-selected width represents it without discarded information. An inexact, overflow
+evaluator computes the exact real intermediate in checked operation-specific
+workspace and succeeds only when the selected width represents it without
+discarded information. The exact intermediate is not a language-level value
+and is not subject to `integer_bits`; only admitted operands and the rounded
+language-level result are value-limited. Workspace exhaustion is a physical
+stop, so an implementation's exact or bounded fast-path arithmetic cannot
+change a completed value-limit outcome. An inexact, overflow
 or tiny-and-inexact result is refused as
 `refused { code: ieee_not_exact, cause: rounding-required }` with its would-be
 flags and no rounded substitute. The refusal carries only the would-be flag set, never would-be bits,
@@ -197,7 +202,7 @@ host floating point.
 | FR-148-AC-4 | A fused multiply-add vector demonstrates its single-rounding result separately from a multiply followed by add. | Test (TC-193) |
 | FR-148-AC-5 | The same NaN and signed-zero bit vectors distinguish numeric equality, total ordering and bit identity. | Test (TC-193) |
 | FR-148-AC-6 | Signaling/quiet NaN propagation, invalid/divide-by-zero/overflow/underflow/inexact flags and strict `exact` refusal (`ieee_not_exact`/`rounding-required`, carrying the `nearest-even` would-be flags) follow the closed profile without global state. | Test (TC-193) |
-| FR-148-AC-7 | A binary64 operation within its value limits returns the specified bits and flags; an oversized operand, intermediate or result stops without bits or flags. | Test (TC-193) |
+| FR-148-AC-7 | A binary64 operation whose operands and rounded result fit their value limits returns the specified bits and flags even when its exact implementation intermediate is larger; a value-limit stop is limited to an oversized semantic operand or rounded result and publishes no bits or flags. A checked workspace denial is a physical stop, never a semantic value-limit result. | Test (TC-193) |
 | FR-148-AC-8 | Mixed-width or IEEE-with-exact operations and comparisons refuse `ill_typed` before evaluation; zero operands produce IEEE signed-zero results; strict `exact` refuses with `nearest-even` would-be flags and no bits. | Test (TC-193) |
 | FR-148-AC-9 | Width, IEEE-to-exact and exact-to-IEEE conversions preserve the specified rounding and NaN sign/payload; an unrepresentable result stops without flags or bits. | Test (TC-193) |
 | FR-148-AC-10 | A user declaration bound to a reserved qualified intrinsic identity returns `refused { code: invalid_package, cause: conflicting-definition }` at package admission. | Test (TC-193) |

@@ -493,5 +493,15 @@
     "admission_work_units": "0",
     "conversion_work_units": "0",
     "numeric_magnitude_bits": "0"
+  },
+  "value_limits": {
+    "integer_bits": "4096",
+    "decimal_digits": "4096",
+    "scale_expansion": "4096",
+    "text_input_bytes": "1048576",
+    "text_scalars": "1048576",
+    "normalized_scalars": "1048576",
+    "unit_edges": "256",
+    "value_occurrences": "1048576"
   }
 }

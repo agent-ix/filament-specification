@@ -445,7 +445,8 @@
       "type": "object",
       "required": [
         "function",
-        "arguments"
+        "arguments",
+        "value_limits"
       ],
       "properties": {
         "function": {
@@ -457,7 +458,24 @@
           "items": {
             "$ref": "#/$defs/InputValue"
           }
+        },
+        "value_limits": {
+          "$ref": "#/$defs/ValueLimitOverrides"
         }
+      },
+      "additionalProperties": false
+    },
+    "ValueLimitOverrides": {
+      "type": "object",
+      "properties": {
+        "integer_bits": {"$ref": "#/$defs/UnsignedDecimal"},
+        "decimal_digits": {"$ref": "#/$defs/UnsignedDecimal"},
+        "scale_expansion": {"$ref": "#/$defs/UnsignedDecimal"},
+        "text_input_bytes": {"$ref": "#/$defs/UnsignedDecimal"},
+        "text_scalars": {"$ref": "#/$defs/UnsignedDecimal"},
+        "normalized_scalars": {"$ref": "#/$defs/UnsignedDecimal"},
+        "unit_edges": {"$ref": "#/$defs/UnsignedDecimal"},
+        "value_occurrences": {"$ref": "#/$defs/UnsignedDecimal"}
       },
       "additionalProperties": false
     },
@@ -1513,6 +1531,7 @@
         "state_environment",
         "stage_limits",
         "supplied_limits",
+        "value_limits",
         "object_environment",
         "declared_domains",
         "byte_provision"
@@ -1572,6 +1591,9 @@
               "type": "null"
             }
           ]
+        },
+        "value_limits": {
+          "$ref": "#/$defs/ScalarLimits"
         },
         "object_environment": {
           "oneOf": [

@@ -30,7 +30,9 @@ typed model relationships and inheritance is owned by
 closed population binding keeps this requirement's semantics (the start is not
 reached without an edge, and a self-loop or a cycle returning to the start
 reaches it), with conformance to the edge owner, most-specific-type identity and
-the `graph.*` charges defined there and by `value limits and stops`.
+FR-043's deterministic breadth-first visitation and its explicit graph-size and
+workspace bounds; semantic values use the separate `value limits and stops`
+contract.
 
 ## Acceptance Criteria
 

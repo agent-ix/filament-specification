@@ -10202,23 +10202,48 @@ fn tc_233_every_positive_fixture_carries_owners_exactly_where_the_rule_requires(
 #[test]
 fn abstraction_relation_depends_on_parameter_view_types() {
     let catalog = parsed_fixture(OPERATION_CATALOG);
-    let package = parsed_fixture(POSITIVE_CLAUSE_OPERATIONS);
+    let mut package = parsed_fixture(POSITIVE_CLAUSE_OPERATIONS);
+    let reference_type = json!({
+        "ordinal": 0,
+        "package": "example",
+        "path": ["composite_type", "reference", {"operand": 0}]
+    });
+    {
+        let relation = package["semantic_graph"]["nodes"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|node| node["semantic_form"] == "abstraction_relation")
+            .expect("positive fixture abstraction relation");
+        relation["body"]["frames"][0]["parameters"][0]["view"]["members"] = json!([{
+            "name": "nested",
+            "rust_name": "nested",
+            "view": {"type": reference_type, "members": []}
+        }]);
+        let dependencies = relation["dependencies"].as_array_mut().unwrap();
+        dependencies.push(reference_type.clone());
+        dependencies.sort_by(|left, right| node_id_order(left, right));
+    }
     let relation = package["semantic_graph"]["nodes"]
         .as_array()
         .unwrap()
         .iter()
         .find(|node| node["semantic_form"] == "abstraction_relation")
         .expect("positive fixture abstraction relation");
-    let parameter_type = relation["body"]["frames"][0]["parameters"][0]["view"]["type"].clone();
-    assert_eq!(
-        relation["dependencies"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .filter(|dep| **dep == parameter_type)
-            .count(),
-        1
-    );
+    let parameter_view = &relation["body"]["frames"][0]["parameters"][0]["view"];
+    let parameter_type = parameter_view["type"].clone();
+    let nested_type = parameter_view["members"][0]["view"]["type"].clone();
+    for view_type in [&parameter_type, &nested_type] {
+        assert_eq!(
+            relation["dependencies"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|dep| *dep == view_type)
+                .count(),
+            1
+        );
+    }
     assert_eq!(read_package_semantics(&package, &catalog), Ok(()));
 
     let mut missing_type = package.clone();
@@ -10231,7 +10256,7 @@ fn abstraction_relation_depends_on_parameter_view_types() {
     relation["dependencies"]
         .as_array_mut()
         .unwrap()
-        .retain(|dependency| *dependency != parameter_type);
+        .retain(|dependency| *dependency != nested_type);
     let relation_id = relation["node_id"].clone();
     assert_eq!(
         read_package_semantics(&missing_type, &catalog),
