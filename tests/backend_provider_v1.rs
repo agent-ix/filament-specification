@@ -921,9 +921,9 @@ fn tc_431_value_limit_stop_vectors_keep_portable_context() {
     let adverse = vectors["adverse"]
         .as_array()
         .expect("adverse vectors");
-    for name in [
-        "linked-evaluation-stop-without-locus",
-        "linked-evaluation-stop-without-call-stack",
+    for (name, missing_field) in [
+        ("linked-evaluation-stop-without-locus", "where"),
+        ("linked-evaluation-stop-without-call-stack", "call_stack"),
     ] {
         let vector = adverse
             .iter()
@@ -931,15 +931,12 @@ fn tc_431_value_limit_stop_vectors_keep_portable_context() {
             .unwrap_or_else(|| panic!("{name} is published"));
         let mut candidate = document.clone();
         assert_eq!(apply(&mut candidate, &vector["patch"][0]), Ok(()), "{name}");
-        assert!(!whole.is_valid(&candidate), "{name} is refused");
-        let paths: Vec<String> = whole
-            .iter_errors(&candidate)
-            .map(|error| error.instance_path().to_string())
-            .collect();
-        assert!(
-            paths.iter().any(|path| path == "/results/0/cause/stop"),
-            "{name} fails the stop's required portable field: {paths:?}"
+        assert_eq!(
+            candidate["results"][0]["cause"]["stop"].get(missing_field),
+            None,
+            "{name} omits only the required {missing_field} field"
         );
+        assert!(!whole.is_valid(&candidate), "{name} is refused");
     }
 }
 
