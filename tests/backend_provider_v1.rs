@@ -799,7 +799,8 @@ fn located_at_patch(error: &str, patched: &str) -> bool {
 fn tc_431_adverse_vectors_are_refused() {
     let whole = validator();
     let frs = spec_fr_ids();
-    let adverse = parsed(VECTORS)["adverse"]
+    let vectors = parsed(VECTORS);
+    let adverse = vectors["adverse"]
         .as_array()
         .expect("adverse vectors")
         .clone();
