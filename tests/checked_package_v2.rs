@@ -10226,10 +10226,8 @@ fn abstraction_relation_depends_on_parameter_view_types() {
     let nodes = package["semantic_graph"]["nodes"].as_array_mut().unwrap();
     let insert_at = nodes.iter().position(|node| node["node_id"]["path"][0] == "scalar_type" && node["node_id"]["path"][1] == "string").unwrap();
     nodes.insert(insert_at, rational_node);
-    let package_schema = jsonschema::validator_for(&parsed_fixture(SCHEMA)).unwrap();
-    assert!(package_schema.is_valid(&package), "Rational view fixture is schema-valid");
-    // Keep the existing declared operation's Integer parameter intact; the
-    // nested member below is the distinct dependency this regression covers.
+    // Keep the clause operation unchanged; the synthetic operation declares
+    // the Rational parent and its nested Integer members.
     package["model_bindings"] = clause_model_bindings(0);
     package["model_bindings"]["domain_package"]["object_types"][0]["operations"]
         .as_array_mut()
@@ -10238,7 +10236,7 @@ fn abstraction_relation_depends_on_parameter_view_types() {
             "name": "evaluateNested",
             "parameters": [{
                 "name": "next",
-                "typeRef": "ix://filament/native/Integer",
+                "typeRef": "ix://filament/native/Rational",
                 "multiplicity": {"lower":"1", "upper":"1", "ordered":false, "unique":true}
             }],
             "result": null,
@@ -10252,10 +10250,10 @@ fn abstraction_relation_depends_on_parameter_view_types() {
             .find(|node| node["semantic_form"] == "abstraction_relation")
             .expect("positive fixture abstraction relation");
         relation["body"]["frames"][0]["parameters"][0]["view"] = json!({
-            "type": integer_type,
+            "type": rational_type,
             "members": [
-                {"name":"denominator", "rust_name":"denominator", "view":{"type":rational_type,"members":[]}},
-                {"name":"numerator", "rust_name":"numerator", "view":{"type":rational_type,"members":[]}}
+                {"name":"denominator", "rust_name":"denominator", "view":{"type":integer_type,"members":[]}},
+                {"name":"numerator", "rust_name":"numerator", "view":{"type":integer_type,"members":[]}}
             ]
         });
         relation["body"]["frames"][0]["operation"] = json!("evaluateNested");
@@ -10271,6 +10269,20 @@ fn abstraction_relation_depends_on_parameter_view_types() {
         dependencies.push(rational_type.clone());
         dependencies.sort_by(|left, right| node_id_order(left, right));
     }
+    let package_schema = jsonschema::validator_for(&parsed_fixture(SCHEMA)).unwrap();
+    let mut schema_package = package.clone();
+    schema_package
+        .as_object_mut()
+        .unwrap()
+        .remove("model_bindings");
+    let schema_errors = package_schema
+        .iter_errors(&schema_package)
+        .map(|error| error.to_string())
+        .collect::<Vec<_>>();
+    assert!(
+        schema_errors.is_empty(),
+        "mutated Rational view fixture is schema-valid: {schema_errors:#?}"
+    );
     let relation = package["semantic_graph"]["nodes"]
         .as_array()
         .unwrap()
