@@ -340,8 +340,7 @@ fn publication_returns_the_current_schema_and_omits_the_retired_schema() {
 }
 
 #[test]
-#[trace("IT-003-SC-01")]
-fn current_artifact_shape_admits_all_verification_roles() {
+fn artifact_schema_admits_constructed_examples_with_nonempty_roles() {
     let schema = validator();
     for role in [
         "trace",
@@ -360,7 +359,6 @@ fn current_artifact_shape_admits_all_verification_roles() {
 }
 
 #[test]
-#[trace("IT-003-SC-01")]
 fn historical_shared_reference_shapes_and_selectors_refuse() {
     let schema = validator();
     let roles = fixture("roles.json");
@@ -402,7 +400,7 @@ fn historical_shared_reference_shapes_and_selectors_refuse() {
 }
 
 #[test]
-#[trace("FR-493-AC-1", "IT-003-SC-01")]
+#[trace("FR-493-AC-1")]
 fn artifact_reference_requires_all_eight_members_and_closed_nested_records() {
     let schema = validator();
     let mut artifact = artifact_reference("source");
@@ -429,10 +427,45 @@ fn artifact_reference_requires_all_eight_members_and_closed_nested_records() {
             .remove(field);
         assert!(!schema.is_valid(&candidate), "missing {field}");
     }
-    for field in ["wire", "language", "semanticProfile"] {
+    let mut extra = current.clone();
+    extra["value"]["unexpected"] = json!(true);
+    assert!(!schema.is_valid(&extra), "open artifact record");
+    let mut wrong_version = current.clone();
+    wrong_version["value"]["refVersion"] = json!("ix.artifact-ref/2-draft");
+    assert!(!schema.is_valid(&wrong_version), "wrong artifact version");
+
+    for field in ["kind", "authority", "identity"] {
+        for value in [json!(""), json!(1)] {
+            let mut candidate = current.clone();
+            candidate["value"][field] = value;
+            assert!(!schema.is_valid(&candidate), "invalid scalar {field}");
+        }
+    }
+    for (field, members) in [
+        ("wire", ["identity", "version"]),
+        ("language", ["identity", "edition"]),
+        ("semanticProfile", ["identity", "version"]),
+    ] {
         let mut candidate = current.clone();
         candidate["value"][field]["unexpected"] = json!(true);
         assert!(!schema.is_valid(&candidate), "open nested record {field}");
+        for member in members {
+            let mut missing = current.clone();
+            missing["value"][field]
+                .as_object_mut()
+                .expect("nested record")
+                .remove(member);
+            assert!(!schema.is_valid(&missing), "missing {field}.{member}");
+
+            for value in [json!(""), json!(1)] {
+                let mut invalid = current.clone();
+                invalid["value"][field][member] = value;
+                assert!(
+                    !schema.is_valid(&invalid),
+                    "invalid scalar {field}.{member}"
+                );
+            }
+        }
     }
     let duplicates = intake(br#"["a","\u0061"]"#).expect("valid JSON array");
     for features in [json!([""]), duplicates] {
@@ -443,8 +476,8 @@ fn artifact_reference_requires_all_eight_members_and_closed_nested_records() {
 }
 
 #[test]
-#[trace("IT-003-SC-01")]
-fn semantic_schema_checks_shape_and_leaves_projection_to_the_strict_reader() {
+#[trace("FR-494-AC-1")]
+fn semantic_schema_requires_exactly_four_members_and_checks_null_profile() {
     let schema = validator();
     let semantic = envelope(
         "semantic",
@@ -469,6 +502,9 @@ fn semantic_schema_checks_shape_and_leaves_projection_to_the_strict_reader() {
             .remove(field);
         assert!(!schema.is_valid(&candidate), "missing {field}");
     }
+    let mut extra = semantic.clone();
+    extra["value"]["unexpected"] = json!(true);
+    assert!(!schema.is_valid(&extra), "open semantic record");
 
     let mut invalid = semantic.clone();
     invalid["value"]["language"] = json!({"identity": "ix.native", "edition": "1"});
@@ -478,18 +514,21 @@ fn semantic_schema_checks_shape_and_leaves_projection_to_the_strict_reader() {
     assert!(!schema.is_valid(&invalid), "features with null profile");
 
     let mut candidate = semantic;
-    candidate["value"]["semanticProfile"] = json!({"identity": "ix.test.profile", "version": "1"});
-    candidate["value"]["requiredFeatures"] = json!(["b", "a"]);
+    let profile = json!({"identity": "ix.test.profile", "version": "1"});
+    candidate["value"]["artifact"]["semanticProfile"] = profile.clone();
+    candidate["value"]["semanticProfile"] = profile;
+    candidate["value"]["artifact"]["requiredFeatures"] = json!(["a", "b"]);
+    candidate["value"]["requiredFeatures"] = json!(["a", "b"]);
+    assert!(schema.is_valid(&candidate), "populated matching metadata");
+
+    candidate["value"]["requiredFeatures"] = json!(["a"]);
     assert!(
         schema.is_valid(&candidate),
-        "different inner and outer metadata can pass the structural layer"
+        "the strict reader, rather than the schema, checks projected feature membership"
     );
     candidate["value"]["requiredFeatures"] =
         intake(br#"["a","\u0061"]"#).expect("valid JSON array");
     assert!(!schema.is_valid(&candidate), "duplicate outer features");
-    candidate["value"]["requiredFeatures"] = json!(["a"]);
-    candidate["value"]["extra"] = json!(true);
-    assert!(!schema.is_valid(&candidate), "open semantic record");
 }
 
 #[test]
