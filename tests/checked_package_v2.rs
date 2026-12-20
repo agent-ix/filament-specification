@@ -4335,9 +4335,18 @@ fn dependency_reference_refusal(
 /// FR-451's abstraction step 1 (Identity) over every
 /// `correspondence`/`abstraction_relation` node, ascending by node id:
 /// its `semantic_type` is its own id and its `dependencies` are exactly the
-/// unique node-id-ascending `type`, `population` and `context` targets of its
-/// body.
+/// unique node-id-ascending type, population, context and relationship
+/// targets, including recursively nested `ValueView.type` targets.
 fn abstraction_identity_refusal(nodes: &[Value]) -> Result<(), Value> {
+    fn add_value_view_types(view: &Value, targets: &mut Vec<Value>) {
+        if let Some(target) = view.get("type") {
+            targets.push(target.clone());
+        }
+        for member in view["members"].as_array().into_iter().flatten() {
+            add_value_view_types(&member["view"], targets);
+        }
+    }
+
     let mut relations = nodes
         .iter()
         .filter(|node| {
@@ -4347,20 +4356,28 @@ fn abstraction_identity_refusal(nodes: &[Value]) -> Result<(), Value> {
     relations.sort_by(|left, right| node_id_order(&left["node_id"], &right["node_id"]));
     for node in relations {
         let body = &node["body"];
-        let mut expected = [
-            ("objects", "type"),
-            ("populations", "population"),
-            ("frames", "context"),
-        ]
-        .into_iter()
-        .flat_map(|(list, member)| {
-            body[list]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .map(move |entry| entry[member].clone())
-        })
-        .collect::<Vec<_>>();
+        let mut expected = Vec::new();
+        for object in body["objects"].as_array().into_iter().flatten() {
+            for field in object["fields"].as_array().into_iter().flatten() {
+                add_value_view_types(&field["view"], &mut expected);
+            }
+            expected.push(object["type"].clone());
+        }
+        for population in body["populations"].as_array().into_iter().flatten() {
+            expected.push(population["population"].clone());
+        }
+        for frame in body["frames"].as_array().into_iter().flatten() {
+            expected.push(frame["context"].clone());
+            for parameter in frame["parameters"].as_array().into_iter().flatten() {
+                add_value_view_types(&parameter["view"], &mut expected);
+            }
+            if !frame["result_view"].is_null() {
+                add_value_view_types(&frame["result_view"], &mut expected);
+            }
+        }
+        for relationship in body["relationships"].as_array().into_iter().flatten() {
+            expected.push(relationship["relationship"].clone());
+        }
         expected.sort_by(node_id_order);
         expected.dedup();
         let holds = node["semantic_type"] == node["node_id"]
@@ -10176,6 +10193,140 @@ fn tc_233_every_positive_fixture_carries_owners_exactly_where_the_rule_requires(
             "model_root".to_owned(),
             "source".to_owned()
         ])
+    );
+}
+
+/// FR-451 dependencies include recursively nested value-view types; omitting
+/// the parameter type from an abstraction relation is an invalid semantic graph.
+#[trace("TC-412", "FR-451-AC-3")]
+#[test]
+fn abstraction_relation_depends_on_parameter_view_types() {
+    let catalog = parsed_fixture(OPERATION_CATALOG);
+    let mut package = parsed_fixture(POSITIVE_CLAUSE_OPERATIONS);
+    let rational_type = json!({
+        "ordinal": 0,
+        "package": "example",
+        "path": ["scalar_type", "rational"]
+    });
+    let integer_type = json!({
+        "ordinal": 0,
+        "package": "example",
+        "path": ["scalar_type", "integer"]
+    });
+    let rational_node = json!({
+        "body": {"members": [], "term": "aggregate"},
+        "dependencies": [],
+        "node_id": rational_type,
+        "node_tag": "scalar_type",
+        "occurrences": [{"ordinal": 0, "role": "type"}],
+        "schema_version": "filament.checked-semantic-graph/v2",
+        "semantic_form": "rational",
+        "semantic_type": rational_type
+    });
+    let nodes = package["semantic_graph"]["nodes"].as_array_mut().unwrap();
+    let insert_at = nodes.iter().position(|node| node["node_id"]["path"][0] == "scalar_type" && node["node_id"]["path"][1] == "string").unwrap();
+    nodes.insert(insert_at, rational_node);
+    // Keep the clause operation unchanged; the synthetic operation declares
+    // the Rational parent and its nested Integer members.
+    package["model_bindings"] = clause_model_bindings(0);
+    package["model_bindings"]["domain_package"]["object_types"][0]["operations"]
+        .as_array_mut()
+        .unwrap()
+        .push(json!({
+            "name": "evaluateNested",
+            "parameters": [{
+                "name": "next",
+                "typeRef": "ix://filament/native/Rational",
+                "multiplicity": {"lower":"1", "upper":"1", "ordered":false, "unique":true}
+            }],
+            "result": null,
+            "redefines": null
+        }));
+    {
+        let relation = package["semantic_graph"]["nodes"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|node| node["semantic_form"] == "abstraction_relation")
+            .expect("positive fixture abstraction relation");
+        relation["body"]["frames"][0]["parameters"][0]["view"] = json!({
+            "type": rational_type,
+            "members": [
+                {"name":"denominator", "rust_name":"denominator", "view":{"type":integer_type,"members":[]}},
+                {"name":"numerator", "rust_name":"numerator", "view":{"type":integer_type,"members":[]}}
+            ]
+        });
+        relation["body"]["frames"][0]["operation"] = json!("evaluateNested");
+        relation["body"]["frames"][0]["function"] = json!(["store", "evaluate_nested"]);
+        let id = json!({
+            "ordinal": 0,
+            "package": "example",
+            "path": ["correspondence", "abstraction_relation", {"operand": 0}, {"operand": 1}, {"operand": 2}]
+        });
+        relation["node_id"] = id.clone();
+        relation["semantic_type"] = id;
+        let dependencies = relation["dependencies"].as_array_mut().unwrap();
+        dependencies.push(rational_type.clone());
+        dependencies.sort_by(|left, right| node_id_order(left, right));
+    }
+    let package_schema = jsonschema::validator_for(&parsed_fixture(SCHEMA)).unwrap();
+    let mut schema_package = package.clone();
+    schema_package
+        .as_object_mut()
+        .unwrap()
+        .remove("model_bindings");
+    let schema_errors = package_schema
+        .iter_errors(&schema_package)
+        .map(|error| error.to_string())
+        .collect::<Vec<_>>();
+    assert!(
+        schema_errors.is_empty(),
+        "mutated Rational view fixture is schema-valid: {schema_errors:#?}"
+    );
+    let relation = package["semantic_graph"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|node| node["semantic_form"] == "abstraction_relation")
+        .expect("positive fixture abstraction relation");
+    let parameter_view = &relation["body"]["frames"][0]["parameters"][0]["view"];
+    let parameter_type = parameter_view["type"].clone();
+    let nested_type = parameter_view["members"][0]["view"]["type"].clone();
+    for view_type in [&parameter_type, &nested_type] {
+        assert_eq!(
+            relation["dependencies"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|dep| *dep == view_type)
+                .count(),
+            1
+        );
+    }
+    assert_eq!(read_package_semantics(&package, &catalog), Ok(()));
+
+    let mut missing_type = package.clone();
+    let relation = missing_type["semantic_graph"]["nodes"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|node| node["semantic_form"] == "abstraction_relation")
+        .expect("positive fixture abstraction relation");
+    relation["dependencies"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|dependency| *dependency != nested_type);
+    let id = json!({
+        "ordinal": 0,
+        "package": "example",
+        "path": ["correspondence", "abstraction_relation", {"operand": 0}, {"operand": 1}]
+    });
+    relation["node_id"] = id.clone();
+    relation["semantic_type"] = id;
+    let relation_id = relation["node_id"].clone();
+    assert_eq!(
+        read_package_semantics(&missing_type, &catalog),
+        Err(ReadRefusal::Abstraction(relation_id))
     );
 }
 

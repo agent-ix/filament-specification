@@ -51,7 +51,9 @@ actual FCD origin in the immutable selection inventory, including originals
 whose kinds have no phase-2 qualify rule. It SHALL derive effective entries
 only for the selected rules' kinds. A retained scalar, population, namespace, or clause in an admitted non-`filament` language
 without such a rule SHALL NOT receive an invented qualify fact, effective
-declaration or additional declaration charge. An operation's `Pre:` or `Post:` contract clause is not a declaration, so it is neither retained nor qualified. Effective entries and fact
+declaration or additional `normalization_visits`. An operation's `Pre:` or
+`Post:` contract clause is not a declaration, so it is neither retained nor
+qualified. Effective entries and fact
 inputs reference keys from the exact retained inventory. This inventory is
 existing selection data, not an added member of an effective declaration identity.
 
@@ -134,16 +136,16 @@ referenced by source is admitted (FR-208). Canonical ordering
 affects serialization only; it never changes a declaration key or resolves
 semantic ambiguity.
 
-Normalization and later conformance share the one operation-owned meter under
-`ModelNormalizationLimitsV1` of the selected
-`filament.value.accounting/v1` definition at its named record, fact, cycle-check,
-redefinition-check, conflict-check and declaration charge
-points. `derivation_facts` counts the retained facts, not the path-form
-facts of their expansion, and each direct supertype edge is charged once,
-however many paths reach its target. Each normalization phase checks
-exhaustively and reports every refusal it exposes in charge order; a phase that
-reports a refusal ends checking. Exhaustion ends checking as
-`resource_exhausted`/`insufficient-next-charge` with no effective view.
+Normalization and later conformance share the independent stage-owned
+`ModelNormalizationLimitsV1` bounds. Its `normalization_visits` member counts
+normalization-owned record, fact, cycle-check, declaration, redefinition and
+conflict visits; it excludes kernel evaluation work. `derivation_facts` counts
+retained facts, not the path-form facts of their expansion, and each direct
+supertype edge is visited once, however many paths reach its target. Each
+normalization phase checks exhaustively and reports every refusal it exposes
+in deterministic phase order; a phase that reports a refusal ends checking.
+Reaching an owner-specific bound stops checking with no effective view and a
+portable stop that names its setting, bound, needed amount and unit.
 
 ## Acceptance Criteria
 
@@ -156,16 +158,16 @@ reports a refusal ends checking. Exhaustion ends checking as
 | FR-150-AC-5 | Conflicting derivations report both rule paths and expose no chosen effective member. | Test (TC-195) |
 | FR-150-AC-6 | Diamond paths reaching one original declaration collapse to one effective member with one inherit fact per direct parent, whose expansion lists every path, | Test (TC-195) |
 | FR-150-AC-7 | Declaration keys are fixed by the domain package identity and IR node identity: two documents of one package with equal nodes yield equal effective declaration identities and equal effective views. | Test (TC-195) |
-| FR-150-AC-8 | A normalization run at its exact `ModelNormalizationLimitsV1` bound completes, and the one-less run is incomplete at the named charge point. | Test (TC-195) |
-| FR-150-AC-9 | An admitted scalar without a phase-2 qualify rule remains retrievable by its byte-identical original key and origin, with no scalar qualify fact, effective entry or extra effective-declaration charge; all effective/fact-origin keys belong to the retained intake inventory. | Test |
-| FR-150-AC-10 | Transfer from structural normalization to checked-fact admission and conformance preserves the same model counters; a denied next charge follows no work and exposes no validated effective view or unfinished-stage failure, including failures already collected from another selected model. | Test |
-| FR-150-AC-11 | A walk following n supertype edges admits at ancestor_steps=n; at n-1 it returns exactly incomplete(ancestor_steps,n-1,n-1,1,model.ancestor-edge), and zero denies its first edge. An unavailable owning work charge wins before a simultaneous edge denial; previously admitted axis work is never refunded. | Test |
+| FR-150-AC-8 | A normalization run at its exact `ModelNormalizationLimitsV1` bound completes, and the one-less run stops before the denied stage visit with no effective view. | Test (TC-195) |
+| FR-150-AC-9 | An admitted scalar without a phase-2 qualify rule remains retrievable by its byte-identical original key and origin, with no scalar qualify fact, effective entry or extra normalization visit; all effective/fact-origin keys belong to the retained intake inventory. | Test |
+| FR-150-AC-10 | Transfer from structural normalization to checked-fact admission and conformance preserves the independent owner-specific limits; a denied visit stops before that visit and exposes no validated effective view or unfinished-stage failure, including failures already collected from another selected model. | Test |
+| FR-150-AC-11 | A walk following n supertype edges admits at `ancestor_steps = n`; at `n - 1` it returns a portable stage-limit stop with setting `ancestor_steps`, bound `n - 1`, needed `n` and unit `edges`, and zero denies its first edge. An unavailable owning bound wins before a simultaneous edge denial; previously admitted axis visits are not refunded. | Test |
 | FR-150-AC-12 | Expanding the retained facts of every effective declaration through its parent identities yields the path-form facts of an independent enumeration over the original declarations, in phase, input and rule order with multiplicity, for a chain, a diamond and a hidden redefinition; a link naming a declaration of the wrong kind, owner or original is refused. | Test (TC-195) |
 | FR-150-AC-13 | Changing one parent link or one phase-4 fact changes the facts of the declaration that holds it and of no other declaration, and no two distinct effective declarations of a fixture set share an identity. | Test (TC-195) |
-| FR-150-AC-14 | Retained facts and work units of a chain, a width-2 diamond ladder and a dense multi-parent shape equal the closed figures of TC-195 N13; a ladder whose path count is exponential is admitted at the default limits. | Test (TC-195) |
-| FR-150-AC-15 | For a single-inheritance chain of 10,000 edges (10,001 effective types), normalization at the default limits eagerly forms every effective declaration and the complete view with 20,001 retained facts and at most 100,000 work units. | Test (TC-195) |
+| FR-150-AC-14 | Retained facts and normalization visits of a chain, a width-2 diamond ladder and a dense multi-parent shape equal the closed figures of TC-195 N13; a ladder whose path count is exponential is admitted at the default limits. | Test (TC-195) |
+| FR-150-AC-15 | For a single-inheritance chain of 10,000 edges (10,001 effective types), normalization at the default limits eagerly forms every effective declaration and the complete view with 20,001 retained facts and at most 100,000 normalization visits. | Test (TC-195) |
 | FR-150-AC-16 | The FR-150-AC-15 case, run in an isolated release-profile process on the reference host Terra, has a peak resident set of at most 21,474,836,480 bytes and a wall time of at most 30 seconds, each measured from package input admission through retention of the complete result. | Test (TC-195) |
-| FR-150-AC-18 | A dispatch link whose family walks (the redefinition-family walk and every effective-precondition walk, together) follow n distinct `redefines` edges, each charged once however many walks follow it, admits at `family_steps = n`; at n-1 it returns exactly `incomplete(family_steps, n-1, n-1, 1, model.family-edge)` and no dispatch table or ambiguity result, and zero denies its first edge. An unavailable earlier counter's charge wins before a simultaneous edge denial. | Test |
+| FR-150-AC-18 | A dispatch link whose family walks (the redefinition-family walk and every effective-precondition walk, together) follow n distinct `redefines` edges, each counted once however many walks follow it, admits at `family_steps = n`; at `n - 1` it returns a portable stage-limit stop with setting `family_steps`, bound `n - 1`, needed `n` and unit `edges`, with no dispatch table or ambiguity result, and zero denies its first edge. An unavailable earlier bound wins before a simultaneous edge denial. | Test |
 
 ## Dependencies
 

@@ -1469,8 +1469,7 @@ A frame body refusal, meaning-join or canonical-order
   float type (`Float32` against `Float32`, or `Float64` against `Float64`). It
   carries no conversion target on either operand, no unit rows and no enum
   members, and it means FR-149 "Selected schedules": `numericEqual` over the
-  two operands, charging `ieee.operands` and `ieee.result-retain`, with
-  `not_equal` its negation. A float leaf inside a composite stays one planned
+  two operands, with `not_equal` its negation. A float leaf inside a composite stays one planned
   pair of the `plan` schedule. A top-level pair of one float type under `plan`,
   and `float` over any other pair (a composite holding a float leaf, a pair of
   two different float types, or a non-float pair), refuses
@@ -5446,8 +5445,8 @@ base, exponent, and no law, mode, member, constraint or leaves.
   "Operation families, groups and constraints".
 - Evaluation is FR-142's: the base in its canonical root raised to `n`, with
   `x ^ 0` exactly one for every `x`, a zero base under a negative exponent
-  undefined, and the unit schedule of `filament.value.accounting/v1` (TC-187 U12,
-  U13 and U21). The wire carries no evaluation result.
+  undefined, and applies the FR-142 value limits to each semantic operand and
+  result. The wire carries no evaluation result.
 
 ## Identity and validation
 
@@ -7745,10 +7744,10 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-3 | Changing a meaning-affecting lock member changes the package: the recompiled value is not structurally equal to the one before the change. | Analysis |
 | FR-322-AC-4 | The public reader refuses a document that is not a checked package (`unknown_contract_version`), malformed/duplicate members, cross-domain substitutions, unknown required capabilities and non-canonical bytes before exposing an admitted package. | Test (TC-217) |
 | FR-322-AC-5 | Withdrawn: the content-hash identity (package id, node key or digest) and package-wide stale comparison this criterion tested are removed; the targeted protocol-clause `owner_model` key-consistency check is separately specified by FR-322-AC-538. | Withdrawn |
-| FR-322-AC-6 | Exact selected limits admit the boundary vector; one-over-byte, node, edge, locus, diagnostic and work inputs return incomplete resource accounting naming the limit, its value and its setting, and no partial checked package. | Test (TC-217) |
+| FR-322-AC-6 | Exact selected limits admit the boundary vector; one-over-byte, node, edge, locus, diagnostic and work inputs return a typed resource stop naming the limit, its bound and setting, and no partial checked package. | Test (TC-217) |
 | FR-322-AC-7 | A consumer obtains the complete closed semantic graph through the public schema and never through a native parser/CST/package implementation type. | Inspection |
 | FR-322-AC-8 | Withdrawn: the content-hash identity (package id, node key or digest) and package-wide stale comparison this criterion tested are removed; the targeted protocol-clause `owner_model` key-consistency check is separately specified by FR-322-AC-538. | Withdrawn |
-| FR-322-AC-9 | The reader result is exactly admitted, refused or incomplete; malformed input and the first exhausted measured limit remain distinguishable and carry their specified typed provenance/accounting. | Test (TC-217) |
+| FR-322-AC-9 | The reader result is exactly admitted, refused or incomplete; malformed input and the first exhausted measured limit remain distinguishable and carry their specified typed provenance and stop record. | Test (TC-217) |
 | FR-322-AC-10 | Non-normalized rationals, invalid owner joins and every other noncanonical member or term order this artifact refuses -- including an application node's `dependencies` list -- refuse as `invalid_semantic_graph`, except a `state`/`frame` node's own `modifies`/`creates`/`deletes` canonical order, which [FR-340-AC-4](FR-340-checked-package-frame-location.md) owns. | Test |
 | FR-322-AC-13 | The published V2 checked-package schema admits its positive fixture carrying all 15 closed node tags with an exact source-map entry for every occurrence, and refuses each authored document-type and node mutation. | Test |
 | FR-322-AC-14 | Withdrawn: the content-hash identity (package id, node key or digest) and package-wide stale comparison this criterion tested are removed; the targeted protocol-clause `owner_model` key-consistency check is separately specified by FR-322-AC-538. | Withdrawn |

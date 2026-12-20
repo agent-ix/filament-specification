@@ -446,7 +446,7 @@
       "required": [
         "function",
         "arguments",
-        "accounting"
+        "value_limits"
       ],
       "properties": {
         "function": {
@@ -459,47 +459,30 @@
             "$ref": "#/$defs/InputValue"
           }
         },
-        "accounting": {
-          "type": "object",
-          "properties": {
-            "work_units": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "result_units": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "projection_bytes": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "integer_bits": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "decimal_digits": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "scale_expansion": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "text_input_bytes": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "text_scalars": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "normalized_scalars": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "unit_edges": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            },
-            "value_occurrences": {
-              "$ref": "#/$defs/CanonicalUnsignedDecimal"
-            }
-          },
-          "additionalProperties": false
+        "value_limits": {
+          "$ref": "#/$defs/ValueLimitOverrides"
         }
       },
       "additionalProperties": false
+    },
+    "ValueLimitOverrides": {
+      "type": "object",
+      "properties": {
+        "integer_bits": {"$ref": "#/$defs/U64ValueLimit"},
+        "decimal_digits": {"$ref": "#/$defs/U64ValueLimit"},
+        "scale_expansion": {"$ref": "#/$defs/U64ValueLimit"},
+        "text_input_bytes": {"$ref": "#/$defs/U64ValueLimit"},
+        "text_scalars": {"$ref": "#/$defs/U64ValueLimit"},
+        "normalized_scalars": {"$ref": "#/$defs/U64ValueLimit"},
+        "unit_edges": {"$ref": "#/$defs/U64ValueLimit"},
+        "value_occurrences": {"$ref": "#/$defs/U64ValueLimit"}
+      },
+      "additionalProperties": false
+    },
+    "U64ValueLimit": {
+      "type": "string",
+      "maxLength": 20,
+      "pattern": "^(0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|1844674407370955[0-0][0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]|1844674407370955161[0-5])$"
     },
     "ReplayProvisionPath": {
       "type": "object",
@@ -988,10 +971,7 @@
         "text_scalars",
         "normalized_scalars",
         "unit_edges",
-        "value_occurrences",
-        "work_units",
-        "result_units",
-        "projection_bytes"
+        "value_occurrences"
       ],
       "properties": {
         "integer_bits": {
@@ -1016,15 +996,6 @@
           "$ref": "#/$defs/UnsignedDecimal"
         },
         "value_occurrences": {
-          "$ref": "#/$defs/UnsignedDecimal"
-        },
-        "work_units": {
-          "$ref": "#/$defs/UnsignedDecimal"
-        },
-        "result_units": {
-          "$ref": "#/$defs/UnsignedDecimal"
-        },
-        "projection_bytes": {
           "$ref": "#/$defs/UnsignedDecimal"
         }
       },
@@ -1563,9 +1534,9 @@
         "obligation_identity",
         "backend",
         "state_environment",
-        "accounting_limits",
         "stage_limits",
         "supplied_limits",
+        "value_limits",
         "object_environment",
         "declared_domains",
         "byte_provision"
@@ -1607,9 +1578,6 @@
         "state_environment": {
           "$ref": "#/$defs/StateEnvironment"
         },
-        "accounting_limits": {
-          "$ref": "#/$defs/ScalarLimits"
-        },
         "stage_limits": {
           "type": "object",
           "propertyNames": {
@@ -1628,6 +1596,9 @@
               "type": "null"
             }
           ]
+        },
+        "value_limits": {
+          "$ref": "#/$defs/ScalarLimits"
         },
         "object_environment": {
           "oneOf": [
@@ -1784,7 +1755,7 @@
       "type": "object",
       "required": [
         "obligation_identity", "occurrence_key", "clause_node", "replay_target",
-        "profile_selections", "run_limits", "declared_domains", "backend",
+        "profile_selections", "declared_domains", "backend", "value_limits",
         "trace_position", "source", "family_payload"
       ],
       "properties": {
@@ -1793,9 +1764,9 @@
         "clause_node": {"$ref": "#/$defs/NodeId"},
         "replay_target": {"$ref": "#/$defs/FrameTargetMembers"},
         "profile_selections": {"type": "array", "items": {"$ref": "#/$defs/ProfileSelection"}},
-        "run_limits": {"$ref": "#/$defs/ScalarLimits"},
         "declared_domains": {"type": "array", "items": {"$ref": "#/$defs/DeclaredDomain"}},
         "backend": {"$ref": "#/$defs/Nonempty"},
+        "value_limits": {"$ref": "#/$defs/ScalarLimits"},
         "trace_position": {"type": "null"},
         "source": {"$ref": "#/$defs/FrameReplaySource"},
         "family_payload": {"$ref": "#/$defs/FrameCounterexample"}

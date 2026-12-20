@@ -188,7 +188,7 @@ reference expose no order that the type denies: `<`, `<=`, `>` and `>=` on an
 unordered enumeration or a reference remain
 `refused { code: ill_typed, cause: operator-ineligible }`, and FR-204 still
 declares no semantic order between object identities. A key only fixes
-FR-144/FR-145 visiting order, which decides charge order and which member stops
+FR-144/FR-145 visiting order, which decides which member stops
 a short-circuiting query. Because declaration position is never used for an
 unordered enumeration, reordering its cases changes no visiting order.
 
@@ -248,8 +248,7 @@ below 0 or at or past `size(c)`, or a map key with no entry. There the index
 application SHALL be `undefined` with the undefined reason `no-element`
 ([native diagnostics](../../../proposals/filament-v1/definitions/native-diagnostics.md)
 "Undefined reasons"), located at the `filament.op.collection.index`
-application, after both operands complete and before the `collection.element`
-charge, with no value. The reason is one for all three cases, because each is
+application after both operands complete, with no value. The reason is one for all three cases, because each is
 the same unmet obligation, an element that does not exist; the located
 application and its operands already say which collection and which index. A
 proved read never meets it. The element type was chosen over `Option<T>`
@@ -258,11 +257,9 @@ ceremony, and because the clock-place selection of FR-415 already reads an
 element place by this form and could not read it through an option.
 
 Evaluation completes `c` and then `i`, left before right, and the first stopped
-operand propagates with the other not evaluated (FR-143). Selection then
-charges one `collection.element` (one work unit) and one
-`collection.result-retain` with `result_units += occ(result)` under
-`filament.value.accounting/v1`. A map entry is located by its key's canonical
-key and makes no `collection.member-walk` or `collection.member-test` charge.
+operand propagates with the other not evaluated (FR-143). Selection checks
+the resulting value against the applicable value-occurrence limit. A map
+entry is located by its key's canonical key.
 
 The checked package records a sequence, ordered-set or map index as one
 `filament.op.collection.index` application with arguments `[ref(c), ref(i)]`
@@ -352,7 +349,7 @@ the element type as the feature and the supplied collection as the scope, before
 any element is read.
 
 Admission is a validation of data, not a construction expression, and it runs
-before any evaluation or charge in this order:
+before any evaluation in this order:
 
 1. The collection object is read as above. The `elements` length is then
    checked against the declared inclusive bound, as an occurrence count for a
@@ -398,42 +395,21 @@ is therefore unique for a value, and the occurrences of one bag member are
 byte-identical and adjacent. FR-181 "Canonical element encoding" defines the
 canonical encoding of each kind.
 
-## Collection charges
+## Collection value bounds
 
-Every collection construction, membership comparison and result retention is
-metered by the `filament.value.accounting/v1` collection family. A collection
-constructor expression such as `set[e1, ..., en]` charges, in this order:
-
-1. For each `i` from 1 to `n`: `collection.element` (one work unit), then the
-   evaluation of `ei` with its own charges.
-2. Occurrence formation. A sequence makes no membership comparison. For a set,
-   bag or ordered set, occurrence 1 is retained, and each occurrence `i >= 2`,
-   in source order, is compared with the distinct members retained before it,
-   in retention order, stopping at the first equal member. Each comparison of
-   candidate `c` with member `m` charges `collection.member-walk`
-   (`work_units += occ(c) + occ(m)`), then decides FR-149 plan formation,
-   including the `foreign_reference` universe check, then charges
-   `collection.member-test` (`work_units += p`, the planned pair count).
-3. `collection.bound` with `value_occurrences` equal to the formed bound count,
-   then the bound check, which makes no charge. An unbounded type charges
-   `collection.bound` identically; its bound check never refuses.
-4. `collection.result-retain` with `result_units += occ(result)`.
-
-Occurrence `i` is retained as a new member when no comparison is equal;
-otherwise it adds one occurrence to the equal bag member or is discarded by a
-set or ordered set. A float leaf compared by `bitIdentical` charges one `equality.pair` like any
-other leaf pair, so the schedule above is unchanged for a float member. FR-145 result formation uses steps 2 to 4 over its produced
-occurrences. The first unavailable charge returns incomplete, and no partial
-collection is exposed. Every amount depends only on the completed occurrences
-and their source or visiting order, never on a hash, sort or other internal
-algorithm. The equality counts of FR-149 and TC-194 measure only the `=`
-expression over completed operands; building those operands charges this
-schedule separately.
+Collection operands and results SHALL satisfy the `value_occurrences` limit.
+Before growing a collection, an implementation SHALL derive a checked bound
+for source occurrences and its builder storage. Sets, bags and ordered sets
+form occurrences in source order; equality and canonical ordering retain the
+rules above and do not expose implementation-specific counter schedules. If a
+limit or storage bound fails, no partial collection is exposed. Equality tests
+measure the `=` expression over completed operands; building those operands is
+governed by this requirement.
 
 Where an operation must visit the members of a `Set` or `Bag` one at a time,
 it visits them in ascending canonical-key order, and a bag's equal-key
-occurrences are consecutive. This order is not semantic. It fixes which charge
-is reached first and which element stops a short-circuiting query, so the
+occurrences are consecutive. This order is not semantic. It fixes which
+element stops a short-circuiting query, so the
 outcome never depends on insertion or hash order.
 
 Complete V1 defines no collection ordering (`<`, `<=`, `>`, `>=`) and no
@@ -489,7 +465,7 @@ incomplete at the first unavailable occurrence met, with the cause of FR-145
 | FR-144-AC-5 | Bound counting follows occurrence versus unique-member semantics for each collection kind. | Test (TC-189) |
 | FR-144-AC-6 | Every `=`-admitting type, `Reference` included, has exactly the tabled total canonical key, and a set, bag or ordered-set element type holding a float is admitted, keyed by the FR-148 `totalOrder` key, while an event-type element is `ill_typed`. | Test (TC-189) |
 | FR-144-AC-7 | Set and bag visiting uses ascending canonical-key order independent of insertion order, and a key never admits an ordering comparison. | Test (TC-189) |
-| FR-144-AC-8 | Collection construction charges `collection.element`, `collection.member-walk`, `collection.member-test`, `collection.bound` and `collection.result-retain` in the stated order and amounts, and each denied charge returns incomplete with no partial collection. | Test (TC-189) |
+| FR-144-AC-8 | Collection construction preserves source-order evaluation, canonical membership rules and declared cardinality bounds; a value, workspace or storage stop exposes no partial collection. | Test (TC-189) |
 | FR-144-AC-9 | The cardinality bound, or its absence, is part of collection type identity, so equality between a present bound and an absent bound, or between two different present bounds, is `ill_typed`; an unordered enumeration key uses identifier bytes and never declaration position. | Test (TC-189) |
 | FR-144-AC-10 | A collection literal takes exactly its unique expected type, and a literal without one is `ill_typed` with cause `ambiguous-literal`. | Test (TC-189) |
 | FR-144-AC-11 | Reference keys order by universe, most-specific type and object bytes exactly as the published model reference-key vectors state. | Test (TC-198) |
@@ -512,10 +488,10 @@ incomplete at the first unavailable occurrence met, with the cause of FR-145
 | FR-144-AC-28 | A supplied `Set<Bytes>` of `{"type":"bytes","value":"00ff"}` and `{"type":"bytes","value":""}` is admitted with the empty sequence first, and of `00ff` twice is `invalid_runtime_input`/`duplicate-member` at the later element; a `Bag<Bytes>` of `00ff` twice holds `00ff` with multiplicity 2; `{"type":"bytes","value":"0"}`, `"00FF"`, `"0g"` and `"0x00"` are `invalid-value`, and `{"type":"string","value":"00ff"}` is `wrong-value-kind`. A supplied `Set<JsonObject>` of `{"type":"json_object","value":"{\"a\":1,\"b\":[true,null]}"}` and `{"type":"json_object","value":"[]"}` is admitted, of `{"b":1,"a":2}` (not canonical JCS text) is `invalid-value`, and of the same canonical text twice is `duplicate-member`. | Test (TC-189) |
 | FR-144-AC-29 | A supplied `Sequence<Int[0, 9]>[0, 3]` with `elements` `[{"type":"integer","value":"1"}, {"type":"unavailable"}]` is admitted as a two-occurrence sequence whose second occurrence is unavailable, `size` 2; with three available elements and one `unavailable` entry it is `cardinality_out_of_bound`/`above-maximum`; `{"type":"unavailable","value":"1"}` is `invalid_runtime_input`/`unknown-member`; and an `unavailable` entry in a supplied `Set<Int[0, 9]>`, `Bag<Int[0, 9]>` or `OrderedSet<Int[0, 9]>` is `invalid_runtime_input`/`invalid-value` at that entry. | Test (TC-1482) |
 | FR-144-AC-30 | With `u` the unavailable occurrence, `[1, u] = [1, 2, 3]` is a completed `false` (unequal counts), `[2, u] = [1, 5]` is a completed `false` (first pair unequal), and `[1, u] = [1, 2]` and `[u, 2] = [1, 3]` are each incomplete at the unavailable occurrence, never `true` or `false`. | Test (TC-1482) |
-| FR-144-AC-31 | Over `s: Sequence<Integer>[0, 3]` holding `7, 8, 7` and `o: OrderedSet<Integer>[0, 3]` holding `7, 8`, `s[0]` under the guard `size(s) >= 1` is `7` typed `Integer`, `s[i]` under `0 <= i and i < size(s)` with `i = 2` is `7`, and `o[1]` under `size(o) >= 2` is `8`; `r.xs[0]` over a record field `xs: Sequence<Integer>[1, 2]` is admitted with no guard (declared minimum 1); each charges one `collection.element` and one `collection.result-retain` after both operands, and is recorded as one `filament.op.collection.index` application with arguments `[ref(c), ref(i)]` and the element type's node as `result_type`. | Test (TC-1320) |
+| FR-144-AC-31 | Over `s: Sequence<Integer>[0, 3]` holding `7, 8, 7` and `o: OrderedSet<Integer>[0, 3]` holding `7, 8`, `s[0]` under the guard `size(s) >= 1` is `7` typed `Integer`, `s[i]` under `0 <= i and i < size(s)` with `i = 2` is `7`, and `o[1]` under `size(o) >= 2` is `8`; `r.xs[0]` over a record field `xs: Sequence<Integer>[1, 2]` is admitted with no guard (declared minimum 1); each is recorded as one `filament.op.collection.index` application with arguments `[ref(c), ref(i)]` and the element type's node as `result_type`. | Test (TC-1320) |
 | FR-144-AC-32 | With no fact, `s[0]`, `s[i]` and `s[5]` over `s: Sequence<Integer>[0, 3]` are each `refused { code: undefined_expression, cause: unproved-presence }` at the index; `t[0]` over `t: Set<Integer>[0, 3]` or `Bag<Integer>[0, 3]`, and `n[0]` over `n: Integer` or a record, are `ill_typed`/`operator-ineligible` at the indexing expression; `s[true]` is `ill_typed`/`type-mismatch` at `true`; `s[0..1]` is `invalid_syntax`; and no evaluation returns `Option<T>`, a default or a wrapped index. | Test (TC-1320) |
 | FR-144-AC-33 | A parameter `m: Map<Text[0, 8; nfc], Int[0, 9]>[0, 4]` and a record field of type `Map<Int[0, 3], Boolean>` are admitted; `m[k]` under `contains(m, k)` is typed `Int[0, 9]` and is the value at `k`, `m[k]` without that fact is `undefined_expression`/`unproved-presence` at `k`, `size(m)` is the entry count and `contains(m, k)` tests keys only; `Map<Cfg, Integer>` over `record Cfg { a: Boolean; }`, `Map<Option<Integer>, Integer>` and `Map<M::Ratio, Integer>`, where `M` selects a domain package whose value type `Ratio` has `scalar` `rational` and no `constraints` (FR-154-AC-42's unbounded `Rational`, the native key that has no row in the canonical-key table), are `ill_typed`/`operator-ineligible` at the key type, while `Map<Rational[0, 1; 1, 12], Integer>` is admitted with the bounded `Rational[..]` row's key; `Map<Integer, Integer>[0, 2]` and `Map<Integer, Integer>` are different types; a `Set<Map<Integer, Boolean>>` orders its members by the `Map<K, V>` canonical-key row. | Test (TC-1321) |
-| FR-144-AC-34 | Under direct kernel evaluation with no linking proof, over `s: Sequence<Integer>[0, 3]` holding `7, 8, 7`, `o: OrderedSet<Integer>[0, 3]` holding `7, 8` and `m: Map<Int[0, 3], Boolean>` holding the single key `1`, each of `s[-1]`, `s[3]`, `o[2]` and `m[0]` is `undefined` with the reason `no-element`, located at its `filament.op.collection.index` application, after both operands complete, with no `collection.element` or `collection.result-retain` charge and no value; none is refused, incomplete, a default, a wrapped or a clamped element, and `s[2]`, `o[1]` and `m[1]` complete `7`, `8` and the value at key `1`. | Test (TC-1927) |
+| FR-144-AC-34 | Under direct kernel evaluation with no linking proof, `s[-1]`, `s[3]`, `o[2]` and `m[0]` are `undefined` with reason `no-element` after both operands complete and expose no value; none is refused, a default, wrapped or clamped, and valid indices return the element at that position. | Test (TC-1927) |
 | FR-144-AC-35 | In an expected `Map<Integer, Integer>` context, `map[1 -> 2, 3 -> 4]` checks as a map containing both pairs, `map[]` checks as the empty map, and `map[1 -> 2, 1 -> 3]` refuses `duplicate-member` at the second occurrence of key `1`; each key and value is checked against the expected key and value types. | Test (TC-189) |
 
 ## Dependencies

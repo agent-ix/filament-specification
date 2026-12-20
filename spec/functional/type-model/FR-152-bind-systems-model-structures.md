@@ -159,8 +159,7 @@ reads the relationship instances (the links) of the relationship that the
 observation holds. A listed relationship extent is complete or incomplete; an
 unlisted extent says nothing about the relationship's links. When the extent is
 unlisted or incomplete, navigation returns `incomplete_population`/
-`incomplete-scope` retaining the relationship and the receiver, after charging
-`model.navigate` and with no later charge. Admission never decides this,
+`incomplete-scope` retaining the relationship and the receiver. Admission never decides this,
 because it cannot know which relationships a clause reads. A complete extent
 with no link states that the relationship has no links, and navigation returns
 the empty result of the destination end's type per its multiplicity: `none`
@@ -169,8 +168,7 @@ below `l` is then `cardinality_out_of_bound`/`below-minimum`. Otherwise, targets
 canonical reference-key order and a target absent from a complete population is
 `dangling_reference`, decided before the count bound; then a target count
 outside the bound is `cardinality_out_of_bound`/`below-minimum` or
-`above-maximum`. Charges are the `model.navigate` schedule of
-`filament.value.accounting/v1`.
+`above-maximum`.
 
 ## Reachability over a relationship end
 
@@ -191,26 +189,22 @@ in the relationship's extent, taken in canonical reference-key order, the
 repeats of one reference adjacent. A single-valued end gives at most one
 neighbour and a multi-valued end gives each of them: the search is breadth-first
 in discovery order, and the frontier expands every neighbour of a dequeued
-object in that order. The charges are the `graph` rows of
-`filament.value.accounting/v1`: `graph.expand` for `a` and then once for each
-object when it is first discovered (`value_occurrences` the number of distinct
-objects discovered, `a` included), one `graph.edge` for each link occurrence
-examined, including a repeat of a neighbour already discovered, and one
-`graph.result-retain`. The search stops at the first neighbour equal to `b`.
-`model.navigate` and the `collection` rows are not charged.
+object in that order. The search stops at the first neighbour equal to `b`.
+An implementation derives a checked bound for the finite visited set and
+frontier before growing either, and applies the applicable value and storage
+limits; it does not expose per-edge or per-object charge records.
 
 The destination end's bound is not a reachability refusal: a neighbour count
 above `u` or below `l` refuses nothing, because an observation is evidence of a
 state and the form does not count neighbours. An extent that is unlisted or
 listed incomplete gives `incomplete_population`/`incomplete-scope` retaining the
-relationship and `a`, after the `graph.expand` for `a` and with no later
-charge; a Boolean comes only from a complete extent. The start `a` is decided first, before any charge: `a` absent from a complete
+relationship and `a`; a Boolean comes only from a complete extent. The start `a` is decided first: `a` absent from a complete
 population is `dangling_reference`/`absent-target-in-complete-population`, and
 `a` undecidable (absent from a population that is not known complete) is
 `incomplete_population`/`incomplete-scope`, each retaining `a` and the
-relationship, with no `graph.expand` and no later charge. A neighbour absent from a
-complete population is `dangling_reference`, decided before that neighbour's
-`graph.edge`, and the first neighbour in order that is not present decides.
+relationship. A neighbour absent from a complete population is
+`dangling_reference`, and the first neighbour in order that is not present
+decides.
 
 ## Acceptance Criteria
 
@@ -226,7 +220,7 @@ complete population is `dangling_reference`, decided before that neighbour's
 | FR-152-AC-8 | A node whose construct meaning is not a systems meaning has no systems kind even when its kind name is `port`: a binder request for a Port and a connection end naming it each refuse `invalid_model_binding`/`wrong-export` with required kind `Port` and actual kind `none`. | Test (TC-197) |
 | FR-152-AC-9 | A relationship end is navigable by the role of the end nearest the receiver: `r.name` names the source end's role from a source-typed receiver and the target end's role from a target-typed receiver, a far-end role finds no candidate and refuses `ill_typed`/`type-mismatch` at checking, and the destination end supplies the multiplicity and result type. | Test (TC-197) |
 | FR-152-AC-10 | Navigating a relationship whose extent is unlisted, and one whose extent is listed incomplete, each return `incomplete_population`/`incomplete-scope` after `model.navigate` and no later charge, while a complete extent with no links returns `none` or the empty collection of the destination end's type after the charges of the multiplicity, or `cardinality_out_of_bound`/`below-minimum` when the destination end's lower bound is above 0. | Test (TC-197) |
-| FR-152-AC-11 | `reaches(a, b, name)` over a relationship end admits a single-valued and a finite multi-valued destination end of the receiver endpoint's own type, and over a multi-valued end the frontier expands every neighbour in reference-key order, charging `graph.expand` per newly discovered object, `graph.edge` per link occurrence including repeats, and one `graph.result-retain`, with exact required counters completing and one fewer incomplete at the stated charge point. | Test (TC-197) |
+| FR-152-AC-11 | `reaches(a, b, name)` over a relationship end admits a single-valued and a finite multi-valued destination end of the receiver endpoint's own type; over a multi-valued end the frontier expands every neighbour in reference-key order, preserves breadth-first result semantics, and stops without a partial Boolean when its visited-set storage bound is exceeded. | Test (TC-197) |
 | FR-152-AC-12 | A destination end of another type and a traversal against the declared direction each refuse with the cause and order stated above; a neighbour count outside the destination bound refuses nothing; an unlisted or incomplete extent gives `incomplete_population`/`incomplete-scope` after the start's `graph.expand`; a dangling neighbour refuses `dangling_reference` before its `graph.edge`; a dangling or undecidable start decides before any charge. | Test (TC-197) |
 | FR-152-AC-13 | Navigation over an unordered unique `{0,unbounded}` end returns `Set<Reference<U>>` with no cardinality bound and below its declared lower bound refuses `cardinality_out_of_bound`/`below-minimum`; over an ordered non-unique `{0,3}` end it returns `Sequence<Reference<U>>[0,3]` with targets in ascending position and over an ordered unique one `OrderedSet<Reference<U>>[0,3]`; an extent of an ordered end with an instance lacking a position, or two instances of one source sharing a position, refuses `invalid_runtime_input`/`invalid-value`; navigation over an end with no declared multiplicity refuses `ill_typed`/`operator-ineligible`; `reaches` over an unbounded, an ordered and a multiplicity-less end of the receiver's own type each checks and returns the Boolean the extent gives. No case refuses `unsupported_construct`. | Test (TC-1400) |
 

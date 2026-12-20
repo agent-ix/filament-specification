@@ -15,12 +15,10 @@ its always-selected closure ([package selection](value-complete.md#package-selec
 | `filament.state.graph/v1` | [Finite graphs](state-graph.md) |
 | `filament.model.complete.rules/v1` | [Normalization rules](model-complete-rules.json) |
 
-The accounting role is `filament.value.accounting/v1`, already selected by the
-complete-value root. Its model and graph charge points and its
-`ModelNormalizationLimitsV1` object are the only accounting for this root. The
-FSL `filament.state.evaluation-work/1` counter set is not selected: a package
-selecting this root is evaluated and checked only under
-`filament.value.accounting/v1`, and no caller limit is clamped to a default.
+Model and graph operations use the value limits and stops selected by the
+complete-value root. Model normalization and population admission retain their
+independent stage-owned bounds and deterministic traversal order. No generic
+per-operation charge schedule is part of this definition.
 Diagnostics are interpreted by `filament.native.diagnostics/v1`; that catalog is selected by the response, not by this
 root.
 

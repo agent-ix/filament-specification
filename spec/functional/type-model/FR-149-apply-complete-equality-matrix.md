@@ -190,27 +190,15 @@ other value, and the relation each leaf uses is fixed by where it sits
 never chosen by the author. Only an event type, or a type containing one,
 is `ill_typed`/`operator-ineligible` under `=` and `!=`.
 
-## Selected schedules
+## Selected comparisons
 
-The grammar's comparison operators `=` and `!=` select one schedule from the
-operands' common type, after any
-admitted conversion; `!=` uses the same schedule and retains the negated
-Boolean. A top-level text operand pair uses the FR-141 text schedule, an
-enumeration pair `enum.*` and a quantity pair the FR-142 top-level comparison
-schedule. A top-level pair of two floats is `numericEqual` and charges as FR-148
-states for it (`ieee.operands`, `ieee.result-retain`). Every other common type (Boolean, `Integer`, `Int[..]`, `Rational[..]`,
-`Decimal[..]`, `UUID`, `Timestamp`, `Reference<T>`, `Option<T>`, record, tuple, every collection
-kind and `Map<K, V>`) uses the equality schedule `equality.plan-form`, `equality.plan`, one
-`equality.pair` per planned pair and `equality.result-retain`; a float leaf of a
-composite plan is one planned pair, compared by `numericEqual` (or by
-`bitIdentical` inside a set, bag or ordered set), charging one `equality.pair`
-like any other leaf and no `ieee.*` point.
-`equality.plan-form` charges `occ(left) + occ(right)` work units before plan
-formation walks either operand. A top-level Boolean, numeric or reference
-comparison is therefore a one-pair plan: two plan-formation work units, then
-`value_occurrences = 1`, three more work units and one result unit, five work
-units in all, with no `decimal.*`, `integer-*` or other family charge. Inside a plan, every leaf, text, enumeration and quantity leaves
-included, charges only its planned pair.
+The common type selects the semantic comparison defined above; `!=` retains
+the negated Boolean. Top-level text, enumeration, quantity and floating-point
+comparisons follow their respective semantic profiles. Composite values compare
+in deterministic structural order; sets and bags use FR-144 canonical-key
+order. Implementations derive a checked workspace bound before traversing a
+comparison and preserve the specified first semantic failure. No generic
+per-pair charge schedule is part of equality semantics.
 
 ## Equality conversions
 
@@ -218,7 +206,7 @@ An operand of `=` or `!=` whose expression, ignoring parentheses, is
 `convert<T>(e)` is an equality conversion from the static type `S` of `e`. It is
 admitted only when (`S`, `T`) is in the closed table below and the other operand
 then has type `T`. Every other equality conversion is
-`refused { code: ill_typed }` before any charge, even when the particular value
+`refused { code: ill_typed }` before evaluating either operand, even when the particular value
 would fit. The same `convert` reached another way, such as through a `let`
 binding, remains an ordinary FR-140, FR-142 or FR-148 conversion with its loss
 record, and the equality then compares the completed values. Admission is
@@ -244,19 +232,14 @@ An unbounded `Integer` source converts only to `Integer`. No conversion to or
 from `Float32` or `Float64`, and no text-profile, enumeration, record, tuple,
 option, collection-kind or other reference conversion, is an equality conversion.
 The reference upcast row is a static retyping: it keeps the FR-204 triple,
-including the most-specific type component, has no charge point, and is also
+including the most-specific type component, and is also
 the only implicit subsumption admitted for arguments and bindings, apart from
 the integer widening at declared parameter and payload positions below. A reference
 downcast is never implicit and no checked downcast form is selected.
-FR-148 intrinsics take FR-148 conversions under FR-148's own rules. In operand
-order before the comparison: an admitted FR-142 unit conversion charges its
-`unit.*` schedule; an admitted `Decimal`-to-`Decimal` conversion charges the
-accounting decimal-conversion schedule with no `decimal.rounding`; and an
-admitted `Int[..]`-to-`Decimal[..]`, `Rational[..;d,1]`-to-`Decimal[..]` or
-`Decimal[..]`-to-`Rational[..]` conversion charges the accounting decimal
-schedule for that conversion, with `scale_expansion` and `integer_bits` sized
-from operand bit lengths. Every other admitted equality conversion keeps the source
-magnitude, has no charge point and produces only the comparison value.
+FR-148 intrinsics take FR-148 conversions under FR-148's own rules. Admitted
+conversions preserve operand order, semantic value and the corresponding
+value-limit checks. Every other admitted equality conversion keeps the source
+magnitude and produces only the comparison value.
 
 ## Arithmetic operand against a bounded integer
 
@@ -329,7 +312,7 @@ declared type is `Integer`, or an `Int[lo2,hi2]` with `lo2 <= lo` and
 record it as one `filament.op.numeric.convert` application to the declared
 type, located at the argument. This is the exact class of the conversion
 classes below: every member of the source is a member of the target, so it has
-no obligation, rounding, loss or charge point. The function-call argument,
+no obligation, rounding or loss. The function-call argument,
 the `union_value` payload term or the `tuple_value` position term then has
 exactly the declared type node, the exact match a package reader applies at
 each of the three positions. An argument whose type
@@ -448,19 +431,13 @@ differ, the equality is `refused { code: foreign_reference, cause: foreign-unive
 `equality.plan-form` and before `equality.plan`, with no further charge and no
 Boolean.
 
-Before descent, `equality.plan` computes the complete semantic occurrence-pair
-plan and reserves its pair/work/result allowance atomically. Records, tuples,
-sequences, ordered sets, options and recursive records use declaration/index
-depth-first order. Sets and bags use rank order under their FR-144 canonical
-element key, so the pair count and Boolean are independent of insertion and
-iteration order. Once the plan is reserved, an implementation's evaluation
-order is unobservable.
-
-Every planned semantic occurrence-path pair receives one `equality.pair`
-charge. Immutable DAG sharing never reduces that normative charge: shared and
-duplicated representations of the same occurrence tree have identical
-accounting under `filament.value.accounting/v1`. An implementation may memoize as
-an unobservable optimization but cannot change charges, outcome or identity.
+Before descent, `equality.plan` derives a checked workspace bound for the
+complete semantic occurrence-pair plan. Records, tuples, sequences, ordered
+sets, options and recursive records use declaration/index depth-first order.
+Sets and bags use rank order under their FR-144 canonical element key, so the
+comparison result is independent of insertion and iteration order. An
+implementation may memoize equal subproblems when this does not alter the
+specified comparison result or the first reported semantic failure.
 Object references are terminal and
 do not descend into referenced state. If evaluation required to construct a nested operand returns
 undefined, refused or incomplete, no completed outer value exists and the outer
@@ -483,12 +460,12 @@ collection and object-reference rows of this requirement.
 | FR-149-AC-5 | Explicit conversion does not mutate either source value's type, declaration identity or object-reference identity. | Test (TC-194) |
 | FR-149-AC-6 | Absence and explicit null remain distinct, while equal present values recursively compare their payload under the declared option/field type. | Test (TC-194) |
 | FR-149-AC-7 | A nested operand-construction non-result or exhausted recursive comparison propagates its typed disposition before any outer value/Boolean is produced. | Test (TC-194) |
-| FR-149-AC-8 | Set/bag equality matches both sides by FR-144 canonical-key rank, so insertion and iteration order change neither equality nor accounting. | Test (TC-194) |
-| FR-149-AC-9 | Top-level Boolean, exact numeric and reference equality charge exactly `equality.plan-form` and the one-pair equality schedule; a top-level pair of two floats of one type charges FR-148's `numericEqual` schedule (`ieee.operands`, `ieee.result-retain`); and `=` over a record, tuple, option, union, sequence, set, bag or ordered set holding a float leaf is admitted under the equality schedule, never `ill_typed`. | Test (TC-194) |
-| FR-149-AC-10 | Exactly the tabled equality conversions are admitted from declared bounds, every other conversion operand of `=` or `!=` is `ill_typed` before any charge even when the value fits, and admitted decimal and rational conversions charge their decimal schedule. | Test (TC-194) |
-| FR-149-AC-11 | Plan pair counts follow the structural-mismatch, keyed-rank and cardinality short-circuit rules exactly, every plan walk is charged by `equality.plan-form` before it happens, and a foreign-universe reference pair refuses after that charge and before `equality.plan`. | Test (TC-194) |
-| FR-149-AC-12 | Under `filament.model.complete/v1`, `Reference<Sub>` compares with `Reference<Super>` through the upcast row with no charge and unchanged identity, and a non-conforming reference pair is `ill_typed`. | Test (TC-198) |
-| FR-149-AC-13 | `<`, `<=`, `>` and `>=` over two operands of one float type are the IEEE quiet comparisons of FR-148 (false when either operand is a NaN, `-0 < +0` false, `-0 <= +0` true) and, over unlike widths, unlike rounding modes or a float and an exact type, are `ill_typed` before any charge, while `totalOrder` orders the same operands by the total order. | Test (TC-194) |
+| FR-149-AC-8 | Set/bag equality matches both sides by FR-144 canonical-key rank, so insertion and iteration order change neither equality nor the reported semantic result. | Test (TC-194) |
+| FR-149-AC-9 | Top-level and composite equality is admitted exactly for the common types and profiles in the equality matrix, including float leaves in composites; unsupported comparisons are `ill_typed`. | Test (TC-194) |
+| FR-149-AC-10 | Exactly the tabled equality conversions are admitted from declared bounds, every other conversion operand of `=` or `!=` is `ill_typed`, and admitted decimal and rational conversions preserve their declared semantics. | Test (TC-194) |
+| FR-149-AC-11 | Equality preserves structural comparison order and short-circuit outcomes for mismatched members, keyed collections and cardinality; a foreign-universe reference pair refuses with its typed cause. | Test (TC-194) |
+| FR-149-AC-12 | Under `filament.model.complete/v1`, `Reference<Sub>` compares with `Reference<Super>` through the upcast row with unchanged identity, and a non-conforming reference pair is `ill_typed`. | Test (TC-198) |
+| FR-149-AC-13 | `<`, `<=`, `>` and `>=` over two operands of one float type are the IEEE quiet comparisons of FR-148 (false when either operand is a NaN, `-0 < +0` false, `-0 <= +0` true) and, over unlike widths, unlike rounding modes or a float and an exact type, are `ill_typed`, while `totalOrder` orders the same operands by the total order. | Test (TC-194) |
 | FR-149-AC-14 | Independently admitted UUID values with payload `00112233-4455-6677-8899-aabbccddeeff` compare equal and have equal keys; changing the final digit to `e` compares unequal. Independently admitted Timestamp values with payload `0` compare equal and have equal keys; `0` versus `1` compares unequal. Each comparison is one terminal pair under the existing equality schedule. | Test |
 | FR-149-AC-15 | UUID versus Timestamp, either kind versus `Int`, `Integer`, `Text`, `String` or `Boolean`, and any attempted equality conversion between these kinds refuse `ill_typed`/`type-mismatch` before an equality charge and produce no Boolean. Direct kernel mixed-kind comparisons return the typed checked-invariant refusal and key comparison returns no key relation. | Test |
 | FR-149-AC-16 | Same-kind keys compare canonical payload content unsigned ASCII bytewise with a proper prefix first: Timestamp `10` orders before `2`, and `-1` before `-2`, while equal payloads have equal keys. The four ordering operators on either native refuse `ill_typed`/`operator-ineligible` before any charge; key availability creates no ordering or arithmetic capability. | Test |

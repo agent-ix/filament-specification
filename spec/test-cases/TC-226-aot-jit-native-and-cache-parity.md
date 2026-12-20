@@ -19,7 +19,9 @@ Compares AOT and JIT runs with the interpreter. Planned.
 
 | Row | Input | Expected | AC |
 | --- | --- | --- | --- |
-| EB-01 | Every entry of the conformance corpus and of generated programs through the interpreter, AOT and JIT, including undefined, refused and budget-exhausted runs | Each backend returns the interpreter's outcome, typed cause, location, loss records and `incomplete` charge point, and no outcome names a backend | FR-306-AC-1 |
+| EB-01 | Every entry of the conformance corpus and generated programs through the interpreter, AOT and JIT, including semantic refusals and value-limit refusals | Each backend returns the interpreter's completed semantics, semantic causes, locations, loss records and value-limit predicates; value-limit stops name the same setting, bound and needed size; no outcome names a backend | FR-306-AC-1 |
+| EB-11 | The same package and inputs at a named search bound through the interpreter, AOT and JIT | Each backend produces the same search-limit stop and position | FR-306-AC-1 |
+| EB-12 | The same long-running package through the interpreter, AOT and JIT with independent cancellation and deadline injection | Each backend returns a stop, never a semantic verdict; backends may stop at different operations and locations | FR-306-AC-1 |
 | EB-02 | Withdrawn: it existed only for the result cache, which is removed | Withdrawn | FR-306-AC-2 |
 | EB-03 | Withdrawn: it existed only for the result cache, which is removed | Withdrawn | FR-306-AC-3 |
 | EB-04 | `--engine fast`; `--engine jit` on a binary that does not link the JIT; an entry the JIT cannot translate | Exit `20` naming the argument; exit `21` before any stage; that entry settles `unsupported` and the interpreter is not run in its place | FR-306-AC-4 |

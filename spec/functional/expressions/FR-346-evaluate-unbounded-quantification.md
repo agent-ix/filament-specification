@@ -71,7 +71,7 @@ claim, whose settlement still comes only from negotiation.
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-346-AC-1 | `forall`/`exists` over a bounded collection type continues to be decided by FR-145 occurrence-visiting and its charge schedule, unaffected by this requirement. | Test (TC-249) |
+| FR-346-AC-1 | `forall`/`exists` over a bounded collection type continues to be decided by FR-145 occurrence-visiting, unaffected by this requirement. | Test (TC-249) |
 | FR-346-AC-2 | A claim whose `forall`/`exists` ranges over an unbounded collection type is lowered as a target-neutral IR obligation and negotiated with a registered quantifier-capable backend rather than decided by visiting occurrences. | Test (TC-249) |
 | FR-346-AC-3 | A provider that discharges the obligation over the declared unbounded domain returns proved, refuted with a witness or counterexample, or inconclusive, and never substitutes a finite sample for the unbounded domain. | Test (TC-249) |
 | FR-346-AC-4 | A claim no registered quantifier-capable backend can discharge settles `unsupported` with a warning naming the required capability. | Test (TC-249) |

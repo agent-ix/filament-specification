@@ -21,10 +21,6 @@
       },
       {
         "authority": "agent-ix",
-        "identity": "filament.value.accounting/v1"
-      },
-      {
-        "authority": "agent-ix",
         "identity": "filament.value.compound-unit/v1"
       },
       {

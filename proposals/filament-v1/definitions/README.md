@@ -38,7 +38,7 @@ Other definition families remain editable candidates under their owning tickets.
 | `filament.value.integer-division.floor/v1` | [Floor integer division](value-integer-division-floor.md) |
 | `filament.value.integer-division.euclidean/v1` | [Euclidean integer division](value-integer-division-euclidean.md) |
 | `filament.value.ieee754-2019-default/v1` | [IEEE binary profile](value-ieee754-2019-default.md) |
-| `filament.value.accounting/v1` | [Scalar accounting schedule](value-accounting.md) |
+| `filament.value.complete/v1` | [Value limits and stops](value-accounting.md) |
 | `filament.value.compound-unit/v1` | [Evaluator-owned compound units](value-compound-unit.md) |
 | `filament.simulation.sampler/v1` | [Simulation sampler](simulation-sampler.md) |
 | `filament.model.complete/v1` | [Complete model root](model-complete.md) |

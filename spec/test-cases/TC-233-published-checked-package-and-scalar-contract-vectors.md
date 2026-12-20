@@ -284,20 +284,23 @@ and FR-272 and require each to list exactly FR-272-AC-10's causes. Check
 the four stage-limit payload keys and the cause each row assigns to output
 retention, E4 use-location work and storage, and I2 native-join storage.
 Parse the FR-272 rows of `unknown_wire`, `unknown_required_feature`, `unknown_contract_version` and `unknown_required_capability` and the `Diagnostic` schema's pairing of `unsupported-wire` and `unsupported-feature`, and require FR-322-AC-78's one pairing. Parse the `invalid_package` cause row in FR-272 and the `Diagnostic` schema, and require `stale-node-key` in both with pairing only to `invalid_package`; a schema-valid `Diagnostic` with that cause and code admits, while the same cause paired with `invalid_semantic_graph` fails the schema (FR-272-AC-33, FR-322-AC-78). Parse the rows of the eight FR-322 reader codes in both and require FR-272-AC-22's causes and payload names, and FR-271 to hold one row for each (FR-271-AC-7). Parse
-the `resource_exhausted` and `cancelled` rows of both and require each to list
-exactly FR-272-AC-16's causes and payload keys, and the `conflicting_declaration`
+the `resource_exhausted` and `cancelled` rows of both and require the
+value/search/live-frame/input and allocation causes, semantic stop keys,
+cancellation source, and nested physical workspace/storage fields to match
+FR-272-AC-16. Confirm physical denials have no semantic cause or `needed`, and
+the `conflicting_declaration`
 rows to list exactly FR-272-AC-17's cause and payload keys. Parse the
 `runtime_invariant` rows of both and require FR-272-AC-18's cause and
 population-identity payload keys. Parse the `invalid_result` rows of both and
 the first cells of FR-331's "Result entries" table, and require FR-272-AC-23's
 causes in all three and its payload keys in both rows. Parse the `invalid_render_context` rows of both and require FR-272-AC-24's one cause and its `view` and `form` payload keys, parse the `unimplemented_capability` rows of both and require FR-272-AC-25's three causes and its `backend`, `construct`, `construct_name`, `location` and `capability` payload keys, parse the `environment_refused` rows of all three documents and require FR-272-AC-28's one cause `environment-refused`, its `backend` and `resource` payload keys and the single-member `executable-memory` resource set, and require neither `unimplemented_capability` nor `resource_exhausted` to list it, parse the `invalid_capability` rows of both and require FR-272-AC-27's `inapplicable-kind` and `invalid-state-graph-forms` causes, the `request_index`, `capability` and `family` payload keys of `inapplicable-kind` and the backend identity of `invalid-state-graph-forms`, and `request_index` and `family` in FR-272's canonical payload-name list, and require the `resource_exhausted` rows and
 `value-accounting.md` to state FR-272-AC-19's `stage` rule. Parse
-`proposals/filament-v1/definitions/value-accounting-stage-vectors.json` and
-require every row's limits type, charge-record stage and accounting contract
-to agree with those documents. In particular, `ScalarLimitsV1` retains
-`value-evaluation` and `filament.value.accounting/v1`, independently of the
-observing producer stage. Preserve the existing `model-normalization` and
-`population-admission` mappings. Parse
+`proposals/filament-v1/definitions/value-accounting.md` and require its eight
+semantic value limits, finite defaults, per-owner storage reservations, finite
+deadlines and portable stop fields to match the provider and corpus schemas.
+Require that the diagnostic evaluator step counter is absent from standard
+stop records and conformance vectors. Preserve independent stage-owned visit
+and normalization bounds. Parse
 the rows of FR-272-AC-11's twelve codes in both documents and require each to
 list exactly that criterion's causes and payload keys, and require FR-272's
 canonical payload-name list to hold every one of those keys. A payload key is
@@ -309,11 +312,11 @@ table to hold exactly one row for each FR-271-AC-6 code. Require both
 FR-272-AC-12's labels-before-path precedence; require the catalog's payload
 value spellings to hold FR-272-AC-13's domain forms and widths, the flag order
 FR-148 names and the labels in the row's order; and require FR-044,
-`filament.value.accounting/v1` and the catalog to state FR-044-AC-10's
+`value limits and stops` and the catalog to state FR-044-AC-10's
 evaluation-time refusals and `sum` carve-out, with FR-145 keeping a non-member
 `sum` seed or prefix a located undefined outcome; and require FR-140 and the
 decimal, unit-target and integer-target membership sentences of
-`filament.value.accounting/v1` to carry the same `sum` carve-out on
+`value limits and stops` to carry the same `sum` carve-out on
 `decimal_out_of_domain` and the unit target refusals (FR-140-AC-5).
 Validate a Diagnostic entry carrying each of `type-mismatch`,
 `missing-selection`, `unsupported-selection`, `wrong-selection-role`,
@@ -835,8 +838,9 @@ The ten stage-limit causes distinguish `output-bytes-exceeded` for
 carries `work-budget-exceeded`. E4 use-location storage and I2 native-join
 storage carry `logical-storage-exceeded`. Both rows name `kind`, `bound`,
 `actual` and `setting` as payload keys, and
-the `resource_exhausted` and `cancelled` rows of both each list exactly
-FR-272-AC-16's causes and payload keys; the `conflicting_declaration` rows each list
+the `resource_exhausted` and `cancelled` rows of both match FR-272-AC-16's
+semantic causes and stop keys, cancellation source, and nested physical
+workspace/storage form; the `conflicting_declaration` rows each list
 exactly FR-272-AC-17's cause and payload keys; the `invalid_capability` rows each list FR-272-AC-27's two causes and payload keys; the `runtime_invariant` rows each
 list FR-272-AC-18's cause and keys and the `stage` rule matches FR-272-AC-19; the rows of FR-272-AC-11's twelve codes each list exactly that criterion's
 causes and payload keys, every one of them a canonical FR-272 payload name;

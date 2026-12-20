@@ -38,8 +38,8 @@ each invocation; no result is cached or reused between invocations.
 
 ## Inputs
 
-A checked package, the selected entries, arguments, objects and accounting
-limits, the selected execution backend and its preparation limits.
+A checked package, the selected entries, arguments, objects, value, storage
+and search limits, the selected execution backend and its preparation limits.
 
 ## Outputs
 
@@ -60,28 +60,41 @@ outside that set refuses as an unknown argument (exit 20). A name in the set
 whose backend the binary does not link refuses before any stage as
 unsupported (exit 21). A backend never substitutes another backend.
 
-An AOT or JIT run returns the same outcome as the interpreter for the same
-package, entry, arguments, objects and accounting limits:
+An AOT or JIT run returns the same completed semantics, value-limit
+predicates and search-limit stops as the interpreter for the same package,
+entry, arguments, objects and limits. Deadline and cancellation stops are
+independent for each backend; they may stop different backends at different
+points and are never semantic verdicts:
 
-1. **Determinism.** The result depends only on those inputs. Generated code
-   reads no clock, random source, environment or thread state, and visits
-   collections in the interpreter's canonical order.
+1. **Determinism.** Completed semantics, value-limit predicates and
+   search-limit stops depend only on those inputs. Generated code for these
+   outcomes reads no clock, random source, environment or thread state, and
+   visits collections in the interpreter's canonical order. Deadline and
+   cancellation stops may differ by backend.
 2. **Exact arithmetic.** Every value operation has the kernel's exact
    semantics: integers and rationals are exact, and decimal and IEEE
    operations follow the selected profile exactly. A machine-width fast path
    is used only where a checked bound shows the exact result fits.
-3. **Outcomes.** Completed, undefined, refused and incomplete outcomes match
-   the interpreter's, with the same typed cause, the same location and the
-   same loss records.
-4. **Budgets.** For every accounting limit, the run is `incomplete` at the
-   same charge point and limit as the interpreter's run.
-5. **Limits.** Size and work are bounded by the caller's limits, checked
-   explicitly, never by depth (FR-460); host stack exhaustion is never the
-   failure. Compile work and code size are bounded by the preparation limits,
-   and reaching one is a typed limit failure of preparation.
-6. **Failures.** An internal backend error is an internal failure (exit 30)
+3. **Completed semantics.** Completed, undefined and semantic refusal
+   outcomes match the interpreter's, with the same typed cause, location and
+   loss records.
+4. **Value limits.** Each backend applies the same value-limit predicates at
+   the same semantic operand and result boundaries. A value-limit refusal
+   names the same limit, bound and needed size; implementations may use
+   different internal algorithms and workspace bounds.
+5. **Interruption.** Deadline and cancellation stops are backend-local and
+   need not occur at the same operation or location. They settle as stops,
+   never as semantic verdicts.
+6. **Search limits.** Each backend applies the same search bounds and
+   produces the same search-limit stop for the same inputs.
+7. **Limits.** Value and storage use are bounded by the caller's limits,
+   checked explicitly, never by depth (FR-460); host stack exhaustion is
+   never the failure. Compile work and code size are bounded by the
+   preparation limits, and reaching one is a typed limit failure of
+   preparation.
+8. **Failures.** An internal backend error is an internal failure (exit 30)
    and never a verdict.
-7. **No effects.** Generated code performs no I/O and calls only the kernel
+9. **No effects.** Generated code performs no I/O and calls only the kernel
    and the semantic-value runtime.
 
 The outcome carries no member naming the backend that ran. Code generation
@@ -92,7 +105,7 @@ emits nothing (FR-331-AC-2).
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-306-AC-1 | The AOT and JIT backends return the interpreter's outcome, typed cause, location, loss records and `incomplete` charge point for every entry of the conformance corpus and of generated programs, and the outcome names no backend. | Test (TC-226) |
+| FR-306-AC-1 | The AOT and JIT backends return the interpreter's completed semantics, typed semantic cause, location, loss records, value-limit predicates and search-limit stops for every entry of the conformance corpus and generated programs; deadline and cancellation stops may differ by backend and are never verdicts; outcomes name no backend. | Test (TC-226) |
 | FR-306-AC-2 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-3 | Withdrawn: it existed only for the result cache, which is removed; results are recomputed on every invocation. | Withdrawn |
 | FR-306-AC-4 | `--engine` outside `interpreter`, `aot` and `jit` refuses as an unknown argument (exit 20); a named backend the binary does not link refuses before any stage as unsupported (exit 21); an entry a backend cannot translate settles `unsupported` for that entry only, and no backend substitutes another. | Test (TC-226) |

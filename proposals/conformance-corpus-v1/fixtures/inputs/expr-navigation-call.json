@@ -1,1 +1,1 @@
-{"accounting":{},"function":"f","arguments":[{"kind":"population","name":"ix://conformance/navigation/nodes"}]}
+{"arguments":[{"kind":"population","name":"ix://conformance/navigation/nodes"}],"function":"f","value_limits":{}}

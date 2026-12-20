@@ -1331,9 +1331,15 @@ fn conformance_corpus_v1_fixture_is_admitted_and_invalid_shapes_are_refused() {
             },
             {"kind": "population", "name": "items"}
         ],
-        "accounting": {"work_units": "18446744073709551615"}
+        "value_limits": {"integer_bits": "128", "value_occurrences": "0"}
     });
     assert!(call_validator.is_valid(&valid_call));
+    let mut max_u64_limit = valid_call.clone();
+    max_u64_limit["value_limits"]["integer_bits"] = json!("18446744073709551615");
+    assert!(call_validator.is_valid(&max_u64_limit), "U64 maximum is admitted");
+    let mut overflow_u64_limit = valid_call.clone();
+    overflow_u64_limit["value_limits"]["integer_bits"] = json!("18446744073709551616");
+    assert!(!call_validator.is_valid(&overflow_u64_limit), "U64 overflow is refused before call construction");
 
     let mut unknown_tag = valid_call.clone();
     unknown_tag["arguments"][0]["kind"] = json!("text");
@@ -1358,9 +1364,15 @@ fn conformance_corpus_v1_fixture_is_admitted_and_invalid_shapes_are_refused() {
     });
     assert!(!call_validator.is_valid(&named_argument));
 
-    let mut invalid_limit = valid_call;
-    invalid_limit["accounting"]["work_units"] = json!("-1");
+    let mut invalid_limit = valid_call.clone();
+    invalid_limit["value_limits"]["integer_bits"] = json!("-1");
     assert!(!call_validator.is_valid(&invalid_limit));
+    let mut unknown_value_limit = valid_call.clone();
+    unknown_value_limit["value_limits"]["work_units"] = json!("1");
+    assert!(!call_validator.is_valid(&unknown_value_limit));
+    let mut legacy_accounting = valid_call;
+    legacy_accounting["accounting"] = json!({"work_units":"1"});
+    assert!(!call_validator.is_valid(&legacy_accounting));
 
     let replay_provision_validator = definition_validator(&schema, "ReplayProvisionPath");
     let valid_provision_path = json!({
@@ -1535,7 +1547,18 @@ fn replay_request_carries_the_proved_checked_package() {
     assert_eq!(
         fixture.as_object().expect("request is an object").len(),
         16,
-        "14 common members plus the function-only invocation and observation members"
+        "13 common members plus package, value_limits and function-only invocation and observation"
+    );
+    let limit_names: std::collections::BTreeSet<_> = fixture["value_limits"]
+        .as_object()
+        .expect("effective value limits")
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        limit_names,
+        ["decimal_digits", "integer_bits", "normalized_scalars", "scale_expansion", "text_input_bytes", "text_scalars", "unit_edges", "value_occurrences"].into_iter().collect(),
+        "replay carries all eight effective value limits"
     );
     assert_eq!(
         fixture["source"]["invocation"], fixture["invocation"],
@@ -1802,7 +1825,7 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
         "top-level unknown member"
     );
     let mut unknown_nested = fixture.clone();
-    unknown_nested["accounting_limits"]["invented"] = json!("0");
+    unknown_nested["value_limits"]["invented"] = json!("0");
     assert!(
         !request.is_valid(&unknown_nested),
         "structural-object unknown member"
@@ -1842,7 +1865,7 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
     );
 
     let mut leading_zero_limit = fixture.clone();
-    leading_zero_limit["accounting_limits"]["work_units"] = json!("00");
+    leading_zero_limit["value_limits"]["integer_bits"] = json!("00");
     assert!(
         !request.is_valid(&leading_zero_limit),
         "noncanonical limit decimal"

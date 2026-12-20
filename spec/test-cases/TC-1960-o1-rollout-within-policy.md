@@ -23,9 +23,9 @@ native evaluator. Scope:
    and `rejoin`, and only receiver-scoped `state` and `version` writes for
    `upgrade`, using the existing model contract's `modifies_receiver`
    member with empty `modifies`, `creates` and `deletes` arrays.
-2. Read O1's published `plan.json` and verify that its `accounting` member
-   is exactly `{"work_units": 100000000}`. Run that request, with its sibling
-   snapshot and checked unit, without a caller accounting override.
+2. Read O1's published `plan.json` and verify that it uses the finite
+   defaults for value limits. Run that request, with its sibling snapshot
+   and checked unit, without a caller value-limit override.
    Compare the returned operation/receiver sequence and exact objective
    with FR-810-AC-1.
 3. Compare each step's pre and post states: only that step's selected
@@ -38,12 +38,10 @@ native evaluator. Scope:
 
 - Step 1: all three operations carry exactly the receiver-scoped grants
   FR-810 states; no operation grants population-wide writes.
-- Step 2: the request configures only `accounting.work_units` at
-  `100000000`; every other accounting counter retains its published
-  default. The result is `optimal`, length and exact objective 15, with
+- Step 2: the request does not override the finite value limits. The result
+  is `optimal`, length and exact objective 15, with
   exactly the 15-operation/receiver sequence FR-810-AC-1 states and all five
-  servers serving on the new version in the final state. The configured
-  allowance is not a reported consumed-work count or a minimum bound.
+  servers serving on the new version in the final state.
 - Step 3: every nonreceiver field is unchanged across each step; every
   model rule holds and at least three servers are serving in every state.
 - Step 4: the `potential` certificate is accepted, certification is
