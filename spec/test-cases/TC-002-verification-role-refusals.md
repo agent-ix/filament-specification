@@ -15,18 +15,23 @@ negative controls isolate structural validity from intended-role matching. This 
 
 ## Test Procedure
 
-Start with TC-001's six valid references. For every requested role, substitute
-generated-artifact plus each of the other five new kinds, leaving every other
-field unchanged. Then mutate unknown kind, extra member, missing member,
-envelope version and artifact version individually. For exact property, subject
-(a source ArtifactRef), binding, dependency-closure and run-artifact references,
-mutate authority, identity, wire identity/version
-one at a time. Submit each added role under the previous closed schema.
+Start with [TC-001](TC-001-verification-roles.md)'s six valid references. For
+each requested role, substitute generated-artifact, each other verification
+role and an unselected nonempty role, leaving the other members unchanged.
+Separately substitute an empty role, add an unexpected member, omit a
+required member, change the envelope version and change the artifact-reference
+version. For references to a property, source subject, binding, dependency
+closure and run artifact, mutate authority, identity, wire identity and wire
+version individually. Submit draft-1 artifact, semantic, source-map and
+migration envelopes to the current reader. Submit the old five-member
+ArtifactRef and old references containing revision or digest members with the
+current selectors.
 
 ## Expected Results
 
-Valid nearby kinds still refuse intended-role matching.
-Malformed shapes refuse invalid-wire and unsupported selections refuse their
-version/kind interpretation. Every exact-reference mutation fails equality.
-The state-core 1-draft schema rejects the added kinds.
-No failed selection returns a partially accepted reference.
+Nonempty substituted kinds pass structural validation and refuse exact role
+matching. Invalid shapes, including the historical shapes with current
+selectors, refuse as invalid-wire. The four draft-1 forms and independent
+unsupported envelope and artifact-reference versions refuse as
+unsupported-version. Every exact-reference mutation fails equality. Refusals
+return no reference or binding.

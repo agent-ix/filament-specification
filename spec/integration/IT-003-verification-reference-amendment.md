@@ -1,24 +1,29 @@
 ---
 id: IT-003
-title: "Qualify verification reference amendment"
+title: "Qualify the current verification reference contract"
 type: IT
 relationships:
   - target: "ix://agent-ix/filament-specification/FR-017"
     type: verifies
   - target: "ix://agent-ix/filament-specification/FR-486"
     type: verifies
+  - target: "ix://agent-ix/filament-specification/FR-014"
+    type: verifies
+  - target: "ix://agent-ix/filament-specification/FR-660"
+    type: verifies
 ---
-# IT-003: Qualify verification reference amendment
+# IT-003: Qualify the current verification reference contract
 
 ## Objective
 
-Remove the representational gaps blocking B without conflating producer schema
-checks and future strict-reader/report qualification.
+Qualify the published structural schema, Verification's strict reader, and
+exact reference binding in a live report.
 
 ## Target Integration
 
-A's immutable schema/vectors, followed by B's one strict shared-reference reader
-and report assembler. A does not change B's workspace or own its result schema.
+The standard's published schema, Verification Contracts' generated Rust
+types and offline E02 validator, and Verification's strict reader and report
+assembler.
 
 ## Preconditions
 
@@ -26,42 +31,53 @@ Missing inputs fail setup; they do not skip or pass. All work is local.
 
 ## Inputs
 
-The complete amendment schema and separately authored JSON vectors. Each file
-is read under caller limits on bytes and JSON values, with published defaults
-of 1 MiB and 65,536 values, and nesting depth is not a limit; input over a
-limit yields incomplete naming the limit, its value and the limit field that
-raises it. Fixtures
-include six exact roles and wrong-role controls, version mutations, duplicate/reordered features, exact property/subject/binding/closure/run
-mismatches, and an explicitly synthetic disposition and core.
+The published current schema, actual current producer references for all six
+verification roles, and individual mutations specified by
+[TC-002](../test-cases/TC-002-verification-role-refusals.md) and
+[TC-975](../test-cases/TC-975-compare-required-feature-sets.md). Use the raw
+duplicate-member fixture for strict intake. For the report route supply a real
+Verification run and exact externally prepared disposition input, including
+an alternate payload supplied under the same selected reference.
+
+Producer fixture intake has caller-selectable byte and JSON value limits
+with defaults of 1 MiB and 65,536 values. On exhaustion it reports incomplete
+with the limit, its value and the setting that raises it.
 
 ## Test Procedure
 
-1. Validate the closed schema and positive/adverse structure (30 seconds).
-   - IT-003-SC-01: Actual validation agrees with each structural expectation and records that role/identity semantics require further checks.
+1. Read the schema from the standard's publication interface and validate
+   current and adverse shapes (30 seconds).
+   - IT-003-SC-01: Validation agrees with each structural expectation. A
+     valid nonempty role, or structurally valid projection mismatch, can
+     still fail the consumer's role or projection check.
 2. IT-003-SC-02: Withdrawn.
-3. Pass the packet through B's adopted strict shared reader and selected report definition (30 seconds).
-   - IT-003-SC-03: Exact-role/version/identity controls and actual report correspondence receive the specified outcomes.
+3. Pass the packet through Verification's strict reader and report assembler
+   (30 seconds).
+   - IT-003-SC-03: The reader returns the designated role, identity, version
+     and projection outcomes. Reordered features match the same proof. The
+     report accepts the exact disposition payload and refuses substituted
+     bytes under the same reference.
+4. Load the same schema bytes into E02 code generation and offline
+   validation (30 seconds).
+   - IT-003-SC-04: A generated shared reference round trips with explicit
+     null metadata and an empty feature array. The populated E02 input and
+     result validate. Historical shapes under the current selector refuse.
 
 ## Expected Results
 
-All three criteria require observed evidence for complete integration acceptance.
-SC-01 can establish a reviewable producer handoff now. SC-03 stays
-planned until B adopts the amendment and implements its consumer. A synthetic
-core fixture proves the schema shape only; it is never reported as
-a valid VP04 report, completed portfolio, or actual human review.
+Complete qualification requires observed evidence for SC-01, SC-03 and SC-04.
+Record schema validation and strict consumer outcomes separately. The
+report run establishes exact binding of the supplied disposition, with human
+review provenance governed by Verification's report contract.
 
 ## Metadata
 
 Priority: High. Automation: Rust command/file/API tests. Status: planned.
-Qualification logic belongs in Rust and uses a selected
-Rust JSON Schema validator; it does not introduce a production shared reader.
 
 ## Dependencies
 
 - [FR-017](../functional/foundation/FR-017-select-verification-artifact-roles.md)
 - [FR-486](../functional/foundation/FR-486-compare-required-features.md)
+- [FR-014](../functional/foundation/FR-014-read-exact-wire.md)
+- [FR-660](../functional/ecosystem/FR-660-version-the-wire-the-published-files-and-the-consumer-facades.md)
 - [IT-002](IT-002-independent-reference-consumer.md) retains the broader FS02/FS05 independent-consumer gate.
-
-## References
-
-- VER-54: replace the fixed JSON depth and size caps in `filament-verification-contracts` with caller limits.

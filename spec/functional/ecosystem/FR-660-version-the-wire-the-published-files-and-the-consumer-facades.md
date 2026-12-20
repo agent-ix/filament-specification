@@ -13,6 +13,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-336
     type: references
+  - target: ix://agent-ix/filament-specification/FR-014
+    type: references
 ---
 
 # FR-660: Version the checked-package wire, the standard's published files and the consumer facades, and pin them through Cargo
@@ -96,6 +98,12 @@ documents of any other document type.
    for both, and `published_files(prefix)`, which lists the
    published files under a directory prefix in path order. A release of the
    standard is a git tag `vX.Y.Z` whose package `version` is `X.Y.Z`.
+
+   The standard SHALL publish the single current shared-reference structural
+   schema at `proposals/shared-reference-2-draft/schema.json` through these
+   same accessors. The draft-1 schema is retired from the current publication.
+   Consumers resolve the current schema from the standard's bytes for
+   generation and offline validation.
 3. **A producer's consumer facades.** A producer repository that publishes the
    public modules named in its consumer-facade bindings (FR-661) versions them
    with the repository's release. Every crate that holds such a module carries
@@ -178,6 +186,7 @@ refuses before it is linked.
 | FR-660-AC-7 | A package consumer obtains the exact inventory Markdown bytes at `docs/v1-capability-inventory.md` through both published accessors and obtains every unique inventory ID and its Required/Integrity class through the generated typed `V1_CAPABILITIES` table, whose entries contain exactly `id` and `class` without consumer/profile applicability. Editing, adding or removing an authored inventory row changes that table on rebuild, without a second maintained inventory or a fixed population count; another `docs/` path remains unpublished. | Test |
 | FR-660-AC-8 | A package consumer's `conformance_criterion_exists` query returns true for an authored acceptance criterion such as `FR-336-AC-14` and false for a malformed ID, a well-formed absent criterion, or an ID merely mentioned outside its owning acceptance-criterion table. Adding or removing an authored row changes the generated query result on rebuild and the policy publication validator uses that same extracted membership. A raw intentional-negative binding with an absent criterion is rejected before operation-owner preflight; consumers need no standard checkout, and normative FR file bytes remain outside `published_file` and `published_files`. | Test |
 | FR-660-AC-9 | When a required upstream change has landed but no next release exists, a consumer may pin its full commit SHA with `rev`, records this temporary deviation in its PR body, and moves that dependency to the release `tag` when the next upstream release becomes available. | Inspection |
+| FR-660-AC-10 | Both published accessors return the exact authored bytes of `proposals/shared-reference-2-draft/schema.json` with identifier `urn:ix:shared-reference:2-draft`. The retired `proposals/state-core/schemas/shared-reference-1-draft.schema.json` path is absent from both accessors. | Test |
 
 ## Dependencies
 
