@@ -30,7 +30,8 @@ The [FS03 typing/evaluation draft](state-semantics.md) makes guard, snapshot,
 arithmetic, collection and resource judgments explicit. Its proposed refinements
 remain under separate review; they do not change the earlier profile file.
 
-The [FS05 interchange draft](interchange.md) defines a closed candidate reference
-envelope, source-map shape, strict reader phases, preserved canonical domains
-and explicit byte-reference migration. Consumer qualification remains separate
-from its schema and producer fixtures.
+The [historical FS05 interchange record](interchange.md) documents the retired
+draft-1 envelope, source-map shape and byte-reference migration.
+[FR-014](../../spec/functional/foundation/FR-014-read-exact-wire.md) and the
+[current structural schema](../shared-reference-2-draft/schema.json) govern
+the current shared-reference reader.

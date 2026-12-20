@@ -33,13 +33,16 @@
     },
     "ArtifactRef": {
       "type": "object",
-      "required": ["refVersion", "kind", "authority", "identity", "wire"],
+      "required": ["refVersion", "kind", "authority", "identity", "wire", "language", "semanticProfile", "requiredFeatures"],
       "properties": {
         "refVersion": {"const": "ix.artifact-ref/3-draft"},
-        "kind": {"enum": ["source", "model-package", "linked-package", "executable-projection", "property", "binding", "snapshot", "invocation", "generated-artifact", "run-artifact", "environment", "model-manifest", "dependency-closure", "trace", "fault-model", "review-procedure", "oracle", "observation", "review-disposition"]},
+        "kind": {"$ref": "#/$defs/Nonempty"},
         "authority": {"$ref": "#/$defs/Nonempty"},
         "identity": {"$ref": "#/$defs/Nonempty"},
-        "wire": {"$ref": "#/$defs/Wire"}
+        "wire": {"$ref": "#/$defs/Wire"},
+        "language": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/Language"}]},
+        "semanticProfile": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/SemanticProfile"}]},
+        "requiredFeatures": {"$ref": "#/$defs/RequiredFeatures"}
       },
       "additionalProperties": false
     },
@@ -56,6 +59,7 @@
       },
       "additionalProperties": false
     },
+    "RequiredFeatures": {"type": "array", "items": {"$ref": "#/$defs/Nonempty"}, "uniqueItems": true},
     "SemanticRef": {
       "type": "object",
       "required": ["artifact", "language", "semanticProfile", "requiredFeatures"],
@@ -63,7 +67,7 @@
         "artifact": {"$ref": "#/$defs/ArtifactRef"},
         "language": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/Language"}]},
         "semanticProfile": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/SemanticProfile"}]},
-        "requiredFeatures": {"type": "array", "items": {"$ref": "#/$defs/Nonempty"}, "uniqueItems": true}
+        "requiredFeatures": {"$ref": "#/$defs/RequiredFeatures"}
       },
       "additionalProperties": false,
       "allOf": [{

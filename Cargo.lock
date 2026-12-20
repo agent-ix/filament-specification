@@ -166,7 +166,7 @@ dependencies = [
 
 [[package]]
 name = "filament-specification-qualification"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "filament-verification-contracts",
  "ix-trace-rs",

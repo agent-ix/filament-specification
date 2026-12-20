@@ -22,7 +22,15 @@ Exact role-specific bindings or identity-conflict diagnostics.
 
 ## Behavior
 
-The immutable key is kind, authority and identity. A path or display label is a locator. Reusing the same key with a changed wire is a conflict. Runtime snapshots, invocations and runs do not adopt authored requirement identity. The earlier operation fixtures retain their established draft encoding.
+The immutable observation key is kind, authority and identity.
+
+If a reference changes the observed wire or acquired bytes for one immutable key, then the consumer SHALL refuse the conflict at intake or proof aggregation.
+
+Full
+reference equality compares the selected wire as well as the rest of the
+reference. A path or display label is a locator. Runtime snapshots,
+invocations and runs do not adopt authored requirement identity. The earlier
+operation fixtures retain their established draft encoding.
 
 ## Acceptance Criteria
 
@@ -32,6 +40,7 @@ The immutable key is kind, authority and identity. A path or display label is a 
 | FR-004-AC-2 | A snapshot reference cannot substitute for an invocation reference. | Test |
 | FR-004-AC-3 | Each independent operation case selects its own invocation identity. | Test |
 | FR-004-AC-4 | A frame change invalidates the previous invocation byte binding. | Test |
+| FR-004-AC-5 | A second reference with the same kind, authority and identity and a different independently supported wire receives `identity_content_conflict` even when its exact acquired bytes agree. The same conflict refuses aggregation of independently validated proofs. | Test |
 
 ## Dependencies
 
