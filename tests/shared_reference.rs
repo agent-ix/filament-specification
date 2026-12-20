@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Agent-IX
 
-//! Producer structure checks, not a shared reader.
-//! Fixture loading keeps the last value of a raw duplicate key. Strict intake
-//! and semantic matching remain IT-003-SC-03.
+//! Producer structural checks. Strict intake and semantic matching are
+//! exercised separately by IT-003-SC-03.
 
 use std::fs::File;
 use std::io::Read;
 use std::path::{Component, Path};
 
+use filament_specification::{published_file, published_files};
 use ix_trace_rs::trace;
 use serde_json::{Value, json};
 
@@ -294,69 +294,168 @@ fn fixture(name: &str) -> Value {
 }
 
 fn validator() -> jsonschema::Validator {
-    let schema = load("schema.json");
+    let schema = intake(
+        published_file("proposals/shared-reference-2-draft/schema.json")
+            .expect("published shared-reference schema"),
+    )
+    .expect("schema within producer input limits");
     jsonschema::meta::validate(&schema).expect("valid Draft 2020-12 schema");
     jsonschema::validator_for(&schema).expect("valid local closed schema")
 }
 
+fn artifact_reference(kind: &str) -> Value {
+    json!({
+        "refVersion": "ix.artifact-ref/3-draft",
+        "kind": kind,
+        "authority": "ix.test",
+        "identity": "sample",
+        "wire": {"identity": "ix.test.wire", "version": "1"},
+        "language": null,
+        "semanticProfile": null,
+        "requiredFeatures": [],
+    })
+}
+
+fn envelope(kind: &str, value: Value) -> Value {
+    json!({"wireVersion": "ix.shared-reference/2-draft", "kind": kind, "value": value})
+}
+
 #[test]
-#[trace("IT-003-SC-01")]
-fn six_role_shapes_have_exact_roles() {
-    let schema = validator();
-    let legacy = intake(include_bytes!(
-        "../proposals/state-core/schemas/shared-reference-1-draft.schema.json"
-    ))
-    .expect("unchanged adopted schema");
-    let legacy = jsonschema::validator_for(&legacy).expect("valid historical schema");
-    let roles = fixture("roles.json");
-    let roles = roles.as_array().expect("role inventory");
-    assert_eq!(roles.len(), 6);
-    let mut observed = std::collections::BTreeSet::new();
-    for role in roles {
-        let envelope = &role["envelope"];
-        schema.validate(envelope).expect("positive role shape");
-        assert_eq!(envelope["value"]["kind"], role["expectedRole"]);
-        assert!(observed.insert(role["expectedRole"].as_str().expect("role")));
-        let mut previous = envelope.clone();
-        previous["wireVersion"] = json!("ix.shared-reference/1-draft");
-        previous["value"]["refVersion"] = json!("ix.artifact-ref/2-draft");
-        assert!(
-            !legacy.is_valid(&previous),
-            "historical vocabulary stays closed"
-        );
-    }
+#[trace("FR-660-AC-10")]
+fn publication_returns_the_current_schema_and_omits_the_retired_schema() {
+    let path = "proposals/shared-reference-2-draft/schema.json";
+    let authored = include_bytes!("../proposals/shared-reference-2-draft/schema.json").as_slice();
+    assert_eq!(published_file(path), Some(authored));
     assert_eq!(
-        observed,
-        [
-            "trace",
-            "fault-model",
-            "review-procedure",
-            "oracle",
-            "observation",
-            "review-disposition"
-        ]
-        .into_iter()
-        .collect()
+        published_files("proposals/shared-reference-2-draft/")
+            .find(|(candidate, _)| *candidate == path),
+        Some((path, authored)),
     );
+    let decoded = intake(authored).expect("published schema is JSON");
+    assert_eq!(decoded["$id"], "urn:ix:shared-reference:2-draft");
+
+    let retired = "proposals/state-core/schemas/shared-reference-1-draft.schema.json";
+    assert!(published_file(retired).is_none());
+    assert!(!published_files("proposals/state-core/").any(|(path, _)| path == retired));
 }
 
 #[test]
 #[trace("IT-003-SC-01")]
-fn structural_negatives_and_semantic_boundary() {
+fn current_artifact_shape_admits_all_verification_roles() {
     let schema = validator();
-    let semantic = fixture("semantic.json");
-    schema.validate(&semantic).expect("positive semantic shape");
-    let adverse = fixture("adverse.json");
-    for case in adverse["structuralMutations"]
-        .as_array()
-        .expect("mutations")
-    {
-        let mut candidate = fixture(case["base"].as_str().expect("base"));
-        *candidate
-            .pointer_mut(case["pointer"].as_str().expect("pointer"))
-            .expect("existing field") = case["replacement"].clone();
-        assert!(!schema.is_valid(&candidate), "{case}");
+    for role in [
+        "trace",
+        "fault-model",
+        "review-procedure",
+        "oracle",
+        "observation",
+        "review-disposition",
+        "consumer-selected-role",
+    ] {
+        let value = envelope("artifact", artifact_reference(role));
+        assert!(schema.is_valid(&value), "nonempty role {role:?}");
     }
+    let empty_role = envelope("artifact", artifact_reference(""));
+    assert!(!schema.is_valid(&empty_role));
+}
+
+#[test]
+#[trace("IT-003-SC-01")]
+fn historical_shared_reference_shapes_and_selectors_refuse() {
+    let schema = validator();
+    let roles = fixture("roles.json");
+    let old_roles = roles.as_array().expect("historical roles");
+    assert_eq!(old_roles.len(), 6);
+    for role in old_roles {
+        let old = role.get("envelope").expect("historical artifact envelope");
+        assert_eq!(old["wireVersion"], "ix.shared-reference/2-draft");
+        assert_eq!(old["value"]["refVersion"], "ix.artifact-ref/3-draft");
+        assert!(!schema.is_valid(old), "historical role envelope {old}");
+    }
+    let old_semantic = fixture("semantic.json");
+    assert!(
+        !schema.is_valid(&old_semantic),
+        "historical semantic envelope"
+    );
+
+    let current = envelope("artifact", artifact_reference("source"));
+    assert!(schema.is_valid(&current));
+    for (member, value) in [
+        ("revision", json!({"namespace": "ix.test", "value": "1"})),
+        ("digest", json!(format!("sha256:{}", "0".repeat(64)))),
+    ] {
+        let mut old = current.clone();
+        old["value"][member] = value;
+        assert!(!schema.is_valid(&old), "retired member {member}");
+    }
+    let mut unsupported_ref = current.clone();
+    unsupported_ref["value"]["refVersion"] = json!("ix.artifact-ref/2-draft");
+    assert!(!schema.is_valid(&unsupported_ref));
+    for kind in ["artifact", "semantic", "source-map", "migration"] {
+        let old = json!({
+            "wireVersion": "ix.shared-reference/1-draft",
+            "kind": kind,
+            "value": current["value"],
+        });
+        assert!(!schema.is_valid(&old), "retired draft-1 {kind}");
+    }
+}
+
+#[test]
+#[trace("FR-493-AC-1", "IT-003-SC-01")]
+fn artifact_reference_requires_all_eight_members_and_closed_nested_records() {
+    let schema = validator();
+    let mut artifact = artifact_reference("source");
+    artifact["language"] = json!({"identity": "ix.native", "edition": "1"});
+    artifact["semanticProfile"] = json!({"identity": "ix.test.profile", "version": "1"});
+    artifact["requiredFeatures"] = json!(["a", "b"]);
+    let current = envelope("artifact", artifact);
+    assert!(schema.is_valid(&current));
+
+    for field in [
+        "refVersion",
+        "kind",
+        "authority",
+        "identity",
+        "wire",
+        "language",
+        "semanticProfile",
+        "requiredFeatures",
+    ] {
+        let mut candidate = current.clone();
+        candidate["value"]
+            .as_object_mut()
+            .expect("artifact object")
+            .remove(field);
+        assert!(!schema.is_valid(&candidate), "missing {field}");
+    }
+    for field in ["wire", "language", "semanticProfile"] {
+        let mut candidate = current.clone();
+        candidate["value"][field]["unexpected"] = json!(true);
+        assert!(!schema.is_valid(&candidate), "open nested record {field}");
+    }
+    let duplicates = intake(br#"["a","\u0061"]"#).expect("valid JSON array");
+    for features in [json!([""]), duplicates] {
+        let mut candidate = current.clone();
+        candidate["value"]["requiredFeatures"] = features;
+        assert!(!schema.is_valid(&candidate), "invalid decoded feature set");
+    }
+}
+
+#[test]
+#[trace("IT-003-SC-01")]
+fn semantic_schema_checks_shape_and_leaves_projection_to_the_strict_reader() {
+    let schema = validator();
+    let semantic = envelope(
+        "semantic",
+        json!({
+            "artifact": artifact_reference("source"),
+            "language": null,
+            "semanticProfile": null,
+            "requiredFeatures": [],
+        }),
+    );
+    assert!(schema.is_valid(&semantic), "explicit null metadata");
     for field in [
         "artifact",
         "language",
@@ -366,57 +465,31 @@ fn structural_negatives_and_semantic_boundary() {
         let mut candidate = semantic.clone();
         candidate["value"]
             .as_object_mut()
-            .expect("semantic value")
+            .expect("semantic object")
             .remove(field);
         assert!(!schema.is_valid(&candidate), "missing {field}");
     }
-    let mut extra = semantic.clone();
-    for case in adverse["semanticMutations"]
-        .as_array()
-        .expect("semantic controls")
-    {
-        if case["base"] == "semantic.json" {
-            let mut candidate = semantic.clone();
-            *candidate
-                .pointer_mut(case["pointer"].as_str().expect("pointer"))
-                .expect("existing field") = case["replacement"].clone();
-            assert!(
-                schema.is_valid(&candidate),
-                "semantic refusals are not schema refusals"
-            );
-        }
-    }
-    for features in [
-        json!([]),
-        json!(["a"]),
-        json!(["a", "b"]),
-        json!(["b", "a"]),
-    ] {
-        let mut candidate = semantic.clone();
-        candidate["value"]["requiredFeatures"] = features;
-        assert!(
-            schema.is_valid(&candidate),
-            "unique feature sets have valid shape"
-        );
-    }
-    extra["value"]["extra"] = json!(true);
-    assert!(!schema.is_valid(&extra));
-    let roles = fixture("roles.json");
-    for role in roles.as_array().expect("roles") {
-        for replacement in adverse["roleSubstitutions"]["replaceKindWith"]
-            .as_array()
-            .expect("kinds")
-        {
-            if replacement != &role["expectedRole"] {
-                let mut candidate = role["envelope"].clone();
-                candidate["value"]["kind"] = replacement.clone();
-                assert!(
-                    schema.is_valid(&candidate),
-                    "a wrong role remains structurally valid"
-                );
-            }
-        }
-    }
+
+    let mut invalid = semantic.clone();
+    invalid["value"]["language"] = json!({"identity": "ix.native", "edition": "1"});
+    assert!(!schema.is_valid(&invalid), "language with null profile");
+    let mut invalid = semantic.clone();
+    invalid["value"]["requiredFeatures"] = json!(["a"]);
+    assert!(!schema.is_valid(&invalid), "features with null profile");
+
+    let mut candidate = semantic;
+    candidate["value"]["semanticProfile"] = json!({"identity": "ix.test.profile", "version": "1"});
+    candidate["value"]["requiredFeatures"] = json!(["b", "a"]);
+    assert!(
+        schema.is_valid(&candidate),
+        "different inner and outer metadata can pass the structural layer"
+    );
+    candidate["value"]["requiredFeatures"] =
+        intake(br#"["a","\u0061"]"#).expect("valid JSON array");
+    assert!(!schema.is_valid(&candidate), "duplicate outer features");
+    candidate["value"]["requiredFeatures"] = json!(["a"]);
+    candidate["value"]["extra"] = json!(true);
+    assert!(!schema.is_valid(&candidate), "open semantic record");
 }
 
 #[test]

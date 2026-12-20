@@ -59,7 +59,7 @@ The proposals are:
 | [`filament-v1`](proposals/filament-v1/README.md) | The V1 language research, capability assessment and the versioned definition documents (edition, value and model packages, diagnostics, state, temporal, protocol and observation profiles). |
 | [`state-core`](proposals/state-core/README.md) | The finite-state profile: grammar, snapshots, identity-preserving references and the fixture cases. |
 | [`native-source-1-draft`](proposals/native-source-1-draft/README.md) | The native source ruling, with the superseded state-finite candidate kept as history. |
-| [`shared-reference-2-draft`](proposals/shared-reference-2-draft/README.md) | The artifact roles that verification records use. |
+| [`shared-reference-2-draft`](proposals/shared-reference-2-draft/README.md) | The current shared-reference structural schema and historical refusal inputs. |
 | [`checked-package-v2`](proposals/checked-package-v2/README.md) | The checked-package schema and its identity, model and operation vectors. |
 | [`backend-provider-v1`](proposals/backend-provider-v1/README.md) | The schema and vectors for how a backend advertises what it can check. |
 | [`conformance-corpus-v1`](proposals/conformance-corpus-v1/README.md) | The closed schema and fixture for the qualification corpus. |
