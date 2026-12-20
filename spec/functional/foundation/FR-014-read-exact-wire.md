@@ -30,8 +30,12 @@ A decoded `ArtifactRef` or `SemanticRef`, or a typed wire/version/feature refusa
 
 - The `ix.shared-reference/2-draft` envelope is closed and contains exactly `wireVersion`, `kind` and `value`; `kind` selects an ArtifactRef or SemanticRef value.
 - The current reader SHALL select only the `ix.shared-reference/2-draft` envelope and the `ix.artifact-ref/3-draft` reference defined by FR-493. The schema identifier is `urn:ix:shared-reference:2-draft` and resolves locally.
-- If an envelope, artifact-reference or selected wire version is unsupported, then the reader SHALL refuse it as `unsupported-version` before constructing a reference.
-- If a supported envelope has a duplicate decoded member name, then the raw reader SHALL refuse it as `invalid-wire` before materializing the affected object.
+- If raw JSON has a duplicate decoded member name, then the raw reader SHALL
+  refuse it as `invalid-wire` before materializing the affected object or
+  dispatching on any selector.
+- After raw intake, if an envelope, artifact-reference or selected wire
+  version is unsupported, then the reader SHALL refuse it as
+  `unsupported-version` before constructing a reference.
 - If a supported envelope has an invalid kind, closed shape, scalar, or semantic null-profile combination, then the reader SHALL refuse it as `invalid-wire`. Missing required members and explicit null are distinct.
 - If a decoded SemanticRef's outer metadata differs from the projection required by FR-494, then the reader SHALL refuse it as `invalid-wire` before returning a reference. The comparison uses exact language and profile values and decoded feature-set equality.
 - Unsupported required features follow [FR-032](FR-032-preserve-language-evolution.md).
@@ -40,9 +44,9 @@ A decoded `ArtifactRef` or `SemanticRef`, or a typed wire/version/feature refusa
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-014-AC-1 | A duplicate decoded member name receives invalid-wire. | Test |
+| FR-014-AC-1 | Duplicate decoded member names receive `invalid-wire` before version dispatch, including an escape-equivalent duplicate selector with an unsupported value. | Test |
 | FR-014-AC-2 | An omitted requiredFeatures member receives invalid-wire. | Test |
-| FR-014-AC-3 | An unknown shared-reference version, artifact-reference version or selected wire version receives unsupported-version; no older wire form is inferred. | Test |
+| FR-014-AC-3 | A document with no duplicate decoded names and an unsupported shared-reference, artifact-reference or selected wire version receives `unsupported-version` without returning a reference. | Test |
 | FR-014-AC-4 | Decoding an artifact reference preserves the membership of its unique `requiredFeatures` set regardless of the input array order. | Test |
 | FR-014-AC-5 | A duplicate required feature receives invalid-wire. | Test |
 | FR-014-AC-6 | A valid `ArtifactRef` with all semantic metadata members decodes with each field preserved exactly; the reader does not fetch artifact bytes to decode the reference. | Test |

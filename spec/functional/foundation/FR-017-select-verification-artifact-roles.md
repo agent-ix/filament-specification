@@ -5,6 +5,8 @@ type: FR
 relationships:
   - target: "ix://agent-ix/filament-specification/US-004"
     type: traces_to
+  - target: "ix://agent-ix/filament-specification/FR-004"
+    type: depends_on
   - target: "ix://agent-ix/filament-specification/FR-014"
     type: depends_on
   - target: "ix://agent-ix/filament-specification/FR-493"
@@ -44,6 +46,9 @@ kind substitutes for a requested role. The thirteen existing kinds retain their
 meanings. The ArtifactRef value object admits a nonempty role string. A
 consumer checks it against the expected role at the use site. Authority,
 identity and wire remain mandatory.
+Exact reference matching includes wire. Observation conflicts use the
+kind, authority and identity key in
+[FR-004](FR-004-separate-artifact-identities.md).
 
 The current `ix.shared-reference/2-draft` envelope uses the `/3-draft`
 ArtifactRef shape in FR-493. The reader SHALL refuse every

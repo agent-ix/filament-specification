@@ -59,9 +59,12 @@ with the limit, its value and the setting that raises it.
      bytes under the same reference.
 4. Load the same schema bytes into E02 code generation and offline
    validation (30 seconds).
-   - IT-003-SC-04: A generated shared reference round trips with explicit
-     null metadata and an empty feature array. The populated E02 input and
-     result validate. Historical shapes under the current selector refuse.
+   - IT-003-SC-04: Both standalone and E02 generated Rust types round trip
+     each required explicit null and an empty feature array. Omitting each
+     required nullable field refuses in both generated paths. The offline
+     public E02 validator accepts populated input and result roots containing
+     explicit nulls and refuses a root with the affected nullable field
+     omitted or the former shape under the current selectors.
 
 ## Expected Results
 

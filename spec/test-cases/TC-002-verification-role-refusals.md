@@ -5,6 +5,10 @@ type: TC
 relationships:
   - target: "ix://agent-ix/filament-specification/FR-017"
     type: verifies
+  - target: "ix://agent-ix/filament-specification/FR-004"
+    type: verifies
+  - target: "ix://agent-ix/filament-specification/FR-014"
+    type: verifies
 ---
 # TC-002: Refuse role and reference identity substitutions
 
@@ -27,6 +31,13 @@ migration envelopes to the current reader. Submit the old five-member
 ArtifactRef and old references containing revision or digest members with the
 current selectors.
 
+For conflict detection, use the same kind, authority, identity and exact
+bytes with two separately supported wire selections. Read them in one
+reader, then combine two proofs produced by separate readers. Present a raw
+input whose `wireVersion` key occurs twice, once with an escape-equivalent
+spelling and an unsupported value. Present a separate otherwise valid input
+with just the unsupported selector.
+
 ## Expected Results
 
 Nonempty substituted kinds pass structural validation and refuse exact role
@@ -35,3 +46,7 @@ selectors, refuse as invalid-wire. The four draft-1 forms and independent
 unsupported envelope and artifact-reference versions refuse as
 unsupported-version. Every exact-reference mutation fails equality. Refusals
 return no reference or binding.
+
+Both changed-wire cases receive `identity_content_conflict`. The duplicate
+selector receives `invalid-wire` before dispatch. The independently
+unsupported selector receives `unsupported-version`.
