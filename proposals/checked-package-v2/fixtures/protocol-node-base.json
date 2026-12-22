@@ -27,17 +27,7 @@
           ]
         },
         "occurrence": { "role": "claim", "ordinal": 0 },
-        "bounds": [
-          {
-            "model": "example",
-            "population": "example/Orders",
-            "bound": {
-              "ordinal": 0,
-              "package": "example",
-              "path": ["scalar_type", "integer"]
-            }
-          }
-        ]
+        "bounds": []
       }
     ],
     "clause_population_domains": [
@@ -61,13 +51,7 @@
           ]
         },
         "occurrence": { "role": "claim", "ordinal": 0 },
-        "domains": [
-          {
-            "model": "example",
-            "population": "example/Orders",
-            "maximum": "1"
-          }
-        ]
+        "domains": []
       }
     ],
     "body_locations": [],
