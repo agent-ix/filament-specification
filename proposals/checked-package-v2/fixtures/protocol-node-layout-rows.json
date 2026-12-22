@@ -561,7 +561,7 @@
         },
         {
           "op": "replace",
-          "path": "/semantic_graph/operand_rows/83",
+          "path": "/semantic_graph/operand_rows/86",
           "value": [
             27,
             12,
@@ -574,7 +574,7 @@
         "stage": "schema",
         "code": "malformed_wire",
         "cause": null,
-        "locus": "/semantic_graph/nodes/83"
+        "locus": "/semantic_graph/nodes/86"
       }
     },
     {
