@@ -101,8 +101,7 @@ setting.
    value admitted by the entry point sets the effective bound as supplied,
    including a value above 100000. A library limits value and the analysis
    operation's `--limit zone_check.max_check_work=<n>` use the same allocation.
-   This bound is independent of the plan search's
-   `plan_search.max_check_work` (FR-801) and the task-product expansion bound
+   This bound is independent of the task-product expansion bound
    `zone_check.max_task_product_work` (FR-415).
    The I2 reader's work bound `i2.work_units` is an unsigned 64-bit integer of at
    least 1 whose published default is 1,000,000 work units; an omitted bound

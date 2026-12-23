@@ -49,7 +49,7 @@ refusal naming the first defect by its RFC 6901 pointer.
   "declaration": "Reach",
   "initial": {"format": "filament.state.snapshot/v1"},
   "policy": ["NotFour"],
-  "limits": {"max_states": 100000, "max_work": 1000000},
+  "limits": {"max_states": 100000},
   "value_limits": {"integer_bits": 4096},
   "i2": {"work_units": 2000000},
   "deadline_ms": 60000
@@ -91,7 +91,7 @@ refusal naming the first defect by its RFC 6901 pointer.
   SHALL report it prefixed by the pointer, in the document the caller
   sent, of the member that carries the plan request. A `native-run/1`
   document holds that member in its `request` object, so the native
-  runtime's `synthesis` member reports `/request/synthesis/limits/max_work` and
+  runtime's `synthesis` member reports `/request/synthesis/limits/max_states` and
   `/request/synthesis/dwell_grid`. One rule for every member keeps a pointer
   resolvable in the document the caller actually sent.
 - The native runtime's `synthesis` member is FR-823's synthesis request,
@@ -137,7 +137,7 @@ actual ordinals; the example reserves no declaration path or ordinal.
   "certificate": {"type": "potential", "entries": 9, "outcome": "accepted"},
   "certification": "certified",
   "bound": null,
-  "explored": {"states": 12, "work": 57, "nan_objectives": 0, "undefined_objectives": 0},
+  "explored": {"states": 12, "nan_objectives": 0, "undefined_objectives": 0},
   "limits": {"plan_search.max_states": 100000},
   "cause": null
 }
@@ -281,10 +281,10 @@ which is a definite negative answer and is never success.
 | FR-805-AC-5 | A `feasible` result whose certificate was rejected carries `certificate.outcome` `rejected` with `rule` and `entry`, and `bound` `null` when no certified bound exists. | Test (TC-1955) |
 | FR-805-AC-6 | Over the counter, the goal-21 `infeasible` outcome, a `plan_search.max_states` 2 `incomplete` outcome with no plan, and a hybrid `unsupported` outcome (FR-819-AC-3) each carry every member of the outcome document: `objective` with `direction`, `expression` and `value` `null`, and `plan`, `replay` and `bound` `null`; `certificate` is the accepted closure certificate with `certification` `certified` on `infeasible`, and `null` with `certification` `null` on the other two; no member is absent in any of the three. | Test (TC-1955) |
 | FR-805-AC-7 | FR-650-AC-1's outcome writes `objective.value` `{"type": "integer", "value": "3"}`; FR-810-AC-3's writes it as FR-181's unit-bearing quantity `{"type": "rational", "numerator": "60", "denominator": "1", "unit": "min"}`; FR-809-AC-2's writes `3/4` as `{"type": "rational", "numerator": "3", "denominator": "4"}`; none writes a bare JSON number. | Test (TC-1955) |
-| FR-805-AC-8 | A plan request with `limits` `{"max_steps": 1}` refuses `unknown-member` at `/limits/max_steps`, and a request with obsolete `accounting` refuses `unknown-member` at `/accounting`; carried under a host surface's `synthesis` member the same requests refuse at `/request/synthesis/limits/max_steps` and `/request/synthesis/accounting`; a hybrid request's `dwell_grid` `{"type": "rational", "numerator": "1", "denominator": "2"}` is admitted as one half time unit, `dwell_grid` `1` (a JSON number) refuses `wrong-value-kind` and `{"type": "rational", "numerator": "0", "denominator": "1"}` refuses `invalid-value`, each at `/dwell_grid`; a hybrid request carrying `initial` refuses `unknown-member` at `/initial`. | Test (TC-1955) |
+| FR-805-AC-8 | A plan request with `limits` `{"max_steps": 1}` or `{"max_work": 1}` refuses `unknown-member` at `/limits/max_steps` or `/limits/max_work`, and a request with obsolete `accounting` refuses `unknown-member` at `/accounting`; carried under a host surface's `synthesis` member the same requests refuse at `/request/synthesis/limits/max_steps` and `/request/synthesis/accounting`; a hybrid request's `dwell_grid` `{"type": "rational", "numerator": "1", "denominator": "2"}` is admitted as one half time unit, `dwell_grid` `1` (a JSON number) refuses `wrong-value-kind` and `{"type": "rational", "numerator": "0", "denominator": "1"}` refuses `invalid-value`, each at `/dwell_grid`; a hybrid request carrying `initial` refuses `unknown-member` at `/initial`. | Test (TC-1955) |
 | FR-805-AC-9 | TC-1955's receiver-bearing steps, including the counter's `c`, write the exact FR-181 typed reference; receiverless steps omit it. Missing, unexpected or wrong-operation-type receivers fail FR-650's plan-substitution seam with method failure exit `30` and no outcome document, or reject the internal certificate under `closure` at the tampered entry. | Test (TC-1955) |
 | FR-805-AC-10 | TC-1955's three-outcome steps carry JSON-integer ordinals 0, 1 or 2; omission, `-1`, `3`, a non-integer, or ordinal `0` on a singleton fails the FR-650 library checks with the respective replay method-failure or certificate `closure` contract. A valid changed ordinal selecting an equal post-state replays as a different result/step identity; duplicating that identity in a certificate while losing the original edge rejects `closure`. | Test (TC-1955) |
-| FR-805-AC-11 | FR-803-AC-6's run with `NotFour` writes `status` `inconclusive` and `cause` `{"type": "no-instance"}`, with `objective` `{"direction": "minimize", "expression": "length", "value": null}`, `plan`, `replay`, `certificate`, `certification` and `bound` `null`, `explored` `{"states": 0, "work": 0, "nan_objectives": 0, "undefined_objectives": 0}`, `limits` listed, no member absent, and exits `22`. | Test (TC-1955) |
+| FR-805-AC-11 | FR-803-AC-6's run with `NotFour` writes `status` `inconclusive` and `cause` `{"type": "no-instance"}`, with `objective` `{"direction": "minimize", "expression": "length", "value": null}`, `plan`, `replay`, `certificate`, `certification` and `bound` `null`, `explored` `{"states": 0, "nan_objectives": 0, "undefined_objectives": 0}`, `limits` listed, no member absent, and exits `22`. | Test (TC-1955) |
 | FR-805-AC-12 | TC-1956's non-enumerable unbounded result with no finite checked result fragment refuses `unsupported_construct`/`not-yet-implemented` as FR-806-AC-9 specifies, exit `21`, before search, and writes no `filament.plan-outcome/v1` document. | Test (TC-1956) |
 | FR-805-AC-13 | A plan request may state `i2` `{"work_units": N}` beside `value_limits`: with N above the I2 reader work the request's checked package needs, the package is read and the plan runs, and with N below it the request refuses `stage_limit_exceeded` (cause `work-budget-exceeded`, FR-272) at stage `package_read`, exit `20`, with details `kind`, `bound` N, `actual` the denied visit count and `setting` `i2.work_units`, and writes no `filament.plan-outcome/v1` document; with `i2` absent the package read is bounded by the `i2.work_units` stage-limit default, so a request that omits `i2` has exactly the outcome, exit code and written document of the same request stating that default value, whether it plans or refuses `stage_limit_exceeded`/`work-budget-exceeded` at `package_read` with `bound` the default; the criterion does not depend on how much reader work any one package needs; FR-810-AC-3's O3 request states `i2` `{"work_units": 2000000}`. A value synthesis request carrying `i2` refuses `unknown-member` at `/i2` (FR-823) once the kind is known; the `i2` bound still governs the package read that precedes it. An `i2` member other than `work_units` refuses `unknown-member` at `/i2/<member>`, `work_units` `0` refuses `invalid-value` and a non-integer `work_units` refuses `wrong-value-kind`, each at `/i2/work_units`, and under a host `synthesis` member at `/request/synthesis/i2/work_units`. | Test (TC-1955) |
 

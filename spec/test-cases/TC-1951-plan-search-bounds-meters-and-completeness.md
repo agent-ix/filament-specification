@@ -11,7 +11,7 @@ relationships:
 
 ## Description
 
-Verify the planner's stage-owned limits, cancellation, node merging and the separation from the verification planner's limit. Scope: FR-801-AC-1, FR-801-AC-3 to FR-801-AC-6 and FR-801-AC-8 to FR-801-AC-11.
+Verify the planner's stage-owned limits, cancellation, node merging and the separation from the verification planner's limit. Scope: FR-801-AC-1, FR-801-AC-3 to FR-801-AC-6, FR-801-AC-8 and FR-801-AC-9.
 
 Construct the native library fixture with domain package identity
 `example/plan-invocation` as follows.
@@ -41,14 +41,10 @@ certificate checking; the default objective is `length`.
 3. Plan over a model where `inc, dec` returns to the start.
 4. Plan with a goal reading `Reach.steps[0]`.
 5. Run with `planner.max_work=1` and with `plan_search.max_work=1`.
-6. Over the counter, run twice with `plan_search.max_states` 2 and twice with `plan_search.max_work` 1.
-7. Run the native invocation fixture with sufficient limits, then with
-   `plan_search.max_work` 1. Repeat both with reversed raw trial generation
-   order, which must not affect the canonical outcome list.
-8. Check the complete closure certificate of step 7 with
-    `plan_search.max_check_work` 7, then 6. Its four entries include
-    exactly three outgoing outcome records at entry 0; depth-1 entries
-    have no outgoing step within the bound.
+6. Over the counter, run twice with `plan_search.max_states` 2 and twice with `plan_search.max_states` 1.
+7. Run the native invocation fixture with sufficient limits. Repeat with
+   reversed raw trial generation order, which must not affect the canonical
+   outcome list.
 
 ## Expected Results
 
@@ -56,20 +52,9 @@ certificate checking; the default objective is `length`.
 - Step 2: `cancelled{source: requested}` and `cancelled{source: deadline}`, best plan as `feasible`, never `infeasible`.
 - Step 3: `states` counts distinct nodes.
 - Step 4: no merging; `optimal` with first step `double`.
-- Step 5: unchanged, then `incomplete` naming `plan_search.max_work`.
-- Step 6: `explored` `{states: 2, work: 6}` and `{states: 1, work: 1}`, plan `null`, each pair byte-identical.
-- Step 7: with sufficient limits, `infeasible`, `explored` `{states: 4,
-  work: 5}`: one initial and three depth-1 nodes; one planner work unit for
-  `blocked`, one for all six raw trials of `choose`, and three goal
-  evaluations. The three rejected result-1 trials do not consume planner
-  work. With work 1, `incomplete`, `{states: 1, work: 1}`;
-  `choose` is not evaluated after its invocation work allowance is denied. Both
-  trial-generation orders give equal outcomes and counts.
-- Step 8: seven units (four entry reads and three distinct successor
-  rederivations) suffice; six stops the checker at the seventh work unit,
-  `incomplete` with `limit-reached{limit: max_check_work, value: 6,
-  setting: plan_search.max_check_work}`, retaining denied count 7 and
-  the completed search's `{states: 4, work: 5}`.
-  Rejected raw frame trials consume planner work but no check
-  work unit, and the three outcomes do not become one invocation unit on
-  this checker counter.
+- Step 5: `planner.max_work=1` leaves the plan search unchanged; `plan_search.max_work=1` refuses as an unknown setting name (FR-461-AC-4).
+- Step 6: `explored.states` 2 and 1, plan `null`, each pair byte-identical.
+- Step 7: `infeasible`, `explored.states` 4: the initial node and the three
+  distinct outcomes of `choose`; `blocked` is disabled and adds no node, and
+  the three rejected result-1 trials add none. Both trial-generation orders
+  give equal outcomes and counts.

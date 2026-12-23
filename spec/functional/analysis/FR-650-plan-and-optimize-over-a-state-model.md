@@ -29,7 +29,7 @@ optimality or feasibility, or a certificate that no plan exists.
 A checked package; a `synthesis` declaration over a state model
 ([FR-194](FR-194-synthesize-bounded-candidates.md) "Source form"); the
 initial-state snapshot the request binds; an optional list of policy clause
-identities; and work, deadline and cancellation limits.
+identities; and state, deadline and cancellation limits.
 
 ## Outputs
 
@@ -74,7 +74,7 @@ One planning result: `optimal`, `feasible`, `infeasible`, `incomplete` or
   <name>}`, naming the clause (FR-1012-AC-9 / UE-6). This cause takes
   precedence over `invariant-undetermined` when both apply. The result SHALL
   report no plan and no accepted certificate.
-- An `incomplete` result has one cause. A work limit, the deadline or a
+- An `incomplete` result has one cause. A state limit, the deadline or a
   cancellation that stopped the search wins: the cause is that stop, even
   when the search had also excluded an undetermined state or encountered an
   undefined contract conjunction. `invariant-undetermined` is the cause only
@@ -92,7 +92,7 @@ One planning result: `optimal`, `feasible`, `infeasible`, `incomplete` or
 | `optimal` | an admissible plan whose objective no admissible plan of length in `D` improves | the plan, its objective value, and an optimality certificate the core accepted |
 | `feasible` | an admissible plan whose optimality is not certified | the plan, its objective value, and the best certified bound (`lower` for `minimize`, `upper` for `maximize`) when one exists |
 | `infeasible` | no admissible plan of any length in `D` | a closure certificate the core accepted |
-| `incomplete` | a work, deadline or cancellation limit stopped the search, the search excluded a state at which an invariant could not be decided, a contract conjunction was undefined while expanding a reachable state, or a closure certificate was rejected | the stop or `invariant-undetermined` cause, the explored count and any best plan as `feasible`; `contract-undefined` with no plan and no accepted certificate; or `certificate-rejected` with no plan |
+| `incomplete` | a state, deadline or cancellation limit stopped the search, the search excluded a state at which an invariant could not be decided, a contract conjunction was undefined while expanding a reachable state, or a closure certificate was rejected | the stop or `invariant-undetermined` cause, the explored count and any best plan as `feasible`; `contract-undefined` with no plan and no accepted certificate; or `certificate-rejected` with no plan |
 | `inconclusive` | a policy clause the request names has no instance (FR-803) | the FR-331 cause `no-instance`, no plan and no certificate |
 
 - Every plan in a result SHALL be replayed natively from the bound initial
@@ -121,8 +121,6 @@ One planning result: `optimal`, `feasible`, `infeasible`, `incomplete` or
   one record for every distinct enabled, prefix-admissible outcome,
   including outcomes with equal post-states but different results; a
   duplicate, missing or malformed identity rejects `closure` at that entry.
-  `max_check_work` charges once per entry read and once per distinct
-  successor outcome rederived, not once per invocation or raw frame trial.
 - An *optimality certificate* SHALL be one of:
   - `potential`: for an objective that is a sum of non-negative per-step costs
     (including `length`), a finite map from search nodes to an exact lower
