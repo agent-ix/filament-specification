@@ -30,8 +30,8 @@ request/result amendment, binding FR-323-AC-10..16 without a new TC id.
   package's declarations.
 - Supplied vectors require the reviewed real FSV FR-109 / FSL FR-277
   bounded path and actual QSL-675 typed native mapping before execution is
-  qualified. Default vectors use the published A/H default 16777216 units each
-  (FSL FR-277). Decimal waits for IR-718/IR-719 and typed
+  qualified. Default vectors use the published `numeric_magnitude_bits`
+  default 4096. Decimal waits for IR-718/IR-719 and typed
   integration, while its positive requirement remains mandatory once enabled.
 
 ## Test Procedure
@@ -44,23 +44,15 @@ back the admitted request or refusal.
 For the extension below, use the same real typed envelope reader and
 runtime result producer, not a schema-only producer or generated-oracle
 shortcut. Independently enumerate a qualified supplied fixture's logical
-events and A/H totals; do not read the counter under test for the expected
-sequence. Hold unrelated pre-call and evaluator limits sufficient when
+events; do not read the counter under test for the expected sequence. Hold unrelated pre-call and evaluator limits sufficient when
 isolating a boundary. Preserve existing RE-01..11 and byte/dependency
 precedence from TC-277; no change to original replay member custody.
 
-For RE-19, independently enumerate the successful events before the injected
-real reservation denial. Let incoming spend be s > 0 and the retained
-successful prefix at denial be S = s + P, where P is that independently
-expected performed work; the denied reservation/event is not spent.
-After removing denial, start the retry and its fresh comparison with
-identical input, admitted environment, original Cancel and initial spend S.
-Do not reset/refund to zero or s. Independently enumerate the actual retry
-sequence's N further logical events and run each partner at ceilings
-S+N-1 and S+N (within u64), all other bounds sufficient. At one-less compare
-the complete actual first-denial record and expected successful S+N-1;
-at exact compare membership and successful S+N. Both prefix preservation
-and additional spend must be observed, not inferred from equal Booleans.
+For RE-19, after removing the injected real reservation denial, start the
+retry and its fresh comparison with identical input, admitted environment and
+original Cancel. Compare the stop record (the denied attempt carries the
+measured request; neither retry nor fresh attempt carries one) and the result
+of each; equal Booleans alone do not pass.
 
 ## Vectors
 
@@ -77,23 +69,23 @@ and additional spend must be observed, not inferred from equal Booleans.
 | RE-09 | The same request with its declared domains member removed | Refused before consumption | FR-323-AC-6 |
 | RE-10 | The same request with its trace position member removed | Refused before consumption | FR-323-AC-6 |
 | RE-11 | A non-replay `NativeRuntimeEnvelope` request | Carries no `replay` property | FR-323-AC-6 |
-| RE-12 | Equivalent applicable replay/non-replay requests with explicit complete `limits.supplied` A/H; hold package/input/selection/options fixed and vary A alone then H alone; also hold both fixed | Either changed effective ceiling changes request identity, not package identity; both fixed with other inputs fixed retains request identity; existing scalar/population fields and per-argument C/occ units unchanged | FR-323-AC-10 |
-| RE-13 | Move either supplied ceiling into replay `stage_limits`; omit a ceiling from the wire object (incomplete wire object; caller-API omission is RE-14), add an unknown member or use an out-of-u64 value | Misplaced stage setting refuses before stages; incomplete/malformed typed supplied object refuses before consumption; no evaluator/stage/population/default-borrowing fallback | FR-323-AC-10 |
-| RE-14 | Request with no supplied phase, and caller-API request omitting both ceilings, and a request stating `supplied.admission_work_units` 16777216 and `supplied.conversion_work_units` 16777216 explicitly | No-phase existing request shape remains usable without supplied object; both supplied requests normalize to 16777216 each (and `numeric_magnitude_bits` to 4096) and have the SAME request identity, so an implementation whose identity changes when a value was defaulted fails | FR-323-AC-10 |
-| RE-15 | Qualified supplied fixture at zero, actual N-1 and N in each A/H counter with all other bounds permitting progress | Zero (also a zero ceiling, FR-323-AC-10) denies the first event; one-less denies the actual last event unperformed and unspent with correct phase/parameter/event/locus, configured bound, successful prefix, needed amount and unit; exact permits that phase; no evaluation is consumed by a pre-call stop | FR-323-AC-11 |
-| RE-16 | Checked pre-call count overflow; then evaluated value-limit stop after pre-call bounds permit entry | Pre-call overflow is explicit without wrapping; the denied stage event is not performed and the successful prefix remains intact; the evaluated counterpart carries the portable value-stop record with no supplied context or fabricated function call | FR-323-AC-11 |
-| RE-17 | Identical supplied inputs/environment and same nonzero incoming budget, multiple arguments/nested helper, paired cold/warm caches | Same logical count and complete first-denial record; original caller budget/Cancel persists, one initiating owner, no cache/entry/argument reset or double debit | FR-323-AC-12 |
-| RE-18 | Actual wrong-kind/domain input and original Requested/Deadline cancellation at a deterministic supported helper boundary | Original native typed cause/provenance and actual phase/parameter/locus retained; neither becomes limit/failed predicate; no further event/partial admitted value or evaluation debit | FR-323-AC-12 |
-| RE-19 | Deny actual fallible worklist reservation; separately trigger checked representation-size overflow; remove allocation denial and compare retry/fresh attempts with identical input/environment/original Cancel and SAME initial nonzero retained successful spend S; pair independently enumerated S+N-1/S+N ceilings | Storage preserves actual measured bytes/additional-elements; capacity distinct from allocation/counter overflow; original native operation/cause retained. No reset/refund of S or partial state; one-less retains expected S+N-1 spend and identical complete first-denial record, exact yields same membership and expected S+N spend; result equality alone cannot pass | FR-323-AC-12 |
-| RE-20 | Mutate supplied context with unexpected value-stop fields or FunctionCall, wrong phase/event/prefix/next metadata, unknown cause, fabricated native selection or mixed evaluated/pre-call origins | Strict interpretation refuses malformed context; no omission or reinterpretation produces successful admission or a guessed native cause | FR-323-AC-11, FR-323-AC-12 |
+| RE-12 | Equivalent applicable replay/non-replay requests with explicit complete `limits.supplied` `{numeric_magnitude_bits}`; hold package/input/selection/options fixed and vary B; also hold B fixed | A changed effective B changes request identity, not package identity; B fixed with other inputs fixed retains request identity; existing scalar/population fields and per-argument C/occ units unchanged | FR-323-AC-10 |
+| RE-13 | Move `numeric_magnitude_bits` into replay `stage_limits`; omit it from the wire object (incomplete wire object; caller-API omission is RE-14), add `admission_work_units`, `conversion_work_units` or any other unknown member, or use an out-of-u64 value | Misplaced stage setting refuses before stages; incomplete/malformed typed supplied object and every unknown member refuse before consumption; no evaluator/stage/population/default-borrowing fallback | FR-323-AC-10 |
+| RE-14 | Request with no supplied phase, and caller-API request omitting B, and a request stating `supplied.numeric_magnitude_bits` 4096 explicitly | No-phase existing request shape remains usable without supplied object; both supplied requests normalize B to 4096 and have the SAME request identity, so an implementation whose identity changes when a value was defaulted fails | FR-323-AC-10 |
+| RE-15 | Withdrawn: supplied work-unit accounting was removed. | Withdrawn | - |
+| RE-16 | Withdrawn: supplied work-unit accounting was removed. | Withdrawn | - |
+| RE-17 | Identical supplied inputs/environment, multiple arguments/nested helper, paired cold/warm caches | Same stop record (B limit, input, storage or capacity); original caller Cancel persists, one initiating owner | FR-323-AC-12 |
+| RE-18 | Actual wrong-kind/domain input and original Requested/Deadline cancellation at a deterministic supported helper boundary | Original native typed cause/provenance and actual phase/parameter/locus retained; neither becomes limit/failed predicate; no further event or partial admitted value | FR-323-AC-12 |
+| RE-19 | Deny actual fallible worklist reservation; separately trigger checked representation-size overflow; remove allocation denial and compare retry/fresh attempts with identical input/environment/original Cancel | Storage preserves actual measured bytes/additional-elements; capacity distinct from allocation/counter overflow; original native operation/cause retained. The denied attempt carries the measured request and no partial state; the retry yields the same result as the fresh attempt, with no stop record on either | FR-323-AC-12 |
+| RE-20 | Mutate supplied context with unexpected value-stop fields or FunctionCall, wrong phase/event/consumed metadata, unknown cause, fabricated native selection or mixed evaluated/pre-call origins | Strict interpretation refuses malformed context; no omission or reinterpretation produces successful admission or a guessed native cause | FR-323-AC-12 |
 | RE-21 | Analyze each helper/cause qualification record, omitting one input/work/peak-storage/Cancel/fallible-route/typed-mapping premise at a time; include tiny Decimal [0,100], 1@0, min/max scale 2 and unpublished union negative controls | Missing premise blocks implementation qualification, not a runtime unsupported/invalid/limit/storage error; IR-718/IR-719 plus reviewed typed integration enable mandatory Decimal positive replay, future union needs its owning public baseline | FR-323-AC-13 |
-| RE-22 | Supply the existing typed ReplayRefusal::Fault/InternalFault at the conversion stop seam for replay stage and each existing converted-payload/converted-slots/converted-elements/one-converted-argument invariant; pair with ordinary input refusal and genuine evaluated fault | Native Failed/internal-failure result with original stage/invariant/provenance and unavailable replay basis, supplied absent, no fake kernel payload/FunctionCall; pre-call semantic evaluation is absent and no mapping/helper work is reset or refunded; evaluated control retains its original typed stop; ordinary input control retains refusal/Inconclusive and its supplied input context. Five-arm-only drop/coercion or evaluated-fault relabelling fails | FR-323-AC-14 |
-| RE-23 | Integer-typed supplied fixture, request states `limits.supplied.numeric_magnitude_bits` B, value and interval endpoints at bit length exactly B (B = 64 with value 2^64-1; B = 1 with value 0, since zero has bit length ONE); hold A/H and all other bounds sufficient. Run the SAME fixture (same types and values) with B = 4096 stated | Admitted; membership result is the independently expected one; A and H spend equal the independently enumerated event totals of this same fixture and are identical for B = 64, B = 1 and B = 4096 (B adds no spend) | FR-323-AC-15 |
+| RE-22 | Supply the existing typed ReplayRefusal::Fault/InternalFault at the conversion stop seam for replay stage and each existing converted-payload/converted-slots/converted-elements/one-converted-argument invariant; pair with ordinary input refusal and genuine evaluated fault | Native Failed/internal-failure result with original stage/invariant/provenance and unavailable replay basis, supplied absent, no fake kernel payload/FunctionCall; pre-call semantic evaluation is absent and no mapping/helper work is reset; evaluated control retains its original typed stop; ordinary input control retains refusal/Inconclusive and its supplied input context. Five-arm-only drop/coercion or evaluated-fault relabelling fails | FR-323-AC-14 |
+| RE-23 | Integer-typed supplied fixture, request states `limits.supplied.numeric_magnitude_bits` B, value and interval endpoints at bit length exactly B (B = 64 with value 2^64-1; B = 1 with value 0, since zero has bit length ONE); hold all other bounds sufficient. Run the SAME fixture (same types and values) with B = 4096 stated | Admitted; membership result is the independently expected one and is identical for B = 64, B = 1 and B = 4096 | FR-323-AC-15 |
 | RE-24 | Same fixture with the supplied value at B+1 bits, then separately the lower endpoint, then the upper endpoint at B+1 bits with the value within B; and B = 0 with value 0 | Each above-bound operand stops with `value-limit`, `setting: supplied.numeric_magnitude_bits`, `bound: B`, its bit length as `needed`, `unit: bits`, and the named `operand` (`value`, `lower`, or `upper`), in that checking order when several exceed; B = 0 with zero stops with `needed: 1`; the numeric comparison is unperformed and replay is `inconclusive`/`NoValue` | FR-323-AC-15 |
 | RE-25 | Rational fixture, B stated: each of the six operands (`value-numerator`, `value-denominator`, `numerator-lower`, `numerator-upper`, `denominator-lower`, `denominator-upper`) in turn at exactly B bits, then in turn at B+1 bits with the other five within B | At exactly B all six admit; at B+1 each stops with the portable `value-limit` record naming `supplied.numeric_magnitude_bits`, `bound: B`, the operand bit length as `needed`, `unit: bits`, and that `operand`, before comparison; a negative numerator is measured by absolute value and zero has bit length one | FR-323-AC-15 |
-| RE-26 | Equivalent requests with the same package/input/selection/options and explicit A/H: B omitted at the caller API; B stated 4096; B stated 4096 again; B stated 4095; B stated 4097 | Omitted, stated 4096 and restated 4096 have the SAME request identity and the effective wire object carries 4096 (an implementation whose identity changes when the default was applied fails); 4095 and 4097 each differ from it and from each other; package identity is the same in every case | FR-323-AC-15 |
+| RE-26 | Equivalent requests with the same package/input/selection/options: B omitted at the caller API; B stated 4096; B stated 4096 again; B stated 4095; B stated 4097 | Omitted, stated 4096 and restated 4096 have the SAME request identity and the effective wire object carries 4096 (an implementation whose identity changes when the default was applied fails); 4095 and 4097 each differ from it and from each other; package identity is the same in every case | FR-323-AC-15 |
 | RE-27 | B omitted at the caller API with an Integer interval type, a Rational domain type, and a type needing neither; compare with B stated 4096 | Omitted B behaves exactly as B = 4096 for all three types: a 4096-bit value admits and a 4097-bit value stops with the AC-15 portable `value-limit` record and `bound` 4096; the type needing no numeric comparison is unaffected. No unsupported outcome exists in the envelope | FR-323-AC-15 |
-| RE-28 | Malformed B: -1, 1.5, 18446744073709551616 (above the u64 range), `null`, "64", true, and a missing `numeric_magnitude_bits` in an otherwise complete wire object; and B moved into replay `stage_limits` | Each is a typed input refusal before consumption (the misplaced B under the unknown-stage-setting rule before stages run); no fallback to a default or `integer_bits`; A, H and `integer_bits` settings are unchanged by a stated B | FR-323-AC-15 |
+| RE-28 | Malformed B: -1, 1.5, 18446744073709551616 (above the u64 range), `null`, "64", true, and a missing `numeric_magnitude_bits` in an otherwise complete wire object; and B moved into replay `stage_limits` | Each is a typed input refusal before consumption (the misplaced B under the unknown-stage-setting rule before stages run); no fallback to a default or `integer_bits`; `integer_bits` is unchanged by a stated B | FR-323-AC-15 |
 | RE-29 | NORM. Nested type links `Option<Int[0,9]>` and `Sequence<Int[0,9]>`: widen the expected and actual endpoint sets in turn and test each Integer, Rational and Decimal endpoint at B and B+1 bits | At exactly B all admit; at B+1 the first endpoint stops with the portable `value-limit` record naming `supplied.numeric_magnitude_bits`, `bound: B`, the operand bit length as `needed`, `unit: bits`, and that `type-link-` `operand`, before endpoint equality; the type-link helper and its FSV caller make the vector runnable | FR-323-AC-16 |
 | RE-30 | A frame counterexample's replay request carrying `frame_operation` `{object, operation}`, no `function`, no `arguments` and no occurrence key | Admitted; the replay target resolves by `object` and `operation` | FR-323-AC-18 |
 | RE-31 | RE-30's request with `frame_operation` removed | `invalid_runtime_input`/`missing-member` at `/replay` | FR-323-AC-19 |
@@ -129,7 +121,7 @@ byte-provision rule, and RE-41 shows each resolution outcome of FR-323-AC-21.
 RE-43 and RE-46 are admitted; RE-44 refuses the missing witness with
 `invalid_package`/`missing-file` and RE-45 the member shape with
 `invalid-request`, as FR-323-AC-49 states.
-RE-12..20 and RE-23..29 require the complete typed request/result forms and distinct
+RE-12..14, RE-17..20 and RE-23..29 require the complete typed request/result forms and distinct
 pre-call provenance of FR-323, with unchanged canonical contract_version,
 closed evaluated accounting record, byte provision/dependency precedence
 and zero semantic consumption for pre-call stops. Actual input/cancel/
@@ -147,6 +139,6 @@ binding; a missing binding blocks qualification, not a fabricated outcome.
 
 ## Status
 
-The supplied-phase extension RE-12..29 is PROPOSED, PLANNED/UNRUN and
+The supplied-phase extension RE-12..14, RE-17..29 is PROPOSED, PLANNED/UNRUN and
 independently unreviewed. No new fixture implementation, native helper,
 reader qualification or test pass is claimed.
