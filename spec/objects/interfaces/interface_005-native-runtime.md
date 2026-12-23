@@ -124,7 +124,7 @@ support requires that consumer's separate qualification.
 Population admission, supplied helper admission/conversion and evaluation
 SHALL retain their own actual caller limits and original Cancel, including
 Requested versus Deadline. The QSL-681 proposed FR-323 supplied-phase
-amendment remains its owner's work: A/H defaults, native cause mapping,
+amendment remains its owner's work: the numeric-magnitude default, native cause mapping,
 public helper and consumer qualification are not selected or established
 here. Pre-call failures have zero evaluation consumption and no fabricated
 FunctionCall charge. Existing accounting, identity, schema and strict-reader

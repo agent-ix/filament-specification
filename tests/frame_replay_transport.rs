@@ -82,7 +82,12 @@ fn assert_refuses(schema: &jsonschema::Validator, value: &Value, case: &str) {
 }
 
 fn frame_value_limits_match(value: &Value) -> bool {
-    value["request"]["value_limits"] == value["envelope"]["value_limits"]
+    let bounds = value["request"]["evaluation_bounds"].as_object().unwrap();
+    let limits = value["envelope"]["value_limits"].as_object().unwrap();
+    bounds.len() == limits.len()
+        && limits
+            .iter()
+            .all(|(name, bound)| bounds.get(&format!("value.{name}")) == Some(bound))
 }
 
 #[test]
@@ -125,7 +130,7 @@ fn every_change_and_source_preserves_the_complete_packet_shape() {
             );
             assert_eq!(packet["family_payload"].as_object().unwrap().len(), 5);
             assert_eq!(packet["value_limits"].as_object().unwrap().len(), 8);
-            assert_eq!(packet["value_limits"], value["request"]["value_limits"]);
+            assert!(frame_value_limits_match(&value));
             assert_eq!(packet["trace_position"], Value::Null);
             assert_eq!(
                 value["request"]["replay_target"]["members"],

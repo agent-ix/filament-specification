@@ -383,64 +383,55 @@ implement and qualify this amended shape before claiming it is supported.
 ### Request ceilings
 
 For a request that supplies function arguments, the effective typed `limits`
-SHALL additionally carry `supplied: { admission_work_units,
-conversion_work_units, numeric_magnitude_bits }`. All three members SHALL be exact unsigned 64-bit
-ceilings, with no other members in this object. Admission bounds A; conversion
-bounds H when witness/input conversion occurs. A direct call over already
-constructed values does not consume H merely because its ceiling is carried.
-Requests with no supplied-value phase retain their existing limit objects
-and may omit `supplied`; a supplied-value request lacking an effective
-applicable ceiling SHALL NOT be admitted with an unbounded or evaluator-derived
-fallback. Zero admits zero logical units.
+SHALL additionally carry `supplied: { numeric_magnitude_bits }`. The member
+SHALL be an exact unsigned 64-bit ceiling, with no other members in this
+object. Requests with no supplied-value phase retain their existing limit
+objects and may omit `supplied`; a supplied-value request lacking an
+effective ceiling SHALL NOT be admitted with an unbounded or evaluator-derived
+fallback. Zero admits no operand.
 
-FSL FR-277 owns the A/H units and defaults; FSL FR-098 and FR-255 carry the
-same names. The members are `supplied.admission_work_units` (A) and
-`supplied.conversion_work_units` (H), each with the published default
-16777216 units. Caller API omission SHALL be resolved from each field's own
-published default into this complete effective wire object before
-consumption and request identity calculation. The eight semantic value limits
-and population omission/default rules SHALL remain independent. A default is never
-derived from the evaluation allowance, the population admission ceiling or
-any stage setting.
+Supplied-value admission carries no work-unit accounting: there is no
+admission or conversion work-unit ceiling, no cumulative event budget and no
+`supplied` field for either. Supplied values are bounded by the size limits
+(the eight semantic value limits, FSL FR-098's per-argument converted-node
+and occurrence limits and `supplied.numeric_magnitude_bits`), the request's
+evaluation bounds and the caller's cancellation or deadline. Caller API
+omission SHALL be resolved from the member's own published default into this
+complete effective wire object before consumption and request identity
+calculation. The eight semantic value limits and population omission/default
+rules SHALL remain independent. A default is never derived from the
+evaluation allowance, the population admission ceiling or any stage setting.
 
 `stage_limits` SHALL accept exactly the names listed in Field sources. The
 separately supplied `replay.input_bytes` reader bound is not a `stage_limits`
 entry. A recognized setting outside the listed set, an unknown setting or a
 depth name SHALL refuse with `invalid_runtime_input`/`unknown-member` naming
-the exact entry before replay work. Neither supplied field is in the accepted
+the exact entry before replay work. The supplied field is not in the accepted
 set; placing it there SHALL refuse by its exact name before replay work.
-Changing either effective supplied ceiling SHALL change request identity,
-not package identity, with package/input/selection/options otherwise fixed. Holding
-both effective ceilings and those other inputs fixed SHALL retain request
-identity. Replay/non-replay structural separation is unchanged.
+Changing the effective supplied ceiling SHALL change request identity,
+not package identity, with package/input/selection/options otherwise fixed.
+Holding the effective ceiling and those other inputs fixed SHALL retain
+request identity. Replay/non-replay structural separation is unchanged.
 
-A and H SHALL each retain one cumulative event budget across all supplied
-arguments and nested helpers, using the original caller Cancel. One actual
-event has ONE initiating owner: conversion-triggered FSV work spends H;
-direct/final membership spends A, with final replay membership retaining the
-admission budget already spent. Neither budget resets on entry, cache, helper
-or argument boundaries, or seeds the other. FSL FR-098's converted-node C and
-semantic occurrence limits remain per argument with their original units.
-Population admission is independent and SHALL NOT be renamed or repurposed as
-A.
+The per-argument converted-node C and semantic occurrence limits keep their
+FSL FR-098 units. Population admission is independent of the supplied
+ceiling.
 
 ### Numeric magnitude bound
 
-The `limits.supplied` object carries a third member,
+The `limits.supplied` object carries one member,
 `numeric_magnitude_bits` (B): an exact unsigned 64-bit count of bits, the
 caller-owned finite magnitude bound for supplied Integer and Rational
 admission, with the published default 4096 bits. It is the only carrier of B.
 B is not `integer_bits` (a semantic value bound for evaluated operands), is
 not a FSL family check
 constant, and is not declared per type or per argument. The effective wire
-object is complete: `admission_work_units`, `conversion_work_units` and
-`numeric_magnitude_bits` are its only members and all three are required on
-the wire.
+object is complete: `numeric_magnitude_bits` is its only member and is
+required on the wire.
 
-1. **Default.** B has the published default 4096, like A and H each has its
-   own. Caller API omission SHALL resolve to 4096 in the complete effective
+1. **Default.** B has the published default 4096. Caller API omission SHALL resolve to 4096 in the complete effective
    wire object before consumption and request identity calculation. Nothing
-   else derives B: not `integer_bits`, A, H, the evaluation allowance, the
+   else derives B: not `integer_bits`, the evaluation allowance, the
    population ceiling, a stage setting, a declared type, or `u64::MAX`. A
    stated B, including 0, overrides the default exactly.
 2. **Identity.** B is part of the effective `limits.supplied` object. A
@@ -460,7 +451,7 @@ the wire.
    outside this envelope.)
 5. **Coverage, value-in-domain.** Every Integer or
    Rational operand of one value-in-domain comparison is checked against B
-   after the initiating event is admitted by its owner budget and before that comparison runs, in
+   after the initiating event is admitted and before that comparison runs, in
    this order, the first operand over B deciding. Integer: `value`, `lower`,
    `upper` (3 operands). Rational (a numerator interval plus a denominator
    interval, FSV `RationalDomain`): `value-numerator`, `value-denominator`,
@@ -503,26 +494,24 @@ the wire.
    numeric_magnitude_bits`, `limit` = B, and an `operand` member naming the
    operand from the lists above (type-link operands carry the `type-link-`
    prefix). The row's definitions hold unchanged. B is a per-operand
-   magnitude bound with no cumulative event count, so its owning budget's
-   successful prefix is the context member `consumed` = 0. The stop reports
+   magnitude bound with no cumulative event count, so the context member
+   `consumed` = 0. The stop reports
    the configured bound and operand bit length as `bound` and `needed`, with
    `unit: bits`. The stopping event is reported in `event`
    (`value-visit` or `type-comparison`) and the initiating owner in `phase`.
-   The disposition is that of an A/H limit denial (`incomplete`; replay
+   The disposition is that of a limit denial (`incomplete`; replay
    `inconclusive`/`NoValue`). The numeric comparison is not performed, so no
    operand is compared, truncated or widened and no unbounded continuation
    exists.
-8. **Budgets and order.** The size checks consume no A or H event of their own.
-   The initiating event is counted first (FSV FR-109: poll and request one
-   event when ValueVisit or the type comparison is requested; only after the
-   budget admits it may it run), then the qualified helper runs under that one
-   logical event (filament-exact FR-380
-   Behavior 6 / AC-6). For the value path the comparison is at most two
-   Integer comparisons (Integer) or four (Rational) of at most B bits. An
-   over-B operand stops on that admitted event: the A (or H) budget spend of
-   the initiating phase INCLUDES that one event, and no separate preflight
-   seam exists and the helper never runs before the event is admitted. Neither
-   budget resets or is refunded.
+8. **Order.** The size check is not an event of its own. The initiating
+   event is requested first (FSV FR-109: poll and request one event when
+   ValueVisit or the type comparison is requested; only after it is admitted
+   may it run), then the qualified helper runs under that one logical event
+   (filament-exact FR-380 Behavior 6 / AC-6). For the value path the
+   comparison is at most two Integer comparisons (Integer) or four (Rational)
+   of at most B bits. An over-B operand stops on that admitted event, no
+   separate preflight seam exists and the helper never runs before the event
+   is admitted.
 
 Qualification: a B check discharges the "actual finite operand bounds" premise
 of FSL FR-277 AC-6 and FSV FR-109 AC-7 for Integer and Rational value-in-domain
@@ -531,13 +520,13 @@ comparison, which the type-link helper and its FSV caller now provide. It does
 not qualify Decimal value-in-domain membership, temporary storage,
 cancellation response or typed mapping.
 
-Rationale: B lives beside A and H because `limits.supplied` is the closed
+Rationale: B lives in `limits.supplied` because that is the closed
 caller-owned pre-call carrier that never derives from evaluation limits;
 `integer_bits` is a semantic magnitude bound for evaluated values, while B
 bounds caller-supplied admission values; they have separate owners and settings.
 B has a published default because FSL FR-277 requires every enforced bound to be a
 caller limits field with a published default; omission therefore normalizes
-into request identity as for A and H. An over-B operand reuses the catalogued
+into request identity. An over-B operand reuses the catalogued
 `limit` cause with a new field name and an `operand` locator instead of a new
 cause arm or code, and reports the stopping event and magnitude in the fields
 the row already defines. Conversion-time numeric leaf materialization is not
@@ -567,13 +556,13 @@ context and SHALL use the separate native fault route below:
 - `locus` SHALL preserve the owning producer's actual typed input/value/source
   locus, or `null` when unavailable; no fabricated empty path/span.
 - `consumed` SHALL be the exact u64 successful prefix of the owning counter:
-  cumulative for A/H, per argument for C/occ. It never includes a denied step.
+  per argument for C/occ, and 0 for a B stop. It never includes a denied step.
 - `cause` SHALL use one of the closed forms below. These are envelope
   distinctions, not new kernel/native catalog code spellings.
 
 | Cause form | Required meaning and payload |
 | --- | --- |
-| `{ kind: limit, limit_kind, field, bound, needed, unit }` | Actual pre-call bound denial. `field` names the actual owning caller field; `limit_kind` names its owner-specific limit, `bound` is its configured u64 ceiling, and `needed` is the exact nonnegative amount required. For A/H, `needed` is one event; for `supplied.numeric_magnitude_bits`, the cause also carries `operand` and `needed` is its bit length (see Numeric magnitude bound rule 7). No narrowing or wrapping; a denied A/H event is unperformed and unspent (an over-B numeric operand instead stops on its initiating event, see Numeric magnitude bound rule 8). |
+| `{ kind: limit, limit_kind, field, bound, needed, unit }` | Actual pre-call bound denial. `field` names the actual owning caller field; `limit_kind` names its owner-specific limit, `bound` is its configured u64 ceiling, and `needed` is the exact nonnegative amount required. For `supplied.numeric_magnitude_bits`, the cause also carries `operand` and `needed` is its bit length (see Numeric magnitude bound rule 7). No narrowing or wrapping; an over-B numeric operand stops on its initiating event (see Numeric magnitude bound rule 8). |
 | `{ kind: input, native }` | Actual invalid kind/domain/member input with original FSL InputRefusal/FSV membership cause and provenance, never a fabricated limit or failed predicate. |
 | `{ kind: cancelled, native }` | Original caller Cancel cause and provenance, including Requested vs Deadline where observed; never a fresh token or work exhaustion. |
 | `{ kind: storage, native, requested, unit }` | Actual allocator denial at fallible reservation before mutation. Preserve the measured request exactly and its native `bytes` or `additional-elements` unit; do not convert the amount into work units. |
@@ -607,7 +596,7 @@ stop retains the semantic portable stop record; a workspace/storage denial
 retains the nested physical-stop record defined by the value limits and stops
 contract. This amendment adds nothing to either record. A pre-call limit uses the separate envelope
 context above and SHALL NOT instantiate that kernel record. A reader SHALL NOT fabricate a value stop from a pre-call context, omit phase
-provenance or count A/H/C as semantic value work. Result identity includes the complete actual
+provenance or count B/C as semantic value work. Result identity includes the complete actual
 typed disposition and supplied context when present.
 
 ### Existing pre-call fault route
@@ -647,15 +636,12 @@ AC-7: authoritative helper operation, actual finite input/operand bounds,
 finite work AND peak temporary storage, original-Cancel response boundary,
 fallible reservation where needed and reviewed native typed mapping. Logical
 event counts alone do not prove these premises. Cold/warm caches retain
-identical counts/first denial for identical input/environment/nonzero incoming
-budget. Checked representation overflow and reservation denial are distinct.
-After removing a storage denial, retry SHALL retain the already-successful
-budget prefix and original Cancel, with no reset/refund. Its fresh comparison
-attempt SHALL use identical input/environment and the SAME initial nonzero
-already-spent prefix. Independently enumerated retry/fresh logical sequences
-SHALL agree in cumulative spend and first-denial record at one-less, and
-membership result/spend at exact ceiling; membership equality alone is not
-the oracle. No denied reservation/event is spent and no partial state survives.
+identical counts/first denial for identical input/environment. Checked representation overflow and reservation denial are distinct.
+After removing a storage denial, retry SHALL retain the original Cancel.
+Its fresh comparison attempt SHALL use identical input/environment.
+Independently enumerated retry/fresh logical sequences SHALL agree in
+result and first-denial record; membership equality alone is not the oracle.
+No denied reservation/event is spent and no partial state survives.
 
 Missing proof is an implementation qualification BLOCKER, not any fabricated
 invalid/limit/storage/unsupported result. Decimal requires reviewed IR-718
@@ -861,11 +847,11 @@ out-of-domain values and non-canonical encodings refuse before consumption.
 | FR-323-AC-7 | A replay request's `package` is the proved checked-package document, whose lock `sources` are the proved package's own, and the request carries one `dependencies` entry per identity in its derived closure, in ascending UTF-8 identity order, each carrying that dependency's `identity` and own lock `sources`, including transitive-only dependencies. The executor refuses by the first rule of its order: swapped or repeated entries `invalid_package`/`invalid-value` at `/dependencies` before any recompile; an entry whose source shares the authority and identity of another source `invalid_package`/`conflicting-definition` naming both; a removed entry `missing_import`/`missing-selection`; an entry no import in the dependency tree reaches `invalid_package`/`invalid-value`. An edit removing an export the proved package calls instead refuses in the recompile, `missing_declaration`/`missing-name`. None yields a result. | Test (TC-277) |
 | FR-323-AC-8 | A replay request's `stage_limits` accepts exactly the names listed in Field sources (the three certificate-check names only in a request whose `ModelGraph` evidence carries a zone certificate; any other replay refuses them as any other recognized setting), applies each value only to its corresponding recompile-stage, package-emission or replay-checker bound; any omitted bound retains its published default; `replay.input_bytes` is supplied to the replay reader and is not a `stage_limits` entry. Any other recognized setting, unknown setting or depth name refuses `invalid_runtime_input`/`unknown-member` naming the exact entry before replay work. | Test (TC-426) |
 | FR-323-AC-9 | Withdrawn: the replay comparison of the recompiled checked package with a supplied one is removed; replay recompiles the supplied inputs and uses the result. | Withdrawn |
-| FR-323-AC-10 | Applicable replay/non-replay requests carry complete effective u64 `limits.supplied` A/H ceilings and B (AC-15), independent of the eight semantic value limits, PopulationAdmissionLimitsV1 and per-argument C/occ. Zero permits no event; either changed ceiling changes request identity. Supplied fields in `stage_limits` refuse before stages run. No absent ceiling borrows evaluator/population/stage work; a ceiling omitted at the caller API resolves to its own published default 16777216, while a wire `limits.supplied` object that is incomplete or malformed refuses before consumption. | Test (TC-278) |
-| FR-323-AC-11 | A supported fixture's independently enumerated A/H event sequence denies at zero/one-less and completes at exact ceiling when other bounds fit. Its actual pre-call limit result preserves supplied phase, parameter/locus, actual event, configured bound, successful prefix, needed amount and unit, with zero evaluation consumption and no fabricated evaluator stop record or FunctionCall. Its evaluated counterpart retains the portable stop record without supplied context. | Test (TC-278) |
-| FR-323-AC-12 | Actual supplied invalid input, original caller cancellation, fallible storage denial and checked representation capacity failure preserve their distinct reviewed native typed cause/provenance; storage reports the real request in native bytes/additional-elements, not a work limit. Paired identical input/environment/nonzero-budget cold/warm runs preserve count and first denial; nested/multiple arguments neither reset nor double debit. After removal of storage denial, retry retains the successful prefix/original Cancel and matches a fresh attempt with identical input/environment and the same initial nonzero spend: independently expected cumulative spend/result at exact and first-denial record at one-less, without reset/refund or partial state. Malformed/unknown/mixed-origin context refuses interpretation, never a successful or guessed native cause. | Test (TC-278) |
+| FR-323-AC-10 | A request's supplied limits are `limits.supplied` with exactly one member, `numeric_magnitude_bits` (B, AC-15), an exact u64, independent of the eight semantic value limits, PopulationAdmissionLimitsV1 and per-argument C/occ. There is no admission or conversion work-unit member; `limits.supplied` naming one, or any other member, refuses before consumption. A changed B changes request identity. A supplied field in `stage_limits` refuses before stages run. A B omitted at the caller API resolves to its published default 4096, while a wire `limits.supplied` object that is not closed, lacks B or carries a B that is no u64 refuses before consumption. | Test (TC-278) |
+| FR-323-AC-11 | Withdrawn: supplied admission and conversion work-unit accounting was removed, so no A/H event sequence is denied or completed. | Withdrawn |
+| FR-323-AC-12 | Actual supplied invalid input, original caller cancellation, fallible storage denial and checked representation capacity failure preserve their distinct reviewed native typed cause/provenance; storage reports the real request in native bytes/additional-elements, not a work limit. Paired identical input/environment cold/warm runs preserve the first denial. After removal of storage denial, retry retains the original Cancel and matches a fresh attempt with identical input/environment: independently expected result and first-denial record, without partial state. Malformed/unknown/mixed-origin context refuses interpretation, never a successful or guessed native cause. | Test (TC-278) |
 | FR-323-AC-13 | Qualification of each supplied helper/cause arm identifies actual input/work/peak-storage/Cancel/fallible-route premises and reviewed typed mapping. Omitting any premise blocks qualification without creating a runtime unsupported/error result. Decimal remains a mandatory positive path once IR-718/IR-719 capability and typed integration enable it; its tiny allocation falsifier and future union baseline remain explicit prerequisites, not proof from numerical hypotheses. | Analysis (TC-278 RE-21) |
-| FR-323-AC-14 | An existing typed replay conversion InternalFault supplied at its owning seam retains Failed/internal-failure classification, actual replay stage/invariant/provenance and unavailable basis, with supplied context absent, no ordinary InputRefusal/Inconclusive coercion, no synthetic kernel payload and zero semantic consumption/no added mapping work. Compare with an ordinary input refusal and a genuine evaluated fault retaining its earlier owner-specific event totals. A five-arm-only serializer that drops/coerces the pre-call fault fails the control; the original successful helper prefix is not reset or refunded. | Test (TC-278) |
+| FR-323-AC-14 | An existing typed replay conversion InternalFault supplied at its owning seam retains Failed/internal-failure classification, actual replay stage/invariant/provenance and unavailable basis, with supplied context absent, no ordinary InputRefusal/Inconclusive coercion, no synthetic kernel payload and zero semantic consumption/no added mapping work. Compare with an ordinary input refusal and a genuine evaluated fault retaining its earlier owner-specific event totals. A five-arm-only serializer that drops/coerces the pre-call fault fails the control; the original successful helper prefix is not reset. | Test (TC-278) |
 | FR-323-AC-15 | A request's `limits.supplied.numeric_magnitude_bits` B (published default 4096; omitted resolves to it, so omitted and stated 4096 have the same request identity and 4095 or 4097 differ) admits a supplied Integer and Rational whose value and every value-in-domain operand (3 Integer, 6 Rational) have bit length at most B, with zero counted as one bit, so B = 0 admits nothing; at the default a 4096-bit operand admits and a 4097-bit operand stops. An operand at B+1 bits stops with the portable record `cause: value-limit`, `setting: supplied.numeric_magnitude_bits`, `bound: B`, `needed: B+1`, `unit: bits`, and the named `operand`, before any comparison; it has zero semantic evaluation consumption. A malformed B, a B missing from the wire object, a B above the u64 range or a B in `stage_limits` is a typed input refusal before consumption. | Test (TC-278) |
 | FR-323-AC-16 | NORM: for a nested retained type link comparison, the `type-comparison` event occurs first and then every numeric endpoint (4 Integer, 8 Rational, 4 Decimal) is checked against B by the AC-15 bit-length rule; the first endpoint over B stops with the portable `value-limit` record, `setting: supplied.numeric_magnitude_bits`, `bound: B`, its bit length as `needed`, `unit: bits`, and a `type-link-` `operand`, before endpoint equality runs; an endpoint at exactly B admits. | Test (TC-278) |
 | FR-323-AC-17 | A replay request for a proved package whose lock carries `refinement_internals`, with the member copied onto `package.lock` (and a dependency's own onto its `dependencies` entry), recompiles each refinement with its list; a spelling that resolves to no class refuses `missing_declaration`/`missing-name` in the recompile, located at `/package/lock/refinement_internals/<pointer>` for the proved package's value and at `/dependencies/<n>/refinement_internals/<pointer>` for the `n`th dependency entry's. None yields a result. | Test (TC-277) |
@@ -928,7 +914,7 @@ out-of-domain values and non-canonical encodings refuse before consumption.
   packet, its payload and its envelope's clause identities.
 - [FSL FR-098](ix://agent-ix/filament-spec-language/FR-098) and
   [FR-277](ix://agent-ix/filament-spec-language/FR-277) own QSL-681 conversion
-  nodes/occurrences, A/H units/defaults and consumer settlement.
+  nodes/occurrences and consumer settlement.
 - [FSV FR-109](ix://agent-ix/filament-semantic-value/FR-109) owns shared supplied
   logical events, initiating owner, cumulative Cancel and helper proof gates.
 - QSL-675 [FR-090](ix://agent-ix/filament-spec-language/FR-090) /

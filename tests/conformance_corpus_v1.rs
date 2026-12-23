@@ -1547,9 +1547,9 @@ fn replay_request_carries_the_proved_checked_package() {
     assert_eq!(
         fixture.as_object().expect("request is an object").len(),
         16,
-        "13 common members plus package, value_limits and function-only invocation and observation"
+        "14 common members, with evaluation_bounds and supplied_limits, plus function-only invocation and observation"
     );
-    let limit_names: std::collections::BTreeSet<_> = fixture["value_limits"]
+    let limit_names: std::collections::BTreeSet<_> = fixture["evaluation_bounds"]
         .as_object()
         .expect("effective value limits")
         .keys()
@@ -1557,7 +1557,7 @@ fn replay_request_carries_the_proved_checked_package() {
         .collect();
     assert_eq!(
         limit_names,
-        ["decimal_digits", "integer_bits", "normalized_scalars", "scale_expansion", "text_input_bytes", "text_scalars", "unit_edges", "value_occurrences"].into_iter().collect(),
+        ["value.decimal_digits", "value.integer_bits", "value.normalized_scalars", "value.scale_expansion", "value.text_input_bytes", "value.text_scalars", "value.unit_edges", "value.value_occurrences"].into_iter().collect(),
         "replay carries all eight effective value limits"
     );
     assert_eq!(
@@ -1825,7 +1825,7 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
         "top-level unknown member"
     );
     let mut unknown_nested = fixture.clone();
-    unknown_nested["value_limits"]["invented"] = json!("0");
+    unknown_nested["evaluation_bounds"]["invented"] = json!("0");
     assert!(
         !request.is_valid(&unknown_nested),
         "structural-object unknown member"
@@ -1865,11 +1865,36 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
     );
 
     let mut leading_zero_limit = fixture.clone();
-    leading_zero_limit["value_limits"]["integer_bits"] = json!("00");
+    leading_zero_limit["evaluation_bounds"]["value.integer_bits"] = json!("00");
     assert!(
         !request.is_valid(&leading_zero_limit),
         "noncanonical limit decimal"
     );
+
+    let mut work_unit_member = fixture.clone();
+    work_unit_member["supplied_limits"]["admission_work_units"] = json!("0");
+    assert!(
+        !request.is_valid(&work_unit_member),
+        "supplied_limits has only numeric_magnitude_bits"
+    );
+    let mut number_magnitude = fixture.clone();
+    number_magnitude["supplied_limits"]["numeric_magnitude_bits"] = json!(0);
+    assert!(
+        !request.is_valid(&number_magnitude),
+        "numeric_magnitude_bits is a canonical decimal string"
+    );
+    let mut no_bounds = fixture.clone();
+    no_bounds.as_object_mut().unwrap().remove("evaluation_bounds");
+    assert!(!request.is_valid(&no_bounds), "evaluation_bounds is required");
+    let mut empty_bounds = fixture.clone();
+    empty_bounds["evaluation_bounds"] = json!({});
+    assert!(request.is_valid(&empty_bounds), "an empty evaluation_bounds uses the defaults");
+    let mut undotted_bound = fixture.clone();
+    undotted_bound["evaluation_bounds"] = json!({"integer_bits": "1"});
+    assert!(!request.is_valid(&undotted_bound), "bounds are named by their value.* setting");
+    let mut legacy_limits = fixture.clone();
+    legacy_limits["value_limits"] = json!({});
+    assert!(!request.is_valid(&legacy_limits), "no top-level value_limits");
     let mut number_limit = fixture.clone();
     number_limit["stage_limits"] = json!({"format.output_bytes": 5});
     assert!(
