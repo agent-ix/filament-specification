@@ -349,7 +349,7 @@
                       "expression",
                       "query",
                       {
-                        "node": 11
+                        "node": 14
                       },
                       "filament.op.record.project",
                       {
@@ -705,7 +705,7 @@
                       "expression",
                       "query",
                       {
-                        "node": 10
+                        "node": 13
                       },
                       "filament.op.record.project",
                       {
@@ -1077,7 +1077,7 @@
                       "expression",
                       "query",
                       {
-                        "node": 11
+                        "node": 14
                       },
                       "filament.op.record.project",
                       {
@@ -1418,7 +1418,7 @@
               "code": "unsupported_projection",
               "cause": "activation-on-each",
               "detail": {
-                "node": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"Flow\",{\"node\":13}]}"
+                "node": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"Flow\",{\"node\":16}]}"
               }
             }
           }
@@ -1747,7 +1747,7 @@
                       "expression",
                       "query",
                       {
-                        "node": 11
+                        "node": 14
                       },
                       "filament.op.record.project",
                       {
@@ -2109,7 +2109,7 @@
                       "expression",
                       "query",
                       {
-                        "node": 10
+                        "node": 13
                       },
                       "filament.op.record.project",
                       {
@@ -2487,7 +2487,7 @@
                       "expression",
                       "query",
                       {
-                        "node": 11
+                        "node": 14
                       },
                       "filament.op.record.project",
                       {
@@ -2840,7 +2840,7 @@
               "code": "unsupported_projection",
               "cause": "activation-on-each",
               "detail": {
-                "node": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"Flow\",{\"node\":13}]}"
+                "node": "{\"ordinal\":0,\"package\":\"pkg\",\"path\":[\"Flow\",{\"node\":16}]}"
               }
             }
           }
