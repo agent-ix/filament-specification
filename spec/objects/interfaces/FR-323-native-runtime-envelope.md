@@ -640,7 +640,7 @@ identical stop records for identical input/environment. Checked representation o
 After removing a storage denial, retry SHALL retain the original Cancel.
 Its fresh comparison attempt SHALL use identical input/environment.
 Independently enumerated retry/fresh logical sequences SHALL agree in
-result and first-denial record; membership equality alone is not the oracle.
+result and stop record (none once the denial is removed); membership equality alone is not the oracle.
 No denied reservation/event is spent and no partial state survives.
 
 Missing proof is an implementation qualification BLOCKER, not any fabricated

@@ -50,8 +50,9 @@ precedence from TC-277; no change to original replay member custody.
 
 For RE-19, after removing the injected real reservation denial, start the
 retry and its fresh comparison with identical input, admitted environment and
-original Cancel. Compare the complete actual first-denial record and the
-result of each; equal Booleans alone do not pass.
+original Cancel. Compare the stop record (the denied attempt carries the
+measured request; neither retry nor fresh attempt carries one) and the result
+of each; equal Booleans alone do not pass.
 
 ## Vectors
 
@@ -120,7 +121,7 @@ byte-provision rule, and RE-41 shows each resolution outcome of FR-323-AC-21.
 RE-43 and RE-46 are admitted; RE-44 refuses the missing witness with
 `invalid_package`/`missing-file` and RE-45 the member shape with
 `invalid-request`, as FR-323-AC-49 states.
-RE-12..20 and RE-23..29 require the complete typed request/result forms and distinct
+RE-12..14, RE-17..20 and RE-23..29 require the complete typed request/result forms and distinct
 pre-call provenance of FR-323, with unchanged canonical contract_version,
 closed evaluated accounting record, byte provision/dependency precedence
 and zero semantic consumption for pre-call stops. Actual input/cancel/
@@ -138,6 +139,6 @@ binding; a missing binding blocks qualification, not a fabricated outcome.
 
 ## Status
 
-The supplied-phase extension RE-12..29 is PROPOSED, PLANNED/UNRUN and
+The supplied-phase extension RE-12..14, RE-17..29 is PROPOSED, PLANNED/UNRUN and
 independently unreviewed. No new fixture implementation, native helper,
 reader qualification or test pass is claimed.
