@@ -40,7 +40,7 @@ certificate checking; the default objective is `length`.
 2. Cancel a run; run one past its deadline.
 3. Plan over a model where `inc, dec` returns to the start.
 4. Plan with a goal reading `Reach.steps[0]`.
-5. Run with `planner.max_work=1` and with `plan_search.max_work=1`.
+5. Run with `planner.max_work=1`, then with `plan_search.max_work=1`, `plan_search.max_steps=1` and `plan_search.max_check_work=1`.
 6. Over the counter, run twice with `plan_search.max_states` 2 and twice with `plan_search.max_states` 1.
 7. Run the native invocation fixture with sufficient limits. Repeat with
    reversed raw trial generation order, which must not affect the canonical
@@ -52,7 +52,7 @@ certificate checking; the default objective is `length`.
 - Step 2: `cancelled{source: requested}` and `cancelled{source: deadline}`, best plan as `feasible`, never `infeasible`.
 - Step 3: `states` counts distinct nodes.
 - Step 4: no merging; `optimal` with first step `double`.
-- Step 5: `planner.max_work=1` leaves the plan search unchanged; `plan_search.max_work=1` refuses as an unknown setting name (FR-461-AC-4).
+- Step 5: `planner.max_work=1` leaves the plan search unchanged; each of `plan_search.max_work=1`, `plan_search.max_steps=1` and `plan_search.max_check_work=1` refuses as an unknown setting name (FR-461-AC-4).
 - Step 6: `explored.states` 2 and 1, plan `null`, each pair byte-identical.
 - Step 7: `infeasible`, `explored.states` 4: the initial node and the three
   distinct outcomes of `choose`; `blocked` is disabled and adds no node, and
