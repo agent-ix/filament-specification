@@ -48,8 +48,8 @@ and FR-803-AC-10 to FR-803-AC-12.
   without a policy and `inconclusive` `no-instance` with `NotFour`.
 - Step 7: `optimal` `inc, inc, inc, double`, then `inconclusive`
   `no-instance`.
-- Step 8: `optimal` empty plan with `states` 1 and `work` 3; `infeasible`
-  with `states` 1 and `work` 1.
+- Step 8: `optimal` empty plan with `states` 1; `infeasible`
+  with `states` 1.
 - Step 9: `missing_declaration`/`missing-name` at `/policy/1`, no plan
   outcome.
 - Step 10: `incomplete_population`/`incomplete-scope` at `/initial`, exit

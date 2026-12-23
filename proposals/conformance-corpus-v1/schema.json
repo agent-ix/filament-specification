@@ -1490,20 +1490,27 @@
     "SuppliedLimits": {
       "type": "object",
       "required": [
-        "admission_work_units",
-        "conversion_work_units",
         "numeric_magnitude_bits"
       ],
       "properties": {
-        "admission_work_units": {
-          "$ref": "#/$defs/UnsignedDecimal"
-        },
-        "conversion_work_units": {
-          "$ref": "#/$defs/UnsignedDecimal"
-        },
         "numeric_magnitude_bits": {
           "$ref": "#/$defs/UnsignedDecimal"
         }
+      },
+      "additionalProperties": false
+    },
+    "EvaluationBounds": {
+      "description": "FR-336: the request's value-limit overrides over the published defaults; each member is one of the eight value settings.",
+      "type": "object",
+      "properties": {
+        "value.integer_bits": {"$ref": "#/$defs/UnsignedDecimal"},
+        "value.decimal_digits": {"$ref": "#/$defs/UnsignedDecimal"},
+        "value.scale_expansion": {"$ref": "#/$defs/UnsignedDecimal"},
+        "value.text_input_bytes": {"$ref": "#/$defs/UnsignedDecimal"},
+        "value.text_scalars": {"$ref": "#/$defs/UnsignedDecimal"},
+        "value.normalized_scalars": {"$ref": "#/$defs/UnsignedDecimal"},
+        "value.unit_edges": {"$ref": "#/$defs/UnsignedDecimal"},
+        "value.value_occurrences": {"$ref": "#/$defs/UnsignedDecimal"}
       },
       "additionalProperties": false
     },
@@ -1534,9 +1541,9 @@
         "obligation_identity",
         "backend",
         "state_environment",
+        "evaluation_bounds",
         "stage_limits",
         "supplied_limits",
-        "value_limits",
         "object_environment",
         "declared_domains",
         "byte_provision"
@@ -1597,8 +1604,8 @@
             }
           ]
         },
-        "value_limits": {
-          "$ref": "#/$defs/ScalarLimits"
+        "evaluation_bounds": {
+          "$ref": "#/$defs/EvaluationBounds"
         },
         "object_environment": {
           "oneOf": [

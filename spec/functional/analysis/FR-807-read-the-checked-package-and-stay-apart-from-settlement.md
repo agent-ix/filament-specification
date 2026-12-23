@@ -79,7 +79,7 @@ declaration by its node.
 | --- | --- | --- |
 | FR-807-AC-1 | A package whose `synthesis_request` node, operation anchors, transitions, state clauses and one temporal clause are present plans as FR-650-AC-4 states; the same package with the temporal clause node removed refuses the policy as FR-806 states, though the source text still holds the clause. | Test (TC-1957) |
 | FR-807-AC-2 | A `filament.planner-settlement/v1` request that carries a plan outcome document as a slot `result` refuses `invalid_runtime_input` at `/slots/<i>/result`. | Test (TC-1957) |
-| FR-807-AC-3 | Setting `planner.max_work` to 1 leaves a plan run unchanged, and setting `plan_search.max_work` to 1 leaves a planner settlement unchanged. | Test (TC-1957) |
+| FR-807-AC-3 | Setting `planner.max_work` to 1 leaves a plan run unchanged, and setting `plan_search.max_states` to 1 leaves a planner settlement unchanged. | Test (TC-1957) |
 | FR-807-AC-4 | A reported plan's steps replay as an FR-181 finite execution, and the invariant checked over that execution settles as its own item, independent of the plan's certification. | Test (TC-1957) |
 
 ## Dependencies
