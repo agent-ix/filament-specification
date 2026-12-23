@@ -1,19 +1,16 @@
-# Qualification fixtures
+# Historical shared-reference fixtures
 
-These are independently authored synthetic inputs. roles.json supplies all six
-new exact references and actual payload files. semantic.json selects the
-profile.
-adverse.json specifies one-axis substitutions with expected structural and
-semantic layers. raw-duplicate.json must fail strict raw intake as invalid-wire.
+These authored synthetic files retain their original bytes. The current
+schema refuses the five-member values in `roles.json` and `semantic.json`.
+`adverse.json` records expectations for that historical shape.
 
-The Rust qualification tests validate schema shape and the located fixture
-files. They deliberately do not implement expected-role matching, semantic/profile
-adoption, feature support, immutable identity joins or B's report assembler.
-Those remain IT-003-SC-03. A nearby role can be structurally valid and still
-be a required semantic refusal; adverse.json preserves that distinction.
+`trace.json`, `fault-model.json`, `review-procedure.json`, `oracle.json`,
+`observation.json`, `review-disposition.json` and `profile.json` are the
+payloads or profile associated with the historical references.
+`raw-duplicate.json` supplies a current strict raw-intake control.
 
-An initial test incorrectly assumed B's existing parse_bounded_json already
-rejected duplicate decoded keys. The actual test failed: the helper accepted
-the two decoded a keys as one map entry. The producer test was scoped back to its actual schema
-boundary; raw-duplicate.json remains a required, unexecuted strict-reader
-control. No duplicate-key intake qualification or complete reader is claimed.
+The producer tests exercise structural admission and refusal. The current
+positive production cases use actual producer output, and Verification
+independently checks role matching, feature support, semantic projection,
+artifact binding and report correspondence under
+[IT-003](../../../spec/integration/IT-003-verification-reference-amendment.md).

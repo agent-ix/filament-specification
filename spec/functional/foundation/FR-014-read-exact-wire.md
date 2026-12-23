@@ -29,21 +29,30 @@ A decoded `ArtifactRef` or `SemanticRef`, or a typed wire/version/feature refusa
 ## Behavior
 
 - The `ix.shared-reference/2-draft` envelope is closed and contains exactly `wireVersion`, `kind` and `value`; `kind` selects an ArtifactRef or SemanticRef value.
-- The reader SHALL refuse an unknown selected envelope, artifact-reference or wire version as `unsupported-version`, without inferring an older wire form.
-- The reader SHALL refuse malformed closed records, duplicate decoded member names, omitted required members, invalid scalar values and invalid null-profile combinations as `invalid-wire`.
+- The current reader SHALL select only the `ix.shared-reference/2-draft` envelope and the `ix.artifact-ref/3-draft` reference defined by FR-493. The schema identifier is `urn:ix:shared-reference:2-draft` and resolves locally.
+- If raw JSON has a duplicate decoded member name, then the raw reader SHALL
+  refuse it as `invalid-wire` before materializing the affected object or
+  dispatching on any selector.
+- After raw intake, if an envelope, artifact-reference or selected wire
+  version is unsupported, then the reader SHALL refuse it as
+  `unsupported-version` before constructing a reference.
+- If a supported envelope has an invalid kind, closed shape, scalar, or semantic null-profile combination, then the reader SHALL refuse it as `invalid-wire`. Missing required members and explicit null are distinct.
+- If a decoded SemanticRef's outer metadata differs from the projection required by FR-494, then the reader SHALL refuse it as `invalid-wire` before returning a reference. The comparison uses exact language and profile values and decoded feature-set equality.
 - Unsupported required features follow [FR-032](FR-032-preserve-language-evolution.md).
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-014-AC-1 | A duplicate decoded member name receives invalid-wire. | Test |
+| FR-014-AC-1 | Duplicate decoded member names receive `invalid-wire` before version dispatch, including an escape-equivalent duplicate selector with an unsupported value. | Test |
 | FR-014-AC-2 | An omitted requiredFeatures member receives invalid-wire. | Test |
-| FR-014-AC-3 | An unknown shared-reference version, artifact-reference version or selected wire version receives unsupported-version; no older wire form is inferred. | Test |
+| FR-014-AC-3 | A document with no duplicate decoded names and an unsupported shared-reference, artifact-reference or selected wire version receives `unsupported-version` without returning a reference. | Test |
 | FR-014-AC-4 | Decoding an artifact reference preserves the membership of its unique `requiredFeatures` set regardless of the input array order. | Test |
 | FR-014-AC-5 | A duplicate required feature receives invalid-wire. | Test |
 | FR-014-AC-6 | A valid `ArtifactRef` with all semantic metadata members decodes with each field preserved exactly; the reader does not fetch artifact bytes to decode the reference. | Test |
-| FR-014-AC-7 | An artifact or semantic reference with an omitted required member, unknown member, invalid scalar, duplicate decoded key, or invalid null-profile combination refuses as `invalid-wire` before returning a decoded value. | Test |
+| FR-014-AC-7 | An artifact or semantic reference with an omitted required member, unknown member, invalid scalar or duplicate decoded key refuses as `invalid-wire` before returning a decoded value. A SemanticRef with an invalid null-profile combination also refuses as `invalid-wire`. | Test |
+| FR-014-AC-8 | A document with the current selectors but the historical five-member or revision-bearing or digest-bearing ArtifactRef shape refuses as `invalid-wire`, with no reference returned. | Test |
+| FR-014-AC-9 | An otherwise structurally valid SemanticRef whose outer language, semantic profile or feature set differs from its nested ArtifactRef refuses as `invalid-wire`. Reordering the same decoded feature set passes the projection check. | Test |
 
 ## Dependencies
 
@@ -51,7 +60,7 @@ A decoded `ArtifactRef` or `SemanticRef`, or a typed wire/version/feature refusa
 - [FR-493](../../objects/interfaces/FR-493-artifact-reference-value-object.md) defines the closed ArtifactRef value object.
 - [FR-494](../../objects/interfaces/FR-494-semantic-reference-value-object.md) defines the closed SemanticRef value object.
 - [FR-032](FR-032-preserve-language-evolution.md) refuses unsupported required features.
-- [Detailed contract or implementation evidence](../../../proposals/state-core/interchange.md) supplies the scoped context.
+- [The current structural schema](../../../proposals/shared-reference-2-draft/schema.json) defines the shape consumed before semantic checks.
 
 ## Status
 

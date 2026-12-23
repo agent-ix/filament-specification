@@ -5,6 +5,8 @@ type: FR
 relationships:
   - target: "ix://agent-ix/filament-specification/US-004"
     type: traces_to
+  - target: "ix://agent-ix/filament-specification/FR-004"
+    type: depends_on
   - target: "ix://agent-ix/filament-specification/FR-014"
     type: depends_on
   - target: "ix://agent-ix/filament-specification/FR-493"
@@ -41,22 +43,28 @@ The six added kinds are trace, fault-model, review-procedure, oracle, observatio
 and review-disposition. Each names the artifact itself; none grants truth,
 independence, reviewer authentication or evidence sufficiency. No nearby generic
 kind substitutes for a requested role. The thirteen existing kinds retain their
-meanings. Authority, identity and wire remain mandatory. Unknown kinds/versions and implicit cross-version joins refuse.
-The `ix.shared-reference/1-draft` envelope and
-`ix.artifact-ref/1-draft` and `/2-draft` records retain their original bytes
-and closed vocabulary. The selected `ix.shared-reference/2-draft` envelope
-uses the `/3-draft` ArtifactRef shape in FR-493. No version implies a fallback
-or migration mapping.
+meanings. The ArtifactRef value object admits a nonempty role string. A
+consumer checks it against the expected role at the use site. Authority,
+identity and wire remain mandatory.
+Exact reference matching includes wire. Observation conflicts use the
+kind, authority and identity key in
+[FR-004](FR-004-separate-artifact-identities.md).
+
+The current `ix.shared-reference/2-draft` envelope uses the `/3-draft`
+ArtifactRef shape in FR-493. The reader SHALL refuse every
+`ix.shared-reference/1-draft` form as `unsupported-version`. Historical
+source-map or migration evidence retains its authored bytes and needs its
+own owner-controlled correspondence or migration evidence.
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-017-AC-1 | Each of the six new kinds is structurally representable under the selected versions and matches the same requested role. | Test (TC-001) |
-| FR-017-AC-2 | Substituting a nearby generic kind or any other added kind for the requested role refuses the match for that role, even when bytes and every other reference field agree. | Test (TC-002) |
-| FR-017-AC-3 | Unknown kinds, extra members and omitted required fields refuse; changing only the envelope or artifact version never selects a fallback decoder. | Test (TC-002) |
-| FR-017-AC-4 | Exact property, subject, binding, dependency-closure and run references fail matching after one-axis authority, identity or wire changes. | Test (TC-002) |
-| FR-017-AC-5 | The closed state-core shared-reference 1-draft schema refuses each new role. | Test (TC-002) |
+| FR-017-AC-1 | Each of the six verification roles is structurally representable under the selected versions and matches the same requested role. | Test |
+| FR-017-AC-2 | Substituting a nearby generic role, another known role or an unselected nonempty role refuses the requested role match, even when bytes and all other reference fields agree. | Test |
+| FR-017-AC-3 | An empty artifact role, extra member or omitted required field refuses as `invalid-wire`. A different envelope or artifact-reference version refuses as `unsupported-version`. | Test |
+| FR-017-AC-4 | Exact property, subject, binding, dependency-closure and run references fail matching after one-axis authority, identity or wire changes. | Test |
+| FR-017-AC-5 | The current reader refuses each `ix.shared-reference/1-draft` artifact, semantic, source-map and migration envelope as `unsupported-version` before returning any reference or binding. | Test |
 
 ## Dependencies
 
@@ -66,6 +74,5 @@ or migration mapping.
 
 ## Status
 
-Accepted by FS05 as the exact internal verification-reference role amendment.
-Consumer-specific implementation and integration acceptance remain separately
-observed work.
+The six verification roles originated in FS05. Consumer-specific
+implementation and integration acceptance require independent observations.

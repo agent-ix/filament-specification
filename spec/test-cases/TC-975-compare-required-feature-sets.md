@@ -10,17 +10,20 @@ relationships:
 
 ## Description
 
-Portable contract control for FR-486-AC-1.
+Exercises decoded feature-set comparison during projection and proof matching.
 
 ## Test Procedure
 
-Validate the semantic reference. Exercise requiredFeatures as empty, singleton,
-two reordered unique features, duplicate decoded features and an unknown
-feature. Resource controls use IT-003's byte and value limits, including exact
-limit and one-over-limit; missing dependencies fail setup.
+Validate artifact and semantic references with empty, singleton and reordered
+unique features. Submit a SemanticRef with different inner and outer language,
+profile or feature membership, one mutation at a time. Submit escape-equivalent
+duplicate features and an unknown feature. Look up a strict-reader proof with
+reordered features, then repeat after changing one member. Separately reorder
+two references in a sequence that the caller declares ordered.
 
 ## Expected Results
 
-Feature-set equality is independent of the order written. Duplicate decoded
-features refuse before comparison and an unknown feature refuses interpretation.
-Resource exhaustion yields incomplete.
+The same decoded feature set passes projection and proof lookup in either
+order. A projection mismatch and duplicate decoded features refuse as
+invalid-wire. An unknown feature refuses interpretation. A changed proof
+member fails lookup and a changed sequence order fails ordered comparison.
