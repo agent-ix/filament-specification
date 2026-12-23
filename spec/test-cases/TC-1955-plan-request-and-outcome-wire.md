@@ -24,7 +24,7 @@ Verify the outcome document members, native receiver/outcome identity, exits and
 5. Run a request whose certificate is rejected.
 6. Run the counter at goal 21, the counter with `plan_search.max_states` 2 and a hybrid request with no hybrid provider.
 7. Read `objective.value` of FR-650-AC-1, FR-810-AC-3 and FR-809-AC-2.
-8. Send `limits.max_steps` and `accounting.steps` bare and under a host `synthesis` member, and hybrid requests with `dwell_grid` 1/2, `1` and `0/1`, and one carrying `initial`.
+8. Send `limits.max_steps`, `limits.max_work` and `accounting.steps` bare and under a host `synthesis` member, and hybrid requests with `dwell_grid` 1/2, `1` and `0/1`, and one carrying `initial`.
 9. Use TC-1950 steps 6 and 7 to read a multiple-outcome receiver-bearing
    step, a singleton receiver-bearing step and a singleton receiverless
    step. Resolve the receiver's exact reference triple against the supplied

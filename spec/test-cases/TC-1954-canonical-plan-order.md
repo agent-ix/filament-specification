@@ -20,7 +20,7 @@ Verify the tie keys, native invocation/outcome order and byte-identical outcomes
 1. Plan FR-650-AC-1's counter.
 2. Plan with an objective on which a 2-step and a 3-step plan tie.
 3. Order `move(a, c1)`, `move(b, c0)` and `move(a, c0)`.
-4. Run one request with one and eight workers, and twice under one `plan_search.max_work`.
+4. Run one request with one and eight workers, and twice under one `plan_search.max_states`.
 5. Use two operations `first(flag: Boolean)` and `second(flag: Boolean)`
    in that declaration order, each with live receivers `a`, `b` of the
    same actual object type and universe, with identity bytes `00` and
