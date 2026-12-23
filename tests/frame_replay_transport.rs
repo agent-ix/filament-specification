@@ -84,10 +84,28 @@ fn assert_refuses(schema: &jsonschema::Validator, value: &Value, case: &str) {
 fn frame_value_limits_match(value: &Value) -> bool {
     let bounds = value["request"]["evaluation_bounds"].as_object().unwrap();
     let limits = value["envelope"]["value_limits"].as_object().unwrap();
-    bounds.len() == limits.len()
-        && limits
-            .iter()
-            .all(|(name, bound)| bounds.get(&format!("value.{name}")) == Some(bound))
+    bounds.keys().all(|name| {
+        name.strip_prefix("value.")
+            .is_some_and(|setting| limits.contains_key(setting))
+    }) && limits.iter().all(|(name, bound)| {
+        let default = published_default(name);
+        let effective = bounds.get(&format!("value.{name}")).unwrap_or(&default);
+        effective == bound
+    })
+}
+
+fn published_default(setting: &str) -> Value {
+    let default = match setting {
+        "integer_bits" => "65536",
+        "decimal_digits" => "16384",
+        "scale_expansion" => "4096",
+        "text_input_bytes" | "text_scalars" => "1048576",
+        "normalized_scalars" => "4194304",
+        "unit_edges" => "1024",
+        "value_occurrences" => "1048576",
+        other => panic!("not a value setting: {}", other),
+    };
+    Value::String(default.to_owned())
 }
 
 #[test]
@@ -343,6 +361,26 @@ fn frame_pair_value_limit_mismatch_is_a_pre_dispatch_collision() {
     assert!(
         !frame_value_limits_match(&value),
         "mismatched R/E effective value limits refuse before dispatch"
+    );
+
+    let mut defaults = fixture();
+    defaults["request"]["evaluation_bounds"] = json!({});
+    assert!(
+        schema.is_valid(&defaults),
+        "an empty evaluation_bounds is a valid request"
+    );
+    assert!(
+        !frame_value_limits_match(&defaults),
+        "an empty R carries the published defaults, which differ from this E"
+    );
+    for name in ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes",
+        "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences"]
+    {
+        defaults["envelope"]["value_limits"][name] = published_default(name);
+    }
+    assert!(
+        frame_value_limits_match(&defaults),
+        "an empty R and E at the published defaults are the same effective limits"
     );
 }
 
