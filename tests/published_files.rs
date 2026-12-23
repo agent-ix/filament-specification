@@ -100,7 +100,7 @@ fn published_file_returns_test_case_bytes_and_lists_paths_in_order() {
 
 #[test]
 #[trace("FR-810-AC-1", "FR-810-AC-7")]
-fn published_o1_rollout_has_receiver_frames_and_its_configured_work_allowance() {
+fn published_o1_rollout_has_receiver_frames_without_removed_work_setting() {
     use serde_json::{Value, json};
 
     let model: Value = serde_json::from_slice(
@@ -150,7 +150,6 @@ fn published_o1_rollout_has_receiver_frames_and_its_configured_work_allowance() 
             "declaration": "Reach",
             "initial": "snapshot.json",
             "policy": ["KeepServing"],
-            "accounting": {"work_units": 100000000},
         })
     );
 

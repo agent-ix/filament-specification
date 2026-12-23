@@ -1,11 +1,12 @@
 # FS05: strict references, canonical domains and migration
 
-Status: accepted by FS05 as `agent-a-fs05/1-draft`. This selects the standard's
-strict reference, canonical-domain and explicit-migration behavior. It does not
-register public interchange, qualify every consumer, or rewrite earlier review
-wrappers; those wrappers retain their original bytes and meanings.
-`schemas/shared-reference-1-draft.schema.json` is the single structural schema
-for this candidate. No method, plan, result or typed-model payload is defined here.
+Status: historical record of the `agent-a-fs05/1-draft` decision. Git history
+preserves its draft-1 schema and the original review wrappers.
+[FR-014](../../spec/functional/foundation/FR-014-read-exact-wire.md) selects the
+current reader, and the
+[current structural schema](../shared-reference-2-draft/schema.json)
+supplies its published shape. Current shared-reference readers refuse the
+draft-1 forms described below.
 
 ## Exact wire selection and closed records
 

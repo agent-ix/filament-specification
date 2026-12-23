@@ -16,12 +16,13 @@ identified artifacts and exact artifact references. This artifact does not claim
 ## Test Procedure
 
 For each of trace, fault-model, review-procedure, oracle, observation and
-review-disposition, validate the 2-draft envelope/3-draft reference against the
-new closed schema. Submit each to the consumer's
-same-role selection. Use all six inputs; an omitted role fails setup.
+review-disposition, validate a current producer's 2-draft envelope with the
+eight-member 3-draft reference against the published schema. Include artifacts
+with populated semantic metadata and artifacts with explicit null language,
+null semantic profile and an empty feature set. Submit each envelope to the
+consumer's same-role selection. An omitted role fails setup.
 
 ## Expected Results
 
-All six shapes validate and each exact role matches. Schema validity is
-recorded separately from the planned B consumer observation.
-No role proves reviewer authentication, oracle independence or logical truth.
+All six shapes validate and each exact role matches. Record structural
+validation and consumer role selection as separate observations.

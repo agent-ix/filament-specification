@@ -26,7 +26,11 @@ The selected FS02/FS05 producer and consumer are built from their current source
 
 ## Inputs
 
-Versioned source/property/model/frame/snapshot/invocation/run references; valid and malformed source maps; one-axis stale, duplicate and unknown-identifier mutations.
+Current source, property, model, frame, snapshot, invocation and run
+references, with one-axis stale, duplicate and unknown-identifier mutations.
+Supply valid and malformed source correspondence through the selected native
+source interface for FR-003. Supply all four historical draft-1 envelope kinds
+as shared-reference refusal inputs.
 
 ## Test Procedure
 
@@ -35,7 +39,7 @@ Versioned source/property/model/frame/snapshot/invocation/run references; valid 
 2. Pass the exact reference packet to the actual consumer (timeout 30 seconds).
    - IT-002-SC-02: The admitted positive references resolve to their intended roles.
 3. Pass the adverse controls through the same consumer (timeout 30 seconds).
-   - IT-002-SC-03: Each adverse case returns its specified refusal or incompleteness category.
+   - IT-002-SC-03: Each adverse case returns its specified refusal or incompleteness category. Every draft-1 envelope refuses as unsupported-version.
 4. Inspect historical artifact bytes (timeout 10 seconds).
    - IT-002-SC-04: The consumer has not rewritten historical evidence.
 
