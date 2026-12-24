@@ -29,7 +29,7 @@ them. S3 owns that model view and the runtime state environments bound to it.
 
 | Layer | Example | Defined where | Defined how often |
 | --- | --- | --- | --- |
-| Object type | `entity`, `domain`, `aggregate_root`, `value_object` | An FCD-based module (TypeSpec, manifest, skeleton) | Once, for every spec |
+| Object type | `entity`, `domain`, `aggregate_root`, `value_object` | An FCD-based module (TypeSpec, manifest, template) | Once, for every spec |
 | Domain object | `Order`, `Customer` | One artifact in the spec, `object: entity` | Once per domain object |
 
 - An object type fixes the shape of a document: its frontmatter, sections,
