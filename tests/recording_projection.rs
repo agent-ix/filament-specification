@@ -862,9 +862,13 @@ fn prepared_recording_corpus_keeps_core_88_and_supplemental_routes_closed_and_un
                     ),
                     "{case_id}: cohort-E captured pair"
                 );
-            } else if case_id.starts_with("V1-PROT-020-") {
+            } else if matches!(
+                case_id,
+                "V1-PROT-020-equal-replay" | "V1-PROT-020-definitions-one-over"
+            ) {
                 // Published as qualified cohort-C pairs in complete-v1.json (#1080); this draft
-                // index keeps its pre-publication status and is not their record.
+                // index keeps its pre-publication status and is not their record. The other two
+                // PROT-020 draft cases are unpublished and stay UNEXECUTED below.
             } else {
                 assert_eq!(case["output_qualification"], "UNEXECUTED", "{case_id}");
             }

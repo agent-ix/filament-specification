@@ -2132,8 +2132,10 @@ abstraction Link using P { type M::Order to \"store::Order\" { id to \"id\"; }; 
         .collect();
     assert_eq!(relations.len(), 1);
     let (relation_index, relation) = relations[0];
-    // FR-451-AC-9: the field view's type precedes the object's type in the operand slots,
-    // in the node id, the operand row and the dependencies alike.
+    // FR-451-AC-9 and FR-322 "Operand index segments": the id slots are numbered by first
+    // occurrence over the node's whole serialization, body first. The body names the field view
+    // type and, inside it, an Integer scalar (slot 0 = node 1); the view type itself is slot 1 and
+    // Order slot 2. The node-held path counts the direct targets only (view type, Order).
     let path = relation["node_id"]["path"]
         .as_array()
         .expect("node id path");
@@ -2144,22 +2146,31 @@ abstraction Link using P { type M::Order to \"store::Order\" { id to \"id\"; }; 
     assert_eq!(slots.len(), 2, "the view type, then Order");
     assert_eq!(
         package["semantic_graph"]["operand_rows"][relation_index],
-        json!(slots),
-        "the operand row names the view type first, then Order"
+        json!([1, slots[0], slots[1]]),
+        "the operand row names the embedded Integer, the view type, then Order"
     );
+    assert_eq!(nodes[1]["semantic_form"], "integer");
     assert_eq!(nodes[slots[0]]["semantic_form"], "integer_range");
-    // The first dependency is that view type (its embedded operand refs are not compared: the
-    // loaded view numbers them through the relation's row, not the dependency's own).
-    let prefix = |id: &Value| id["path"].as_array().expect("id path")[..2].to_vec();
+    assert_eq!(nodes[slots[1]]["semantic_form"], "object_type");
     assert_eq!(
-        prefix(&relation["dependencies"][0]),
-        prefix(&nodes[slots[0]]["node_id"]),
-        "the first dependency is the view type"
+        relation["dependencies"][0], nodes[slots[0]]["node_id"],
+        "the first dependency is the view type, resolved through the relation's own row"
     );
+    // A reader refuses a package with a dependency that no node of it has as its id.
+    let ids: Vec<&Value> = nodes.iter().map(|node| &node["node_id"]).collect();
+    for node in nodes {
+        for dependency in node["dependencies"].as_array().expect("dependencies") {
+            assert!(
+                ids.contains(&dependency) || dependency["package"] != package["name"],
+                "{} names a node the package does not have: {dependency}",
+                node["node_id"]
+            );
+        }
+    }
     let order = json!({"ordinal":0,"package":"example/shop","path":["model","object_type","ix://example/shop/Order"]});
     assert_eq!(relation["node_tag"], "correspondence");
     assert_eq!(relation["node_id"]["package"], "abstraction-rust-unit");
-    let id_type = json!({"ordinal":0,"package":"abstraction-rust-unit","path":["bounded_domain","integer_range","min",{"node":2},"0","max","999"]});
+    let id_type = json!({"ordinal":0,"package":"abstraction-rust-unit","path":["bounded_domain","integer_range","min",{"node":1},"0","max","999"]});
     assert_eq!(relation["dependencies"], json!([id_type, order]));
     assert_eq!(
         relation["body"],
