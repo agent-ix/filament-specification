@@ -290,14 +290,23 @@
       ]
     },
     {
-      "base": "linked-kani-bound-site",
+      "base": "linked-kani-unavailable-before-launch",
       "name": "linked-bound-site-on-supported",
       "owner": "FR-331",
       "patch": [
         {
-          "op": "replace",
-          "path": "/dispositions/0/disposition",
-          "value": "supported"
+          "op": "add",
+          "path": "/dispositions/0/bound_site",
+          "value": {
+            "type_node": {
+              "ordinal": 0,
+              "package": "example",
+              "path": [
+                "Account",
+                "Balance"
+              ]
+            }
+          }
         }
       ]
     },

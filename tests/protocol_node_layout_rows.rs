@@ -245,9 +245,21 @@ fn appended_fence_event_and_await_nodes_are_schema_valid() {
             .map(|name| binding(name, term(0)))
             .collect(),
     );
+    wait["body"]["temporal_profile"] = base["semantic_graph"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find_map(|node| node["body"].get("temporal_profile"))
+        .expect("base carries a governing control profile")
+        .clone();
     nodes.push(("await".to_owned(), wait));
     for (label, node) in nodes {
         let edit = [serde_json::json!({"op": "add", "path": "/semantic_graph/nodes/-", "value": node})];
-        assert!(validator.is_valid(&apply(&base, &edit)), "{label} is schema-valid");
+        let document = apply(&base, &edit);
+        let errors: Vec<String> = validator
+            .iter_errors(&document)
+            .map(|error| format!("{error} at {}", error.instance_path()))
+            .collect();
+        assert!(errors.is_empty(), "{label} is schema-valid: {errors:#?}");
     }
 }

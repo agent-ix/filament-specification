@@ -2075,9 +2075,14 @@ abstraction Link using P { type M::Order to \"store::Order\" { id to \"id\"; }; 
         package.get("result").is_none(),
         "the oracle is the artifact, not stdout metadata"
     );
+    let validator = compile(&parsed(CHECKED_PACKAGE_SCHEMA));
+    let errors: Vec<String> = validator
+        .iter_errors(package)
+        .map(|error| format!("{error} at {}", error.instance_path()))
+        .collect();
     assert!(
-        compile(&parsed(CHECKED_PACKAGE_SCHEMA)).is_valid(package),
-        "the whole artifact follows its owning schema"
+        errors.is_empty(),
+        "the whole artifact follows its owning schema: {errors:#?}"
     );
     let relations: Vec<_> = package["semantic_graph"]["nodes"]
         .as_array()
@@ -2090,11 +2095,12 @@ abstraction Link using P { type M::Order to \"store::Order\" { id to \"id\"; }; 
     let order = json!({"ordinal":0,"package":"example/shop","path":["model","object_type","ix://example/shop/Order"]});
     assert_eq!(relation["node_tag"], "correspondence");
     assert_eq!(relation["node_id"]["package"], "abstraction-rust-unit");
-    assert_eq!(relation["dependencies"], json!([order]));
+    let id_type = json!({"ordinal":0,"package":"abstraction-rust-unit","path":["bounded_domain","integer_range","min",{"node":2},"0","max","999"]});
+    assert_eq!(relation["dependencies"], json!([id_type, order]));
     assert_eq!(
         relation["body"],
         json!({"term":"abstraction_relation","objects":[{
-        "type":order,"rust_type":["store","Order"],"fields":[{"name":"id","rust_field":"id"}]
+        "type":order,"rust_type":["store","Order"],"fields":[{"name":"id","rust_field":"id","view":{"type":id_type,"members":[]}}]
     }],"populations":[],"frames":[]})
     );
     let locations: Vec<_> = package["source_map"]

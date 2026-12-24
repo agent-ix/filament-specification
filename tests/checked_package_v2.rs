@@ -3015,9 +3015,15 @@ fn protocol_node_vectors_match_the_schema_argument_layouts() {
     let actual = protocol_operators();
     assert_eq!(actual.len(), 21);
     let schema = parsed_fixture(SCHEMA);
+    // The `allOf` also holds the shared temporal-profile placement `$ref`; only the
+    // `if`/`then` entries are per-operator argument rules.
     let rules = schema["$defs"]["ProtocolControlApplication"]["allOf"]
         .as_array()
-        .expect("protocol application argument rules are an array");
+        .expect("protocol application argument rules are an array")
+        .iter()
+        .filter(|rule| rule.get("if").is_some())
+        .cloned()
+        .collect::<Vec<_>>();
     assert_eq!(rules.len(), actual.len());
     for vector in vectors["operators"].as_array().unwrap() {
         let operator = vector["operator"].as_str().unwrap();
@@ -8332,7 +8338,7 @@ fn tc_427_abstraction_relation_bodies_are_fixed_depth_body_productions() {
         "objects": [{
             "type": node,
             "rust_type": ["store", "Config"],
-            "fields": [{"name": "versionNumber", "rust_field": "version_number"}]
+            "fields": [{"name": "versionNumber", "rust_field": "version_number", "view": {"type": node, "members": []}}]
         }],
         "populations": [{"population": node, "collection": ["store", "configs"]}],
         "frames": [{
@@ -8340,7 +8346,8 @@ fn tc_427_abstraction_relation_bodies_are_fixed_depth_body_productions() {
             "operation": "attemptUpdate",
             "function": ["store", "attempt_update"],
             "receiver": "self",
-            "parameters": [{"name": "next", "rust_parameter": "next"}]
+            "parameters": [{"name": "next", "rust_parameter": "next", "view": {"type": node, "members": []}}],
+            "result_view": null
         }]
     });
     assert!(schema.is_valid(&body), "the filled body fits the schema");
@@ -8348,7 +8355,7 @@ fn tc_427_abstraction_relation_bodies_are_fixed_depth_body_productions() {
     let empty =
         json!({"term": "abstraction_relation", "objects": [], "populations": [], "frames": []});
     assert!(schema.is_valid(&empty));
-    assert_eq!(json_depth(&body), 5, "entry shapes fix the depth");
+    assert_eq!(json_depth(&body), 8, "entry shapes fix the depth");
     let mut deeper = body.clone();
     deeper["objects"][0]["fields"][0]["rust_field"] = json!({"nested": "version_number"});
     assert!(
@@ -11738,8 +11745,14 @@ fn tc_233_float_bits_literals_spell_fixed_width_lowercase_hex() {
         );
     }
     let mut spelled = 0;
-    for name in std::fs::read_dir("proposals/checked-package-v2/fixtures").unwrap() {
-        let fixture: Value = serde_json::from_str(&std::fs::read_to_string(name.unwrap().path()).unwrap()).unwrap();
+    // The package fixtures are the JSON files of the directory itself; its subdirectories hold
+    // other corpora.
+    for path in std::fs::read_dir("proposals/checked-package-v2/fixtures")
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.is_file() && path.extension().is_some_and(|ext| ext == "json"))
+    {
+        let fixture: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
         let mut stack = vec![&fixture];
         while let Some(value) = stack.pop() {
             match value {
@@ -19751,15 +19764,25 @@ fn tc_280_dimension_equivalence_vectors_are_well_formed_and_span_packages() {
 }
 
 /// Every node body of every published V2 package is in the closed
-/// five-stratum body grammar.
+/// five-stratum body grammar, except a `claim`/`operation_contract` body, which
+/// is FR-825's own ordered record production and does not extend the strata.
 #[trace("TC-427", "FR-322-AC-39")]
 #[test]
 fn tc_427_published_bodies_follow_the_five_stratum_body_grammar() {
+    let record = schema_for_def(&parsed_fixture(SCHEMA), "OperationContractBody");
     for (label, package) in published_v2_packages() {
         for node in package["semantic_graph"]["nodes"]
             .as_array()
             .expect("the graph has nodes")
         {
+            if node["node_tag"] == "claim" && node["semantic_form"] == "operation_contract" {
+                assert!(
+                    record.is_valid(&node["body"]),
+                    "{label}: node {} has an operation-contract record body",
+                    node["node_id"]
+                );
+                continue;
+            }
             assert!(
                 is_body_term(&node["body"]),
                 "{label}: node {} has a body in the grammar",
@@ -27622,7 +27645,7 @@ fn bounded_formula_nodes_carry_their_interval_in_the_path() {
             }
         }
     }
-    assert_eq!(bounded, 10, "every bounded formula of the published packages is checked");
+    assert_eq!(bounded, 11, "every bounded formula of the published packages is checked");
     let two_three = canonical_interval_text(&json!({"interval": {"lower": "0", "upper": "2"}}));
     assert_ne!(two_three, canonical_interval_text(&json!({"interval": {"lower": "0", "upper": "3"}})));
     assert_eq!(

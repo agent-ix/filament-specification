@@ -3917,23 +3917,7 @@ fn statistical_verdict_wire_forms() {
     let event_false = serde_json::json!({"type": "event", "value": false});
     let schema_state = |w: &Value| witness.is_valid(w);
     let with_state = |mut w: Value| {
-        // A State is whatever the schema's State admits; reuse a published one.
-        let state = parsed(VECTORS)["positive"].as_array().unwrap().iter()
-            .find_map(|v| {
-                let mut stack = vec![v.clone()];
-                while let Some(x) = stack.pop() {
-                    match x {
-                        Value::Object(m) => {
-                            if let Some(s) = m.get("post_state") { return Some(s.clone()); }
-                            stack.extend(m.into_iter().map(|(_, v)| v));
-                        }
-                        Value::Array(a) => stack.extend(a),
-                        _ => {}
-                    }
-                }
-                None
-            })
-            .expect("a published post_state");
+        let state = serde_json::json!({"key": "eyJmaWVsZHMiOlt7Im5hbWUiOiJuIiwidmFsdWUiOnsidHlwZSI6ImludGVnZXIiLCJ2YWx1ZSI6IjIifX1dLCJuYW1lIjoiU3RhdGUiLCJ0eXBlIjoicmVjb3JkIn0"});
         for s in w["steps"].as_array_mut().unwrap() { s["post_state"] = state.clone(); }
         w
     };
