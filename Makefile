@@ -9,3 +9,7 @@ figures:
 
 figures-check:
 	$(IXD) build docs/images/figures.json --out docs/images --check
+
+.PHONY: test
+test:
+	cargo test --locked
