@@ -19,7 +19,10 @@ use serde_json::{Map, Value, json};
 
 fn is_node_id(value: &Value) -> bool {
     value.as_object().is_some_and(|object| {
-        object.len() == 3 && object.contains_key("package") && object.contains_key("path") && object.contains_key("ordinal")
+        object.len() == 3
+            && object.contains_key("package")
+            && object.contains_key("path")
+            && object.contains_key("ordinal")
     })
 }
 
@@ -27,12 +30,18 @@ fn is_node_id(value: &Value) -> bool {
 /// `node` names another package's graph and keeps its index segments.
 fn is_foreign_key(value: &Value) -> bool {
     value.as_object().is_some_and(|object| {
-        object.len() == 2 && object.contains_key("package") && object.get("node").is_some_and(is_node_id)
+        object.len() == 2
+            && object.contains_key("package")
+            && object.get("node").is_some_and(is_node_id)
     })
 }
 
 fn single(value: &Value, member: &str) -> Option<u64> {
-    value.as_object().filter(|object| object.len() == 1).and_then(|object| object.get(member)).and_then(Value::as_u64)
+    value
+        .as_object()
+        .filter(|object| object.len() == 1)
+        .and_then(|object| object.get(member))
+        .and_then(Value::as_u64)
 }
 
 /// The slot `k` of an operand slot `{"operand": k}`.
@@ -54,10 +63,15 @@ fn rewrite(value: &Value, replace: &mut impl FnMut(&Value) -> Option<Value>) -> 
         return replaced;
     }
     match value {
-        Value::Object(members) => {
-            Value::Object(members.iter().map(|(key, member)| (key.clone(), rewrite(member, replace))).collect())
+        Value::Object(members) => Value::Object(
+            members
+                .iter()
+                .map(|(key, member)| (key.clone(), rewrite(member, replace)))
+                .collect(),
+        ),
+        Value::Array(items) => {
+            Value::Array(items.iter().map(|item| rewrite(item, replace)).collect())
         }
-        Value::Array(items) => Value::Array(items.iter().map(|item| rewrite(item, replace)).collect()),
         other => other.clone(),
     }
 }
@@ -104,7 +118,9 @@ pub fn node_slot_view(node: &Value) -> (Value, Value) {
     first_occurrences(node, &mut row);
     let slotted = rewrite(node, &mut |segment| {
         let index = index_segment(segment)?;
-        row.iter().position(|entry| *entry == index).map(|slot| json!({"operand": slot}))
+        row.iter()
+            .position(|entry| *entry == index)
+            .map(|slot| json!({"operand": slot}))
     });
     (slotted, json!(row))
 }
@@ -115,7 +131,9 @@ fn rows_member(nodes_member: &str) -> Option<String> {
     if nodes_member == "nodes" {
         Some("operand_rows".to_owned())
     } else {
-        nodes_member.strip_suffix("_nodes").map(|prefix| format!("{prefix}_operand_rows"))
+        nodes_member
+            .strip_suffix("_nodes")
+            .map(|prefix| format!("{prefix}_operand_rows"))
     }
 }
 
@@ -127,8 +145,12 @@ fn view(value: &Value, to_index: bool) -> Value {
                 out.insert(key.clone(), view(member, to_index));
             }
             for (key, member) in members {
-                let Some(nodes) = member.as_array() else { continue };
-                let Some(rows_key) = rows_member(key) else { continue };
+                let Some(nodes) = member.as_array() else {
+                    continue;
+                };
+                let Some(rows_key) = rows_member(key) else {
+                    continue;
+                };
                 let is_graph = members.contains_key("graph_version");
                 if !members.contains_key(&rows_key) && !(is_graph && !to_index) {
                     continue;
@@ -138,11 +160,14 @@ fn view(value: &Value, to_index: bool) -> Value {
                     let converted: Vec<Value> = nodes
                         .iter()
                         .enumerate()
-                        .map(|(at, node)| node_index_view(node, rows.get(at).unwrap_or(&Value::Null)))
+                        .map(|(at, node)| {
+                            node_index_view(node, rows.get(at).unwrap_or(&Value::Null))
+                        })
                         .collect();
                     out.insert(key.clone(), Value::Array(converted));
                 } else {
-                    let (converted, rows): (Vec<Value>, Vec<Value>) = nodes.iter().map(node_slot_view).unzip();
+                    let (converted, rows): (Vec<Value>, Vec<Value>) =
+                        nodes.iter().map(node_slot_view).unzip();
                     out.insert(key.clone(), Value::Array(converted));
                     out.insert(rows_key, Value::Array(rows));
                 }
@@ -161,7 +186,9 @@ fn view(value: &Value, to_index: bool) -> Value {
             }
             Value::Object(out)
         }
-        Value::Array(items) => Value::Array(items.iter().map(|item| view(item, to_index)).collect()),
+        Value::Array(items) => {
+            Value::Array(items.iter().map(|item| view(item, to_index)).collect())
+        }
         other => other.clone(),
     }
 }

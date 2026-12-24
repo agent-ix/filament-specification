@@ -52,7 +52,11 @@ fn tc_199_counter_tick_cover_is_half_open() {
                     cover(case["ack_tick"].as_i64().unwrap(), u),
                     cover(case["request_tick"].as_i64().unwrap(), u),
                 );
-                assert_eq!(within_bound(diff, case["bound"].as_i64().unwrap()), case["expected"], "{id}");
+                assert_eq!(
+                    within_bound(diff, case["bound"].as_i64().unwrap()),
+                    case["expected"],
+                    "{id}"
+                );
             }
             "definitely_before" => {
                 let before = definitely_before(
@@ -75,5 +79,8 @@ fn tc_199_a_closed_cover_would_contradict_the_boundary() {
     let closed = |k: i64| (k, false, k + 1, false);
     let diff = difference(closed(3001), closed(0));
     assert_eq!(within_bound(diff, 3000), "indeterminate");
-    assert_eq!(within_bound(difference(cover(3001, 0), cover(0, 0)), 3000), "false");
+    assert_eq!(
+        within_bound(difference(cover(3001, 0), cover(0, 0)), 3000),
+        "false"
+    );
 }

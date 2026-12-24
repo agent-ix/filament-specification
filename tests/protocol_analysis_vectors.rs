@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Agent-IX
 
 use ix_trace_rs::trace;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 const VECTORS: &str = include_str!("../proposals/protocol-analysis/vectors.json");
 const RESULT_SCHEMA: &str =
@@ -106,24 +106,32 @@ fn published_protocol_analysis_vectors_cover_both_engines_and_validate() {
         let mut outcomes = Vec::new();
         for case in cases {
             assert!(!case["id"].as_str().unwrap_or_default().is_empty());
-            assert!(!case["protocol_source"]
-                .as_str()
-                .unwrap_or_default()
-                .is_empty());
+            assert!(
+                !case["protocol_source"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .is_empty()
+            );
             assert!(!case["question"].as_str().unwrap_or_default().is_empty());
             let analyzer_case = &case["traceability"]["analyzer_case"];
-            assert!(!analyzer_case["path"]
-                .as_str()
-                .unwrap_or_default()
-                .is_empty());
-            assert!(!analyzer_case["test"]
-                .as_str()
-                .unwrap_or_default()
-                .is_empty());
-            assert!(!analyzer_case["trace"]
-                .as_str()
-                .unwrap_or_default()
-                .is_empty());
+            assert!(
+                !analyzer_case["path"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .is_empty()
+            );
+            assert!(
+                !analyzer_case["test"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .is_empty()
+            );
+            assert!(
+                !analyzer_case["trace"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .is_empty()
+            );
             assert!(analyzer_case["item_index"].is_u64());
             assert_eq!(
                 analyzer_case["expected_outcome"],
@@ -149,10 +157,12 @@ fn published_protocol_analysis_vectors_cover_both_engines_and_validate() {
             if case["id"] == "projection-outside-bounded-static" {
                 assert_eq!(case["ticket_key"], "G-111");
                 assert_eq!(expected["analysis"]["key"]["profile"], "bounded-static");
-                assert!(case["protocol_source"]
-                    .as_str()
-                    .unwrap()
-                    .contains("on each"));
+                assert!(
+                    case["protocol_source"]
+                        .as_str()
+                        .unwrap()
+                        .contains("on each")
+                );
                 assert_eq!(
                     expected["analysis"]["settlement"]["diagnostic"]["cause"],
                     "activation-on-each"
@@ -315,11 +325,13 @@ fn published_input_context_resolves_the_model_subject_and_initial_state() {
     }
     let cell = &snapshot["populations"][0]["objects"][0];
     assert_eq!(cell["key"], subject["over"]["key"]);
-    assert!(model["types"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .any(|object_type| object_type["identity"] == cell["type"]));
+    assert!(
+        model["types"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|object_type| object_type["identity"] == cell["type"])
+    );
     assert_eq!(
         cell["fields"],
         json!({"v": {"integer": "0"}, "w": {"integer": "0"}})

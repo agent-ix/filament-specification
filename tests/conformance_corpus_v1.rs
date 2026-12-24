@@ -1336,10 +1336,16 @@ fn conformance_corpus_v1_fixture_is_admitted_and_invalid_shapes_are_refused() {
     assert!(call_validator.is_valid(&valid_call));
     let mut max_u64_limit = valid_call.clone();
     max_u64_limit["value_limits"]["integer_bits"] = json!("18446744073709551615");
-    assert!(call_validator.is_valid(&max_u64_limit), "U64 maximum is admitted");
+    assert!(
+        call_validator.is_valid(&max_u64_limit),
+        "U64 maximum is admitted"
+    );
     let mut overflow_u64_limit = valid_call.clone();
     overflow_u64_limit["value_limits"]["integer_bits"] = json!("18446744073709551616");
-    assert!(!call_validator.is_valid(&overflow_u64_limit), "U64 overflow is refused before call construction");
+    assert!(
+        !call_validator.is_valid(&overflow_u64_limit),
+        "U64 overflow is refused before call construction"
+    );
 
     let mut unknown_tag = valid_call.clone();
     unknown_tag["arguments"][0]["kind"] = json!("text");
@@ -1557,7 +1563,18 @@ fn replay_request_carries_the_proved_checked_package() {
         .collect();
     assert_eq!(
         limit_names,
-        ["value.decimal_digits", "value.integer_bits", "value.normalized_scalars", "value.scale_expansion", "value.text_input_bytes", "value.text_scalars", "value.unit_edges", "value.value_occurrences"].into_iter().collect(),
+        [
+            "value.decimal_digits",
+            "value.integer_bits",
+            "value.normalized_scalars",
+            "value.scale_expansion",
+            "value.text_input_bytes",
+            "value.text_scalars",
+            "value.unit_edges",
+            "value.value_occurrences"
+        ]
+        .into_iter()
+        .collect(),
         "replay carries all eight effective value limits"
     );
     assert_eq!(
@@ -1884,17 +1901,32 @@ fn replay_request_mutations_are_refused_one_at_a_time() {
         "numeric_magnitude_bits is a canonical decimal string"
     );
     let mut no_bounds = fixture.clone();
-    no_bounds.as_object_mut().unwrap().remove("evaluation_bounds");
-    assert!(!request.is_valid(&no_bounds), "evaluation_bounds is required");
+    no_bounds
+        .as_object_mut()
+        .unwrap()
+        .remove("evaluation_bounds");
+    assert!(
+        !request.is_valid(&no_bounds),
+        "evaluation_bounds is required"
+    );
     let mut empty_bounds = fixture.clone();
     empty_bounds["evaluation_bounds"] = json!({});
-    assert!(request.is_valid(&empty_bounds), "an empty evaluation_bounds uses the defaults");
+    assert!(
+        request.is_valid(&empty_bounds),
+        "an empty evaluation_bounds uses the defaults"
+    );
     let mut undotted_bound = fixture.clone();
     undotted_bound["evaluation_bounds"] = json!({"integer_bits": "1"});
-    assert!(!request.is_valid(&undotted_bound), "bounds are named by their value.* setting");
+    assert!(
+        !request.is_valid(&undotted_bound),
+        "bounds are named by their value.* setting"
+    );
     let mut legacy_limits = fixture.clone();
     legacy_limits["value_limits"] = json!({});
-    assert!(!request.is_valid(&legacy_limits), "no top-level value_limits");
+    assert!(
+        !request.is_valid(&legacy_limits),
+        "no top-level value_limits"
+    );
     let mut number_limit = fixture.clone();
     number_limit["stage_limits"] = json!({"format.output_bytes": 5});
     assert!(
@@ -1995,7 +2027,13 @@ fn backend_request(vector: &Value) -> (PathBuf, Value) {
 /// The declaration pair retains the public compile request, corrected model,
 /// whole checked artifact, and the sole malformed Rust-path mutation.
 #[test]
-#[trace("FR-336-AC-1", "FR-336-AC-18", "FR-450-AC-5", "FR-353-AC-1")]
+#[trace(
+    "FR-336-AC-1",
+    "FR-336-AC-18",
+    "FR-450-AC-5",
+    "FR-353-AC-1",
+    "FR-451-AC-9"
+)]
 fn captured_backend_abstraction_pair_keeps_whole_package_and_exact_rust_binding() {
     let corpus = parsed(FIXTURE);
     let root =
@@ -2084,14 +2122,40 @@ abstraction Link using P { type M::Order to \"store::Order\" { id to \"id\"; }; 
         errors.is_empty(),
         "the whole artifact follows its owning schema: {errors:#?}"
     );
-    let relations: Vec<_> = package["semantic_graph"]["nodes"]
+    let nodes = package["semantic_graph"]["nodes"]
         .as_array()
-        .expect("nodes")
+        .expect("nodes");
+    let relations: Vec<_> = nodes
         .iter()
-        .filter(|node| node["semantic_form"] == "abstraction_relation")
+        .enumerate()
+        .filter(|(_, node)| node["semantic_form"] == "abstraction_relation")
         .collect();
     assert_eq!(relations.len(), 1);
-    let relation = relations[0];
+    let (relation_index, relation) = relations[0];
+    // FR-451-AC-9: the field view's type precedes the object's type in the operand slots,
+    // in the node id, the operand row and the dependencies alike.
+    let path = relation["node_id"]["path"]
+        .as_array()
+        .expect("node id path");
+    let slots: Vec<usize> = path[2..]
+        .iter()
+        .map(|slot| usize::try_from(slot["node"].as_u64().expect("operand node ref")).unwrap())
+        .collect();
+    assert_eq!(slots.len(), 2, "the view type, then Order");
+    assert_eq!(
+        package["semantic_graph"]["operand_rows"][relation_index],
+        json!(slots),
+        "the operand row names the view type first, then Order"
+    );
+    assert_eq!(nodes[slots[0]]["semantic_form"], "integer_range");
+    // The first dependency is that view type (its embedded operand refs are not compared: the
+    // loaded view numbers them through the relation's row, not the dependency's own).
+    let prefix = |id: &Value| id["path"].as_array().expect("id path")[..2].to_vec();
+    assert_eq!(
+        prefix(&relation["dependencies"][0]),
+        prefix(&nodes[slots[0]]["node_id"]),
+        "the first dependency is the view type"
+    );
     let order = json!({"ordinal":0,"package":"example/shop","path":["model","object_type","ix://example/shop/Order"]});
     assert_eq!(relation["node_tag"], "correspondence");
     assert_eq!(relation["node_id"]["package"], "abstraction-rust-unit");
@@ -2534,9 +2598,7 @@ fn captured_backend_vectors_list_the_exact_public_request_file_closure() {
         let class = vector["class"].as_str().expect("class");
         assert!(id.starts_with(&format!("{capability}-{class}-")));
         let (consumer, operation, format) = match capability {
-            "V1-BACK-001" | "V1-BACK-002" | "V1-BACK-014" => {
-                ("tool", "prove", "native-prove/1")
-            }
+            "V1-BACK-001" | "V1-BACK-002" | "V1-BACK-014" => ("tool", "prove", "native-prove/1"),
             "V1-BACK-004" => ("runtime", "run", "native-run/1"),
             "V1-BACK-010" | "V1-BACK-011" => ("language", "export", "native-run/1"),
             _ => panic!("unexpected captured capability {capability}"),
@@ -2573,12 +2635,7 @@ fn captured_backend_vectors_list_the_exact_public_request_file_closure() {
                         .is_empty()
                 );
             } else {
-                assert!(
-                    !package["file"]
-                        .as_str()
-                        .expect("package file")
-                        .is_empty()
-                );
+                assert!(!package["file"].as_str().expect("package file").is_empty());
                 assert!(!package.contains_key("directory"));
                 if operation == "export" {
                     assert!(
@@ -2994,8 +3051,7 @@ fn tool_refusals_name_code_cause_locus_and_flip_key() {
     let tracking = include_str!("../proposals/conformance-corpus-v1/README.md");
     for vector in corpus["vectors"].as_array().expect("vectors") {
         let capability = vector["capability_id"].as_str().expect("capability id");
-        if !(capability.starts_with("V1-TOOL-") || capability.starts_with("V1-EVID-"))
-        {
+        if !(capability.starts_with("V1-TOOL-") || capability.starts_with("V1-EVID-")) {
             continue;
         }
         let id = vector["id"].as_str().expect("vector id");
@@ -3009,7 +3065,10 @@ fn tool_refusals_name_code_cause_locus_and_flip_key() {
                 "{id} has a nonempty {member}"
             );
         }
-        assert!(is_located(vector), "{id} has a locus or, for a result read, a member");
+        assert!(
+            is_located(vector),
+            "{id} has a locus or, for a result read, a member"
+        );
         if expected["code"] == "unsupported_operation" {
             assert!(
                 tracking.lines().any(|line| line.contains(id)
@@ -3145,12 +3204,17 @@ fn read_result_capabilities_have_one_primary_row_and_complete_pairs() {
 #[test]
 fn decided_evidence_rows_are_held_for_their_consumer() {
     let corpus = parsed(FIXTURE);
-    let root =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/conformance-corpus-v1/fixtures/inputs");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("proposals/conformance-corpus-v1/fixtures/inputs");
     for (capability, files) in [
         (
             "V1-EVID-001",
-            ["evid-001-positive.json", "evid-001-refusal.json", "evid-001-unresolved-cycle.json"].as_slice(),
+            [
+                "evid-001-positive.json",
+                "evid-001-refusal.json",
+                "evid-001-unresolved-cycle.json",
+            ]
+            .as_slice(),
         ),
         (
             "V1-EVID-006",
@@ -3164,7 +3228,11 @@ fn decided_evidence_rows_are_held_for_their_consumer() {
         ),
     ] {
         assert!(
-            corpus["vectors"].as_array().expect("vectors").iter().all(|v| v["capability_id"] != capability),
+            corpus["vectors"]
+                .as_array()
+                .expect("vectors")
+                .iter()
+                .all(|v| v["capability_id"] != capability),
             "{capability} has no vector"
         );
         let primary: Vec<_> = corpus["coverage"]["primary"]
@@ -3293,38 +3361,68 @@ fn protocol_lifecycle_and_capacity_vectors_have_complete_oracles() {
         let outcome = &vector["expected"]["value"];
         assert_eq!(outcome["format"], "filament-outcome/1", "{id}");
         assert_eq!(outcome["operation"], "analyze", "{id}");
-        assert_eq!(outcome.as_object().expect("whole outcome").len(), 10, "{id}");
+        assert_eq!(
+            outcome.as_object().expect("whole outcome").len(),
+            10,
+            "{id}"
+        );
         let items = outcome["items"].as_array().expect("one item");
         assert_eq!(items.len(), 1, "{id}");
         let item = &items[0];
         assert_eq!(item["record"]["result"], result, "{id}");
         let exploration = item["exploration"].as_object().expect("exploration");
         for count in ["states", "transitions", "automaton_states"] {
-            assert_eq!(exploration[count], "0", "{id} comparison placeholder for {count}");
+            assert_eq!(
+                exploration[count], "0",
+                "{id} comparison placeholder for {count}"
+            );
         }
-        assert!(item["request"]["temporal"]["subject"]["protocol"].is_object(), "{id}");
+        assert!(
+            item["request"]["temporal"]["subject"]["protocol"].is_object(),
+            "{id}"
+        );
         if result == "refuted" && id == "V1-PROT-012-refusal" {
             let counterexample = &item["counterexample"];
             assert_eq!(counterexample["kind"], "deadlock", "{id}");
-            assert_eq!(counterexample["blocked"][0]["cause"]["type"], "no-role-instance", "{id}");
+            assert_eq!(
+                counterexample["blocked"][0]["cause"]["type"], "no-role-instance",
+                "{id}"
+            );
             assert_eq!(counterexample["blocked"][0]["cause"]["role"], "w", "{id}");
-            assert_eq!(counterexample["blocked"][0]["rest"]["node"], "Main/Tx", "{id}");
+            assert_eq!(
+                counterexample["blocked"][0]["rest"]["node"], "Main/Tx",
+                "{id}"
+            );
             assert_eq!(item["replay"]["reproduced"], true, "{id}");
         }
         if result == "refuted" && id == "V1-PROT-013-refusal" {
             let counterexample = &item["counterexample"];
             assert_eq!(counterexample["kind"], "deadlock", "{id}");
-            assert_eq!(counterexample["blocked"][0]["cause"]["type"], "full-queue", "{id}");
-            assert_eq!(counterexample["blocked"][0]["cause"]["channel"], "P::ch", "{id}");
-            assert_eq!(counterexample["blocked"][0]["rest"]["node"], "Main/B", "{id}");
-            assert_eq!(counterexample["prefix"][0]["transition"]["node"], "Main/A", "{id}");
+            assert_eq!(
+                counterexample["blocked"][0]["cause"]["type"], "full-queue",
+                "{id}"
+            );
+            assert_eq!(
+                counterexample["blocked"][0]["cause"]["channel"], "P::ch",
+                "{id}"
+            );
+            assert_eq!(
+                counterexample["blocked"][0]["rest"]["node"], "Main/B",
+                "{id}"
+            );
+            assert_eq!(
+                counterexample["prefix"][0]["transition"]["node"], "Main/A",
+                "{id}"
+            );
             assert_eq!(item["replay"]["reproduced"], true, "{id}");
         }
     }
     let readme = include_str!("../proposals/conformance-corpus-v1/README.md");
     for capability in ["V1-PROT-012", "V1-PROT-013"] {
         assert!(
-            !readme.lines().any(|line| line.starts_with(&format!("| {capability} |"))),
+            !readme
+                .lines()
+                .any(|line| line.starts_with(&format!("| {capability} |"))),
             "{capability} is no longer listed as a gap"
         );
     }
@@ -3363,13 +3461,24 @@ fn protocol_loop_vectors_have_complete_oracles() {
         assert_eq!(item["request"]["temporal"]["item_kind"], kind);
         assert_loop_anchor(item);
         for count in ["states", "transitions", "automaton_states"] {
-            assert!(item["exploration"][count].as_str().is_some(), "{kind}/{count}");
+            assert!(
+                item["exploration"][count].as_str().is_some(),
+                "{kind}/{count}"
+            );
         }
     }
 
     for (id, item_kind, failure) in [
-        ("V1-PROT-014-termination-refuted", "loop-termination", "variant-did-not-decrease"),
-        ("V1-PROT-014-invariant-refuted", "loop-invariant", "invariant-false"),
+        (
+            "V1-PROT-014-termination-refuted",
+            "loop-termination",
+            "variant-did-not-decrease",
+        ),
+        (
+            "V1-PROT-014-invariant-refuted",
+            "loop-invariant",
+            "invariant-false",
+        ),
     ] {
         let outcome = &vector(id)["expected"]["value"];
         assert_eq!(outcome["category"], "violation", "{id}");
@@ -3377,13 +3486,19 @@ fn protocol_loop_vectors_have_complete_oracles() {
         assert_eq!(item["record"]["result"], "refuted", "{id}");
         assert_eq!(item["request"]["temporal"]["item_kind"], item_kind, "{id}");
         assert_loop_anchor(item);
-        assert_eq!(item["counterexample"]["loop_proof"]["failure"], failure, "{id}");
+        assert_eq!(
+            item["counterexample"]["loop_proof"]["failure"], failure,
+            "{id}"
+        );
         assert_eq!(item["replay"]["reproduced"], true, "{id}");
     }
 
     let incomplete = &vector("V1-PROT-014-incomplete")["expected"]["value"];
     assert_eq!(incomplete["category"], "incomplete");
-    for item in incomplete["items"].as_array().expect("both loop obligations") {
+    for item in incomplete["items"]
+        .as_array()
+        .expect("both loop obligations")
+    {
         assert_eq!(item["record"]["result"], "incomplete");
         assert_eq!(item["record"]["cause"]["limit"], "max_states");
         assert_eq!(item["request"]["temporal"]["limits"]["max_states"], 1);
@@ -3667,7 +3782,13 @@ fn recording_compensation_vectors_preserve_replay_and_definition_limit_wires() {
 /// Cohort-E source/package projections preserve the decided window and retry
 /// wires; captured full outcomes remain attached to the QSL-4329 evidence.
 #[test]
-#[trace("FR-059-AC-9", "FR-058-AC-11", "FR-059-AC-15", "FR-059-AC-18", "FR-059-AC-21")]
+#[trace(
+    "FR-059-AC-9",
+    "FR-058-AC-11",
+    "FR-059-AC-15",
+    "FR-059-AC-18",
+    "FR-059-AC-21"
+)]
 fn recording_window_and_retry_vectors_match_captured_projections() {
     let corpus = parsed(FIXTURE);
     let vectors = corpus["vectors"].as_array().expect("vectors are an array");
@@ -3919,7 +4040,10 @@ fn induction_and_empty_registry_vectors_assert_the_public_wire_contracts() {
     assert_eq!(domains[0]["domain"]["path"], json!([]));
     assert_eq!(domains[0]["domain"]["type"], "node");
     assert_eq!(domains[1]["kind"], "population");
-    assert_eq!(domains[1]["domain"]["member_type"]["package"], "test/counter");
+    assert_eq!(
+        domains[1]["domain"]["member_type"]["package"],
+        "test/counter"
+    );
     assert_eq!(
         domains[1]["domain"]["member_type"]["path"],
         json!(["model", "object_type", "ix://test/counter/Counter"])

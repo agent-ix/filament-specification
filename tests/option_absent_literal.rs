@@ -92,7 +92,10 @@ fn evaluate(case: &Value) -> Value {
 
 fn run(vectors: &Value, criterion: &str) -> usize {
     let mut ran = 0;
-    for case in vectors["evaluation_cases"].as_array().expect("evaluation_cases") {
+    for case in vectors["evaluation_cases"]
+        .as_array()
+        .expect("evaluation_cases")
+    {
         if case["criterion"] == criterion {
             assert_eq!(evaluate(case), case["expected"], "{}", case["name"]);
             ran += 1;
@@ -164,9 +167,18 @@ fn tc_188_vector_mutations_are_detected() {
             "\"tail\": [\"absent\", \"empty\"]",
         ),
         ("\"kind\": \"OptionalSlot\"", "\"kind\": \"Option\""),
-        ("\"key\": \"k2\", \"expected\": true", "\"key\": \"k2\", \"expected\": false"),
-        ("\"cond\": true, \"then\": \"absent\"", "\"cond\": false, \"then\": \"absent\""),
-        ("\"body\": \"x\", \"argument\": \"absent\", \"expected\": \"none\"", "\"body\": \"x\", \"argument\": \"absent\", \"expected\": {\"some\": 0}"),
+        (
+            "\"key\": \"k2\", \"expected\": true",
+            "\"key\": \"k2\", \"expected\": false",
+        ),
+        (
+            "\"cond\": true, \"then\": \"absent\"",
+            "\"cond\": false, \"then\": \"absent\"",
+        ),
+        (
+            "\"body\": \"x\", \"argument\": \"absent\", \"expected\": \"none\"",
+            "\"body\": \"x\", \"argument\": \"absent\", \"expected\": {\"some\": 0}",
+        ),
     ] {
         assert!(VECTORS.contains(from), "{from}");
         let mutated: Value = serde_json::from_str(&VECTORS.replacen(from, to, 1)).unwrap();

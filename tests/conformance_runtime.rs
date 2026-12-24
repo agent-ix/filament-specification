@@ -1017,7 +1017,10 @@ fn synthesis_refusal_vector_matches_its_packet_and_reaches_s5() {
     let diagnostic = &value["diagnostics"][0];
     assert_eq!(diagnostic["code"], "missing_declaration");
     assert_eq!(diagnostic["cause"], "missing-name");
-    assert_eq!(diagnostic["details"]["path"], "/request/synthesis/declaration");
+    assert_eq!(
+        diagnostic["details"]["path"],
+        "/request/synthesis/declaration"
+    );
 }
 
 #[test]

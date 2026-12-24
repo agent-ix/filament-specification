@@ -4,7 +4,7 @@
 //! Schema and fixture-data controls for the occurrence carrier.
 
 use ix_trace_rs::trace;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 #[path = "support/operand_slots.rs"]
 mod operand_slots;

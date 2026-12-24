@@ -3,13 +3,11 @@
 
 //! I04 checked-package V2 and complete-value qualification vectors.
 
+use filament_specification::{COMPLETE_VALUE_SELECTION_VECTORS, NATIVE_DIAGNOSTICS};
+use filament_verification_contracts::operation_catalog::CHECKED_OPERATION_CATALOG_V1;
 use ix_trace_rs::trace;
 use num_bigint::BigInt;
 use num_integer::Integer;
-use filament_specification::{
-    COMPLETE_VALUE_SELECTION_VECTORS, NATIVE_DIAGNOSTICS,
-};
-use filament_verification_contracts::operation_catalog::CHECKED_OPERATION_CATALOG_V1;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -65,7 +63,8 @@ const OPTION_VALUE_VECTORS: &str =
     include_str!("../proposals/checked-package-v2/option-value-vectors.json");
 const SELECTED_TIMED_SLOT_DOCUMENT: &str =
     include_str!("../proposals/checked-package-v2/domain-package-acme-timed-slots.json");
-const PROTOCOL_NODE_VECTORS: &str = include_str!("../proposals/checked-package-v2/fixtures/protocol-node-vectors.json");
+const PROTOCOL_NODE_VECTORS: &str =
+    include_str!("../proposals/checked-package-v2/fixtures/protocol-node-vectors.json");
 const POSITIVE_NOMINAL_IDENTITIES: &str =
     include_str!("../proposals/checked-package-v2/fixtures/positive-nominal-identities.json");
 const POSITIVE_CLAUSE_OPERATIONS: &str =
@@ -216,7 +215,8 @@ fn node_index_refusal(package: &Value) -> Option<String> {
                 if is_node_id(value)
                     && let Some(path) = value["path"].as_array()
                     && let Some((position, _)) = path.iter().enumerate().find(|(_, segment)| {
-                        index_segment(segment).is_some_and(|index| index.as_u64().is_none_or(|i| i >= count))
+                        index_segment(segment)
+                            .is_some_and(|index| index.as_u64().is_none_or(|i| i >= count))
                     })
                 {
                     return Some(format!("{pointer}/path/{position}/node"));
@@ -243,7 +243,9 @@ fn node_index_refusal(package: &Value) -> Option<String> {
         targets
             .iter()
             .find(|(_, target)| component[*target] == component[holder])
-            .map(|(position, _)| format!("/semantic_graph/nodes/{holder}/node_id/path/{position}/node"))
+            .map(|(position, _)| {
+                format!("/semantic_graph/nodes/{holder}/node_id/path/{position}/node")
+            })
     })
 }
 
@@ -260,7 +262,10 @@ fn own_path_edges(nodes: &[Value]) -> Vec<Vec<(usize, usize)>> {
                 .enumerate()
                 .filter_map(|(position, segment)| {
                     let index = index_segment(segment)?.as_u64()?;
-                    Some((position, usize::try_from(index).expect("an in-range index fits usize")))
+                    Some((
+                        position,
+                        usize::try_from(index).expect("an in-range index fits usize"),
+                    ))
                 })
                 .collect()
         })
@@ -272,8 +277,13 @@ fn own_path_edges(nodes: &[Value]) -> Vec<Vec<(usize, usize)>> {
 /// "same component" decides a cycle for a self-edge too.
 fn strongly_connected_components(edges: &[Vec<(usize, usize)>]) -> Vec<usize> {
     let count = edges.len();
-    let (mut index, mut low, mut component) = (vec![usize::MAX; count], vec![0; count], vec![usize::MAX; count]);
-    let (mut on_stack, mut stack, mut next, mut components) = (vec![false; count], Vec::new(), 0, 0);
+    let (mut index, mut low, mut component) = (
+        vec![usize::MAX; count],
+        vec![0; count],
+        vec![usize::MAX; count],
+    );
+    let (mut on_stack, mut stack, mut next, mut components) =
+        (vec![false; count], Vec::new(), 0, 0);
     for root in 0..count {
         if index[root] != usize::MAX {
             continue;
@@ -351,8 +361,11 @@ impl KeyInterner {
                     pending.pop();
                     continue;
                 }
-                let unresolved: Vec<usize> =
-                    edges[node].iter().map(|(_, target)| *target).filter(|target| keys[*target].is_none()).collect();
+                let unresolved: Vec<usize> = edges[node]
+                    .iter()
+                    .map(|(_, target)| *target)
+                    .filter(|target| keys[*target].is_none())
+                    .collect();
                 if !unresolved.is_empty() {
                     pending.extend(unresolved);
                     continue;
@@ -361,7 +374,9 @@ impl KeyInterner {
                 keys[node] = Some(self.key_of(&nodes[node]["node_id"], &keys));
             }
         }
-        keys.into_iter().map(|key| key.expect("every key is rebuilt")).collect()
+        keys.into_iter()
+            .map(|key| key.expect("every key is rebuilt"))
+            .collect()
     }
 
     /// The interned key of a `node_id` whose index segments name nodes whose
@@ -371,10 +386,14 @@ impl KeyInterner {
             .as_array()
             .expect("path")
             .iter()
-            .map(|segment| match index_segment(segment).and_then(Value::as_u64) {
-                Some(index) => KeySegment::Operand(keys[index as usize].expect("operand key is rebuilt")),
-                None => KeySegment::Text(segment.as_str().expect("string segment").to_owned()),
-            })
+            .map(
+                |segment| match index_segment(segment).and_then(Value::as_u64) {
+                    Some(index) => {
+                        KeySegment::Operand(keys[index as usize].expect("operand key is rebuilt"))
+                    }
+                    None => KeySegment::Text(segment.as_str().expect("string segment").to_owned()),
+                },
+            )
             .collect();
         self.intern((
             node_id["package"].as_str().expect("package").to_owned(),
@@ -404,18 +423,30 @@ fn structural(value: &Value, nodes: &[Value]) -> Value {
                 if let Some(path) = value["path"].as_array() {
                     out["path"] = path
                         .iter()
-                        .map(|segment| match index_segment(segment).and_then(Value::as_u64) {
-                            Some(index) if (index as usize) < nodes.len() => node_key(index as usize, nodes, memo),
-                            _ => segment.clone(),
-                        })
+                        .map(
+                            |segment| match index_segment(segment).and_then(Value::as_u64) {
+                                Some(index) if (index as usize) < nodes.len() => {
+                                    node_key(index as usize, nodes, memo)
+                                }
+                                _ => segment.clone(),
+                            },
+                        )
                         .collect();
                 }
                 Value::Object(out)
             }
             Value::Object(members) => Value::Object(
-                members.iter().map(|(key, member)| (key.clone(), rebuild(member, nodes, memo))).collect(),
+                members
+                    .iter()
+                    .map(|(key, member)| (key.clone(), rebuild(member, nodes, memo)))
+                    .collect(),
             ),
-            Value::Array(items) => Value::Array(items.iter().map(|item| rebuild(item, nodes, memo)).collect()),
+            Value::Array(items) => Value::Array(
+                items
+                    .iter()
+                    .map(|item| rebuild(item, nodes, memo))
+                    .collect(),
+            ),
             other => other.clone(),
         }
     }
@@ -424,7 +455,10 @@ fn structural(value: &Value, nodes: &[Value]) -> Value {
 
 /// A package with every node id in it rebuilt to its nested structural key.
 fn structural_package(package: &Value) -> Value {
-    let nodes = package["semantic_graph"]["nodes"].as_array().cloned().unwrap_or_default();
+    let nodes = package["semantic_graph"]["nodes"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
     structural(package, &nodes)
 }
 
@@ -442,16 +476,23 @@ fn wire_package(package: &Value) -> Value {
                         .map(|segment| match segment {
                             Value::String(_) => segment.clone(),
                             // An operand that is no graph node (a dangling id) stays as written.
-                            operand => index.get(&operand.to_string()).map_or_else(|| operand.clone(), |at| json!({"node": at})),
+                            operand => index
+                                .get(&operand.to_string())
+                                .map_or_else(|| operand.clone(), |at| json!({"node": at})),
                         })
                         .collect();
                 }
                 Value::Object(out)
             }
-            Value::Object(members) => {
-                Value::Object(members.iter().map(|(key, member)| (key.clone(), write(member, index))).collect())
+            Value::Object(members) => Value::Object(
+                members
+                    .iter()
+                    .map(|(key, member)| (key.clone(), write(member, index)))
+                    .collect(),
+            ),
+            Value::Array(items) => {
+                Value::Array(items.iter().map(|item| write(item, index)).collect())
             }
-            Value::Array(items) => Value::Array(items.iter().map(|item| write(item, index)).collect()),
             other => other.clone(),
         }
     }
@@ -823,11 +864,23 @@ fn checked_term_data_validates_population_and_selected_function_row_shapes() {
             "/clause_population_domains/0/occurrence/role",
             json!("expression"),
         ),
-        ("/clause_population_domains/0/domains/0/maximum", json!("02")),
-        ("/clause_population_domains/0/domains/0/maximum", json!("-1")),
-        ("/clause_population_domains/0/domains/0/maximum", json!("2.0")),
+        (
+            "/clause_population_domains/0/domains/0/maximum",
+            json!("02"),
+        ),
+        (
+            "/clause_population_domains/0/domains/0/maximum",
+            json!("-1"),
+        ),
+        (
+            "/clause_population_domains/0/domains/0/maximum",
+            json!("2.0"),
+        ),
         ("/clause_population_domains/0/domains/0/maximum", json!(2)),
-        ("/clause_population_domains/0/domains/1/maximum", json!("null")),
+        (
+            "/clause_population_domains/0/domains/1/maximum",
+            json!("null"),
+        ),
         ("/selected_function_names/0/name", json!("")),
         ("/selected_function_names/0/name", Value::Null),
         ("/selected_function_names/0/name", json!({"name": "body"})),
@@ -869,7 +922,10 @@ fn application_terms(term: &Value) -> Vec<&Value> {
 fn is_application_node(node: &Value) -> bool {
     !application_terms(&node["body"]).is_empty()
         || (node["node_tag"] == "value"
-            && matches!(node["semantic_form"].as_str(), Some("union_value" | "option_value")))
+            && matches!(
+                node["semantic_form"].as_str(),
+                Some("union_value" | "option_value")
+            ))
 }
 
 /// Exact dependency list of an application-bearing node: every reference
@@ -1130,7 +1186,10 @@ fn literal_value_is_canonical(literal: &Value) -> bool {
         Some("decimal") => value.is_some_and(decimal_literal_is_canonical),
         Some(kind @ ("float32_bits" | "float64_bits")) => value.is_some_and(|text| {
             let digits = if kind == "float32_bits" { 8 } else { 16 };
-            text.len() == digits && text.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            text.len() == digits
+                && text
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
         }),
         _ => true,
     }
@@ -1157,7 +1216,10 @@ fn decimal_literal_is_canonical(text: &str) -> bool {
     if fraction.is_some_and(|part| !all_digits(part)) {
         return false;
     }
-    let zero = integer.bytes().chain(fraction.unwrap_or("").bytes()).all(|b| b == b'0');
+    let zero = integer
+        .bytes()
+        .chain(fraction.unwrap_or("").bytes())
+        .all(|b| b == b'0');
     !(negative && zero)
 }
 
@@ -1457,10 +1519,9 @@ impl<'a> OperationOracle<'a> {
         if node["node_tag"] != "value" || node["semantic_form"] != "union_value" {
             return None;
         }
-        self.node(&node["semantic_type"])
-            .filter(|declared| {
-                declared["node_tag"] == "model" && declared["semantic_form"] == "variant_type"
-            })?;
+        self.node(&node["semantic_type"]).filter(|declared| {
+            declared["node_tag"] == "model" && declared["semantic_form"] == "variant_type"
+        })?;
         let fits = || {
             let members = self.union_members(&node["semantic_type"])?;
             let [binding] = node["body"]["members"].as_array()?.as_slice() else {
@@ -1484,7 +1545,10 @@ impl<'a> OperationOracle<'a> {
     /// FR-322 present-option reader join: `semantic_type` is exactly an
     /// option node and its one `value` reference names a checked value of the
     /// option's element type. The locus is the first member that fails.
-    fn option_value_refusal(&self, node: &Value) -> Option<(&'static str, Option<&'static str>, &'static str)> {
+    fn option_value_refusal(
+        &self,
+        node: &Value,
+    ) -> Option<(&'static str, Option<&'static str>, &'static str)> {
         if node["node_tag"] != "value" || node["semantic_form"] != "option_value" {
             return None;
         }
@@ -1505,8 +1569,11 @@ impl<'a> OperationOracle<'a> {
             return Some(("ill_typed", Some("type-mismatch"), "body/members/0/value"));
         }
         let payload_type = self.descriptor(payload)?.ty?;
-        (!self.same_type(&payload_type, element_type))
-            .then_some(("ill_typed", Some("type-mismatch"), "body/members/0/value"))
+        (!self.same_type(&payload_type, element_type)).then_some((
+            "ill_typed",
+            Some("type-mismatch"),
+            "body/members/0/value",
+        ))
     }
 
     /// FR-322 "Strict reader" enum member join over a `model`/`variant_type`:
@@ -1524,7 +1591,9 @@ impl<'a> OperationOracle<'a> {
             return false;
         };
         cases.iter().any(|(_, payload)| payload.is_some())
-            || !cases.iter().any(|(name, _)| node["body"]["value"] == name.as_str())
+            || !cases
+                .iter()
+                .any(|(name, _)| node["body"]["value"] == name.as_str())
     }
 
     fn typed(&self, id: &Value) -> Option<Descriptor> {
@@ -1830,7 +1899,8 @@ impl<'a> OperationOracle<'a> {
             .and_then(|fields| fields.iter().find(|field| field["name"] == member["name"]));
         Some((|| {
             let field = field?;
-            let single = field["multiplicity"]["lower"] == "1" && field["multiplicity"]["upper"] == "1";
+            let single =
+                field["multiplicity"]["lower"] == "1" && field["multiplicity"]["upper"] == "1";
             if field["presence"] != "required" || !single {
                 return None;
             }
@@ -2670,7 +2740,8 @@ const TEMPORAL_PROFILES: [&[u8]; 3] = [
 ];
 const PROTOCOL_FINITE: &[u8] =
     include_bytes!("../proposals/filament-v1/definitions/protocol-finite.md");
-const TEMPORAL_COMMON: &str = include_str!("../proposals/filament-v1/definitions/temporal-common.md");
+const TEMPORAL_COMMON: &str =
+    include_str!("../proposals/filament-v1/definitions/temporal-common.md");
 
 /// Items of an English list `a, b and c` between `start` and `end` in a text
 /// whose line breaks are read as spaces, spelled with underscores.
@@ -2729,7 +2800,12 @@ fn protocol_operators() -> Vec<String> {
         .as_array()
         .expect("protocol operator vectors are an array")
         .iter()
-        .map(|entry| entry["operator"].as_str().expect("operator is text").to_owned())
+        .map(|entry| {
+            entry["operator"]
+                .as_str()
+                .expect("operator is text")
+                .to_owned()
+        })
         .collect()
 }
 
@@ -2776,8 +2852,10 @@ fn tc_946_k14_a_cycle_of_declared_nodes_keeps_each_declaration_path() {
             node["name"]
         );
     }
-    let paths: std::collections::BTreeSet<String> =
-        nodes.iter().map(|node| node["node_id"]["path"].to_string()).collect();
+    let paths: std::collections::BTreeSet<String> = nodes
+        .iter()
+        .map(|node| node["node_id"]["path"].to_string())
+        .collect();
     assert_eq!(paths.len(), nodes.len(), "the members' paths are distinct");
 }
 
@@ -3057,7 +3135,10 @@ fn protocol_node_vectors_match_the_schema_argument_layouts() {
             rule["then"]["properties"]["arguments"]["minItems"],
             names.len() - optional
         );
-        assert_eq!(rule["then"]["properties"]["arguments"]["maxItems"], names.len());
+        assert_eq!(
+            rule["then"]["properties"]["arguments"]["maxItems"],
+            names.len()
+        );
     }
 }
 
@@ -3262,7 +3343,13 @@ fn std_539_nested_repeat_rule_model_agrees_with_the_vectors() {
     // (vector id, text the vector's Edit holds, the outer body, outer
     // admitted, work units).
     let mut cases: Vec<(&str, &str, Ctl, bool, u32)> = vec![
-        ("R13", "guard is `true`, no `maximum`", simple(Const(true), &[], None), true, 1),
+        (
+            "R13",
+            "guard is `true`, no `maximum`",
+            simple(Const(true), &[], None),
+            true,
+            1,
+        ),
         (
             "R14",
             "`a or not a or b or not b`",
@@ -3270,7 +3357,13 @@ fn std_539_nested_repeat_rule_model_agrees_with_the_vectors() {
             true,
             4,
         ),
-        ("R15", "guard is `true`;", simple(Const(true), &[], Some(0)), false, 1),
+        (
+            "R15",
+            "guard is `true`;",
+            simple(Const(true), &[], Some(0)),
+            false,
+            1,
+        ),
         (
             "R15",
             "`a or not a`",
@@ -3338,7 +3431,13 @@ fn std_539_nested_repeat_rule_model_agrees_with_the_vectors() {
             false,
             7,
         ),
-        ("R23", "reference` to a Boolean", simple(Const(true), &[], None), true, 1),
+        (
+            "R23",
+            "reference` to a Boolean",
+            simple(Const(true), &[], None),
+            true,
+            1,
+        ),
         (
             "R23",
             "`a or true`",
@@ -3346,7 +3445,13 @@ fn std_539_nested_repeat_rule_model_agrees_with_the_vectors() {
             true,
             2,
         ),
-        ("R24", "`repeat max 1`", simple(Const(true), &[], Some(1)), true, 1),
+        (
+            "R24",
+            "`repeat max 1`",
+            simple(Const(true), &[], Some(1)),
+            true,
+            1,
+        ),
     ];
     for (guard, name, visible, units) in [
         (Atom("a"), "`a`;", ["a", "b"], 1),
@@ -3356,7 +3461,13 @@ fn std_539_nested_repeat_rule_model_agrees_with_the_vectors() {
         (Or(a(), b()), "`a or b`", ["a", "b"], 1),
     ] {
         for maximum in [None, Some(1)] {
-            cases.push(("R16", name, simple(guard.clone(), &visible, maximum), false, units));
+            cases.push((
+                "R16",
+                name,
+                simple(guard.clone(), &visible, maximum),
+                false,
+                units,
+            ));
         }
     }
     // R17: a nested repeat beside a step, in either order, whatever its guard.
@@ -3397,27 +3508,45 @@ fn std_539_nested_repeat_rule_model_agrees_with_the_vectors() {
     for (name, rule) in [
         (
             "maximum 0 contributes",
-            NestedRule { maximum_zero_blocks: false, ..NESTED_RULE },
+            NestedRule {
+                maximum_zero_blocks: false,
+                ..NESTED_RULE
+            },
         ),
         (
             "search does not stop",
-            NestedRule { stop_at_first_false: false, ..NESTED_RULE },
+            NestedRule {
+                stop_at_first_false: false,
+                ..NESTED_RULE
+            },
         ),
         (
             "guard is not read",
-            NestedRule { reads_guard: false, ..NESTED_RULE },
+            NestedRule {
+                reads_guard: false,
+                ..NESTED_RULE
+            },
         ),
         (
             "exhausted counted",
-            NestedRule { exhausted_uncounted: false, ..NESTED_RULE },
+            NestedRule {
+                exhausted_uncounted: false,
+                ..NESTED_RULE
+            },
         ),
         (
             "constants are atoms",
-            NestedRule { constants_are_constants: false, ..NESTED_RULE },
+            NestedRule {
+                constants_are_constants: false,
+                ..NESTED_RULE
+            },
         ),
         (
             "atom order reversed",
-            NestedRule { listed_order: false, ..NESTED_RULE },
+            NestedRule {
+                listed_order: false,
+                ..NESTED_RULE
+            },
         ),
     ] {
         assert!(
@@ -3705,15 +3834,16 @@ fn derived_shape_semantic_refusal(nodes: &[Value]) -> Option<&Value> {
                     let valid_root = unit_target["node_tag"] == "scalar_type"
                         && unit_target["semantic_form"] == "unit"
                         && (unit_target["semantic_type"] == unit_target["node_id"]
-                            || unit_target["dependencies"] == json!([unit_target["semantic_type"]]));
+                            || unit_target["dependencies"]
+                                == json!([unit_target["semantic_type"]]));
                     let valid_exponent = exponent.is_some_and(|member| {
                         member["value"]["term"] == "literal"
                             && member["value"]["value_kind"] == "integer"
                             && integer(&member["value"]["value"])
                                 .is_some_and(|value| value != BigInt::from(0))
                     });
-                    let ordered = previous
-                        .is_none_or(|last: &Value| node_id_order(last, unit_id).is_lt());
+                    let ordered =
+                        previous.is_none_or(|last: &Value| node_id_order(last, unit_id).is_lt());
                     previous = Some(unit_id);
                     !valid_root || !valid_exponent || !ordered
                 })
@@ -3738,14 +3868,13 @@ fn derived_shape_semantic_refusal(nodes: &[Value]) -> Option<&Value> {
 /// whether source-declared in this package or resolved through a `ModelOwner`.
 fn is_model_reference_target(node: &Value) -> bool {
     matches!(
-            (node["node_tag"].as_str(), node["semantic_form"].as_str()),
-            (
-                Some("model"),
-                Some("object_type" | "process" | "state_machine" | "systems_interface")
-            ) | (Some("relation"), Some("relationship"))
-        )
-        && ((node.get("declaration").is_some() && node["owner"]["kind"] == "source")
-            || (node.get("declaration").is_none() && node["owner"]["kind"] == "model"))
+        (node["node_tag"].as_str(), node["semantic_form"].as_str()),
+        (
+            Some("model"),
+            Some("object_type" | "process" | "state_machine" | "systems_interface")
+        ) | (Some("relation"), Some("relationship"))
+    ) && ((node.get("declaration").is_some() && node["owner"]["kind"] == "source")
+        || (node.get("declaration").is_none() && node["owner"]["kind"] == "model"))
 }
 
 /// FR-322's derived-shape key stage, owner join: every owner-bearing node,
@@ -3958,16 +4087,26 @@ fn shape_stages_refusal(package: &Value, nodes: &[Value]) -> Result<(), ReadRefu
 /// `dimension`, `unit` or `dimension_equivalence` are exempt (its
 /// `semantic_type` is not). Returns the locus of the first such edge.
 fn edge_existence_refusal(nodes: &[Value]) -> Option<String> {
-    let known: BTreeSet<String> = nodes.iter().map(|node| node["node_id"].to_string()).collect();
+    let known: BTreeSet<String> = nodes
+        .iter()
+        .map(|node| node["node_id"].to_string())
+        .collect();
     for (n, node) in nodes.iter().enumerate() {
         let tag = node["node_tag"].as_str().unwrap_or("");
         if !matches!(
             tag,
-            "scalar_type" | "composite_type" | "bounded_domain" | "value" | "expression" | "function" | "model"
+            "scalar_type"
+                | "composite_type"
+                | "bounded_domain"
+                | "value"
+                | "expression"
+                | "function"
+                | "model"
         ) {
             continue;
         }
-        if is_node_id(&node["semantic_type"]) && !known.contains(&node["semantic_type"].to_string()) {
+        if is_node_id(&node["semantic_type"]) && !known.contains(&node["semantic_type"].to_string())
+        {
             return Some(format!("/semantic_graph/nodes/{n}/semantic_type"));
         }
         let exempt = tag == "scalar_type"
@@ -3978,7 +4117,12 @@ fn edge_existence_refusal(nodes: &[Value]) -> Option<String> {
         if exempt {
             continue;
         }
-        for (i, dependency) in node["dependencies"].as_array().into_iter().flatten().enumerate() {
+        for (i, dependency) in node["dependencies"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .enumerate()
+        {
             if is_node_id(dependency) && !known.contains(&dependency.to_string()) {
                 return Some(format!("/semantic_graph/nodes/{n}/dependencies/{i}"));
             }
@@ -3994,12 +4138,22 @@ fn edge_existence_refusal(nodes: &[Value]) -> Option<String> {
 /// examined in `source_map` order and the first that fails refuses
 /// `invalid_package`/`invalid-value` at `/source_map/{i}`; a node with no entry
 /// refuses at `/source_map` only when every entry passes.
-fn model_declaration_occurrence_refusal(package: &Value, nodes: &[Value]) -> Result<(), ReadRefusal> {
+fn model_declaration_occurrence_refusal(
+    package: &Value,
+    nodes: &[Value],
+) -> Result<(), ReadRefusal> {
     let is_model_declaration = |node: &Value| {
-        node["owner"]["kind"] == "model" && matches!(node["node_tag"].as_str(), Some("model" | "relation"))
+        node["owner"]["kind"] == "model"
+            && matches!(node["node_tag"].as_str(), Some("model" | "relation"))
     };
-    let models = nodes.iter().filter(|node| is_model_declaration(node)).collect::<Vec<_>>();
-    let entries = package["source_map"].as_array().map(Vec::as_slice).unwrap_or_default();
+    let models = nodes
+        .iter()
+        .filter(|node| is_model_declaration(node))
+        .collect::<Vec<_>>();
+    let entries = package["source_map"]
+        .as_array()
+        .map(Vec::as_slice)
+        .unwrap_or_default();
     let root_regions = |identity: &Value| {
         entries
             .iter()
@@ -4014,7 +4168,10 @@ fn model_declaration_occurrence_refusal(package: &Value, nodes: &[Value]) -> Res
     };
     let mut located = BTreeSet::new();
     for (index, entry) in entries.iter().enumerate() {
-        let Some(node) = models.iter().find(|node| node["node_id"] == entry["node_id"]) else {
+        let Some(node) = models
+            .iter()
+            .find(|node| node["node_id"] == entry["node_id"])
+        else {
             continue;
         };
         let admitted = entry["role"] == "generated"
@@ -4022,10 +4179,15 @@ fn model_declaration_occurrence_refusal(package: &Value, nodes: &[Value]) -> Res
             && located.insert(entry["node_id"].to_string())
             && root_regions(&node["owner"]["identity"]) == Some(&entry["regions"]);
         if !admitted {
-            return Err(ReadRefusal::InvalidOwnerValue(format!("/source_map/{index}")));
+            return Err(ReadRefusal::InvalidOwnerValue(format!(
+                "/source_map/{index}"
+            )));
         }
     }
-    if models.iter().any(|node| !located.contains(&node["node_id"].to_string())) {
+    if models
+        .iter()
+        .any(|node| !located.contains(&node["node_id"].to_string()))
+    {
         return Err(ReadRefusal::InvalidOwnerValue("/source_map".to_owned()));
     }
     Ok(())
@@ -4053,7 +4215,9 @@ impl ReadRefusal {
             Self::Frame(refusal, id) => Self::Frame(refusal, wire(id)),
             Self::State(refusal, id) => Self::State(refusal, wire(id)),
             Self::Abstraction(id) => Self::Abstraction(wire(id)),
-            Self::OptionValue(code, cause, id, member) => Self::OptionValue(code, cause, wire(id), member),
+            Self::OptionValue(code, cause, id, member) => {
+                Self::OptionValue(code, cause, wire(id), member)
+            }
             other @ (Self::PopulationRecord(_)
             | Self::EdgeExistence(_)
             | Self::InvalidOwnerValue(_)
@@ -4073,9 +4237,12 @@ fn read_package_semantics_with(
     // FR-322 "Rebuilding the key": every check runs on structural keys, and a
     // refusal names its node by the package's own wire id.
     let package = structural_package(package);
-    let supplied: Vec<(String, Value)> =
-        supplied.iter().map(|(identity, dependency)| (identity.clone(), structural_package(dependency))).collect();
-    read_structural_package_semantics(&package, catalog, &supplied).map_err(|refusal| refusal.into_wire(&package))
+    let supplied: Vec<(String, Value)> = supplied
+        .iter()
+        .map(|(identity, dependency)| (identity.clone(), structural_package(dependency)))
+        .collect();
+    read_structural_package_semantics(&package, catalog, &supplied)
+        .map_err(|refusal| refusal.into_wire(&package))
 }
 
 fn read_structural_package_semantics(
@@ -4513,7 +4680,9 @@ fn frame_entries(
         .flatten()
         .filter_map(|entry| match group {
             FrameGroup::Modifies => {
-                let id = OrderedId(is_node_id(&entry["declaration"]).then(|| entry["declaration"].clone())?);
+                let id = OrderedId(
+                    is_node_id(&entry["declaration"]).then(|| entry["declaration"].clone())?,
+                );
                 match entry["kind"].as_str()? {
                     // The scope enters the order key, `every-object` first.
                     "field" => Some((
@@ -4522,9 +4691,7 @@ fn frame_entries(
                         FrameEntryKind::Field,
                         u8::from(entry["scope"] == "receiver"),
                     )),
-                    "relationship" => {
-                        Some((id, String::new(), FrameEntryKind::Relationship, 0))
-                    }
+                    "relationship" => Some((id, String::new(), FrameEntryKind::Relationship, 0)),
                     _ => None,
                 }
             }
@@ -5916,7 +6083,9 @@ fn tc_233_frame_mutations_refuse_through_the_full_reader_with_their_recorded_cau
     let mut distinct = BTreeSet::new();
     for mutation in mutations {
         let mut body = mutation.clone();
-        body.as_object_mut().expect("vector is an object").remove("name");
+        body.as_object_mut()
+            .expect("vector is an object")
+            .remove("name");
         assert!(
             distinct.insert(body.to_string()),
             "{}: no two vectors may differ only by name",
@@ -6148,7 +6317,9 @@ fn append_structural_node(package: &mut Value, mut node: Value) {
 /// to a fixture takes one `generated` ordinal-zero `source_map` entry carrying
 /// its identity's `model_root` regions, as every published one does.
 fn locate_model_declaration(package: &mut Value, node: &Value) {
-    if node["owner"]["kind"] != "model" || !matches!(node["node_tag"].as_str(), Some("model" | "relation")) {
+    if node["owner"]["kind"] != "model"
+        || !matches!(node["node_tag"].as_str(), Some("model" | "relation"))
+    {
         return;
     }
     let root = json!({"package": node["owner"]["identity"], "path": ["model", "model_root"], "ordinal": 0});
@@ -6275,7 +6446,10 @@ fn model_correspondence_uses_a_closed_type_table_body() {
             "value": "7"
         }]
     });
-    assert!(!validator.is_valid(&old_body), "old repeated-type body is refused");
+    assert!(
+        !validator.is_valid(&old_body),
+        "old repeated-type body is refused"
+    );
     let mut old_correspondence = correspondence;
     old_correspondence["body"] = old_body.clone();
     assert!(
@@ -6289,7 +6463,10 @@ fn model_correspondence_uses_a_closed_type_table_body() {
 
     let mut duplicate_type = body.clone();
     duplicate_type["literal_types"] = json!([type_ref, type_ref]);
-    assert!(!validator.is_valid(&duplicate_type), "type table entries are unique");
+    assert!(
+        !validator.is_valid(&duplicate_type),
+        "type table entries are unique"
+    );
 
     let mut extra_member_field = body.clone();
     extra_member_field["members"][0]["type"] = type_ref;
@@ -6383,10 +6560,7 @@ fn dependency_call_outcome(package: &Value, result: Result<(), ReadRefusal>) -> 
             // not a fixed spelling, so a graph-shape refusal for another
             // reason does not match a dependency-list vector.
             let member = application_node_shape_locus(&package["semantic_graph"]["nodes"][index])
-                .map_or_else(
-                    || "/unclassified".to_owned(),
-                    |member| member.to_owned(),
-                );
+                .map_or_else(|| "/unclassified".to_owned(), |member| member.to_owned());
             (
                 "refused:invalid_semantic_graph".to_owned(),
                 json!(format!("/semantic_graph/nodes/{index}{member}")),
@@ -6450,8 +6624,7 @@ fn tc_233_a_dependency_call_is_admitted_and_its_mutations_refuse_at_their_loci()
     assert_eq!(callee["package"], library["name"]);
     assert_eq!(callee["node"], function["node_id"]);
     assert_eq!(
-        call["body"]["result_type"]["path"],
-        function["semantic_type"]["path"],
+        call["body"]["result_type"]["path"], function["semantic_type"]["path"],
         "the call's result is the function's declared result type"
     );
     assert_eq!(
@@ -6478,8 +6651,11 @@ fn tc_233_a_dependency_call_is_admitted_and_its_mutations_refuse_at_their_loci()
     assert_eq!(mutations.len(), 11);
     for mutation in mutations {
         let id = mutation["id"].as_str().expect("mutation id");
-        let candidate =
-            operand_slots::patched(&base, mutation["patch"].as_array().expect("patch"), apply_authored_patch);
+        let candidate = operand_slots::patched(
+            &base,
+            mutation["patch"].as_array().expect("patch"),
+            apply_authored_patch,
+        );
         let errors: Vec<String> = v2
             .iter_errors(&candidate)
             .map(|error| format!("{error} at {}", error.instance_path()))
@@ -6551,8 +6727,7 @@ fn tc_233_package_selection_vectors_admit_exact_conditional_and_alternative_prof
 /// Replace one application-bearing node of a package and recompute its exact
 /// dependencies.
 fn replace_application_node(package: &mut Value, index: usize, mut node: Value) {
-    node["dependencies"] =
-        Value::Array(application_dependencies(&node["body"]));
+    node["dependencies"] = Value::Array(application_dependencies(&node["body"]));
     package["semantic_graph"]["nodes"][index] = node;
 }
 
@@ -6812,12 +6987,32 @@ fn tc_233_operation_catalog_is_closed_and_bound_to_the_schema() {
                 json!(["text_profile"])
             };
             assert_eq!(entry(identity)["laws"], expected_laws, "{identity} laws");
-            assert_eq!(entry(identity)["member"], "type_argument", "{identity} member");
-            assert_eq!(entry(identity)["constraints"][0]["kind"], "member_family", "{identity} target family constraint");
-            assert_ne!(entry(identity)["mode"], json!("text_profile"), "{identity} takes no text_profile mode");
+            assert_eq!(
+                entry(identity)["member"],
+                "type_argument",
+                "{identity} member"
+            );
+            assert_eq!(
+                entry(identity)["constraints"][0]["kind"],
+                "member_family",
+                "{identity} target family constraint"
+            );
+            assert_ne!(
+                entry(identity)["mode"],
+                json!("text_profile"),
+                "{identity} takes no text_profile mode"
+            );
         } else if family == "text" {
-            assert_eq!(entry(identity)["laws"], json!(["text_profile"]), "{identity} laws");
-            assert_eq!(entry(identity)["mode"], json!("text_profile"), "{identity} mode");
+            assert_eq!(
+                entry(identity)["laws"],
+                json!(["text_profile"]),
+                "{identity} laws"
+            );
+            assert_eq!(
+                entry(identity)["mode"],
+                json!("text_profile"),
+                "{identity} mode"
+            );
         }
     }
     for identity in [
@@ -6845,8 +7040,14 @@ fn tc_233_operation_catalog_is_closed_and_bound_to_the_schema() {
         entry("filament.op.model.reaches")["member"],
         json!("relationship_end")
     );
-    assert_eq!(entry("filament.op.record.project")["member"], json!("field"));
-    assert_eq!(entry("filament.op.tuple.project")["member"], json!("position"));
+    assert_eq!(
+        entry("filament.op.record.project")["member"],
+        json!("field")
+    );
+    assert_eq!(
+        entry("filament.op.tuple.project")["member"],
+        json!("position")
+    );
     assert_eq!(
         entry("filament.op.structural.eq")["leaves"],
         json!("operand:0")
@@ -7184,10 +7385,7 @@ fn published_v2_packages() -> [(&'static str, Value); 7] {
             "recursive-records",
             parsed_fixture(POSITIVE_RECURSIVE_RECORDS),
         ),
-        (
-            "extension-nodes",
-            parsed_fixture(POSITIVE_EXTENSION_NODES),
-        ),
+        ("extension-nodes", parsed_fixture(POSITIVE_EXTENSION_NODES)),
     ]
 }
 
@@ -7597,8 +7795,7 @@ fn tc_233_state_step_joins_anchors_then_clauses_with_their_recorded_cause() {
     let catalog = parsed_fixture(OPERATION_CATALOG);
     let package = parsed_fixture(POSITIVE_CLAUSE_OPERATIONS);
     assert_eq!(package_state_refusal(&package), Ok(()));
-    let reference =
-        |b: &str| json!({"term": "reference", "target": clause_node_id(b)});
+    let reference = |b: &str| json!({"term": "reference", "target": clause_node_id(b)});
     let expect = |candidate: &Value, refusal: StateRefusal, locus: Value, why: &str| {
         match read_package_semantics(candidate, &catalog) {
             Err(ReadRefusal::State(actual, actual_locus)) => {
@@ -7812,8 +8009,7 @@ fn tc_233_a_state_constraint_is_checked_as_an_invariant() {
     let catalog = parsed_fixture(OPERATION_CATALOG);
     let schema = jsonschema::validator_for(&parsed_fixture(SCHEMA)).expect("I04 schema is valid");
     let package = parsed_fixture(POSITIVE_CLAUSE_OPERATIONS);
-    let reference =
-        |b: &str| json!({"term": "reference", "target": clause_node_id(b)});
+    let reference = |b: &str| json!({"term": "reference", "target": clause_node_id(b)});
     let to_constraint = |body: &mut Value| {
         body["operation"]["member"]["clause"] = json!("constraint");
     };
@@ -7839,10 +8035,7 @@ fn tc_233_a_state_constraint_is_checked_as_an_invariant() {
     match read(&wrong) {
         (Err(ReadRefusal::State(refusal, locus)), _) => {
             assert_eq!(refusal, StateRefusal::MalformedDeclaration);
-            assert_eq!(
-                locus,
-                clause_node_id("anchor")
-            );
+            assert_eq!(locus, clause_node_id("anchor"));
         }
         other => panic!(
             "a constraint anchored at an operation anchor refuses: {:?}",
@@ -8146,7 +8339,10 @@ fn tc_233_state_clause_is_a_catalogued_operation_the_schemas_enumerate() {
 #[test]
 fn imported_operation_clause_membership_has_a_closed_unsigned_position() {
     let schema = parsed_fixture(SCHEMA);
-    assert_eq!(schema["$defs"]["ImportedOperationClause"]["properties"]["position"]["maximum"].as_u64(), Some(u64::MAX));
+    assert_eq!(
+        schema["$defs"]["ImportedOperationClause"]["properties"]["position"]["maximum"].as_u64(),
+        Some(u64::MAX)
+    );
     let member_schema = schema_for_def(&schema, "OperationMember");
     let body_schema = schema_for_def(&schema, "StateClauseBody");
     let package = parsed_fixture(POSITIVE_CLAUSE_OPERATIONS);
@@ -8155,7 +8351,10 @@ fn imported_operation_clause_membership_has_a_closed_unsigned_position() {
     for position in [0, 1, u64::MAX] {
         let mut body = original.clone();
         body["operation"]["member"]["imported_operation"] = json!({"position": position});
-        assert!(body_schema.is_valid(&body), "valid imported position {position}");
+        assert!(
+            body_schema.is_valid(&body),
+            "valid imported position {position}"
+        );
         assert!(member_schema.is_valid(&body["operation"]["member"]));
     }
     for membership in [
@@ -8169,10 +8368,16 @@ fn imported_operation_clause_membership_has_a_closed_unsigned_position() {
     ] {
         let mut body = original.clone();
         body["operation"]["member"]["imported_operation"] = membership.clone();
-        assert!(!body_schema.is_valid(&body), "malformed membership {membership}");
+        assert!(
+            !body_schema.is_valid(&body),
+            "malformed membership {membership}"
+        );
         assert!(!member_schema.is_valid(&body["operation"]["member"]));
     }
-    assert!(body_schema.is_valid(&original), "ordinary clauses retain their existing shape");
+    assert!(
+        body_schema.is_valid(&original),
+        "ordinary clauses retain their existing shape"
+    );
 }
 
 /// The node in `package` whose `node_tag` and `semantic_form` are given.
@@ -8254,7 +8459,10 @@ fn tc_395_malformed_union_bodies_fail_the_published_schema() {
 
 /// A Leaf term of FR-322's body grammar.
 fn is_leaf_term(term: &Value) -> bool {
-    matches!(term["term"].as_str(), Some("literal" | "reference" | "dependency_reference"))
+    matches!(
+        term["term"].as_str(),
+        Some("literal" | "reference" | "dependency_reference")
+    )
 }
 
 /// A Group term: an `aggregate` whose members are each a Leaf or a `binding`
@@ -8286,9 +8494,7 @@ fn is_member_term(term: &Value) -> bool {
     is_leaf_term(term)
         || is_group_term(term)
         || (term["term"] == "binding"
-            && (is_leaf_term(value)
-                || is_group_term(value)
-                || is_tuple_term(value)))
+            && (is_leaf_term(value) || is_group_term(value) || is_tuple_term(value)))
 }
 
 /// A Body term: a Leaf, an `application` of Members, an `aggregate` of
@@ -8304,7 +8510,14 @@ fn is_body_term(term: &Value) -> bool {
     match term["term"].as_str() {
         Some("application") => all_members(&term["arguments"]),
         Some("aggregate") => all_members(&term["members"]),
-        Some("frame" | "abstraction_relation" | "dimension_equivalence" | "enum" | "dimension" | "unit") => true,
+        Some(
+            "frame"
+            | "abstraction_relation"
+            | "dimension_equivalence"
+            | "enum"
+            | "dimension"
+            | "unit",
+        ) => true,
         Some("extension_form") => term["clauses"].as_array().is_some_and(|clauses| {
             clauses
                 .iter()
@@ -8771,9 +8984,13 @@ fn tc_966_every_hybrid_cause_is_catalogued_and_paired() {
         let spans = text.split('`').collect::<Vec<_>>();
         for window in spans.windows(3) {
             if window[1] == "/"
-                && window[0].chars().all(|c| c.is_ascii_lowercase() || c == '_')
+                && window[0]
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c == '_')
                 && window[0].contains('_')
-                && window[2].chars().all(|c| c.is_ascii_lowercase() || c == '-')
+                && window[2]
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c == '-')
                 && !window[2].is_empty()
             {
                 pairs.insert((window[0].to_owned(), window[2].to_owned()));
@@ -8816,11 +9033,17 @@ fn tc_966_every_hybrid_cause_is_catalogued_and_paired() {
             "native diagnostics lists `{cause}` in the `{code}` row"
         );
         if codes.contains(&code.as_str()) {
-            assert!(causes.contains(&cause.as_str()), "`{cause}` is a Diagnostic cause_tag");
+            assert!(
+                causes.contains(&cause.as_str()),
+                "`{cause}` is a Diagnostic cause_tag"
+            );
             for other in &codes {
                 let entry = json!({"stage": "package_read", "code": other, "cause_tag": cause, "details": [], "loci": []});
                 if *other == code.as_str() {
-                    assert!(diagnostic.is_valid(&entry), "the schema pairs `{cause}` with `{code}`");
+                    assert!(
+                        diagnostic.is_valid(&entry),
+                        "the schema pairs `{cause}` with `{code}`"
+                    );
                 }
             }
         }
@@ -9106,7 +9329,8 @@ fn temporal_clause_refusal(
 #[trace("TC-303", "FR-370-AC-10")]
 #[test]
 fn tc_303_a_clause_profile_check_runs_before_its_other_checks() {
-    let protocol = json!({"authority": "agent-ix", "identity": "filament.protocol.finite-global/v1"});
+    let protocol =
+        json!({"authority": "agent-ix", "identity": "filament.protocol.finite-global/v1"});
     let lock = json!({
         "edition": {"role": "edition", "definition": {"authority": "agent-ix", "identity": "filament-edition"}},
         "profile_selections": [{"role": "protocol_profile", "definition": protocol}]
@@ -9470,9 +9694,7 @@ fn tc_303_fairness_members_resolve_among_effective_operations() {
         {"node": "Both", "operations": [], "supertypes": ["Left", "Right"]},
         {"node": "Stray", "operations": ["run"], "supertypes": []}
     ]});
-    let member = |declaration: &str, name: &str| {
-        json!({"kind": "fairness", "fairness_kind": "weak", "granularity": "whole", "target": {"kind": "operation", "declaration": walk_id(declaration), "name": name}})
-    };
+    let member = |declaration: &str, name: &str| json!({"kind": "fairness", "fairness_kind": "weak", "granularity": "whole", "target": {"kind": "operation", "declaration": walk_id(declaration), "name": name}});
     let cases = [
         (member("Leaf", "run"), Ok("Derived".to_owned())),
         (member("Leaf", "stop"), Ok("Base".to_owned())),
@@ -9586,7 +9808,12 @@ fn temporal_reference_refusal(nodes: &[Value]) -> Result<(), TemporalRefusal> {
                 _ => true,
             };
             if !admitted {
-                return Err(TemporalRefusal::OperatorIneligible(node["node_id"]["path"][0].as_str().unwrap_or_default().to_owned()));
+                return Err(TemporalRefusal::OperatorIneligible(
+                    node["node_id"]["path"][0]
+                        .as_str()
+                        .unwrap_or_default()
+                        .to_owned(),
+                ));
             }
         }
     }
@@ -10001,13 +10228,11 @@ fn model_field_projections_missing_read_form(package: &Value) -> Vec<String> {
             {
                 return None;
             }
-            let reads_model_object = body["arguments"]
-                .as_array()
-                .is_some_and(|arguments| {
-                    arguments
-                        .iter()
-                        .any(|argument| model_derefs.contains(&argument["target"]))
-                });
+            let reads_model_object = body["arguments"].as_array().is_some_and(|arguments| {
+                arguments
+                    .iter()
+                    .any(|argument| model_derefs.contains(&argument["target"]))
+            });
             if !reads_model_object {
                 return None;
             }
@@ -10067,8 +10292,7 @@ fn positive_packages_and_projection_vectors_carry_model_read_form() {
         })
         .expect("the transition fixture projects Switch.on");
     assert_eq!(
-        switch_on["body"]["operation"]["member"]["read_form"],
-        "bare",
+        switch_on["body"]["operation"]["member"]["read_form"], "bare",
         "FR-341-AC-17's source expression `on` is a bare model-field read"
     );
 
@@ -10231,7 +10455,12 @@ fn abstraction_relation_depends_on_parameter_view_types() {
         "semantic_type": rational_type
     });
     let nodes = package["semantic_graph"]["nodes"].as_array_mut().unwrap();
-    let insert_at = nodes.iter().position(|node| node["node_id"]["path"][0] == "scalar_type" && node["node_id"]["path"][1] == "string").unwrap();
+    let insert_at = nodes
+        .iter()
+        .position(|node| {
+            node["node_id"]["path"][0] == "scalar_type" && node["node_id"]["path"][1] == "string"
+        })
+        .unwrap();
     nodes.insert(insert_at, rational_node);
     // Keep the clause operation unchanged; the synthetic operation declares
     // the Rational parent and its nested Integer members.
@@ -10435,7 +10664,10 @@ fn tc_233_a_relationship_end_carries_a_producer_supplied_destination_type() {
     });
     let node = &base["semantic_graph"]["nodes"][index];
     let destination = &node["body"]["operation"]["member"]["destination_type"];
-    assert!(is_node_id(destination), "destination_type is a structural id");
+    assert!(
+        is_node_id(destination),
+        "destination_type is a structural id"
+    );
     let nodes = base["semantic_graph"]["nodes"].as_array().expect("nodes");
     assert!(
         nodes.iter().all(|other| other["node_id"] != *destination),
@@ -10459,7 +10691,10 @@ fn tc_233_a_relationship_end_carries_a_producer_supplied_destination_type() {
     let mutations = adverse["destination_type_mutations"]
         .as_array()
         .expect("destination type mutations");
-    let ids: Vec<&str> = mutations.iter().map(|m| m["id"].as_str().unwrap()).collect();
+    let ids: Vec<&str> = mutations
+        .iter()
+        .map(|m| m["id"].as_str().unwrap())
+        .collect();
     assert_eq!(ids, ["DT-01", "DT-02", "DT-03", "DT-04", "DT-05"]);
     for mutation in mutations {
         let id = mutation["id"].as_str().expect("id");
@@ -10474,8 +10709,7 @@ fn tc_233_a_relationship_end_carries_a_producer_supplied_destination_type() {
                 assert!(schema.is_valid(&candidate), "{id}: the schema admits it");
                 assert_eq!(read_package_semantics(&candidate, &catalog), Ok(()), "{id}");
                 assert_eq!(
-                    candidate["semantic_graph"]["nodes"][index]["body"]["operation"]["member"]
-                        ["destination_type"],
+                    candidate["semantic_graph"]["nodes"][index]["body"]["operation"]["member"]["destination_type"],
                     mutation["patch"][0]["value"],
                     "{id}: the value is kept verbatim"
                 );
@@ -10596,8 +10830,7 @@ fn tc_395_a_case_must_hold_one_arm_per_union_member_in_order() {
         let arguments = Value::Array(arguments);
         edit_node(&mut candidate, case, |node| {
             node["body"]["arguments"] = arguments.clone();
-            node["dependencies"] =
-        Value::Array(application_dependencies(&node["body"]));
+            node["dependencies"] = Value::Array(application_dependencies(&node["body"]));
         });
         assert_eq!(
             read_package_semantics(&candidate, &catalog),
@@ -10870,8 +11103,7 @@ fn tc_233_a_model_population_with_no_max_is_the_unbounded_population() {
         }
         edit_node(&mut candidate, application, |node| {
             node["body"]["operation"]["member"]["population"] = link.clone();
-            node["dependencies"] =
-        Value::Array(application_dependencies(&node["body"]));
+            node["dependencies"] = Value::Array(application_dependencies(&node["body"]));
         });
         assert!(
             v2.is_valid(&candidate),
@@ -10986,8 +11218,7 @@ fn tc_233_a_reaches_population_link_names_a_population_over_its_role_end_type() 
             let without_dependency = case["dependencies"] == "without-population";
             edit_node(&mut candidate, application, |node| {
                 node["body"]["operation"]["member"]["population"] = link.clone();
-                node["dependencies"] =
-        Value::Array(application_dependencies(&node["body"]));
+                node["dependencies"] = Value::Array(application_dependencies(&node["body"]));
             });
             let member =
                 &candidate["semantic_graph"]["nodes"][application]["body"]["operation"]["member"];
@@ -10997,7 +11228,9 @@ fn tc_233_a_reaches_population_link_names_a_population_over_its_role_end_type() 
                 "{id}: the member with a population validates against the V2 schema"
             );
             if without_dependency {
-                let kept = Value::Array(application_dependencies(&published["semantic_graph"]["nodes"][application]["body"]));
+                let kept = Value::Array(application_dependencies(
+                    &published["semantic_graph"]["nodes"][application]["body"],
+                ));
                 edit_node(&mut candidate, application, |node| {
                     node["dependencies"] = json!(kept);
                 });
@@ -11021,9 +11254,16 @@ fn tc_233_a_reaches_population_link_names_a_population_over_its_role_end_type() 
             Some("admitted") => assert_eq!(outcome, Ok(()), "{id}"),
             _ if case["expected_code"] == "invalid_semantic_graph" => {
                 if let Some(locus) = case["expected_locus"].as_str() {
-                    assert_eq!(outcome, Err(ReadRefusal::EdgeExistence(locus.to_owned())), "{id}");
+                    assert_eq!(
+                        outcome,
+                        Err(ReadRefusal::EdgeExistence(locus.to_owned())),
+                        "{id}"
+                    );
                 } else {
-                    assert!(matches!(outcome, Err(ReadRefusal::GraphShape(_))), "{id}: {outcome:?}");
+                    assert!(
+                        matches!(outcome, Err(ReadRefusal::GraphShape(_))),
+                        "{id}: {outcome:?}"
+                    );
                 }
             }
             _ => {
@@ -11089,7 +11329,10 @@ fn tc_233_a_reaches_field_population_link_names_a_population_over_the_field_owne
             let projection = node_index_where(&candidate, |node| {
                 node["body"]["operation"]["identity"] == "filament.op.record.project"
             });
-            assert!(v2.is_valid(&candidate), "{id}: the published fixture validates");
+            assert!(
+                v2.is_valid(&candidate),
+                "{id}: the published fixture validates"
+            );
             let link = candidate["semantic_graph"]["nodes"][projection]["node_id"].clone();
             edit_node(&mut candidate, projection, |node| {
                 node["body"]["operation"]["member"]["population"] = link.clone();
@@ -11122,11 +11365,13 @@ fn tc_233_a_reaches_field_population_link_names_a_population_over_the_field_owne
         let without_dependency = case["dependencies"] == "without-population";
         edit_node(&mut candidate, application, |node| {
             node["body"]["operation"]["identity"] = json!("filament.op.model.reaches_field");
-            node["body"]["operation"]["member"] =
-                json!({"kind": "field", "declaration": declaration, "name": field, "population": link});
+            node["body"]["operation"]["member"] = json!({"kind": "field", "declaration": declaration, "name": field, "population": link});
             node["dependencies"] = Value::Array(application_dependencies(&node["body"]));
         });
-        assert!(v2.is_valid(&candidate), "{id}: the field member validates against the V2 schema");
+        assert!(
+            v2.is_valid(&candidate),
+            "{id}: the field member validates against the V2 schema"
+        );
         if without_dependency {
             edit_node(&mut candidate, application, |node| {
                 let kept: Vec<Value> = node["dependencies"]
@@ -11144,9 +11389,16 @@ fn tc_233_a_reaches_field_population_link_names_a_population_over_the_field_owne
             Some("admitted") => assert_eq!(outcome, Ok(()), "{id}"),
             _ if case["expected_code"] == "invalid_semantic_graph" => {
                 if let Some(locus) = case["expected_locus"].as_str() {
-                    assert_eq!(outcome, Err(ReadRefusal::EdgeExistence(locus.to_owned())), "{id}");
+                    assert_eq!(
+                        outcome,
+                        Err(ReadRefusal::EdgeExistence(locus.to_owned())),
+                        "{id}"
+                    );
                 } else {
-                    assert!(matches!(outcome, Err(ReadRefusal::GraphShape(_))), "{id}: {outcome:?}");
+                    assert!(
+                        matches!(outcome, Err(ReadRefusal::GraphShape(_))),
+                        "{id}: {outcome:?}"
+                    );
                 }
             }
             _ => {
@@ -11320,7 +11572,9 @@ fn tc_233_rational_literals_spell_one_canonical_magnitude() {
             "a rational literal {value} is admitted"
         );
     }
-    for value in ["2/2", "1/1", "02", "+1", "2/4", "1/0", "0/5", "1/-2", "2.5", ""] {
+    for value in [
+        "2/2", "1/1", "02", "+1", "2/4", "1/0", "0/5", "1/-2", "2.5", "",
+    ] {
         assert_eq!(
             oracle
                 .argument_descriptor(&scalar_literal("rational", "Ratio", value))
@@ -11356,13 +11610,19 @@ fn tc_233_quantity_literals_are_typed_by_a_unit_node_and_spell_canonical_magnitu
     for value in ["3", "0", "-5", "1/1000", "-7/2"] {
         let literal = scalar_literal("quantity", "Ms", value);
         assert!(
-            oracle.argument_descriptor(&literal).is_ok_and(|d| d.is_some_and(|d| d.family == "quantity")),
+            oracle
+                .argument_descriptor(&literal)
+                .is_ok_and(|d| d.is_some_and(|d| d.family == "quantity")),
             "QL: a quantity literal {value} typed by a unit node is admitted"
         );
     }
-    for value in ["03", "+3", "2/4", "4/2", "1/0", "0/5", "3/1", "1/-2", " 3", "2.5", ""] {
+    for value in [
+        "03", "+3", "2/4", "4/2", "1/0", "0/5", "3/1", "1/-2", " 3", "2.5", "",
+    ] {
         assert_eq!(
-            oracle.argument_descriptor(&scalar_literal("quantity", "Ms", value)).err(),
+            oracle
+                .argument_descriptor(&scalar_literal("quantity", "Ms", value))
+                .err(),
             Some(OperationRefusal::InvalidValue),
             "QL: the magnitude {value:?} is not canonical"
         );
@@ -11585,7 +11845,12 @@ fn tc_233_text_number_operations_are_catalogued_and_checked() {
         }
     }
 
-    let wrong_member = application("filament.op.text.to_integer", "x1", "Bool", &["text_profile"]);
+    let wrong_member = application(
+        "filament.op.text.to_integer",
+        "x1",
+        "Bool",
+        &["text_profile"],
+    );
     assert_eq!(
         oracle.classify(&wrong_member),
         Err(OperationRefusal::OperatorIneligible),
@@ -11703,18 +11968,42 @@ fn tc_233_float_bits_literals_spell_fixed_width_lowercase_hex() {
             .map(|descriptor| descriptor.is_some())
     };
     for (kind, ty, values) in [
-        ("float32_bits", "F32", ["3f000000", "00000000", "80000000", "7fc00000"]),
-        ("float64_bits", "F64", ["3fe0000000000000", "0000000000000000", "8000000000000000", "7ff8000000000001"]),
+        (
+            "float32_bits",
+            "F32",
+            ["3f000000", "00000000", "80000000", "7fc00000"],
+        ),
+        (
+            "float64_bits",
+            "F64",
+            [
+                "3fe0000000000000",
+                "0000000000000000",
+                "8000000000000000",
+                "7ff8000000000001",
+            ],
+        ),
     ] {
         for value in values {
-            assert_eq!(literal_refusal(kind, ty, &json!(value)), Ok(true), "FB-01: {kind} {value}");
+            assert_eq!(
+                literal_refusal(kind, ty, &json!(value)),
+                Ok(true),
+                "FB-01: {kind} {value}"
+            );
         }
     }
     for (kind, ty, values) in [
         (
             "float32_bits",
             "F32",
-            vec![json!("3F000000"), json!("0x3f000000"), json!("3f00000"), json!("3f0000000"), json!("0.5"), json!(1056964608)],
+            vec![
+                json!("3F000000"),
+                json!("0x3f000000"),
+                json!("3f00000"),
+                json!("3f0000000"),
+                json!("0.5"),
+                json!(1056964608),
+            ],
         ),
         (
             "float64_bits",
@@ -11737,7 +12026,10 @@ fn tc_233_float_bits_literals_spell_fixed_width_lowercase_hex() {
             );
         }
     }
-    for (kind, ty, value) in [("float32_bits", "F64", "3F000000"), ("float64_bits", "String", "0.5")] {
+    for (kind, ty, value) in [
+        ("float32_bits", "F64", "3F000000"),
+        ("float64_bits", "String", "0.5"),
+    ] {
         assert_eq!(
             literal_refusal(kind, ty, &json!(value)),
             Ok(false),
@@ -11757,8 +12049,15 @@ fn tc_233_float_bits_literals_spell_fixed_width_lowercase_hex() {
         while let Some(value) = stack.pop() {
             match value {
                 Value::Object(map) => {
-                    if map.get("term") == Some(&json!("literal")) && map["value_kind"].as_str().is_some_and(|k| k.starts_with("float")) {
-                        assert!(literal_value_is_canonical(value), "fixture float literal {value}");
+                    if map.get("term") == Some(&json!("literal"))
+                        && map["value_kind"]
+                            .as_str()
+                            .is_some_and(|k| k.starts_with("float"))
+                    {
+                        assert!(
+                            literal_value_is_canonical(value),
+                            "fixture float literal {value}"
+                        );
                         spelled += 1;
                     }
                     stack.extend(map.values());
@@ -11830,8 +12129,8 @@ fn tc_233_a_process_or_state_machine_declares_the_anchor_frame_and_clauses_of_it
             &invariant["body"]["arguments"][0]["members"][0]["target"],
         )
         .expect("the self parameter is published");
-        let self_type = node_by_id(nodes, &parameter["semantic_type"])
-            .expect("the type of self is published");
+        let self_type =
+            node_by_id(nodes, &parameter["semantic_type"]).expect("the type of self is published");
         assert_eq!(self_type["semantic_form"], "reference");
         assert_eq!(self_type["body"]["members"][0]["target"], declaring);
     }
@@ -12036,8 +12335,7 @@ fn refinement_step_refusal(case: &Value) -> Option<String> {
     let owner = source_map
         .iter()
         .find(|entry| {
-            entry["role"] == "declaration"
-                && entry["regions"] == json!([refinement["declaration"]])
+            entry["role"] == "declaration" && entry["regions"] == json!([refinement["declaration"]])
         })
         .or_else(|| {
             source_map
@@ -12121,7 +12419,13 @@ fn refinement_step_refusal(case: &Value) -> Option<String> {
         .then(|| "/source_map".to_owned())
 }
 
-#[trace("TC-233", "FR-322-AC-88", "FR-322-AC-89", "FR-322-AC-90", "FR-322-AC-91")]
+#[trace(
+    "TC-233",
+    "FR-322-AC-88",
+    "FR-322-AC-89",
+    "FR-322-AC-90",
+    "FR-322-AC-91"
+)]
 #[test]
 fn tc_233_a_refinement_owner_carries_one_generated_occurrence_per_proof_obligation() {
     let vectors = parsed_fixture(REFINEMENT_STEP_VECTORS);
@@ -12143,8 +12447,9 @@ fn tc_233_a_refinement_owner_carries_one_generated_occurrence_per_proof_obligati
     }
 }
 
-const POSITIVE_INTEGER_LITERAL_REFERENCES: &str =
-    include_str!("../proposals/checked-package-v2/fixtures/positive-integer-literal-references.json");
+const POSITIVE_INTEGER_LITERAL_REFERENCES: &str = include_str!(
+    "../proposals/checked-package-v2/fixtures/positive-integer-literal-references.json"
+);
 
 /// FR-322 "Integer literal operands": the rule binds the producer. A package
 /// whose `filament.op.integer.add` application references literal nodes is
@@ -12172,7 +12477,10 @@ fn tc_233_a_reader_admits_the_reference_form_of_an_integer_literal_operand() {
             .clone()
     };
     let referenced = application(&references);
-    assert_eq!(referenced["body"]["operation"]["identity"], "filament.op.integer.add");
+    assert_eq!(
+        referenced["body"]["operation"]["identity"],
+        "filament.op.integer.add"
+    );
     assert!(
         referenced["body"]["arguments"]
             .as_array()
@@ -12238,7 +12546,10 @@ fn held_entry(entry: &Value) -> HeldExtension {
                         (text("name"), text("type"))
                     })
                     .collect();
-                (node["node_kind"].as_str().expect("node kind").to_owned(), clauses)
+                (
+                    node["node_kind"].as_str().expect("node kind").to_owned(),
+                    clauses,
+                )
             })
             .collect(),
     }
@@ -12407,10 +12718,7 @@ fn extension_joins(package: &Value, held: &[HeldExtension]) -> Result<(), Extens
 /// The strict V2 reader over a package and the extension definitions it
 /// holds: the closed schema, the graph-shape check of an extension node's
 /// `dependencies`, the key and declaration stages, then FR-469's joins.
-fn read_extension_package(
-    package: &Value,
-    held: &[HeldExtension],
-) -> Result<(), ExtensionRefusal> {
+fn read_extension_package(package: &Value, held: &[HeldExtension]) -> Result<(), ExtensionRefusal> {
     let v2 = jsonschema::validator_for(&parsed_fixture(SCHEMA)).expect("V2 schema is valid");
     if !v2.is_valid(package) {
         return Err(extension_refusal("malformed_wire", None, ""));
@@ -12454,7 +12762,8 @@ fn extension_node_index(package: &Value, name: &str) -> usize {
         .expect("package nodes are an array")
         .iter()
         .position(|node| {
-            node["node_tag"] == "extension" && node["declaration"]["qualified_name"] == json!([name])
+            node["node_tag"] == "extension"
+                && node["declaration"]["qualified_name"] == json!([name])
         })
         .unwrap_or_else(|| panic!("extension node {name}"))
 }
@@ -12655,11 +12964,12 @@ fn tc_951_the_fixture_form_is_one_extension_node_the_full_reader_admits() {
     assert_eq!(form["declaration"], json!({"qualified_name": ["Audit"]}));
     assert_eq!(form["owner"]["kind"], "source");
     assert_eq!(form["semantic_type"], form["node_id"], "its own type");
-    assert!(
-        form.get("recursion_group").is_none()
-    );
+    assert!(form.get("recursion_group").is_none());
     assert_eq!(form["body"]["term"], "extension_form");
-    assert_eq!(form["body"]["definition"], extension_definition("retention"));
+    assert_eq!(
+        form["body"]["definition"],
+        extension_definition("retention")
+    );
     assert_eq!(form["body"]["node_kind"], "retention");
     let clauses = form["body"]["clauses"].as_array().expect("clauses");
     let names = clauses
@@ -12695,12 +13005,20 @@ fn tc_951_the_fixture_form_is_one_extension_node_the_full_reader_admits() {
         .iter()
         .filter(|entry| entry["node_id"] == form["node_id"])
         .collect::<Vec<_>>();
-    assert_eq!(entries.len(), 1, "one source_map entry for the one occurrence");
+    assert_eq!(
+        entries.len(),
+        1,
+        "one source_map entry for the one occurrence"
+    );
     let regions = entries[0]["regions"].as_array().expect("regions");
     assert_eq!(regions.len(), 1, "exactly the one region of the whole form");
     let span =
         regions[0]["end"].as_u64().expect("end") - regions[0]["start"].as_u64().expect("start");
-    assert_eq!(span, AUDIT_FORM.len() as u64, "the region spans the whole form");
+    assert_eq!(
+        span,
+        AUDIT_FORM.len() as u64,
+        "the region spans the whole form"
+    );
 }
 
 #[trace("TC-951", "FR-469-AC-3")]
@@ -12719,7 +13037,10 @@ fn tc_951_a_missing_definition_selection_or_unheld_definition_refuses_before_any
             ..extension_refusal("unknown_required_capability", None, pointer.clone())
         })
     );
-    assert_eq!(package, before, "the lock, source map and node are unchanged");
+    assert_eq!(
+        package, before,
+        "the lock, source map and node are unchanged"
+    );
     // X06
     let mut unselected = package.clone();
     unselected["lock"]["definition_selections"] = json!([]);
@@ -12766,8 +13087,12 @@ fn tc_951_node_kind_and_clause_set_joins_refuse_at_the_offending_position() {
             let mut clauses = node["body"]["clauses"].clone();
             let extra = json!({"term": "binding", "name": "owner", "value": clauses[0]["value"]});
             clauses.as_array_mut().expect("clauses").push(extra);
-            node["body"]["clauses"] =
-                json!(order.iter().map(|i| clauses[*i].clone()).collect::<Vec<_>>());
+            node["body"]["clauses"] = json!(
+                order
+                    .iter()
+                    .map(|i| clauses[*i].clone())
+                    .collect::<Vec<_>>()
+            );
             let mut targets = body_targets(&node["body"]);
             targets.sort_by(node_id_order);
             targets.dedup();
@@ -12821,11 +13146,16 @@ fn tc_951_clause_type_joins_refuse_a_mistyped_absent_or_other_kind_subnode() {
         .expect("the days literal");
     let node = &mut mistyped["semantic_graph"]["nodes"][days];
     node["semantic_type"] = text.clone();
-    node["body"] = json!({"term": "literal", "type": text, "value": "thirty", "value_kind": "text"});
+    node["body"] =
+        json!({"term": "literal", "type": text, "value": "thirty", "value_kind": "text"});
     assert_eq!(
         read_extension_package(&mistyped, &held),
         Err(ExtensionRefusal {
-            naming: vec!["days".to_owned(), "Int[1, 3650]".to_owned(), "Text".to_owned()],
+            naming: vec![
+                "days".to_owned(),
+                "Int[1, 3650]".to_owned(),
+                "Text".to_owned()
+            ],
             ..extension_refusal("ill_typed", Some("type-mismatch"), pointer.clone())
         })
     );
@@ -12853,7 +13183,12 @@ fn tc_951_clause_type_joins_refuse_a_mistyped_absent_or_other_kind_subnode() {
     let policy = extension_definition("policy");
     let policy_held = [held_retention(), held_quota(), held_policy()];
     let mut wrong_kind = with_quota.clone();
-    push_extension_form(&mut wrong_kind, (&policy, "policy", "P"), &[("retain", &quota)], 2030);
+    push_extension_form(
+        &mut wrong_kind,
+        (&policy, "policy", "P"),
+        &[("retain", &quota)],
+        2030,
+    );
     let policy_index = wrong_kind["semantic_graph"]["nodes"]
         .as_array()
         .expect("nodes")
@@ -12862,7 +13197,11 @@ fn tc_951_clause_type_joins_refuse_a_mistyped_absent_or_other_kind_subnode() {
     assert_eq!(
         read_extension_package(&wrong_kind, &policy_held),
         Err(ExtensionRefusal {
-            naming: vec!["retain".to_owned(), "retention".to_owned(), "quota".to_owned()],
+            naming: vec![
+                "retain".to_owned(),
+                "retention".to_owned(),
+                "quota".to_owned()
+            ],
             ..extension_refusal(
                 "ill_typed",
                 Some("type-mismatch"),
@@ -12871,7 +13210,12 @@ fn tc_951_clause_type_joins_refuse_a_mistyped_absent_or_other_kind_subnode() {
         })
     );
     let mut right_kind = with_quota;
-    push_extension_form(&mut right_kind, (&policy, "policy", "P"), &[("retain", &audit)], 2030);
+    push_extension_form(
+        &mut right_kind,
+        (&policy, "policy", "P"),
+        &[("retain", &audit)],
+        2030,
+    );
     assert_eq!(read_extension_package(&right_kind, &policy_held), Ok(()));
 }
 
@@ -12990,7 +13334,10 @@ fn tc_951_the_node_kind_is_body_data_so_a_second_extension_needs_no_schema_chang
 fn tc_951_a_selected_extension_is_carried_by_definition_selections_not_required_features() {
     for (name, package) in [
         ("positive-extension-nodes", extension_package()),
-        ("positive-all-families", parsed_fixture(POSITIVE_ALL_FAMILIES)),
+        (
+            "positive-all-families",
+            parsed_fixture(POSITIVE_ALL_FAMILIES),
+        ),
     ] {
         let selections = package["lock"]["definition_selections"]
             .as_array()
@@ -13022,7 +13369,10 @@ fn tc_951_published_definitions_meet_their_schema_and_pair_fr_467_members() {
     let published = parsed_fixture(EXTENSION_DEFINITIONS);
     let schema = jsonschema::validator_for(&parsed_fixture(EXTENSION_DEFINITIONS_SCHEMA))
         .expect("extension definitions schema is valid");
-    assert!(schema.is_valid(&published), "XD: the published definitions meet their schema");
+    assert!(
+        schema.is_valid(&published),
+        "XD: the published definitions meet their schema"
+    );
     let definitions = published["definitions"].as_array().expect("definitions");
     let references = definitions
         .iter()
@@ -13031,12 +13381,21 @@ fn tc_951_published_definitions_meet_their_schema_and_pair_fr_467_members() {
     let mut ordered = references.clone();
     ordered.sort_by_key(|reference| {
         (
-            reference["authority"].as_str().unwrap_or_default().to_owned(),
-            reference["identity"].as_str().unwrap_or_default().to_owned(),
+            reference["authority"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
+            reference["identity"]
+                .as_str()
+                .unwrap_or_default()
+                .to_owned(),
         )
     });
     ordered.dedup();
-    assert_eq!(references, ordered, "one entry per reference, in reference order");
+    assert_eq!(
+        references, ordered,
+        "one entry per reference, in reference order"
+    );
     for entry in definitions {
         let definition = &entry["definition"];
         let productions = definition["grammar_schema"]["productions"]
@@ -13045,7 +13404,11 @@ fn tc_951_published_definitions_meet_their_schema_and_pair_fr_467_members() {
         let nodes = definition["typed_node_schema"]["nodes"]
             .as_array()
             .expect("node entries");
-        assert_eq!(productions.len(), nodes.len(), "one node entry per production");
+        assert_eq!(
+            productions.len(),
+            nodes.len(),
+            "one node entry per production"
+        );
         for production in productions {
             let node = nodes
                 .iter()
@@ -13057,7 +13420,11 @@ fn tc_951_published_definitions_meet_their_schema_and_pair_fr_467_members() {
                 .iter()
                 .map(|clause| clause["name"].clone())
                 .collect::<Vec<_>>();
-            assert_eq!(json!(names), production["clauses"], "clause names in production order");
+            assert_eq!(
+                json!(names),
+                production["clauses"],
+                "clause names in production order"
+            );
         }
     }
 }
@@ -13081,7 +13448,9 @@ fn tc_951_withholding_a_published_definition_refuses_its_fixture() {
             .expect("definition selections");
         let held = all
             .iter()
-            .filter(|held| selected.contains(&held.definition) && !withheld.contains(&held.definition))
+            .filter(|held| {
+                selected.contains(&held.definition) && !withheld.contains(&held.definition)
+            })
             .cloned()
             .collect::<Vec<_>>();
         let expected = &vector["expected"];
@@ -13233,10 +13602,16 @@ fn decimal_literal_membership_is_decided_by_value() {
         assert!(decimal_literal_is_member(member, 0, 1000, 0, 2), "{member}");
     }
     for refused in ["1.255", "1001", "1000.01", "-1"] {
-        assert!(!decimal_literal_is_member(refused, 0, 1000, 0, 2), "{refused}");
+        assert!(
+            !decimal_literal_is_member(refused, 0, 1000, 0, 2),
+            "{refused}"
+        );
     }
     for member in ["-0.5", "5", "100"] {
-        assert!(decimal_literal_is_member(member, -1000, 1000, 1, 2), "{member}");
+        assert!(
+            decimal_literal_is_member(member, -1000, 1000, 1, 2),
+            "{member}"
+        );
     }
     assert!(!decimal_literal_is_member("1001", -1000, 1000, 1, 2));
 }
@@ -13261,13 +13636,27 @@ fn tc_233_text_literal_vectors_follow_the_membership_rule() {
         assert!(seen.insert(id), "{id}: ids are unique");
         let bounds = &vectors["types"][case["type"].as_str().unwrap()];
         let profile = bounds["text_profile"].as_str().unwrap();
-        let (min, max) = (bounds["min"].as_u64().unwrap(), bounds["max"].as_u64().unwrap());
+        let (min, max) = (
+            bounds["min"].as_u64().unwrap(),
+            bounds["max"].as_u64().unwrap(),
+        );
         let value = case["value"].as_str().unwrap();
-        let length = if profile == "binary-utf8" { value.len() } else { value.chars().count() } as u64;
-        assert_eq!(case["length"].as_u64().unwrap(), length, "{id}: the recorded length");
+        let length = if profile == "binary-utf8" {
+            value.len()
+        } else {
+            value.chars().count()
+        } as u64;
+        assert_eq!(
+            case["length"].as_u64().unwrap(),
+            length,
+            "{id}: the recorded length"
+        );
         let normalized = case["normalized"].as_bool().unwrap();
         if matches!(profile, "unicode-scalars" | "binary-utf8") {
-            assert!(normalized, "{id}: a profile with no normalization has a normal value");
+            assert!(
+                normalized,
+                "{id}: a profile with no normalization has a normal value"
+            );
         }
         let expected = if !normalized {
             unnormalized += 1;
@@ -13288,12 +13677,18 @@ fn tc_233_text_literal_vectors_follow_the_membership_rule() {
                 assert_eq!(case["reason"], expected, "{id}: the refusal reason");
                 assert_eq!(case["code"], "ill_typed", "{id}");
                 assert_eq!(case["cause"], "type-mismatch", "{id}");
-                assert_eq!(case["pointer"], "/semantic_graph/nodes/{n}/body/value", "{id}");
+                assert_eq!(
+                    case["pointer"], "/semantic_graph/nodes/{n}/body/value",
+                    "{id}"
+                );
             }
             other => panic!("{id}: unknown expectation {other}"),
         }
     }
-    assert!(admitted >= 6 && below >= 2 && above >= 3 && unnormalized >= 3, "every class is exercised");
+    assert!(
+        admitted >= 6 && below >= 2 && above >= 3 && unnormalized >= 3,
+        "every class is exercised"
+    );
     // The byte count and the scalar count differ for the same value.
     let by_id = |id: &str| cases.iter().find(|case| case["id"] == id).unwrap();
     assert_eq!(by_id("TX-13")["value"], by_id("TX-13s")["value"]);
@@ -13316,14 +13711,18 @@ fn text_bounds_body_is_complete(members: &[Value], profiles: &[&str]) -> bool {
         let text = member["value"].as_str()?;
         let canonical = text.bytes().all(|b| b.is_ascii_digit())
             && (text == "0" || (!text.starts_with('0') && !text.is_empty()));
-        (member["value_kind"] == "integer" && canonical).then(|| text.parse().ok()).flatten()
+        (member["value_kind"] == "integer" && canonical)
+            .then(|| text.parse().ok())
+            .flatten()
     };
     let (Some(min), Some(max)) = (integer(&members[0]), integer(&members[1])) else {
         return false;
     };
     members[2]["value_kind"] == "text"
         && min <= max
-        && members[2]["value"].as_str().is_some_and(|profile| profiles.contains(&profile))
+        && members[2]["value"]
+            .as_str()
+            .is_some_and(|profile| profiles.contains(&profile))
 }
 
 /// FR-322-AC-306: a `text_bounds` node is `Text[min, max; profile]` and no other
@@ -13332,7 +13731,12 @@ fn text_bounds_body_is_complete(members: &[Value], profiles: &[&str]) -> bool {
 #[test]
 fn tc_233_text_bounds_nodes_must_be_complete() {
     let vectors = parsed_fixture(TEXT_BOUNDS_SHAPE_VECTORS);
-    let profiles: Vec<&str> = vectors["profiles"].as_array().unwrap().iter().map(|p| p.as_str().unwrap()).collect();
+    let profiles: Vec<&str> = vectors["profiles"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|p| p.as_str().unwrap())
+        .collect();
     let mut seen = BTreeSet::new();
     let (mut admitted, mut refused) = (0, 0);
     for case in vectors["cases"].as_array().unwrap() {
@@ -13362,16 +13766,24 @@ fn tc_233_text_bounds_nodes_must_be_complete() {
             if node["semantic_form"] != "text_bounds" {
                 continue;
             }
-            let members = node["body"]["members"].as_array().expect("aggregate members");
+            let members = node["body"]["members"]
+                .as_array()
+                .expect("aggregate members");
             let shaped: Vec<Value> = members
                 .iter()
                 .map(|m| json!({"name": m["name"], "value_kind": m["value"]["value_kind"], "value": m["value"]["value"]}))
                 .collect();
-            assert!(text_bounds_body_is_complete(&shaped, &profiles), "{label}: a published text_bounds node is complete");
+            assert!(
+                text_bounds_body_is_complete(&shaped, &profiles),
+                "{label}: a published text_bounds node is complete"
+            );
             published += 1;
         }
     }
-    assert!(published >= 1, "a published fixture carries a text_bounds node");
+    assert!(
+        published >= 1,
+        "a published fixture carries a text_bounds node"
+    );
 }
 
 const FMA_APPLICATION_VECTORS: &str =
@@ -13420,16 +13832,30 @@ fn tc_233_fma_applications_follow_the_catalog_entry() {
         if case["laws"].as_array().unwrap().is_empty() {
             operation["laws"] = json!([]);
         }
-        assert!(operation_schema.is_valid(&operation), "{id}: the operation member meets the closed schema");
+        assert!(
+            operation_schema.is_valid(&operation),
+            "{id}: the operation member meets the closed schema"
+        );
         let mut application = base.clone();
         application["operator"] = json!("call");
         application["operation"] = operation;
         application["arguments"] = Value::Array(vec![base["arguments"][0].clone(); widths.len()]);
-        assert_eq!(application["arguments"].as_array().unwrap().len(), widths.len());
+        assert_eq!(
+            application["arguments"].as_array().unwrap().len(),
+            widths.len()
+        );
         // The decision, from the catalog entry.
-        let operands: Vec<&str> = entry["operands"].as_array().unwrap().iter().map(|o| o.as_str().unwrap()).collect();
+        let operands: Vec<&str> = entry["operands"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|o| o.as_str().unwrap())
+            .collect();
         let shape_ok = widths.len() == operands.len()
-            && widths.iter().zip(&operands).all(|(width, operand)| width == operand)
+            && widths
+                .iter()
+                .zip(&operands)
+                .all(|(width, operand)| width == operand)
             && case["result_width"] == entry["result"];
         let outcome = if !shape_ok {
             ("ill_typed", "operator-ineligible")
@@ -13446,7 +13872,14 @@ fn tc_233_fma_applications_follow_the_catalog_entry() {
                 admitted += 1;
             }
             "refused" => {
-                assert_eq!((case["code"].as_str().unwrap(), case["cause"].as_str().unwrap()), outcome, "{id}");
+                assert_eq!(
+                    (
+                        case["code"].as_str().unwrap(),
+                        case["cause"].as_str().unwrap()
+                    ),
+                    outcome,
+                    "{id}"
+                );
                 refused += 1;
             }
             other => panic!("{id}: unknown expectation {other}"),
@@ -13583,25 +14016,37 @@ fn tc_966_the_all_families_fixture_carries_a_hybrid_model_with_bare_variable_ter
 #[test]
 fn tc_966_restored_hybrid_shapes_meet_or_fail_the_published_schema() {
     let vectors = parsed_fixture(HYBRID_NODE_VECTORS);
-    let restored = vectors["restored_nodes"].as_array().expect("restored nodes");
+    let restored = vectors["restored_nodes"]
+        .as_array()
+        .expect("restored nodes");
     let roles = &vectors["restored_roles"];
     let node_schema = schema_for_def(&parsed_fixture(SCHEMA), "SemanticNode");
     let at = |role: &Value| restored[role.as_u64().expect("index") as usize].clone();
     let mut empty_initial = at(&roles["model"]);
     empty_initial["body"]["members"][2]["value"]["members"] = json!([]);
-    assert!(!node_schema.is_valid(&empty_initial), "an empty initial fails");
+    assert!(
+        !node_schema.is_valid(&empty_initial),
+        "an empty initial fails"
+    );
     let mut no_condition = at(&roles["model"]);
     no_condition["body"]["members"][2]["value"]["members"][0]["members"]
         .as_array_mut()
         .expect("entry")
         .pop();
-    assert!(!node_schema.is_valid(&no_condition), "an entry without condition fails");
+    assert!(
+        !node_schema.is_valid(&no_condition),
+        "an entry without condition fails"
+    );
     let mut approx = at(&roles["transition"]);
     approx["body"]["members"][2]["value"]["members"][1]["members"][2]["value"]["value"] =
         json!("approx");
     assert!(!node_schema.is_valid(&approx), "an unknown relation fails");
-    approx["body"]["members"][2]["value"]["members"][1]["members"][2]["value"]["value"] = json!("eq");
-    assert!(!node_schema.is_valid(&approx), "`=` is written with no relation");
+    approx["body"]["members"][2]["value"]["members"][1]["members"][2]["value"]["value"] =
+        json!("eq");
+    assert!(
+        !node_schema.is_valid(&approx),
+        "`=` is written with no relation"
+    );
     let slows = at(&roles["each_claim"]);
     let eventually_id = slows["body"]["arguments"][5]["target"].clone();
     let mut open = restored
@@ -13611,7 +14056,10 @@ fn tc_966_restored_hybrid_shapes_meet_or_fail_the_published_schema() {
         .clone();
     open["body"]["operation"]["member"]["interval"]["upper"] = Value::Null;
     open["body"]["operation"]["member"]["interval"]["upper_end"] = json!("open");
-    assert!(node_schema.is_valid(&open), "a timed `[q, *]` meets the schema");
+    assert!(
+        node_schema.is_valid(&open),
+        "a timed `[q, *]` meets the schema"
+    );
 }
 
 #[trace(
@@ -13629,7 +14077,10 @@ fn clock_predicate_body_vectors_match_the_v2_schema() {
     let node_schema = schema_for_def(&schema, "SemanticNode");
     let body_schema = schema_for_def(&schema, "ClockPredicateBody");
     let mut node = vectors["positive_node"].clone();
-    assert!(node_schema.is_valid(&node), "CP-01 is admitted by the V2 schema");
+    assert!(
+        node_schema.is_valid(&node),
+        "CP-01 is admitted by the V2 schema"
+    );
 
     for refusal in vectors["schema_refusals"]
         .as_array()
@@ -13637,14 +14088,22 @@ fn clock_predicate_body_vectors_match_the_v2_schema() {
     {
         let id = refusal["id"].as_str().expect("refusal id is a string");
         node["body"] = refusal["body"].clone();
-        assert!(!node_schema.is_valid(&node), "{id} is refused as an expression node");
+        assert!(
+            !node_schema.is_valid(&node),
+            "{id} is refused as an expression node"
+        );
         let errors = body_schema
             .iter_errors(&node["body"])
             .map(|error| error.instance_path().to_string())
             .collect::<Vec<_>>();
-        assert!(!errors.is_empty(), "{id} is refused by the clock-predicate body schema");
         assert!(
-            errors.iter().all(|path| path.is_empty() || path.starts_with("/members")),
+            !errors.is_empty(),
+            "{id} is refused by the clock-predicate body schema"
+        );
+        assert!(
+            errors
+                .iter()
+                .all(|path| path.is_empty() || path.starts_with("/members")),
             "{id} is refused within the expression body: {errors:?}"
         );
     }
@@ -13666,12 +14125,20 @@ fn clock_predicate_references_fit_each_probabilistic_claim_schema_slot() {
     let vectors = parsed_fixture(CLOCK_PREDICATE_VECTORS);
     assert_eq!(
         vectors["claim_reference_positions"],
-        json!(["from", "until", "predicate", "left", "right", "activation.guard"])
+        json!([
+            "from",
+            "until",
+            "predicate",
+            "left",
+            "right",
+            "activation.guard"
+        ])
     );
     let clock_ref = vectors["claim_reference_target"].clone();
     let text = |value: &str| json!({"term": "literal", "type": {"package": "example", "path": ["scalar_type", "text"], "ordinal": 0}, "value_kind": "text", "value": value});
     let aggregate = |members: Vec<Value>| json!({"term": "aggregate", "members": members});
-    let binding = |name: &str, value: Value| json!({"term": "binding", "name": name, "value": value});
+    let binding =
+        |name: &str, value: Value| json!({"term": "binding", "name": name, "value": value});
     let reference = |path: Value| json!({"term": "reference", "target": {"package": "example", "path": path, "ordinal": 0}});
     let base = probabilistic_claim_node();
     let schema = def_validator("ClaimNode");
@@ -13679,7 +14146,8 @@ fn clock_predicate_references_fit_each_probabilistic_claim_schema_slot() {
 
     for position in ["from", "until"] {
         let mut node = base.clone();
-        let measure = &mut node["body"]["members"][5]["value"]["members"][1]["value"]["members"][1]["value"];
+        let measure =
+            &mut node["body"]["members"][5]["value"]["members"][1]["value"]["members"][1]["value"];
         let from = if position == "from" {
             clock_ref.clone()
         } else {
@@ -13696,14 +14164,21 @@ fn clock_predicate_references_fit_each_probabilistic_claim_schema_slot() {
             binding("until", until),
             {"term": "binding", "name": "within", "value": {"term": "literal", "type": {"package": "example", "path": ["scalar_type", "integer"], "ordinal": 0}, "value_kind": "integer", "value": "2"}}
         ]);
-        assert!(schema.is_valid(&node), "clock_predicate NodeRef is admitted at {position}");
+        assert!(
+            schema.is_valid(&node),
+            "clock_predicate NodeRef is admitted at {position}"
+        );
         variants.push(position);
     }
 
     let mut predicate_node = base.clone();
-    let measure = &mut predicate_node["body"]["members"][5]["value"]["members"][1]["value"]["members"][1]["value"];
+    let measure = &mut predicate_node["body"]["members"][5]["value"]["members"][1]["value"]["members"]
+        [1]["value"];
     bind(measure, "predicate", clock_ref.clone());
-    assert!(schema.is_valid(&predicate_node), "clock_predicate NodeRef is admitted at predicate");
+    assert!(
+        schema.is_valid(&predicate_node),
+        "clock_predicate NodeRef is admitted at predicate"
+    );
     variants.push("predicate");
 
     let mut target_node = base.clone();
@@ -13718,19 +14193,35 @@ fn clock_predicate_references_fit_each_probabilistic_claim_schema_slot() {
         ])},
         binding("bound", bound)
     ]);
-    assert!(schema.is_valid(&target_node), "clock_predicate NodeRef is admitted at left and right");
+    assert!(
+        schema.is_valid(&target_node),
+        "clock_predicate NodeRef is admitted at left and right"
+    );
     variants.extend(["left", "right"]);
 
     let mut guard_node = base;
     guard_node["body"]["members"][7]["value"] = aggregate(vec![
         binding("kind", text("each")),
         binding("trigger", reference(json!(["parameter", "m"]))),
-        binding("guard", clock_ref)
+        binding("guard", clock_ref),
     ]);
-    assert!(schema.is_valid(&guard_node), "clock_predicate NodeRef is admitted at activation.guard");
+    assert!(
+        schema.is_valid(&guard_node),
+        "clock_predicate NodeRef is admitted at activation.guard"
+    );
     variants.push("activation.guard");
 
-    assert_eq!(variants, ["from", "until", "predicate", "left", "right", "activation.guard"]);
+    assert_eq!(
+        variants,
+        [
+            "from",
+            "until",
+            "predicate",
+            "left",
+            "right",
+            "activation.guard"
+        ]
+    );
 }
 
 #[trace("TC-367", "FR-322-AC-123", "FR-322-AC-124", "FR-322-AC-125")]
@@ -13741,7 +14232,8 @@ fn tc_367_timed_model_authority_bindings_are_explicit_and_joined() {
     let tick_package: Value = parsed_fixture(POSITIVE_TICK_TIMED_MODEL_NODES);
     let tick_nodes = tick_package["semantic_graph"]["nodes"].as_array().unwrap();
     let id = |node: &Value| node["node_id"].clone();
-    let target = |node: &Value, member: usize| node["body"]["members"][member]["value"]["target"].clone();
+    let target =
+        |node: &Value, member: usize| node["body"]["members"][member]["value"]["target"].clone();
     let root = &nodes[52];
     let dimension_id = target(root, 1);
     let dimension = nodes.iter().find(|node| id(node) == dimension_id).unwrap();
@@ -13752,7 +14244,10 @@ fn tc_367_timed_model_authority_bindings_are_explicit_and_joined() {
     assert_eq!(source["body"]["members"][0]["value"]["value"], "tick");
     assert_eq!(target(source, 2), target(&tick_nodes[45], 0));
     let operation_id = target(source, 3);
-    let operation = tick_nodes.iter().find(|node| id(node) == operation_id).unwrap();
+    let operation = tick_nodes
+        .iter()
+        .find(|node| id(node) == operation_id)
+        .unwrap();
     assert_eq!(operation["node_tag"], "state");
     assert_eq!(operation["semantic_form"], "operation_anchor");
     assert_eq!(target(operation, 0), target(source, 2));
@@ -13763,16 +14258,35 @@ fn tc_367_timed_model_authority_bindings_are_explicit_and_joined() {
     assert_eq!(frame["semantic_type"], target(source, 2));
 
     let place = &nodes[45];
-    let path = place["body"]["members"][1]["value"]["members"].as_array().unwrap();
-    let resolved = place["body"]["members"][2]["value"]["members"].as_array().unwrap();
+    let path = place["body"]["members"][1]["value"]["members"]
+        .as_array()
+        .unwrap();
+    let resolved = place["body"]["members"][2]["value"]["members"]
+        .as_array()
+        .unwrap();
     assert_eq!(path.len(), 2, "the positive path selects a Map value");
     assert_eq!(resolved.len(), path.len());
-    assert_eq!(resolved[0]["members"][1]["value"]["value"], "ix://acme/orders/Order");
-    assert_eq!(resolved[0]["members"][2]["value"]["value"], "ix://acme/orders/Order/clock");
-    assert_eq!(resolved[0]["members"][3]["value"]["value"], "Map<Text, ix://filament/native/Clock>");
+    assert_eq!(
+        resolved[0]["members"][1]["value"]["value"],
+        "ix://acme/orders/Order"
+    );
+    assert_eq!(
+        resolved[0]["members"][2]["value"]["value"],
+        "ix://acme/orders/Order/clock"
+    );
+    assert_eq!(
+        resolved[0]["members"][3]["value"]["value"],
+        "Map<Text, ix://filament/native/Clock>"
+    );
     assert_eq!(resolved[0]["members"][4]["value"]["value"], "map");
-    assert_eq!(resolved[1]["members"][1]["value"]["value"], "Map<Text, ix://filament/native/Clock>");
-    assert_eq!(resolved[1]["members"][3]["value"]["value"], "ix://filament/native/Clock");
+    assert_eq!(
+        resolved[1]["members"][1]["value"]["value"],
+        "Map<Text, ix://filament/native/Clock>"
+    );
+    assert_eq!(
+        resolved[1]["members"][3]["value"]["value"],
+        "ix://filament/native/Clock"
+    );
 }
 
 #[trace("TC-367", "FR-322-AC-120")]
@@ -13793,14 +14307,31 @@ fn tc_367_timed_model_causes_are_catalogued_and_paired() {
     }
     let invalid_package = NATIVE_DIAGNOSTICS
         .lines()
-        .find(|line| line.split('|').nth(1).is_some_and(|cell| backticked(cell).contains("invalid_package")))
+        .find(|line| {
+            line.split('|')
+                .nth(1)
+                .is_some_and(|cell| backticked(cell).contains("invalid_package"))
+        })
         .expect("native invalid_package row");
     let ill_typed = NATIVE_DIAGNOSTICS
         .lines()
-        .find(|line| line.split('|').nth(1).is_some_and(|cell| backticked(cell).contains("ill_typed")))
+        .find(|line| {
+            line.split('|')
+                .nth(1)
+                .is_some_and(|cell| backticked(cell).contains("ill_typed"))
+        })
         .expect("native ill_typed row");
-    for cause in ["missing-timed-model", "timed-node-reference", "duplicate-clock-place", "malformed-clock-place", "clock-without-dense-time"] {
-        assert!(backticked(invalid_package).contains(cause), "native invalid_package catalogs {cause}");
+    for cause in [
+        "missing-timed-model",
+        "timed-node-reference",
+        "duplicate-clock-place",
+        "malformed-clock-place",
+        "clock-without-dense-time",
+    ] {
+        assert!(
+            backticked(invalid_package).contains(cause),
+            "native invalid_package catalogs {cause}"
+        );
     }
     assert!(backticked(ill_typed).contains("invalid-time-quantity"));
 }
@@ -13920,11 +14451,19 @@ fn every_positive_fixture_carries_each_required_temporal_clock_binding() {
             panic!("{name} has clock-configured clauses but no temporal_bindings")
         });
         let occurrences = |node: &Value| {
-            node["occurrences"].as_array().unwrap().iter().filter(|o| o["role"] == "claim").count()
+            node["occurrences"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|o| o["role"] == "claim")
+                .count()
         };
         assert_eq!(
             bindings.len(),
-            configured.iter().map(|(node, _, _)| occurrences(node)).sum::<usize>(),
+            configured
+                .iter()
+                .map(|(node, _, _)| occurrences(node))
+                .sum::<usize>(),
             "{name} has one row for every claim occurrence of every clock-configured clause"
         );
         for (node, profile, kind) in configured {
@@ -13933,9 +14472,16 @@ fn every_positive_fixture_carries_each_required_temporal_clock_binding() {
                 .iter()
                 .filter(|row| row["declaration"] == *id)
                 .collect::<Vec<_>>();
-            assert_eq!(matching.len(), occurrences(node), "{name} binds {profile} clause {id} once per occurrence");
+            assert_eq!(
+                matching.len(),
+                occurrences(node),
+                "{name} binds {profile} clause {id} once per occurrence"
+            );
             let row = matching[0];
-            assert_eq!(row["occurrence"], 0, "{name}: the row names its claim occurrence");
+            assert_eq!(
+                row["occurrence"], 0,
+                "{name}: the row names its claim occurrence"
+            );
             assert_eq!(
                 row["clock_name"], node["body"]["arguments"][1]["value"],
                 "{name} carries the clause's exact clock name"
@@ -13959,11 +14505,19 @@ fn every_positive_fixture_carries_each_required_temporal_clock_binding() {
 /// of the clock-binding vectors, decided by the stated rule. The row's
 /// `source_unit` must be a lock source, and its `timestamp_unit` resolves in
 /// that unit only; the subject's declaring unit is never read.
-#[trace("TC-1890", "FR-778-AC-8", "FR-778-AC-9", "FR-778-AC-10", "FR-778-AC-11", "FR-778-AC-12", "FR-322-AC-503")]
+#[trace(
+    "TC-1890",
+    "FR-778-AC-8",
+    "FR-778-AC-9",
+    "FR-778-AC-10",
+    "FR-778-AC-11",
+    "FR-778-AC-12",
+    "FR-322-AC-503"
+)]
 #[test]
 fn tc_1890_clause_rows_resolve_unit_names_in_their_source_unit() {
-    let vectors: Value = serde_json::from_str(TEMPORAL_CLOCK_BINDING_VECTORS)
-        .expect("clock binding vectors JSON");
+    let vectors: Value =
+        serde_json::from_str(TEMPORAL_CLOCK_BINDING_VECTORS).expect("clock binding vectors JSON");
     let schema = parsed_fixture(SCHEMA);
     let binding_validator = schema_for_def(&schema, "TemporalBinding");
     let clause = vectors["compensation_declarations"]
@@ -13984,15 +14538,26 @@ fn tc_1890_clause_rows_resolve_unit_names_in_their_source_unit() {
         for (i, row) in rows.iter().enumerate() {
             let mut wire = row.clone();
             wire["declaration"] = clause["node_id"].clone();
-            assert!(binding_validator.is_valid(&wire), "{id}: row {i} meets the TemporalBinding schema");
+            assert!(
+                binding_validator.is_valid(&wire),
+                "{id}: row {i} meets the TemporalBinding schema"
+            );
             let source_unit = &row["source_unit"];
             if !lock_sources.contains(source_unit) {
-                outcome = Some(("invalid_package", "invalid-value", format!("/temporal_bindings/{i}/source_unit")));
+                outcome = Some((
+                    "invalid_package",
+                    "invalid-value",
+                    format!("/temporal_bindings/{i}/source_unit"),
+                ));
                 break;
             }
             // R13: every row of one clause node names the first row's unit.
             if i > 0 && *source_unit != rows[0]["source_unit"] {
-                outcome = Some(("invalid_package", "timed-node-reference", format!("/temporal_bindings/{i}")));
+                outcome = Some((
+                    "invalid_package",
+                    "timed-node-reference",
+                    format!("/temporal_bindings/{i}"),
+                ));
                 break;
             }
             let unit = source_unit["identity"].as_str().unwrap();
@@ -14000,7 +14565,11 @@ fn tc_1890_clause_rows_resolve_unit_names_in_their_source_unit() {
                 .as_array()
                 .is_some_and(|units| units.contains(&row["clock"]["timestamp_unit"]));
             if !declared {
-                outcome = Some(("missing_declaration", "missing-name", format!("/temporal_bindings/{i}/clock/timestamp_unit")));
+                outcome = Some((
+                    "missing_declaration",
+                    "missing-name",
+                    format!("/temporal_bindings/{i}/clock/timestamp_unit"),
+                ));
                 break;
             }
         }
@@ -14008,12 +14577,23 @@ fn tc_1890_clause_rows_resolve_unit_names_in_their_source_unit() {
         match case["expected"].as_str().unwrap() {
             "admitted" => {
                 assert_eq!(outcome, None, "{id}");
-                assert_eq!(case["bound_unit"]["owner"], source_unit["identity"], "{id}: bounds use the clause unit's node");
+                assert_eq!(
+                    case["bound_unit"]["owner"], source_unit["identity"],
+                    "{id}: bounds use the clause unit's node"
+                );
                 admitted += 1;
             }
             "refused" => {
                 let (code, cause, locus) = outcome.unwrap_or_else(|| panic!("{id} is refused"));
-                assert_eq!((case["code"].as_str(), case["cause"].as_str(), case["locus"].as_str()), (Some(code), Some(cause), Some(locus.as_str())), "{id}");
+                assert_eq!(
+                    (
+                        case["code"].as_str(),
+                        case["cause"].as_str(),
+                        case["locus"].as_str()
+                    ),
+                    (Some(code), Some(cause), Some(locus.as_str())),
+                    "{id}"
+                );
                 refused += 1;
             }
             other => panic!("{id}: unknown expectation {other}"),
@@ -14022,7 +14602,11 @@ fn tc_1890_clause_rows_resolve_unit_names_in_their_source_unit() {
     assert_eq!((admitted, refused), (2, 3));
     let su03 = &vectors["source_unit_cases"][2];
     assert_eq!(
-        su03["time_units"].as_object().unwrap().keys().collect::<Vec<_>>(),
+        su03["time_units"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .collect::<Vec<_>>(),
         vec![su03["subject"]["declared_by"].as_str().unwrap()],
         "SU-03: only the subject's unit declares the clock unit"
     );
@@ -14085,7 +14669,10 @@ fn apply_json_patch(package: &mut Value, patch: &Value) {
     match (patch["op"].as_str().expect("patch op"), target) {
         ("add", Value::Array(items)) if member == "-" => items.push(patch["value"].clone()),
         ("add", Value::Array(items)) => {
-            items.insert(member.parse::<usize>().expect("index"), patch["value"].clone());
+            items.insert(
+                member.parse::<usize>().expect("index"),
+                patch["value"].clone(),
+            );
         }
         ("add", Value::Object(map)) => {
             map.insert(member.to_owned(), patch["value"].clone());
@@ -14123,7 +14710,11 @@ fn tc_310_root_owner_schema_and_reader_stages_run_from_the_published_vectors() {
     for vector in vectors["vectors"].as_array().expect("vectors") {
         let id = vector["id"].as_str().expect("vector id");
         assert!(ids.insert(id), "vector ids are unique");
-        let package = operand_slots::patched(&base, vector["patch"].as_array().expect("patch"), apply_json_patch);
+        let package = operand_slots::patched(
+            &base,
+            vector["patch"].as_array().expect("patch"),
+            apply_json_patch,
+        );
         let schema_valid = schema.is_valid(&package);
         assert_eq!(schema_valid, vector["schema"] == "valid", "{id}: schema");
         let observed = if schema_valid {
@@ -14204,12 +14795,24 @@ fn tc_2085_every_model_declaration_node_takes_its_selecting_occurrence_region() 
         let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
         let entries = package["source_map"].as_array().unwrap();
         for node in nodes.iter().filter(|node| {
-            node["owner"]["kind"] == "model" && matches!(node["node_tag"].as_str(), Some("model" | "relation"))
+            node["owner"]["kind"] == "model"
+                && matches!(node["node_tag"].as_str(), Some("model" | "relation"))
         }) {
-            assert_eq!(node["occurrences"], json!([{"ordinal": 0, "role": "generated"}]), "{name}");
-            let own = entries.iter().filter(|entry| entry["node_id"] == node["node_id"]).collect::<Vec<_>>();
+            assert_eq!(
+                node["occurrences"],
+                json!([{"ordinal": 0, "role": "generated"}]),
+                "{name}"
+            );
+            let own = entries
+                .iter()
+                .filter(|entry| entry["node_id"] == node["node_id"])
+                .collect::<Vec<_>>();
             assert_eq!(own.len(), 1, "{name}: one source-map entry");
-            assert_eq!((&own[0]["role"], &own[0]["ordinal"]), (&json!("generated"), &json!(0)), "{name}");
+            assert_eq!(
+                (&own[0]["role"], &own[0]["ordinal"]),
+                (&json!("generated"), &json!(0)),
+                "{name}"
+            );
             let root = entries
                 .iter()
                 .find(|entry| {
@@ -14217,7 +14820,10 @@ fn tc_2085_every_model_declaration_node_takes_its_selecting_occurrence_region() 
                         == json!({"package": node["owner"]["identity"], "path": ["model", "model_root"], "ordinal": 0})
                 })
                 .unwrap_or_else(|| panic!("{name}: the root entry of the node's identity"));
-            assert_eq!(own[0]["regions"], root["regions"], "{name}: the selecting occurrence's region");
+            assert_eq!(
+                own[0]["regions"], root["regions"],
+                "{name}: the selecting occurrence's region"
+            );
             checked += 1;
         }
         assert!(
@@ -14225,7 +14831,10 @@ fn tc_2085_every_model_declaration_node_takes_its_selecting_occurrence_region() 
             "{name}: the reader admits the entries"
         );
     }
-    assert!(checked >= 7, "the published packages carry model declaration nodes");
+    assert!(
+        checked >= 7,
+        "the published packages carry model declaration nodes"
+    );
 }
 
 const MODEL_TUPLE_UNION_VECTORS: &str =
@@ -14246,10 +14855,11 @@ fn shapes_type_of(reference: &str) -> Value {
 }
 
 fn shapes_declared<'a>(document: &'a Value, list: &str, name: &str) -> Option<&'a Value> {
-    document[list]
-        .as_array()?
-        .iter()
-        .find(|declared| declared["node"].as_str().is_some_and(|node| node.ends_with(&format!("/{name}"))))
+    document[list].as_array()?.iter().find(|declared| {
+        declared["node"]
+            .as_str()
+            .is_some_and(|node| node.ends_with(&format!("/{name}")))
+    })
 }
 
 /// FR-322 "Tuple value types and payload-bearing variant types": the family
@@ -14331,7 +14941,10 @@ fn shapes_field_type(document: &Value, object: &str, field: &str) -> Value {
             element
         };
     }
-    let kind = match (multiplicity["ordered"].as_bool(), multiplicity["unique"].as_bool()) {
+    let kind = match (
+        multiplicity["ordered"].as_bool(),
+        multiplicity["unique"].as_bool(),
+    ) {
         (Some(true), Some(true)) => "ordered_set",
         (Some(true), _) => "sequence",
         (_, Some(true)) => "set",
@@ -14344,8 +14957,20 @@ fn shapes_field_type(document: &Value, object: &str, field: &str) -> Value {
 /// first refusal in report order, with its code, cause and locus.
 fn shapes_intake_refusal(document: &Value) -> Option<(&'static str, &'static str, String)> {
     let natives = [
-        "Boolean", "Integer", "Text", "String", "UUID", "Timestamp", "Bytes", "JsonObject",
-        "Float32", "Float64", "Duration", "Rational", "Decimal", "Clock",
+        "Boolean",
+        "Integer",
+        "Text",
+        "String",
+        "UUID",
+        "Timestamp",
+        "Bytes",
+        "JsonObject",
+        "Float32",
+        "Float64",
+        "Duration",
+        "Rational",
+        "Decimal",
+        "Clock",
     ];
     // An FR-154 alias is read through to its target (chains included) before
     // the payload and position tests.
@@ -14372,17 +14997,20 @@ fn shapes_intake_refusal(document: &Value) -> Option<(&'static str, &'static str
             .flatten()
             .find(|candidate| candidate["node"] == reference)
     };
-    let resolves = |reference: &str| match read_through(reference).strip_prefix("ix://filament/native/") {
-        Some(native) => natives.contains(&native),
-        None => {
-            let reference = read_through(reference);
-            value_type(&reference).is_some()
-                || reference.strip_prefix("ix://acme/shapes/").is_some_and(|name| {
-                    shapes_declared(document, "tuple_types", name).is_some()
-                        || shapes_declared(document, "variant_types", name).is_some()
-                })
-        }
-    };
+    let resolves =
+        |reference: &str| match read_through(reference).strip_prefix("ix://filament/native/") {
+            Some(native) => natives.contains(&native),
+            None => {
+                let reference = read_through(reference);
+                value_type(&reference).is_some()
+                    || reference
+                        .strip_prefix("ix://acme/shapes/")
+                        .is_some_and(|name| {
+                            shapes_declared(document, "tuple_types", name).is_some()
+                                || shapes_declared(document, "variant_types", name).is_some()
+                        })
+            }
+        };
     // FR-322 "Admitted payload and position types": the declared types
     // with no step 4 row are refused at intake (FR-322-AC-181, -182).
     // A package value type is refused when its native is `Decimal`, `Rational` without the flat
@@ -14390,26 +15018,44 @@ fn shapes_intake_refusal(document: &Value) -> Option<(&'static str, &'static str
     // unbounded Rational value type of FR-154 "Rational value types"; a bounded one has a step 4
     // row), or `Text` without the flat `lower`, `upper` and `profile` members (FR-154's value type
     // shape, as `model-member-type-vectors.json` publishes it).
-    let unmapped = |reference: &str| match read_through(reference).strip_prefix("ix://filament/native/") {
-        Some(native) => matches!(native, "Rational" | "Decimal" | "Text"),
-        None => value_type(&read_through(reference)).is_some_and(|found| {
-            match found["native"].as_str().and_then(|native| native.strip_prefix("ix://filament/native/")) {
+    let unmapped =
+        |reference: &str| match read_through(reference).strip_prefix("ix://filament/native/") {
+            Some(native) => matches!(native, "Rational" | "Decimal" | "Text"),
+            None => value_type(&read_through(reference)).is_some_and(|found| match found["native"]
+                .as_str()
+                .and_then(|native| native.strip_prefix("ix://filament/native/"))
+            {
                 Some("Decimal") => true,
-                Some("Rational") => ["numerator_min", "numerator_max", "denominator_min", "denominator_max"]
+                Some("Rational") => [
+                    "numerator_min",
+                    "numerator_max",
+                    "denominator_min",
+                    "denominator_max",
+                ]
+                .iter()
+                .any(|member| found.get(member).is_none()),
+                Some("Text") => ["lower", "upper", "profile"]
                     .iter()
                     .any(|member| found.get(member).is_none()),
-                Some("Text") => ["lower", "upper", "profile"].iter().any(|member| found.get(member).is_none()),
                 _ => false,
-            }
-        }),
-    };
-    for (index, tuple) in document["tuple_types"].as_array().into_iter().flatten().enumerate() {
+            }),
+        };
+    for (index, tuple) in document["tuple_types"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .enumerate()
+    {
         let at = format!("/tuple_types/{index}");
         let positions = tuple["positions"].as_array().expect("positions");
         let mut seen = BTreeSet::new();
         for (slot, position) in positions.iter().enumerate() {
             if !seen.insert(position["ordinal"].to_string()) {
-                return Some(("invalid_model_binding", "conflicting-binding", format!("{at}/positions/{slot}")));
+                return Some((
+                    "invalid_model_binding",
+                    "conflicting-binding",
+                    format!("{at}/positions/{slot}"),
+                ));
             }
         }
         let extra = tuple
@@ -14425,17 +15071,35 @@ fn shapes_intake_refusal(document: &Value) -> Option<(&'static str, &'static str
                 .as_str()
                 .is_some_and(|reference| !unmapped(reference));
             if position["ordinal"] != slot || !supported {
-                return Some(("invalid_model_binding", "malformed-declaration", format!("{at}/positions/{slot}")));
+                return Some((
+                    "invalid_model_binding",
+                    "malformed-declaration",
+                    format!("{at}/positions/{slot}"),
+                ));
             }
         }
         for (slot, position) in positions.iter().enumerate() {
             if !resolves(position["typeRef"].as_str().expect("typeRef")) {
-                return Some(("missing_declaration", "missing-name", format!("{at}/positions/{slot}")));
+                return Some((
+                    "missing_declaration",
+                    "missing-name",
+                    format!("{at}/positions/{slot}"),
+                ));
             }
         }
     }
-    for (index, variant) in document["variant_types"].as_array().into_iter().flatten().enumerate() {
-        for (slot, case) in variant["cases"].as_array().expect("cases").iter().enumerate() {
+    for (index, variant) in document["variant_types"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .enumerate()
+    {
+        for (slot, case) in variant["cases"]
+            .as_array()
+            .expect("cases")
+            .iter()
+            .enumerate()
+        {
             if let Some(payload) = case["payloadType"].as_str()
                 && (unmapped(payload) || !resolves(payload))
             {
@@ -14456,18 +15120,30 @@ fn shapes_reaches_itself(document: &Value, name: &str) -> bool {
     let successors = |current: &str| -> Vec<String> {
         let mut found = Vec::new();
         if let Some(tuple) = shapes_declared(document, "tuple_types", current) {
-            found.extend(tuple["positions"].as_array().into_iter().flatten().filter_map(
-                |position| position["typeRef"].as_str().map(str::to_owned),
-            ));
+            found.extend(
+                tuple["positions"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|position| position["typeRef"].as_str().map(str::to_owned)),
+            );
         }
         if let Some(variant) = shapes_declared(document, "variant_types", current) {
-            found.extend(variant["cases"].as_array().into_iter().flatten().filter_map(
-                |case| case["payloadType"].as_str().map(str::to_owned),
-            ));
+            found.extend(
+                variant["cases"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|case| case["payloadType"].as_str().map(str::to_owned)),
+            );
         }
         found
             .into_iter()
-            .filter_map(|reference| reference.strip_prefix("ix://acme/shapes/").map(str::to_owned))
+            .filter_map(|reference| {
+                reference
+                    .strip_prefix("ix://acme/shapes/")
+                    .map(str::to_owned)
+            })
             .collect()
     };
     let mut seen = BTreeSet::new();
@@ -14508,20 +15184,36 @@ fn expected_refusal(expected: &Value) -> Option<(String, Option<String>)> {
 fn tc_940_tuple_and_union_cases_run_from_the_published_vectors() {
     let vectors = parsed_fixture(MODEL_TUPLE_UNION_VECTORS);
     let document = &vectors["domain_package"];
-    assert_eq!(shapes_intake_refusal(document), None, "the published document is admitted");
+    assert_eq!(
+        shapes_intake_refusal(document),
+        None,
+        "the published document is admitted"
+    );
     let mut names = BTreeSet::new();
     let mut seen = |name: &Value| {
-        assert!(names.insert(name.as_str().expect("case name").to_owned()), "case names are unique");
+        assert!(
+            names.insert(name.as_str().expect("case name").to_owned()),
+            "case names are unique"
+        );
     };
     for case in vectors["family_cases"].as_array().unwrap() {
         seen(&case["name"]);
-        assert_eq!(shapes_family(document, case["node"].as_str().unwrap()), case["expected"], "{}", case["name"]);
+        assert_eq!(
+            shapes_family(document, case["node"].as_str().unwrap()),
+            case["expected"],
+            "{}",
+            case["name"]
+        );
     }
     for case in vectors["position_cases"].as_array().unwrap() {
         seen(&case["name"]);
         // A refused position is a well-formed KeyOrdinal that matches none,
         // never one the reader fails to parse.
-        assert!(key_ordinal(&case["position"]).is_some(), "{}: a KeyOrdinal", case["name"]);
+        assert!(
+            key_ordinal(&case["position"]).is_some(),
+            "{}: a KeyOrdinal",
+            case["name"]
+        );
         assert_eq!(
             shapes_position(document, case["tuple"].as_str().unwrap(), &case["position"]),
             case["expected"],
@@ -14532,7 +15224,11 @@ fn tc_940_tuple_and_union_cases_run_from_the_published_vectors() {
     for case in vectors["field_type_cases"].as_array().unwrap() {
         seen(&case["name"]);
         assert_eq!(
-            shapes_field_type(document, case["object"].as_str().unwrap(), case["field"].as_str().unwrap()),
+            shapes_field_type(
+                document,
+                case["object"].as_str().unwrap(),
+                case["field"].as_str().unwrap()
+            ),
             case["expected"],
             "{}",
             case["name"]
@@ -14554,7 +15250,10 @@ fn tc_940_tuple_and_union_cases_run_from_the_published_vectors() {
         let observed = if shapes_family(document, union) != "union" {
             mismatch()
         } else {
-            match shapes_members(document, union).into_iter().find(|(name, _)| case["case"] == name.as_str()) {
+            match shapes_members(document, union)
+                .into_iter()
+                .find(|(name, _)| case["case"] == name.as_str())
+            {
                 None => mismatch(),
                 Some((_, payload)) => {
                     let supplied = case["payload"].as_array().unwrap();
@@ -14577,7 +15276,8 @@ fn tc_940_tuple_and_union_cases_run_from_the_published_vectors() {
                 .unwrap()
                 .iter()
                 .any(|candidate| candidate["name"] == case["case"]);
-        let (code, cause) = expected_refusal(&case["expected"]).map_or((None, None), |(code, cause)| (Some(code), cause));
+        let (code, cause) = expected_refusal(&case["expected"])
+            .map_or((None, None), |(code, cause)| (Some(code), cause));
         assert_eq!(!in_enum, code.is_some(), "{}", case["name"]);
         if let Some(code) = code {
             assert_eq!(code, "invalid_semantic_graph");
@@ -14592,7 +15292,11 @@ fn tc_940_tuple_and_union_cases_run_from_the_published_vectors() {
             "filament.op.enum.eq" => family == "enum",
             other => panic!("unexpected operation {other}"),
         };
-        let observed = if admitted { json!({"admitted": true}) } else { shapes_refusal("ill_typed", "operator-ineligible") };
+        let observed = if admitted {
+            json!({"admitted": true})
+        } else {
+            shapes_refusal("ill_typed", "operator-ineligible")
+        };
         assert_eq!(observed, case["expected"], "{}", case["name"]);
     }
     for case in vectors["recursion_cases"].as_array().unwrap() {
@@ -14610,7 +15314,13 @@ fn tc_940_tuple_and_union_cases_run_from_the_published_vectors() {
                 .unwrap_or_else(|| panic!("{}: the fixture carries {name}", case["name"]))
         };
         let type_name = |node: &Value| match node["node_tag"].as_str() {
-            Some("model") => node["owner"]["node"].as_str().unwrap().rsplit('/').next().unwrap().to_owned(),
+            Some("model") => node["owner"]["node"]
+                .as_str()
+                .unwrap()
+                .rsplit('/')
+                .next()
+                .unwrap()
+                .to_owned(),
             _ => {
                 let form = node["semantic_form"].as_str().unwrap();
                 form[..1].to_uppercase() + &form[1..]
@@ -14620,7 +15330,10 @@ fn tc_940_tuple_and_union_cases_run_from_the_published_vectors() {
             "TR-01" => {
                 assert_eq!(shapes_intake_refusal(document), None, "{}", case["name"]);
                 for name in case["expected"]["cycle"].as_array().unwrap() {
-                    assert!(shapes_reaches_itself(document, name.as_str().unwrap()), "{name} is on a cycle");
+                    assert!(
+                        shapes_reaches_itself(document, name.as_str().unwrap()),
+                        "{name} is on a cycle"
+                    );
                 }
                 assert!(!shapes_reaches_itself(document, "Pair"), "Pair is on none");
             }
@@ -14628,7 +15341,10 @@ fn tc_940_tuple_and_union_cases_run_from_the_published_vectors() {
                 for name in case["nodes"].as_array().unwrap() {
                     let name = name.as_str().unwrap();
                     let node = node_of(name);
-                    assert!(node.get("recursion_group").is_none(), "{name}: no recursion group");
+                    assert!(
+                        node.get("recursion_group").is_none(),
+                        "{name}: no recursion group"
+                    );
                 }
             }
             "TR-03" => {
@@ -14644,9 +15360,17 @@ fn tc_940_tuple_and_union_cases_run_from_the_published_vectors() {
                 }
             }
             "TR-04" => {
-                let leaves = oracle.expected_leaves(&node_of(case["type"].as_str().unwrap())["node_id"]);
-                assert!(matches!(leaves, Some(ref found) if found.is_empty()), "{}", case["name"]);
-                assert!(read_package_semantics(&package, &catalog).is_ok(), "the full reader admits it");
+                let leaves =
+                    oracle.expected_leaves(&node_of(case["type"].as_str().unwrap())["node_id"]);
+                assert!(
+                    matches!(leaves, Some(ref found) if found.is_empty()),
+                    "{}",
+                    case["name"]
+                );
+                assert!(
+                    read_package_semantics(&package, &catalog).is_ok(),
+                    "the full reader admits it"
+                );
             }
             other => panic!("unexpected recursion case {other}"),
         }
@@ -14660,14 +15384,24 @@ fn tc_940_tuple_and_union_cases_run_from_the_published_vectors() {
         let observed = shapes_intake_refusal(&changed);
         match expected_refusal(&case["expected"]) {
             None => {
-                assert_eq!(case["expected"]["admitted"], true, "{}: an admitted case says so", case["name"]);
+                assert_eq!(
+                    case["expected"]["admitted"], true,
+                    "{}: an admitted case says so",
+                    case["name"]
+                );
                 assert_eq!(observed, None, "{}", case["name"]);
             }
             Some((code, cause)) => {
-                let (observed_code, observed_cause, at) = observed.unwrap_or_else(|| panic!("{} is refused", case["name"]));
+                let (observed_code, observed_cause, at) =
+                    observed.unwrap_or_else(|| panic!("{} is refused", case["name"]));
                 assert_eq!(observed_code, code, "{}", case["name"]);
                 assert_eq!(Some(observed_cause.to_owned()), cause, "{}", case["name"]);
-                assert_eq!(at, case["expected"]["refused"]["at"].as_str().unwrap(), "{}", case["name"]);
+                assert_eq!(
+                    at,
+                    case["expected"]["refused"]["at"].as_str().unwrap(),
+                    "{}",
+                    case["name"]
+                );
             }
         }
     }
@@ -14683,7 +15417,11 @@ fn tc_940_tuple_and_union_cases_run_from_the_published_vectors() {
         "intake_cases",
     ]
     .map(|list| vectors[list].as_array().expect(list).len());
-    assert_eq!(names.len(), published.iter().sum::<usize>(), "every published case ran");
+    assert_eq!(
+        names.len(),
+        published.iter().sum::<usize>(),
+        "every published case ran"
+    );
 }
 
 const CLASS_CATALOG_VECTORS: &str =
@@ -14763,7 +15501,11 @@ fn tc_310_class_catalog_carries_effect_commit_and_cend_classes() {
         } else {
             class_catalog_reader_refusal(catalog).unwrap_or("admitted")
         };
-        assert_eq!(observed, case["expected"].as_str().expect("expected"), "{name}");
+        assert_eq!(
+            observed,
+            case["expected"].as_str().expect("expected"),
+            "{name}"
+        );
         if observed == "admitted" {
             admitted += 1;
             let concrete: Vec<(&str, &str)> = catalog["concrete"]
@@ -14778,8 +15520,7 @@ fn tc_310_class_catalog_carries_effect_commit_and_cend_classes() {
                 })
                 .collect();
             assert_eq!(
-                concrete,
-                EXPECTED_CONCRETE_CLASSES,
+                concrete, EXPECTED_CONCRETE_CLASSES,
                 "{name}: the canonical concrete class order"
             );
         }
@@ -14810,9 +15551,18 @@ fn scalar_type_node(nodes: &[Value], form: &str) -> Value {
 /// the first such node in ascending node-id order.
 fn timed_guard_and_place_refusal(package: &Value) -> Option<(&'static str, &'static str, String)> {
     let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
-    let position = |id: &Value| nodes.iter().position(|node| node["node_id"] == *id).unwrap();
+    let position = |id: &Value| {
+        nodes
+            .iter()
+            .position(|node| node["node_id"] == *id)
+            .unwrap()
+    };
     let mut listed_guards = Vec::new();
-    for (root_at, root) in nodes.iter().enumerate().filter(|(_, node)| node["semantic_form"] == "timed_model") {
+    for (root_at, root) in nodes
+        .iter()
+        .enumerate()
+        .filter(|(_, node)| node["semantic_form"] == "timed_model")
+    {
         let binding = |name: &str| {
             root["body"]["members"]
                 .as_array()
@@ -14829,23 +15579,36 @@ fn timed_guard_and_place_refusal(package: &Value) -> Option<(&'static str, &'sta
         for (at, place) in places.iter().enumerate() {
             let at_node = position(&place["target"]);
             let path = &nodes[at_node]["body"]["members"][1];
-            if let Some(earlier) = places[..at].iter().find(|earlier| &nodes[position(&earlier["target"])]["body"]["members"][1] == path) {
+            if let Some(earlier) = places[..at]
+                .iter()
+                .find(|earlier| &nodes[position(&earlier["target"])]["body"]["members"][1] == path)
+            {
                 let (declared, rows) = (
-                    nodes[position(&earlier["target"])]["body"]["members"][2]["value"]["members"].as_array().unwrap(),
-                    nodes[at_node]["body"]["members"][2]["value"]["members"].as_array().unwrap(),
+                    nodes[position(&earlier["target"])]["body"]["members"][2]["value"]["members"]
+                        .as_array()
+                        .unwrap(),
+                    nodes[at_node]["body"]["members"][2]["value"]["members"]
+                        .as_array()
+                        .unwrap(),
                 );
-                if let Some(row) = (0..rows.len()).find(|row| declared.get(*row) != rows.get(*row)) {
+                if let Some(row) = (0..rows.len()).find(|row| declared.get(*row) != rows.get(*row))
+                {
                     return Some((
                         "invalid_package",
                         "malformed-clock-place",
-                        format!("/semantic_graph/nodes/{at_node}/body/members/2/value/members/{row}"),
+                        format!(
+                            "/semantic_graph/nodes/{at_node}/body/members/2/value/members/{row}"
+                        ),
                     ));
                 }
             }
         }
         for (at, place) in places.iter().enumerate() {
             let path = &nodes[position(&place["target"])]["body"]["members"][1];
-            if places[..at].iter().any(|earlier| &nodes[position(&earlier["target"])]["body"]["members"][1] == path) {
+            if places[..at]
+                .iter()
+                .any(|earlier| &nodes[position(&earlier["target"])]["body"]["members"][1] == path)
+            {
                 return Some((
                     "invalid_package",
                     "duplicate-clock-place",
@@ -14853,14 +15616,26 @@ fn timed_guard_and_place_refusal(package: &Value) -> Option<(&'static str, &'sta
                 ));
             }
         }
-        listed_guards.extend(binding("guards").into_iter().map(|entry| entry["target"].clone()));
+        listed_guards.extend(
+            binding("guards")
+                .into_iter()
+                .map(|entry| entry["target"].clone()),
+        );
     }
-    let mut owned: Vec<usize> = (0..nodes.len()).filter(|at| nodes[*at]["semantic_form"] == "clock_guard").collect();
+    let mut owned: Vec<usize> = (0..nodes.len())
+        .filter(|at| nodes[*at]["semantic_form"] == "clock_guard")
+        .collect();
     owned.sort_by(|left, right| node_id_order(&nodes[*left]["node_id"], &nodes[*right]["node_id"]));
     owned
         .into_iter()
         .find(|at| !listed_guards.contains(&nodes[*at]["node_id"]))
-        .map(|at| ("invalid_package", "timed-node-reference", format!("/semantic_graph/nodes/{at}/body")))
+        .map(|at| {
+            (
+                "invalid_package",
+                "timed-node-reference",
+                format!("/semantic_graph/nodes/{at}/body"),
+            )
+        })
 }
 
 fn timed_guard_and_place_cause(package: &Value) -> Option<(&'static str, &'static str)> {
@@ -14887,17 +15662,54 @@ fn timed_place_path_key(place: &Value) -> Vec<(u8, Vec<u8>, u64, u64)> {
         .iter()
         .map(|step| {
             let members = step["members"].as_array().unwrap();
-            let text = |at: usize| members[at]["value"]["value"].as_str().unwrap().as_bytes().to_vec();
+            let text = |at: usize| {
+                members[at]["value"]["value"]
+                    .as_str()
+                    .unwrap()
+                    .as_bytes()
+                    .to_vec()
+            };
             let int = |at: usize| members[at]["value"]["value"].as_u64().unwrap();
             match members[0]["value"]["value"].as_str().unwrap() {
-                "field" => (0, if fault == "field-name" { Vec::new() } else { text(1) }, 0, 0),
-                "tuple" => (1, Vec::new(), if fault == "tuple-index" { 0 } else { int(1) }, 0),
-                "union" => (2, if fault == "union-case" { Vec::new() } else { text(1) }, 0, 0),
+                "field" => (
+                    0,
+                    if fault == "field-name" {
+                        Vec::new()
+                    } else {
+                        text(1)
+                    },
+                    0,
+                    0,
+                ),
+                "tuple" => (
+                    1,
+                    Vec::new(),
+                    if fault == "tuple-index" { 0 } else { int(1) },
+                    0,
+                ),
+                "union" => (
+                    2,
+                    if fault == "union-case" {
+                        Vec::new()
+                    } else {
+                        text(1)
+                    },
+                    0,
+                    0,
+                ),
                 "slot" => (
                     3,
-                    if fault == "slot-collection" { Vec::new() } else { text(1) },
+                    if fault == "slot-collection" {
+                        Vec::new()
+                    } else {
+                        text(1)
+                    },
                     if fault == "slot-minimum" { 0 } else { int(3) },
-                    if fault == "slot-maximum" { 0 } else { members[4]["value"]["value"].as_u64().unwrap_or(u64::MAX) },
+                    if fault == "slot-maximum" {
+                        0
+                    } else {
+                        members[4]["value"]["value"].as_u64().unwrap_or(u64::MAX)
+                    },
                 ),
                 other => panic!("path step {other}"),
             }
@@ -14937,12 +15749,20 @@ enum KeyAtom {
 /// each of them the same wherever else it is used.
 fn timed_term_key(nodes: &[Value], id: &Value, depth: u8) -> KeyAtom {
     let empty = KeyAtom::List(Vec::new());
-    let Some(node) = nodes.iter().find(|node| node["node_id"] == *id) else { return empty };
+    let Some(node) = nodes.iter().find(|node| node["node_id"] == *id) else {
+        return empty;
+    };
     if depth == 0 {
         return empty;
     }
     KeyAtom::List(vec![
-        KeyAtom::Bytes(node["semantic_form"].as_str().unwrap_or("").as_bytes().to_vec()),
+        KeyAtom::Bytes(
+            node["semantic_form"]
+                .as_str()
+                .unwrap_or("")
+                .as_bytes()
+                .to_vec(),
+        ),
         timed_term_shape(nodes, &node["body"], depth - 1),
     ])
 }
@@ -14953,13 +15773,35 @@ fn timed_term_shape(nodes: &[Value], value: &Value, depth: u8) -> KeyAtom {
         Some("reference") => timed_term_key(nodes, &value["target"], depth),
         Some("literal") => KeyAtom::List(vec![
             bytes(&value["value_kind"]),
-            KeyAtom::Bytes(value["value"].as_str().map_or_else(|| value["value"].to_string(), str::to_owned).into_bytes()),
+            KeyAtom::Bytes(
+                value["value"]
+                    .as_str()
+                    .map_or_else(|| value["value"].to_string(), str::to_owned)
+                    .into_bytes(),
+            ),
         ]),
-        Some("aggregate") => KeyAtom::List(value["members"].as_array().into_iter().flatten().map(|member| timed_term_shape(nodes, member, depth)).collect()),
-        Some("binding") => KeyAtom::List(vec![bytes(&value["name"]), timed_term_shape(nodes, &value["value"], depth)]),
+        Some("aggregate") => KeyAtom::List(
+            value["members"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|member| timed_term_shape(nodes, member, depth))
+                .collect(),
+        ),
+        Some("binding") => KeyAtom::List(vec![
+            bytes(&value["name"]),
+            timed_term_shape(nodes, &value["value"], depth),
+        ]),
         Some("application") => KeyAtom::List(vec![
             bytes(&value["operator"]),
-            KeyAtom::List(value["arguments"].as_array().into_iter().flatten().map(|argument| timed_term_shape(nodes, argument, depth)).collect()),
+            KeyAtom::List(
+                value["arguments"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|argument| timed_term_shape(nodes, argument, depth))
+                    .collect(),
+            ),
         ]),
         _ => KeyAtom::List(Vec::new()),
     }
@@ -14997,7 +15839,12 @@ fn timed_member_key(package: &Value, id: &Value, path_key: bool, member_key: boo
                 timed_place_path_key(node)
                     .into_iter()
                     .map(|(kind, name, first, second)| {
-                        KeyAtom::List(vec![KeyAtom::Int(kind.into()), KeyAtom::Bytes(name), KeyAtom::Int(first), KeyAtom::Int(second)])
+                        KeyAtom::List(vec![
+                            KeyAtom::Int(kind.into()),
+                            KeyAtom::Bytes(name),
+                            KeyAtom::Int(first),
+                            KeyAtom::Int(second),
+                        ])
                     })
                     .collect(),
             ),
@@ -15005,79 +15852,172 @@ fn timed_member_key(package: &Value, id: &Value, path_key: bool, member_key: boo
         }
     };
     let node = find(id);
-    let form = node.and_then(|node| node["semantic_form"].as_str()).unwrap_or("");
+    let form = node
+        .and_then(|node| node["semantic_form"].as_str())
+        .unwrap_or("");
     if form == "clock_place" {
         return path_atoms(id);
     }
     let empty = KeyAtom::List(Vec::new());
-    let (true, Some(node)) = (member_key, node) else { return empty };
+    let (true, Some(node)) = (member_key, node) else {
+        return empty;
+    };
     let member = |at: usize| &node["body"]["members"][at]["value"];
-    let text = |value: &Value| KeyAtom::Bytes(value["value"].as_str().unwrap_or("").as_bytes().to_vec());
+    let text =
+        |value: &Value| KeyAtom::Bytes(value["value"].as_str().unwrap_or("").as_bytes().to_vec());
     let operation_name = |anchor: &Value| {
         if fault == "operation" {
             return KeyAtom::Bytes(Vec::new());
         }
-        find(anchor).map_or(KeyAtom::Bytes(Vec::new()), |anchor| text(&anchor["body"]["members"][1]["value"]))
+        find(anchor).map_or(KeyAtom::Bytes(Vec::new()), |anchor| {
+            text(&anchor["body"]["members"][1]["value"])
+        })
     };
-    let ranks = if fault == "comparison-rank" { ["lt", "eq", "le", "ge", "gt"] } else { ["lt", "le", "eq", "ge", "gt"] };
-    let rank = |value: &Value| KeyAtom::Int(ranks.iter().position(|word| Some(*word) == value["value"].as_str()).unwrap_or(5) as u64);
+    let ranks = if fault == "comparison-rank" {
+        ["lt", "eq", "le", "ge", "gt"]
+    } else {
+        ["lt", "le", "eq", "ge", "gt"]
+    };
+    let rank = |value: &Value| {
+        KeyAtom::Int(
+            ranks
+                .iter()
+                .position(|word| Some(*word) == value["value"].as_str())
+                .unwrap_or(5) as u64,
+        )
+    };
     let fraction = |value: &Value| {
-        let (numerator, denominator) = value["value"].as_str().unwrap_or("0/1").split_once('/').unwrap_or(("0", "1"));
+        let (numerator, denominator) = value["value"]
+            .as_str()
+            .unwrap_or("0/1")
+            .split_once('/')
+            .unwrap_or(("0", "1"));
         if fault == "bound" {
             return KeyAtom::Fraction(KeyRational(0, 1));
         }
         if fault == "bound-text" {
             return KeyAtom::Bytes(numerator.as_bytes().to_vec());
         }
-        KeyAtom::Fraction(KeyRational(numerator.parse().unwrap_or(0), denominator.parse().unwrap_or(1)))
+        KeyAtom::Fraction(KeyRational(
+            numerator.parse().unwrap_or(0),
+            denominator.parse().unwrap_or(1),
+        ))
     };
     let term = |reference: &Value, fault_name: &str| {
         if !fault_name.is_empty() && fault == fault_name {
             return KeyAtom::List(Vec::new());
         }
         if fault == "term-region" {
-            let at = package["source_map"].as_array().unwrap().iter().filter(|entry| entry["node_id"] == reference["target"]);
+            let at = package["source_map"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .filter(|entry| entry["node_id"] == reference["target"]);
             let region = at
                 .flat_map(|entry| entry["regions"].as_array().unwrap())
-                .map(|region| (region["source"]["identity"].as_str().unwrap_or("").to_owned(), region["start"].as_u64().unwrap_or(0), region["end"].as_u64().unwrap_or(0)))
+                .map(|region| {
+                    (
+                        region["source"]["identity"]
+                            .as_str()
+                            .unwrap_or("")
+                            .to_owned(),
+                        region["start"].as_u64().unwrap_or(0),
+                        region["end"].as_u64().unwrap_or(0),
+                    )
+                })
                 .min()
-                .map_or(KeyAtom::List(Vec::new()), |(source, start, end)| KeyAtom::Region(source, start, end));
+                .map_or(KeyAtom::List(Vec::new()), |(source, start, end)| {
+                    KeyAtom::Region(source, start, end)
+                });
             return region;
         }
         let key = timed_term_key(nodes, &reference["target"], 8);
-        if fault == "term-order" { timed_key_inverted(key) } else { key }
+        if fault == "term-order" {
+            timed_key_inverted(key)
+        } else {
+            key
+        }
     };
     let terms = |list: &Value, fault_name: &str| {
         if !fault_name.is_empty() && fault == fault_name {
             return KeyAtom::List(Vec::new());
         }
-        KeyAtom::List(list["members"].as_array().into_iter().flatten().map(|entry| term(entry, "")).collect())
+        KeyAtom::List(
+            list["members"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|entry| term(entry, ""))
+                .collect(),
+        )
     };
-    let value_of = |value: &Value| if fault == "reset-value" { KeyAtom::List(Vec::new()) } else { fraction(value) };
+    let value_of = |value: &Value| {
+        if fault == "reset-value" {
+            KeyAtom::List(Vec::new())
+        } else {
+            fraction(value)
+        }
+    };
     match (form, member(0)["value"].as_str().unwrap_or("")) {
         ("clock_constraint", "place") => KeyAtom::List(vec![
-            KeyAtom::Int(0), path_atoms(&member(1)["target"]), term(member(2), "owner-term"), terms(member(3), "slot-terms"), rank(member(4)), fraction(member(5)),
+            KeyAtom::Int(0),
+            path_atoms(&member(1)["target"]),
+            term(member(2), "owner-term"),
+            terms(member(3), "slot-terms"),
+            rank(member(4)),
+            fraction(member(5)),
         ]),
         ("clock_constraint", _) => KeyAtom::List(vec![
-            KeyAtom::Int(1), operation_name(&member(1)["target"]), text(member(2)), rank(member(3)), fraction(member(4)),
+            KeyAtom::Int(1),
+            operation_name(&member(1)["target"]),
+            text(member(2)),
+            rank(member(3)),
+            fraction(member(4)),
         ]),
         ("clock_reset", "place") => KeyAtom::List(vec![
-            KeyAtom::Int(0), path_atoms(&member(2)["target"]), operation_name(&member(1)["target"]), term(member(6), "condition"),
-            terms(member(5), "binders"), term(member(3), "owner-term"), terms(member(4), "slot-terms"), value_of(member(7)),
+            KeyAtom::Int(0),
+            path_atoms(&member(2)["target"]),
+            operation_name(&member(1)["target"]),
+            term(member(6), "condition"),
+            terms(member(5), "binders"),
+            term(member(3), "owner-term"),
+            terms(member(4), "slot-terms"),
+            value_of(member(7)),
         ]),
-        ("clock_reset", _) => KeyAtom::List(vec![KeyAtom::Int(1), operation_name(&member(1)["target"]), text(member(2)), value_of(member(3))]),
+        ("clock_reset", _) => KeyAtom::List(vec![
+            KeyAtom::Int(1),
+            operation_name(&member(1)["target"]),
+            text(member(2)),
+            value_of(member(3)),
+        ]),
         ("time_invariant", _) => {
             let bounds = member(1)["members"].as_array().cloned().unwrap_or_default();
-            let keep = if fault == "second-bound" { 1 } else { bounds.len() };
+            let keep = if fault == "second-bound" {
+                1
+            } else {
+                bounds.len()
+            };
             KeyAtom::List(vec![
-                KeyAtom::List(bounds.iter().take(keep).map(|bound| timed_member_key(package, &bound["target"], path_key, member_key)).collect()),
+                KeyAtom::List(
+                    bounds
+                        .iter()
+                        .take(keep)
+                        .map(|bound| {
+                            timed_member_key(package, &bound["target"], path_key, member_key)
+                        })
+                        .collect(),
+                ),
                 term(member(0), "predicate"),
             ])
         }
         ("clock_guard", _) => operation_name(&member(0)["target"]),
         ("urgency", kind) => KeyAtom::List(vec![
             KeyAtom::Bytes(kind.as_bytes().to_vec()),
-            if kind == "operation" { text(member(2)) } else { KeyAtom::Bytes(Vec::new()) },
+            if kind == "operation" {
+                text(member(2))
+            } else {
+                KeyAtom::Bytes(Vec::new())
+            },
         ]),
         _ => empty,
     }
@@ -15091,7 +16031,12 @@ fn timed_member_key(package: &Value, id: &Value, path_key: bool, member_key: boo
 /// identity, start, end) over every region of every `source_map` entry of the
 /// member node and, when `path_key` is on, the place path key after it;
 /// `nested` reads the lists the clause forms nest.
-fn timed_aggregate_order_refusal_ruled(package: &Value, path_key: bool, member_key: bool, nested: bool) -> Option<String> {
+fn timed_aggregate_order_refusal_ruled(
+    package: &Value,
+    path_key: bool,
+    member_key: bool,
+    nested: bool,
+) -> Option<String> {
     let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
     let key = |id: &Value| {
         let region = package["source_map"]
@@ -15100,22 +16045,38 @@ fn timed_aggregate_order_refusal_ruled(package: &Value, path_key: bool, member_k
             .iter()
             .filter(|entry| entry["node_id"] == *id)
             .flat_map(|entry| entry["regions"].as_array().unwrap())
-            .map(|region| (region["source"]["identity"].as_str().unwrap().to_owned(), region["start"].as_u64().unwrap(), region["end"].as_u64().unwrap()))
+            .map(|region| {
+                (
+                    region["source"]["identity"].as_str().unwrap().to_owned(),
+                    region["start"].as_u64().unwrap(),
+                    region["end"].as_u64().unwrap(),
+                )
+            })
             .min()
             .expect("a source_map region");
         (region, timed_member_key(package, id, path_key, member_key))
     };
     let first_out_of_order = |members: &[Value]| {
-        (1..members.len()).find(|at| key(&members[*at]["target"]) <= key(&members[at - 1]["target"]))
+        (1..members.len())
+            .find(|at| key(&members[*at]["target"]) <= key(&members[at - 1]["target"]))
     };
     for (at, node) in nodes.iter().enumerate() {
         // (locus prefix, members, offset of members[0] in its aggregate)
         let mut lists: Vec<(String, Vec<Value>, usize)> = Vec::new();
-        let members_of = |binding: usize| node["body"]["members"][binding]["value"]["members"].as_array().unwrap().clone();
+        let members_of = |binding: usize| {
+            node["body"]["members"][binding]["value"]["members"]
+                .as_array()
+                .unwrap()
+                .clone()
+        };
         match node["semantic_form"].as_str() {
             Some("timed_model") => {
                 for binding in 3..=8 {
-                    lists.push((format!("/semantic_graph/nodes/{at}/body/members/{binding}/value/members"), members_of(binding), 0));
+                    lists.push((
+                        format!("/semantic_graph/nodes/{at}/body/members/{binding}/value/members"),
+                        members_of(binding),
+                        0,
+                    ));
                 }
             }
             Some("clock_guard") if nested => {
@@ -15127,7 +16088,13 @@ fn timed_aggregate_order_refusal_ruled(package: &Value, path_key: bool, member_k
                         .filter(|member| member["term"] == "reference")
                         .cloned()
                         .collect();
-                    lists.push((format!("/semantic_graph/nodes/{at}/body/members/1/value/members/{part}/members"), constraints, 1));
+                    lists.push((
+                        format!(
+                            "/semantic_graph/nodes/{at}/body/members/1/value/members/{part}/members"
+                        ),
+                        constraints,
+                        1,
+                    ));
                 }
             }
             Some("time_invariant") if nested => {
@@ -15140,8 +16107,17 @@ fn timed_aggregate_order_refusal_ruled(package: &Value, path_key: bool, member_k
                     .as_array()
                     .unwrap()
                     .clone();
-                let bounds_index = node["body"]["members"].as_array().unwrap().iter().position(|member| member["name"] == "bounds").unwrap();
-                lists.push((format!("/semantic_graph/nodes/{at}/body/members/{bounds_index}/value/members"), bounds, 0));
+                let bounds_index = node["body"]["members"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .position(|member| member["name"] == "bounds")
+                    .unwrap();
+                lists.push((
+                    format!("/semantic_graph/nodes/{at}/body/members/{bounds_index}/value/members"),
+                    bounds,
+                    0,
+                ));
             }
             _ => continue,
         }
@@ -15172,7 +16148,12 @@ fn tc_367_aggregate_order_oracle_fails_on_each_mutation() {
     };
     let root_at = timed_node_index_of(&selected, "timed_model");
     let entry_of = |package: &mut Value, id: &Value| -> usize {
-        package["source_map"].as_array().unwrap().iter().position(|entry| entry["node_id"] == *id).unwrap()
+        package["source_map"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .position(|entry| entry["node_id"] == *id)
+            .unwrap()
     };
     // The second place's region moved onto the first's: equal keys refuse.
     let mut equal = selected.clone();
@@ -15183,7 +16164,9 @@ fn tc_367_aggregate_order_oracle_fails_on_each_mutation() {
     assert_eq!(timed_aggregate_order_refusal(&equal), None);
     assert_eq!(
         timed_aggregate_order_refusal_ruled(&equal, false, true, true),
-        Some(format!("/semantic_graph/nodes/{root_at}/body/members/3/value/members/1")),
+        Some(format!(
+            "/semantic_graph/nodes/{root_at}/body/members/3/value/members/1"
+        )),
         "without the path key a shared region is an equal key"
     );
     // The first place's region moved after the second's.
@@ -15192,7 +16175,9 @@ fn tc_367_aggregate_order_oracle_fails_on_each_mutation() {
     moved["source_map"][a]["regions"][0]["end"] = json!(9001);
     assert_eq!(
         timed_aggregate_order_refusal(&moved),
-        Some(format!("/semantic_graph/nodes/{root_at}/body/members/3/value/members/1"))
+        Some(format!(
+            "/semantic_graph/nodes/{root_at}/body/members/3/value/members/1"
+        ))
     );
     // A different source identity orders before the position: identity first.
     let mut identity = selected.clone();
@@ -15201,11 +16186,16 @@ fn tc_367_aggregate_order_oracle_fails_on_each_mutation() {
     assert!(timed_aggregate_order_refusal(&identity).is_some());
     // A repeated member of an aggregate is not strictly ascending.
     let mut repeated = selected.clone();
-    let urgencies = repeated["semantic_graph"]["nodes"][root_at]["body"]["members"][7]["value"]["members"].clone();
-    repeated["semantic_graph"]["nodes"][root_at]["body"]["members"][7]["value"]["members"][1] = urgencies[0].clone();
+    let urgencies =
+        repeated["semantic_graph"]["nodes"][root_at]["body"]["members"][7]["value"]["members"]
+            .clone();
+    repeated["semantic_graph"]["nodes"][root_at]["body"]["members"][7]["value"]["members"][1] =
+        urgencies[0].clone();
     assert_eq!(
         timed_aggregate_order_refusal(&repeated),
-        Some(format!("/semantic_graph/nodes/{root_at}/body/members/7/value/members/1"))
+        Some(format!(
+            "/semantic_graph/nodes/{root_at}/body/members/7/value/members/1"
+        ))
     );
 }
 
@@ -15232,7 +16222,11 @@ fn presence_cause(
     let arguments = case["body"]["arguments"].as_array().unwrap();
     let target = |k: usize| OrderedId(arguments[k]["target"].clone());
     let Some(place) = places.get(&target(0)) else {
-        return Some(("ill_typed", "operator-ineligible", "/body/arguments/0".to_owned()));
+        return Some((
+            "ill_typed",
+            "operator-ineligible",
+            "/body/arguments/0".to_owned(),
+        ));
     };
     let slots = place["body"]["members"][1]["value"]["members"]
         .as_array()
@@ -15241,9 +16235,17 @@ fn presence_cause(
         .filter(|step| step["members"][0]["value"]["value"] == "slot")
         .count();
     if arguments.len() != 2 + slots {
-        return Some(("ill_typed", "operator-ineligible", "/body/arguments".to_owned()));
+        return Some((
+            "ill_typed",
+            "operator-ineligible",
+            "/body/arguments".to_owned(),
+        ));
     }
-    let type_of = |k: usize| parameters.get(&target(k)).map(|node| node["semantic_type"].clone());
+    let type_of = |k: usize| {
+        parameters
+            .get(&target(k))
+            .map(|node| node["semantic_type"].clone())
+    };
     if type_of(1).as_ref() != Some(owner_type) {
         return Some(("ill_typed", "type-mismatch", "/body/arguments/1".to_owned()));
     }
@@ -15260,7 +16262,9 @@ fn presence_cause(
 fn presence_hidden_member(vectors: &Value) -> Result<(), String> {
     let hidden = |value: &Value| {
         let text = serde_json::to_string(value).unwrap();
-        text.contains("\"presence\"") || text.contains("Option<Boolean>") || text.contains("Option<ix://filament/native/Boolean>")
+        text.contains("\"presence\"")
+            || text.contains("Option<Boolean>")
+            || text.contains("Option<ix://filament/native/Boolean>")
     };
     let presence = &vectors["presence"];
     for (name, place) in presence["places"].as_object().unwrap() {
@@ -15280,16 +16284,26 @@ fn presence_hidden_member(vectors: &Value) -> Result<(), String> {
     for declared in ["declared_without_v", "declared_with_v"] {
         for field in join[declared]["fields"].as_array().unwrap() {
             let ty = field["typeRef"].as_str().unwrap();
-            if field["name"] == "presence" || ty.contains("Boolean") && field["presence"] == "optional" {
+            if field["name"] == "presence"
+                || ty.contains("Boolean") && field["presence"] == "optional"
+            {
                 return Err(format!("hidden field {} in {declared}", field["name"]));
             }
         }
     }
     let names = |declared: &str| -> Vec<String> {
-        join[declared]["fields"].as_array().unwrap().iter().map(|f| f["name"].as_str().unwrap().to_owned()).collect()
+        join[declared]["fields"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|f| f["name"].as_str().unwrap().to_owned())
+            .collect()
     };
     let (without, with) = (names("declared_without_v"), names("declared_with_v"));
-    if with.len() != without.len() + 1 || with[..without.len()] != without[..] || with.last().map(String::as_str) != Some("v") {
+    if with.len() != without.len() + 1
+        || with[..without.len()] != without[..]
+        || with.last().map(String::as_str) != Some("v")
+    {
         return Err("declared members are not exactly the baseline plus v".to_owned());
     }
     Ok(())
@@ -15323,7 +16337,11 @@ fn presence_model_join(vectors: &Value, nodes: &[Value]) -> Result<(), String> {
     let row = &place["body"]["members"][2]["value"]["members"][0]["members"];
     let text = |at: usize| row[at]["value"]["value"].as_str().unwrap();
     let declared = field["typeRef"].as_str().unwrap();
-    let rendered = if field["presence"] == "optional" { format!("Option<{declared}>") } else { declared.to_owned() };
+    let rendered = if field["presence"] == "optional" {
+        format!("Option<{declared}>")
+    } else {
+        declared.to_owned()
+    };
     if text(1) != owner || text(2) != field["identity"] || text(3) != rendered {
         return Err("the resolved row does not join the declared field".to_owned());
     }
@@ -15335,13 +16353,22 @@ fn presence_type_nodes(vectors: &Value, nodes: &[Value]) -> Result<(), String> {
     let reference = &vectors["type_nodes"]["owner_reference_type"];
     let node = nodes
         .iter()
-        .find(|n| n["node_id"] == *reference && n["node_tag"] == "composite_type" && n["semantic_form"] == "reference")
+        .find(|n| {
+            n["node_id"] == *reference
+                && n["node_tag"] == "composite_type"
+                && n["semantic_form"] == "reference"
+        })
         .ok_or("the owner reference type is not a published reference type node")?;
     if node["body"]["members"][0]["target"] != vectors["model_join"]["node"]["node_id"] {
         return Err("the owner reference type does not name the object_type node".to_owned());
     }
     let integer = scalar_type_node(nodes, "integer");
-    for (name, want) in [("self", reference), ("other", reference), ("i", &integer), ("e", &integer)] {
+    for (name, want) in [
+        ("self", reference),
+        ("other", reference),
+        ("i", &integer),
+        ("e", &integer),
+    ] {
         if vectors["presence"]["parameters"][name]["semantic_type"] != *want {
             return Err(format!("parameter {name} has the wrong type"));
         }
@@ -15362,47 +16389,112 @@ fn tc_367_presence_vector_assertions_each_fail_on_their_mutation() {
         copy
     };
     let hidden = |v: &Value| presence_hidden_member(v).expect_err("a hidden member is caught");
-    assert!(hidden(&mutate(&|v| {
-        v["presence"]["parameters"]["other"]["body"]["members"].as_array_mut().unwrap()
-            .push(json!({"name": "presence", "term": "binding", "value": {"term": "literal"}}));
-    })).contains("parameter other"));
-    assert!(hidden(&mutate(&|v| {
-        v["presence"]["places"]["v"]["node"]["body"]["members"].as_array_mut().unwrap()
-            .push(json!({"name": "presence", "term": "binding", "value": {"term": "literal"}}));
-    })).contains("place v"));
-    assert!(hidden(&mutate(&|v| {
-        v["model_join"]["node"]["body"]["members"].as_array_mut().unwrap()
-            .push(json!({"name": "flag", "value": "Option<Boolean>"}));
-    })).contains("object_type"));
+    assert!(
+        hidden(&mutate(&|v| {
+            v["presence"]["parameters"]["other"]["body"]["members"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"name": "presence", "term": "binding", "value": {"term": "literal"}}));
+        }))
+        .contains("parameter other")
+    );
+    assert!(
+        hidden(&mutate(&|v| {
+            v["presence"]["places"]["v"]["node"]["body"]["members"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"name": "presence", "term": "binding", "value": {"term": "literal"}}));
+        }))
+        .contains("place v")
+    );
+    assert!(
+        hidden(&mutate(&|v| {
+            v["model_join"]["node"]["body"]["members"]
+                .as_array_mut()
+                .unwrap()
+                .push(json!({"name": "flag", "value": "Option<Boolean>"}));
+        }))
+        .contains("object_type")
+    );
     assert!(hidden(&mutate(&|v| {
         v["model_join"]["declared_with_v"]["fields"].as_array_mut().unwrap()
             .push(json!({"name": "v_present", "presence": "optional", "typeRef": "ix://filament/native/Boolean", "identity": "x", "multiplicity": {}}));
     })).contains("hidden field"));
-    assert!(hidden(&mutate(&|v| {
-        v["model_join"]["declared_with_v"]["fields"].as_array_mut().unwrap().pop();
-    })).contains("not exactly"));
+    assert!(
+        hidden(&mutate(&|v| {
+            v["model_join"]["declared_with_v"]["fields"]
+                .as_array_mut()
+                .unwrap()
+                .pop();
+        }))
+        .contains("not exactly")
+    );
 
     let join = |v: &Value| presence_model_join(v, nodes).expect_err("the join is caught");
-    assert!(join(&mutate(&|v| v["model_join"]["node"]["owner"]["node"] = json!("ix://acme/orders/Other"))).contains("not the published node"));
-    assert!(join(&mutate(&|v| v["presence"]["places"]["v"]["node"]["body"]["members"][2]["value"]["members"][0]["members"][2]["value"]["value"] = json!("ix://acme/orders/Order/w"))).contains("does not join"));
-    assert!(join(&mutate(&|v| v["model_join"]["declared_with_v"]["fields"][1]["presence"] = json!("required"))).contains("does not join"));
-    assert!(join(&mutate(&|v| v["model_join"]["declared_with_v"]["identity"] = json!("ix://acme/orders/Other"))).contains("disagree"));
+    assert!(
+        join(&mutate(
+            &|v| v["model_join"]["node"]["owner"]["node"] = json!("ix://acme/orders/Other")
+        ))
+        .contains("not the published node")
+    );
+    assert!(
+        join(&mutate(&|v| v["presence"]["places"]["v"]["node"]["body"]
+            ["members"][2]["value"]["members"][0]["members"][2]["value"]
+            ["value"] =
+            json!("ix://acme/orders/Order/w")))
+        .contains("does not join")
+    );
+    assert!(
+        join(&mutate(
+            &|v| v["model_join"]["declared_with_v"]["fields"][1]["presence"] = json!("required")
+        ))
+        .contains("does not join")
+    );
+    assert!(
+        join(&mutate(
+            &|v| v["model_join"]["declared_with_v"]["identity"] = json!("ix://acme/orders/Other")
+        ))
+        .contains("disagree")
+    );
     assert!(join(&mutate(&|v| v["presence"]["places"]["v"]["node"]["body"]["members"][0]["value"]["target"] = json!({"package": "absent", "path": ["absent"], "ordinal": 0}))).contains("not owned"));
 
     let types = |v: &Value| presence_type_nodes(v, nodes).expect_err("the type join is caught");
-    assert!(types(&mutate(&|v| v["type_nodes"]["owner_reference_type"] = json!({"package": "absent", "path": ["absent"], "ordinal": 0}))).contains("not a published"));
-    assert!(types(&mutate(&|v| v["presence"]["parameters"]["i"]["semantic_type"] = json!({"package": "absent", "path": ["absent"], "ordinal": 0}))).contains("parameter i"));
+    assert!(
+        types(&mutate(
+            &|v| v["type_nodes"]["owner_reference_type"] =
+                json!({"package": "absent", "path": ["absent"], "ordinal": 0})
+        ))
+        .contains("not a published")
+    );
+    assert!(
+        types(&mutate(
+            &|v| v["presence"]["parameters"]["i"]["semantic_type"] =
+                json!({"package": "absent", "path": ["absent"], "ordinal": 0})
+        ))
+        .contains("parameter i")
+    );
 
     // The oracle refuses a presence_read with an argument dropped.
-    let places: BTreeMap<OrderedId, Value> = vectors["presence"]["places"].as_object().unwrap().values()
-        .map(|p| (OrderedId(p["node"]["node_id"].clone()), p["node"].clone())).collect();
-    let parameters: BTreeMap<OrderedId, Value> = vectors["presence"]["parameters"].as_object().unwrap().values()
-        .map(|p| (OrderedId(p["node_id"].clone()), p.clone())).collect();
+    let places: BTreeMap<OrderedId, Value> = vectors["presence"]["places"]
+        .as_object()
+        .unwrap()
+        .values()
+        .map(|p| (OrderedId(p["node"]["node_id"].clone()), p["node"].clone()))
+        .collect();
+    let parameters: BTreeMap<OrderedId, Value> = vectors["presence"]["parameters"]
+        .as_object()
+        .unwrap()
+        .values()
+        .map(|p| (OrderedId(p["node_id"].clone()), p.clone()))
+        .collect();
     let owner_type = vectors["presence"]["parameters"]["self"]["semantic_type"].clone();
     let slot_type = vectors["type_nodes"]["integer"].clone();
     assert_eq!(vectors["presence"]["cases"][1]["id"], "PR-03");
     let mut pr03 = vectors["presence"]["cases"][1]["node"].clone();
-    assert_eq!(presence_cause(&pr03, &places, &parameters, &owner_type, &slot_type), None);
+    assert_eq!(
+        presence_cause(&pr03, &places, &parameters, &owner_type, &slot_type),
+        None
+    );
     pr03["body"]["arguments"].as_array_mut().unwrap().pop();
     assert!(presence_cause(&pr03, &places, &parameters, &owner_type, &slot_type).is_some());
 }
@@ -15425,7 +16517,10 @@ enum UnwrittenPresence {
 fn frame_outcome(case: &Value, unwritten: UnwrittenPresence) -> Value {
     // The union form (PR-02) is dropped from FR-415: only `Option<Clock>` places remain.
     let (present, clock) = match case["form"].as_str().unwrap() {
-        "option" => (case["pre"]["present"].as_bool().unwrap(), case["pre"]["clock"].clone()),
+        "option" => (
+            case["pre"]["present"].as_bool().unwrap(),
+            case["pre"]["clock"].clone(),
+        ),
         other => panic!("form {other}"),
     };
     let requires = case["requires"].as_str();
@@ -15467,8 +16562,15 @@ fn frame_defects(vectors: &Value, unwritten: UnwrittenPresence) -> Vec<String> {
             defects.push(format!("{id} outcome differs from the rule"));
         }
     }
-    let ids: Vec<_> = cases.iter().map(|case| case["id"].as_str().unwrap()).collect();
-    if ids != ["FP-01", "FP-03", "FP-05", "FP-07", "FP-09", "FP-11", "FP-13"] {
+    let ids: Vec<_> = cases
+        .iter()
+        .map(|case| case["id"].as_str().unwrap())
+        .collect();
+    if ids
+        != [
+            "FP-01", "FP-03", "FP-05", "FP-07", "FP-09", "FP-11", "FP-13",
+        ]
+    {
         defects.push("the vector ids are not FP-01, FP-03, .., FP-13".to_owned());
     }
     defects
@@ -15481,7 +16583,10 @@ fn frame_defects(vectors: &Value, unwritten: UnwrittenPresence) -> Vec<String> {
 #[test]
 fn tc_367_a_place_becomes_present_only_by_a_write_of_its_clock() {
     let vectors = parsed_fixture(CLOCK_PRESENCE_FRAME_VECTORS);
-    assert_eq!(frame_defects(&vectors, UnwrittenPresence::NoSuccessor), Vec::<String>::new());
+    assert_eq!(
+        frame_defects(&vectors, UnwrittenPresence::NoSuccessor),
+        Vec::<String>::new()
+    );
 }
 
 /// Each reading of the rule fails on its mutation: an implicit reset, a vector
@@ -15497,15 +16602,31 @@ fn tc_367_frame_presence_vectors_fail_on_each_mutation() {
         change(&mut copy);
         frame_defects(&copy, UnwrittenPresence::NoSuccessor)
     };
-    assert!(!edit(&|v| v["cases"][1]["expected"] = json!([{"present": true, "clock": "0 ms"}])).is_empty());
-    assert!(!edit(&|v| v["cases"][4]["expected"] = json!([{"present": true, "clock": null}])).is_empty());
+    assert!(
+        !edit(&|v| v["cases"][1]["expected"] = json!([{"present": true, "clock": "0 ms"}]))
+            .is_empty()
+    );
+    assert!(
+        !edit(&|v| v["cases"][4]["expected"] = json!([{"present": true, "clock": null}]))
+            .is_empty()
+    );
     assert!(!edit(&|v| v["cases"][1]["write"]["clock"] = json!("6 ms")).is_empty());
-    assert!(!edit(&|v| { v["cases"].as_array_mut().unwrap().pop(); }).is_empty());
+    assert!(
+        !edit(&|v| {
+            v["cases"].as_array_mut().unwrap().pop();
+        })
+        .is_empty()
+    );
     // `not present` read as a write of absent for the Option bit.
-    assert!(!edit(&|v| v["cases"][6]["expected"] = json!([{"present": false, "clock": null}])).is_empty());
+    assert!(
+        !edit(&|v| v["cases"][6]["expected"] = json!([{"present": false, "clock": null}]))
+            .is_empty()
+    );
     // The static refusal dropped or renamed.
     assert!(!edit(&|v| v["cases"][5]["expected"] = json!([])).is_empty());
-    assert!(!edit(&|v| v["cases"][5]["expected"]["refused"]["cause"] = json!("clock-write")).is_empty());
+    assert!(
+        !edit(&|v| v["cases"][5]["expected"]["refused"]["cause"] = json!("clock-write")).is_empty()
+    );
 }
 
 const CONTRACT_PACKAGE_SELECTION_VECTORS: &str =
@@ -15531,12 +16652,18 @@ fn tc935_labels(cell: &str) -> Vec<String> {
 #[trace("TC-935", "FR-322-AC-180")]
 #[test]
 fn tc_935_selection_vectors_are_published_and_agree_with_the_markdown() {
-    tc935_agreement(CONTRACT_PACKAGE_SELECTION_VECTORS, TC935_CONTRACT_PACKAGE_PROFILE);
+    tc935_agreement(
+        CONTRACT_PACKAGE_SELECTION_VECTORS,
+        TC935_CONTRACT_PACKAGE_PROFILE,
+    );
 }
 
 fn tc935_agreement(vector_text: &str, markdown: &str) {
     let vectors: Value = serde_json::from_str(vector_text).expect("vector file is JSON");
-    assert_eq!(vectors["version"], "filament.contract-package-selection-vectors/v1");
+    assert_eq!(
+        vectors["version"],
+        "filament.contract-package-selection-vectors/v1"
+    );
 
     // The fenced JSON block under "Typed source-selection vectors".
     let section = markdown
@@ -15549,23 +16676,41 @@ fn tc935_agreement(vector_text: &str, markdown: &str) {
         .and_then(|rest| rest.split("\n```").next())
         .expect("the section has a fenced JSON block");
     let block: Value = serde_json::from_str(fence).expect("the fenced block is JSON");
-    assert_eq!(block, vectors["selections"], "the fenced block equals `selections`");
+    assert_eq!(
+        block, vectors["selections"],
+        "the fenced block equals `selections`"
+    );
 
     let selections = vectors["selections"].as_object().expect("selections");
     assert_eq!(
-        selections.keys().map(String::as_str).collect::<BTreeSet<_>>(),
+        selections
+            .keys()
+            .map(String::as_str)
+            .collect::<BTreeSet<_>>(),
         BTreeSet::from(["A", "D", "T", "U"])
     );
     for (label, row) in selections {
         assert_eq!(
-            row.as_object().expect("row").keys().map(String::as_str).collect::<Vec<_>>(),
+            row.as_object()
+                .expect("row")
+                .keys()
+                .map(String::as_str)
+                .collect::<Vec<_>>(),
             ["definition", "role"],
             "{label}: a closed Selection row"
         );
-        let mut definition: Vec<&str> =
-            row["definition"].as_object().expect("definition").keys().map(String::as_str).collect();
+        let mut definition: Vec<&str> = row["definition"]
+            .as_object()
+            .expect("definition")
+            .keys()
+            .map(String::as_str)
+            .collect();
         definition.sort_unstable();
-        assert_eq!(definition, ["authority", "identity"], "{label}: closed definition");
+        assert_eq!(
+            definition,
+            ["authority", "identity"],
+            "{label}: closed definition"
+        );
     }
 
     // The case table: `| Case | required | lock | Expected |` rows.
@@ -15587,8 +16732,18 @@ fn tc935_agreement(vector_text: &str, markdown: &str) {
                 .collect()
         };
         assert_eq!(cells[0], case["case"].as_str().expect("case"));
-        assert_eq!(tc935_labels(&cells[1]), labels("required_source_selections"), "{}", cells[0]);
-        assert_eq!(tc935_labels(&cells[2]), labels("lock_profile_selections"), "{}", cells[0]);
+        assert_eq!(
+            tc935_labels(&cells[1]),
+            labels("required_source_selections"),
+            "{}",
+            cells[0]
+        );
+        assert_eq!(
+            tc935_labels(&cells[2]),
+            labels("lock_profile_selections"),
+            "{}",
+            cells[0]
+        );
         assert_eq!(
             cells[3],
             case["expected"].as_str().expect("expected"),
@@ -15599,7 +16754,11 @@ fn tc935_agreement(vector_text: &str, markdown: &str) {
             .into_iter()
             .chain(labels("lock_profile_selections"))
         {
-            assert!(selections.contains_key(&label), "{}: label {label} is published", cells[0]);
+            assert!(
+                selections.contains_key(&label),
+                "{}: label {label} is published",
+                cells[0]
+            );
         }
     }
 
@@ -15648,7 +16807,10 @@ fn tc935_table_cells(line: &str) -> Vec<String> {
     }
     cells.push(cell);
     // The row starts and ends with a delimiter: drop the empty outer cells.
-    let mut cells: Vec<String> = cells.into_iter().map(|cell| cell.trim().to_owned()).collect();
+    let mut cells: Vec<String> = cells
+        .into_iter()
+        .map(|cell| cell.trim().to_owned())
+        .collect();
     cells.remove(0);
     if cells.last().is_some_and(String::is_empty) {
         cells.pop();
@@ -15672,27 +16834,59 @@ fn tc_935_table_cells_keep_a_pipe_inside_a_cell() {
 #[test]
 fn tc_935_selection_vector_disagreement_is_detected() {
     let mutations: [(&str, &str); 5] = [
-        ("filament.temporal.infinite-trace/v1", "filament.temporal.infinite-trace/v2"),
-        (r#""lock_profile_selections": ["U", "A", "T"]"#, r#""lock_profile_selections": ["T", "U", "A"]"#),
+        (
+            "filament.temporal.infinite-trace/v1",
+            "filament.temporal.infinite-trace/v2",
+        ),
+        (
+            r#""lock_profile_selections": ["U", "A", "T"]"#,
+            r#""lock_profile_selections": ["T", "U", "A"]"#,
+        ),
         ("\"unrelated selection\"", "\"unrelated\""),
-        ("Repeat the unrelated case with lock order", "Repeat the unrelated case with lock order EDIT"),
-        ("Both items lower; output retains `[U, A, T]`", "Both items lower; output retains `[T]`"),
+        (
+            "Repeat the unrelated case with lock order",
+            "Repeat the unrelated case with lock order EDIT",
+        ),
+        (
+            "Both items lower; output retains `[U, A, T]`",
+            "Both items lower; output retains `[T]`",
+        ),
     ];
     for (from, to) in mutations {
         assert!(CONTRACT_PACKAGE_SELECTION_VECTORS.contains(from), "{from}");
         let mutated = CONTRACT_PACKAGE_SELECTION_VECTORS.replacen(from, to, 1);
-        let outcome = std::panic::catch_unwind(|| {
-            tc935_agreement(&mutated, TC935_CONTRACT_PACKAGE_PROFILE)
-        });
+        let outcome =
+            std::panic::catch_unwind(|| tc935_agreement(&mutated, TC935_CONTRACT_PACKAGE_PROFILE));
         assert!(outcome.is_err(), "mutation `{to}` must be detected");
     }
 }
 
 /// Every switch of the clause oracle; the mutation test pins each to a vector.
 const TIMED_CLAUSE_RULES: [&str; 24] = [
-    "state-anchor-types", "path-key", "member-key", "unlisted", "nested-order", "anchor-kind", "anchor-model", "no-point", "parameter-declared", "parameter-clock",
-    "owner-type", "slot-count", "slot-domain", "part-predicate", "same-anchor", "quantified-binders",
-    "invariant-predicate", "invariant-bound", "frame-modifies", "binders", "condition", "one-guard", "root-constraints", "quantifier",
+    "state-anchor-types",
+    "path-key",
+    "member-key",
+    "unlisted",
+    "nested-order",
+    "anchor-kind",
+    "anchor-model",
+    "no-point",
+    "parameter-declared",
+    "parameter-clock",
+    "owner-type",
+    "slot-count",
+    "slot-domain",
+    "part-predicate",
+    "same-anchor",
+    "quantified-binders",
+    "invariant-predicate",
+    "invariant-bound",
+    "frame-modifies",
+    "binders",
+    "condition",
+    "one-guard",
+    "root-constraints",
+    "quantifier",
 ];
 
 /// The refusal of FR-322 "Clause nodes" over a package whose root lists timed
@@ -15708,24 +16902,42 @@ fn timed_clause_refusal(
 ) -> Option<(&'static str, Option<&'static str>, String)> {
     const REF: &str = "timed-node-reference";
     let on = |rule: &str| {
-        assert!(TIMED_CLAUSE_RULES.contains(&rule), "{rule} is a published switch of the clause oracle");
+        assert!(
+            TIMED_CLAUSE_RULES.contains(&rule),
+            "{rule} is a published switch of the clause oracle"
+        );
         skip != rule
     };
-    if let Some(locus) = timed_aggregate_order_refusal_ruled(package, on("path-key"), on("member-key"), on("nested-order")) {
+    if let Some(locus) = timed_aggregate_order_refusal_ruled(
+        package,
+        on("path-key"),
+        on("member-key"),
+        on("nested-order"),
+    ) {
         return Some(("invalid_semantic_graph", None, locus));
     }
     let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
     let at_of = |id: &OrderedId| nodes.iter().position(|node| node["node_id"] == id.0);
     let node = |id: &OrderedId| at_of(id).map(|at| &nodes[at]);
     let bound = |node: &Value, name: &str| {
-        node["body"]["members"].as_array().unwrap().iter().find(|member| member["name"] == name).unwrap()["value"].clone()
+        node["body"]["members"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|member| member["name"] == name)
+            .unwrap()["value"]
+            .clone()
     };
     let target = |value: &Value| OrderedId(value["target"].clone());
     // The state step (FR-342 "Reader order" step 3) runs before the timed-model step (FR-322-AC-121): an
     // anchor and its frame are both typed by the anchor's `context`, else `invalid_model_binding` at the anchor.
     if on("state-anchor-types") {
-        let mut anchors: Vec<usize> = (0..nodes.len()).filter(|at| nodes[*at]["semantic_form"] == "operation_anchor").collect();
-        anchors.sort_by(|left, right| node_id_order(&nodes[*left]["node_id"], &nodes[*right]["node_id"]));
+        let mut anchors: Vec<usize> = (0..nodes.len())
+            .filter(|at| nodes[*at]["semantic_form"] == "operation_anchor")
+            .collect();
+        anchors.sort_by(|left, right| {
+            node_id_order(&nodes[*left]["node_id"], &nodes[*right]["node_id"])
+        });
         for at in anchors {
             let anchor = &nodes[at];
             let context = target(&anchor["body"]["members"][0]["value"]);
@@ -15733,22 +16945,45 @@ fn timed_clause_refusal(
             let typed = anchor["semantic_type"] == context.0
                 && frame.is_some_and(|frame| frame["semantic_type"] == context.0);
             if !typed {
-                return Some(("invalid_model_binding", Some("malformed-declaration"), format!("/semantic_graph/nodes/{at}")));
+                return Some((
+                    "invalid_model_binding",
+                    Some("malformed-declaration"),
+                    format!("/semantic_graph/nodes/{at}"),
+                ));
             }
         }
     }
-    let word = |node: &Value, at: usize| node["body"]["members"][at]["value"]["value"].as_str().unwrap_or("").to_owned();
-    let root_at = nodes.iter().position(|node| node["semantic_form"] == "timed_model").unwrap();
+    let word = |node: &Value, at: usize| {
+        node["body"]["members"][at]["value"]["value"]
+            .as_str()
+            .unwrap_or("")
+            .to_owned()
+    };
+    let root_at = nodes
+        .iter()
+        .position(|node| node["semantic_form"] == "timed_model")
+        .unwrap();
     let root = &nodes[root_at];
     let model = target(&bound(root, "model"));
     let listed = |name: &str| -> Vec<OrderedId> {
-        bound(root, name)["members"].as_array().unwrap().iter().map(&target).collect()
+        bound(root, name)["members"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(&target)
+            .collect()
     };
     let (guards, constraints) = (listed("guards"), listed("constraints"));
     let places = listed("clock_places");
     let first_fields: BTreeSet<String> = places
         .iter()
-        .map(|place| node(place).unwrap()["body"]["members"][1]["value"]["members"][0]["members"][1]["value"]["value"].as_str().unwrap().to_owned())
+        .map(|place| {
+            node(place).unwrap()["body"]["members"][1]["value"]["members"][0]["members"][1]["value"]
+                ["value"]
+                .as_str()
+                .unwrap()
+                .to_owned()
+        })
         .collect();
     // The operation an anchor names, and the declared type of one of its parameters.
     let anchor_ok = |id: &OrderedId| {
@@ -15756,25 +16991,44 @@ fn timed_clause_refusal(
         if on("anchor-kind") && anchor["semantic_form"] != "operation_anchor" {
             return false;
         }
-        let Some(members) = anchor["body"]["members"].as_array() else { return true };
-        (!on("anchor-model") || target(&members[0]["value"]) == model) && (!on("no-point") || members.len() == 3)
+        let Some(members) = anchor["body"]["members"].as_array() else {
+            return true;
+        };
+        (!on("anchor-model") || target(&members[0]["value"]) == model)
+            && (!on("no-point") || members.len() == 3)
     };
     let parameter_ok = |anchor: &OrderedId, name: &str| {
         let operation = word(node(anchor).unwrap(), 1);
-        let order = document["types"].as_array().unwrap().iter().find(|ty| ty["identity"].as_str().unwrap().ends_with("/Order")).unwrap();
+        let order = document["types"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|ty| ty["identity"].as_str().unwrap().ends_with("/Order"))
+            .unwrap();
         let parameter = order["operations"]
             .as_array()
             .unwrap()
             .iter()
             .find(|op| op["name"] == operation.as_str())
-            .and_then(|op| op["params"].as_array().unwrap().iter().find(|param| param["name"] == name));
+            .and_then(|op| {
+                op["params"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|param| param["name"] == name)
+            });
         match parameter {
             None => !on("parameter-declared"),
-            Some(param) => param["typeRef"] == "ix://filament/native/Clock" || !on("parameter-clock"),
+            Some(param) => {
+                param["typeRef"] == "ix://filament/native/Clock" || !on("parameter-clock")
+            }
         }
     };
     let frame_fields = |anchor: &OrderedId| -> BTreeSet<String> {
-        let frame = node(&target(&node(anchor).unwrap()["body"]["members"][2]["value"])).unwrap();
+        let frame = node(&target(
+            &node(anchor).unwrap()["body"]["members"][2]["value"],
+        ))
+        .unwrap();
         frame["body"]["modifies"]
             .as_array()
             .unwrap()
@@ -15787,12 +17041,15 @@ fn timed_clause_refusal(
         let Some(owner) = node(id) else { return false };
         let ty = OrderedId(owner["semantic_type"].clone());
         ty == model
-            || node(&ty).is_some_and(|ty| ty["semantic_form"] == "reference" && target(&ty["body"]["members"][0]) == model)
+            || node(&ty).is_some_and(|ty| {
+                ty["semantic_form"] == "reference" && target(&ty["body"]["members"][0]) == model
+            })
     };
     let boolean = |id: &OrderedId| {
         node(id).is_some_and(|term| {
             ["expression", "value"].contains(&term["node_tag"].as_str().unwrap())
-                && node(&OrderedId(term["semantic_type"].clone())).is_some_and(|ty| ty["semantic_form"] == "boolean")
+                && node(&OrderedId(term["semantic_type"].clone()))
+                    .is_some_and(|ty| ty["semantic_form"] == "boolean")
         })
     };
     let slot_domains = |place: &Value| -> Vec<OrderedId> {
@@ -15805,27 +17062,49 @@ fn timed_clause_refusal(
             .collect()
     };
     // owner/slots of a place clause at binding `base` (place), base+1 (owner), base+2 (slots).
-    let place_use = |at: usize, clause: &Value, base: usize| -> Option<(&'static str, Option<&'static str>, String)> {
+    let place_use = |at: usize,
+                     clause: &Value,
+                     base: usize|
+     -> Option<(&'static str, Option<&'static str>, String)> {
         let body = |tail: String| format!("/semantic_graph/nodes/{at}/body{tail}");
         let place = node(&target(&clause["body"]["members"][base]["value"]));
         let Some(place) = place.filter(|place| place["semantic_form"] == "clock_place") else {
-            return Some(("invalid_package", Some(REF), body(format!("/members/{base}/value/target"))));
+            return Some((
+                "invalid_package",
+                Some(REF),
+                body(format!("/members/{base}/value/target")),
+            ));
         };
         if on("owner-type") && !owner_ok(&target(&clause["body"]["members"][base + 1]["value"])) {
-            return Some(("ill_typed", Some("type-mismatch"), body(format!("/members/{}/value", base + 1))));
+            return Some((
+                "ill_typed",
+                Some("type-mismatch"),
+                body(format!("/members/{}/value", base + 1)),
+            ));
         }
         let domains = slot_domains(place);
-        let slots = clause["body"]["members"][base + 2]["value"]["members"].as_array().unwrap();
+        let slots = clause["body"]["members"][base + 2]["value"]["members"]
+            .as_array()
+            .unwrap();
         if on("slot-count") && slots.len() != domains.len() {
-            return Some(("ill_typed", Some("operator-ineligible"), body(format!("/members/{}/value", base + 2))));
+            return Some((
+                "ill_typed",
+                Some("operator-ineligible"),
+                body(format!("/members/{}/value", base + 2)),
+            ));
         }
         for (k, (slot, domain)) in slots.iter().zip(&domains).enumerate() {
             let term = node(&target(slot));
             let typed = term.is_some_and(|term| {
-                ["expression", "value"].contains(&term["node_tag"].as_str().unwrap()) && term["semantic_type"] == domain.0
+                ["expression", "value"].contains(&term["node_tag"].as_str().unwrap())
+                    && term["semantic_type"] == domain.0
             });
             if on("slot-domain") && !typed {
-                return Some(("ill_typed", Some("type-mismatch"), body(format!("/members/{}/value/members/{k}", base + 2))));
+                return Some((
+                    "ill_typed",
+                    Some("type-mismatch"),
+                    body(format!("/members/{}/value/members/{k}", base + 2)),
+                ));
             }
         }
         None
@@ -15837,17 +17116,36 @@ fn timed_clause_refusal(
             Some("reference") => {
                 represented.insert(OrderedId(binding["value"]["target"].clone()));
             }
-            _ => represented.extend(binding["value"]["members"].as_array().into_iter().flatten().map(|entry| OrderedId(entry["target"].clone()))),
+            _ => represented.extend(
+                binding["value"]["members"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|entry| OrderedId(entry["target"].clone())),
+            ),
         }
     }
-    let mut unlisted: Vec<usize> =
-        (0..nodes.len()).filter(|at| nodes[*at]["node_tag"] == "timed_model" && !represented.contains(&OrderedId(nodes[*at]["node_id"].clone()))).collect();
-    unlisted.sort_by(|left, right| node_id_order(&nodes[*left]["node_id"], &nodes[*right]["node_id"]));
-    if on("unlisted") && let Some(at) = unlisted.first() {
-        return Some(("invalid_package", Some(REF), format!("/semantic_graph/nodes/{at}/body")));
+    let mut unlisted: Vec<usize> = (0..nodes.len())
+        .filter(|at| {
+            nodes[*at]["node_tag"] == "timed_model"
+                && !represented.contains(&OrderedId(nodes[*at]["node_id"].clone()))
+        })
+        .collect();
+    unlisted
+        .sort_by(|left, right| node_id_order(&nodes[*left]["node_id"], &nodes[*right]["node_id"]));
+    if on("unlisted")
+        && let Some(at) = unlisted.first()
+    {
+        return Some((
+            "invalid_package",
+            Some(REF),
+            format!("/semantic_graph/nodes/{at}/body"),
+        ));
     }
     let mut used = BTreeSet::new();
-    let mut order: Vec<usize> = (0..nodes.len()).filter(|at| nodes[*at]["node_tag"] == "timed_model").collect();
+    let mut order: Vec<usize> = (0..nodes.len())
+        .filter(|at| nodes[*at]["node_tag"] == "timed_model")
+        .collect();
     order.sort_by(|left, right| node_id_order(&nodes[*left]["node_id"], &nodes[*right]["node_id"]));
     for at in order {
         let clause = &nodes[at];
@@ -15874,38 +17172,80 @@ fn timed_clause_refusal(
                 if !anchor_ok(&anchor) {
                     return refuse("/members/0/value/target".into());
                 }
-                for (part, entry) in clause["body"]["members"][1]["value"]["members"].as_array().unwrap().iter().enumerate() {
+                for (part, entry) in clause["body"]["members"][1]["value"]["members"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .enumerate()
+                {
                     let members = entry["members"].as_array().unwrap();
                     if on("part-predicate") && !boolean(&target(&members[0]["value"])) {
-                        return refuse(format!("/members/1/value/members/{part}/members/0/value/target"));
+                        return refuse(format!(
+                            "/members/1/value/members/{part}/members/0/value/target"
+                        ));
                     }
-                    let constraints: Vec<OrderedId> = members.iter().filter(|m| m["term"] == "reference").map(&target).collect();
-                    for (k, member) in members.iter().enumerate().skip(1).filter(|(_, m)| m["term"] == "reference") {
+                    let constraints: Vec<OrderedId> = members
+                        .iter()
+                        .filter(|m| m["term"] == "reference")
+                        .map(&target)
+                        .collect();
+                    for (k, member) in members
+                        .iter()
+                        .enumerate()
+                        .skip(1)
+                        .filter(|(_, m)| m["term"] == "reference")
+                    {
                         let constraint = target(member);
-                        let at_member = format!("/members/1/value/members/{part}/members/{k}/target");
-                        let named = node(&constraint).filter(|n| n["semantic_form"] == "clock_constraint");
+                        let at_member =
+                            format!("/members/1/value/members/{part}/members/{k}/target");
+                        let named =
+                            node(&constraint).filter(|n| n["semantic_form"] == "clock_constraint");
                         let Some(named) = named else {
                             return refuse(at_member);
                         };
                         used.insert(constraint);
-                        if on("same-anchor") && word(named, 0) == "parameter" && target(&named["body"]["members"][1]["value"]) != anchor {
+                        if on("same-anchor")
+                            && word(named, 0) == "parameter"
+                            && target(&named["body"]["members"][1]["value"]) != anchor
+                        {
                             return refuse(at_member);
                         }
                     }
-                    if let Some((member_index, binder_binding)) = members.iter().enumerate().find(|(_, m)| m["name"] == "binders") {
+                    if let Some((member_index, binder_binding)) = members
+                        .iter()
+                        .enumerate()
+                        .find(|(_, m)| m["name"] == "binders")
+                    {
                         let mut slots = Vec::new();
                         for constraint in &constraints {
-                            if let Some(named) = node(constraint).filter(|n| word(n, 0) == "place") {
-                                slots.extend(bound(named, "slots")["members"].as_array().unwrap().iter().map(&target));
+                            if let Some(named) = node(constraint).filter(|n| word(n, 0) == "place")
+                            {
+                                slots.extend(
+                                    bound(named, "slots")["members"]
+                                        .as_array()
+                                        .unwrap()
+                                        .iter()
+                                        .map(&target),
+                                );
                             }
                         }
                         let mut previous = None;
-                        for (k, binder) in binder_binding["value"]["members"].as_array().unwrap().iter().enumerate() {
+                        for (k, binder) in binder_binding["value"]["members"]
+                            .as_array()
+                            .unwrap()
+                            .iter()
+                            .enumerate()
+                        {
                             let id = target(binder);
                             let position = slots.iter().position(|slot| *slot == id);
-                            let is_parameter = node(&id).is_some_and(|n| n["semantic_form"] == "parameter");
-                            if on("quantified-binders") && !(is_parameter && position.is_some() && position > previous) {
-                                return refuse(format!("/members/1/value/members/{part}/members/{member_index}/value/members/{k}/target"));
+                            let is_parameter =
+                                node(&id).is_some_and(|n| n["semantic_form"] == "parameter");
+                            if on("quantified-binders")
+                                && !(is_parameter && position.is_some() && position > previous)
+                            {
+                                return refuse(format!(
+                                    "/members/1/value/members/{part}/members/{member_index}/value/members/{k}/target"
+                                ));
                             }
                             previous = position;
                         }
@@ -15913,61 +17253,103 @@ fn timed_clause_refusal(
                     // A family part (binders over a collection with no declared maximum) carries
                     // `quantifier`; no other part does (FR-322-AC-479).
                     let unbounded_slot = constraints.iter().any(|constraint| {
-                        node(constraint).filter(|n| word(n, 0) == "place").is_some_and(|named| {
-                            node(&target(&bound(named, "place"))).is_some_and(|place| {
-                                place["body"]["members"][1]["value"]["members"].as_array().unwrap().iter().any(|step| {
-                                    step["members"][0]["value"]["value"] == "slot"
-                                        && step["members"].as_array().unwrap().iter().any(|m| {
-                                            m["name"] == "maximum" && m["value"]["value"] == "unbounded"
+                        node(constraint)
+                            .filter(|n| word(n, 0) == "place")
+                            .is_some_and(|named| {
+                                node(&target(&bound(named, "place"))).is_some_and(|place| {
+                                    place["body"]["members"][1]["value"]["members"]
+                                        .as_array()
+                                        .unwrap()
+                                        .iter()
+                                        .any(|step| {
+                                            step["members"][0]["value"]["value"] == "slot"
+                                                && step["members"].as_array().unwrap().iter().any(
+                                                    |m| {
+                                                        m["name"] == "maximum"
+                                                            && m["value"]["value"] == "unbounded"
+                                                    },
+                                                )
                                         })
                                 })
                             })
-                        })
                     });
                     let family = unbounded_slot && members.iter().any(|m| m["name"] == "binders");
                     let quantifier = members.iter().position(|m| m["name"] == "quantifier");
                     if on("quantifier") {
                         match (family, quantifier) {
                             (false, Some(at)) => {
-                                return refuse(format!("/members/1/value/members/{part}/members/{at}/value"));
+                                return refuse(format!(
+                                    "/members/1/value/members/{part}/members/{at}/value"
+                                ));
                             }
-                            (true, None) => return refuse(format!("/members/1/value/members/{part}")),
+                            (true, None) => {
+                                return refuse(format!("/members/1/value/members/{part}"));
+                            }
                             _ => {}
                         }
                     }
                 }
             }
             "time_invariant" => {
-                if on("invariant-predicate") && !boolean(&target(&clause["body"]["members"][0]["value"])) {
+                if on("invariant-predicate")
+                    && !boolean(&target(&clause["body"]["members"][0]["value"]))
+                {
                     return refuse("/members/0/value/target".into());
                 }
                 let bounds = bound(clause, "bounds");
                 for (k, member) in bounds["members"].as_array().unwrap().iter().enumerate() {
                     let constraint = target(member);
                     let at_member = format!("/members/1/value/members/{k}/target");
-                    let named = node(&constraint).filter(|n| n["semantic_form"] == "clock_constraint");
+                    let named =
+                        node(&constraint).filter(|n| n["semantic_form"] == "clock_constraint");
                     let Some(named) = named else {
                         return refuse(at_member);
                     };
                     used.insert(constraint);
-                    if on("invariant-bound") && !(word(named, 0) == "place" && ["lt", "le"].contains(&word(named, 4).as_str())) {
+                    if on("invariant-bound")
+                        && !(word(named, 0) == "place"
+                            && ["lt", "le"].contains(&word(named, 4).as_str()))
+                    {
                         return refuse(at_member);
                     }
                 }
-                if let Some((member_index, binder_binding)) = clause["body"]["members"].as_array().unwrap().iter().enumerate().find(|(_, m)| m["name"] == "binders") {
+                if let Some((member_index, binder_binding)) = clause["body"]["members"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .enumerate()
+                    .find(|(_, m)| m["name"] == "binders")
+                {
                     let mut slots = Vec::new();
                     for member in bounds["members"].as_array().unwrap() {
-                        if let Some(named) = node(&target(member)).filter(|n| word(n, 0) == "place") {
-                            slots.extend(bound(named, "slots")["members"].as_array().unwrap().iter().map(&target));
+                        if let Some(named) = node(&target(member)).filter(|n| word(n, 0) == "place")
+                        {
+                            slots.extend(
+                                bound(named, "slots")["members"]
+                                    .as_array()
+                                    .unwrap()
+                                    .iter()
+                                    .map(&target),
+                            );
                         }
                     }
                     let mut previous = None;
-                    for (k, binder) in binder_binding["value"]["members"].as_array().unwrap().iter().enumerate() {
+                    for (k, binder) in binder_binding["value"]["members"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .enumerate()
+                    {
                         let id = target(binder);
                         let position = slots.iter().position(|slot| *slot == id);
-                        let is_parameter = node(&id).is_some_and(|n| n["semantic_form"] == "parameter");
-                        if on("quantified-binders") && !(is_parameter && position.is_some() && position > previous) {
-                            return refuse(format!("/members/{member_index}/value/members/{k}/target"));
+                        let is_parameter =
+                            node(&id).is_some_and(|n| n["semantic_form"] == "parameter");
+                        if on("quantified-binders")
+                            && !(is_parameter && position.is_some() && position > previous)
+                        {
+                            return refuse(format!(
+                                "/members/{member_index}/value/members/{k}/target"
+                            ));
                         }
                         previous = position;
                     }
@@ -15987,18 +17369,32 @@ fn timed_clause_refusal(
                     if on("frame-modifies") && !frame_fields(&anchor).contains(first) {
                         return refuse("/members/2/value/target".into());
                     }
-                    let slots: Vec<OrderedId> = clause["body"]["members"][4]["value"]["members"].as_array().unwrap().iter().map(target).collect();
+                    let slots: Vec<OrderedId> = clause["body"]["members"][4]["value"]["members"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(target)
+                        .collect();
                     let mut previous: Option<usize> = None;
-                    for (k, binder) in clause["body"]["members"][5]["value"]["members"].as_array().unwrap().iter().enumerate() {
+                    for (k, binder) in clause["body"]["members"][5]["value"]["members"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .enumerate()
+                    {
                         let binder = target(binder);
                         let position = slots.iter().position(|slot| *slot == binder);
-                        let parameter = node(&binder).is_some_and(|n| n["semantic_form"] == "parameter");
-                        if on("binders") && !(parameter && position.is_some() && position > previous) {
+                        let parameter =
+                            node(&binder).is_some_and(|n| n["semantic_form"] == "parameter");
+                        if on("binders")
+                            && !(parameter && position.is_some() && position > previous)
+                        {
                             return refuse(format!("/members/5/value/members/{k}/target"));
                         }
                         previous = position;
                     }
-                    if on("condition") && !boolean(&target(&clause["body"]["members"][6]["value"])) {
+                    if on("condition") && !boolean(&target(&clause["body"]["members"][6]["value"]))
+                    {
                         return refuse("/members/6/value/target".into());
                     }
                 } else {
@@ -16017,12 +17413,23 @@ fn timed_clause_refusal(
     for guard in &guards {
         let anchor = target(&node(guard).unwrap()["body"]["members"][0]["value"]);
         if on("one-guard") && !seen.insert(anchor) {
-            return Some(("invalid_package", Some(REF), format!("/semantic_graph/nodes/{}/body/members/0/value/target", at_of(guard).unwrap())));
+            return Some((
+                "invalid_package",
+                Some(REF),
+                format!(
+                    "/semantic_graph/nodes/{}/body/members/0/value/target",
+                    at_of(guard).unwrap()
+                ),
+            ));
         }
     }
     for (k, constraint) in constraints.iter().enumerate() {
         if on("root-constraints") && !used.contains(constraint) {
-            return Some(("invalid_package", Some(REF), format!("/semantic_graph/nodes/{root_at}/body/members/8/value/members/{k}/target")));
+            return Some((
+                "invalid_package",
+                Some(REF),
+                format!("/semantic_graph/nodes/{root_at}/body/members/8/value/members/{k}/target"),
+            ));
         }
     }
     None
@@ -16031,8 +17438,16 @@ fn timed_clause_refusal(
 /// The package a clause vector describes: the clause fixture with the case's
 /// RFC 6902 patch applied.
 fn timed_clause_case_package(case: &Value) -> Value {
-    let patch = case.get("patch").and_then(Value::as_array).cloned().unwrap_or_default();
-    operand_slots::patched(&parsed_fixture(POSITIVE_TIMED_CLAUSE_NODES), &patch, apply_json_patch)
+    let patch = case
+        .get("patch")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default();
+    operand_slots::patched(
+        &parsed_fixture(POSITIVE_TIMED_CLAUSE_NODES),
+        &patch,
+        apply_json_patch,
+    )
 }
 
 /// The selected document of a clause vector: the published one, with the
@@ -16040,7 +17455,12 @@ fn timed_clause_case_package(case: &Value) -> Value {
 /// declared maximum of `Order.ts`).
 fn timed_clause_case_document(document: &Value, case: &Value) -> Value {
     let mut document = document.clone();
-    for operation in case.get("document_patch").and_then(Value::as_array).into_iter().flatten() {
+    for operation in case
+        .get("document_patch")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
         apply_json_patch(&mut document, operation);
     }
     document
@@ -16084,7 +17504,8 @@ fn timed_clause_vector_defects(skip: &str) -> Vec<String> {
                     case["expected_cause"].as_str().map(str::to_owned),
                     case["locus"].as_str().unwrap().to_owned(),
                 );
-                let got = got.map(|(code, cause, locus)| (code.to_owned(), cause.map(str::to_owned), locus));
+                let got = got
+                    .map(|(code, cause, locus)| (code.to_owned(), cause.map(str::to_owned), locus));
                 if got.as_ref() != Some(&want) {
                     defects.push(format!("{id}: {got:?} is not {want:?}"));
                 }
@@ -16097,11 +17518,26 @@ fn timed_clause_vector_defects(skip: &str) -> Vec<String> {
     defects
 }
 
-#[trace("TC-367", "FR-322-AC-262", "FR-322-AC-263", "FR-322-AC-264", "FR-322-AC-265", "FR-322-AC-295", "FR-342-AC-10", "FR-342-AC-11", "FR-415-AC-24")]
+#[trace(
+    "TC-367",
+    "FR-322-AC-262",
+    "FR-322-AC-263",
+    "FR-322-AC-264",
+    "FR-322-AC-265",
+    "FR-322-AC-295",
+    "FR-342-AC-10",
+    "FR-342-AC-11",
+    "FR-415-AC-24"
+)]
 #[test]
 fn tc_367_timed_clause_vectors_replay_to_their_refusals() {
     let vectors = parsed_fixture(TIMED_CLAUSE_NODE_VECTORS);
-    let ids: Vec<&str> = vectors["cases"].as_array().unwrap().iter().map(|c| c["id"].as_str().unwrap()).collect();
+    let ids: Vec<&str> = vectors["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["id"].as_str().unwrap())
+        .collect();
     let expected: Vec<String> = (1..=66).map(|n| format!("CL-{n:02}")).collect();
     assert_eq!(ids, expected.iter().map(String::as_str).collect::<Vec<_>>());
     assert_eq!(timed_clause_vector_defects(""), Vec::<String>::new());
@@ -16115,18 +17551,56 @@ fn tc_367_timed_clause_vectors_replay_to_their_refusals() {
 #[test]
 fn tc_2063_family_part_quantifier_is_in_the_guard_id_path() {
     let vectors = parsed_fixture(TIMED_CLAUSE_NODE_VECTORS);
-    let case = |id: &str| vectors["cases"].as_array().unwrap().iter().find(|c| c["id"] == id).unwrap().clone();
-    let guard_id = |id: &str| timed_clause_case_package(&case(id))["semantic_graph"]["nodes"][47]["node_id"].clone();
-    let tail = |id: &Value| id["path"].as_array().unwrap().iter().rev().take(3).rev().cloned().collect::<Vec<_>>();
-    assert_eq!(tail(&guard_id("CL-65")), vec![json!("quantifier"), json!("0"), json!("each")]);
-    assert_eq!(tail(&guard_id("CL-66")), vec![json!("quantifier"), json!("0"), json!("some")]);
+    let case = |id: &str| {
+        vectors["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == id)
+            .unwrap()
+            .clone()
+    };
+    let guard_id = |id: &str| {
+        timed_clause_case_package(&case(id))["semantic_graph"]["nodes"][47]["node_id"].clone()
+    };
+    let tail = |id: &Value| {
+        id["path"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .rev()
+            .take(3)
+            .rev()
+            .cloned()
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        tail(&guard_id("CL-65")),
+        vec![json!("quantifier"), json!("0"), json!("each")]
+    );
+    assert_eq!(
+        tail(&guard_id("CL-66")),
+        vec![json!("quantifier"), json!("0"), json!("some")]
+    );
     assert_ne!(guard_id("CL-65"), guard_id("CL-66"));
-    assert!(!guard_id("CL-57")["path"].as_array().unwrap().contains(&json!("quantifier")));
+    assert!(
+        !guard_id("CL-57")["path"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("quantifier"))
+    );
 }
 
 /// Each rule of the clause oracle is pinned by a published vector: switching
 /// the rule off makes the replay disagree with exactly that vector.
-#[trace("TC-367", "FR-322-AC-262", "FR-322-AC-263", "FR-322-AC-264", "FR-322-AC-265", "FR-322-AC-295")]
+#[trace(
+    "TC-367",
+    "FR-322-AC-262",
+    "FR-322-AC-263",
+    "FR-322-AC-264",
+    "FR-322-AC-265",
+    "FR-322-AC-295"
+)]
 #[test]
 fn tc_367_timed_clause_oracle_fails_on_each_mutation() {
     let pinned = [
@@ -16159,8 +17633,15 @@ fn tc_367_timed_clause_oracle_fails_on_each_mutation() {
         ("member-key", "CL-35"),
     ];
     // Every switch but the path key (pinned by AO-08, tc_367_place_path_key_decides_a_shared_region) has a vector.
-    let covered: BTreeSet<&str> = pinned.iter().map(|(rule, _)| *rule).chain(["path-key"]).collect();
-    assert_eq!(covered, TIMED_CLAUSE_RULES.into_iter().collect::<BTreeSet<_>>());
+    let covered: BTreeSet<&str> = pinned
+        .iter()
+        .map(|(rule, _)| *rule)
+        .chain(["path-key"])
+        .collect();
+    assert_eq!(
+        covered,
+        TIMED_CLAUSE_RULES.into_iter().collect::<BTreeSet<_>>()
+    );
     for (rule, vector) in pinned {
         let defects = timed_clause_vector_defects(rule);
         assert!(
@@ -16180,25 +17661,61 @@ fn tc_367_place_path_key_decides_a_shared_region() {
     let vectors = parsed_fixture(TIMED_SLOT_SELECTOR_VECTORS);
     let selected = parsed_fixture(POSITIVE_TIMED_SLOT_NODES);
     let case_package = |id: &str| {
-        let case = vectors["aggregate_order"]["cases"].as_array().unwrap().iter().find(|c| c["id"] == id).unwrap();
-        let package = operand_slots::patched(&selected, case["patch"].as_array().unwrap(), apply_json_patch);
+        let case = vectors["aggregate_order"]["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == id)
+            .unwrap();
+        let package = operand_slots::patched(
+            &selected,
+            case["patch"].as_array().unwrap(),
+            apply_json_patch,
+        );
         (package, case["locus"].as_str().map(str::to_owned))
     };
     let (ordered, _) = case_package("AO-08");
-    assert_eq!(timed_aggregate_order_refusal(&ordered), None, "AO-08: a shared region in path order is admitted");
-    assert!(timed_aggregate_order_refusal_ruled(&ordered, false, true, true).is_some(), "without the path key the shared region is an equal key");
+    assert_eq!(
+        timed_aggregate_order_refusal(&ordered),
+        None,
+        "AO-08: a shared region in path order is admitted"
+    );
+    assert!(
+        timed_aggregate_order_refusal_ruled(&ordered, false, true, true).is_some(),
+        "without the path key the shared region is an equal key"
+    );
     let (unordered, locus) = case_package("AO-09");
     assert_eq!(timed_aggregate_order_refusal(&unordered), locus, "AO-09");
     let (repeated, locus) = case_package("AO-10");
-    assert_eq!(timed_aggregate_order_refusal(&repeated), locus, "AO-10: equal region and equal path");
-    assert_eq!(timed_guard_and_place_cause(&repeated), Some(("invalid_package", "malformed-clock-place")), "AO-10 would otherwise be refused at the twin's forged row");
+    assert_eq!(
+        timed_aggregate_order_refusal(&repeated),
+        locus,
+        "AO-10: equal region and equal path"
+    );
+    assert_eq!(
+        timed_guard_and_place_cause(&repeated),
+        Some(("invalid_package", "malformed-clock-place")),
+        "AO-10 would otherwise be refused at the twin's forged row"
+    );
     // The key reads the path and not the declared rows: a place whose resolved rows are swapped keeps its place in the order.
     let mut rows = ordered.clone();
-    let place_at = rows["semantic_graph"]["nodes"].as_array().unwrap().iter().position(|n| {
-        n["semantic_form"] == "clock_place" && n["body"]["members"][1]["value"]["members"][0]["members"][1]["value"]["value"] == "b"
-    }).unwrap();
-    rows["semantic_graph"]["nodes"][place_at]["body"]["members"][2]["value"]["members"][0]["members"][1]["value"]["value"] = json!("zz");
-    assert_eq!(timed_aggregate_order_refusal(&rows), None, "resolved_path does not enter the order key");
+    let place_at = rows["semantic_graph"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|n| {
+            n["semantic_form"] == "clock_place"
+                && n["body"]["members"][1]["value"]["members"][0]["members"][1]["value"]["value"]
+                    == "b"
+        })
+        .unwrap();
+    rows["semantic_graph"]["nodes"][place_at]["body"]["members"][2]["value"]["members"][0]["members"]
+        [1]["value"]["value"] = json!("zz");
+    assert_eq!(
+        timed_aggregate_order_refusal(&rows),
+        None,
+        "resolved_path does not enter the order key"
+    );
     // The slot step breaks a tie by collection, then minimum, then maximum, with `unbounded` last.
     let slot = |collection: &str, minimum: u64, maximum: Value| {
         json!({"body": {"members": [
@@ -16219,7 +17736,10 @@ fn tc_367_place_path_key_decides_a_shared_region() {
     .iter()
     .map(timed_place_path_key)
     .collect();
-    assert!(keys.windows(2).all(|pair| pair[0] < pair[1]), "slot keys ascend by collection, minimum, maximum with unbounded last");
+    assert!(
+        keys.windows(2).all(|pair| pair[0] < pair[1]),
+        "slot keys ascend by collection, minimum, maximum with unbounded last"
+    );
 }
 
 /// The type node that selects a slot of `collection`: the Integer node for a
@@ -16241,22 +17761,32 @@ fn slot_domain_node(nodes: &[Value], collection: &str, map_type: &str) -> Option
 
 /// Whether every slot step of a `clock_place` selects by the symbolic selector.
 fn place_selectors_are_symbolic(place: &Value, nodes: &[Value]) -> bool {
-    let steps = place["body"]["members"][1]["value"]["members"].as_array().unwrap();
-    let rows = place["body"]["members"][2]["value"]["members"].as_array().unwrap();
-    steps.iter().enumerate().filter(|(_, step)| step["members"][0]["value"]["value"] == "slot").all(|(at, step)| {
-        let members = step["members"].as_array().unwrap();
-        let collection = members[1]["value"]["value"].as_str().unwrap();
-        let declaring = rows[at]["members"][1]["value"]["value"].as_str().unwrap();
-        let selector = &members[2]["value"];
-        slot_domain_node(nodes, collection, declaring)
-            .is_some_and(|want| selector["term"] == "reference" && selector["target"] == want)
-    })
+    let steps = place["body"]["members"][1]["value"]["members"]
+        .as_array()
+        .unwrap();
+    let rows = place["body"]["members"][2]["value"]["members"]
+        .as_array()
+        .unwrap();
+    steps
+        .iter()
+        .enumerate()
+        .filter(|(_, step)| step["members"][0]["value"]["value"] == "slot")
+        .all(|(at, step)| {
+            let members = step["members"].as_array().unwrap();
+            let collection = members[1]["value"]["value"].as_str().unwrap();
+            let declaring = rows[at]["members"][1]["value"]["value"].as_str().unwrap();
+            let selector = &members[2]["value"];
+            slot_domain_node(nodes, collection, declaring)
+                .is_some_and(|want| selector["term"] == "reference" && selector["target"] == want)
+        })
 }
 
 /// Index of the node a vectors file names, looked up by role in `node_indexes`.
 fn timed_node_index(role: &str) -> usize {
     let vectors: Value = parsed_fixture(TIMED_MODEL_NODE_VECTORS);
-    vectors["node_indexes"][role].as_u64().unwrap_or_else(|| panic!("node role {role}")) as usize
+    vectors["node_indexes"][role]
+        .as_u64()
+        .unwrap_or_else(|| panic!("node role {role}")) as usize
 }
 
 /// Every node id a node carries in its body, dependencies or type must name a
@@ -16290,7 +17820,6 @@ fn assert_semantic_node_refs_resolve(nodes: &[Value], label: &str) {
         visit(node, &format!("/{index}"), nodes, label);
     }
 }
-
 
 #[trace("TC-233", "FR-322-AC-24")]
 #[test]
@@ -16368,14 +17897,15 @@ fn tc_233_numeric_conversions_classify_and_rational_division_promotes_exactly() 
     );
 }
 
-
 /// FR-322-AC-84: supply is checked entry by entry in lock order and the first
 /// unsupplied entry is the only one reported.
 #[trace("TC-233", "FR-322-AC-84")]
 #[test]
 fn tc_233_supply_refuses_the_first_failing_entry_in_lock_order() {
     let vectors = parsed_fixture(DEPENDENCY_SELECTION_VECTORS);
-    let supply = vectors["supply_vectors"].as_array().expect("supply vectors");
+    let supply = vectors["supply_vectors"]
+        .as_array()
+        .expect("supply vectors");
     assert_eq!(supply.len(), 3);
     for vector in supply {
         let id = vector["id"].as_str().expect("id");
@@ -16443,7 +17973,10 @@ fn tc_233_dependency_selections_carry_each_dependency_package_identity() {
         "a package with dependency selections is admitted: {errors:?}"
     );
 
-    for mutation in vectors["entry_mutations"].as_array().expect("entry mutations") {
+    for mutation in vectors["entry_mutations"]
+        .as_array()
+        .expect("entry mutations")
+    {
         let id = mutation["id"].as_str().expect("mutation id is a string");
         let mut mutated = entries.clone();
         mutated[0] = mutation["entry"].clone();
@@ -16553,7 +18086,6 @@ fn tc_940_variant_type_is_a_model_declaration_node_with_a_model_owner() {
             "{name}: the V2 schema refuses it"
         );
     }
-
 }
 
 /// ET-01 to ET-04 (FR-322-AC-68): a `model`/`event_type` node is a model
@@ -16608,14 +18140,18 @@ fn tc_233_event_type_is_a_model_declaration_node_with_a_model_owner() {
             "{name}: the V2 schema refuses it"
         );
     }
-
 }
-
 
 /// FR-322-AC-140, FR-322-AC-146, FR-322-AC-152 and FR-322-AC-153: the wire
 /// cases over the fixture; each refuses with exactly its stated code, cause
 /// (none for a code that carries none) and locus.
-#[trace("TC-940", "FR-322-AC-140", "FR-322-AC-146", "FR-322-AC-152", "FR-322-AC-153")]
+#[trace(
+    "TC-940",
+    "FR-322-AC-140",
+    "FR-322-AC-146",
+    "FR-322-AC-152",
+    "FR-322-AC-153"
+)]
 #[trace("TC-2085", "FR-322-AC-486")]
 #[test]
 fn tc_940_tuple_node_wire_cases_run_from_the_published_vectors() {
@@ -16629,7 +18165,11 @@ fn tc_940_tuple_node_wire_cases_run_from_the_published_vectors() {
     for vector in vectors["wire_cases"].as_array().expect("wire cases") {
         let id = vector["id"].as_str().expect("id");
         assert!(ids.insert(id), "vector ids are unique");
-        let package = operand_slots::patched(&base, vector["patch"].as_array().expect("patch"), apply_json_patch);
+        let package = operand_slots::patched(
+            &base,
+            vector["patch"].as_array().expect("patch"),
+            apply_json_patch,
+        );
         let schema_valid = schema.is_valid(&package);
         assert_eq!(schema_valid, vector["schema"] == "valid", "{id}: schema");
         let position_of = |locus: &str| {
@@ -16689,7 +18229,9 @@ fn tc_940_tuple_node_wire_cases_run_from_the_published_vectors() {
                 Err(ReadRefusal::Operation(refusal)) => {
                     let oracle = OperationOracle::for_package(&catalog, &package);
                     let mut ordered = oracle.nodes.iter().enumerate().collect::<Vec<_>>();
-                    ordered.sort_by(|(_, left), (_, right)| node_id_order(&left["node_id"], &right["node_id"]));
+                    ordered.sort_by(|(_, left), (_, right)| {
+                        node_id_order(&left["node_id"], &right["node_id"])
+                    });
                     let (position, _) = ordered
                         .into_iter()
                         .find(|(_, node)| {
@@ -16721,7 +18263,10 @@ fn tc_940_tuple_node_wire_cases_run_from_the_published_vectors() {
         let expected = match vector["outcome"].as_str().expect("outcome") {
             "admitted" => None,
             refused => Some((
-                refused.strip_prefix("refused:").expect("refused outcome").to_owned(),
+                refused
+                    .strip_prefix("refused:")
+                    .expect("refused outcome")
+                    .to_owned(),
                 vector["cause"].as_str().unwrap_or("").to_owned(),
                 vector["locus"].as_str().expect("locus").to_owned(),
             )),
@@ -16729,7 +18274,6 @@ fn tc_940_tuple_node_wire_cases_run_from_the_published_vectors() {
         assert_eq!(observed, expected, "{id}");
     }
 }
-
 
 #[trace("TC-367", "FR-322-AC-260")]
 #[test]
@@ -16739,26 +18283,61 @@ fn tc_367_timed_aggregates_list_their_members_in_declared_order() {
     let schema = parsed_fixture(SCHEMA);
     let validator = jsonschema::validator_for(&schema).unwrap();
     let section = &vectors["aggregate_order"];
-    assert!(section["rule"].as_str().unwrap().starts_with("FR-322-AC-260, FR-322-AC-265"));
-    assert_eq!(timed_aggregate_order_refusal(&selected), None, "the selected package is in declared order");
+    assert!(
+        section["rule"]
+            .as_str()
+            .unwrap()
+            .starts_with("FR-322-AC-260, FR-322-AC-265")
+    );
+    assert_eq!(
+        timed_aggregate_order_refusal(&selected),
+        None,
+        "the selected package is in declared order"
+    );
     // Declared order is not node-id order: the control's place listing is not sorted by node id.
     let places_of = |package: &Value| -> Vec<Value> {
         let root = &package["semantic_graph"]["nodes"][timed_node_index_of(package, "timed_model")];
         root["body"]["members"][3]["value"]["members"]
-            .as_array().unwrap().iter().map(|entry| entry["target"].clone()).collect()
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|entry| entry["target"].clone())
+            .collect()
     };
     let control = places_of(&selected);
     let mut by_id = control.clone();
     by_id.sort_by(node_id_order);
-    assert_ne!(control, by_id, "the published order is not the node-id order");
+    assert_ne!(
+        control, by_id,
+        "the published order is not the node-id order"
+    );
     // GD-02 appends its second place last: in order, so it refuses only as a repeated place.
-    for gd in vectors["guards"].as_array().unwrap().iter().filter(|g| g["id"] == "GD-02") {
-        let adverse = operand_slots::patched(&selected, gd["patch"].as_array().unwrap(), apply_json_patch);
-        assert_eq!(timed_aggregate_order_refusal(&adverse), None, "GD-02 appends in order");
+    for gd in vectors["guards"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|g| g["id"] == "GD-02")
+    {
+        let adverse =
+            operand_slots::patched(&selected, gd["patch"].as_array().unwrap(), apply_json_patch);
+        assert_eq!(
+            timed_aggregate_order_refusal(&adverse),
+            None,
+            "GD-02 appends in order"
+        );
     }
     let cases = section["cases"].as_array().unwrap();
-    let ids: Vec<_> = cases.iter().map(|case| case["id"].as_str().unwrap()).collect();
-    assert_eq!(ids, ["AO-01", "AO-02", "AO-03", "AO-04", "AO-05", "AO-06", "AO-07", "AO-08", "AO-09", "AO-10"]);
+    let ids: Vec<_> = cases
+        .iter()
+        .map(|case| case["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        ids,
+        [
+            "AO-01", "AO-02", "AO-03", "AO-04", "AO-05", "AO-06", "AO-07", "AO-08", "AO-09",
+            "AO-10"
+        ]
+    );
     let (mut refused, mut admitted_patched) = (0, 0);
     for case in cases {
         let id = case["id"].as_str().unwrap();
@@ -16768,30 +18347,43 @@ fn tc_367_timed_aggregates_list_their_members_in_declared_order() {
             continue;
         };
         if case["expected"] == "admitted" {
-            let admitted = operand_slots::patched(&selected, patch.as_array().unwrap(), apply_json_patch);
+            let admitted =
+                operand_slots::patched(&selected, patch.as_array().unwrap(), apply_json_patch);
             assert!(validator.is_valid(&admitted), "{id} is schema-valid");
-            assert_eq!(timed_aggregate_order_refusal(&admitted), None, "{id} is in order");
+            assert_eq!(
+                timed_aggregate_order_refusal(&admitted),
+                None,
+                "{id} is in order"
+            );
             admitted_patched += 1;
             continue;
         }
-        let adverse = operand_slots::patched(&selected, patch.as_array().unwrap(), apply_json_patch);
+        let adverse =
+            operand_slots::patched(&selected, patch.as_array().unwrap(), apply_json_patch);
         assert_eq!(case["schema"], "valid");
         assert!(validator.is_valid(&adverse), "{id} is schema-valid");
         assert_eq!(case["expected"], "refused");
         assert_eq!(case["expected_code"], "invalid_semantic_graph");
         assert!(case["expected_cause"].is_null(), "{id} has no cause");
-        let locus = timed_aggregate_order_refusal(&adverse).unwrap_or_else(|| panic!("{id} is refused"));
+        let locus =
+            timed_aggregate_order_refusal(&adverse).unwrap_or_else(|| panic!("{id} is refused"));
         assert_eq!(locus, case["locus"].as_str().unwrap(), "{id}");
-        assert!(locus.ends_with(case["locus_suffix"].as_str().unwrap()), "{id}");
+        assert!(
+            locus.ends_with(case["locus_suffix"].as_str().unwrap()),
+            "{id}"
+        );
         refused += 1;
     }
     assert_eq!((refused, admitted_patched), (7, 2));
     // AO-03 is exactly the node-id-ordered listing.
     let id_case = cases.iter().find(|case| case["id"] == "AO-03").unwrap();
-    let listed = operand_slots::patched(&selected, id_case["patch"].as_array().unwrap(), apply_json_patch);
+    let listed = operand_slots::patched(
+        &selected,
+        id_case["patch"].as_array().unwrap(),
+        apply_json_patch,
+    );
     assert_eq!(places_of(&listed), by_id);
 }
-
 
 #[trace("TC-367", "FR-322-AC-148", "FR-322-AC-149", "FR-322-AC-150")]
 #[test]
@@ -16801,16 +18393,29 @@ fn tc_367_slot_selector_vectors_are_symbolic_template_nodes() {
     let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
     let schema = parsed_fixture(SCHEMA);
     let timed_schema = schema_for_def(&schema, "TimedModelNode");
-    assert_eq!(vectors["type_nodes"]["integer"], scalar_type_node(nodes, "integer"));
-    assert_eq!(vectors["type_nodes"]["text"], scalar_type_node(nodes, "text"));
+    assert_eq!(
+        vectors["type_nodes"]["integer"],
+        scalar_type_node(nodes, "integer")
+    );
+    assert_eq!(
+        vectors["type_nodes"]["text"],
+        scalar_type_node(nodes, "text")
+    );
     let mut ids = Vec::new();
     let (mut positives, mut refusals) = (0, 0);
     for case in vectors["cases"].as_array().unwrap() {
         let id = case["id"].as_str().unwrap();
         let node = &case["node"];
         assert_eq!(node["semantic_type"], node["node_id"], "{id} is self-typed");
-        assert_eq!(node["dependencies"], json!(body_reference_targets(&node["body"])), "{id}");
-        assert!(timed_schema.is_valid(node), "{id} matches the closed schema");
+        assert_eq!(
+            node["dependencies"],
+            json!(body_reference_targets(&node["body"])),
+            "{id}"
+        );
+        assert!(
+            timed_schema.is_valid(node),
+            "{id} matches the closed schema"
+        );
         assert!(!ids.contains(&node["node_id"]), "{id} node id is distinct");
         ids.push(node["node_id"].clone());
         let symbolic = place_selectors_are_symbolic(node, nodes);
@@ -16827,7 +18432,11 @@ fn tc_367_slot_selector_vectors_are_symbolic_template_nodes() {
             other => panic!("{id}: {other}"),
         }
         if let Some(role) = case["published_node"].as_str() {
-            assert_eq!(*node, nodes[timed_node_index(role)], "{id} is the published place");
+            assert_eq!(
+                *node,
+                nodes[timed_node_index(role)],
+                "{id} is the published place"
+            );
         }
         let slots = node["body"]["members"][1]["value"]["members"]
             .as_array()
@@ -16843,30 +18452,66 @@ fn tc_367_slot_selector_vectors_are_symbolic_template_nodes() {
 
     // A `clock_place` has exactly `model`, `path` and `resolved_path`: no case carries a `guards` binding.
     for case in vectors["cases"].as_array().unwrap() {
-        let names: Vec<_> = case["node"]["body"]["members"].as_array().unwrap().iter().map(|m| m["name"].as_str().unwrap()).collect();
+        let names: Vec<_> = case["node"]["body"]["members"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|m| m["name"].as_str().unwrap())
+            .collect();
         assert_eq!(names, ["model", "path", "resolved_path"], "{}", case["id"]);
     }
 
     // GD-01: the published tick root has empty clock aggregates.
     let tick: Value = parsed_fixture(POSITIVE_TICK_TIMED_MODEL_NODES);
     let tick_root = &tick["semantic_graph"]["nodes"][timed_node_index_of(&tick, "timed_model")];
-    for member in tick_root["body"]["members"].as_array().unwrap().iter().skip(3) {
-        assert!(member["value"]["members"].as_array().unwrap().is_empty(), "{}", member["name"]);
+    for member in tick_root["body"]["members"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .skip(3)
+    {
+        assert!(
+            member["value"]["members"].as_array().unwrap().is_empty(),
+            "{}",
+            member["name"]
+        );
     }
     assert_eq!(timed_guard_and_place_cause(&tick), None);
 
     // GD-02 and GD-03 replay from their published RFC 6902 patches (FR-322-AC-242).
     let selected: Value = parsed_fixture(POSITIVE_TIMED_SLOT_NODES);
-    assert_eq!(vectors["selected_package"], "fixtures/positive-timed-slot-nodes.json");
-    assert_eq!(timed_guard_and_place_refusal(&selected), None, "the selected package is the control");
+    assert_eq!(
+        vectors["selected_package"],
+        "fixtures/positive-timed-slot-nodes.json"
+    );
+    assert_eq!(
+        timed_guard_and_place_refusal(&selected),
+        None,
+        "the selected package is the control"
+    );
     let validator = jsonschema::validator_for(&schema).unwrap();
     let mut replayed = 0;
-    for gd in vectors["guards"].as_array().unwrap().iter().filter(|g| g.get("patch").is_some()) {
-        let adverse = operand_slots::patched(&selected, gd["patch"].as_array().unwrap(), apply_json_patch);
-        assert_eq!(gd["fixture"], vectors["selected_package"], "{} patches the selected package", gd["id"]);
+    for gd in vectors["guards"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|g| g.get("patch").is_some())
+    {
+        let adverse =
+            operand_slots::patched(&selected, gd["patch"].as_array().unwrap(), apply_json_patch);
+        assert_eq!(
+            gd["fixture"], vectors["selected_package"],
+            "{} patches the selected package",
+            gd["id"]
+        );
         assert_eq!(gd["schema"], "valid");
-        assert!(validator.is_valid(&adverse), "{} is a schema-valid semantic control", gd["id"]);
-        let (code, cause, locus) = timed_guard_and_place_refusal(&adverse).expect("the mutation is refused");
+        assert!(
+            validator.is_valid(&adverse),
+            "{} is a schema-valid semantic control",
+            gd["id"]
+        );
+        let (code, cause, locus) =
+            timed_guard_and_place_refusal(&adverse).expect("the mutation is refused");
         assert_eq!(
             (code, cause, locus.as_str()),
             (
@@ -16878,12 +18523,16 @@ fn tc_367_slot_selector_vectors_are_symbolic_template_nodes() {
             gd["id"]
         );
         let node_pointer = locus.split('/').take(4).collect::<Vec<_>>().join("/");
-        assert_eq!(locus, format!("{node_pointer}/{}", gd["locus_suffix"].as_str().unwrap()), "{}", gd["id"]);
+        assert_eq!(
+            locus,
+            format!("{node_pointer}/{}", gd["locus_suffix"].as_str().unwrap()),
+            "{}",
+            gd["id"]
+        );
         replayed += 1;
     }
     assert_eq!(replayed, 2, "GD-02 and GD-03 are machine-readable patches");
 }
-
 
 #[trace("TC-367", "FR-322-AC-126", "FR-322-AC-127", "FR-322-AC-120")]
 #[test]
@@ -16903,7 +18552,11 @@ fn tc_367_timed_model_semantic_refusals_are_replayable_packages() {
         .into_iter()
         .map(|section| vectors[section].as_array().unwrap().len())
         .sum::<usize>();
-    assert_eq!(all_ids.len(), expected_count, "all timed vector ids are unique");
+    assert_eq!(
+        all_ids.len(),
+        expected_count,
+        "all timed vector ids are unique"
+    );
     for row in rows {
         let is_tick = row["fixture"] == "tick";
         let mut adverse = if is_tick {
@@ -16913,7 +18566,10 @@ fn tc_367_timed_model_semantic_refusals_are_replayable_packages() {
         };
         match row["mutation"].as_str().unwrap() {
             "remove-timed-root" => {
-                adverse["semantic_graph"]["nodes"].as_array_mut().unwrap().remove(if is_tick { 45 } else { 52 });
+                adverse["semantic_graph"]["nodes"]
+                    .as_array_mut()
+                    .unwrap()
+                    .remove(if is_tick { 45 } else { 52 });
             }
             "dangling-tick-operation" => {
                 adverse["semantic_graph"]["nodes"][44]["body"]["members"][3]["value"]["target"] =
@@ -16932,15 +18588,28 @@ fn tc_367_timed_model_semantic_refusals_are_replayable_packages() {
                 // its order key and refuse as an order defect first.
                 let root = if is_tick { 45 } else { 52 };
                 let mut second = adverse["semantic_graph"]["nodes"][45].clone();
-                let rows = second["body"]["members"][2]["value"]["members"].as_array_mut().unwrap();
-                let identity = rows.last_mut().unwrap()["members"][2]["value"]["value"].as_str().unwrap().to_owned();
-                rows.last_mut().unwrap()["members"][2]["value"]["value"] = json!(format!("{identity}#again"));
+                let rows = second["body"]["members"][2]["value"]["members"]
+                    .as_array_mut()
+                    .unwrap();
+                let identity = rows.last_mut().unwrap()["members"][2]["value"]["value"]
+                    .as_str()
+                    .unwrap()
+                    .to_owned();
+                rows.last_mut().unwrap()["members"][2]["value"]["value"] =
+                    json!(format!("{identity}#again"));
                 second["dependencies"] = json!(body_reference_targets(&second["body"]));
                 second["node_id"]["ordinal"] = json!(1);
                 second["semantic_type"] = second["node_id"].clone();
                 let id = second["node_id"].clone();
-                let mut entry = adverse["source_map"].as_array().unwrap().iter()
-                    .find(|entry| entry["node_id"] == adverse["semantic_graph"]["nodes"][45]["node_id"]).unwrap().clone();
+                let mut entry = adverse["source_map"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .find(|entry| {
+                        entry["node_id"] == adverse["semantic_graph"]["nodes"][45]["node_id"]
+                    })
+                    .unwrap()
+                    .clone();
                 entry["node_id"] = id.clone();
                 entry["regions"][0]["start"] = json!(9000);
                 entry["regions"][0]["end"] = json!(9001);
@@ -16949,23 +18618,32 @@ fn tc_367_timed_model_semantic_refusals_are_replayable_packages() {
                 nodes.insert(at, second);
                 let places = &mut nodes[root];
                 places["body"]["members"][3]["value"]["members"]
-                    .as_array_mut().unwrap().push(json!({"term": "reference", "target": id.clone()}));
+                    .as_array_mut()
+                    .unwrap()
+                    .push(json!({"term": "reference", "target": id.clone()}));
                 places["dependencies"].as_array_mut().unwrap().push(id);
-                places["dependencies"].as_array_mut().unwrap().sort_by(node_id_order);
+                places["dependencies"]
+                    .as_array_mut()
+                    .unwrap()
+                    .sort_by(node_id_order);
                 adverse["source_map"].as_array_mut().unwrap().push(entry);
             }
             "repeated-clock-place-reference" => {
                 // One node reference listed twice repeats its order key (FR-322-AC-260).
-                let places = adverse["semantic_graph"]["nodes"][52]["body"]["members"][3]["value"]["members"]
-                    .as_array_mut().unwrap();
+                let places = adverse["semantic_graph"]["nodes"][52]["body"]["members"][3]["value"]
+                    ["members"]
+                    .as_array_mut()
+                    .unwrap();
                 let d = places[0].clone();
                 places.push(d);
             }
             "noncanonical-place-path" => {
-                adverse["semantic_graph"]["nodes"][45]["body"]["members"][1]["value"]["members"][0]["members"][1]["value"]["value"] = json!("not-clock");
+                adverse["semantic_graph"]["nodes"][45]["body"]["members"][1]["value"]["members"]
+                    [0]["members"][1]["value"]["value"] = json!("not-clock");
             }
             "zero-tick-period" => {
-                adverse["semantic_graph"]["nodes"][44]["body"]["members"][4]["value"]["value"] = json!("0");
+                adverse["semantic_graph"]["nodes"][44]["body"]["members"][4]["value"]["value"] =
+                    json!("0");
             }
             "missing-clock-resolution-row" => {
                 let steps = adverse["semantic_graph"]["nodes"][45]["body"]["members"][1]["value"]["members"]
@@ -16974,16 +18652,20 @@ fn tc_367_timed_model_semantic_refusals_are_replayable_packages() {
                 steps.push(duplicate);
             }
             "mismatched-clock-path-step" => {
-                adverse["semantic_graph"]["nodes"][45]["body"]["members"][2]["value"]["members"][0]["members"][0]["value"]["value"] = json!(1);
+                adverse["semantic_graph"]["nodes"][45]["body"]["members"][2]["value"]["members"]
+                    [0]["members"][0]["value"]["value"] = json!(1);
             }
             "wrong-clock-collection-metadata" => {
-                adverse["semantic_graph"]["nodes"][45]["body"]["members"][2]["value"]["members"][0]["members"][4]["value"]["value"] = json!("sequence");
+                adverse["semantic_graph"]["nodes"][45]["body"]["members"][2]["value"]["members"]
+                    [0]["members"][4]["value"]["value"] = json!("sequence");
             }
             "undeclared-clock-member" => {
-                adverse["semantic_graph"]["nodes"][45]["body"]["members"][2]["value"]["members"][0]["members"][2]["value"]["value"] = json!("ix://acme/orders/Order/unknown");
+                adverse["semantic_graph"]["nodes"][45]["body"]["members"][2]["value"]["members"]
+                    [0]["members"][2]["value"]["value"] = json!("ix://acme/orders/Order/unknown");
             }
             "wrong-terminal-clock-type" => {
-                adverse["semantic_graph"]["nodes"][45]["body"]["members"][2]["value"]["members"][0]["members"][3]["value"]["value"] = json!("ix://filament/native/Integer");
+                adverse["semantic_graph"]["nodes"][45]["body"]["members"][2]["value"]["members"]
+                    [0]["members"][3]["value"]["value"] = json!("ix://filament/native/Integer");
             }
             "coherent-forged-selected-chain" => {
                 let place = &mut adverse["semantic_graph"]["nodes"][45]["body"]["members"];
@@ -16999,15 +18681,28 @@ fn tc_367_timed_model_semantic_refusals_are_replayable_packages() {
                     adverse["semantic_graph"]["nodes"][14]["node_id"].clone();
             }
             "unresolved-tick-operation" => {
-                adverse["semantic_graph"]["nodes"][46]["body"]["members"][1]["value"]["value"] = json!("missing");
+                adverse["semantic_graph"]["nodes"][46]["body"]["members"][1]["value"]["value"] =
+                    json!("missing");
             }
             "tick-source-with-clock-place" => {
                 let place = positive["semantic_graph"]["nodes"][45].clone();
-                adverse["semantic_graph"]["nodes"].as_array_mut().unwrap().push(place.clone());
+                adverse["semantic_graph"]["nodes"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(place.clone());
                 let root = &mut adverse["semantic_graph"]["nodes"][45];
-                root["body"]["members"][3]["value"]["members"].as_array_mut().unwrap().push(json!({"term":"reference", "target":place["node_id"].clone()}));
-                root["dependencies"].as_array_mut().unwrap().push(place["node_id"].clone());
-                root["dependencies"].as_array_mut().unwrap().sort_by(node_id_order);
+                root["body"]["members"][3]["value"]["members"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(json!({"term":"reference", "target":place["node_id"].clone()}));
+                root["dependencies"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(place["node_id"].clone());
+                root["dependencies"]
+                    .as_array_mut()
+                    .unwrap()
+                    .sort_by(node_id_order);
             }
             "source-unit-length" | "source-unit-derived-non-time" | "source-unit-derived-time" => {
                 let mutation = row["mutation"].as_str().unwrap();
@@ -17028,21 +18723,32 @@ fn tc_367_timed_model_semantic_refusals_are_replayable_packages() {
                         let id = named("Length");
                         length["node_id"] = id.clone();
                         length["semantic_type"] = id.clone();
-                        adverse["semantic_graph"]["nodes"].as_array_mut().unwrap().push(length);
+                        adverse["semantic_graph"]["nodes"]
+                            .as_array_mut()
+                            .unwrap()
+                            .push(length);
                         id
-                    } else { time_id };
+                    } else {
+                        time_id
+                    };
                     dimension["dependencies"] = json!([base_id]);
                 }
                 dimension["node_id"] = dimension_id.clone();
                 dimension["semantic_type"] = dimension_id.clone();
-                adverse["semantic_graph"]["nodes"].as_array_mut().unwrap().push(dimension);
+                adverse["semantic_graph"]["nodes"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(dimension);
                 let mut unit = adverse["semantic_graph"]["nodes"][43].clone();
                 let unit_id = named("u");
                 unit["node_id"] = unit_id.clone();
                 unit["semantic_type"] = dimension_id.clone();
                 unit["dependencies"] = json!([dimension_id]);
                 unit["declaration"]["qualified_name"] = json!(["Example", "u"]);
-                adverse["semantic_graph"]["nodes"].as_array_mut().unwrap().push(unit);
+                adverse["semantic_graph"]["nodes"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(unit);
                 let source = &mut adverse["semantic_graph"]["nodes"][44];
                 let old = source["body"]["members"][1]["value"]["target"].clone();
                 source["body"]["members"][1]["value"]["target"] = unit_id.clone();
@@ -17053,52 +18759,90 @@ fn tc_367_timed_model_semantic_refusals_are_replayable_packages() {
             }
             other => panic!("unhandled semantic timed-model vector {other}"),
         }
-        assert!(validator.is_valid(&adverse), "{} is a schema-valid semantic control", row["id"]);
+        assert!(
+            validator.is_valid(&adverse),
+            "{} is a schema-valid semantic control",
+            row["id"]
+        );
         let expected = match row["mutation"].as_str().unwrap() {
-            "remove-timed-root" => ("invalid_package", "missing-timed-model", "/semantic_graph/nodes"),
+            "remove-timed-root" => (
+                "invalid_package",
+                "missing-timed-model",
+                "/semantic_graph/nodes",
+            ),
             "dangling-tick-operation" | "function-as-tick-operation" => (
-                "invalid_package", "timed-node-reference", "/semantic_graph/nodes/44/body/members/3/value/target",
+                "invalid_package",
+                "timed-node-reference",
+                "/semantic_graph/nodes/44/body/members/3/value/target",
             ),
             "second-place-forged-row" => (
-                "invalid_package", "malformed-clock-place", "/semantic_graph/nodes/59/body/members/2/value/members/1",
+                "invalid_package",
+                "malformed-clock-place",
+                "/semantic_graph/nodes/59/body/members/2/value/members/1",
             ),
             "repeated-clock-place-reference" => (
-                "invalid_semantic_graph", "", "/semantic_graph/nodes/52/body/members/3/value/members/1",
+                "invalid_semantic_graph",
+                "",
+                "/semantic_graph/nodes/52/body/members/3/value/members/1",
             ),
             "noncanonical-place-path" => (
-                "invalid_package", "malformed-clock-place", "/semantic_graph/nodes/45/body/members/1/value/members/0",
+                "invalid_package",
+                "malformed-clock-place",
+                "/semantic_graph/nodes/45/body/members/1/value/members/0",
             ),
             "zero-tick-period" => (
-                "ill_typed", "invalid-time-quantity", "/semantic_graph/nodes/44/body/members/4/value/value",
+                "ill_typed",
+                "invalid-time-quantity",
+                "/semantic_graph/nodes/44/body/members/4/value/value",
             ),
             "missing-clock-resolution-row" => (
-                "invalid_package", "malformed-clock-place", "/semantic_graph/nodes/45/body/members/2/value/members",
+                "invalid_package",
+                "malformed-clock-place",
+                "/semantic_graph/nodes/45/body/members/2/value/members",
             ),
             "mismatched-clock-path-step" | "wrong-clock-collection-metadata" => (
-                "invalid_package", "malformed-clock-place", "/semantic_graph/nodes/45/body/members/2/value/members/0",
+                "invalid_package",
+                "malformed-clock-place",
+                "/semantic_graph/nodes/45/body/members/2/value/members/0",
             ),
             "undeclared-clock-member" | "wrong-terminal-clock-type" => (
-                "invalid_package", "malformed-clock-place", "/semantic_graph/nodes/45/body/members/2/value/members/0",
+                "invalid_package",
+                "malformed-clock-place",
+                "/semantic_graph/nodes/45/body/members/2/value/members/0",
             ),
             "coherent-forged-selected-chain" => (
-                "invalid_package", "malformed-clock-place", "/semantic_graph/nodes/45/body/members/2/value/members/0",
+                "invalid_package",
+                "malformed-clock-place",
+                "/semantic_graph/nodes/45/body/members/2/value/members/0",
             ),
             "tick-model-context-mismatch" => (
-                "invalid_package", "timed-node-reference", "/semantic_graph/nodes/44/body/members/2/value/target",
+                "invalid_package",
+                "timed-node-reference",
+                "/semantic_graph/nodes/44/body/members/2/value/target",
             ),
             "unresolved-tick-operation" => (
-                "missing_declaration", "missing-name", "/semantic_graph/nodes/46/body/members/1",
+                "missing_declaration",
+                "missing-name",
+                "/semantic_graph/nodes/46/body/members/1",
             ),
             "tick-source-with-clock-place" => (
-                "invalid_package", "clock-without-dense-time", "/semantic_graph/nodes/53/body/members/0/value/target",
+                "invalid_package",
+                "clock-without-dense-time",
+                "/semantic_graph/nodes/53/body/members/0/value/target",
             ),
             "source-unit-length" | "source-unit-derived-non-time" | "source-unit-derived-time" => (
-                "ill_typed", "invalid-time-quantity", "/semantic_graph/nodes/44/body/members/1/value/target",
+                "ill_typed",
+                "invalid-time-quantity",
+                "/semantic_graph/nodes/44/body/members/1/value/target",
             ),
             other => panic!("unhandled expected diagnostic for {other}"),
         };
         assert_eq!(row["expected_code"], expected.0);
-        let expected_cause = if expected.1.is_empty() { Value::Null } else { json!(expected.1) };
+        let expected_cause = if expected.1.is_empty() {
+            Value::Null
+        } else {
+            json!(expected.1)
+        };
         assert_eq!(row["expected_cause"], expected_cause);
         assert_eq!(row["locus"], expected.2);
         if row["mutation"] == "repeated-clock-place-reference" {
@@ -17108,28 +18852,43 @@ fn tc_367_timed_model_semantic_refusals_are_replayable_packages() {
                 Some(row["locus"].as_str().unwrap()),
                 "TM-30 repeats an order key, so the AC-260 order refusal is at the repeated member"
             );
-            let places = adverse["semantic_graph"]["nodes"][52]["body"]["members"][3]["value"]["members"].as_array().unwrap();
+            let places =
+                adverse["semantic_graph"]["nodes"][52]["body"]["members"][3]["value"]["members"]
+                    .as_array()
+                    .unwrap();
             assert_eq!(places[0], places[1], "TM-30 lists one node reference twice");
         }
         if row["mutation"] == "second-place-forged-row" {
-            assert_eq!(timed_aggregate_order_refusal(&adverse), None, "TM-12 is in declared order, so only the forged row of the second node of the path is refused");
-            let places = adverse["semantic_graph"]["nodes"][52]["body"]["members"][3]["value"]["members"].as_array().unwrap();
-            assert_ne!(places[0], places[1], "the second node of the path is a distinct node, not a repeated reference");
+            assert_eq!(
+                timed_aggregate_order_refusal(&adverse),
+                None,
+                "TM-12 is in declared order, so only the forged row of the second node of the path is refused"
+            );
+            let places =
+                adverse["semantic_graph"]["nodes"][52]["body"]["members"][3]["value"]["members"]
+                    .as_array()
+                    .unwrap();
+            assert_ne!(
+                places[0], places[1],
+                "the second node of the path is a distinct node, not a repeated reference"
+            );
             assert_eq!(
                 timed_guard_and_place_refusal(&adverse),
-                Some(("invalid_package", "malformed-clock-place", row["locus"].as_str().unwrap().to_owned())),
+                Some((
+                    "invalid_package",
+                    "malformed-clock-place",
+                    row["locus"].as_str().unwrap().to_owned()
+                )),
                 "TM-12: the row join of the second node precedes the root's repeated-path check"
             );
         }
     }
 }
 
-
 #[trace("TC-367", "FR-322-AC-120", "FR-322-AC-121")]
 #[test]
 fn tc_367_timed_model_fixture_is_closed_self_typed_and_ordered() {
-    let package: Value =
-        parsed_fixture(POSITIVE_TIMED_MODEL_NODES);
+    let package: Value = parsed_fixture(POSITIVE_TIMED_MODEL_NODES);
     let schema = parsed_fixture(SCHEMA);
     let package_validator = jsonschema::validator_for(&schema).expect("checked package schema");
     assert!(
@@ -17145,13 +18904,20 @@ fn tc_367_timed_model_fixture_is_closed_self_typed_and_ordered() {
     let tick_nodes = tick_package["semantic_graph"]["nodes"].as_array().unwrap();
     assert_semantic_node_refs_resolve(tick_nodes, "tick timed checked-package fixture");
     let tick_root = &tick_nodes[45];
-    assert_eq!(tick_nodes[44]["body"]["members"][0]["value"]["value"], "tick");
+    assert_eq!(
+        tick_nodes[44]["body"]["members"][0]["value"]["value"],
+        "tick"
+    );
     for index in 3..9 {
-        assert!(tick_root["body"]["members"][index]["value"]["members"].as_array().unwrap().is_empty());
+        assert!(
+            tick_root["body"]["members"][index]["value"]["members"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
     }
 
-    let vectors: Value =
-        parsed_fixture(TIMED_MODEL_NODE_VECTORS);
+    let vectors: Value = parsed_fixture(TIMED_MODEL_NODE_VECTORS);
     let indexes = vectors["node_indexes"].as_object().expect("node indexes");
     let nodes = package["semantic_graph"]["nodes"]
         .as_array()
@@ -17243,7 +19009,6 @@ fn tc_367_timed_model_fixture_is_closed_self_typed_and_ordered() {
     }
 }
 
-
 fn replace_exact_json_value(value: &mut Value, old: &Value, new: &Value) {
     if value == old {
         *value = new.clone();
@@ -17275,8 +19040,8 @@ fn temporal_clock_package(case: &Value) -> Value {
         })
         .expect("timed-clause fixture has one temporal declaration");
     let old_id = package["semantic_graph"]["nodes"][clause_index]["node_id"].clone();
-    let old_profile = package["semantic_graph"]["nodes"][clause_index]["body"]["operation"]["laws"][0]
-        ["definition"]["identity"]
+    let old_profile = package["semantic_graph"]["nodes"][clause_index]["body"]["operation"]["laws"]
+        [0]["definition"]["identity"]
         .as_str()
         .expect("temporal clause has a selected profile")
         .to_owned();
@@ -17292,8 +19057,8 @@ fn temporal_clock_package(case: &Value) -> Value {
             *segment = json!(profile);
         }
     }
-    package["semantic_graph"]["nodes"][clause_index]["body"]["operation"]["laws"][0]
-        ["definition"]["identity"] = json!(profile);
+    package["semantic_graph"]["nodes"][clause_index]["body"]["operation"]["laws"][0]["definition"]
+        ["identity"] = json!(profile);
     let profile_selection = package["lock"]["profile_selections"]
         .as_array_mut()
         .expect("profile selections")
@@ -17381,8 +19146,8 @@ fn temporal_clock_package_with_two_clauses(case: &Value) -> Value {
 #[trace("TC-233", "FR-322-AC-305")]
 #[test]
 fn tc_233_compensation_rows_follow_the_temporal_binding_rules() {
-    let vectors: Value = serde_json::from_str(TEMPORAL_CLOCK_BINDING_VECTORS)
-        .expect("clock binding vectors JSON");
+    let vectors: Value =
+        serde_json::from_str(TEMPORAL_CLOCK_BINDING_VECTORS).expect("clock binding vectors JSON");
     let schema = parsed_fixture(SCHEMA);
     let binding_validator = schema_for_def(&schema, "TemporalBinding");
     let declarations = vectors["compensation_declarations"].as_array().unwrap();
@@ -17395,7 +19160,13 @@ fn tc_233_compensation_rows_follow_the_temporal_binding_rules() {
     let order_key = |declaration: &Value| {
         let id = &declaration["node_id"];
         let mut key = vec![id["package"].as_str().unwrap().to_owned()];
-        key.extend(id["path"].as_array().unwrap().iter().map(|s| s.as_str().unwrap().to_owned()));
+        key.extend(
+            id["path"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|s| s.as_str().unwrap().to_owned()),
+        );
         key
     };
     let mut seen = BTreeSet::new();
@@ -17404,18 +19175,29 @@ fn tc_233_compensation_rows_follow_the_temporal_binding_rules() {
         let id = case["id"].as_str().unwrap();
         assert!(seen.insert(id), "{id}: ids are unique");
         let profile = case["lock_temporal_profile"].as_str().unwrap();
-        let keys: Vec<&str> = case["declarations"].as_array().unwrap().iter().map(|k| k.as_str().unwrap()).collect();
+        let keys: Vec<&str> = case["declarations"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|k| k.as_str().unwrap())
+            .collect();
         let rows = case["rows"].as_array().unwrap();
         for row in rows {
             let mut wire = row.clone();
             wire["declaration"] = find(row["declaration"].as_str().unwrap())["node_id"].clone();
-            assert!(binding_validator.is_valid(&wire), "{id}: the row meets the closed TemporalBinding schema");
+            assert!(
+                binding_validator.is_valid(&wire),
+                "{id}: the row meets the closed TemporalBinding schema"
+            );
         }
         let outcome = (|| -> Option<String> {
             let mut counted = BTreeSet::new();
             for (position, row) in rows.iter().enumerate() {
                 let declaration = find(row["declaration"].as_str().unwrap());
-                if !matches!(declaration["form"].as_str().unwrap(), "temporal_clause" | "compensation") {
+                if !matches!(
+                    declaration["form"].as_str().unwrap(),
+                    "temporal_clause" | "compensation"
+                ) {
                     return Some(format!("/temporal_bindings/{position}/declaration"));
                 }
                 if !counted.insert(row["declaration"].as_str().unwrap()) {
@@ -17426,11 +19208,22 @@ fn tc_233_compensation_rows_follow_the_temporal_binding_rules() {
                 let mut required: Vec<&Value> = keys
                     .iter()
                     .map(|key| find(key))
-                    .filter(|d| matches!(d["form"].as_str().unwrap(), "temporal_clause" | "compensation"))
+                    .filter(|d| {
+                        matches!(
+                            d["form"].as_str().unwrap(),
+                            "temporal_clause" | "compensation"
+                        )
+                    })
                     .collect();
                 required.sort_by_key(|d| d["graph_index"].as_u64().unwrap());
-                if let Some(missing) = required.iter().find(|d| !counted.contains(d["key"].as_str().unwrap())) {
-                    return Some(format!("/semantic_graph/nodes/{}/body", missing["graph_index"]));
+                if let Some(missing) = required
+                    .iter()
+                    .find(|d| !counted.contains(d["key"].as_str().unwrap()))
+                {
+                    return Some(format!(
+                        "/semantic_graph/nodes/{}/body",
+                        missing["graph_index"]
+                    ));
                 }
             }
             for (position, row) in rows.iter().enumerate() {
@@ -17446,8 +19239,14 @@ fn tc_233_compensation_rows_follow_the_temporal_binding_rules() {
         match case["expected"].as_str().unwrap() {
             "admitted" => {
                 assert_eq!(outcome, None, "{id}");
-                let keys: Vec<Vec<String>> = rows.iter().map(|r| order_key(find(r["declaration"].as_str().unwrap()))).collect();
-                assert!(keys.windows(2).all(|pair| pair[0] < pair[1]), "{id}: rows in ascending NodeRef order");
+                let keys: Vec<Vec<String>> = rows
+                    .iter()
+                    .map(|r| order_key(find(r["declaration"].as_str().unwrap())))
+                    .collect();
+                assert!(
+                    keys.windows(2).all(|pair| pair[0] < pair[1]),
+                    "{id}: rows in ascending NodeRef order"
+                );
                 admitted += 1;
             }
             "refused" => {
@@ -17455,11 +19254,21 @@ fn tc_233_compensation_rows_follow_the_temporal_binding_rules() {
                 // A repeated (declaration, occurrence) key is `conflicting-definition`; every
                 // other binding refusal is `timed-node-reference`.
                 let repeated = rows.iter().enumerate().any(|(i, row)| {
-                    rows[..i].iter().any(|earlier| earlier["declaration"] == row["declaration"])
+                    rows[..i]
+                        .iter()
+                        .any(|earlier| earlier["declaration"] == row["declaration"])
                 });
-                let expected_cause = if repeated { "conflicting-definition" } else { "timed-node-reference" };
+                let expected_cause = if repeated {
+                    "conflicting-definition"
+                } else {
+                    "timed-node-reference"
+                };
                 assert_eq!(case["cause"], expected_cause, "{id}");
-                assert_eq!(outcome.as_deref(), case["locus"].as_str(), "{id}: the refusal locus");
+                assert_eq!(
+                    outcome.as_deref(),
+                    case["locus"].as_str(),
+                    "{id}: the refusal locus"
+                );
                 refused += 1;
             }
             other => panic!("{id}: unknown expectation {other}"),
@@ -17471,8 +19280,8 @@ fn tc_233_compensation_rows_follow_the_temporal_binding_rules() {
 #[trace("TC-134", "TC-233", "FR-322-AC-294")]
 #[test]
 fn temporal_clock_binding_vectors_are_closed_and_profile_typed() {
-    let vectors: Value = serde_json::from_str(TEMPORAL_CLOCK_BINDING_VECTORS)
-        .expect("clock binding vectors JSON");
+    let vectors: Value =
+        serde_json::from_str(TEMPORAL_CLOCK_BINDING_VECTORS).expect("clock binding vectors JSON");
     let schema = parsed_fixture(SCHEMA);
     let package_validator = jsonschema::validator_for(&schema).expect("checked package schema");
     let binding_validator = schema_for_def(&schema, "TemporalBinding");
@@ -17503,7 +19312,11 @@ fn temporal_clock_binding_vectors_are_closed_and_profile_typed() {
                 .collect::<Vec<_>>()
         );
         let binding = &package["temporal_bindings"][0];
-        assert!(binding_validator.is_valid(binding), "{} row is closed", case["id"]);
+        assert!(
+            binding_validator.is_valid(binding),
+            "{} row is closed",
+            case["id"]
+        );
         let clause = package["semantic_graph"]["nodes"]
             .as_array()
             .unwrap()
@@ -17518,7 +19331,10 @@ fn temporal_clock_binding_vectors_are_closed_and_profile_typed() {
             clause["body"]["operation"]["laws"][0]["definition"]["identity"],
             case["profile"]
         );
-        assert_eq!(clause["body"]["arguments"][1]["value"], binding["clock_name"]);
+        assert_eq!(
+            clause["body"]["arguments"][1]["value"],
+            binding["clock_name"]
+        );
     }
     assert_eq!(
         seen_profiles,
@@ -17531,7 +19347,11 @@ fn temporal_clock_binding_vectors_are_closed_and_profile_typed() {
 
     let multi = &vectors["multi_clause_positive"];
     let clock_names = multi["clock_names"].as_array().expect("clock names");
-    assert_eq!(clock_names.len(), 2, "multi-clause positive has two clauses");
+    assert_eq!(
+        clock_names.len(),
+        2,
+        "multi-clause positive has two clauses"
+    );
     assert_eq!(clock_names[0], clock_names[1], "clock names agree");
     let package = temporal_clock_package_with_two_clauses(&positive[0]);
     assert!(
@@ -17576,20 +19396,25 @@ fn temporal_clock_binding_vectors_are_closed_and_profile_typed() {
             .find(|node| node["node_id"] == row["declaration"])
             .expect("each row resolves to its own clause NodeRef");
         assert_eq!(declaration["semantic_form"], "temporal_clause");
-        assert_eq!(declaration["body"]["arguments"][1]["value"], row["clock_name"]);
+        assert_eq!(
+            declaration["body"]["arguments"][1]["value"],
+            row["clock_name"]
+        );
         assert_eq!(row["clock_name"], clock_names[0]);
         assert_eq!(
             declaration["body"]["operation"]["laws"][0]["definition"]["identity"],
             multi["shared_profile"]
         );
         assert_eq!(
-            declaration["body"]["arguments"][0],
-            nodes[8]["body"]["arguments"][0],
+            declaration["body"]["arguments"][0], nodes[8]["body"]["arguments"][0],
             "both clauses use the same model"
         );
     }
 
-    for case in vectors["schema_refusals"].as_array().expect("schema refusals") {
+    for case in vectors["schema_refusals"]
+        .as_array()
+        .expect("schema refusals")
+    {
         let mut package = temporal_clock_package(&positive[0]);
         let clock = &mut package["temporal_bindings"][0]["clock"];
         match case["mutation"].as_str().expect("mutation name") {
@@ -17621,8 +19446,7 @@ fn temporal_clock_binding_vectors_are_closed_and_profile_typed() {
                 let clause_index = nodes
                     .iter()
                     .position(|node| {
-                        node["node_tag"] == "temporal"
-                            && node["semantic_form"] == "temporal_clause"
+                        node["node_tag"] == "temporal" && node["semantic_form"] == "temporal_clause"
                     })
                     .expect("required temporal clause");
                 format!("/semantic_graph/nodes/{clause_index}/body")
@@ -17648,7 +19472,10 @@ fn temporal_clock_binding_vectors_are_closed_and_profile_typed() {
             }
             "duplicate-row" => {
                 let row = package["temporal_bindings"][0].clone();
-                package["temporal_bindings"].as_array_mut().unwrap().push(row);
+                package["temporal_bindings"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(row);
                 "/temporal_bindings/1".to_owned()
             }
             "clock-name-mismatch" => {
@@ -17675,7 +19502,11 @@ fn temporal_clock_binding_vectors_are_closed_and_profile_typed() {
         assert_eq!(refusal["expected_code"], "invalid_package");
         assert_eq!(
             refusal["expected_cause"],
-            if refusal["mutation"] == "duplicate-row" { "conflicting-definition" } else { "timed-node-reference" }
+            if refusal["mutation"] == "duplicate-row" {
+                "conflicting-definition"
+            } else {
+                "timed-node-reference"
+            }
         );
         assert_eq!(
             refusal["locus"].as_str().unwrap(),
@@ -17684,7 +19515,10 @@ fn temporal_clock_binding_vectors_are_closed_and_profile_typed() {
             refusal["id"]
         );
         if refusal["mutation"] == "remove-row" {
-            assert_eq!(refusal["precedence"], "after-aggregate-order-before-per-node-joins");
+            assert_eq!(
+                refusal["precedence"],
+                "after-aggregate-order-before-per-node-joins"
+            );
         } else if refusal["mutation"] == "clock-name-mismatch" {
             assert_eq!(
                 refusal["precedence"],
@@ -17698,7 +19532,6 @@ fn temporal_clock_binding_vectors_are_closed_and_profile_typed() {
         }
     }
 }
-
 
 /// FR-322 "Integer literal operands": the integer operators' integer literal
 /// operands, typed at the builtin Integer node, are inline `literal` terms in
@@ -17715,16 +19548,20 @@ fn tc_233_integer_operator_literal_operands_are_inline_in_the_published_packages
         "filament.op.integer.eq",
         "filament.op.integer.ne",
     ];
-    
+
     let mut inline = BTreeMap::<String, usize>::new();
     for (name, package) in positive_fixtures() {
-        let nodes = package["semantic_graph"]["nodes"].as_array().expect("nodes");
+        let nodes = package["semantic_graph"]["nodes"]
+            .as_array()
+            .expect("nodes");
         let integer = nodes
             .iter()
             .find(|node| node["node_tag"] == "scalar_type" && node["semantic_form"] == "integer")
             .map(|node| node["node_id"].clone());
         for node in nodes.iter().filter(|node| is_application_node(node)) {
-            let operation = node["body"]["operation"]["identity"].as_str().unwrap_or_default();
+            let operation = node["body"]["operation"]["identity"]
+                .as_str()
+                .unwrap_or_default();
             if !operators.contains(&operation) {
                 continue;
             }
@@ -17753,7 +19590,10 @@ fn tc_233_integer_operator_literal_operands_are_inline_in_the_published_packages
                     let integer_literal = target["node_tag"] == "value"
                         && target["semantic_form"] == "literal"
                         && target["body"]["value_kind"] == "integer";
-                    assert!(!integer_literal, "{name}: {operation} references an integer literal node");
+                    assert!(
+                        !integer_literal,
+                        "{name}: {operation} references an integer literal node"
+                    );
                 }
             }
         }
@@ -17776,7 +19616,6 @@ fn tc_233_integer_operator_literal_operands_are_inline_in_the_published_packages
         );
     }
 }
-
 
 /// FR-322-AC-82 and FR-322-AC-83: the published `population_reference_cases`.
 /// A `relation`/`population` node owned by a population the selected document
@@ -17974,7 +19813,6 @@ fn tc_233_a_population_reference_names_the_declared_population_it_reads() {
     assert_ne!(counters, archive, "two populations are two nodes");
 }
 
-
 /// FR-341-AC-15, FR-341-AC-17, FR-464-AC-19: the published transition package
 /// carries one Boolean model-field `state`/`transition` node whose body is the
 /// five-binding `filament.op.state.transition` application. The closed
@@ -18017,7 +19855,9 @@ fn tc_233_state_transition_package_binds_anchor_subject_pre_and_post() {
     let body = |index: usize| format!("/semantic_graph/nodes/{index}/body");
     let refused = |pointer: String, value: Value, why: &str| {
         let mut candidate = package.clone();
-        *candidate.pointer_mut(&pointer).unwrap_or_else(|| panic!("{pointer} exists")) = value;
+        *candidate
+            .pointer_mut(&pointer)
+            .unwrap_or_else(|| panic!("{pointer} exists")) = value;
         assert!(!schema.is_valid(&candidate), "{why}");
     };
     let arguments = package["semantic_graph"]["nodes"][transition]["body"]["arguments"].clone();
@@ -18082,8 +19922,8 @@ fn tc_233_state_transition_package_binds_anchor_subject_pre_and_post() {
     );
 
     let mut other_operator = package.clone();
-    other_operator["semantic_graph"]["nodes"][transition]["body"]["operation"]["member"]
-        ["operator"] = json!("sequence");
+    other_operator["semantic_graph"]["nodes"][transition]["body"]["operation"]["member"]["operator"] =
+        json!("sequence");
     // XT-06 / XT-19: the published schema refuses the document first; the
     // operation step alone still refuses it as a member mismatch.
     assert!(
@@ -18099,8 +19939,8 @@ fn tc_233_state_transition_package_binds_anchor_subject_pre_and_post() {
     let clause_package = parsed_fixture(POSITIVE_CLAUSE_OPERATIONS);
     let protocol = node_with_operation(&clause_package, "filament.op.protocol.control");
     let mut protocol_transition = clause_package.clone();
-    protocol_transition["semantic_graph"]["nodes"][protocol]["body"]["operation"]["member"]
-        ["operator"] = json!("transition");
+    protocol_transition["semantic_graph"]["nodes"][protocol]["body"]["operation"]["member"]["operator"] =
+        json!("transition");
     // XT-07 / XT-20: schema-invalid first (malformed_wire), operation step alone refuses.
     assert!(
         schema.is_valid(&clause_package),
@@ -18166,7 +20006,10 @@ fn tc_233_state_transition_package_binds_anchor_subject_pre_and_post() {
                 .collect()
         };
         for target in targets {
-            assert!(dependencies.contains(&target), "the transition depends on {target}");
+            assert!(
+                dependencies.contains(&target),
+                "the transition depends on {target}"
+            );
         }
     }
     let ids = |candidate: &Value| {
@@ -18179,9 +20022,12 @@ fn tc_233_state_transition_package_binds_anchor_subject_pre_and_post() {
     };
     let mut regions = package.clone();
     regions["source_map"][0]["regions"][0]["start"] = json!(40);
-    assert_eq!(ids(&regions), ids(&package), "a source region moves no node id");
+    assert_eq!(
+        ids(&regions),
+        ids(&package),
+        "a source region moves no node id"
+    );
 }
-
 
 #[trace("TC-395", "FR-440-AC-1")]
 #[trace("TC-395", "FR-440-AC-2")]
@@ -18304,7 +20150,6 @@ fn tc_233_application_result_types_and_literal_types_are_checked_not_inferred() 
     );
 }
 
-
 /// FR-322-AC-151: the projection FR-154 intake reads from the `acme/shapes`
 /// document, in document order: for each object type its supertypes and fields
 /// (multiplicities as decimal strings), for each tuple its positions by ordinal
@@ -18380,7 +20225,12 @@ fn tc_940_the_selected_document_is_a_full_semantic_ir_whose_projection_is_derive
     assert_eq!(document["contractVersion"], "2.0.0");
     assert_eq!(document["package"]["identity"], "acme/shapes");
     for member in ["constructs", "types"] {
-        assert!(document[member].as_array().is_some_and(|list| !list.is_empty()), "{member}");
+        assert!(
+            document[member]
+                .as_array()
+                .is_some_and(|list| !list.is_empty()),
+            "{member}"
+        );
     }
     assert!(document.get("tuple_types").is_none() && document.get("variant_types").is_none());
     let tuple_construct = document["constructs"]
@@ -18405,7 +20255,10 @@ fn tc_940_the_selected_document_is_a_full_semantic_ir_whose_projection_is_derive
         }
     }
     let projection = shapes_project_document(&document);
-    assert_eq!(projection, vectors["domain_package"], "the projection derives from the document");
+    assert_eq!(
+        projection, vectors["domain_package"],
+        "the projection derives from the document"
+    );
     let package = parsed_fixture(include_str!(
         "../proposals/checked-package-v2/fixtures/positive-model-tuple-union.json"
     ));
@@ -18424,7 +20277,10 @@ fn tc_940_the_selected_document_is_a_full_semantic_ir_whose_projection_is_derive
         .iter_mut()
         .find(|declared| declared["identity"] == "ix://acme/shapes/Pair")
         .expect("Pair");
-    pair["positions"].as_array_mut().expect("positions").swap(0, 1);
+    pair["positions"]
+        .as_array_mut()
+        .expect("positions")
+        .swap(0, 1);
     assert_ne!(swapped, document);
     // The projection lists follow document order, and reordering two declarations changes the document.
     let mut reordered = document.clone();
@@ -18444,16 +20300,37 @@ fn tc_367_timed_clause_fixture_is_closed_and_selected() {
     let package = parsed_fixture(POSITIVE_TIMED_CLAUSE_NODES);
     let document = parsed_fixture(SELECTED_TIMED_CLAUSE_DOCUMENT);
     let validator = jsonschema::validator_for(&parsed_fixture(SCHEMA)).unwrap();
-    assert!(validator.is_valid(&package), "the clause fixture meets the V2 schema");
-    assert_eq!(timed_clause_refusal(&package, &document, ""), None, "CL-01 is admitted");
+    assert!(
+        validator.is_valid(&package),
+        "the clause fixture meets the V2 schema"
+    );
+    assert_eq!(
+        timed_clause_refusal(&package, &document, ""),
+        None,
+        "CL-01 is admitted"
+    );
     let names = |node: &Value| -> Vec<String> {
-        node["body"]["members"].as_array().unwrap().iter().map(|member| member["name"].as_str().unwrap().to_owned()).collect()
+        node["body"]["members"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|member| member["name"].as_str().unwrap().to_owned())
+            .collect()
     };
-    let published = |value: &Value| -> Vec<String> { value.as_array().unwrap().iter().map(|n| n.as_str().unwrap().to_owned()).collect() };
+    let published = |value: &Value| -> Vec<String> {
+        value
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|n| n.as_str().unwrap().to_owned())
+            .collect()
+    };
     let forms = &vectors["forms"];
     let mut seen = BTreeSet::new();
     for node in package["semantic_graph"]["nodes"].as_array().unwrap() {
-        let kind = node["body"]["members"][0]["value"]["value"].as_str().unwrap_or("");
+        let kind = node["body"]["members"][0]["value"]["value"]
+            .as_str()
+            .unwrap_or("");
         let expected = match (node["semantic_form"].as_str().unwrap(), kind) {
             ("clock_constraint", "place") => &forms["clock_constraint"]["kind_place"],
             ("clock_constraint", "parameter") => &forms["clock_constraint"]["kind_parameter"],
@@ -18463,48 +20340,117 @@ fn tc_367_timed_clause_fixture_is_closed_and_selected() {
             ("time_invariant", _) => &forms["time_invariant"]["body"],
             _ => continue,
         };
-        assert_eq!(names(node), published(expected), "{} {kind}", node["semantic_form"]);
-        seen.insert((node["semantic_form"].as_str().unwrap().to_owned(), kind.to_owned()));
+        assert_eq!(
+            names(node),
+            published(expected),
+            "{} {kind}",
+            node["semantic_form"]
+        );
+        seen.insert((
+            node["semantic_form"].as_str().unwrap().to_owned(),
+            kind.to_owned(),
+        ));
         if node["semantic_form"] == "clock_guard" {
-            for part in node["body"]["members"][1]["value"]["members"].as_array().unwrap() {
+            for part in node["body"]["members"][1]["value"]["members"]
+                .as_array()
+                .unwrap()
+            {
                 let members = part["members"].as_array().unwrap();
                 assert_eq!(members[0]["name"], "predicate");
-                assert!(members.len() >= 2 && members[1..].iter().all(|m| m["term"] == "reference"), "a part is a predicate then bare constraint references");
+                assert!(
+                    members.len() >= 2 && members[1..].iter().all(|m| m["term"] == "reference"),
+                    "a part is a predicate then bare constraint references"
+                );
             }
         }
         if node["semantic_form"] == "clock_constraint" {
-            let comparison = node["body"]["members"].as_array().unwrap().iter().find(|m| m["name"] == "comparison").unwrap();
-            assert!(published(&forms["clock_constraint"]["comparison"]).contains(&comparison["value"]["value"].as_str().unwrap().to_owned()));
+            let comparison = node["body"]["members"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|m| m["name"] == "comparison")
+                .unwrap();
+            assert!(
+                published(&forms["clock_constraint"]["comparison"])
+                    .contains(&comparison["value"]["value"].as_str().unwrap().to_owned())
+            );
         }
     }
-    assert_eq!(seen.len(), 6, "every clause form in both kinds is published: {seen:?}");
+    assert_eq!(
+        seen.len(),
+        6,
+        "every clause form in both kinds is published: {seen:?}"
+    );
     for (role, form, kind) in [
         ("clock_constraint_place", "clock_constraint", "place"),
-        ("clock_constraint_parameter", "clock_constraint", "parameter"),
+        (
+            "clock_constraint_parameter",
+            "clock_constraint",
+            "parameter",
+        ),
         ("clock_reset_place", "clock_reset", "place"),
         ("clock_reset_parameter", "clock_reset", "parameter"),
     ] {
         for at in vectors["node_indexes"][role].as_array().unwrap() {
             let node = &package["semantic_graph"]["nodes"][at.as_u64().unwrap() as usize];
-            assert_eq!((node["semantic_form"].as_str().unwrap(), node["body"]["members"][0]["value"]["value"].as_str().unwrap()), (form, kind), "{role}");
+            assert_eq!(
+                (
+                    node["semantic_form"].as_str().unwrap(),
+                    node["body"]["members"][0]["value"]["value"]
+                        .as_str()
+                        .unwrap()
+                ),
+                (form, kind),
+                "{role}"
+            );
         }
     }
-    for (role, form) in [("clock_guard", "clock_guard"), ("time_invariant", "time_invariant"), ("operation_anchor", "operation_anchor"), ("frame", "frame")] {
+    for (role, form) in [
+        ("clock_guard", "clock_guard"),
+        ("time_invariant", "time_invariant"),
+        ("operation_anchor", "operation_anchor"),
+        ("frame", "frame"),
+    ] {
         for at in vectors["node_indexes"][role].as_array().unwrap() {
-            assert_eq!(package["semantic_graph"]["nodes"][at.as_u64().unwrap() as usize]["semantic_form"], form, "{role}");
+            assert_eq!(
+                package["semantic_graph"]["nodes"][at.as_u64().unwrap() as usize]["semantic_form"],
+                form,
+                "{role}"
+            );
         }
     }
     let root = &package["semantic_graph"]["nodes"][timed_node_index_of(&package, "timed_model")];
     let listed: Vec<Value> = ["resets", "guards", "invariants", "constraints"]
         .iter()
         .flat_map(|name| {
-            let member = root["body"]["members"].as_array().unwrap().iter().find(|m| m["name"] == *name).unwrap();
-            member["value"]["members"].as_array().unwrap().iter().map(|entry| entry["target"].clone()).collect::<Vec<_>>()
+            let member = root["body"]["members"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|m| m["name"] == *name)
+                .unwrap();
+            member["value"]["members"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|entry| entry["target"].clone())
+                .collect::<Vec<_>>()
         })
         .collect();
     for node in package["semantic_graph"]["nodes"].as_array().unwrap() {
-        if ["clock_guard", "clock_reset", "time_invariant", "clock_constraint"].contains(&node["semantic_form"].as_str().unwrap()) {
-            assert!(listed.contains(&node["node_id"]), "{} is listed", node["semantic_form"]);
+        if [
+            "clock_guard",
+            "clock_reset",
+            "time_invariant",
+            "clock_constraint",
+        ]
+        .contains(&node["semantic_form"].as_str().unwrap())
+        {
+            assert!(
+                listed.contains(&node["node_id"]),
+                "{} is listed",
+                node["semantic_form"]
+            );
         }
     }
 }
@@ -18517,11 +20463,30 @@ fn tc_367_timed_clause_fixture_is_closed_and_selected() {
 fn tc_367_excluded_clause_forms_are_published() {
     let vectors = parsed_fixture(TIMED_CLAUSE_NODE_VECTORS);
     let unbuilt = &vectors["excluded_forms"];
-    assert!(unbuilt.get("ticket").is_none(), "an exclusion is a rule and names no ticket");
+    assert!(
+        unbuilt.get("ticket").is_none(),
+        "an exclusion is a rule and names no ticket"
+    );
     assert_eq!(unbuilt["rule"], "FR-322-AC-267");
-    let ids: Vec<&str> = unbuilt["cases"].as_array().unwrap().iter().map(|c| c["id"].as_str().unwrap()).collect();
-    assert_eq!(ids, ["GJ-01", "GJ-02", "GJ-03", "CW-01", "CW-02", "CW-03", "CW-04", "CW-05", "CW-06", "SD-01", "SD-02"]);
-    let case_ids: BTreeSet<&str> = vectors["cases"].as_array().unwrap().iter().map(|c| c["id"].as_str().unwrap()).collect();
+    let ids: Vec<&str> = unbuilt["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["id"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        ids,
+        [
+            "GJ-01", "GJ-02", "GJ-03", "CW-01", "CW-02", "CW-03", "CW-04", "CW-05", "CW-06",
+            "SD-01", "SD-02"
+        ]
+    );
+    let case_ids: BTreeSet<&str> = vectors["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["id"].as_str().unwrap())
+        .collect();
     let package = parsed_fixture(POSITIVE_TIMED_CLAUSE_NODES);
     let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
     for case in unbuilt["cases"].as_array().unwrap() {
@@ -18531,47 +20496,111 @@ fn tc_367_excluded_clause_forms_are_published() {
                 assert_eq!(case["expected_code"], "unsupported_construct", "{id}");
                 assert_eq!(case["expected_cause"], "expression-form", "{id}");
                 match case["reader_row"].as_str() {
-                    Some(row) => assert!(case_ids.contains(row), "{id}: reader row {row} is a published case"),
-                    None => assert!(case["reader_row_note"].is_string(), "{id}: no reader row is stated and why"),
+                    Some(row) => assert!(
+                        case_ids.contains(row),
+                        "{id}: reader row {row} is a published case"
+                    ),
+                    None => assert!(
+                        case["reader_row_note"].is_string(),
+                        "{id}: no reader row is stated and why"
+                    ),
                 }
             }
             "built" => {
                 if case.get("node_index").is_none() {
                     assert_eq!(id, "GJ-03", "only GJ-03 has no package row of its own");
-                    assert!(case["package_note"].is_string(), "{id}: says why it has no package row");
+                    assert!(
+                        case["package_note"].is_string(),
+                        "{id}: says why it has no package row"
+                    );
                     continue;
                 }
                 assert_eq!(case["package_case"], "CL-01", "{id}");
                 let node = &nodes[case["node_index"].as_u64().unwrap() as usize];
                 let expect = &case["built_node"];
-                assert_eq!(node["semantic_form"], expect["form"], "{id}: the control is a built {}", expect["form"]);
-                let bound = |name: &str| node["body"]["members"].as_array().unwrap().iter().find(|m| m["name"] == name).unwrap()["value"].clone();
+                assert_eq!(
+                    node["semantic_form"], expect["form"],
+                    "{id}: the control is a built {}",
+                    expect["form"]
+                );
+                let bound = |name: &str| {
+                    node["body"]["members"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .find(|m| m["name"] == name)
+                        .unwrap()["value"]
+                        .clone()
+                };
                 if expect["form"] == "clock_guard" {
                     let parts = bound("parts")["members"].as_array().unwrap().clone();
-                    assert_eq!(parts.len() as u64, expect["parts"].as_u64().unwrap(), "{id}: parts");
-                    assert!(parts.iter().all(|part| part["members"].as_array().unwrap().len() >= 2), "{id}: every part holds a clock constraint");
+                    assert_eq!(
+                        parts.len() as u64,
+                        expect["parts"].as_u64().unwrap(),
+                        "{id}: parts"
+                    );
+                    assert!(
+                        parts
+                            .iter()
+                            .all(|part| part["members"].as_array().unwrap().len() >= 2),
+                        "{id}: every part holds a clock constraint"
+                    );
                 } else {
                     let place_id = bound("place")["target"].clone();
                     let place = nodes.iter().find(|n| n["node_id"] == place_id).unwrap();
                     let first = place["body"]["members"][1]["value"]["members"][0]["members"][1]["value"]["value"].as_str().unwrap();
-                    assert_eq!(first, expect["place_field"].as_str().unwrap(), "{id}: the reset writes the place that begins with the field");
-                    assert_eq!(bound("binders")["members"].as_array().unwrap().len() as u64, expect["binders"].as_u64().unwrap(), "{id}: binders");
+                    assert_eq!(
+                        first,
+                        expect["place_field"].as_str().unwrap(),
+                        "{id}: the reset writes the place that begins with the field"
+                    );
+                    assert_eq!(
+                        bound("binders")["members"].as_array().unwrap().len() as u64,
+                        expect["binders"].as_u64().unwrap(),
+                        "{id}: binders"
+                    );
                 }
             }
             other => assert_eq!((other, id), ("no-node", "CW-05")),
         }
     }
     for (id, expected, locus) in [
-        ("CL-20", "refused-by-schema", "/semantic_graph/nodes/86/body"),
-        ("CL-55", "refused-by-schema", "/semantic_graph/nodes/82/body"),
-        ("CL-56", "refused", "/semantic_graph/nodes/84/body/members/4/value"),
+        (
+            "CL-20",
+            "refused-by-schema",
+            "/semantic_graph/nodes/86/body",
+        ),
+        (
+            "CL-55",
+            "refused-by-schema",
+            "/semantic_graph/nodes/82/body",
+        ),
+        (
+            "CL-56",
+            "refused",
+            "/semantic_graph/nodes/84/body/members/4/value",
+        ),
     ] {
-        let case = vectors["cases"].as_array().unwrap().iter().find(|c| c["id"] == id).unwrap();
+        let case = vectors["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == id)
+            .unwrap();
         assert_eq!(case["expected"], expected, "{id}");
         assert_eq!(case["locus"], locus, "{id} locus");
-        let touched = |prefix: &str| case["patch"].as_array().unwrap().iter().any(|op| op["path"].as_str().unwrap().starts_with(prefix));
+        let touched = |prefix: &str| {
+            case["patch"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|op| op["path"].as_str().unwrap().starts_with(prefix))
+        };
         let node = locus.split('/').nth(3).unwrap();
-        assert!(touched(&format!("/semantic_graph/nodes/{node}/")), "{id}: the patch changes the node it is refused at");
+        assert!(
+            touched(&format!("/semantic_graph/nodes/{node}/")),
+            "{id}: the patch changes the node it is refused at"
+        );
     }
 }
 
@@ -18588,8 +20617,14 @@ fn tc_233_two_owners_differ_by_package_in_every_node_id() {
     for (name, package) in [("a", &a), ("b", &b)] {
         assert!(schema.is_valid(package), "{name} is a V2 package");
         assert_eq!(read_package_semantics(package, &catalog), Ok(()), "{name}");
-        for node in package["semantic_graph"]["nodes"].as_array().expect("nodes") {
-            assert_eq!(node["node_id"]["package"], package["name"], "{name}: ids carry the package");
+        for node in package["semantic_graph"]["nodes"]
+            .as_array()
+            .expect("nodes")
+        {
+            assert_eq!(
+                node["node_id"]["package"], package["name"],
+                "{name}: ids carry the package"
+            );
         }
     }
     assert_ne!(a["name"], b["name"]);
@@ -18606,8 +20641,14 @@ fn tc_233_two_owners_differ_by_package_in_every_node_id() {
         let (left, right) = (declared(&a, name), declared(&b, name));
         assert_eq!(left.len(), 1, "{name} is declared once");
         assert_eq!(right.len(), 1, "{name} is declared once");
-        assert_ne!(left, right, "{name} ids differ, since their package differs");
-        assert_eq!(left[0]["path"], right[0]["path"], "{name}: the structural path is shared");
+        assert_ne!(
+            left, right,
+            "{name} ids differ, since their package differs"
+        );
+        assert_eq!(
+            left[0]["path"], right[0]["path"],
+            "{name}: the structural path is shared"
+        );
     }
     let application = |package: &Value| {
         package["semantic_graph"]["nodes"]
@@ -18623,8 +20664,14 @@ fn tc_233_two_owners_differ_by_package_in_every_node_id() {
             .clone()
     };
     let (left, right) = (application(&a), application(&b));
-    assert_ne!(left["node_id"], right["node_id"], "the `three` expression ids differ by package");
-    assert_eq!(left["node_id"]["path"], right["node_id"]["path"], "the structural path is shared");
+    assert_ne!(
+        left["node_id"], right["node_id"],
+        "the `three` expression ids differ by package"
+    );
+    assert_eq!(
+        left["node_id"]["path"], right["node_id"]["path"],
+        "the structural path is shared"
+    );
     assert_ne!(a, b, "the two packages are structurally unequal");
 }
 
@@ -18694,11 +20741,19 @@ fn tc_233_execution_point_has_exactly_four_closed_variants() {
 fn tc_310_refinement_body_requires_an_identifier_name() {
     let defs = parsed_fixture(SCHEMA)["$defs"].clone();
     let body = &defs["RefinementBody"];
-    assert!(body["required"].as_array().unwrap().contains(&json!("name")));
+    assert!(
+        body["required"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("name"))
+    );
     assert_eq!(body["properties"]["name"]["$ref"], "#/$defs/Identifier");
     assert_eq!(body["additionalProperties"], false);
     let validator = def_validator("RefinementBody");
-    assert!(!validator.is_valid(&json!({"term": "refinement"})), "a body without name fails");
+    assert!(
+        !validator.is_valid(&json!({"term": "refinement"})),
+        "a body without name fails"
+    );
 }
 
 /// A node-id path that embeds an operand: some path element is itself a node
@@ -18726,11 +20781,15 @@ fn tc_233_a_recursion_group_member_is_identified_by_its_declared_name_path() {
     let package = parsed_fixture(POSITIVE_RECURSIVE_RECORDS);
     assert!(schema.is_valid(&package));
     assert_eq!(read_package_semantics(&package, &catalog), Ok(()));
-    let nodes = package["semantic_graph"]["nodes"].as_array().expect("nodes");
+    let nodes = package["semantic_graph"]["nodes"]
+        .as_array()
+        .expect("nodes");
     let members: Vec<(usize, &Value)> = nodes
         .iter()
         .enumerate()
-        .filter(|(_, node)| node["semantic_form"] == "record" && node.get("recursion_group").is_some())
+        .filter(|(_, node)| {
+            node["semantic_form"] == "record" && node.get("recursion_group").is_some()
+        })
         .collect();
     assert_eq!(members.len(), 2, "List and Tree are the recursive records");
     for (position, node) in &members {
@@ -18740,7 +20799,10 @@ fn tc_233_a_recursion_group_member_is_identified_by_its_declared_name_path() {
             id["path"], node["declaration"]["qualified_name"],
             "member {position}: the path is the declaration path"
         );
-        assert!(!path_embeds_an_operand(id), "member {position}: no operand is embedded");
+        assert!(
+            !path_embeds_an_operand(id),
+            "member {position}: no operand is embedded"
+        );
     }
     // Each fixture's group has exactly one declared member, so its anonymous
     // derived members carry that member's path (FR-322: a declared member
@@ -18755,7 +20817,9 @@ fn tc_233_a_recursion_group_member_is_identified_by_its_declared_name_path() {
     };
     let mut seen = std::collections::BTreeSet::new();
     for (position, node) in nodes.iter().enumerate() {
-        let Some(label) = node.get("recursion_group") else { continue };
+        let Some(label) = node.get("recursion_group") else {
+            continue;
+        };
         assert_eq!(
             node["node_id"]["path"],
             declared_path(label),
@@ -18773,24 +20837,35 @@ fn tc_233_a_recursion_group_member_is_identified_by_its_declared_name_path() {
         ("positive-recursive-records", POSITIVE_RECURSIVE_RECORDS),
         ("positive-two-owners-a", POSITIVE_TWO_OWNERS_A),
         ("positive-two-owners-b", POSITIVE_TWO_OWNERS_B),
-        ("positive-integer-literal-references", POSITIVE_INTEGER_LITERAL_REFERENCES),
+        (
+            "positive-integer-literal-references",
+            POSITIVE_INTEGER_LITERAL_REFERENCES,
+        ),
     ] {
         let package = parsed_fixture(text);
-        let nodes = package["semantic_graph"]["nodes"].as_array().expect("nodes");
+        let nodes = package["semantic_graph"]["nodes"]
+            .as_array()
+            .expect("nodes");
         let mut ids = std::collections::BTreeSet::new();
         let mut members = 0;
         for (position, node) in nodes.iter().enumerate() {
-            let Some(label) = node.get("recursion_group") else { continue };
+            let Some(label) = node.get("recursion_group") else {
+                continue;
+            };
             members += 1;
             if node.get("recursion").is_some() {
-                failures.push(format!("{fixture} node {position}: carries a group-position member"));
+                failures.push(format!(
+                    "{fixture} node {position}: carries a group-position member"
+                ));
             }
             let declared = nodes
                 .iter()
                 .find(|n| n["semantic_form"] == "record" && n["recursion_group"] == *label)
                 .map(|n| n["declaration"]["qualified_name"].clone());
             if Some(node["node_id"]["path"].clone()) != declared {
-                failures.push(format!("{fixture} node {position}: path is not the one declared member's path"));
+                failures.push(format!(
+                    "{fixture} node {position}: path is not the one declared member's path"
+                ));
             }
             if path_embeds_an_operand(&node["node_id"]) {
                 failures.push(format!("{fixture} node {position}: path embeds an operand"));
@@ -18820,10 +20895,14 @@ fn tc_233_a_recursion_group_member_is_identified_by_its_declared_name_path() {
     assert!(path_embeds_an_operand(&embedded));
     assert_ne!(embedded, list["node_id"]);
     // The anonymous derived members of the group do not embed their operand.
-    assert!(nodes
-        .iter()
-        .filter(|node| node.get("recursion_group").is_some() && node["semantic_form"] != "record")
-        .all(|node| !path_embeds_an_operand(&node["node_id"])));
+    assert!(
+        nodes
+            .iter()
+            .filter(
+                |node| node.get("recursion_group").is_some() && node["semantic_form"] != "record"
+            )
+            .all(|node| !path_embeds_an_operand(&node["node_id"]))
+    );
 }
 
 /// Every model-owned name a package carries: a frame or member entry of kind
@@ -19182,7 +21261,11 @@ fn tc_233_descending_structural_dependencies_refuse_at_the_dependency_list() {
         let id = case["id"].as_str().expect("case id");
         let position = usize::try_from(case["node"].as_u64().expect("node index"))
             .expect("node index fits usize");
-        let malformed = operand_slots::patched(&base, case["patch"].as_array().expect("case patch"), apply_json_patch);
+        let malformed = operand_slots::patched(
+            &base,
+            case["patch"].as_array().expect("case patch"),
+            apply_json_patch,
+        );
         let malformed = structural_package(&malformed);
         let dependencies = malformed["semantic_graph"]["nodes"][position]["dependencies"]
             .as_array()
@@ -19251,7 +21334,7 @@ fn tc_233_node_id_ordinal_vectors_run_from_the_published_file() {
                         "{id}"
                     );
                 }
-            other => panic!("{id}: unknown expectation {other}"),
+                other => panic!("{id}: unknown expectation {other}"),
             }
         }
     }
@@ -19287,8 +21370,13 @@ fn tc_233_a_producer_assigned_ordinal_is_unique_and_otherwise_free() {
             && node["semantic_form"] == "integer"
             && node.get("declaration").is_none()
     });
-    let cases = vectors["uniqueness_cases"].as_array().expect("uniqueness cases");
-    let ids: Vec<&str> = cases.iter().map(|case| case["id"].as_str().unwrap()).collect();
+    let cases = vectors["uniqueness_cases"]
+        .as_array()
+        .expect("uniqueness cases");
+    let ids: Vec<&str> = cases
+        .iter()
+        .map(|case| case["id"].as_str().unwrap())
+        .collect();
     assert_eq!(ids, ["NO-05", "NO-06", "NO-07", "NO-08"]);
     for case in cases {
         let id = case["id"].as_str().unwrap();
@@ -19309,9 +21397,8 @@ fn tc_233_a_producer_assigned_ordinal_is_unique_and_otherwise_free() {
             inserted += 1;
         }
         assert!(schema.is_valid(&candidate), "{id}: the wire shape is valid");
-        let duplicate = duplicate_node_id_index(
-            candidate["semantic_graph"]["nodes"].as_array().unwrap(),
-        );
+        let duplicate =
+            duplicate_node_id_index(candidate["semantic_graph"]["nodes"].as_array().unwrap());
         let outcome = read_package_semantics(&candidate, &catalog);
         match case["expected"].as_str().unwrap() {
             "admitted" => {
@@ -19322,9 +21409,14 @@ fn tc_233_a_producer_assigned_ordinal_is_unique_and_otherwise_free() {
                 let at = case["at"].as_u64().unwrap() as usize;
                 let index = match case["placement"].as_str().unwrap() {
                     "before" => base + at,
-                    _ => candidate["semantic_graph"]["nodes"].as_array().unwrap().len()
-                        - inserted
-                        + at,
+                    _ => {
+                        candidate["semantic_graph"]["nodes"]
+                            .as_array()
+                            .unwrap()
+                            .len()
+                            - inserted
+                            + at
+                    }
                 };
                 assert_eq!(duplicate, Some(index), "{id}");
             }
@@ -19515,13 +21607,22 @@ fn tc_189_247_collection_and_population_type_vectors_publish_structural_keys() {
 /// `owner_effective_type` (`null` first, then recursively) then `original`
 /// by `package` then `node`.
 fn effective_id_order(left: &Value, right: &Value) -> std::cmp::Ordering {
-    let owner = match (&left["owner_effective_type"], &right["owner_effective_type"]) {
+    let owner = match (
+        &left["owner_effective_type"],
+        &right["owner_effective_type"],
+    ) {
         (Value::Null, Value::Null) => std::cmp::Ordering::Equal,
         (Value::Null, _) => std::cmp::Ordering::Less,
         (_, Value::Null) => std::cmp::Ordering::Greater,
         (left, right) => effective_id_order(left, right),
     };
-    let bytes = |value: &Value, member: &str| value["original"][member].as_str().unwrap().as_bytes().to_vec();
+    let bytes = |value: &Value, member: &str| {
+        value["original"][member]
+            .as_str()
+            .unwrap()
+            .as_bytes()
+            .to_vec()
+    };
     owner
         .then_with(|| bytes(left, "package").cmp(&bytes(right, "package")))
         .then_with(|| bytes(left, "node").cmp(&bytes(right, "node")))
@@ -19560,12 +21661,17 @@ fn structural_identity_order(kind: &str, left: &Value, right: &Value) -> std::cm
                 .then_with(|| match arm_rank(left, &arms) {
                     0 => node_id_order(&left["declared"], &right["declared"]),
                     _ => {
-                        let (l, r) = (left["terms"].as_array().unwrap(), right["terms"].as_array().unwrap());
+                        let (l, r) = (
+                            left["terms"].as_array().unwrap(),
+                            right["terms"].as_array().unwrap(),
+                        );
                         l.iter()
                             .zip(r)
                             .map(|(l, r)| {
                                 node_id_order(&l["unit"], &r["unit"]).then_with(|| {
-                                    let exponent = |term: &Value| term["exponent"].as_str().unwrap().parse::<i128>().unwrap();
+                                    let exponent = |term: &Value| {
+                                        term["exponent"].as_str().unwrap().parse::<i128>().unwrap()
+                                    };
                                     exponent(l).cmp(&exponent(r))
                                 })
                             })
@@ -19588,11 +21694,16 @@ fn tc_233_structural_identity_vectors_compare_componentwise() {
     let schema = parsed_fixture(STRUCTURAL_IDENTITY_SCHEMA);
     let vectors = parsed_fixture(STRUCTURAL_IDENTITY_VECTORS);
     let validator = |kind: &str| {
-        jsonschema::validator_for(&json!({"$ref": format!("#/$defs/{kind}"), "$defs": schema["$defs"].clone()}))
-            .expect("kind schema")
+        jsonschema::validator_for(
+            &json!({"$ref": format!("#/$defs/{kind}"), "$defs": schema["$defs"].clone()}),
+        )
+        .expect("kind schema")
     };
     let cases = vectors["cases"].as_array().unwrap();
-    let ids: Vec<&str> = cases.iter().map(|case| case["id"].as_str().unwrap()).collect();
+    let ids: Vec<&str> = cases
+        .iter()
+        .map(|case| case["id"].as_str().unwrap())
+        .collect();
     for id in ["SI-01", "SI-02", "SI-03", "SI-04", "SI-05", "SI-06"] {
         assert!(ids.contains(&id), "{id} is published");
     }
@@ -19611,28 +21722,47 @@ fn tc_233_structural_identity_vectors_compare_componentwise() {
             let reverse = structural_identity_order(kind, other, base);
             assert_eq!(order, reverse.reverse(), "{id}: the order is antisymmetric");
             let equal = order.is_eq();
-            assert_eq!(equal, base == other, "{id}: componentwise equality is value equality");
+            assert_eq!(
+                equal,
+                base == other,
+                "{id}: componentwise equality is value equality"
+            );
             match comparison["relation"].as_str().unwrap() {
                 "equal" => assert!(equal, "{id}: equal"),
                 "different" => assert!(!equal, "{id}: different"),
                 other => panic!("{id}: unknown relation {other}"),
             }
             if comparison["base_orders"] == "before" {
-                assert_eq!(order, std::cmp::Ordering::Less, "{id}: the base orders first");
+                assert_eq!(
+                    order,
+                    std::cmp::Ordering::Less,
+                    "{id}: the base orders first"
+                );
             }
         }
     }
     assert_eq!(
         kinds,
-        BTreeSet::from(["MemberId", "PopulationId", "UnitId", "UniverseId", "VariantId"]),
+        BTreeSet::from([
+            "MemberId",
+            "PopulationId",
+            "UnitId",
+            "UniverseId",
+            "VariantId"
+        ]),
         "every structural identity has a vector"
     );
     // The closed arms refuse a stray member and an unknown arm.
     assert!(!validator("MemberId").is_valid(&json!({"owner": {"node_id": cases[0]["base"]["owner"]["node_id"], "extra": 1}, "member": "x"})));
-    assert!(!validator("UnitId").is_valid(&json!({"declared": cases[2]["base"]["declared"], "terms": []})));
-    assert!(!validator("UnitId").is_valid(&json!({"terms": [{"unit": cases[2]["base"]["declared"], "exponent": "0"}]})));
+    assert!(
+        !validator("UnitId")
+            .is_valid(&json!({"declared": cases[2]["base"]["declared"], "terms": []}))
+    );
+    assert!(
+        !validator("UnitId")
+            .is_valid(&json!({"terms": [{"unit": cases[2]["base"]["declared"], "exponent": "0"}]}))
+    );
 }
-
 
 const DIMENSION_EQUIVALENCE_VECTORS: &str =
     include_str!("../proposals/checked-package-v2/dimension-equivalence-vectors.json");
@@ -19712,42 +21842,76 @@ fn tc_280_dimension_equivalence_vectors_are_well_formed_and_span_packages() {
         for entry in equivalences {
             // Each pair entry is the exact wire operand (FR-322-AC-299).
             for operand in entry["pair"].as_array().unwrap() {
-                assert!(operand_schema.is_valid(operand), "{id}: the operand meets DimensionOperand");
+                assert!(
+                    operand_schema.is_valid(operand),
+                    "{id}: the operand meets DimensionOperand"
+                );
             }
             let body = json!({
                 "term": "dimension_equivalence",
                 "dimension_node_ids": entry["pair"],
                 "root_scale": entry["root_scale"]
             });
-            assert!(equivalence_schema.is_valid(&body), "{id}: the body meets the closed schema");
+            assert!(
+                equivalence_schema.is_valid(&body),
+                "{id}: the body meets the closed schema"
+            );
         }
         match case["expected"].as_str().unwrap() {
-            "admitted" => assert!(case.get("at").is_none(), "{id}: an admitted case has no locus"),
+            "admitted" => assert!(
+                case.get("at").is_none(),
+                "{id}: an admitted case has no locus"
+            ),
             "invalid_semantic_graph" => {
-                let at = case["at"].as_u64().unwrap_or_else(|| panic!("{id}: a refusal names its node"));
-                assert!((at as usize) < equivalences.len(), "{id}: the locus indexes an equivalence");
+                let at = case["at"]
+                    .as_u64()
+                    .unwrap_or_else(|| panic!("{id}: a refusal names its node"));
+                assert!(
+                    (at as usize) < equivalences.len(),
+                    "{id}: the locus indexes an equivalence"
+                );
             }
             "missing_declaration" => {
-                let at = case["at"].as_u64().unwrap_or_else(|| panic!("{id}: a refusal names its node"));
-                assert!((at as usize) < equivalences.len(), "{id}: the locus indexes an equivalence");
+                let at = case["at"]
+                    .as_u64()
+                    .unwrap_or_else(|| panic!("{id}: a refusal names its node"));
+                assert!(
+                    (at as usize) < equivalences.len(),
+                    "{id}: the locus indexes an equivalence"
+                );
                 let operand = case["operand"].as_u64().unwrap() as usize;
                 assert!(operand < 2, "{id}: the operand position is 0 or 1");
                 let member = case["member"].as_str().unwrap();
                 let cause = case["cause"].as_str().unwrap();
                 assert!(
-                    matches!((cause, member), ("missing-selection", "package") | ("missing-name", "node")),
+                    matches!(
+                        (cause, member),
+                        ("missing-selection", "package") | ("missing-name", "node")
+                    ),
                     "{id}: the cause pairs with its member"
                 );
                 let selections: Vec<&str> = case
                     .get("dependency_selections")
-                    .map(|list| list.as_array().unwrap().iter().map(|p| p.as_str().unwrap()).collect())
+                    .map(|list| {
+                        list.as_array()
+                            .unwrap()
+                            .iter()
+                            .map(|p| p.as_str().unwrap())
+                            .collect()
+                    })
                     .unwrap_or_else(|| vec!["acme/clock", "acme/flow", "acme/rpc"]);
                 let named = &equivalences[at as usize]["pair"][operand];
                 let package = named["package"].as_str().unwrap();
                 if cause == "missing-selection" {
-                    assert!(!selections.contains(&package), "{id}: the named package is not a direct selection");
+                    assert!(
+                        !selections.contains(&package),
+                        "{id}: the named package is not a direct selection"
+                    );
                 } else {
-                    assert!(selections.contains(&package), "{id}: the named package is selected");
+                    assert!(
+                        selections.contains(&package),
+                        "{id}: the named package is selected"
+                    );
                 }
             }
             other => panic!("{id}: unknown expectation {other}"),
@@ -19791,7 +21955,6 @@ fn tc_427_published_bodies_follow_the_five_stratum_body_grammar() {
         }
     }
 }
-
 
 /// FR-272-AC-7: every package-read refusal cause of the operation, declaration
 /// and frame steps pairs with exactly one catalogued code in the Diagnostic
@@ -19973,7 +22136,6 @@ fn tc_233_declaration_members_name_every_declaring_node_exactly_once() {
         "the second declaring node in node-id order refuses as ambiguous"
     );
 }
-
 
 #[trace("TC-966", "FR-481-AC-1", "FR-481-AC-6")]
 #[test]
@@ -20198,7 +22360,9 @@ fn tc_966_hybrid_model_nodes_meet_the_schema_and_are_self_typed() {
 fn tc_966_restored_hybrid_forms_meet_the_schema_and_are_self_typed() {
     let vectors = parsed_fixture(HYBRID_NODE_VECTORS);
     let base = vectors["nodes"].as_array().expect("nodes");
-    let restored = vectors["restored_nodes"].as_array().expect("restored nodes");
+    let restored = vectors["restored_nodes"]
+        .as_array()
+        .expect("restored nodes");
     let roles = &vectors["restored_roles"];
     let all = base.iter().chain(restored).cloned().collect::<Vec<_>>();
     let node_schema = schema_for_def(&parsed_fixture(SCHEMA), "SemanticNode");
@@ -20208,9 +22372,15 @@ fn tc_966_restored_hybrid_forms_meet_the_schema_and_are_self_typed() {
         .collect::<BTreeSet<_>>();
     assert_eq!(ids.len(), all.len(), "every node id is unique");
     for (index, node) in restored.iter().enumerate() {
-        assert!(node_schema.is_valid(node), "restored node {index} meets SemanticNode");
+        assert!(
+            node_schema.is_valid(node),
+            "restored node {index} meets SemanticNode"
+        );
         if node["node_tag"] == "hybrid" {
-            assert_eq!(node["semantic_type"], node["node_id"], "restored node {index} is self-typed");
+            assert_eq!(
+                node["semantic_type"], node["node_id"],
+                "restored node {index} is self-typed"
+            );
             assert_eq!(
                 structural(&node["dependencies"], &all),
                 json!(body_reference_targets(&structural(&node["body"], &all)))
@@ -20218,16 +22388,26 @@ fn tc_966_restored_hybrid_forms_meet_the_schema_and_are_self_typed() {
         }
     }
     let at = |role: &Value| &restored[role.as_u64().expect("index") as usize];
-    let by_id = |id: &Value| all.iter().find(|node| node["node_id"] == *id).expect("node");
+    let by_id = |id: &Value| {
+        all.iter()
+            .find(|node| node["node_id"] == *id)
+            .expect("node")
+    };
     let model = at(&roles["model"]);
-    assert_eq!(model["declaration"], json!({"qualified_name": ["Braking2"]}));
+    assert_eq!(
+        model["declaration"],
+        json!({"qualified_name": ["Braking2"]})
+    );
     let names = model["body"]["members"]
         .as_array()
         .expect("members")
         .iter()
         .map(|member| member["name"].clone())
         .collect::<Vec<_>>();
-    assert_eq!(names, [json!("variables"), json!("modes"), json!("initial")]);
+    assert_eq!(
+        names,
+        [json!("variables"), json!("modes"), json!("initial")]
+    );
     let initial = hybrid_binding(&model["body"], "initial")["members"]
         .as_array()
         .expect("initial entries");
@@ -20238,17 +22418,33 @@ fn tc_966_restored_hybrid_forms_meet_the_schema_and_are_self_typed() {
     assert_eq!(modes, [json!("0"), json!("1")], "two initial modes");
     let conditions = roles["initial_conditions"].as_array().expect("conditions");
     for (entry, role) in initial.iter().zip(conditions) {
-        assert_eq!(hybrid_binding(entry, "condition")["target"], at(role)["node_id"]);
-        assert_eq!(at(role)["body"]["operation"]["identity"], "filament.op.boolean.and");
+        assert_eq!(
+            hybrid_binding(entry, "condition")["target"],
+            at(role)["node_id"]
+        );
+        assert_eq!(
+            at(role)["body"]["operation"]["identity"],
+            "filament.op.boolean.and"
+        );
     }
     // Braking keeps the default initial entry, so its model has no binding.
     let braking = &base[vectors["roles"]["model"].as_u64().expect("model") as usize];
-    assert_eq!(braking["body"]["members"].as_array().expect("members").len(), 2);
+    assert_eq!(
+        braking["body"]["members"]
+            .as_array()
+            .expect("members")
+            .len(),
+        2
+    );
     let transition = at(&roles["transition"]);
     let resets = hybrid_binding(&transition["body"], "resets")["members"]
         .as_array()
         .expect("resets");
-    assert_eq!(resets[0]["members"].as_array().expect("entry").len(), 2, "`=` has no relation");
+    assert_eq!(
+        resets[0]["members"].as_array().expect("entry").len(),
+        2,
+        "`=` has no relation"
+    );
     assert_eq!(hybrid_binding(&resets[1], "relation")["value"], "ge");
     // Slows: each activation, trigger at level 1, read at level 3, capture at level 6.
     let slows = at(&roles["each_claim"]);
@@ -20256,18 +22452,27 @@ fn tc_966_restored_hybrid_forms_meet_the_schema_and_are_self_typed() {
     assert_eq!(arguments[1]["value"], "model-time");
     assert_eq!(hybrid_binding(&arguments[2], "kind")["value"], "each");
     let trigger = at(&roles["trigger"]);
-    assert_eq!(hybrid_binding(&arguments[2], "trigger")["target"], trigger["node_id"]);
+    assert_eq!(
+        hybrid_binding(&arguments[2], "trigger")["target"],
+        trigger["node_id"]
+    );
     assert_eq!(trigger["semantic_type"], model["node_id"]);
     assert_eq!(hybrid_binding(&trigger["body"], "level")["value"], "1");
     let read = at(&roles["activation_read"]);
     assert_eq!(hybrid_binding(&read["body"], "level")["value"], "3");
-    assert_eq!(hybrid_binding(&arguments[3], "v0")["target"], read["node_id"]);
+    assert_eq!(
+        hybrid_binding(&arguments[3], "v0")["target"],
+        read["node_id"]
+    );
     let capture = at(&roles["capture"]);
     assert_eq!(hybrid_binding(&capture["body"], "level")["value"], "6");
     let capture_type = at(&roles["capture_type"]);
     assert_eq!(capture["semantic_type"], capture_type["node_id"]);
     assert_eq!(capture_type["semantic_form"], "rational_range");
-    assert_eq!(hybrid_binding(&capture_type["body"], "numerator_max")["value"], "20");
+    assert_eq!(
+        hybrid_binding(&capture_type["body"], "numerator_max")["value"],
+        "20"
+    );
     assert_eq!(
         slows["body"]["operation"]["laws"][0]["definition"]["identity"],
         "filament.temporal.timed/v1"
@@ -20289,7 +22494,10 @@ fn tc_966_restored_hybrid_forms_meet_the_schema_and_are_self_typed() {
     let recent = at(&roles["steps_claim"]);
     assert_eq!(recent["body"]["arguments"][1]["value"], "model-steps");
     let once = by_id(&recent["body"]["arguments"][5]["target"]);
-    assert_eq!(once["body"]["operation"]["identity"], "filament.op.temporal.once");
+    assert_eq!(
+        once["body"]["operation"]["identity"],
+        "filament.op.temporal.once"
+    );
     assert_eq!(
         once["body"]["operation"]["member"]["interval"],
         json!({"lower": "0", "upper": "2"})
@@ -20443,7 +22651,9 @@ fn tc_971_option_value_body_is_closed_and_binds_type_and_payload() {
             Some("wrong-binding-name") => binding[0]["name"] = json!("payload"),
             Some("inline-literal") => binding[0]["value"] = payload_node["body"].clone(),
             Some("multiple-bindings") => {
-                let members = binding.as_array_mut().expect("binding members are an array");
+                let members = binding
+                    .as_array_mut()
+                    .expect("binding members are an array");
                 members.push(members[0].clone());
             }
             other => panic!("unknown schema mutation: {other:?}"),
@@ -20531,8 +22741,9 @@ fn tc_971_option_value_body_is_closed_and_binds_type_and_payload() {
         let (code, cause, locus, index) = match result {
             Err(ReadRefusal::GraphShape(id)) => {
                 let index = node_index_where(&package, |node| node["node_id"] == id);
-                let member = application_node_shape_locus(&package["semantic_graph"]["nodes"][index])
-                    .expect("a graph-shape refusal has a member locus");
+                let member =
+                    application_node_shape_locus(&package["semantic_graph"]["nodes"][index])
+                        .expect("a graph-shape refusal has a member locus");
                 (
                     "invalid_semantic_graph",
                     None,
@@ -20542,12 +22753,22 @@ fn tc_971_option_value_body_is_closed_and_binds_type_and_payload() {
             }
             Err(ReadRefusal::OptionValue(code, cause, id, member)) => {
                 let index = node_index_where(&package, |node| node["node_id"] == id);
-                (code, cause, format!("/semantic_graph/nodes/{index}/{member}"), index)
+                (
+                    code,
+                    cause,
+                    format!("/semantic_graph/nodes/{index}/{member}"),
+                    index,
+                )
             }
             other => panic!("{} had unexpected reader result: {other:?}", refusal["id"]),
         };
         assert_eq!(code, refusal["expected_code"], "{} code", refusal["id"]);
-        assert_eq!(cause, refusal["expected_cause"].as_str(), "{} cause", refusal["id"]);
+        assert_eq!(
+            cause,
+            refusal["expected_cause"].as_str(),
+            "{} cause",
+            refusal["id"]
+        );
         let expected_locus = refusal["expected_locus"]
             .as_str()
             .expect("expected locus")
@@ -20558,7 +22779,10 @@ fn tc_971_option_value_body_is_closed_and_binds_type_and_payload() {
 
 /// The type definition of `identity` in a selected FCD document.
 fn selected_type<'a>(document: &'a Value, identity: &str) -> Option<&'a Value> {
-    document["types"].as_array()?.iter().find(|declared| declared["identity"] == identity)
+    document["types"]
+        .as_array()?
+        .iter()
+        .find(|declared| declared["identity"] == identity)
 }
 
 /// The element type FR-322 "Member type" derives from a `typeRef`: a `sequence`
@@ -20568,12 +22792,20 @@ fn selected_type<'a>(document: &'a Value, identity: &str) -> Option<&'a Value> {
 fn selected_element(document: &Value, type_ref: &str) -> String {
     match selected_type(document, type_ref) {
         Some(declared) if declared["kind"] == "sequence" => {
-            format!("Sequence<{}>", selected_element(document, declared["items"].as_str().expect("items")))
+            format!(
+                "Sequence<{}>",
+                selected_element(document, declared["items"].as_str().expect("items"))
+            )
         }
         Some(declared) if declared["kind"] == "map" => {
             let keys = declared["keys"].as_str().expect("keys");
-            let key = keys.strip_prefix("ix://filament/native/").map_or_else(|| selected_element(document, keys), str::to_owned);
-            format!("Map<{key}, {}>", selected_element(document, declared["values"].as_str().expect("values")))
+            let key = keys
+                .strip_prefix("ix://filament/native/")
+                .map_or_else(|| selected_element(document, keys), str::to_owned);
+            format!(
+                "Map<{key}, {}>",
+                selected_element(document, declared["values"].as_str().expect("values"))
+            )
         }
         _ => type_ref.to_owned(),
     }
@@ -20592,24 +22824,40 @@ fn selected_field_row(document: &Value, owner: &str, name: &str) -> Vec<String> 
     let type_ref = field["typeRef"].as_str().unwrap();
     let mut element = selected_element(document, type_ref);
     if field["presence"] == "optional" {
-        assert_eq!(type_ref, "ix://filament/native/Clock", "only the clock member shape is ruled");
+        assert_eq!(
+            type_ref, "ix://filament/native/Clock",
+            "only the clock member shape is ruled"
+        );
         element = format!("Option<{element}>");
     }
     let multiplicity = &field["multiplicity"];
-    let (lower, upper) = (multiplicity["lower"].as_u64().unwrap(), multiplicity["upper"].as_u64());
+    let (lower, upper) = (
+        multiplicity["lower"].as_u64().unwrap(),
+        multiplicity["upper"].as_u64(),
+    );
     let (kind, rendered, min, max) = if (lower, upper) == (1, Some(1)) {
         // A `sequence` definition carries no bounds; a `map` definition carries its `bound`.
         match selected_type(document, type_ref) {
-            Some(declared) if declared["kind"] == "sequence" => ("sequence".to_owned(), element, "0".to_owned(), "unbounded".to_owned()),
+            Some(declared) if declared["kind"] == "sequence" => (
+                "sequence".to_owned(),
+                element,
+                "0".to_owned(),
+                "unbounded".to_owned(),
+            ),
             Some(declared) if declared["kind"] == "map" => {
                 let bound = &declared["bound"];
-                let upper = bound.get("upper").map_or_else(|| "unbounded".to_owned(), Value::to_string);
+                let upper = bound
+                    .get("upper")
+                    .map_or_else(|| "unbounded".to_owned(), Value::to_string);
                 ("map".to_owned(), element, bound["lower"].to_string(), upper)
             }
             _ => ("none".to_owned(), element, String::new(), String::new()),
         }
     } else {
-        let (kind, spelling) = match (multiplicity["ordered"].as_bool().unwrap(), multiplicity["unique"].as_bool().unwrap()) {
+        let (kind, spelling) = match (
+            multiplicity["ordered"].as_bool().unwrap(),
+            multiplicity["unique"].as_bool().unwrap(),
+        ) {
             (true, false) => ("sequence", "Sequence"),
             (false, true) => ("set", "Set"),
             (false, false) => ("bag", "Bag"),
@@ -20622,7 +22870,14 @@ fn selected_field_row(document: &Value, owner: &str, name: &str) -> Vec<String> 
             upper.map_or_else(|| "unbounded".to_owned(), |upper| upper.to_string()),
         )
     };
-    vec![owner.to_owned(), field["identity"].as_str().unwrap().to_owned(), rendered, kind, min, max]
+    vec![
+        owner.to_owned(),
+        field["identity"].as_str().unwrap().to_owned(),
+        rendered,
+        kind,
+        min,
+        max,
+    ]
 }
 
 /// The inner type of a rendered collection type, and whether it is a map.
@@ -20630,16 +22885,27 @@ fn rendered_inner(rendered: &str) -> Option<(String, bool)> {
     if rendered.starts_with("Map<") && rendered.ends_with('>') {
         return Some((rendered.to_owned(), true));
     }
-    ["Sequence<", "Set<", "Bag<", "OrderedSet<"].into_iter().find_map(|prefix| {
-        rendered.strip_prefix(prefix).and_then(|rest| rest.strip_suffix('>')).map(|inner| (inner.to_owned(), false))
-    })
+    ["Sequence<", "Set<", "Bag<", "OrderedSet<"]
+        .into_iter()
+        .find_map(|prefix| {
+            rendered
+                .strip_prefix(prefix)
+                .and_then(|rest| rest.strip_suffix('>'))
+                .map(|inner| (inner.to_owned(), false))
+        })
 }
 
 /// Every `resolved_path` row a place needs, derived from the selected document
 /// alone: the `field` steps join the declared fields and the `slot` steps the
 /// collection types they select from.
-fn selected_document_rows(document: &Value, place: &Value, model: &str) -> Result<Vec<Vec<String>>, String> {
-    let steps = place["body"]["members"][1]["value"]["members"].as_array().unwrap();
+fn selected_document_rows(
+    document: &Value,
+    place: &Value,
+    model: &str,
+) -> Result<Vec<Vec<String>>, String> {
+    let steps = place["body"]["members"][1]["value"]["members"]
+        .as_array()
+        .unwrap();
     let mut owner = model.to_owned();
     let mut previous: Option<Vec<String>> = None;
     let mut rows = Vec::new();
@@ -20653,10 +22919,19 @@ fn selected_document_rows(document: &Value, place: &Value, model: &str) -> Resul
                 row
             }
             "slot" => {
-                let parent = previous.as_ref().ok_or("a slot step needs a collection row")?;
-                let (inner, is_map) = rendered_inner(&parent[2]).ok_or("a slot step selects from a collection type")?;
+                let parent = previous
+                    .as_ref()
+                    .ok_or("a slot step needs a collection row")?;
+                let (inner, is_map) = rendered_inner(&parent[2])
+                    .ok_or("a slot step selects from a collection type")?;
                 let (declaring, element) = if is_map {
-                    let value = inner.strip_suffix('>').unwrap().split_once(", ").unwrap().1.to_owned();
+                    let value = inner
+                        .strip_suffix('>')
+                        .unwrap()
+                        .split_once(", ")
+                        .unwrap()
+                        .1
+                        .to_owned();
                     (inner.clone(), value)
                 } else {
                     (inner.clone(), inner)
@@ -20667,11 +22942,23 @@ fn selected_document_rows(document: &Value, place: &Value, model: &str) -> Resul
                     None => ("none", "", ""),
                 };
                 let slot_kind = text(1);
-                if slot_kind != parent[3] || text(3).to_string().trim_matches('"') != parent[4] || text(4).to_string().trim_matches('"') != parent[5] {
-                    return Err("the slot step does not carry its collection's kind and bounds".to_owned());
+                if slot_kind != parent[3]
+                    || text(3).to_string().trim_matches('"') != parent[4]
+                    || text(4).to_string().trim_matches('"') != parent[5]
+                {
+                    return Err(
+                        "the slot step does not carry its collection's kind and bounds".to_owned(),
+                    );
                 }
                 owner.clone_from(&element);
-                vec![declaring, format!("{}[slot]", parent[2]), element, kind.to_owned(), min.to_owned(), max.to_owned()]
+                vec![
+                    declaring,
+                    format!("{}[slot]", parent[2]),
+                    element,
+                    kind.to_owned(),
+                    min.to_owned(),
+                    max.to_owned(),
+                ]
             }
             other => return Err(format!("unexpected step {other}")),
         };
@@ -20689,7 +22976,12 @@ fn place_rows(place: &Value) -> Vec<Vec<String>> {
         .iter()
         .map(|row| {
             (1..7)
-                .map(|at| row["members"][at]["value"]["value"].as_str().unwrap().to_owned())
+                .map(|at| {
+                    row["members"][at]["value"]["value"]
+                        .as_str()
+                        .unwrap()
+                        .to_owned()
+                })
                 .collect()
         })
         .collect()
@@ -20697,14 +22989,22 @@ fn place_rows(place: &Value) -> Vec<Vec<String>> {
 
 /// The selected-package checks of FR-322-AC-240 over the vectors, the
 /// document and the package, as the first defect found (`Ok` when admitted).
-fn selected_timed_slot_defect(vectors: &Value, document: &Value, package: &Value) -> Result<(), String> {
+fn selected_timed_slot_defect(
+    vectors: &Value,
+    document: &Value,
+    package: &Value,
+) -> Result<(), String> {
     let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
-    let root = nodes.iter().find(|node| node["semantic_form"] == "model_root").ok_or("no model_root")?;
+    let root = nodes
+        .iter()
+        .find(|node| node["semantic_form"] == "model_root")
+        .ok_or("no model_root")?;
     let row = &json!({"identity": root["owner"]["identity"]});
     if row["identity"] != document["package"]["identity"] {
         return Err("the model_root does not name the document".to_owned());
     }
-    let derived = json!({"package": row["identity"], "path": ["model", "model_root"], "ordinal": 0});
+    let derived =
+        json!({"package": row["identity"], "path": ["model", "model_root"], "ordinal": 0});
     if root["node_id"] != derived || root["semantic_type"] != derived {
         return Err("the model_root is not derived from the identity".to_owned());
     }
@@ -20712,28 +23012,51 @@ fn selected_timed_slot_defect(vectors: &Value, document: &Value, package: &Value
     let mut positioned = Vec::new();
     for case in vectors["cases"].as_array().unwrap() {
         if let Some(at) = case["package_node"].as_u64() {
-            positioned.push((case["id"].as_str().unwrap().to_owned(), at as usize, case["node"].clone()));
+            positioned.push((
+                case["id"].as_str().unwrap().to_owned(),
+                at as usize,
+                case["node"].clone(),
+            ));
         }
     }
     for (name, place) in vectors["presence"]["places"].as_object().unwrap() {
-        positioned.push((format!("place {name}"), place["package_node"].as_u64().unwrap() as usize, place["node"].clone()));
+        positioned.push((
+            format!("place {name}"),
+            place["package_node"].as_u64().unwrap() as usize,
+            place["node"].clone(),
+        ));
     }
     for (name, parameter) in vectors["presence"]["parameters"].as_object().unwrap() {
         if name.ends_with("_operand_row") {
             continue;
         }
-        let at = vectors["presence"]["parameter_package_nodes"][name].as_u64().unwrap() as usize;
+        let at = vectors["presence"]["parameter_package_nodes"][name]
+            .as_u64()
+            .unwrap() as usize;
         positioned.push((format!("parameter {name}"), at, parameter.clone()));
     }
     for case in vectors["presence"]["cases"].as_array().unwrap() {
         if let Some(at) = case["package_node"].as_u64() {
-            positioned.push((case["id"].as_str().unwrap().to_owned(), at as usize, case["node"].clone()));
+            positioned.push((
+                case["id"].as_str().unwrap().to_owned(),
+                at as usize,
+                case["node"].clone(),
+            ));
         }
     }
     let mut listed_places = BTreeSet::new();
-    if let Some(root) = nodes.iter().find(|node| node["semantic_form"] == "timed_model") {
-        let places = root["body"]["members"][3]["value"]["members"].as_array().unwrap();
-        listed_places.extend(places.iter().map(|entry| OrderedId(entry["target"].clone())));
+    if let Some(root) = nodes
+        .iter()
+        .find(|node| node["semantic_form"] == "timed_model")
+    {
+        let places = root["body"]["members"][3]["value"]["members"]
+            .as_array()
+            .unwrap();
+        listed_places.extend(
+            places
+                .iter()
+                .map(|entry| OrderedId(entry["target"].clone())),
+        );
     }
     for (name, at, node) in &positioned {
         if nodes.get(*at) != Some(node) {
@@ -20745,13 +23068,20 @@ fn selected_timed_slot_defect(vectors: &Value, document: &Value, package: &Value
             }
             let want = selected_document_rows(document, node, model)?;
             if want != place_rows(node) {
-                return Err(format!("{name}: the rows do not join the selected document"));
+                return Err(format!(
+                    "{name}: the rows do not join the selected document"
+                ));
             }
         }
     }
-    let placed = nodes.iter().filter(|node| node["semantic_form"] == "clock_place").count();
+    let placed = nodes
+        .iter()
+        .filter(|node| node["semantic_form"] == "clock_place")
+        .count();
     if placed != listed_places.len() {
-        return Err("the timed root lists a different set of places than the graph holds".to_owned());
+        return Err(
+            "the timed root lists a different set of places than the graph holds".to_owned(),
+        );
     }
     Ok(())
 }
@@ -20764,22 +23094,42 @@ fn tc_367_timed_slot_vectors_name_a_complete_selected_package() {
     let package = parsed_fixture(POSITIVE_TIMED_SLOT_NODES);
     let base = parsed_fixture(POSITIVE_TIMED_MODEL_NODES);
     assert_eq!(
-        selected_documents()[vectors["selected_package"].as_str().expect("the selected package")],
+        selected_documents()[vectors["selected_package"]
+            .as_str()
+            .expect("the selected package")],
         "domain-package-acme-timed-slots.json"
     );
-    assert_eq!(vectors["selected_package"], "fixtures/positive-timed-slot-nodes.json");
+    assert_eq!(
+        vectors["selected_package"],
+        "fixtures/positive-timed-slot-nodes.json"
+    );
     assert_eq!(document["contractVersion"], "2.0.0");
     assert_eq!(document["package"]["identity"], "acme/orders");
-    assert_eq!(selected_timed_slot_defect(&vectors, &document, &package), Ok(()));
+    assert_eq!(
+        selected_timed_slot_defect(&vectors, &document, &package),
+        Ok(())
+    );
 
     // The package is complete and schema-valid.
     let schema = parsed_fixture(SCHEMA);
-    assert!(jsonschema::validator_for(&schema).unwrap().is_valid(&package));
+    assert!(
+        jsonschema::validator_for(&schema)
+            .unwrap()
+            .is_valid(&package)
+    );
     let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
-    let ids: BTreeSet<_> = nodes.iter().map(|node| OrderedId(node["node_id"].clone())).collect();
+    let ids: BTreeSet<_> = nodes
+        .iter()
+        .map(|node| OrderedId(node["node_id"].clone()))
+        .collect();
     assert_eq!(ids.len(), nodes.len(), "node ids are unique");
     for (at, node) in nodes.iter().enumerate() {
-        let entries = package["source_map"].as_array().unwrap().iter().filter(|entry| entry["node_id"] == node["node_id"]).count();
+        let entries = package["source_map"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|entry| entry["node_id"] == node["node_id"])
+            .count();
         assert_eq!(entries, 1, "node {at} has one source_map entry");
     }
     // Every published base node is unchanged except the timed root, and the operation anchor, its frame and
@@ -20787,8 +23137,16 @@ fn tc_367_timed_slot_vectors_name_a_complete_selected_package() {
     let base_nodes = base["semantic_graph"]["nodes"].as_array().unwrap();
     // The two graphs index their operands differently, so nodes compare by structural key.
     let keyed = |node: &Value, graph: &[Value]| structural(node, graph);
-    for (at, node) in base_nodes.iter().enumerate().filter(|(at, _)| ![52, 57, 58, 59].contains(at)) {
-        assert_eq!(keyed(&nodes[at], nodes), keyed(node, base_nodes), "base node {at} is unchanged");
+    for (at, node) in base_nodes
+        .iter()
+        .enumerate()
+        .filter(|(at, _)| ![52, 57, 58, 59].contains(at))
+    {
+        assert_eq!(
+            keyed(&nodes[at], nodes),
+            keyed(node, base_nodes),
+            "base node {at} is unchanged"
+        );
     }
     for (base_at, at) in [(57, 70), (58, 71)] {
         assert_eq!(
@@ -20797,12 +23155,27 @@ fn tc_367_timed_slot_vectors_name_a_complete_selected_package() {
             "base node {base_at} follows the added places at {at}"
         );
     }
-    assert_eq!(nodes.last().unwrap()["semantic_form"], "model_root", "the root is last");
+    assert_eq!(
+        nodes.last().unwrap()["semantic_form"],
+        "model_root",
+        "the root is last"
+    );
 
     // The vectors' places SL-01..SL-07 equal their published cases and are all admitted nodes.
-    for id in ["SL-01", "SL-02", "SL-03", "SL-04", "SL-05", "SL-06", "SL-07"] {
-        let case = vectors["cases"].as_array().unwrap().iter().find(|case| case["id"] == id).unwrap();
-        assert_eq!(nodes[case["package_node"].as_u64().unwrap() as usize], case["node"], "{id}");
+    for id in [
+        "SL-01", "SL-02", "SL-03", "SL-04", "SL-05", "SL-06", "SL-07",
+    ] {
+        let case = vectors["cases"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|case| case["id"] == id)
+            .unwrap();
+        assert_eq!(
+            nodes[case["package_node"].as_u64().unwrap() as usize],
+            case["node"],
+            "{id}"
+        );
     }
 
     // AC-241: the nested Sequence is declared by FCD fields alone.
@@ -20818,17 +23191,63 @@ fn tc_367_timed_slot_vectors_name_a_complete_selected_package() {
     let definition = selected_type(&document, nested["typeRef"].as_str().unwrap()).unwrap();
     assert_eq!(definition["kind"], "sequence");
     assert_eq!(definition["items"], "ix://filament/native/Clock");
-    assert_eq!(json!(definition["items"]), nested["type_definition"]["items"]);
-    assert_eq!(selected_field_row(&document, "ix://acme/orders/Order", "g")[2], nested["rendered"].as_str().unwrap());
+    assert_eq!(
+        json!(definition["items"]),
+        nested["type_definition"]["items"]
+    );
+    assert_eq!(
+        selected_field_row(&document, "ix://acme/orders/Order", "g")[2],
+        nested["rendered"].as_str().unwrap()
+    );
     // Only FCD typeDefinition and field members appear in the new definitions.
     for declared in document["types"].as_array().unwrap() {
         let allowed: &[&str] = match declared["kind"].as_str() {
-            Some("sequence") => &["constraints", "displayName", "extensions", "identity", "items", "kind", "origin", "roles", "unknownPolicy"],
-            Some("map") => &["bound", "constraints", "displayName", "extensions", "identity", "keys", "values", "kind", "origin", "roles", "unknownPolicy"],
-            _ => &["constraints", "displayName", "extensions", "fields", "identity", "identityFields", "kind", "operations", "origin", "relationships", "roles", "supertypes", "unknownPolicy"],
+            Some("sequence") => &[
+                "constraints",
+                "displayName",
+                "extensions",
+                "identity",
+                "items",
+                "kind",
+                "origin",
+                "roles",
+                "unknownPolicy",
+            ],
+            Some("map") => &[
+                "bound",
+                "constraints",
+                "displayName",
+                "extensions",
+                "identity",
+                "keys",
+                "values",
+                "kind",
+                "origin",
+                "roles",
+                "unknownPolicy",
+            ],
+            _ => &[
+                "constraints",
+                "displayName",
+                "extensions",
+                "fields",
+                "identity",
+                "identityFields",
+                "kind",
+                "operations",
+                "origin",
+                "relationships",
+                "roles",
+                "supertypes",
+                "unknownPolicy",
+            ],
         };
         for member in declared.as_object().unwrap().keys() {
-            assert!(allowed.contains(&member.as_str()), "{} has no FCD member {member}", declared["identity"]);
+            assert!(
+                allowed.contains(&member.as_str()),
+                "{} has no FCD member {member}",
+                declared["identity"]
+            );
         }
     }
 }
@@ -20849,23 +23268,60 @@ fn tc_367_selected_package_assertions_each_fail_on_their_mutation() {
     };
     // A changed document makes the join fail where the declaration changed.
     let swapped_items = edit_document(&|d| {
-        d["types"].as_array_mut().unwrap().iter_mut().find(|t| t["identity"] == "ix://acme/orders/ClockRow").unwrap()["items"] = json!("ix://filament/native/Integer");
+        d["types"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|t| t["identity"] == "ix://acme/orders/ClockRow")
+            .unwrap()["items"] = json!("ix://filament/native/Integer");
     });
     let found = defect(&vectors, &swapped_items, &package);
-    assert!(found.contains("do not join"), "the nested typeRef shape decides the g rows: {found}");
+    assert!(
+        found.contains("do not join"),
+        "the nested typeRef shape decides the g rows: {found}"
+    );
     let flat_g = edit_document(&|d| {
-        let order = d["types"].as_array_mut().unwrap().iter_mut().find(|t| t["identity"] == "ix://acme/orders/Order").unwrap();
-        order["fields"].as_array_mut().unwrap().iter_mut().find(|f| f["name"] == "g").unwrap()["typeRef"] = json!("ix://filament/native/Clock");
+        let order = d["types"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|t| t["identity"] == "ix://acme/orders/Order")
+            .unwrap();
+        order["fields"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|f| f["name"] == "g")
+            .unwrap()["typeRef"] = json!("ix://filament/native/Clock");
     });
     assert!(defect(&vectors, &flat_g, &package).contains("slot step selects from a collection"));
     let wrong_bound = edit_document(&|d| {
-        let order = d["types"].as_array_mut().unwrap().iter_mut().find(|t| t["identity"] == "ix://acme/orders/Order").unwrap();
-        order["fields"].as_array_mut().unwrap().iter_mut().find(|f| f["name"] == "ts").unwrap()["multiplicity"]["upper"] = json!(4);
+        let order = d["types"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|t| t["identity"] == "ix://acme/orders/Order")
+            .unwrap();
+        order["fields"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .find(|f| f["name"] == "ts")
+            .unwrap()["multiplicity"]["upper"] = json!(4);
     });
     assert!(defect(&vectors, &wrong_bound, &package).contains("slot step does not carry"));
     // The map place `clock` reads its key type and bound from the `map` definition `ClockMap`.
     let clock_map = |edit: &dyn Fn(&mut Value)| {
-        edit_document(&|d| edit(d["types"].as_array_mut().unwrap().iter_mut().find(|t| t["identity"] == "ix://acme/orders/ClockMap").unwrap()))
+        edit_document(&|d| {
+            edit(
+                d["types"]
+                    .as_array_mut()
+                    .unwrap()
+                    .iter_mut()
+                    .find(|t| t["identity"] == "ix://acme/orders/ClockMap")
+                    .unwrap(),
+            )
+        })
     };
     let bounded_map = clock_map(&|t| t["bound"]["upper"] = json!(2));
     assert!(defect(&vectors, &bounded_map, &package).contains("slot step does not carry"));
@@ -20876,8 +23332,16 @@ fn tc_367_selected_package_assertions_each_fail_on_their_mutation() {
     moved["cases"][4]["package_node"] = json!(2);
     assert!(defect(&moved, &document, &package).contains("not the published node"));
     let mut unlisted = package.clone();
-    let root_at = unlisted["semantic_graph"]["nodes"].as_array().unwrap().iter().position(|n| n["semantic_form"] == "timed_model").unwrap();
-    unlisted["semantic_graph"]["nodes"][root_at]["body"]["members"][3]["value"]["members"].as_array_mut().unwrap().remove(0);
+    let root_at = unlisted["semantic_graph"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .position(|n| n["semantic_form"] == "timed_model")
+        .unwrap();
+    unlisted["semantic_graph"]["nodes"][root_at]["body"]["members"][3]["value"]["members"]
+        .as_array_mut()
+        .unwrap()
+        .remove(0);
     assert!(defect(&vectors, &document, &unlisted).contains("not listed"));
 }
 
@@ -20909,7 +23373,11 @@ fn tc_2090_use_location_schema_rows() {
         assert_eq!(row_schema.is_valid(&candidate), expected, "{id}: full row");
     }
     let mutations = cases["row_mutations"].as_array().expect("row mutations");
-    assert_eq!(mutations.len(), 11, "every published row defect is exercised");
+    assert_eq!(
+        mutations.len(),
+        11,
+        "every published row defect is exercised"
+    );
     for case in mutations {
         let id = case["id"].as_str().expect("case id");
         let mut candidate = row.clone();
@@ -20956,9 +23424,8 @@ fn tc_2090_use_location_schema_rows() {
     );
 }
 
-const TEMPORAL_FAIRNESS_TARGET_VECTORS: &str = include_str!(
-    "../proposals/checked-package-v2/temporal-fairness-target-vectors.json"
-);
+const TEMPORAL_FAIRNESS_TARGET_VECTORS: &str =
+    include_str!("../proposals/checked-package-v2/temporal-fairness-target-vectors.json");
 const TEMPORAL_AGGREGATE_VECTORS: &str =
     include_str!("../proposals/checked-package-v2/temporal-aggregate-vectors.json");
 
@@ -21071,7 +23538,9 @@ fn aggregate_argument_refusal(
         "filament.temporal.timestamped-event.finite-window/v1" => "duration",
         _ => return refuse("invalid_package", "invalid-value", String::new()),
     };
-    let members = argument["members"].as_array().expect("an aggregate argument");
+    let members = argument["members"]
+        .as_array()
+        .expect("an aggregate argument");
 
     let mut held: BTreeMap<&str, usize> = BTreeMap::new();
     let mut last_rank = None;
@@ -21079,7 +23548,11 @@ fn aggregate_argument_refusal(
         let rank = (candidate["term"] == "binding")
             .then(|| candidate["name"].as_str())
             .flatten()
-            .and_then(|name| AGGREGATE_BINDINGS.iter().position(|binding| *binding == name));
+            .and_then(|name| {
+                AGGREGATE_BINDINGS
+                    .iter()
+                    .position(|binding| *binding == name)
+            });
         let Some(rank) = rank else {
             return refuse("invalid_package", "unknown-member", member(at));
         };
@@ -21098,10 +23571,18 @@ fn aggregate_argument_refusal(
         return refuse("invalid_package", "missing-member", whole);
     };
     let Some(kind) = aggregate_literal(&members[kind_at]["value"], "text") else {
-        return refuse("invalid_package", "wrong-value-kind", format!("{}/value", member(kind_at)));
+        return refuse(
+            "invalid_package",
+            "wrong-value-kind",
+            format!("{}/value", member(kind_at)),
+        );
     };
     if !["count", "sum", "min", "max", "fraction", "quantile"].contains(&kind) {
-        return refuse("invalid_package", "invalid-value", format!("{}/value", member(kind_at)));
+        return refuse(
+            "invalid_package",
+            "invalid-value",
+            format!("{}/value", member(kind_at)),
+        );
     }
 
     for (at, candidate) in members.iter().enumerate() {
@@ -21110,15 +23591,16 @@ fn aggregate_argument_refusal(
             return refuse("invalid_package", "unknown-member", member(at));
         }
     }
-    if AGGREGATE_BINDINGS
-        .iter()
-        .any(|name| aggregate_presence(kind, name) == AggregatePresence::Required && !held.contains_key(name))
-    {
+    if AGGREGATE_BINDINGS.iter().any(|name| {
+        aggregate_presence(kind, name) == AggregatePresence::Required && !held.contains_key(name)
+    }) {
         return refuse("invalid_package", "missing-member", whole);
     }
 
     let term_of = |name: &str| &members[held[name]]["value"];
-    let value_family = held.get("value").map(|_| aggregate_term_family(term_of("value"), references));
+    let value_family = held
+        .get("value")
+        .map(|_| aggregate_term_family(term_of("value"), references));
     let mut window = "";
     for name in AGGREGATE_BINDINGS {
         let Some(&at) = held.get(name) else { continue };
@@ -21134,13 +23616,17 @@ fn aggregate_argument_refusal(
                     return refuse("invalid_package", "invalid-value", pointer);
                 }
             }
-            "predicate" | "filter" if aggregate_term_family(term, references) != AggregateFamily::Boolean => {
+            "predicate" | "filter"
+                if aggregate_term_family(term, references) != AggregateFamily::Boolean =>
+            {
                 return refuse("ill_typed", "type-mismatch", pointer);
             }
             "value"
                 if !matches!(
                     aggregate_term_family(term, references),
-                    AggregateFamily::Integer | AggregateFamily::Rational | AggregateFamily::Quantity(_)
+                    AggregateFamily::Integer
+                        | AggregateFamily::Rational
+                        | AggregateFamily::Quantity(_)
                 ) =>
             {
                 return refuse("ill_typed", "type-mismatch", pointer);
@@ -21165,7 +23651,11 @@ fn aggregate_argument_refusal(
                 }
             }
             "lower" | "upper" => {
-                let value_kind = if window == "positions" { "integer" } else { "quantity" };
+                let value_kind = if window == "positions" {
+                    "integer"
+                } else {
+                    "quantity"
+                };
                 let Some(spelled) = aggregate_literal(term, value_kind) else {
                     return refuse("invalid_package", "wrong-value-kind", pointer);
                 };
@@ -21177,7 +23667,8 @@ fn aggregate_argument_refusal(
                 }
                 if name == "upper" {
                     let lower = term_of("lower");
-                    let (low_n, low_d) = aggregate_magnitude(lower["value"].as_str().expect("a checked bound"));
+                    let (low_n, low_d) =
+                        aggregate_magnitude(lower["value"].as_str().expect("a checked bound"));
                     let (up_n, up_d) = aggregate_magnitude(spelled);
                     if low_n * &up_d > up_n * &low_d {
                         return refuse("invalid_package", "invalid-value", whole);
@@ -21188,7 +23679,8 @@ fn aggregate_argument_refusal(
                 let Some(spelled) = aggregate_literal(term, "integer") else {
                     return refuse("invalid_package", "wrong-value-kind", pointer);
                 };
-                if spelled.starts_with('-') || (spelled == "0" && !matches!(kind, "count" | "sum")) {
+                if spelled.starts_with('-') || (spelled == "0" && !matches!(kind, "count" | "sum"))
+                {
                     return refuse("invalid_package", "invalid-value", pointer);
                 }
             }
@@ -21199,7 +23691,9 @@ fn aggregate_argument_refusal(
                     _ => value_family.expect("a checked value binding"),
                 };
                 let actual = aggregate_term_family(term, references);
-                if let (AggregateFamily::Quantity(_), AggregateFamily::Quantity(_)) = (&expected, &actual) {
+                if let (AggregateFamily::Quantity(_), AggregateFamily::Quantity(_)) =
+                    (&expected, &actual)
+                {
                     if expected != actual {
                         return refuse("ill_typed", "unit-mismatch", pointer);
                     }
@@ -21217,7 +23711,12 @@ fn aggregate_argument_refusal(
 /// or moved: some member of each, once removed, leaves equal sequences.
 fn single_member_mutation(base: &[Value], case: &[Value]) -> bool {
     fn without(members: &[Value], at: usize) -> Vec<&Value> {
-        members.iter().enumerate().filter(|(index, _)| *index != at).map(|(_, member)| member).collect()
+        members
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| *index != at)
+            .map(|(_, member)| member)
+            .collect()
     }
     fn whole(members: &[Value]) -> Vec<&Value> {
         members.iter().collect()
@@ -21227,7 +23726,8 @@ fn single_member_mutation(base: &[Value], case: &[Value]) -> bool {
         std::cmp::Ordering::Less => (0..base.len()).any(|at| without(base, at) == whole(case)),
         std::cmp::Ordering::Equal => {
             base != case
-                && (0..base.len()).any(|from| (0..case.len()).any(|to| without(base, from) == without(case, to)))
+                && (0..base.len())
+                    .any(|from| (0..case.len()).any(|to| without(base, from) == without(case, to)))
         }
     }
 }
@@ -21252,7 +23752,8 @@ fn tc_303_window_aggregate_arguments_admit_each_kind_and_refuse_at_the_first_def
     assert_eq!(entry["laws"], json!([]));
     let schema = parsed_fixture(SCHEMA);
     assert!(
-        string_set(&schema["$defs"]["OperationIdentity"]["enum"], "identities").contains("filament.op.temporal.aggregate"),
+        string_set(&schema["$defs"]["OperationIdentity"]["enum"], "identities")
+            .contains("filament.op.temporal.aggregate"),
         "the schema enumerates the aggregate identity"
     );
     let argument_shape = schema_for_def(&schema, "MemberTerm");
@@ -21264,31 +23765,57 @@ fn tc_303_window_aggregate_arguments_admit_each_kind_and_refuse_at_the_first_def
     for row in vectors["positive"].as_array().expect("positive cases") {
         let id = row["id"].as_str().expect("an id");
         let argument = &row["argument"];
-        assert!(argument_shape.is_valid(argument), "{id} meets the argument shape");
+        assert!(
+            argument_shape.is_valid(argument),
+            "{id} meets the argument shape"
+        );
         let profile = row["profile"].as_str().expect("a profile");
-        assert_eq!(aggregate_argument_refusal(profile, argument, references, clock_unit), Ok(()), "{id}");
-        kinds.insert(argument["members"][0]["value"]["value"].as_str().expect("a kind").to_owned());
+        assert_eq!(
+            aggregate_argument_refusal(profile, argument, references, clock_unit),
+            Ok(()),
+            "{id}"
+        );
+        kinds.insert(
+            argument["members"][0]["value"]["value"]
+                .as_str()
+                .expect("a kind")
+                .to_owned(),
+        );
     }
     assert_eq!(
         kinds,
-        ["count", "sum", "min", "max", "fraction", "quantile"].map(str::to_owned).into_iter().collect(),
+        ["count", "sum", "min", "max", "fraction", "quantile"]
+            .map(str::to_owned)
+            .into_iter()
+            .collect(),
         "a positive for every kind"
     );
     let positives = vectors["positive"].as_array().expect("positive cases");
     for row in vectors["reader"].as_array().expect("reader cases") {
         let id = row["id"].as_str().expect("an id");
         let argument = &row["argument"];
-        assert!(argument_shape.is_valid(argument), "{id} meets the argument shape");
+        assert!(
+            argument_shape.is_valid(argument),
+            "{id} meets the argument shape"
+        );
         let base = positives
             .iter()
             .find(|positive| positive["id"] == row["base"])
             .unwrap_or_else(|| panic!("{id} names a published base positive"));
         let members = argument["members"].as_array().expect("case members");
-        let base_members = base["argument"]["members"].as_array().expect("base members");
+        let base_members = base["argument"]["members"]
+            .as_array()
+            .expect("base members");
         if row["profile"] == base["profile"] {
-            assert!(single_member_mutation(base_members, members), "{id} mutates exactly one member of its base");
+            assert!(
+                single_member_mutation(base_members, members),
+                "{id} mutates exactly one member of its base"
+            );
         } else {
-            assert_eq!(members, base_members, "{id} changes only the profile of its base");
+            assert_eq!(
+                members, base_members,
+                "{id} changes only the profile of its base"
+            );
         }
         let expected = &row["expected"];
         let profile = row["profile"].as_str().expect("a profile");
@@ -21307,7 +23834,8 @@ fn tc_303_window_aggregate_arguments_admit_each_kind_and_refuse_at_the_first_def
 /// Every published JSON file under `proposals/checked-package-v2`, recursively,
 /// as published (operand slots and rows as written).
 fn published_checked_package_files() -> Vec<(String, Value)> {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/checked-package-v2");
+    let root =
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("proposals/checked-package-v2");
     let mut pending = vec![root.clone()];
     let mut files = Vec::new();
     while let Some(directory) = pending.pop() {
@@ -21315,10 +23843,20 @@ fn published_checked_package_files() -> Vec<(String, Value)> {
             let path = entry.expect("directory entry").path();
             if path.is_dir() {
                 pending.push(path);
-            } else if path.extension().is_some_and(|extension| extension == "json") {
+            } else if path
+                .extension()
+                .is_some_and(|extension| extension == "json")
+            {
                 let text = std::fs::read_to_string(&path).expect("file is readable");
-                let name = path.strip_prefix(&root).expect("under the root").display().to_string();
-                files.push((name, serde_json::from_str(&text).expect("published file is valid JSON")));
+                let name = path
+                    .strip_prefix(&root)
+                    .expect("under the root")
+                    .display()
+                    .to_string();
+                files.push((
+                    name,
+                    serde_json::from_str(&text).expect("published file is valid JSON"),
+                ));
             }
         }
     }
@@ -21332,15 +23870,25 @@ enum OperandEvent {
     /// A segment object at `pointer`; `holder` is the graph index of the node
     /// whose node-held id holds it, `None` for a document-held id outside the
     /// nodes (the `node` of a foreign `{package, node}` key is not visited).
-    Segment { pointer: String, segment: Value, holder: Option<usize> },
+    Segment {
+        pointer: String,
+        segment: Value,
+        holder: Option<usize>,
+    },
     /// `semantic_graph.operand_rows[row][entry]`.
-    Row { row: usize, entry: usize, value: Value },
+    Row {
+        row: usize,
+        entry: usize,
+        value: Value,
+    },
 }
 
 /// The `{package, node}` of a `PackageNodeRef` or an FR-375 external key.
 fn is_foreign_key(value: &Value) -> bool {
     value.as_object().is_some_and(|object| {
-        object.len() == 2 && object.contains_key("package") && object.get("node").is_some_and(is_node_id)
+        object.len() == 2
+            && object.contains_key("package")
+            && object.get("node").is_some_and(is_node_id)
     })
 }
 
@@ -21383,7 +23931,11 @@ fn operand_events(package: &Value) -> Vec<OperandEvent> {
                 ("/semantic_graph", "operand_rows") => {
                     for (row, entries) in member.as_array().into_iter().flatten().enumerate() {
                         for (entry, value) in entries.as_array().into_iter().flatten().enumerate() {
-                            events.push(OperandEvent::Row { row, entry, value: value.clone() });
+                            events.push(OperandEvent::Row {
+                                row,
+                                entry,
+                                value: value.clone(),
+                            });
                         }
                     }
                 }
@@ -21427,8 +23979,17 @@ fn operand_refusal_with(package: &Value, dependencies: &BTreeMap<String, u64>) -
         .collect();
     // 2. Placement.
     for event in &events {
-        if let OperandEvent::Segment { pointer, segment, holder } = event {
-            match (holder, operand_slots::index_segment(segment), operand_slots::operand_slot(segment)) {
+        if let OperandEvent::Segment {
+            pointer,
+            segment,
+            holder,
+        } = event
+        {
+            match (
+                holder,
+                operand_slots::index_segment(segment),
+                operand_slots::operand_slot(segment),
+            ) {
                 (Some(_), Some(_), _) => return Some(format!("{pointer}/node")),
                 (None, _, Some(_)) => return Some(format!("{pointer}/operand")),
                 _ => {}
@@ -21438,8 +23999,14 @@ fn operand_refusal_with(package: &Value, dependencies: &BTreeMap<String, u64>) -
     // 3. Range, in canonical order (every node precedes `operand_rows`).
     for event in &events {
         match event {
-            OperandEvent::Segment { pointer, segment, holder: Some(holder) } => {
-                let Some(slot) = operand_slots::operand_slot(segment) else { continue };
+            OperandEvent::Segment {
+                pointer,
+                segment,
+                holder: Some(holder),
+            } => {
+                let Some(slot) = operand_slots::operand_slot(segment) else {
+                    continue;
+                };
                 if slot >= row_length(*holder) {
                     return Some(format!("{pointer}/operand"));
                 }
@@ -21449,8 +24016,14 @@ fn operand_refusal_with(package: &Value, dependencies: &BTreeMap<String, u64>) -
                     return Some(format!("{pointer}/operand"));
                 }
             }
-            OperandEvent::Segment { pointer, segment, holder: None } => {
-                if operand_slots::index_segment(segment).is_some_and(|index| index >= nodes.len() as u64) {
+            OperandEvent::Segment {
+                pointer,
+                segment,
+                holder: None,
+            } => {
+                if operand_slots::index_segment(segment)
+                    .is_some_and(|index| index >= nodes.len() as u64)
+                {
                     return Some(format!("{pointer}/node"));
                 }
             }
@@ -21468,7 +24041,9 @@ fn operand_refusal_with(package: &Value, dependencies: &BTreeMap<String, u64>) -
                                 .zip(position.get("node").and_then(Value::as_u64))
                                 .is_some_and(|(count, node)| node < *count)
                     }
-                    index => index.as_u64().is_some_and(|index| index < nodes.len() as u64),
+                    index => index
+                        .as_u64()
+                        .is_some_and(|index| index < nodes.len() as u64),
                 };
                 if !in_range {
                     return Some(format!("/semantic_graph/operand_rows/{row}/{entry}"));
@@ -21479,7 +24054,11 @@ fn operand_refusal_with(package: &Value, dependencies: &BTreeMap<String, u64>) -
     // 4. Numbering: each row by first occurrence, its entries distinct and used.
     let mut held: Vec<Vec<(&String, u64)>> = vec![Vec::new(); nodes.len()];
     for event in &events {
-        if let OperandEvent::Segment { pointer, segment, holder: Some(holder) } = event
+        if let OperandEvent::Segment {
+            pointer,
+            segment,
+            holder: Some(holder),
+        } = event
             && let Some(slot) = operand_slots::operand_slot(segment)
         {
             held[*holder].push((pointer, slot));
@@ -21516,7 +24095,10 @@ fn operand_refusal_with(package: &Value, dependencies: &BTreeMap<String, u64>) -
                 .filter_map(|(position, segment)| {
                     let slot = usize::try_from(operand_slots::operand_slot(segment)?).ok()?;
                     let target = rows[index][slot].as_u64()?;
-                    Some((position, usize::try_from(target).expect("an in-range index fits usize")))
+                    Some((
+                        position,
+                        usize::try_from(target).expect("an in-range index fits usize"),
+                    ))
                 })
                 .collect()
         })
@@ -21526,7 +24108,9 @@ fn operand_refusal_with(package: &Value, dependencies: &BTreeMap<String, u64>) -
         targets
             .iter()
             .find(|(_, target)| component[*target] == component[holder])
-            .map(|(position, _)| format!("/semantic_graph/nodes/{holder}/node_id/path/{position}/operand"))
+            .map(|(position, _)| {
+                format!("/semantic_graph/nodes/{holder}/node_id/path/{position}/operand")
+            })
     })
 }
 
@@ -21551,12 +24135,23 @@ fn is_original_node_key_position(document: &Value, pointer: &str) -> bool {
     let segments: Vec<&str> = pointer.split('/').skip(1).collect();
     let sidecar: Vec<&str> = match segments.as_slice() {
         ["positive", _, rows @ ..] => rows.to_vec(),
-        [section @ ("schema_refusals" | "reader_refusals"), case, "patch", operation, "value", inner @ ..] => {
+        [
+            section @ ("schema_refusals" | "reader_refusals"),
+            case,
+            "patch",
+            operation,
+            "value",
+            inner @ ..,
+        ] => {
             let patch = format!("/{section}/{case}/patch/{operation}/path");
             let Some(target) = document.pointer(&patch).and_then(Value::as_str) else {
                 return false;
             };
-            target.split('/').skip(1).chain(inner.iter().copied()).collect()
+            target
+                .split('/')
+                .skip(1)
+                .chain(inner.iter().copied())
+                .collect()
         }
         _ => return false,
     };
@@ -21565,7 +24160,15 @@ fn is_original_node_key_position(document: &Value, pointer: &str) -> bool {
         ["model_tuples", _, "node_key", ..]
             | ["model_unions", _, "type_handle" | "settled_key", ..]
             | ["model_unions", _, "cases", _, "member", "declaration", ..]
-            | ["model_unions", _, "cases", _, "payload", "original_type", ..]
+            | [
+                "model_unions",
+                _,
+                "cases",
+                _,
+                "payload",
+                "original_type",
+                ..
+            ]
     )
 }
 
@@ -21589,7 +24192,9 @@ fn scan_node_ids(name: &str, document: &Value) -> NodeIdScan {
         match value {
             Value::Object(members) => {
                 if is_node_id(value) {
-                    for (position, segment) in value["path"].as_array().into_iter().flatten().enumerate() {
+                    for (position, segment) in
+                        value["path"].as_array().into_iter().flatten().enumerate()
+                    {
                         if operand_slots::operand_slot(segment).is_some() {
                             scan.slots += 1;
                         } else if operand_slots::index_segment(segment).is_some() {
@@ -21605,14 +24210,30 @@ fn scan_node_ids(name: &str, document: &Value) -> NodeIdScan {
                         }
                     }
                 }
-                if members.get("semantic_graph").is_some_and(|graph| graph.get("operand_rows").is_some()) {
+                if members
+                    .get("semantic_graph")
+                    .is_some_and(|graph| graph.get("operand_rows").is_some())
+                {
                     scan.packages += 1;
-                    assert_eq!(operand_refusal(value), None, "{name}{pointer}: the published package passes the operand checks");
+                    assert_eq!(
+                        operand_refusal(value),
+                        None,
+                        "{name}{pointer}: the published package passes the operand checks"
+                    );
                 }
-                pending.extend(members.iter().map(|(key, member)| (member, format!("{pointer}/{key}"))));
+                pending.extend(
+                    members
+                        .iter()
+                        .map(|(key, member)| (member, format!("{pointer}/{key}"))),
+                );
             }
             Value::Array(items) => {
-                pending.extend(items.iter().enumerate().map(|(at, item)| (item, format!("{pointer}/{at}"))));
+                pending.extend(
+                    items
+                        .iter()
+                        .enumerate()
+                        .map(|(at, item)| (item, format!("{pointer}/{at}"))),
+                );
             }
             _ => {}
         }
@@ -21646,10 +24267,16 @@ fn tc_233_no_published_node_id_nests_an_operand_node_id() {
         );
     }
     assert!(nested.is_empty(), "{nested:#?}");
-    assert!(slots > 0 && index_segments > 0, "the published files hold operand slots and index segments");
+    assert!(
+        slots > 0 && index_segments > 0,
+        "the published files hold operand slots and index segments"
+    );
     assert!(packages > 0, "the published packages carry operand rows");
 
-    let (_, witness) = files.iter().find(|(name, _)| name == MODEL_UNION_WITNESS_FILE).expect("published");
+    let (_, witness) = files
+        .iter()
+        .find(|(name, _)| name == MODEL_UNION_WITNESS_FILE)
+        .expect("published");
     let wire = json!({"package": "example", "path": ["Nested"], "ordinal": "0"});
     // A row's `structural_node`, a payload's `node`, and a patch value that
     // writes a `structural_node`: each is a wire node id.
@@ -21660,10 +24287,13 @@ fn tc_233_no_published_node_id_nests_an_operand_node_id() {
         .position(|case| case["id"] == "MUW-S-14-settled-key-too-deep")
         .expect("MUW-S-14");
     let mut retargeted = witness.clone();
-    retargeted["schema_refusals"][patch]["patch"][0]["path"] = json!("/model_unions/1/structural_node");
+    retargeted["schema_refusals"][patch]["patch"][0]["path"] =
+        json!("/model_unions/1/structural_node");
     // Its 33 nested keys put 32 key objects inside a `path`.
     assert_eq!(
-        scan_node_ids(MODEL_UNION_WITNESS_FILE, &retargeted).nested.len(),
+        scan_node_ids(MODEL_UNION_WITNESS_FILE, &retargeted)
+            .nested
+            .len(),
         32,
         "a deep value patched onto a structural_node is reported"
     );
@@ -21681,7 +24311,9 @@ fn tc_233_no_published_node_id_nests_an_operand_node_id() {
         path.push(wire.clone());
         assert_eq!(
             scan_node_ids(MODEL_UNION_WITNESS_FILE, &injected).nested,
-            [format!("{MODEL_UNION_WITNESS_FILE}{target}/path/{position}")],
+            [format!(
+                "{MODEL_UNION_WITNESS_FILE}{target}/path/{position}"
+            )],
             "{target}"
         );
     }
@@ -21710,25 +24342,51 @@ fn tc_233_node_index_vectors_refuse_at_their_loci() {
     let vectors: Value = serde_json::from_str(NODE_INDEX_VECTORS).expect("vectors are valid JSON");
     assert_eq!(vectors["base"], "fixtures/positive-dependency-call.json");
     let schema = jsonschema::validator_for(&parsed_fixture(SCHEMA)).expect("V2 schema is valid");
-    let base: Value = serde_json::from_str(POSITIVE_DEPENDENCY_CALL).expect("fixture is valid JSON");
+    let base: Value =
+        serde_json::from_str(POSITIVE_DEPENDENCY_CALL).expect("fixture is valid JSON");
     assert!(schema.is_valid(&base));
-    assert_eq!(operand_refusal(&base), None, "the base passes the operand checks");
-    assert_eq!(base["semantic_graph"]["operand_rows"], json!([[], [], [0], [0]]));
+    assert_eq!(
+        operand_refusal(&base),
+        None,
+        "the base passes the operand checks"
+    );
+    assert_eq!(
+        base["semantic_graph"]["operand_rows"],
+        json!([[], [], [0], [0]])
+    );
     let base_nodes = base["semantic_graph"]["nodes"].as_array().unwrap();
     // FR-322-AC-395: node 3's literal type and node 2's own id have equal bytes
     // and, each resolved through its own holder's row, one key.
-    assert_eq!(base_nodes[3]["body"]["arguments"][1]["type"], base_nodes[2]["node_id"]);
+    assert_eq!(
+        base_nodes[3]["body"]["arguments"][1]["type"],
+        base_nodes[2]["node_id"]
+    );
     let viewed = operand_slots::index_view(&base);
-    assert_eq!(viewed["semantic_graph"]["nodes"][3]["body"]["arguments"][1]["type"], viewed["semantic_graph"]["nodes"][2]["node_id"]);
+    assert_eq!(
+        viewed["semantic_graph"]["nodes"][3]["body"]["arguments"][1]["type"],
+        viewed["semantic_graph"]["nodes"][2]["node_id"]
+    );
     let base_keys = published_keys(&base);
     // The direct dependency `test/predicates` the dependency positions name.
-    let library: Value = serde_json::from_str(POSITIVE_DEPENDENCY_LIBRARY).expect("fixture is valid JSON");
-    let library_nodes = operand_slots::index_view(&library)["semantic_graph"]["nodes"].as_array().unwrap().clone();
+    let library: Value =
+        serde_json::from_str(POSITIVE_DEPENDENCY_LIBRARY).expect("fixture is valid JSON");
+    let library_nodes = operand_slots::index_view(&library)["semantic_graph"]["nodes"]
+        .as_array()
+        .unwrap()
+        .clone();
     assert_eq!(library_nodes.len(), 19);
     let dependencies = BTreeMap::from([("test/predicates".to_owned(), library_nodes.len() as u64)]);
     let cases = vectors["cases"].as_array().expect("cases");
-    let ids: Vec<&str> = cases.iter().map(|case| case["id"].as_str().unwrap()).collect();
-    let expected_ids: Vec<String> = (1..=12).chain(15..=24).chain(30..=36).chain(38..=40).map(|n| format!("NI-{n:02}")).collect();
+    let ids: Vec<&str> = cases
+        .iter()
+        .map(|case| case["id"].as_str().unwrap())
+        .collect();
+    let expected_ids: Vec<String> = (1..=12)
+        .chain(15..=24)
+        .chain(30..=36)
+        .chain(38..=40)
+        .map(|n| format!("NI-{n:02}"))
+        .collect();
     assert_eq!(ids, expected_ids);
     for case in cases {
         let id = case["id"].as_str().unwrap();
@@ -21750,18 +24408,33 @@ fn tc_233_node_index_vectors_refuse_at_their_loci() {
                 // A case may supply the library under further identities.
                 let mut supplied = dependencies.clone();
                 for identity in case["supplied"].as_array().into_iter().flatten() {
-                    supplied.insert(identity.as_str().unwrap().to_owned(), library_nodes.len() as u64);
+                    supplied.insert(
+                        identity.as_str().unwrap().to_owned(),
+                        library_nodes.len() as u64,
+                    );
                 }
-                assert_eq!(operand_refusal_with(&package, &supplied).as_deref(), case["locus"].as_str(), "{id}");
+                assert_eq!(
+                    operand_refusal_with(&package, &supplied).as_deref(),
+                    case["locus"].as_str(),
+                    "{id}"
+                );
             }
             "passes_operand_checks_with_dependency_position" => {
                 assert_eq!(operand_refusal_with(&package, &dependencies), None, "{id}");
                 // The position is in range only against the supplied dependency.
-                assert_eq!(operand_refusal(&package).as_deref(), Some("/semantic_graph/operand_rows/4/0"), "{id}");
+                assert_eq!(
+                    operand_refusal(&package).as_deref(),
+                    Some("/semantic_graph/operand_rows/4/0"),
+                    "{id}"
+                );
                 let composition = &package["semantic_graph"]["nodes"][4];
                 let entry = &package["semantic_graph"]["operand_rows"][4][0];
                 assert_eq!(entry["package"], "test/predicates", "{id}");
-                assert_eq!(composition["dependencies"], json!([composition["body"]["guarantees"][0]["clause"]]), "{id}");
+                assert_eq!(
+                    composition["dependencies"],
+                    json!([composition["body"]["guarantees"][0]["clause"]]),
+                    "{id}"
+                );
                 // The clause, its slot read as an index of the dependency's
                 // graph, rebuilds to the named library node's key.
                 let mut clause = composition["body"]["guarantees"][0]["clause"].clone();
@@ -21769,8 +24442,13 @@ fn tc_233_node_index_vectors_refuse_at_their_loci() {
                 clause["path"][2] = json!({"node": entry["node"]});
                 let named = usize::try_from(case["dependency_node"].as_u64().unwrap()).unwrap();
                 let operand = usize::try_from(entry["node"].as_u64().unwrap()).unwrap();
-                let library_key = |at: usize| structural(&library_nodes[at]["node_id"], &library_nodes);
-                assert_eq!(structural(&clause, &library_nodes), library_key(named), "{id}");
+                let library_key =
+                    |at: usize| structural(&library_nodes[at]["node_id"], &library_nodes);
+                assert_eq!(
+                    structural(&clause, &library_nodes),
+                    library_key(named),
+                    "{id}"
+                );
                 // The importer's graph holds no copy of either library node.
                 let importer = viewed["semantic_graph"]["nodes"].as_array().unwrap();
                 for node in importer {
@@ -21782,7 +24460,11 @@ fn tc_233_node_index_vectors_refuse_at_their_loci() {
             "passes_operand_and_duplicate_checks" => {
                 assert_eq!(operand_refusal(&package), None, "{id}");
                 let keys = published_keys(&package);
-                assert_eq!(keys.iter().collect::<BTreeSet<_>>().len(), keys.len(), "{id}: no duplicate key");
+                assert_eq!(
+                    keys.iter().collect::<BTreeSet<_>>().len(),
+                    keys.len(),
+                    "{id}: no duplicate key"
+                );
                 let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
                 assert_eq!(nodes[4], nodes[2], "{id}: equal bytes");
                 assert_ne!(keys[4], keys[2], "{id}: different keys");
@@ -21790,8 +24472,14 @@ fn tc_233_node_index_vectors_refuse_at_their_loci() {
             "invalid_semantic_graph" => {
                 assert_eq!(operand_refusal(&package), None, "{id}");
                 let keys = published_keys(&package);
-                let duplicate = (1..keys.len()).find(|at| keys[..*at].contains(&keys[*at])).expect("a duplicate key");
-                assert_eq!(case["locus"], format!("/semantic_graph/nodes/{duplicate}/node_id"), "{id}");
+                let duplicate = (1..keys.len())
+                    .find(|at| keys[..*at].contains(&keys[*at]))
+                    .expect("a duplicate key");
+                assert_eq!(
+                    case["locus"],
+                    format!("/semantic_graph/nodes/{duplicate}/node_id"),
+                    "{id}"
+                );
             }
             "passes_operand_checks" => {
                 assert_eq!(operand_refusal(&package), None, "{id}");
@@ -21802,9 +24490,11 @@ fn tc_233_node_index_vectors_refuse_at_their_loci() {
                 }
                 // One interner, so equal keys across the two graphs are equal ids.
                 let mut interner = KeyInterner::default();
-                let before = interner.graph_keys(viewed["semantic_graph"]["nodes"].as_array().unwrap());
+                let before =
+                    interner.graph_keys(viewed["semantic_graph"]["nodes"].as_array().unwrap());
                 let after_view = operand_slots::index_view(&package);
-                let after = interner.graph_keys(after_view["semantic_graph"]["nodes"].as_array().unwrap());
+                let after =
+                    interner.graph_keys(after_view["semantic_graph"]["nodes"].as_array().unwrap());
                 for (old, key) in before.iter().enumerate() {
                     assert_eq!(*key, after[old + 1], "{id}: node {old} keeps its key");
                 }
@@ -21824,36 +24514,69 @@ fn tc_233_node_index_vectors_refuse_at_their_loci() {
 fn tc_233_a_component_clause_over_an_importer_operand_resolves_by_key() {
     let vectors: Value = serde_json::from_str(NODE_INDEX_VECTORS).expect("vectors are valid JSON");
     let schema = jsonschema::validator_for(&parsed_fixture(SCHEMA)).expect("V2 schema is valid");
-    let library: Value = serde_json::from_str(POSITIVE_DEPENDENCY_LIBRARY).expect("fixture is valid JSON");
+    let library: Value =
+        serde_json::from_str(POSITIVE_DEPENDENCY_LIBRARY).expect("fixture is valid JSON");
     // The library with a temporal clause node over its Integer node 0.
-    let mut library_nodes = operand_slots::index_view(&library)["semantic_graph"]["nodes"].as_array().unwrap().clone();
+    let mut library_nodes = operand_slots::index_view(&library)["semantic_graph"]["nodes"]
+        .as_array()
+        .unwrap()
+        .clone();
     let path = |operand: Value| json!(["temporal", "temporal_clause", operand]);
-    library_nodes.push(json!({"node_tag": "temporal", "semantic_form": "temporal_clause",
-        "node_id": {"package": "test/predicates", "path": path(json!({"node": 0})), "ordinal": 0}}));
+    library_nodes.push(
+        json!({"node_tag": "temporal", "semantic_form": "temporal_clause",
+        "node_id": {"package": "test/predicates", "path": path(json!({"node": 0})), "ordinal": 0}}),
+    );
     let clause_at = library_nodes.len() - 1;
     // NI-30's composition, its clause that library clause, named through the
     // importer's own Integer node (graph index 0).
-    let mut package: Value = serde_json::from_str(POSITIVE_DEPENDENCY_CALL).expect("fixture is valid JSON");
-    let ni30 = vectors["cases"].as_array().unwrap().iter().find(|case| case["id"] == "NI-30").unwrap();
+    let mut package: Value =
+        serde_json::from_str(POSITIVE_DEPENDENCY_CALL).expect("fixture is valid JSON");
+    let ni30 = vectors["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|case| case["id"] == "NI-30")
+        .unwrap();
     for operation in ni30["patch"].as_array().unwrap() {
         apply_json_patch(&mut package, operation);
     }
-    let clause = json!({"package": "test/predicates", "path": path(json!({"operand": 0})), "ordinal": 0});
+    let clause =
+        json!({"package": "test/predicates", "path": path(json!({"operand": 0})), "ordinal": 0});
     package["semantic_graph"]["nodes"][4]["body"]["guarantees"][0]["clause"] = clause.clone();
     package["semantic_graph"]["nodes"][4]["dependencies"] = json!([clause]);
     package["semantic_graph"]["operand_rows"][4] = json!([0]);
-    assert!(schema.is_valid(&package), "the package passes the V2 schema");
+    assert!(
+        schema.is_valid(&package),
+        "the package passes the V2 schema"
+    );
     let dependencies = BTreeMap::from([("test/predicates".to_owned(), library_nodes.len() as u64)]);
-    assert_eq!(operand_refusal_with(&package, &dependencies), None, "the operand checks admit it");
+    assert_eq!(
+        operand_refusal_with(&package, &dependencies),
+        None,
+        "the operand checks admit it"
+    );
     // Rebuilt through the composition's row, the clause has the key of the
     // library's clause node, which is a temporal clause: no missing-name.
-    let importer = operand_slots::index_view(&package)["semantic_graph"]["nodes"].as_array().unwrap().clone();
+    let importer = operand_slots::index_view(&package)["semantic_graph"]["nodes"]
+        .as_array()
+        .unwrap()
+        .clone();
     let rebuilt = structural(&importer[4]["body"]["guarantees"][0]["clause"], &importer);
-    assert_eq!(rebuilt, structural(&library_nodes[clause_at]["node_id"], &library_nodes));
+    assert_eq!(
+        rebuilt,
+        structural(&library_nodes[clause_at]["node_id"], &library_nodes)
+    );
     assert_eq!(library_nodes[clause_at]["semantic_form"], "temporal_clause");
     // The importer holds the operand, not the clause.
-    assert_eq!(structural(&importer[0]["node_id"], &importer), structural(&library_nodes[0]["node_id"], &library_nodes));
-    assert!(importer.iter().all(|node| structural(&node["node_id"], &importer) != rebuilt));
+    assert_eq!(
+        structural(&importer[0]["node_id"], &importer),
+        structural(&library_nodes[0]["node_id"], &library_nodes)
+    );
+    assert!(
+        importer
+            .iter()
+            .all(|node| structural(&node["node_id"], &importer) != rebuilt)
+    );
 }
 
 /// FR-322-AC-281 (TC-233 `NI-13`): a chain of derived nodes, each naming its
@@ -21870,7 +24593,9 @@ fn tc_233_a_deep_chain_has_linear_wire_and_fixed_depth() {
         while let Some((value, at)) = pending.pop() {
             deepest = deepest.max(at);
             match value {
-                Value::Object(members) => pending.extend(members.values().map(|member| (member, at + 1))),
+                Value::Object(members) => {
+                    pending.extend(members.values().map(|member| (member, at + 1)))
+                }
                 Value::Array(items) => pending.extend(items.iter().map(|item| (item, at + 1))),
                 _ => {}
             }
@@ -21878,8 +24603,10 @@ fn tc_233_a_deep_chain_has_linear_wire_and_fixed_depth() {
         deepest
     }
     let chain = |length: usize| {
-        let mut nodes = vec![json!({"node_tag": "scalar_type", "semantic_form": "integer",
-            "node_id": {"package": "example", "path": ["scalar_type", "integer"], "ordinal": 0}})];
+        let mut nodes = vec![
+            json!({"node_tag": "scalar_type", "semantic_form": "integer",
+            "node_id": {"package": "example", "path": ["scalar_type", "integer"], "ordinal": 0}}),
+        ];
         let mut rows = vec![json!([])];
         for previous in 0..length {
             nodes.push(json!({"node_tag": "expression", "semantic_form": "application",
@@ -21893,19 +24620,35 @@ fn tc_233_a_deep_chain_has_linear_wire_and_fixed_depth() {
     let short = chain(100);
     let long = chain(100_000);
     let text = serde_json::to_string(&long).expect("serializes");
-    let reparsed: Value = serde_json::from_str(&text).expect("parses under the default nesting limit of 128");
-    assert_eq!(depth(&reparsed), depth(&short), "the nesting depth does not grow with the chain");
+    let reparsed: Value =
+        serde_json::from_str(&text).expect("parses under the default nesting limit of 128");
+    assert_eq!(
+        depth(&reparsed),
+        depth(&short),
+        "the nesting depth does not grow with the chain"
+    );
     let nodes = long["semantic_graph"]["nodes"].as_array().unwrap();
     for node in nodes {
         let bytes = serde_json::to_string(&node["node_id"]).unwrap().len();
         assert!(bytes <= 200, "a node id of {bytes} bytes");
     }
-    assert!(nodes[2..].iter().all(|node| *node == nodes[1]), "every chain node has the same bytes");
-    assert_eq!(operand_refusal(&long), None, "the operand checks admit the chain");
+    assert!(
+        nodes[2..].iter().all(|node| *node == nodes[1]),
+        "every chain node has the same bytes"
+    );
+    assert_eq!(
+        operand_refusal(&long),
+        None,
+        "the operand checks admit the chain"
+    );
     let viewed = operand_slots::index_view(&long);
     let mut interner = KeyInterner::default();
     let keys = interner.graph_keys(viewed["semantic_graph"]["nodes"].as_array().unwrap());
-    assert_eq!(keys.iter().collect::<BTreeSet<_>>().len(), 100_001, "every rebuilt key is distinct");
+    assert_eq!(
+        keys.iter().collect::<BTreeSet<_>>().len(),
+        100_001,
+        "every rebuilt key is distinct"
+    );
     let mut operands = BTreeMap::new();
     for (shape, id) in &interner.ids {
         operands.insert(*id, shape.1.last().cloned());
@@ -21939,7 +24682,9 @@ fn tc_233_a_reordered_graph_keeps_every_structural_key() {
                     members.insert("node".to_owned(), json!(new_index[old]));
                     return;
                 }
-                members.values_mut().for_each(|member| rewrite(member, new_index));
+                members
+                    .values_mut()
+                    .for_each(|member| rewrite(member, new_index));
             }
             Value::Array(items) => items.iter_mut().for_each(|item| rewrite(item, new_index)),
             _ => {}
@@ -21953,8 +24698,12 @@ fn tc_233_a_reordered_graph_keeps_every_structural_key() {
         }
         let mut candidate = package.clone();
         rewrite(&mut candidate, &new_index);
-        let nodes = candidate["semantic_graph"]["nodes"].as_array().unwrap().clone();
-        candidate["semantic_graph"]["nodes"] = order.iter().map(|old| nodes[*old].clone()).collect();
+        let nodes = candidate["semantic_graph"]["nodes"]
+            .as_array()
+            .unwrap()
+            .clone();
+        candidate["semantic_graph"]["nodes"] =
+            order.iter().map(|old| nodes[*old].clone()).collect();
         (candidate, new_index)
     }
     let catalog = parsed_fixture(OPERATION_CATALOG);
@@ -21966,7 +24715,12 @@ fn tc_233_a_reordered_graph_keeps_every_structural_key() {
             .into_iter()
             .flatten()
             .filter(|entry| entry["identity"] == library["name"])
-            .map(|entry| (entry["identity"].as_str().unwrap().to_owned(), library.clone()))
+            .map(|entry| {
+                (
+                    entry["identity"].as_str().unwrap().to_owned(),
+                    library.clone(),
+                )
+            })
             .collect();
         read_package_semantics_with(package, &catalog, &supplied)
     };
@@ -21974,8 +24728,14 @@ fn tc_233_a_reordered_graph_keeps_every_structural_key() {
     let mut read = 0;
     let mut fixtures = Vec::new();
     for (name, package) in published_positive_packages() {
-        let nodes = package["semantic_graph"]["nodes"].as_array().unwrap().clone();
-        if nodes.iter().any(|node| node.get("recursion_group").is_some()) {
+        let nodes = package["semantic_graph"]["nodes"]
+            .as_array()
+            .unwrap()
+            .clone();
+        if nodes
+            .iter()
+            .any(|node| node.get("recursion_group").is_some())
+        {
             continue;
         }
         // Timed joins use their dedicated oracles (TC-367), outside this
@@ -21986,7 +24746,12 @@ fn tc_233_a_reordered_graph_keeps_every_structural_key() {
         // That control admits published, reversed and structurally sorted
         // records, remapping paired rows and local document-held indexes
         // while retaining original node bytes, structural keys and model.
-        if matches!(name.as_str(), "positive-timed-clause-nodes.json" | "positive-timed-slot-nodes.json" | "positive-guard-families.json") {
+        if matches!(
+            name.as_str(),
+            "positive-timed-clause-nodes.json"
+                | "positive-timed-slot-nodes.json"
+                | "positive-guard-families.json"
+        ) {
             continue;
         }
         fixtures.push(name.clone());
@@ -21994,18 +24759,30 @@ fn tc_233_a_reordered_graph_keeps_every_structural_key() {
         let count = nodes.len();
         let keys = structural(&json!(nodes), &nodes);
         let mut sorted: Vec<usize> = (0..count).collect();
-        sorted.sort_by(|left, right| node_id_order(&keys[*left]["node_id"], &keys[*right]["node_id"]));
+        sorted.sort_by(|left, right| {
+            node_id_order(&keys[*left]["node_id"], &keys[*right]["node_id"])
+        });
         let reversed: Vec<usize> = (0..count).rev().collect();
         for (label, order) in [("reversed", reversed), ("sorted", sorted)] {
             let (candidate, new_index) = reordered(&package, &order);
             let candidate_nodes = candidate["semantic_graph"]["nodes"].as_array().unwrap();
-            assert_eq!(node_index_refusal(&candidate), None, "{name} {label}: the index checks admit it");
-            assert_eq!(read_with(&candidate), Ok(()), "{name} {label}: the full reader admits it");
+            assert_eq!(
+                node_index_refusal(&candidate),
+                None,
+                "{name} {label}: the index checks admit it"
+            );
+            assert_eq!(
+                read_with(&candidate),
+                Ok(()),
+                "{name} {label}: the full reader admits it"
+            );
             if label == "reversed" {
                 forward += own_path_edges(candidate_nodes)
                     .iter()
                     .enumerate()
-                    .flat_map(|(holder, targets)| targets.iter().map(move |(_, target)| (holder, *target)))
+                    .flat_map(|(holder, targets)| {
+                        targets.iter().map(move |(_, target)| (holder, *target))
+                    })
                     .filter(|(holder, target)| target > holder)
                     .count();
             }
@@ -22013,13 +24790,20 @@ fn tc_233_a_reordered_graph_keeps_every_structural_key() {
             let before = interner.graph_keys(&nodes);
             let after = interner.graph_keys(candidate_nodes);
             for old in 0..count {
-                assert_eq!(before[old], after[new_index[old]], "{name} {label}: node {old} keeps its structural key");
+                assert_eq!(
+                    before[old], after[new_index[old]],
+                    "{name} {label}: node {old} keeps its structural key"
+                );
             }
             // FR-322 "Locality": written back in slot form, the reorder changes
             // the operand rows and no node's bytes.
             let published = operand_slots::slot_view(&package);
             let written = operand_slots::slot_view(&candidate);
-            assert_eq!(operand_refusal(&written), None, "{name} {label}: the published form passes the operand checks");
+            assert_eq!(
+                operand_refusal(&written),
+                None,
+                "{name} {label}: the published form passes the operand checks"
+            );
             for old in 0..count {
                 assert_eq!(
                     written["semantic_graph"]["nodes"][new_index[old]],
@@ -22028,22 +24812,35 @@ fn tc_233_a_reordered_graph_keeps_every_structural_key() {
                 );
             }
             if order.iter().enumerate().any(|(new, old)| new != *old) {
-                assert_ne!(candidate, package, "{name} {label}: the reorder is a structurally unequal package");
+                assert_ne!(
+                    candidate, package,
+                    "{name} {label}: the reorder is a structurally unequal package"
+                );
             }
             read += 1;
         }
     }
     assert!(read >= 2, "the reader ran on reordered packages");
-    assert!(forward > 0, "some reversed index segment names a later node");
+    assert!(
+        forward > 0,
+        "some reversed index segment names a later node"
+    );
     for required in [
         "positive-dependency-call.json",
         "positive-model-tuple-union.json",
         "positive-tick-timed-model-nodes.json",
         "positive-timed-model-nodes.json",
     ] {
-        assert!(fixtures.iter().any(|name| name == required), "{required} is reordered and read");
+        assert!(
+            fixtures.iter().any(|name| name == required),
+            "{required} is reordered and read"
+        );
     }
-    assert_eq!(fixtures.len(), 13, "all generic-reader positives; the three exact timed fixtures use their dedicated controls");
+    assert_eq!(
+        fixtures.len(),
+        13,
+        "all generic-reader positives; the three exact timed fixtures use their dedicated controls"
+    );
 }
 
 /// FR-322-AC-282 (TC-233 `NI-14`): an index segment resolves against the graph
@@ -22070,25 +24867,36 @@ fn tc_233_an_imported_node_id_resolves_against_the_importer_graph() {
                     members.insert("node".to_owned(), json!(count - 1 - old));
                     return;
                 }
-                members.values_mut().for_each(|member| rewrite(member, count));
+                members
+                    .values_mut()
+                    .for_each(|member| rewrite(member, count));
             }
             Value::Array(items) => items.iter_mut().for_each(|item| rewrite(item, count)),
             _ => {}
         }
     }
     rewrite(&mut reversed, count);
-    reversed["semantic_graph"]["nodes"].as_array_mut().unwrap().reverse();
+    reversed["semantic_graph"]["nodes"]
+        .as_array_mut()
+        .unwrap()
+        .reverse();
     let reversed_nodes = reversed["semantic_graph"]["nodes"].as_array().unwrap();
     let at = node_index_where(&reversed, |node| node["semantic_form"] == "integer_range");
     let copied = reversed_nodes[at]["node_id"].clone();
-    assert_eq!(copied["package"], "test/predicates", "the id names the node's owner");
+    assert_eq!(
+        copied["package"], "test/predicates",
+        "the id names the node's owner"
+    );
     assert_eq!(copied["path"][3], json!({"node": 3}));
     // A request-style document about the importer resolves against its graph.
     let document = json!({"package": reversed["name"], "item": {"node": copied}});
     let rebuilt = structural(&document["item"]["node"], reversed_nodes);
     let library_nodes = library["semantic_graph"]["nodes"].as_array().unwrap();
     let library_at = node_index_where(&library, |node| node["semantic_form"] == "integer_range");
-    assert_eq!(rebuilt, structural(&library_nodes[library_at]["node_id"], library_nodes));
+    assert_eq!(
+        rebuilt,
+        structural(&library_nodes[library_at]["node_id"], library_nodes)
+    );
     // Resolved by the id's `package` (the library's graph), index 3 is the node itself.
     assert_eq!(library_at, 3);
 }
@@ -22129,10 +24937,12 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
     let selected_operation = schema_for_def(&schema, "SelectedOperationWitness");
     let candidate = schema_for_def(&schema, "DispatchCandidate");
     let probabilistic_claim = schema_for_def(&schema, "ProbabilisticClaimDeclaration");
-    assert!(schema["$defs"]["ClaimNode"]["allOf"][1]["properties"]["semantic_form"]["enum"]
-        .as_array()
-        .unwrap()
-        .contains(&json!("probabilistic_claim")));
+    assert!(
+        schema["$defs"]["ClaimNode"]["allOf"][1]["properties"]["semantic_form"]["enum"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("probabilistic_claim"))
+    );
     let effective_id = schema_for_def(&schema, "EffectiveId");
     let carrier = schema_for_def(&schema, "CheckedTermData");
     let structural_identity = parsed_fixture(STRUCTURAL_IDENTITY_SCHEMA);
@@ -22288,7 +25098,10 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
     // PL-01-root and PL-02-child: two terms of one slot at one application
     // occurrence (FR-322-AC-291).
     let shared_terms = [by_id("PL-01-root"), by_id("PL-02-child")];
-    assert_eq!(shared_terms[0]["application"], shared_terms[1]["application"]);
+    assert_eq!(
+        shared_terms[0]["application"],
+        shared_terms[1]["application"]
+    );
     assert_eq!(shared_terms[0]["occurrence"], shared_terms[1]["occurrence"]);
     assert_ne!(
         shared_terms[0]["term_ordinal"],
@@ -22322,9 +25135,8 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
             row["id"]
         );
     }
-    let site = |id: &str| {
-        location_rows.iter().find(|row| row["id"] == id).unwrap()["location"].clone()
-    };
+    let site =
+        |id: &str| location_rows.iter().find(|row| row["id"] == id).unwrap()["location"].clone();
     assert_eq!(site("PL-01-root")["origin"], site("PL-02-child")["origin"]);
     assert_eq!(site("PL-01-root")["path"], json!([]));
     assert_eq!(site("PL-02-child")["path"], json!([2, 0]));
@@ -22413,8 +25225,7 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
             "{id} carries a typed selected-operation witness"
         );
         assert_eq!(
-            wire["operation"]["declaring"]["path"][0],
-            "model",
+            wire["operation"]["declaring"]["path"][0], "model",
             "{id} uses an eligible model declaring node (FR-322-AC-25)"
         );
         assert!(wire["operation"]["operation"].is_string());
@@ -22443,7 +25254,11 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
         wire.as_object_mut().unwrap().remove("id");
         wire.as_object_mut().unwrap().remove("display_name");
         wire.as_object_mut().unwrap().remove("source_span");
-        let resolved_node = wire.as_object_mut().unwrap().remove("resolved_node").unwrap();
+        let resolved_node = wire
+            .as_object_mut()
+            .unwrap()
+            .remove("resolved_node")
+            .unwrap();
         assert!(
             probabilistic_claim.is_valid(&wire),
             "{id} is a valid probabilistic claim identity"
@@ -22452,20 +25267,30 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
         assert_eq!(resolved_node["node_id"], wire["declaration"]);
         assert_eq!(resolved_node["node_tag"], "claim");
         assert_eq!(resolved_node["semantic_form"], "probabilistic_claim");
-        assert!(resolved_node["occurrences"].as_array().unwrap().contains(&wire["occurrence"]));
+        assert!(
+            resolved_node["occurrences"]
+                .as_array()
+                .unwrap()
+                .contains(&wire["occurrence"])
+        );
     }
     assert_eq!(
-        probabilistic_rows[0]["display_name"], probabilistic_rows[1]["display_name"]
+        probabilistic_rows[0]["display_name"],
+        probabilistic_rows[1]["display_name"]
     );
     assert_eq!(
-        probabilistic_rows[0]["source_span"], probabilistic_rows[1]["source_span"]
+        probabilistic_rows[0]["source_span"],
+        probabilistic_rows[1]["source_span"]
     );
     assert_ne!(
         probabilistic_rows[0]["declaration"], probabilistic_rows[1]["declaration"],
         "same display name and source span retain separate declaration identities"
     );
     let claim_order = &vectors["probabilistic_claim_order"];
-    assert_eq!(claim_order["identity_key"], json!(["declaration", "occurrence"]));
+    assert_eq!(
+        claim_order["identity_key"],
+        json!(["declaration", "occurrence"])
+    );
     assert_eq!(claim_order["must_remain_distinct"], true);
     let claim_node_key = |node: &Value| {
         (
@@ -22480,8 +25305,7 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
         )
     };
     assert!(probabilistic_rows.windows(2).all(|pair| {
-        claim_node_key(&pair[0]["declaration"])
-            <= claim_node_key(&pair[1]["declaration"])
+        claim_node_key(&pair[0]["declaration"]) <= claim_node_key(&pair[1]["declaration"])
     }));
     let rows_without_case_ids = |name: &str| {
         vectors["positive"][name]
@@ -22707,17 +25531,25 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
             id if id.starts_with("PL-R3-") => {
                 let rows = value.as_array().unwrap();
                 for row in rows {
-                    assert!(location.is_valid(row), "{id}: a leaf row stays structurally valid");
+                    assert!(
+                        location.is_valid(row),
+                        "{id}: a leaf row stays structurally valid"
+                    );
                 }
                 let nodes = case["graph"]["nodes"].as_array().unwrap();
                 let node_schema = schema_for_def(&schema, "SemanticNode");
                 for node in nodes {
-                    assert!(node_schema.is_valid(node), "{id}: graph node meets SemanticNode");
+                    assert!(
+                        node_schema.is_valid(node),
+                        "{id}: graph node meets SemanticNode"
+                    );
                 }
                 // The vector isolates the leaf rule: every row names a node of the graph.
                 for row in rows {
                     assert!(
-                        nodes.iter().any(|node| node["node_id"] == row["application"]),
+                        nodes
+                            .iter()
+                            .any(|node| node["node_id"] == row["application"]),
                         "{id}: the row names an admitted node, not an absent or foreign one"
                     );
                 }
@@ -22742,7 +25574,8 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
                 // no other expression form is asserted here, they stay under FR-322-AC-291.
                 let form_node = |tag: &str, form: &str, row: &Value| {
                     let mut named = row.clone();
-                    named["application"] = json!({"package": "example", "path": [tag, form, "x"], "ordinal": 0});
+                    named["application"] =
+                        json!({"package": "example", "path": [tag, form, "x"], "ordinal": 0});
                     let node = json!({"node_id": named["application"], "node_tag": tag, "semantic_form": form});
                     decide_protocol_locations(&[node], &[named])
                 };
@@ -22751,11 +25584,16 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
                     "invalid-value".to_owned(),
                     "/checked_term_data/protocol_locations/0/application".to_owned(),
                 ));
-                for form in schema["$defs"]["ValueNode"]["allOf"][1]["properties"]["semantic_form"]["enum"]
+                for form in schema["$defs"]["ValueNode"]["allOf"][1]["properties"]["semantic_form"]
+                    ["enum"]
                     .as_array()
                     .unwrap()
                 {
-                    assert_eq!(form_node("value", form.as_str().unwrap(), &rows[0]), leaf_refusal, "value/{form}");
+                    assert_eq!(
+                        form_node("value", form.as_str().unwrap(), &rows[0]),
+                        leaf_refusal,
+                        "value/{form}"
+                    );
                 }
                 assert_eq!(form_node("expression", "reference", &rows[0]), leaf_refusal);
             }
@@ -22813,12 +25651,14 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
                 );
             }
             "DT-R7-candidate-operation-witness-mismatch" => {
-                assert!(dispatch.is_valid(value), "mismatch remains structurally valid");
-                assert!(selected_operation.is_valid(
-                    &value["candidates"][0]["selected_operation"]
-                ));
+                assert!(
+                    dispatch.is_valid(value),
+                    "mismatch remains structurally valid"
+                );
+                assert!(selected_operation.is_valid(&value["candidates"][0]["selected_operation"]));
                 assert_ne!(
-                    value["operation"], value["candidates"][0]["selected_operation"]
+                    value["operation"],
+                    value["candidates"][0]["selected_operation"]
                 );
                 assert_eq!(case["expected_code"], "invalid_package");
                 assert_eq!(case["expected_cause"], "invalid-value");
@@ -22828,17 +25668,21 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
                 );
             }
             id if id.starts_with("PC-R") => {
-                let rows = value.as_array().map(Vec::as_slice).unwrap_or_else(|| {
-                    std::slice::from_ref(value)
-                });
-                assert!(rows.iter().all(|row| {
-                    let mut wire = row.clone();
-                    for key in ["id", "display_name", "source_span", "resolved_node"] {
-                        wire.as_object_mut().unwrap().remove(key);
-                    }
-                    probabilistic_claim.is_valid(&wire)
-                }),
-                    "{} is a schema-valid semantic refusal", case["id"]);
+                let rows = value
+                    .as_array()
+                    .map(Vec::as_slice)
+                    .unwrap_or_else(|| std::slice::from_ref(value));
+                assert!(
+                    rows.iter().all(|row| {
+                        let mut wire = row.clone();
+                        for key in ["id", "display_name", "source_span", "resolved_node"] {
+                            wire.as_object_mut().unwrap().remove(key);
+                        }
+                        probabilistic_claim.is_valid(&wire)
+                    }),
+                    "{} is a schema-valid semantic refusal",
+                    case["id"]
+                );
                 assert_eq!(case["expected_code"], "invalid_package");
                 assert_eq!(case["checked_claim_context"]["package"], "example");
                 match id {
@@ -22859,8 +25703,18 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
                         assert_ne!(rows[0]["occurrence"], rows[1]["occurrence"]);
                         let occurrences =
                             &case["checked_claim_context"]["declarations"][0]["occurrences"];
-                        assert!(occurrences.as_array().unwrap().contains(&rows[0]["occurrence"]));
-                        assert!(occurrences.as_array().unwrap().contains(&rows[1]["occurrence"]));
+                        assert!(
+                            occurrences
+                                .as_array()
+                                .unwrap()
+                                .contains(&rows[0]["occurrence"])
+                        );
+                        assert!(
+                            occurrences
+                                .as_array()
+                                .unwrap()
+                                .contains(&rows[1]["occurrence"])
+                        );
                         assert_eq!(case["expected_cause"], "conflicting-definition");
                     }
                     "PC-R5-duplicate-identity-key" => {
@@ -22879,10 +25733,7 @@ fn tc_233_checked_term_data_vectors_cover_the_shared_carrier() {
                             "the refusal vector reverses structural declaration order"
                         );
                         assert_eq!(case["expected_cause"], "invalid-semantic-graph");
-                        assert_eq!(
-                            case["locus"],
-                            "/checked_term_data/probabilistic_claims/1"
-                        );
+                        assert_eq!(case["locus"], "/checked_term_data/probabilistic_claims/1");
                     }
                     other => panic!("unknown probabilistic claim refusal {other}"),
                 }
@@ -23215,7 +26066,11 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
     let vectors = parsed_fixture(QUANTITY_CARRIER_VECTORS);
     let nodes = vectors["nodes"].as_object().unwrap();
     let keys: Vec<&String> = nodes.keys().collect();
-    let index = |key: &str| keys.iter().position(|k| k.as_str() == key).unwrap_or_else(|| panic!("node {key} resolves"));
+    let index = |key: &str| {
+        keys.iter()
+            .position(|k| k.as_str() == key)
+            .unwrap_or_else(|| panic!("node {key} resolves"))
+    };
     let resolve_path = |path: &Value| -> Value {
         Value::Array(
             path.as_array()
@@ -23228,30 +26083,59 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
                 .collect(),
         )
     };
-    let id_of = |key: &str| {
-        json!({"package": "example", "path": resolve_path(&nodes[key]["path"]), "ordinal": 0})
-    };
+    let id_of = |key: &str| json!({"package": "example", "path": resolve_path(&nodes[key]["path"]), "ordinal": 0});
     let scalar = schema_for_def(&root, "ScalarTypeNode");
     let enumerated = root["$defs"]["ScalarTypeNode"].to_string();
-    assert!(enumerated.contains("\"carried_quantity\""), "the schema enumerates the form");
+    assert!(
+        enumerated.contains("\"carried_quantity\""),
+        "the schema enumerates the form"
+    );
     for (key, node) in nodes {
         if node["form"] != "carried_quantity" {
             continue;
         }
-        let (unit, carrier, rounding) =
-            (node["unit"].as_str().unwrap(), node["carrier"].as_str().unwrap(), node["rounding"].as_str().unwrap());
+        let (unit, carrier, rounding) = (
+            node["unit"].as_str().unwrap(),
+            node["carrier"].as_str().unwrap(),
+            node["rounding"].as_str().unwrap(),
+        );
         let path = node["path"].as_array().unwrap();
-        assert_eq!(path[..2], [json!("scalar_type"), json!("carried_quantity")], "{key}");
-        assert_eq!(path[2], json!({"node": unit}), "{key}: the unit is the third segment");
-        assert_eq!(path[3], json!({"node": carrier}), "{key}: the carrier is the fourth segment");
+        assert_eq!(
+            path[..2],
+            [json!("scalar_type"), json!("carried_quantity")],
+            "{key}"
+        );
+        assert_eq!(
+            path[2],
+            json!({"node": unit}),
+            "{key}: the unit is the third segment"
+        );
+        assert_eq!(
+            path[3],
+            json!({"node": carrier}),
+            "{key}: the carrier is the fourth segment"
+        );
         assert_eq!(path[4], json!("rounding"), "{key}");
         assert_eq!(path[6], json!(rounding), "{key}: the path ends in the mode");
         let members = node["body"]["members"].as_array().unwrap();
-        let names: Vec<&str> = members.iter().map(|m| m["name"].as_str().unwrap()).collect();
-        assert_eq!(names, ["unit", "carrier", "rounding"], "{key}: the body members in order");
-        assert_eq!(members[2]["value"]["value"], json!(rounding), "{key}: the literal is the mode");
+        let names: Vec<&str> = members
+            .iter()
+            .map(|m| m["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(
+            names,
+            ["unit", "carrier", "rounding"],
+            "{key}: the body members in order"
+        );
+        assert_eq!(
+            members[2]["value"]["value"],
+            json!(rounding),
+            "{key}: the literal is the mode"
+        );
         let resolve_ref = |value: &Value| match value.get("target") {
-            Some(target) => json!({"term": "reference", "target": id_of(target["node"].as_str().unwrap())}),
+            Some(target) => {
+                json!({"term": "reference", "target": id_of(target["node"].as_str().unwrap())})
+            }
             None => json!({
                 "term": "literal",
                 "type": id_of(value["type"]["node"].as_str().unwrap()),
@@ -23276,12 +26160,23 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
                 })).collect::<Vec<_>>()
             }
         });
-        assert!(scalar.is_valid(&wire), "{key}: the node meets the closed ScalarTypeNode schema");
+        assert!(
+            scalar.is_valid(&wire),
+            "{key}: the node meets the closed ScalarTypeNode schema"
+        );
     }
     // Wire cases: ids, referenced nodes and mode pairs.
-    let wire_ids: Vec<&str> = vectors["wire"].as_array().unwrap().iter().map(|c| c["id"].as_str().unwrap()).collect();
+    let wire_ids: Vec<&str> = vectors["wire"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["id"].as_str().unwrap())
+        .collect();
     let expected_wire: Vec<String> = (1..=19).map(|n| format!("CQ-W{n:02}")).collect();
-    assert_eq!(wire_ids, expected_wire.iter().map(String::as_str).collect::<Vec<_>>());
+    assert_eq!(
+        wire_ids,
+        expected_wire.iter().map(String::as_str).collect::<Vec<_>>()
+    );
     for case in vectors["wire"].as_array().unwrap() {
         let id = case["id"].as_str().unwrap();
         if let Some(node) = case.get("node") {
@@ -23290,10 +26185,18 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
             let carrier = &nodes[carried["carrier"].as_str().unwrap()];
             let well_formed = carried["form"] == "carried_quantity"
                 && nodes[carried["unit"].as_str().unwrap()]["form"] == "unit"
-                && matches!(carrier["form"].as_str().unwrap(), "integer_range" | "decimal_range" | "rational_range")
-                && (carrier["form"] != "decimal_range" || carrier["rounding"] == carried["rounding"])
+                && matches!(
+                    carrier["form"].as_str().unwrap(),
+                    "integer_range" | "decimal_range" | "rational_range"
+                )
+                && (carrier["form"] != "decimal_range"
+                    || carrier["rounding"] == carried["rounding"])
                 && (carrier["form"] != "rational_range" || carried_rounding_is_exact(carried));
-            assert_eq!(well_formed, case["expected"] == "admitted", "{id}: the shape decides admission");
+            assert_eq!(
+                well_formed,
+                case["expected"] == "admitted",
+                "{id}: the shape decides admission"
+            );
         }
         if let Some(app) = case.get("application") {
             let result = &nodes[app["result_type"].as_str().unwrap()];
@@ -23302,7 +26205,8 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
                     Some(inner) => nodes[inner.as_str().unwrap()]["dimension"].clone(),
                     None => nodes[unit]["dimension"].clone(),
                 };
-                let same = dimension(app["operand_types"][0].as_str().unwrap()) == dimension(app["result_type"].as_str().unwrap());
+                let same = dimension(app["operand_types"][0].as_str().unwrap())
+                    == dimension(app["result_type"].as_str().unwrap());
                 let mode = app["mode"].get("value").cloned().unwrap_or(Value::Null);
                 let agrees = mode == result["rounding"];
                 let outcome = match (same, agrees) {
@@ -23317,9 +26221,17 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
         }
     }
     // Evaluation cases: exact arithmetic decides completed and refused outcomes.
-    let eval_ids: Vec<&str> = vectors["evaluation"].as_array().unwrap().iter().map(|c| c["id"].as_str().unwrap()).collect();
+    let eval_ids: Vec<&str> = vectors["evaluation"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["id"].as_str().unwrap())
+        .collect();
     let expected_eval: Vec<String> = (1..=26).map(|n| format!("CQ-E{n:02}")).collect();
-    assert_eq!(eval_ids, expected_eval.iter().map(String::as_str).collect::<Vec<_>>());
+    assert_eq!(
+        eval_ids,
+        expected_eval.iter().map(String::as_str).collect::<Vec<_>>()
+    );
     let fraction = |text: &str| -> (BigInt, BigInt) {
         let (n, d) = text.split_once('/').unwrap_or((text, "1"));
         (n.parse().unwrap(), d.parse().unwrap())
@@ -23327,12 +26239,20 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
     for case in vectors["evaluation"].as_array().unwrap() {
         let id = case["id"].as_str().unwrap();
         let mode = case["mode"].as_str().unwrap();
-        assert_eq!(mode == "exact", carried_rounding_is_exact(&nodes[case["target"].as_str().unwrap()]), "{id}: the mode is the target's");
+        assert_eq!(
+            mode == "exact",
+            carried_rounding_is_exact(&nodes[case["target"].as_str().unwrap()]),
+            "{id}: the mode is the target's"
+        );
         let expected = &case["expected"];
         let carried = &nodes[case["target"].as_str().unwrap()];
         let carrier = &nodes[carried["carrier"].as_str().unwrap()];
         let (mn, md) = fraction(case["source"]["magnitude"].as_str().unwrap());
-        let (un, ud) = fraction(vectors["units"][case["source"]["unit"].as_str().unwrap()].as_str().unwrap());
+        let (un, ud) = fraction(
+            vectors["units"][case["source"]["unit"].as_str().unwrap()]
+                .as_str()
+                .unwrap(),
+        );
         // value = mag * unit_scale as num/den; scale 10^t for a decimal carrier.
         let (num, den) = (mn * un, md * ud);
         if carrier["form"] == "rational_range" {
@@ -23366,7 +26286,10 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
         }
         let (t, lo, hi): (u32, BigInt, BigInt) = if carrier["form"] == "decimal_range" {
             if carrier["scale_max"].as_u64().unwrap() > 1000 {
-                assert_eq!(expected["disposition"], "incomplete", "{id}: the wide carrier is never materialized");
+                assert_eq!(
+                    expected["disposition"], "incomplete",
+                    "{id}: the wide carrier is never materialized"
+                );
                 continue;
             }
             (
@@ -23375,7 +26298,11 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
                 carrier["coefficient_max"].as_i64().unwrap().into(),
             )
         } else {
-            (0, carrier["min"].as_i64().unwrap().into(), carrier["max"].as_i64().unwrap().into())
+            (
+                0,
+                carrier["min"].as_i64().unwrap().into(),
+                carrier["max"].as_i64().unwrap().into(),
+            )
         };
         let scaled = num * BigInt::from(10u32).pow(t);
         let on_grid = (&scaled % &den) == BigInt::from(0);
@@ -23385,7 +26312,12 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
             // nearest-even: the quotient rounded half to even (the vectors use positive values).
             let (q, rem) = (&scaled / &den, &scaled % &den);
             let twice = &rem * 2;
-            let coefficient = if on_grid || twice < den || (twice == den && (&q % 2) == BigInt::from(0)) { q } else { q + 1 };
+            let coefficient =
+                if on_grid || twice < den || (twice == den && (&q % 2) == BigInt::from(0)) {
+                    q
+                } else {
+                    q + 1
+                };
             if coefficient < lo || coefficient > hi {
                 json!({"refused": if carrier["form"] == "decimal_range" { "decimal_out_of_domain" } else { "integer_out_of_domain" }})
             } else {
@@ -23395,8 +26327,13 @@ fn tc_280_quantity_carrier_vectors_are_consistent() {
         match expected["disposition"].as_str().unwrap() {
             "refused" => assert_eq!(outcome["refused"], expected["code"], "{id}"),
             "completed" => {
-                let got = outcome["completed"].as_str().unwrap_or_else(|| panic!("{id}: completes"));
-                let want = expected.get("coefficient").or_else(|| expected.get("integer")).unwrap();
+                let got = outcome["completed"]
+                    .as_str()
+                    .unwrap_or_else(|| panic!("{id}: completes"));
+                let want = expected
+                    .get("coefficient")
+                    .or_else(|| expected.get("integer"))
+                    .unwrap();
                 assert_eq!(got, want.to_string(), "{id}");
             }
             "incomplete" => {
@@ -23474,7 +26411,10 @@ fn lift_operation_frame(document: &Value, frame: &Value) -> Value {
         effect_node(identity, &form_of(name), name)
     };
     let mut modifies = Vec::new();
-    for (member, scope) in [("modifies", "every-object"), ("modifies_receiver", "receiver")] {
+    for (member, scope) in [
+        ("modifies", "every-object"),
+        ("modifies_receiver", "receiver"),
+    ] {
         for id in names(member) {
             if relationships.contains(&id) {
                 modifies.push(json!({
@@ -23582,34 +26522,60 @@ fn read_operation_effects(
         let at = |suffix: &str| format!("/operation_effects/{index}{suffix}");
         let document_id = row["document"].as_str().unwrap();
         if !selections.contains(&document_id) && !sources.contains(&document_id) {
-            return Err(refuse("missing_declaration", Some("missing-selection"), at("/document")));
+            return Err(refuse(
+                "missing_declaration",
+                Some("missing-selection"),
+                at("/document"),
+            ));
         }
         let declaring = effect_node_order(&row["declaring"]);
         if !selections.contains(&declaring.0.as_str()) && !sources.contains(&declaring.0.as_str()) {
-            return Err(refuse("invalid_package", Some("invalid-value"), at("/declaring")));
+            return Err(refuse(
+                "invalid_package",
+                Some("invalid-value"),
+                at("/declaring"),
+            ));
         }
         let Some((document, form, type_name, ty)) = declared.get(&declaring) else {
-            return Err(refuse("missing_declaration", Some("missing-name"), at("/declaring")));
+            return Err(refuse(
+                "missing_declaration",
+                Some("missing-name"),
+                at("/declaring"),
+            ));
         };
         let eligible = matches!(form.as_str(), "object_type" | "process" | "state_machine");
         if !eligible {
-            return Err(refuse("ill_typed", Some("operator-ineligible"), at("/declaring")));
+            return Err(refuse(
+                "ill_typed",
+                Some("operator-ineligible"),
+                at("/declaring"),
+            ));
         }
         if document["identity"] != row["document"] {
-            return Err(refuse("invalid_package", Some("invalid-value"), at("/document")));
+            return Err(refuse(
+                "invalid_package",
+                Some("invalid-value"),
+                at("/document"),
+            ));
         }
         let operation = row["operation"].as_str().unwrap();
-        let declared_operation = ty
-            .unwrap()["operations"]
+        let declared_operation = ty.unwrap()["operations"]
             .as_array()
             .unwrap()
             .iter()
             .find(|candidate| candidate["name"] == operation);
         let Some(declared_operation) = declared_operation else {
-            return Err(refuse("ill_typed", Some("operator-ineligible"), at("/operation")));
+            return Err(refuse(
+                "ill_typed",
+                Some("operator-ineligible"),
+                at("/operation"),
+            ));
         };
         let (origin, member) = if is_source(document) {
-            ("source_declaration_operation_frame", format!("{type_name}::{operation}"))
+            (
+                "source_declaration_operation_frame",
+                format!("{type_name}::{operation}"),
+            )
         } else {
             (
                 "model_document_operation_frame",
@@ -23617,10 +26583,18 @@ fn read_operation_effects(
             )
         };
         if row["provenance"]["origin"] != origin {
-            return Err(refuse("invalid_package", Some("invalid-value"), at("/provenance/origin")));
+            return Err(refuse(
+                "invalid_package",
+                Some("invalid-value"),
+                at("/provenance/origin"),
+            ));
         }
         if row["provenance"]["member"] != member {
-            return Err(refuse("invalid_package", Some("invalid-value"), at("/provenance/member")));
+            return Err(refuse(
+                "invalid_package",
+                Some("invalid-value"),
+                at("/provenance/member"),
+            ));
         }
         let effect = &row["effect"];
         for (position, entry) in effect["modifies"].as_array().unwrap().iter().enumerate() {
@@ -23628,16 +26602,31 @@ fn read_operation_effects(
             let Some((entry_document, entry_form, _, entry_type)) =
                 declared.get(&effect_node_order(&entry["declaration"]))
             else {
-                return Err(refuse("missing_declaration", Some("missing-name"), entry_at("/declaration")));
+                return Err(refuse(
+                    "missing_declaration",
+                    Some("missing-name"),
+                    entry_at("/declaration"),
+                ));
             };
             let _ = entry_document;
             if entry["kind"] == "relationship" {
                 if entry_form != "relationship" {
-                    return Err(refuse("invalid_model_binding", Some("malformed-declaration"), entry_at("/declaration")));
+                    return Err(refuse(
+                        "invalid_model_binding",
+                        Some("malformed-declaration"),
+                        entry_at("/declaration"),
+                    ));
                 }
             } else {
-                if !matches!(entry_form.as_str(), "object_type" | "process" | "state_machine") {
-                    return Err(refuse("invalid_model_binding", Some("malformed-declaration"), entry_at("/declaration")));
+                if !matches!(
+                    entry_form.as_str(),
+                    "object_type" | "process" | "state_machine"
+                ) {
+                    return Err(refuse(
+                        "invalid_model_binding",
+                        Some("malformed-declaration"),
+                        entry_at("/declaration"),
+                    ));
                 }
                 let has_field = entry_type.unwrap()["fields"]
                     .as_array()
@@ -23645,7 +26634,11 @@ fn read_operation_effects(
                     .iter()
                     .any(|field| *field == entry["name"]);
                 if !has_field {
-                    return Err(refuse("missing_declaration", Some("missing-name"), entry_at("/name")));
+                    return Err(refuse(
+                        "missing_declaration",
+                        Some("missing-name"),
+                        entry_at("/name"),
+                    ));
                 }
             }
         }
@@ -23653,15 +26646,32 @@ fn read_operation_effects(
             for (position, entry) in effect[kind].as_array().unwrap().iter().enumerate() {
                 let entry_at = at(&format!("/effect/{kind}/{position}"));
                 match declared.get(&effect_node_order(entry)) {
-                    None => return Err(refuse("missing_declaration", Some("missing-name"), entry_at)),
-                    Some((_, entry_form, _, _)) if !matches!(entry_form.as_str(), "object_type" | "process") => {
-                        return Err(refuse("invalid_model_binding", Some("malformed-declaration"), entry_at));
+                    None => {
+                        return Err(refuse(
+                            "missing_declaration",
+                            Some("missing-name"),
+                            entry_at,
+                        ));
+                    }
+                    Some((_, entry_form, _, _))
+                        if !matches!(entry_form.as_str(), "object_type" | "process") =>
+                    {
+                        return Err(refuse(
+                            "invalid_model_binding",
+                            Some("malformed-declaration"),
+                            entry_at,
+                        ));
                     }
                     Some(_) => {}
                 }
             }
         }
-        for (position, entry) in effect["deletes_scoped"].as_array().unwrap().iter().enumerate() {
+        for (position, entry) in effect["deletes_scoped"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .enumerate()
+        {
             if entry["kind"] == "parameter" {
                 let declared_parameter = declared_operation["params"]
                     .as_array()
@@ -23689,7 +26699,11 @@ fn read_operation_effects(
             })
             .collect();
         if scoped_order.windows(2).any(|pair| pair[0] >= pair[1]) {
-            return Err(refuse("invalid_semantic_graph", None, at("/effect/deletes_scoped")));
+            return Err(refuse(
+                "invalid_semantic_graph",
+                None,
+                at("/effect/deletes_scoped"),
+            ));
         }
         for kind in ["modifies", "creates", "deletes"] {
             let order: Vec<_> = effect[kind]
@@ -23698,28 +26712,48 @@ fn read_operation_effects(
                 .iter()
                 .map(|entry| {
                     (
-                        effect_node_order(if kind == "modifies" { &entry["declaration"] } else { entry }),
+                        effect_node_order(if kind == "modifies" {
+                            &entry["declaration"]
+                        } else {
+                            entry
+                        }),
                         entry["name"].as_str().unwrap_or("").to_owned(),
                         u8::from(entry["scope"] == "receiver"),
                     )
                 })
                 .collect();
             if order.windows(2).any(|pair| pair[0] >= pair[1]) {
-                return Err(refuse("invalid_semantic_graph", None, at(&format!("/effect/{kind}"))));
+                return Err(refuse(
+                    "invalid_semantic_graph",
+                    None,
+                    at(&format!("/effect/{kind}")),
+                ));
             }
         }
         let expected = lift_operation_frame(document, &declared_operation["frame"]);
         for kind in ["modifies", "creates", "deletes", "deletes_scoped"] {
             if effect[kind] != expected[kind] {
-                return Err(refuse("invalid_package", Some("invalid-value"), at(&format!("/effect/{kind}"))));
+                return Err(refuse(
+                    "invalid_package",
+                    Some("invalid-value"),
+                    at(&format!("/effect/{kind}")),
+                ));
             }
         }
-        keys.push((document_id.as_bytes().to_vec(), declaring, operation.as_bytes().to_vec()));
+        keys.push((
+            document_id.as_bytes().to_vec(),
+            declaring,
+            operation.as_bytes().to_vec(),
+        ));
     }
     for index in 1..keys.len() {
         let at = format!("/operation_effects/{index}");
         if keys[..index].contains(&keys[index]) {
-            return Err(refuse("invalid_package", Some("conflicting-definition"), at));
+            return Err(refuse(
+                "invalid_package",
+                Some("conflicting-definition"),
+                at,
+            ));
         }
         if keys[index] < keys[index - 1] {
             return Err(refuse("invalid_package", Some("invalid-value"), at));
@@ -23728,13 +26762,20 @@ fn read_operation_effects(
     let mut required = 0;
     for document in documents {
         for ty in document["types"].as_array().unwrap() {
-            if matches!(ty["form"].as_str().unwrap(), "object_type" | "process" | "state_machine") {
+            if matches!(
+                ty["form"].as_str().unwrap(),
+                "object_type" | "process" | "state_machine"
+            ) {
                 required += ty["operations"].as_array().unwrap().len();
             }
         }
     }
     if keys.len() != required {
-        return Err(refuse("invalid_package", Some("invalid-value"), "/operation_effects".to_owned()));
+        return Err(refuse(
+            "invalid_package",
+            Some("invalid-value"),
+            "/operation_effects".to_owned(),
+        ));
     }
     Ok(())
 }
@@ -23758,7 +26799,10 @@ fn operation_effect_carrier_vectors_match_the_closed_member_schema_and_reader() 
     );
 
     let positive = vectors["positive"].as_array().expect("positive cases");
-    let ids: Vec<&str> = positive.iter().map(|case| case["id"].as_str().unwrap()).collect();
+    let ids: Vec<&str> = positive
+        .iter()
+        .map(|case| case["id"].as_str().unwrap())
+        .collect();
     assert_eq!(
         ids,
         [
@@ -23790,7 +26834,12 @@ fn operation_effect_carrier_vectors_match_the_closed_member_schema_and_reader() 
             assert!(row_validator.is_valid(row), "{} row is closed", case["id"]);
         }
         let documents = case["documents"].as_array().unwrap();
-        assert_eq!(read_operation_effects(documents, rows), Ok(()), "{}", case["id"]);
+        assert_eq!(
+            read_operation_effects(documents, rows),
+            Ok(()),
+            "{}",
+            case["id"]
+        );
     }
     assert_eq!(carried(&positive[0]), ["modifies"]);
     assert_eq!(carried(&positive[1]), ["creates"]);
@@ -23823,7 +26872,9 @@ fn operation_effect_carrier_vectors_match_the_closed_member_schema_and_reader() 
         package["operation_effects"].as_array().unwrap().clone()
     };
 
-    let schema_refusals = vectors["schema_refusals"].as_array().expect("schema refusals");
+    let schema_refusals = vectors["schema_refusals"]
+        .as_array()
+        .expect("schema refusals");
     assert_eq!(schema_refusals.len(), 14);
     for case in schema_refusals {
         let id = case["id"].as_str().unwrap();
@@ -23832,15 +26883,24 @@ fn operation_effect_carrier_vectors_match_the_closed_member_schema_and_reader() 
         let mut loci = Vec::new();
         for (index, row) in patched_rows(case).iter().enumerate() {
             for error in row_validator.iter_errors(row) {
-                loci.push(format!("/operation_effects/{index}{}", error.instance_path()));
+                loci.push(format!(
+                    "/operation_effects/{index}{}",
+                    error.instance_path()
+                ));
             }
         }
         loci.sort();
         loci.dedup();
-        assert_eq!(loci, vec![case["locus"].as_str().unwrap().to_owned()], "{id}");
+        assert_eq!(
+            loci,
+            vec![case["locus"].as_str().unwrap().to_owned()],
+            "{id}"
+        );
     }
 
-    let reader_refusals = vectors["reader_refusals"].as_array().expect("reader refusals");
+    let reader_refusals = vectors["reader_refusals"]
+        .as_array()
+        .expect("reader refusals");
     assert_eq!(reader_refusals.len(), 28);
     for case in reader_refusals {
         let id = case["id"].as_str().unwrap();
@@ -23857,7 +26917,11 @@ fn operation_effect_carrier_vectors_match_the_closed_member_schema_and_reader() 
             case["expected_cause"].as_str().map(str::to_owned),
             case["locus"].as_str().unwrap().to_owned(),
         );
-        assert_eq!(read_operation_effects(documents, &rows), Err(expected), "{id}");
+        assert_eq!(
+            read_operation_effects(documents, &rows),
+            Err(expected),
+            "{id}"
+        );
     }
 }
 
@@ -24278,14 +27342,17 @@ fn operation_body_carrier_vectors_match_the_closed_member_schema_and_reader() {
         let rows = patched_rows(case);
         // The carrier skips the candidate: it is outside its family.
         for candidate in context["dispatch_candidates"].as_array().unwrap() {
-            assert_eq!(candidate_row_key(context["documents"].as_array().unwrap(), candidate), None, "{id}");
+            assert_eq!(
+                candidate_row_key(context["documents"].as_array().unwrap(), candidate),
+                None,
+                "{id}"
+            );
         }
         assert_eq!(read_operation_bodies(&context, &rows), Ok(()), "{id}");
         assert_eq!(case["expected_code"], "invalid_package", "{id}");
         assert_eq!(case["expected_cause"], "invalid-value", "{id}");
         assert_eq!(
-            case["locus"],
-            "/checked_term_data/dispatch_tables/0/candidates/0/selection_key",
+            case["locus"], "/checked_term_data/dispatch_tables/0/candidates/0/selection_key",
             "{id}"
         );
     }
@@ -24326,9 +27393,15 @@ type ProtocolLocationRefusal = (String, String, String);
 /// foreign or non-application, is judged by FR-322-AC-291 alone, which this decider
 /// does not assign a code to. The repository has no production reader; this decider
 /// is the executable statement of the leaf rule over a vector's node list.
-fn decide_protocol_locations(nodes: &[Value], rows: &[Value]) -> Result<(), ProtocolLocationRefusal> {
+fn decide_protocol_locations(
+    nodes: &[Value],
+    rows: &[Value],
+) -> Result<(), ProtocolLocationRefusal> {
     for (index, row) in rows.iter().enumerate() {
-        let Some(node) = nodes.iter().find(|node| node["node_id"] == row["application"]) else {
+        let Some(node) = nodes
+            .iter()
+            .find(|node| node["node_id"] == row["application"])
+        else {
             continue;
         };
         let is_leaf = node["node_tag"] == "value"
@@ -24375,7 +27448,12 @@ fn decide_monitor_plan(plan: &Value) -> Result<(), PlanRefusal> {
         "activation_capacity",
     ];
     // 1. shape: the seventeen bindings, in order.
-    let bindings: Vec<&str> = plan["bindings"].as_array().unwrap().iter().map(|b| b.as_str().unwrap()).collect();
+    let bindings: Vec<&str> = plan["bindings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|b| b.as_str().unwrap())
+        .collect();
     for (index, name) in expected.iter().enumerate() {
         if bindings.get(index) != Some(name) {
             return refuse("invalid_semantic_graph", None, at(index));
@@ -24385,10 +27463,15 @@ fn decide_monitor_plan(plan: &Value) -> Result<(), PlanRefusal> {
         return refuse("invalid_semantic_graph", None, at(expected.len()));
     }
     let is_rational = |value: &Value| {
-        let Some(text) = value.as_str() else { return false };
+        let Some(text) = value.as_str() else {
+            return false;
+        };
         let (numerator, denominator) = text.split_once('/').unwrap_or((text, "1"));
         let digits = |t: &str| !t.is_empty() && t.bytes().all(|b| b.is_ascii_digit());
-        numerator.strip_prefix('-').map_or(digits(numerator), digits) && digits(denominator)
+        numerator
+            .strip_prefix('-')
+            .map_or(digits(numerator), digits)
+            && digits(denominator)
     };
     let premises_ok = [
         (8, plan["premises"]["counter_width_bits"].is_u64()),
@@ -24410,20 +27493,47 @@ fn decide_monitor_plan(plan: &Value) -> Result<(), PlanRefusal> {
         (2, form_is(&plan["inputs_form"], "record")),
         (3, form_is(&plan["scope_form"], "record")),
         (4, form_is(&plan["results_form"], "sequence")),
-        (15, form_is(&plan["entries"]["on_gap"]["form"], "pure_function") && undeclared("on_gap")),
-        (13, form_is(&plan["tick_unit"]["form"], "unit") && form_is(&plan["tick_unit"]["dimension"], "Time")),
-        (5, form_is(&plan["entries"]["init"]["form"], "pure_function") && undeclared("init")),
-        (6, form_is(&plan["entries"]["on_event"]["form"], "pure_function") && undeclared("on_event")),
-        (7, form_is(&plan["entries"]["on_watermark"]["form"], "pure_function") && undeclared("on_watermark")),
+        (
+            15,
+            form_is(&plan["entries"]["on_gap"]["form"], "pure_function") && undeclared("on_gap"),
+        ),
+        (
+            13,
+            form_is(&plan["tick_unit"]["form"], "unit")
+                && form_is(&plan["tick_unit"]["dimension"], "Time"),
+        ),
+        (
+            5,
+            form_is(&plan["entries"]["init"]["form"], "pure_function") && undeclared("init"),
+        ),
+        (
+            6,
+            form_is(&plan["entries"]["on_event"]["form"], "pure_function")
+                && undeclared("on_event"),
+        ),
+        (
+            7,
+            form_is(&plan["entries"]["on_watermark"]["form"], "pure_function")
+                && undeclared("on_watermark"),
+        ),
     ];
-    if let Some((index, _)) = checks.iter().filter(|(_, ok)| !ok).min_by_key(|(index, _)| *index) {
+    if let Some((index, _)) = checks
+        .iter()
+        .filter(|(_, ok)| !ok)
+        .min_by_key(|(index, _)| *index)
+    {
         return refuse("invalid_semantic_graph", None, at(*index));
     }
     // 3. signatures: each entry, then the Outcome union.
     let signatures = [
         (5, "init", json!([]), "State"),
         (6, "on_event", json!(["State", "integer", "Inputs"]), "Step"),
-        (7, "on_watermark", json!(["State", "integer", "Scope"]), "Step"),
+        (
+            7,
+            "on_watermark",
+            json!(["State", "integer", "Scope"]),
+            "Step",
+        ),
         (15, "on_gap", json!(["State", "integer"]), "Step"),
     ];
     for (index, name, params, result) in signatures {
@@ -24451,32 +27561,55 @@ fn decide_monitor_plan(plan: &Value) -> Result<(), PlanRefusal> {
     let premises = &plan["premises"];
     let width = premises["counter_width_bits"].as_u64().unwrap();
     if !(1..=64).contains(&width) {
-        return refuse("invalid_package", Some("invalid-value"), format!("{}/value", at(8)));
+        return refuse(
+            "invalid_package",
+            Some("invalid-value"),
+            format!("{}/value", at(8)),
+        );
     }
     let gap = u128::from(premises["max_reading_gap"].as_u64().unwrap());
     if gap >= 1u128 << width {
-        return refuse("invalid_package", Some("invalid-value"), format!("{}/value", at(9)));
+        return refuse(
+            "invalid_package",
+            Some("invalid-value"),
+            format!("{}/value", at(9)),
+        );
     }
     let rational = |value: &Value| {
         let text = value.as_str().unwrap();
         let (numerator, denominator) = text.split_once('/').unwrap_or((text, "1"));
-        (numerator.parse::<i128>().unwrap(), denominator.parse::<i128>().unwrap())
+        (
+            numerator.parse::<i128>().unwrap(),
+            denominator.parse::<i128>().unwrap(),
+        )
     };
     let canonical = |value: &Value| {
         let (numerator, denominator) = rational(value);
         let text = value.as_str().unwrap();
         let spelled = |t: &str| t == "0" || (!t.starts_with('0') && !t.starts_with("-0"));
         let (n, d) = text.split_once('/').unwrap_or((text, "1"));
-        spelled(n) && spelled(d) && denominator >= 1 && (!text.contains('/') || (denominator >= 2 && numerator != 0 && numerator.abs().gcd(&denominator) == 1))
+        spelled(n)
+            && spelled(d)
+            && denominator >= 1
+            && (!text.contains('/')
+                || (denominator >= 2 && numerator != 0 && numerator.abs().gcd(&denominator) == 1))
     };
     {
         let (index, name) = (10, "max_event_rate");
         if !canonical(&premises[name]) {
-            return refuse("invalid_package", Some("invalid-value"), format!("{}/value", at(index)));
+            return refuse(
+                "invalid_package",
+                Some("invalid-value"),
+                format!("{}/value", at(index)),
+            );
         }
     }
     if rational(&premises["max_event_rate"]).0 <= 0 {
-        return refuse("invalid_package", Some("invalid-value"), format!("{}/value", at(10)));
+        return refuse(
+            "invalid_package",
+            Some("invalid-value"),
+            format!("{}/value", at(10)),
+        );
     }
     let buffers = plan["buffers"].as_array().unwrap();
     for (k, buffer) in buffers.iter().enumerate() {
@@ -24489,22 +27622,40 @@ fn decide_monitor_plan(plan: &Value) -> Result<(), PlanRefusal> {
         }
     }
     if premises["counter"].as_str().unwrap().is_empty() {
-        return refuse("invalid_package", Some("invalid-value"), format!("{}/value", at(12)));
+        return refuse(
+            "invalid_package",
+            Some("invalid-value"),
+            format!("{}/value", at(12)),
+        );
     }
     if !canonical(&premises["uncertainty"]) || rational(&premises["uncertainty"]).0 < 0 {
-        return refuse("invalid_package", Some("invalid-value"), format!("{}/value", at(14)));
+        return refuse(
+            "invalid_package",
+            Some("invalid-value"),
+            format!("{}/value", at(14)),
+        );
     }
     if premises["activation_capacity"].as_i64().unwrap() < 0 {
-        return refuse("invalid_package", Some("invalid-value"), format!("{}/value", at(16)));
+        return refuse(
+            "invalid_package",
+            Some("invalid-value"),
+            format!("{}/value", at(16)),
+        );
     }
     // 5. buffers (ascending, no repeat, reached) and the state fields they imply.
-    let subformulas: Vec<u64> = buffers.iter().map(|b| b["subformula"].as_u64().unwrap()).collect();
+    let subformulas: Vec<u64> = buffers
+        .iter()
+        .map(|b| b["subformula"].as_u64().unwrap())
+        .collect();
     let ascending = subformulas.windows(2).all(|pair| pair[0] < pair[1]);
     let reached = buffers.iter().all(|b| b["reached"] == true);
     if !ascending || !reached {
         return refuse("invalid_semantic_graph", None, at(11));
     }
-    let mut fields = vec![json!(["now", "integer"]), json!(["history_start", "integer"])];
+    let mut fields = vec![
+        json!(["now", "integer"]),
+        json!(["history_start", "integer"]),
+    ];
     fields.extend((0..buffers.len()).map(|k| json!([format!("buffer_{k}"), "sequence"])));
     fields.push(json!(["activations", "sequence"]));
     fields.push(json!(["event_position", "integer"]));
@@ -24592,7 +27743,11 @@ fn tc_978_monitor_plan_root_follows_the_reader_order() {
         if case["expected"] == "admitted" {
             assert_eq!(decided, Ok(()), "{id}");
             if id != "MP-01" {
-                assert_ne!(monitor_plan_key(&plan), base_key, "{id}: an identity-bearing edit changes the key");
+                assert_ne!(
+                    monitor_plan_key(&plan),
+                    base_key,
+                    "{id}: an identity-bearing edit changes the key"
+                );
             }
             admitted += 1;
         } else {
@@ -24609,7 +27764,12 @@ fn tc_978_monitor_plan_root_follows_the_reader_order() {
 
     // The counter-gap path (FR-487-AC-7): on_gap over abstract live instances, and the reading sequence.
     let gaps = &vectors["gap_cases"];
-    let ids: Vec<&str> = gaps["calls"].as_array().unwrap().iter().map(|c| c["id"].as_str().unwrap()).collect();
+    let ids: Vec<&str> = gaps["calls"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["id"].as_str().unwrap())
+        .collect();
     assert_eq!(ids, ["MP-54", "MP-55", "MP-56"]);
     assert_eq!(gaps["sequences"].as_array().unwrap().len(), 2);
     assert_eq!(gaps["sequences"][0]["id"], "MP-57");
@@ -24644,10 +27804,19 @@ fn tc_978_monitor_plan_root_follows_the_reader_order() {
         let id = sequence["id"].as_str().unwrap();
         let modulus = 1u64 << sequence["width_bits"].as_u64().unwrap();
         let max = sequence["max_reading_gap"].as_u64().unwrap();
-        let readings: Vec<u64> =
-            sequence["readings"].as_array().unwrap().iter().map(|r| r.as_u64().unwrap()).collect();
+        let readings: Vec<u64> = sequence["readings"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r.as_u64().unwrap())
+            .collect();
         let kinds: Vec<&str> = match sequence.get("kinds") {
-            Some(kinds) => kinds.as_array().unwrap().iter().map(|k| k.as_str().unwrap()).collect(),
+            Some(kinds) => kinds
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|k| k.as_str().unwrap())
+                .collect(),
             None => vec!["event"; readings.len()],
         };
         let mut calls = vec![json!(["baseline", 0])];
@@ -24662,7 +27831,11 @@ fn tc_978_monitor_plan_root_follows_the_reader_order() {
             let delta = (reading + modulus - baseline) % modulus;
             baseline = *reading;
             let faulted = delta > max;
-            calls.push(if faulted { json!(["on_gap", delta]) } else { json!(["on_event", delta]) });
+            calls.push(if faulted {
+                json!(["on_gap", delta])
+            } else {
+                json!(["on_event", delta])
+            });
             let last = *positions.last().unwrap();
             positions.push(if faulted { last } else { last + 1 });
         }
@@ -24672,10 +27845,17 @@ fn tc_978_monitor_plan_root_follows_the_reader_order() {
 
     for case in gaps["overflow_cases"].as_array().unwrap() {
         let id = case["id"].as_str().unwrap();
-        let (capacity, live) = (case["activation_capacity"].as_u64().unwrap(), case["live"].as_u64().unwrap());
+        let (capacity, live) = (
+            case["activation_capacity"].as_u64().unwrap(),
+            case["live"].as_u64().unwrap(),
+        );
         let started = live < capacity;
         assert_eq!(started, case["expected"]["started"], "{id}");
-        assert_eq!(live + u64::from(started), case["expected"]["activations_after"], "{id}");
+        assert_eq!(
+            live + u64::from(started),
+            case["expected"]["activations_after"],
+            "{id}"
+        );
         let payload = &case["expected"]["result"]["payload"];
         assert_eq!(payload["value"], capacity, "{id}");
         assert_eq!(payload["limit"], "activation", "{id}");
@@ -24683,7 +27863,11 @@ fn tc_978_monitor_plan_root_follows_the_reader_order() {
     for case in gaps["history_cases"].as_array().unwrap() {
         let id = case["id"].as_str().unwrap();
         let start = case["now"].as_i64().unwrap() - case["b"].as_i64().unwrap();
-        let decided = if start < case["history_start"].as_i64().unwrap() { "indeterminate" } else { "determinate" };
+        let decided = if start < case["history_start"].as_i64().unwrap() {
+            "indeterminate"
+        } else {
+            "determinate"
+        };
         assert_eq!(decided, case["expected"], "{id}");
     }
     for case in gaps["reporting_cases"].as_array().unwrap() {
@@ -24719,36 +27903,76 @@ fn tc_978_monitor_plan_root_follows_the_reader_order() {
     }
 
     let limits = &gaps["limit_cases"];
-    let kinds: Vec<&str> = limits["limit_kinds"].as_object().unwrap().keys().map(String::as_str).collect();
-    assert_eq!(kinds.iter().collect::<BTreeSet<_>>(), ["event_buffer", "activation", "atom_projection"].iter().collect::<BTreeSet<_>>());
+    let kinds: Vec<&str> = limits["limit_kinds"]
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    assert_eq!(
+        kinds.iter().collect::<BTreeSet<_>>(),
+        ["event_buffer", "activation", "atom_projection"]
+            .iter()
+            .collect::<BTreeSet<_>>()
+    );
     for case in limits["cases"].as_array().unwrap() {
         let id = case["id"].as_str().unwrap();
         if let Some(projection) = case.get("projection") {
-            let outcome = if projection == true { Value::Null } else { json!({"outcome": "Incomplete"}) };
+            let outcome = if projection == true {
+                Value::Null
+            } else {
+                json!({"outcome": "Incomplete"})
+            };
             assert_eq!(outcome["outcome"], case["expected"]["outcome"], "{id}");
             if projection == false {
                 let payload = &case["expected"]["payload"];
                 assert_eq!(payload["limit"], "atom_projection", "{id}");
                 assert_eq!(payload["value"], case["atom"], "{id}");
-                assert_eq!(payload["setting"], limits["limit_kinds"]["atom_projection"], "{id}");
-                assert_eq!(case["reader"], "admitted", "{id}: an unprojectable atom is a run outcome, not a refusal");
+                assert_eq!(
+                    payload["setting"], limits["limit_kinds"]["atom_projection"],
+                    "{id}"
+                );
+                assert_eq!(
+                    case["reader"], "admitted",
+                    "{id}: an unprojectable atom is a run outcome, not a refusal"
+                );
             }
         } else {
             assert_eq!(case["outcome_cases"], 6, "{id}");
-            assert_eq!(case["limit_reached_fields"], json!(["limit", "value", "setting"]), "{id}");
+            assert_eq!(
+                case["limit_reached_fields"],
+                json!(["limit", "value", "setting"]),
+                "{id}"
+            );
         }
     }
     // The closed kinds and their settings are the ones FR-487 spells, and the published activation payload agrees.
-    let doc = include_str!("../spec/objects/interfaces/FR-487-checked-package-monitor-plan-body.md");
+    let doc =
+        include_str!("../spec/objects/interfaces/FR-487-checked-package-monitor-plan-body.md");
     for (kind, setting) in limits["limit_kinds"].as_object().unwrap() {
-        assert!(doc.contains(&format!("`limit` `{kind}`")), "FR-487 spells the limit kind {kind}");
-        assert!(doc.contains(&format!("`{}`", setting.as_str().unwrap())), "FR-487 spells {setting}");
+        assert!(
+            doc.contains(&format!("`limit` `{kind}`")),
+            "FR-487 spells the limit kind {kind}"
+        );
+        assert!(
+            doc.contains(&format!("`{}`", setting.as_str().unwrap())),
+            "FR-487 spells {setting}"
+        );
     }
     for case in gaps["overflow_cases"].as_array().unwrap() {
-        assert_eq!(case["expected"]["result"]["payload"]["setting"], limits["limit_kinds"]["activation"]);
+        assert_eq!(
+            case["expected"]["result"]["payload"]["setting"],
+            limits["limit_kinds"]["activation"]
+        );
     }
     // The union and payload shapes of the base plan are untouched by the new limit kind.
-    assert_eq!(vectors["base"]["outcome"]["cases"].as_array().unwrap().len(), 6);
+    assert_eq!(
+        vectors["base"]["outcome"]["cases"]
+            .as_array()
+            .unwrap()
+            .len(),
+        6
+    );
 
     // MP-32: append is existing operations; the catalog and the schema identity enum are unchanged.
     let append = &vectors["append"];
@@ -24759,11 +27983,19 @@ fn tc_978_monitor_plan_root_follows_the_reader_order() {
     let operation_schema = schema["$defs"].to_string();
     for identity in append["operations"].as_array().unwrap() {
         let identity = identity.as_str().unwrap();
-        assert!(entries.iter().any(|entry| entry["identity"] == identity), "{identity} is catalogued");
-        assert!(operation_schema.contains(identity), "{identity} is in the schema identity enum");
+        assert!(
+            entries.iter().any(|entry| entry["identity"] == identity),
+            "{identity} is catalogued"
+        );
+        assert!(
+            operation_schema.contains(identity),
+            "{identity} is in the schema identity enum"
+        );
     }
     assert!(
-        !entries.iter().any(|entry| entry["identity"].as_str().unwrap().contains("append")),
+        !entries
+            .iter()
+            .any(|entry| entry["identity"].as_str().unwrap().contains("append")),
         "no append identity is added"
     );
     // The plan root is a form of the existing temporal node, not a new node tag.
@@ -24804,11 +28036,23 @@ fn tc_233_published_positive_fixtures_reject_decomposed_e_acute_in_nfc_text() {
                     }
                 }
                 map.values().for_each(|inner| {
-                    walk(inner, name, nfc_literals, nfc_regressions, binary_regressions)
+                    walk(
+                        inner,
+                        name,
+                        nfc_literals,
+                        nfc_regressions,
+                        binary_regressions,
+                    )
                 });
             }
             Value::Array(items) => items.iter().for_each(|inner| {
-                walk(inner, name, nfc_literals, nfc_regressions, binary_regressions)
+                walk(
+                    inner,
+                    name,
+                    nfc_literals,
+                    nfc_regressions,
+                    binary_regressions,
+                )
             }),
             _ => {}
         }
@@ -24834,7 +28078,8 @@ fn tc_233_published_positive_fixtures_reject_decomposed_e_acute_in_nfc_text() {
     );
 }
 
-const ENTRY_KEY_VECTORS: &str = include_str!("../proposals/checked-package-v2/entry-key-vectors.json");
+const ENTRY_KEY_VECTORS: &str =
+    include_str!("../proposals/checked-package-v2/entry-key-vectors.json");
 
 /// FR-322-AC-309: the producer's derived path of a declaration-less `function` node, built from
 /// the index segments of its parameters, body root and measure.
@@ -24868,29 +28113,50 @@ fn tc_979_declaration_less_function_keys_follow_content() {
                 assert_eq!(path, case["expected_path"], "{id}");
             }
             if let Some(other) = case.get("equal_to") {
-                assert_eq!(path, derived_function_path(by_id(other.as_str().unwrap())), "{id}");
+                assert_eq!(
+                    path,
+                    derived_function_path(by_id(other.as_str().unwrap())),
+                    "{id}"
+                );
             }
             if let Some(other) = case.get("differs_from") {
-                assert_ne!(path, derived_function_path(by_id(other.as_str().unwrap())), "{id}");
+                assert_ne!(
+                    path,
+                    derived_function_path(by_id(other.as_str().unwrap())),
+                    "{id}"
+                );
             }
         }
     }
     // The arity segment keeps distinct content apart: params [10,11,12] with body 41 is not params [10,11] with body 12 and measure 41.
     let shifted = json!({"semantic_form": "pure_function", "parameters": [10, 11], "body_root": 12, "measure": 41});
-    assert_ne!(derived_function_path(by_id("EK-02")), derived_function_path(&shifted));
+    assert_ne!(
+        derived_function_path(by_id("EK-02")),
+        derived_function_path(&shifted)
+    );
     // EK-07: equal package, path and ordinal on two nodes is a duplicate node_id.
     let duplicate = by_id("EK-07");
     let key = |ordinal: u64| (derived_function_path(duplicate).to_string(), ordinal);
     let ordinals = duplicate["ordinal"].as_array().unwrap();
-    assert_eq!(key(ordinals[0].as_u64().unwrap()), key(ordinals[1].as_u64().unwrap()));
+    assert_eq!(
+        key(ordinals[0].as_u64().unwrap()),
+        key(ordinals[1].as_u64().unwrap())
+    );
     assert_eq!(duplicate["code"], "invalid_semantic_graph");
     // EK-08: the owner-chosen accessor label is the one a published fixture carries.
     let accessor = by_id("EK-08");
-    let fixture = parsed_fixture(include_str!("../proposals/checked-package-v2/fixtures/positive-all-families.json"));
+    let fixture = parsed_fixture(include_str!(
+        "../proposals/checked-package-v2/fixtures/positive-all-families.json"
+    ));
     assert!(
-        fixture["semantic_graph"]["nodes"].as_array().unwrap().iter().any(|node| {
-            node["node_id"]["path"] == accessor["expected_path"] && node.get("declaration").is_none()
-        }),
+        fixture["semantic_graph"]["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|node| {
+                node["node_id"]["path"] == accessor["expected_path"]
+                    && node.get("declaration").is_none()
+            }),
         "the accessor label is published"
     );
 }
@@ -24923,7 +28189,10 @@ fn resolve_clause_name_placeholders(value: &Value, base: &Value) -> Value {
                 .collect(),
         ),
         Value::Array(items) => Value::Array(
-            items.iter().map(|item| resolve_clause_name_placeholders(item, base)).collect(),
+            items
+                .iter()
+                .map(|item| resolve_clause_name_placeholders(item, base))
+                .collect(),
         ),
         other => other.clone(),
     }
@@ -24973,7 +28242,11 @@ fn decide_occurrence_rows(
             .find(|node| node["node_id"] == row["declaration"])
             .filter(|node| declaration_ok(node));
         let Some(node) = node else {
-            return Err(("invalid_package", Some(join_cause), format!("{root}/{i}/declaration")));
+            return Err((
+                "invalid_package",
+                Some(join_cause),
+                format!("{root}/{i}/declaration"),
+            ));
         };
         let role = occurrence_role(node);
         let owned = node["occurrences"]
@@ -24982,11 +28255,22 @@ fn decide_occurrence_rows(
             .iter()
             .any(|o| o["role"] == role && o["ordinal"] == row["occurrence"]);
         if !owned {
-            return Err(("invalid_package", Some(join_cause), format!("{root}/{i}/occurrence")));
+            return Err((
+                "invalid_package",
+                Some(join_cause),
+                format!("{root}/{i}/occurrence"),
+            ));
         }
         let key = (&row["declaration"], row["occurrence"].as_u64().unwrap());
-        if rows[..i].iter().any(|e| (&e["declaration"], e["occurrence"].as_u64().unwrap()) == key) {
-            return Err(("invalid_package", Some("conflicting-definition"), format!("{root}/{i}")));
+        if rows[..i]
+            .iter()
+            .any(|e| (&e["declaration"], e["occurrence"].as_u64().unwrap()) == key)
+        {
+            return Err((
+                "invalid_package",
+                Some("conflicting-definition"),
+                format!("{root}/{i}"),
+            ));
         }
         if let Some((declaration, occurrence)) = previous {
             let order = node_id_order(declaration, key.0).then(occurrence.cmp(&key.1));
@@ -25015,11 +28299,24 @@ fn decide_temporal_clause_carriers(package: &Value) -> Result<(), CarrierRefusal
     let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
     for (n, node) in nodes.iter().enumerate() {
         if is_temporal_clause(node) && node.get("declaration").is_some() {
-            return Err(("invalid_semantic_graph", None, format!("/semantic_graph/nodes/{n}/declaration")));
+            return Err((
+                "invalid_semantic_graph",
+                None,
+                format!("/semantic_graph/nodes/{n}/declaration"),
+            ));
         }
     }
-    let bindings = package["temporal_bindings"].as_array().cloned().unwrap_or_default();
-    let binding_role = |node: &Value| if is_temporal_clause(node) { "claim" } else { "declaration" };
+    let bindings = package["temporal_bindings"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    let binding_role = |node: &Value| {
+        if is_temporal_clause(node) {
+            "claim"
+        } else {
+            "declaration"
+        }
+    };
     decide_occurrence_rows(
         nodes,
         &bindings,
@@ -25032,12 +28329,20 @@ fn decide_temporal_clause_carriers(package: &Value) -> Result<(), CarrierRefusal
         "timed-node-reference",
         true,
     )?;
-    for (n, node) in nodes.iter().enumerate().filter(|(_, node)| is_temporal_clause(node)) {
-        for occurrence in node["occurrences"].as_array().unwrap().iter().filter(|o| o["role"] == "claim") {
-            if !bindings
-                .iter()
-                .any(|r| r["declaration"] == node["node_id"] && r["occurrence"] == occurrence["ordinal"])
-            {
+    for (n, node) in nodes
+        .iter()
+        .enumerate()
+        .filter(|(_, node)| is_temporal_clause(node))
+    {
+        for occurrence in node["occurrences"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|o| o["role"] == "claim")
+        {
+            if !bindings.iter().any(|r| {
+                r["declaration"] == node["node_id"] && r["occurrence"] == occurrence["ordinal"]
+            }) {
                 return Err((
                     "invalid_package",
                     Some("timed-node-reference"),
@@ -25047,19 +28352,35 @@ fn decide_temporal_clause_carriers(package: &Value) -> Result<(), CarrierRefusal
         }
     }
     for (i, row) in bindings.iter().enumerate() {
-        let node = nodes.iter().find(|node| node["node_id"] == row["declaration"]).unwrap();
+        let node = nodes
+            .iter()
+            .find(|node| node["node_id"] == row["declaration"])
+            .unwrap();
         if !is_temporal_clause(node) {
             continue;
         }
         if node["body"]["arguments"][1]["value"] != row["clock_name"] {
-            return Err(("invalid_package", Some("timed-node-reference"), format!("/temporal_bindings/{i}/clock_name")));
+            return Err((
+                "invalid_package",
+                Some("timed-node-reference"),
+                format!("/temporal_bindings/{i}/clock_name"),
+            ));
         }
-        let profile = node["body"]["operation"]["laws"][0]["definition"]["identity"].as_str().unwrap();
+        let profile = node["body"]["operation"]["laws"][0]["definition"]["identity"]
+            .as_str()
+            .unwrap();
         if temporal_clock_kind(profile) != row["clock"]["kind"].as_str() {
-            return Err(("invalid_package", Some("timed-node-reference"), format!("/temporal_bindings/{i}/clock/kind")));
+            return Err((
+                "invalid_package",
+                Some("timed-node-reference"),
+                format!("/temporal_bindings/{i}/clock/kind"),
+            ));
         }
     }
-    let names = package["temporal_clause_names"].as_array().cloned().unwrap_or_default();
+    let names = package["temporal_clause_names"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
     decide_occurrence_rows(
         nodes,
         &names,
@@ -25070,9 +28391,20 @@ fn decide_temporal_clause_carriers(package: &Value) -> Result<(), CarrierRefusal
         false,
     )?;
     for node in nodes.iter().filter(|node| is_temporal_clause(node)) {
-        for occurrence in node["occurrences"].as_array().unwrap().iter().filter(|o| o["role"] == "claim") {
-            if !names.iter().any(|r| r["declaration"] == node["node_id"] && r["occurrence"] == occurrence["ordinal"]) {
-                return Err(("invalid_package", Some("invalid-value"), "/temporal_clause_names".to_owned()));
+        for occurrence in node["occurrences"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|o| o["role"] == "claim")
+        {
+            if !names.iter().any(|r| {
+                r["declaration"] == node["node_id"] && r["occurrence"] == occurrence["ordinal"]
+            }) {
+                return Err((
+                    "invalid_package",
+                    Some("invalid-value"),
+                    "/temporal_clause_names".to_owned(),
+                ));
             }
         }
     }
@@ -25080,9 +28412,15 @@ fn decide_temporal_clause_carriers(package: &Value) -> Result<(), CarrierRefusal
     // claim name-token region and contains it.
     for (i, row) in names.iter().enumerate() {
         let region = &row["declaration_region"];
-        let token = package["source_map"].as_array().unwrap().iter().find(|entry| {
-            entry["node_id"] == row["declaration"] && entry["role"] == "claim" && entry["ordinal"] == row["occurrence"]
-        });
+        let token = package["source_map"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|entry| {
+                entry["node_id"] == row["declaration"]
+                    && entry["role"] == "claim"
+                    && entry["ordinal"] == row["occurrence"]
+            });
         let contains = token.is_some_and(|entry| {
             entry["regions"].as_array().unwrap().iter().all(|r| {
                 r["source"] == region["source"]
@@ -25111,19 +28449,28 @@ fn replay_carrier_cases(
 ) -> (usize, usize, usize) {
     let package_validator = jsonschema::validator_for(schema).expect("checked package schema");
     let row_validator = schema_for_def(schema, row_def);
-    let base = parsed_fixture(&std::fs::read_to_string(
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("proposals/checked-package-v2")
-            .join(vectors["base"].as_str().unwrap()),
-    ).expect("base fixture"));
+    let base = parsed_fixture(
+        &std::fs::read_to_string(
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("proposals/checked-package-v2")
+                .join(vectors["base"].as_str().unwrap()),
+        )
+        .expect("base fixture"),
+    );
     let expected_of = |case: &Value| {
         let e = &case["expected"];
-        (e["code"].as_str().unwrap().to_owned(), e["cause"].as_str().map(str::to_owned), e["locus"].as_str().unwrap().to_owned())
+        (
+            e["code"].as_str().unwrap().to_owned(),
+            e["cause"].as_str().map(str::to_owned),
+            e["locus"].as_str().unwrap().to_owned(),
+        )
     };
     let decided = |package: &Value| {
         decide_temporal_clause_carriers(package)
             .map(|()| None)
-            .unwrap_or_else(|(code, cause, locus)| Some((code.to_owned(), cause.map(str::to_owned), locus)))
+            .unwrap_or_else(|(code, cause, locus)| {
+                Some((code.to_owned(), cause.map(str::to_owned), locus))
+            })
     };
     let (mut admitted, mut schema_refused, mut refused) = (0, 0, 0);
     assert_eq!(decided(&base), None, "the base package is admitted");
@@ -25134,7 +28481,10 @@ fn replay_carrier_cases(
         assert!(
             package_validator.is_valid(&package),
             "{id}: {:?}",
-            package_validator.iter_errors(&package).map(|e| e.to_string()).collect::<Vec<_>>()
+            package_validator
+                .iter_errors(&package)
+                .map(|e| e.to_string())
+                .collect::<Vec<_>>()
         );
         assert_eq!(decided(&package), None, "{id}");
         assert_eq!(
@@ -25148,7 +28498,10 @@ fn replay_carrier_cases(
         let id = case["id"].as_str().unwrap();
         assert!(seen.insert(id.to_owned()), "{id}: unique id");
         let package = clause_name_case_package(&base, case);
-        assert!(!package_validator.is_valid(&package), "{id}: the closed schema refuses the package");
+        assert!(
+            !package_validator.is_valid(&package),
+            "{id}: the closed schema refuses the package"
+        );
         assert_eq!(case["expected"]["code"], "malformed_wire", "{id}");
         // A missing or extra member is refused at the row; a mistyped member at that member.
         let row = &package[member][0];
@@ -25167,18 +28520,28 @@ fn replay_carrier_cases(
         let id = case["id"].as_str().unwrap();
         assert!(seen.insert(id.to_owned()), "{id}: unique id");
         let package = clause_name_case_package(&base, case);
-        assert!(!package_validator.is_valid(&package), "{id}: the schema also refuses the package");
+        assert!(
+            !package_validator.is_valid(&package),
+            "{id}: the schema also refuses the package"
+        );
         assert_eq!(decided(&package), Some(expected_of(case)), "{id}");
         refused += 1;
     }
-    for case in vectors["semantic_refusals"].as_array().into_iter().flatten() {
+    for case in vectors["semantic_refusals"]
+        .as_array()
+        .into_iter()
+        .flatten()
+    {
         let id = case["id"].as_str().unwrap();
         assert!(seen.insert(id.to_owned()), "{id}: unique id");
         let package = clause_name_case_package(&base, case);
         assert!(
             package_validator.is_valid(&package),
             "{id}: schema-valid reader case: {:?}",
-            package_validator.iter_errors(&package).map(|e| format!("{e} at {}", e.instance_path())).collect::<Vec<_>>()
+            package_validator
+                .iter_errors(&package)
+                .map(|e| format!("{e} at {}", e.instance_path()))
+                .collect::<Vec<_>>()
         );
         assert_eq!(decided(&package), Some(expected_of(case)), "{id}");
         refused += 1;
@@ -25188,22 +28551,67 @@ fn replay_carrier_cases(
 
 /// FR-322-AC-342..AC-358 (TC-233): the clause-name carrier is closed, per claim occurrence and
 /// identity-free, and the vectors decide it.
-#[trace("TC-233", "TC-303", "TC-2015", "FR-322-AC-460", "FR-322-AC-461", "FR-322-AC-342", "FR-322-AC-343", "FR-322-AC-344", "FR-322-AC-345", "FR-322-AC-346", "FR-322-AC-347", "FR-322-AC-348", "FR-322-AC-349", "FR-322-AC-350", "FR-322-AC-351", "FR-322-AC-352", "FR-322-AC-353", "FR-322-AC-354", "FR-322-AC-355", "FR-322-AC-356", "FR-322-AC-357", "FR-322-AC-358", "FR-370-AC-16")]
+#[trace(
+    "TC-233",
+    "TC-303",
+    "TC-2015",
+    "FR-322-AC-460",
+    "FR-322-AC-461",
+    "FR-322-AC-342",
+    "FR-322-AC-343",
+    "FR-322-AC-344",
+    "FR-322-AC-345",
+    "FR-322-AC-346",
+    "FR-322-AC-347",
+    "FR-322-AC-348",
+    "FR-322-AC-349",
+    "FR-322-AC-350",
+    "FR-322-AC-351",
+    "FR-322-AC-352",
+    "FR-322-AC-353",
+    "FR-322-AC-354",
+    "FR-322-AC-355",
+    "FR-322-AC-356",
+    "FR-322-AC-357",
+    "FR-322-AC-358",
+    "FR-370-AC-16"
+)]
 #[test]
 fn temporal_clause_name_carrier_is_closed_per_occurrence_and_identity_free() {
     let vectors = parsed_fixture(TEMPORAL_CLAUSE_NAME_VECTORS);
     let schema = parsed_fixture(SCHEMA);
-    assert_eq!(schema["properties"]["temporal_clause_names"]["items"]["$ref"], "#/$defs/TemporalClauseNameRow");
+    assert_eq!(
+        schema["properties"]["temporal_clause_names"]["items"]["$ref"],
+        "#/$defs/TemporalClauseNameRow"
+    );
     assert!(
-        !schema["required"].as_array().unwrap().contains(&json!("temporal_clause_names")),
+        !schema["required"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("temporal_clause_names")),
         "a package with no temporal clause omits the member"
     );
     let row_schema = &schema["$defs"]["TemporalClauseNameRow"];
-    assert_eq!(row_schema["additionalProperties"], json!(false), "the row is closed");
-    assert_eq!(row_schema["properties"]["name"]["$ref"], "#/$defs/Identifier");
     assert_eq!(
-        row_schema["properties"].as_object().unwrap().keys().cloned().collect::<BTreeSet<_>>(),
-        ["declaration", "declaration_region", "name", "occurrence"].iter().map(|s| s.to_string()).collect()
+        row_schema["additionalProperties"],
+        json!(false),
+        "the row is closed"
+    );
+    assert_eq!(
+        row_schema["properties"]["name"]["$ref"],
+        "#/$defs/Identifier"
+    );
+    assert_eq!(
+        row_schema["properties"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .cloned()
+            .collect::<BTreeSet<_>>(),
+        ["declaration", "declaration_region", "name", "occurrence"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect()
     );
     let base = parsed_fixture(include_str!(
         "../proposals/checked-package-v2/fixtures/positive-timed-clause-nodes.json"
@@ -25211,32 +28619,70 @@ fn temporal_clause_name_carrier_is_closed_per_occurrence_and_identity_free() {
     let nodes = base["semantic_graph"]["nodes"].as_array().unwrap();
     let clause = &nodes[vectors["clause_graph_index"].as_u64().unwrap() as usize];
     assert!(is_temporal_clause(clause));
-    assert!(clause.get("declaration").is_none(), "AC-342: no declaration member on the node");
-    assert!(!clause["node_id"].to_string().contains("Clause0"), "AC-343: the name is outside the node id");
+    assert!(
+        clause.get("declaration").is_none(),
+        "AC-342: no declaration member on the node"
+    );
+    assert!(
+        !clause["node_id"].to_string().contains("Clause0"),
+        "AC-343: the name is outside the node id"
+    );
 
     let mut seen = BTreeSet::new();
-    let counts = replay_carrier_cases(&vectors, &schema, "TemporalClauseNameRow", "temporal_clause_names", &mut seen);
-    assert_eq!(counts, (3, 9, 14), "positives, schema refusals, reader and shape refusals");
+    let counts = replay_carrier_cases(
+        &vectors,
+        &schema,
+        "TemporalClauseNameRow",
+        "temporal_clause_names",
+        &mut seen,
+    );
+    assert_eq!(
+        counts,
+        (3, 9, 14),
+        "positives, schema refusals, reader and shape refusals"
+    );
 
     for case in vectors["positive"].as_array().unwrap() {
         let id = case["id"].as_str().unwrap();
         let package = clause_name_case_package(&base, case);
         let rows = package["temporal_clause_names"].as_array().unwrap();
-        let names: Vec<&str> = rows.iter().map(|row| row["name"].as_str().unwrap()).collect();
+        let names: Vec<&str> = rows
+            .iter()
+            .map(|row| row["name"].as_str().unwrap())
+            .collect();
         assert_eq!(names, string_list(&case["names"], "names"), "{id}");
-        let occurrences = package["semantic_graph"]["nodes"][8]["occurrences"].as_array().unwrap().len();
-        assert_eq!(names.len(), occurrences, "{id}: one name per claim occurrence");
+        let occurrences = package["semantic_graph"]["nodes"][8]["occurrences"]
+            .as_array()
+            .unwrap()
+            .len();
+        assert_eq!(
+            names.len(),
+            occurrences,
+            "{id}: one name per claim occurrence"
+        );
         if case["identity_unchanged"] == true {
             for patch in case["patch"].as_array().unwrap() {
                 assert!(
-                    patch["path"].as_str().unwrap().starts_with("/temporal_clause_names"),
+                    patch["path"]
+                        .as_str()
+                        .unwrap()
+                        .starts_with("/temporal_clause_names"),
                     "{id}: a rename touches only the name row"
                 );
             }
-            assert_eq!(package["semantic_graph"], base["semantic_graph"], "{id}: AC-343");
+            assert_eq!(
+                package["semantic_graph"], base["semantic_graph"],
+                "{id}: AC-343"
+            );
         } else if names.len() == 2 {
-            assert_eq!(rows[0]["declaration"], rows[1]["declaration"], "{id}: AC-344 one shared node");
-            assert_ne!(rows[0]["name"], rows[1]["name"], "{id}: AC-344 a name per occurrence");
+            assert_eq!(
+                rows[0]["declaration"], rows[1]["declaration"],
+                "{id}: AC-344 one shared node"
+            );
+            assert_ne!(
+                rows[0]["name"], rows[1]["name"],
+                "{id}: AC-344 a name per occurrence"
+            );
             assert_ne!(rows[0]["occurrence"], rows[1]["occurrence"], "{id}");
         }
     }
@@ -25244,16 +28690,44 @@ fn temporal_clause_name_carrier_is_closed_per_occurrence_and_identity_free() {
 
 /// FR-322-AC-359..AC-370 (TC-233): the clock configuration is per claim occurrence, so twins
 /// may select different configurations, and its rows are checked like the name rows.
-#[trace("TC-233", "FR-322-AC-294", "FR-322-AC-359", "FR-322-AC-360", "FR-322-AC-361", "FR-322-AC-362", "FR-322-AC-363", "FR-322-AC-364", "FR-322-AC-365", "FR-322-AC-366", "FR-322-AC-367", "FR-322-AC-368", "FR-322-AC-369", "FR-322-AC-370")]
+#[trace(
+    "TC-233",
+    "FR-322-AC-294",
+    "FR-322-AC-359",
+    "FR-322-AC-360",
+    "FR-322-AC-361",
+    "FR-322-AC-362",
+    "FR-322-AC-363",
+    "FR-322-AC-364",
+    "FR-322-AC-365",
+    "FR-322-AC-366",
+    "FR-322-AC-367",
+    "FR-322-AC-368",
+    "FR-322-AC-369",
+    "FR-322-AC-370"
+)]
 #[test]
 fn temporal_clock_bindings_are_keyed_per_claim_occurrence() {
     let vectors = parsed_fixture(TEMPORAL_CLOCK_OCCURRENCE_VECTORS);
     let schema = parsed_fixture(SCHEMA);
-    let required: Vec<&str> = string_list(&schema["$defs"]["TemporalBinding"]["required"], "required");
-    assert!(required.contains(&"occurrence"), "AC-359: the row names its occurrence");
-    assert_eq!(schema["$defs"]["TemporalBinding"]["additionalProperties"], json!(false));
+    let required: Vec<&str> =
+        string_list(&schema["$defs"]["TemporalBinding"]["required"], "required");
+    assert!(
+        required.contains(&"occurrence"),
+        "AC-359: the row names its occurrence"
+    );
+    assert_eq!(
+        schema["$defs"]["TemporalBinding"]["additionalProperties"],
+        json!(false)
+    );
     let mut seen = BTreeSet::new();
-    let counts = replay_carrier_cases(&vectors, &schema, "TemporalBinding", "temporal_bindings", &mut seen);
+    let counts = replay_carrier_cases(
+        &vectors,
+        &schema,
+        "TemporalBinding",
+        "temporal_bindings",
+        &mut seen,
+    );
     assert_eq!(counts, (2, 3, 9));
     // AC-361: twins of one node select different configurations.
     let base = parsed_fixture(include_str!(
@@ -25262,8 +28736,14 @@ fn temporal_clock_bindings_are_keyed_per_claim_occurrence() {
     let twins = clause_name_case_package(&base, &vectors["positive"][0]);
     let rows = twins["temporal_bindings"].as_array().unwrap();
     assert_eq!(rows[0]["declaration"], rows[1]["declaration"]);
-    assert_ne!(rows[0]["clock"], rows[1]["clock"], "different configurations, one node");
-    assert_eq!(rows[0]["clock_name"], rows[1]["clock_name"], "the body's clock name is per node");
+    assert_ne!(
+        rows[0]["clock"], rows[1]["clock"],
+        "different configurations, one node"
+    );
+    assert_eq!(
+        rows[0]["clock_name"], rows[1]["clock_name"],
+        "the body's clock name is per node"
+    );
 }
 
 /// Every published positive package that has a temporal clause names each claim occurrence of
@@ -25277,7 +28757,14 @@ fn every_positive_fixture_names_and_binds_each_claim_occurrence_of_each_temporal
         let expected: usize = nodes
             .iter()
             .filter(|n| is_temporal_clause(n))
-            .map(|n| n["occurrences"].as_array().unwrap().iter().filter(|o| o["role"] == "claim").count())
+            .map(|n| {
+                n["occurrences"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|o| o["role"] == "claim")
+                    .count()
+            })
             .sum();
         for member in ["temporal_clause_names", "temporal_bindings"] {
             match package[member].as_array() {
@@ -25290,7 +28777,10 @@ fn every_positive_fixture_names_and_binds_each_claim_occurrence_of_each_temporal
         }
         assert_eq!(decide_temporal_clause_carriers(&package), Ok(()), "{name}");
     }
-    assert!(with_clauses >= 6, "the published clause fixtures all carry rows: {with_clauses}");
+    assert!(
+        with_clauses >= 6,
+        "the published clause fixtures all carry rows: {with_clauses}"
+    );
 }
 
 /// FR-322 requires explicit population-group coverage for every local clause claim,
@@ -25305,7 +28795,10 @@ fn every_positive_clause_occurrence_has_its_population_groups() {
         let mut expected_bounds = Vec::new();
         let mut expected_domains = Vec::new();
         for node in nodes.iter().filter(|node| {
-            matches!(node["semantic_form"].as_str(), Some("state_clause" | "temporal_clause"))
+            matches!(
+                node["semantic_form"].as_str(),
+                Some("state_clause" | "temporal_clause")
+            )
         }) {
             let is_temporal = node["semantic_form"] == "temporal_clause";
             for occurrence in node["occurrences"]
@@ -25337,9 +28830,13 @@ fn every_positive_clause_occurrence_has_its_population_groups() {
         let actual_bounds = keys(&bounds);
         let actual_domains = keys(&domains);
         expected_bounds.len() == actual_bounds.len()
-            && expected_bounds.iter().all(|key| actual_bounds.contains(key))
+            && expected_bounds
+                .iter()
+                .all(|key| actual_bounds.contains(key))
             && expected_domains.len() == actual_domains.len()
-            && expected_domains.iter().all(|key| actual_domains.contains(key))
+            && expected_domains
+                .iter()
+                .all(|key| actual_domains.contains(key))
     };
 
     let positives = published_positive_packages();
@@ -25356,7 +28853,10 @@ fn every_positive_clause_occurrence_has_its_population_groups() {
                     Some("state_clause" | "temporal_clause")
                 )
             });
-        assert!(groups_are_complete(&package), "{name}: every clause occurrence has explicit groups");
+        assert!(
+            groups_are_complete(&package),
+            "{name}: every clause occurrence has explicit groups"
+        );
         if has_clause {
             with_clauses += 1;
         }
@@ -25370,7 +28870,10 @@ fn every_positive_clause_occurrence_has_its_population_groups() {
             first_temporal = Some(package);
         }
     }
-    assert!(with_clauses >= 7, "the published clause fixtures carry population groups: {with_clauses}");
+    assert!(
+        with_clauses >= 7,
+        "the published clause fixtures carry population groups: {with_clauses}"
+    );
 
     let mut missing = first_temporal
         .as_ref()
@@ -25380,13 +28883,19 @@ fn every_positive_clause_occurrence_has_its_population_groups() {
         .as_array_mut()
         .unwrap()
         .remove(0);
-    assert!(!groups_are_complete(&missing), "removing a bounds group refuses the package");
+    assert!(
+        !groups_are_complete(&missing),
+        "removing a bounds group refuses the package"
+    );
     let mut missing = first_temporal.unwrap();
     missing["checked_term_data"]["clause_population_domains"]
         .as_array_mut()
         .unwrap()
         .remove(0);
-    assert!(!groups_are_complete(&missing), "removing a domains group refuses the package");
+    assert!(
+        !groups_are_complete(&missing),
+        "removing a domains group refuses the package"
+    );
 }
 
 /// FR-322's covered local clauses retain the FR-825 requirement record at the
@@ -25441,8 +28950,7 @@ fn local_state_clause_occurrences_have_operation_contract_records() {
                 .expect("record bindings");
             assert_eq!(members[0]["value"]["target"], *claim);
             assert_eq!(
-                members[2]["value"]["target"],
-                clause["body"]["result_type"],
+                members[2]["value"]["target"], clause["body"]["result_type"],
                 "{name}: the source clause's Boolean result bound"
             );
             let invariant = clause["body"]["operation"]["member"]["clause"] == "invariant";
@@ -25534,30 +29042,37 @@ fn tc_1164_timed_rows_exist_only_for_trace_subjects() {
                 return Some("/temporal_bindings/0");
             }
             match (subject, row.is_null()) {
-            ("model", true) if has_source => None,
-            ("model", true) => Some("/semantic_graph/nodes/{clause-index}/body"),
-            ("model", false) => Some("/temporal_bindings/0"),
-            ("trace", true) => Some("/semantic_graph/nodes/{clause-index}/body"),
-            ("trace", false) => {
-                let role = row["clock_name"].as_str().expect("clock name");
-                let model_name = matches!(role, "model-time" | "model-steps");
-                if row["clock"]["kind"] == "timed"
-                    && !model_name
-                    && row["clock_name"] == case["clock_name"]
-                {
-                    None
-                } else {
-                    Some("/temporal_bindings/0")
+                ("model", true) if has_source => None,
+                ("model", true) => Some("/semantic_graph/nodes/{clause-index}/body"),
+                ("model", false) => Some("/temporal_bindings/0"),
+                ("trace", true) => Some("/semantic_graph/nodes/{clause-index}/body"),
+                ("trace", false) => {
+                    let role = row["clock_name"].as_str().expect("clock name");
+                    let model_name = matches!(role, "model-time" | "model-steps");
+                    if row["clock"]["kind"] == "timed"
+                        && !model_name
+                        && row["clock_name"] == case["clock_name"]
+                    {
+                        None
+                    } else {
+                        Some("/temporal_bindings/0")
+                    }
                 }
-            }
-            (other, _) => panic!("{id}: unknown subject {other}"),
+                (other, _) => panic!("{id}: unknown subject {other}"),
             }
         };
         if !row.is_null() {
-            assert!(row["source_unit"].is_object(), "{id}: the clause row names its source unit");
+            assert!(
+                row["source_unit"].is_object(),
+                "{id}: the clause row names its source unit"
+            );
             let mut missing = row.clone();
             missing.as_object_mut().expect("row").remove("source_unit");
-            assert_eq!(decide(&missing), Some("/temporal_bindings/0"), "{id}: a clause row without source_unit is refused at the row");
+            assert_eq!(
+                decide(&missing),
+                Some("/temporal_bindings/0"),
+                "{id}: a clause row without source_unit is refused at the row"
+            );
         }
         let outcome = decide(row);
         if case["expected"] == "admitted" {
@@ -25586,7 +29101,10 @@ fn tc_1164_timed_rows_exist_only_for_trace_subjects() {
 #[test]
 fn tc_1326_quantity_scaling_reads_quantity_then_exact_factor() {
     let catalog = parsed_fixture(OPERATION_CATALOG);
-    for identity in ["filament.op.quantity.scale", "filament.op.quantity.scale_div"] {
+    for identity in [
+        "filament.op.quantity.scale",
+        "filament.op.quantity.scale_div",
+    ] {
         let entry = catalog["operations"]
             .as_array()
             .expect("catalog operations")
@@ -25594,14 +29112,20 @@ fn tc_1326_quantity_scaling_reads_quantity_then_exact_factor() {
             .find(|entry| entry["identity"] == identity)
             .unwrap_or_else(|| panic!("{identity} is catalogued"));
         assert_eq!(entry["operator"], "binary", "{identity}");
-        assert_eq!(entry["operands"], json!(["quantity", "exact_numeric"]), "{identity}");
+        assert_eq!(
+            entry["operands"],
+            json!(["quantity", "exact_numeric"]),
+            "{identity}"
+        );
         assert_eq!(entry["result"], "operand:0", "{identity}");
         assert_eq!(entry["laws"], json!([]), "{identity}");
         assert_eq!(entry["mode"], Value::Null, "{identity}");
         assert_eq!(entry["member"], Value::Null, "{identity}");
     }
     let mut package = scalar_equality_package(&catalog);
-    let nodes = package["semantic_graph"]["nodes"].as_array_mut().expect("nodes array");
+    let nodes = package["semantic_graph"]["nodes"]
+        .as_array_mut()
+        .expect("nodes array");
     nodes.extend([
         walk_scalar("Decimal", "decimal"),
         walk_scalar("Rational", "rational"),
@@ -25628,7 +29152,11 @@ fn tc_1326_quantity_scaling_reads_quantity_then_exact_factor() {
         .expect("definition selections")
         .push(walk_catalog_law(&catalog, "ieee_profile"));
     let oracle = OperationOracle::for_package(&catalog, &package);
-    let application = |identity: &str, laws: Value, mode: Value, result: &str, arguments: &[&str]| {
+    let application = |identity: &str,
+                       laws: Value,
+                       mode: Value,
+                       result: &str,
+                       arguments: &[&str]| {
         json!({
             "term": "application",
             "operator": "binary",
@@ -25644,21 +29172,48 @@ fn tc_1326_quantity_scaling_reads_quantity_then_exact_factor() {
         ("filament.op.quantity.scale_div", "r1"),
     ] {
         let admitted = oracle
-            .classify(&application(identity, json!([]), Value::Null, "Ms", &["q1", factor]))
-            .unwrap_or_else(|refusal| panic!("{identity} over q1 and {factor} is admitted: {refusal:?}"));
+            .classify(&application(
+                identity,
+                json!([]),
+                Value::Null,
+                "Ms",
+                &["q1", factor],
+            ))
+            .unwrap_or_else(|refusal| {
+                panic!("{identity} over q1 and {factor} is admitted: {refusal:?}")
+            });
         assert_eq!(admitted.family, "quantity", "{identity} over {factor}");
-        assert_eq!(admitted.ty, Some(walk_id("Ms")), "{identity} keeps the quantity's unit type");
+        assert_eq!(
+            admitted.ty,
+            Some(walk_id("Ms")),
+            "{identity} keeps the quantity's unit type"
+        );
     }
-    for identity in ["filament.op.quantity.scale", "filament.op.quantity.scale_div"] {
+    for identity in [
+        "filament.op.quantity.scale",
+        "filament.op.quantity.scale_div",
+    ] {
         for (arguments, result, why) in [
             (&["q1", "n1", "n1"][..], "Ms", "a third argument"),
             (&["q1", "f1"][..], "Ms", "a float64 factor"),
             (&["q1", "q2"][..], "Ms", "a quantity factor"),
             (&["n1", "q1"][..], "Ms", "the factor first"),
-            (&["q1", "n1"][..], "Integer", "a result_type other than the quantity's"),
+            (
+                &["q1", "n1"][..],
+                "Integer",
+                "a result_type other than the quantity's",
+            ),
         ] {
             assert_eq!(
-                oracle.classify(&application(identity, json!([]), Value::Null, result, arguments)).err(),
+                oracle
+                    .classify(&application(
+                        identity,
+                        json!([]),
+                        Value::Null,
+                        result,
+                        arguments
+                    ))
+                    .err(),
                 Some(OperationRefusal::OperatorIneligible),
                 "{identity}: {why} refuses ill_typed/operator-ineligible"
             );
@@ -25708,7 +29263,13 @@ fn tc_1326_schema_enumerates_quantity_scaling_after_pow() {
         .expect("quantity.pow is enumerated");
     assert_eq!(
         identities.get(pow + 1..pow + 3),
-        Some(["filament.op.quantity.scale", "filament.op.quantity.scale_div"].as_slice())
+        Some(
+            [
+                "filament.op.quantity.scale",
+                "filament.op.quantity.scale_div"
+            ]
+            .as_slice()
+        )
     );
 }
 
@@ -25770,7 +29331,9 @@ fn read_reference_literal(term: &Value) -> Result<(), (String, String, String)> 
     let hex = term["value"].as_str().is_some_and(|value| {
         !value.is_empty()
             && value.len() % 2 == 0
-            && value.bytes().all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+            && value
+                .bytes()
+                .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
     });
     if hex {
         Ok(())
@@ -25796,11 +29359,20 @@ fn a_reference_literal_value_is_the_hexadecimal_of_its_identity_bytes() {
     for definition in ["LeafTerm", "SemanticTerm"] {
         let validator = schema_for_def(&schema, definition);
         for case in positive.iter().chain(refusals) {
-            assert!(validator.is_valid(&case["term"]), "{definition} {}", case["id"]);
+            assert!(
+                validator.is_valid(&case["term"]),
+                "{definition} {}",
+                case["id"]
+            );
         }
     }
     for case in positive {
-        assert_eq!(read_reference_literal(&case["term"]), Ok(()), "{}", case["id"]);
+        assert_eq!(
+            read_reference_literal(&case["term"]),
+            Ok(()),
+            "{}",
+            case["id"]
+        );
     }
     for case in refusals {
         let expected = (
@@ -25808,7 +29380,12 @@ fn a_reference_literal_value_is_the_hexadecimal_of_its_identity_bytes() {
             case["expected_cause"].as_str().unwrap().to_owned(),
             case["locus"].as_str().unwrap().to_owned(),
         );
-        assert_eq!(read_reference_literal(&case["term"]), Err(expected), "{}", case["id"]);
+        assert_eq!(
+            read_reference_literal(&case["term"]),
+            Err(expected),
+            "{}",
+            case["id"]
+        );
     }
 }
 
@@ -25864,11 +29441,36 @@ fn a_source_selection_key_is_the_effective_id_over_the_source_declaration_key() 
     assert_source_refusals(
         &vectors,
         &[
-            ("DT-SR1-bare-type-name", "invalid_package", "invalid-value", at),
-            ("DT-SR2-checked-package-name", "invalid_package", "invalid-value", at),
-            ("DT-SR3-unknown-owner", "invalid_package", "invalid-value", at),
-            ("DT-SR4-unknown-type", "invalid_package", "invalid-value", at),
-            ("DT-SR5-owner-effective-type", "invalid_package", "invalid-value", at),
+            (
+                "DT-SR1-bare-type-name",
+                "invalid_package",
+                "invalid-value",
+                at,
+            ),
+            (
+                "DT-SR2-checked-package-name",
+                "invalid_package",
+                "invalid-value",
+                at,
+            ),
+            (
+                "DT-SR3-unknown-owner",
+                "invalid_package",
+                "invalid-value",
+                at,
+            ),
+            (
+                "DT-SR4-unknown-type",
+                "invalid_package",
+                "invalid-value",
+                at,
+            ),
+            (
+                "DT-SR5-owner-effective-type",
+                "invalid_package",
+                "invalid-value",
+                at,
+            ),
         ],
     );
 }
@@ -25921,10 +29523,22 @@ fn a_source_timed_model_joins_its_clock_places_through_source_rows() {
     assert_eq!(
         source_place_rows(case),
         [
-            vec![[format!("ix://{i}/O"), format!("ix://{i}/O/d"), clock.clone()]],
+            vec![[
+                format!("ix://{i}/O"),
+                format!("ix://{i}/O/d"),
+                clock.clone()
+            ]],
             vec![
-                [format!("ix://{i}/O"), format!("ix://{i}/O/w"), format!("ix://{i}/W")],
-                [format!("ix://{i}/W"), format!("ix://{i}/W/c"), clock.clone()],
+                [
+                    format!("ix://{i}/O"),
+                    format!("ix://{i}/O/w"),
+                    format!("ix://{i}/W")
+                ],
+                [
+                    format!("ix://{i}/W"),
+                    format!("ix://{i}/W/c"),
+                    clock.clone()
+                ],
             ],
         ]
     );
@@ -25936,18 +29550,46 @@ fn a_source_timed_model_joins_its_clock_places_through_source_rows() {
     assert_eq!(o["members"][1]["name"], "d");
     assert_eq!(o["members"][1]["type_node"], Value::Null);
     assert_eq!(o["members"][1]["member_type"], json!(clock));
-    assert_eq!(case["identity_rows"]["records"][0]["members"][0]["member_type"], json!(clock));
+    assert_eq!(
+        case["identity_rows"]["records"][0]["members"][0]["member_type"],
+        json!(clock)
+    );
     assert_eq!(case["nodes"]["W"]["body_bindings"], json!([]));
     let row = "/body/members/2/value/members/";
     assert_staged_source_refusals(
         &vectors,
         "read",
         &[
-            ("TM-SR1-undeclared-member", "invalid_package", "malformed-clock-place", &format!("{row}0")),
-            ("TM-SR2-foreign-owner", "invalid_package", "malformed-clock-place", &format!("{row}0")),
-            ("TM-SR3-member-type", "invalid_package", "malformed-clock-place", &format!("{row}0")),
-            ("TM-SR4-selected-model-row", "invalid_package", "malformed-clock-place", &format!("{row}1")),
-            ("TM-SR5-data-field-type", "invalid_package", "malformed-clock-place", &format!("{row}0")),
+            (
+                "TM-SR1-undeclared-member",
+                "invalid_package",
+                "malformed-clock-place",
+                &format!("{row}0"),
+            ),
+            (
+                "TM-SR2-foreign-owner",
+                "invalid_package",
+                "malformed-clock-place",
+                &format!("{row}0"),
+            ),
+            (
+                "TM-SR3-member-type",
+                "invalid_package",
+                "malformed-clock-place",
+                &format!("{row}0"),
+            ),
+            (
+                "TM-SR4-selected-model-row",
+                "invalid_package",
+                "malformed-clock-place",
+                &format!("{row}1"),
+            ),
+            (
+                "TM-SR5-data-field-type",
+                "invalid_package",
+                "malformed-clock-place",
+                &format!("{row}0"),
+            ),
         ],
     );
 }
@@ -25969,11 +29611,36 @@ fn a_clock_member_row_refuses_at_the_identity_row_join() {
         &vectors,
         "identity_row_join",
         &[
-            ("TM-SJ1-coherent-undeclared-clock", "invalid_package", "malformed-clock-place", &format!("{row}0")),
-            ("TM-SJ2-forged-presence", "invalid_package", "malformed-clock-place", &format!("{row}0")),
-            ("TM-SJ3-clock-entry-missing", "invalid_package", "malformed-clock-place", &format!("{row}0")),
-            ("TM-SJ4-record-clock-entry-missing", "invalid_package", "malformed-clock-place", &format!("{row}1")),
-            ("TM-SJ5-clock-collection-bound", "invalid_package", "malformed-clock-place", &format!("{row}0")),
+            (
+                "TM-SJ1-coherent-undeclared-clock",
+                "invalid_package",
+                "malformed-clock-place",
+                &format!("{row}0"),
+            ),
+            (
+                "TM-SJ2-forged-presence",
+                "invalid_package",
+                "malformed-clock-place",
+                &format!("{row}0"),
+            ),
+            (
+                "TM-SJ3-clock-entry-missing",
+                "invalid_package",
+                "malformed-clock-place",
+                &format!("{row}0"),
+            ),
+            (
+                "TM-SJ4-record-clock-entry-missing",
+                "invalid_package",
+                "malformed-clock-place",
+                &format!("{row}1"),
+            ),
+            (
+                "TM-SJ5-clock-collection-bound",
+                "invalid_package",
+                "malformed-clock-place",
+                &format!("{row}0"),
+            ),
         ],
     );
 }
@@ -25991,11 +29658,23 @@ fn source_tuple_and_union_rows_join_their_identity_rows() {
         source_place_rows(case),
         [
             vec![
-                [format!("ix://{i}/O"), format!("ix://{i}/O/p"), format!("ix://{i}/P")],
-                [format!("ix://{i}/P"), format!("ix://{i}/P/p0"), clock.clone()],
+                [
+                    format!("ix://{i}/O"),
+                    format!("ix://{i}/O/p"),
+                    format!("ix://{i}/P")
+                ],
+                [
+                    format!("ix://{i}/P"),
+                    format!("ix://{i}/P/p0"),
+                    clock.clone()
+                ],
             ],
             vec![
-                [format!("ix://{i}/O"), format!("ix://{i}/O/u"), format!("ix://{i}/U")],
+                [
+                    format!("ix://{i}/O"),
+                    format!("ix://{i}/O/u"),
+                    format!("ix://{i}/U")
+                ],
                 [format!("ix://{i}/U"), format!("ix://{i}/U/armed"), clock],
             ],
         ]
@@ -26005,9 +29684,24 @@ fn source_tuple_and_union_rows_join_their_identity_rows() {
         &vectors,
         "identity_row_join",
         &[
-            ("TM-SJ6-data-tuple-position", "invalid_package", "malformed-clock-place", row),
-            ("TM-SJ7-nullary-union-case", "invalid_package", "malformed-clock-place", row),
-            ("TM-SJ8-absent-tuple-position", "invalid_package", "malformed-clock-place", row),
+            (
+                "TM-SJ6-data-tuple-position",
+                "invalid_package",
+                "malformed-clock-place",
+                row,
+            ),
+            (
+                "TM-SJ7-nullary-union-case",
+                "invalid_package",
+                "malformed-clock-place",
+                row,
+            ),
+            (
+                "TM-SJ8-absent-tuple-position",
+                "invalid_package",
+                "malformed-clock-place",
+                row,
+            ),
         ],
     );
 }
@@ -26024,15 +29718,33 @@ fn source_clock_parameters_and_reset_frames_join_the_identity_rows() {
     assert_eq!(operations[0]["clock_parameters"], json!(["x"]));
     assert_source_refusals(
         &vectors,
-        &[("TM-SR6-reset-frame-writes-no-clock", "invalid_package", "timed-node-reference", "/body/members/1/value/target")],
+        &[(
+            "TM-SR6-reset-frame-writes-no-clock",
+            "invalid_package",
+            "timed-node-reference",
+            "/body/members/1/value/target",
+        )],
     );
-    assert_eq!(source_vector_case(&vectors, "TM-SR6-reset-frame-writes-no-clock")["stage"], "read");
+    assert_eq!(
+        source_vector_case(&vectors, "TM-SR6-reset-frame-writes-no-clock")["stage"],
+        "read"
+    );
     assert_staged_source_refusals(
         &vectors,
         "identity_row_join",
         &[
-            ("TM-SJ9-data-parameter", "invalid_package", "timed-node-reference", "/body/members/2"),
-            ("TM-SJ10-unlisted-clock-parameter", "invalid_package", "timed-node-reference", "/body/members/2"),
+            (
+                "TM-SJ9-data-parameter",
+                "invalid_package",
+                "timed-node-reference",
+                "/body/members/2",
+            ),
+            (
+                "TM-SJ10-unlisted-clock-parameter",
+                "invalid_package",
+                "timed-node-reference",
+                "/body/members/2",
+            ),
         ],
     );
 }
@@ -26058,15 +29770,47 @@ fn source_operations_carry_operation_body_rows_joined_through_the_source_owner()
             )
         })
         .collect();
-    assert_eq!(kinds, [("bump", "no_body"), ("size", "function"), ("size", "function")]);
+    assert_eq!(
+        kinds,
+        [
+            ("bump", "no_body"),
+            ("size", "function"),
+            ("size", "function")
+        ]
+    );
     assert_source_refusals(
         &vectors,
         &[
-            ("OBR-S1-no-body-for-authored-body", "invalid_package", "invalid-value", "/operation_bodies/1/body"),
-            ("OBR-S2-body-for-bodiless", "invalid_package", "invalid-value", "/operation_bodies/0/body"),
-            ("OBR-S3-precondition-as-body", "invalid_package", "invalid-value", "/operation_bodies/1/body/node"),
-            ("OBR-S4-missing-subtype-row", "invalid_package", "invalid-value", "/operation_bodies"),
-            ("OBR-S5-unknown-document", "missing_declaration", "missing-selection", "/operation_bodies/1/document"),
+            (
+                "OBR-S1-no-body-for-authored-body",
+                "invalid_package",
+                "invalid-value",
+                "/operation_bodies/1/body",
+            ),
+            (
+                "OBR-S2-body-for-bodiless",
+                "invalid_package",
+                "invalid-value",
+                "/operation_bodies/0/body",
+            ),
+            (
+                "OBR-S3-precondition-as-body",
+                "invalid_package",
+                "invalid-value",
+                "/operation_bodies/1/body/node",
+            ),
+            (
+                "OBR-S4-missing-subtype-row",
+                "invalid_package",
+                "invalid-value",
+                "/operation_bodies",
+            ),
+            (
+                "OBR-S5-unknown-document",
+                "missing_declaration",
+                "missing-selection",
+                "/operation_bodies/1/document",
+            ),
         ],
     );
 }
@@ -26089,13 +29833,27 @@ fn source_operation_body_coverage_joins_the_identity_row_operations() {
         .collect();
     assert_eq!(operations, ["Order::size", "Order::bump", "Sub::size"]);
     for id in ["OBR-S6-uncovered-operation", "OBR-S7-unlisted-operation"] {
-        assert_eq!(source_vector_case(&vectors, id)["stage"], "identity_row_join", "{id}");
+        assert_eq!(
+            source_vector_case(&vectors, id)["stage"],
+            "identity_row_join",
+            "{id}"
+        );
     }
     assert_source_refusals(
         &vectors,
         &[
-            ("OBR-S6-uncovered-operation", "invalid_package", "invalid-value", "/operation_bodies"),
-            ("OBR-S7-unlisted-operation", "invalid_package", "invalid-value", "/operation_bodies/3/operation"),
+            (
+                "OBR-S6-uncovered-operation",
+                "invalid_package",
+                "invalid-value",
+                "/operation_bodies",
+            ),
+            (
+                "OBR-S7-unlisted-operation",
+                "invalid_package",
+                "invalid-value",
+                "/operation_bodies/3/operation",
+            ),
         ],
     );
 }
@@ -26120,7 +29878,10 @@ fn tc_1921_schema_enumerates_the_population_form_operations() {
         assert!(identities.contains(&identity), "{identity} is enumerated");
     }
     let member = schema["$defs"]["OperationMember"].to_string();
-    assert!(member.contains("\"history\""), "the history member kind is enumerated");
+    assert!(
+        member.contains("\"history\""),
+        "the history member kind is enumerated"
+    );
 }
 
 /// FR-322-AC-305 (TC-1925): an `await` control node keys its own
@@ -26131,8 +29892,8 @@ fn tc_1921_schema_enumerates_the_population_form_operations() {
 #[test]
 #[ignore = "QSL-2225: the await clock-binding vectors are not published and the reader refuses an await row"]
 fn tc_1925_an_await_window_carries_its_own_clock_binding_row() {
-    let vectors: Value = serde_json::from_str(TEMPORAL_CLOCK_BINDING_VECTORS)
-        .expect("clock binding vectors JSON");
+    let vectors: Value =
+        serde_json::from_str(TEMPORAL_CLOCK_BINDING_VECTORS).expect("clock binding vectors JSON");
     let schema = parsed_fixture(SCHEMA);
     let binding_validator = schema_for_def(&schema, "TemporalBinding");
     let declarations = vectors["compensation_declarations"].as_array().unwrap();
@@ -26146,26 +29907,58 @@ fn tc_1925_an_await_window_carries_its_own_clock_binding_row() {
     let expected = [
         ("AW-01", "admitted", None, None),
         ("AW-02", "admitted", None, None),
-        ("AW-03", "refused", Some("timed-node-reference"), Some("/semantic_graph/nodes/13/body")),
-        ("AW-04", "refused", Some("conflicting-definition"), Some("/temporal_bindings/1")),
-        ("AW-05", "refused", Some("timed-node-reference"), Some("/temporal_bindings/1/clock_name")),
-        ("AW-06", "refused", Some("timed-node-reference"), Some("/temporal_bindings/1/clock/kind")),
+        (
+            "AW-03",
+            "refused",
+            Some("timed-node-reference"),
+            Some("/semantic_graph/nodes/13/body"),
+        ),
+        (
+            "AW-04",
+            "refused",
+            Some("conflicting-definition"),
+            Some("/temporal_bindings/1"),
+        ),
+        (
+            "AW-05",
+            "refused",
+            Some("timed-node-reference"),
+            Some("/temporal_bindings/1/clock_name"),
+        ),
+        (
+            "AW-06",
+            "refused",
+            Some("timed-node-reference"),
+            Some("/temporal_bindings/1/clock/kind"),
+        ),
     ];
-    let cases = vectors["await_cases"].as_array().expect("await_cases are published");
+    let cases = vectors["await_cases"]
+        .as_array()
+        .expect("await_cases are published");
     assert_eq!(cases.len(), expected.len());
     for (id, outcome, cause, locus) in expected {
         let case = source_vector_case(&vectors, id);
         assert_eq!(case["expected"], outcome, "{id}");
         assert!(
-            case["declarations"].as_array().unwrap().iter().any(|key| key == "aw"),
+            case["declarations"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|key| key == "aw"),
             "{id}: the case holds the await"
         );
         for row in case["rows"].as_array().unwrap() {
             let mut wire = row.clone();
             wire["declaration"] = find(row["declaration"].as_str().unwrap())["node_id"].clone();
-            assert!(binding_validator.is_valid(&wire), "{id}: closed TemporalBinding row");
+            assert!(
+                binding_validator.is_valid(&wire),
+                "{id}: closed TemporalBinding row"
+            );
             if row["declaration"] == "aw" {
-                assert_eq!(row["occurrence"], 0, "{id}: the await's declaration occurrence");
+                assert_eq!(
+                    row["occurrence"], 0,
+                    "{id}: the await's declaration occurrence"
+                );
             }
         }
         if let (Some(cause), Some(locus)) = (cause, locus) {
@@ -26175,7 +29968,10 @@ fn tc_1925_an_await_window_carries_its_own_clock_binding_row() {
         }
     }
     let cb07 = source_vector_case(&vectors, "CB-07");
-    assert_eq!(find(cb07["rows"][1]["declaration"].as_str().unwrap())["operator"], "send");
+    assert_eq!(
+        find(cb07["rows"][1]["declaration"].as_str().unwrap())["operator"],
+        "send"
+    );
 }
 
 /// FR-322 `equality_decisions` (TC-1926): the `float` schedule is selected
@@ -26199,20 +29995,46 @@ fn tc_1926_a_top_level_float_pair_selects_the_float_schedule() {
         assert_eq!(case["enum_members"], json!([]), "{id}");
         assert_eq!(case["left"]["conversion_target"], Value::Null, "{id}");
         assert_eq!(case["right"]["conversion_target"], Value::Null, "{id}");
-        assert_eq!(case["left"]["source_type"], case["right"]["source_type"], "{id}");
+        assert_eq!(
+            case["left"]["source_type"], case["right"]["source_type"],
+            "{id}"
+        );
     }
     let at = "/checked_term_data/equality_decisions/0/schedule";
     assert_source_refusals(
         &vectors,
         &[
-            ("EQ-R8-float-pair-under-plan", "invalid_package", "invalid-value", at),
-            ("EQ-R9-float-over-composite", "invalid_package", "invalid-value", at),
-            ("EQ-R10-float-over-two-float-types", "invalid_package", "invalid-value", at),
-            ("EQ-R11-float-over-non-float", "invalid_package", "invalid-value", at),
+            (
+                "EQ-R8-float-pair-under-plan",
+                "invalid_package",
+                "invalid-value",
+                at,
+            ),
+            (
+                "EQ-R9-float-over-composite",
+                "invalid_package",
+                "invalid-value",
+                at,
+            ),
+            (
+                "EQ-R10-float-over-two-float-types",
+                "invalid_package",
+                "invalid-value",
+                at,
+            ),
+            (
+                "EQ-R11-float-over-non-float",
+                "invalid_package",
+                "invalid-value",
+                at,
+            ),
         ],
     );
     let plan = source_vector_case(&vectors, "EQ-04-plan");
-    assert_eq!(plan["schedule"], "plan", "a float leaf of a composite stays plan");
+    assert_eq!(
+        plan["schedule"], "plan",
+        "a float leaf of a composite stays plan"
+    );
 }
 
 /// A `claim`/`probabilistic_claim` node of FR-640's nine bindings whose `form`
@@ -26243,14 +30065,28 @@ fn probabilistic_claim_node() -> Value {
         bind("window", exact("integer", "integer", "2")),
         bind("weighting", agg(vec![bind("kind", text("none"))])),
     ]);
-    let event = agg(vec![bind("kind", text("compare")), bind("measure", measure), bind("bound", bound())]);
+    let event = agg(vec![
+        bind("kind", text("compare")),
+        bind("measure", measure),
+        bind("bound", bound()),
+    ]);
     let body = agg(vec![
         bind("subject", reference(json!(["model", "model_root"]))),
-        bind("scheduler", reference(json!(["probabilistic", "workload", "Steady"]))),
+        bind(
+            "scheduler",
+            reference(json!(["probabilistic", "workload", "Steady"])),
+        ),
         bind("reward", agg(vec![])),
         bind("distributions", agg(vec![])),
         bind("delays", agg(vec![])),
-        bind("form", agg(vec![bind("kind", text("probability")), bind("event", event), bind("bound", bound())])),
+        bind(
+            "form",
+            agg(vec![
+                bind("kind", text("probability")),
+                bind("event", event),
+                bind("bound", bound()),
+            ]),
+        ),
         bind("over", agg(vec![])),
         bind("activation", agg(vec![bind("kind", text("origin"))])),
         bind("confidence", agg(vec![])),
@@ -26285,8 +30121,14 @@ fn tc_427_probabilistic_claim_body_grammar_caps_nesting_at_four_aggregates() {
     let node_schema = def_validator("ClaimNode");
     let body_schema = def_validator("ProbabilisticClaimBody");
     let node = probabilistic_claim_node();
-    let errors: Vec<String> = node_schema.iter_errors(&node).map(|e| e.to_string()).collect();
-    assert!(errors.is_empty(), "the claim node is in the grammar: {errors:?}");
+    let errors: Vec<String> = node_schema
+        .iter_errors(&node)
+        .map(|e| e.to_string())
+        .collect();
+    assert!(
+        errors.is_empty(),
+        "the claim node is in the grammar: {errors:?}"
+    );
     assert_eq!(
         node.pointer("/body/members/5/value/members/1/value/members/1/value/members/3/value/members/0/value/value"),
         Some(&json!("none")),
@@ -26298,14 +30140,24 @@ fn tc_427_probabilistic_claim_body_grammar_caps_nesting_at_four_aggregates() {
     );
     let mut other = node.clone();
     other["semantic_form"] = json!("verification_claim");
-    assert!(!node_schema.is_valid(&other), "only a probabilistic_claim node takes the claim grammar");
+    assert!(
+        !node_schema.is_valid(&other),
+        "only a probabilistic_claim node takes the claim grammar"
+    );
 
     let weighting = "/body/members/5/value/members/1/value/members/1/value/members/3/value";
     let mut deeper = node.clone();
-    let kind = deeper.pointer(&format!("{weighting}/members/0/value")).unwrap().clone();
-    *deeper.pointer_mut(&format!("{weighting}/members/0/value")).unwrap() =
-        json!({"term": "aggregate", "members": [kind]});
-    assert!(!node_schema.is_valid(&deeper), "an aggregate five below the body's is outside the grammar");
+    let kind = deeper
+        .pointer(&format!("{weighting}/members/0/value"))
+        .unwrap()
+        .clone();
+    *deeper
+        .pointer_mut(&format!("{weighting}/members/0/value"))
+        .unwrap() = json!({"term": "aggregate", "members": [kind]});
+    assert!(
+        !node_schema.is_valid(&deeper),
+        "an aggregate five below the body's is outside the grammar"
+    );
     assert!(!body_schema.is_valid(&deeper["body"]));
 
     let mut binding_of_binding = node.clone();
@@ -26313,7 +30165,10 @@ fn tc_427_probabilistic_claim_body_grammar_caps_nesting_at_four_aggregates() {
     let inner = binding_of_binding.pointer(activation_kind).unwrap().clone();
     *binding_of_binding.pointer_mut(activation_kind).unwrap() =
         json!({"term": "binding", "name": "kind", "value": inner});
-    assert!(!body_schema.is_valid(&binding_of_binding["body"]), "a binding's value is never a binding");
+    assert!(
+        !body_schema.is_valid(&binding_of_binding["body"]),
+        "a binding's value is never a binding"
+    );
 
     let mut application = node.clone();
     let fixture = parsed_fixture(POSITIVE_ALL_FAMILIES);
@@ -26327,7 +30182,10 @@ fn tc_427_probabilistic_claim_body_grammar_caps_nesting_at_four_aggregates() {
     *application
         .pointer_mut("/body/members/5/value/members/1/value/members/1/value/members/1/value")
         .unwrap() = inline;
-    assert!(!body_schema.is_valid(&application["body"]), "no application stands in a claim body");
+    assert!(
+        !body_schema.is_valid(&application["body"]),
+        "no application stands in a claim body"
+    );
 
     let mut leaf_root = node.clone();
     leaf_root["body"] = node["body"]["members"][0]["value"].clone();
@@ -26341,7 +30199,8 @@ type BodyLocationRefusal = (String, String, String);
 
 /// A `value`/`record_value` or `value`/`tuple_value` node.
 fn is_composite_value(node: &Value) -> bool {
-    node["node_tag"] == "value" && (node["semantic_form"] == "record_value" || node["semantic_form"] == "tuple_value")
+    node["node_tag"] == "value"
+        && (node["semantic_form"] == "record_value" || node["semantic_form"] == "tuple_value")
 }
 
 /// The `value` of the body binding of the one `function` node among `nodes`.
@@ -26368,11 +30227,18 @@ fn function_body(nodes: &[Value]) -> &Value {
 /// removed and `down` appended, and the `k`-th walk visit at an application
 /// pairs with that application's row of rank `k` in (`occurrence`,
 /// `term_ordinal`) order (FSL FR-397 "Operand binders" for the walk).
-fn decide_body_locations(package: &Value, rows: &[Value]) -> Result<Vec<Vec<u64>>, BodyLocationRefusal> {
+fn decide_body_locations(
+    package: &Value,
+    rows: &[Value],
+) -> Result<Vec<Vec<u64>>, BodyLocationRefusal> {
     let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
     let local = package["name"].as_str().unwrap();
     let invalid = |locus: String| -> BodyLocationRefusal {
-        ("invalid_package".to_owned(), "invalid-value".to_owned(), locus)
+        (
+            "invalid_package".to_owned(),
+            "invalid-value".to_owned(),
+            locus,
+        )
     };
     let position = |id: &Value| -> Option<usize> {
         if id["package"] != local {
@@ -26554,12 +30420,19 @@ fn decide_body_locations(package: &Value, rows: &[Value]) -> Result<Vec<Vec<u64>
             continue;
         }
         let mut ranked: BTreeMap<usize, Vec<usize>> = BTreeMap::new();
-        for (row, group) in groups.iter().enumerate().filter(|(_, group)| group.0 == function) {
+        for (row, group) in groups
+            .iter()
+            .enumerate()
+            .filter(|(_, group)| group.0 == function)
+        {
             ranked.entry(group.1).or_default().push(row);
         }
         for held_rows in ranked.values_mut() {
             held_rows.sort_by_key(|row| {
-                (rows[*row]["occurrence"]["ordinal"].as_u64(), rows[*row]["term_ordinal"].as_u64())
+                (
+                    rows[*row]["occurrence"]["ordinal"].as_u64(),
+                    rows[*row]["term_ordinal"].as_u64(),
+                )
             });
         }
         let mut visited: BTreeMap<usize, usize> = BTreeMap::new();
@@ -26570,8 +30443,15 @@ fn decide_body_locations(package: &Value, rows: &[Value]) -> Result<Vec<Vec<u64>
             *rank += 1;
             let location = &rows[row]["location"];
             let up = usize::try_from(location["up"].as_u64().unwrap()).unwrap();
-            let down: Vec<u64> = location["down"].as_array().unwrap().iter().map(|k| k.as_u64().unwrap()).collect();
-            if up > previous.len() || (up > 0 && down.first() == Some(&previous[previous.len() - up])) {
+            let down: Vec<u64> = location["down"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|k| k.as_u64().unwrap())
+                .collect();
+            if up > previous.len()
+                || (up > 0 && down.first() == Some(&previous[previous.len() - up]))
+            {
                 refusals.push((row, 0));
                 break;
             }
@@ -26583,7 +30463,9 @@ fn decide_body_locations(package: &Value, rows: &[Value]) -> Result<Vec<Vec<u64>
     // The first refusing row in walk order is reported; with one function
     // body per vector the walk order is the order the refusals were found in.
     if let Some((row, _)) = refusals.first() {
-        return Err(invalid(format!("/checked_term_data/body_locations/{row}/location/up")));
+        return Err(invalid(format!(
+            "/checked_term_data/body_locations/{row}/location/up"
+        )));
     }
     Ok(paths)
 }
@@ -26638,7 +30520,10 @@ fn tc_2090_function_body_location_rows() {
             assert!(row_schema.is_valid(row), "{id} row is closed: {row}");
             assert_eq!(row["location"]["origin"]["kind"], "function_body", "{id}");
         }
-        assert!(decide_body_locations(&package, &rows_of(case)).is_ok(), "{id}");
+        assert!(
+            decide_body_locations(&package, &rows_of(case)).is_ok(),
+            "{id}"
+        );
     }
 
     // BL-01: one row per term of f's body walk; the `let`s lowering introduces
@@ -26647,34 +30532,59 @@ fn tc_2090_function_body_location_rows() {
     // paths are rebuilt in walk order from `{up, down}`, never read from a row.
     let package_of = |id: &str| package_with(positive(id));
     let rebuilt = |id: &str| -> Vec<Vec<u64>> {
-        decide_body_locations(&package_of(id), &rows_of(positive(id))).unwrap_or_else(|refusal| panic!("{id}: {refusal:?}"))
+        decide_body_locations(&package_of(id), &rows_of(positive(id)))
+            .unwrap_or_else(|refusal| panic!("{id}: {refusal:?}"))
     };
     let bl01 = positive("BL-01");
     let rows = rows_of(bl01);
-    assert!(rows.iter().all(|row| row["location"].get("path").is_none()), "no row holds a whole path");
+    assert!(
+        rows.iter().all(|row| row["location"].get("path").is_none()),
+        "no row holds a whole path"
+    );
     let encoded = |rows: &[Value]| -> Vec<(u64, Vec<u64>)> {
         rows.iter()
             .map(|row| {
                 (
                     row["location"]["up"].as_u64().unwrap(),
-                    row["location"]["down"].as_array().unwrap().iter().map(|k| k.as_u64().unwrap()).collect(),
+                    row["location"]["down"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .map(|k| k.as_u64().unwrap())
+                        .collect(),
                 )
             })
             .collect()
     };
     assert_eq!(
         encoded(&rows),
-        [(0, vec![]), (0, vec![]), (1, vec![]), (0, vec![]), (0, vec![]), (0, vec![]), (0, vec![]), (0, vec![0]), (1, vec![1])]
+        [
+            (0, vec![]),
+            (0, vec![]),
+            (1, vec![]),
+            (0, vec![]),
+            (0, vec![]),
+            (0, vec![]),
+            (0, vec![]),
+            (0, vec![0]),
+            (1, vec![1])
+        ]
     );
     let paths = rebuilt("BL-01");
-    assert_eq!(paths.iter().filter(|path| path.is_empty()).count(), rows.len() - 2);
+    assert_eq!(
+        paths.iter().filter(|path| path.is_empty()).count(),
+        rows.len() - 2
+    );
     assert_eq!(paths[rows.len() - 2], [0]);
     assert_eq!(paths[rows.len() - 1], [1]);
     let origin = &rows[0]["location"]["origin"];
     assert_eq!(origin["name"], "f");
     assert_eq!(origin["index"], 0);
     assert!(rows.iter().all(|row| row["location"]["origin"] == *origin));
-    assert!(!paths.contains(&vec![1, 0]), "the second sqrt is at [1], not its lowered position");
+    assert!(
+        !paths.contains(&vec![1, 0]),
+        "the second sqrt is at [1], not its lowered position"
+    );
 
     // BL-02: only the second sqrt's row differs, written in its least form
     // `{up: 0, down: []}`, the node ids are BL-01's, and the typed read keeps
@@ -26686,7 +30596,13 @@ fn tc_2090_function_body_location_rows() {
         assert_eq!(left["location"]["origin"], right["location"]["origin"]);
     }
     let last = rows.len() - 1;
-    assert_eq!((bl02[last]["location"]["up"].clone(), bl02[last]["location"]["down"].clone()), (json!(0), json!([])));
+    assert_eq!(
+        (
+            bl02[last]["location"]["up"].clone(),
+            bl02[last]["location"]["down"].clone()
+        ),
+        (json!(0), json!([]))
+    );
     let paths02 = rebuilt("BL-02");
     assert_eq!(paths02[last], [0]);
     assert_ne!(paths02[last], paths[last]);
@@ -26696,13 +30612,21 @@ fn tc_2090_function_body_location_rows() {
     // `{up: 1, down: [1]}`, the root `and` row `{up: 1, down: []}`.
     let bl03 = rows_of(positive("BL-03"));
     let paths03 = rebuilt("BL-03");
-    let first_plus = (0..bl03.len()).find(|row| paths03[*row] == [0]).expect("a row at path [0]");
+    let first_plus = (0..bl03.len())
+        .find(|row| paths03[*row] == [0])
+        .expect("a row at path [0]");
     let plus: Vec<usize> = (0..bl03.len())
         .filter(|row| bl03[*row]["application"] == bl03[first_plus]["application"])
         .collect();
     assert_eq!(plus.len(), 2);
-    assert_eq!(bl03[plus[0]]["occurrence"], json!({"role": "expression", "ordinal": 0}));
-    assert_eq!(bl03[plus[1]]["occurrence"], json!({"role": "expression", "ordinal": 1}));
+    assert_eq!(
+        bl03[plus[0]]["occurrence"],
+        json!({"role": "expression", "ordinal": 0})
+    );
+    assert_eq!(
+        bl03[plus[1]]["occurrence"],
+        json!({"role": "expression", "ordinal": 1})
+    );
     assert!(plus.iter().all(|row| bl03[*row]["term_ordinal"] == 0));
     assert_eq!(encoded(&bl03)[plus[0]], (0, vec![0]));
     assert_eq!(encoded(&bl03)[plus[1]], (1, vec![1]));
@@ -26715,25 +30639,51 @@ fn tc_2090_function_body_location_rows() {
     // binder is among its `dependencies` and an operand of its path, and the
     // package passes the binder-link rules (outer let first, then inner).
     for (name, lets, binders) in [("f", [19usize, 18], [5usize, 7]), ("h", [18, 17], [5, 7])] {
-        let nodes = cases["packages"][name]["semantic_graph"]["nodes"].as_array().unwrap();
-        assert_eq!(let_binder_link_refusal(nodes), None, "package {name}: the binder link holds");
+        let nodes = cases["packages"][name]["semantic_graph"]["nodes"]
+            .as_array()
+            .unwrap();
+        assert_eq!(
+            let_binder_link_refusal(nodes),
+            None,
+            "package {name}: the binder link holds"
+        );
         let mut levels = Vec::new();
         for (at, binder_at) in lets.into_iter().zip(binders) {
             let node = &nodes[at];
-            assert_eq!(node["body"]["operation"]["identity"], "filament.op.control.let", "{name} node {at}");
+            assert_eq!(
+                node["body"]["operation"]["identity"], "filament.op.control.let",
+                "{name} node {at}"
+            );
             let binder = &node["body"]["arguments"][0]["binder"];
-            assert_eq!(*binder, nodes[binder_at]["node_id"], "{name} node {at}: binder names node {binder_at}");
-            let (parameter, level) = parameter_name_and_level(&nodes[binder_at]).expect("a parameter");
+            assert_eq!(
+                *binder, nodes[binder_at]["node_id"],
+                "{name} node {at}: binder names node {binder_at}"
+            );
+            let (parameter, level) =
+                parameter_name_and_level(&nodes[binder_at]).expect("a parameter");
             assert_eq!(parameter, "#ieee_operand", "{name} node {at}");
-            assert_eq!(node["body"]["arguments"][0]["name"], parameter, "{name} node {at}");
+            assert_eq!(
+                node["body"]["arguments"][0]["name"], parameter,
+                "{name} node {at}"
+            );
             levels.push(level.parse::<u64>().unwrap());
-            assert!(node["dependencies"].as_array().unwrap().contains(binder), "{name} node {at}: binder is a dependency");
             assert!(
-                node["node_id"]["path"].as_array().unwrap().contains(&json!({"node": binder_at})),
+                node["dependencies"].as_array().unwrap().contains(binder),
+                "{name} node {at}: binder is a dependency"
+            );
+            assert!(
+                node["node_id"]["path"]
+                    .as_array()
+                    .unwrap()
+                    .contains(&json!({"node": binder_at})),
                 "{name} node {at}: the binder is an operand of the let's path"
             );
         }
-        assert_eq!(levels[1], levels[0] + 1, "{name}: the inner let binds the next level");
+        assert_eq!(
+            levels[1],
+            levels[0] + 1,
+            "{name}: the inner let binds the next level"
+        );
     }
 
     // FR-322-AC-513, BL-04 and BL-05: BL-01's body under the record fields `z`
@@ -26743,38 +30693,69 @@ fn tc_2090_function_body_location_rows() {
     for (id, form) in [("BL-04", "record_value"), ("BL-05", "tuple_value")] {
         let package = package_of(id);
         let nodes = package["semantic_graph"]["nodes"].as_array().unwrap();
-        let composites: Vec<&Value> = nodes.iter().filter(|node| is_composite_value(node)).collect();
+        let composites: Vec<&Value> = nodes
+            .iter()
+            .filter(|node| is_composite_value(node))
+            .collect();
         assert_eq!(composites.len(), 1, "{id}");
         assert_eq!(composites[0]["semantic_form"], form, "{id}");
         let members = composites[0]["body"]["members"].as_array().unwrap();
         assert_eq!(members.len(), 2, "{id}");
         if id == "BL-04" {
-            assert_eq!([&members[0]["name"], &members[1]["name"]], ["z", "a"], "{id}: stored field order");
+            assert_eq!(
+                [&members[0]["name"], &members[1]["name"]],
+                ["z", "a"],
+                "{id}: stored field order"
+            );
         }
         // Both stored positions reference one node, BL-01's `let` body, and
         // `f`'s body is the composite. The positions share a target, so their
         // order shows in the rows: a first visit sits under component 0.
         let held: Vec<&Value> = members
             .iter()
-            .map(|member| if form == "record_value" { &member["value"] } else { member })
+            .map(|member| {
+                if form == "record_value" {
+                    &member["value"]
+                } else {
+                    member
+                }
+            })
             .collect();
         assert_eq!(held[0], held[1], "{id}");
         let shared = nodes
             .iter()
             .find(|node| *held[0] == json!({"term": "reference", "target": node["node_id"]}))
             .expect("the position references a node");
-        assert_eq!(shared["body"]["operation"]["identity"], "filament.op.control.let", "{id}");
-        assert_eq!(function_body(nodes), &json!({"term": "reference", "target": composites[0]["node_id"]}), "{id}");
+        assert_eq!(
+            shared["body"]["operation"]["identity"], "filament.op.control.let",
+            "{id}"
+        );
+        assert_eq!(
+            function_body(nodes),
+            &json!({"term": "reference", "target": composites[0]["node_id"]}),
+            "{id}"
+        );
         let rows = rows_of(positive(id));
         assert_eq!(rows.len(), 18, "{id}");
         let paths = rebuilt(id);
         let mut applications = Vec::new();
         for (at, row) in rows.iter().enumerate() {
             let component = at % 2;
-            assert_eq!(row["occurrence"], json!({"role": "expression", "ordinal": 0}), "{id}: row {at}");
+            assert_eq!(
+                row["occurrence"],
+                json!({"role": "expression", "ordinal": 0}),
+                "{id}: row {at}"
+            );
             assert_eq!(row["term_ordinal"], component, "{id}: row {at}");
-            assert_eq!(row["application"], rows[at - component]["application"], "{id}: row {at}");
-            assert_ne!(row["application"], composites[0]["node_id"], "{id}: a composite value has no row");
+            assert_eq!(
+                row["application"],
+                rows[at - component]["application"],
+                "{id}: row {at}"
+            );
+            assert_ne!(
+                row["application"], composites[0]["node_id"],
+                "{id}: a composite value has no row"
+            );
             if component == 0 && !applications.contains(&&row["application"]) {
                 applications.push(&row["application"]);
             }
@@ -26796,7 +30777,11 @@ fn tc_2090_function_body_location_rows() {
             );
         }
         assert_eq!(applications.len(), 9, "{id}");
-        assert_eq!(encoded(&rows)[15], (1, vec![1, 0]), "{id}: component 1 follows component 0 without a reset");
+        assert_eq!(
+            encoded(&rows)[15],
+            (1, vec![1, 0]),
+            "{id}: component 1 follows component 0 without a reset"
+        );
         assert_eq!(encoded(&rows)[16], (1, vec![1]), "{id}");
     }
 
@@ -26820,7 +30805,10 @@ fn tc_2090_function_body_location_rows() {
         .filter(|at| nodes[*at]["body"]["operation"]["identity"] == "filament.op.integer.sub")
         .collect();
     assert_eq!(applications, [1]);
-    assert_eq!((&nodes[1]["node_tag"], &nodes[1]["semantic_form"]), (&json!("expression"), &json!("binary")));
+    assert_eq!(
+        (&nodes[1]["node_tag"], &nodes[1]["semantic_form"]),
+        (&json!("expression"), &json!("binary"))
+    );
     for (at, form) in [(3, "record_value"), (4, "record_value"), (6, "tuple_value")] {
         assert!(is_composite_value(&nodes[at]), "node {at}");
         assert_eq!(nodes[at]["semantic_form"], form, "node {at}");
@@ -26842,7 +30830,10 @@ fn tc_2090_function_body_location_rows() {
             "node {at}"
         );
     }
-    assert_eq!(nodes[6]["body"]["members"], json!([reference(3), reference(4)]));
+    assert_eq!(
+        nodes[6]["body"]["members"],
+        json!([reference(3), reference(4)])
+    );
     assert_eq!(
         (&nodes[7]["node_tag"], &nodes[7]["semantic_form"]),
         (&json!("function"), &json!("pure_function"))
@@ -26854,7 +30845,11 @@ fn tc_2090_function_body_location_rows() {
         .as_array()
         .unwrap()
         .iter()
-        .filter(|entry| entry["node_id"] == nodes[1]["node_id"] && entry["role"] == "expression" && entry["ordinal"] == 2)
+        .filter(|entry| {
+            entry["node_id"] == nodes[1]["node_id"]
+                && entry["role"] == "expression"
+                && entry["ordinal"] == 2
+        })
         .count();
     assert_eq!(sources, 1, "the occurrence has its source-map entry");
     let bl06_rows = rows_of(positive("BL-06"));
@@ -26910,11 +30905,25 @@ fn tc_2090_function_body_location_rows() {
     );
     assert_eq!(cases["reader_refusals"].as_array().unwrap().len(), 11);
     for (id, locus) in [
-        ("BL-R9-up-beyond-previous-path", "/checked_term_data/body_locations/8/location/up"),
-        ("BL-R10-up-not-least", "/checked_term_data/body_locations/8/location/up"),
-        ("BL-R11-composite-up-not-least", "/checked_term_data/body_locations/16/location/up"),
+        (
+            "BL-R9-up-beyond-previous-path",
+            "/checked_term_data/body_locations/8/location/up",
+        ),
+        (
+            "BL-R10-up-not-least",
+            "/checked_term_data/body_locations/8/location/up",
+        ),
+        (
+            "BL-R11-composite-up-not-least",
+            "/checked_term_data/body_locations/16/location/up",
+        ),
     ] {
-        let case = cases["reader_refusals"].as_array().unwrap().iter().find(|case| case["id"] == id).unwrap();
+        let case = cases["reader_refusals"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|case| case["id"] == id)
+            .unwrap();
         assert_eq!(case["locus"], locus, "{id}");
     }
 
@@ -26931,7 +30940,10 @@ fn tc_2090_function_body_location_rows() {
             "Identifier" => &schema_for_def(&schema, "Identifier"),
             other => panic!("unknown schema-negative target {other}"),
         };
-        assert!(!validator.is_valid(&case["value"]), "{id} is malformed wire");
+        assert!(
+            !validator.is_valid(&case["value"]),
+            "{id} is malformed wire"
+        );
         assert_eq!(case["expected_code"], "malformed_wire", "{id}");
     }
     let carrierless = &cases["carrierless"];
@@ -26967,8 +30979,18 @@ fn deep_body_package(shape: &str, count: usize) -> (Value, Vec<Value>) {
     let one = id(vec!["one".to_owned()]);
     let function_id = id(vec!["d".to_owned()]);
     let mut nodes = vec![
-        node("value", "parameter", &x, json!({"members": [], "term": "aggregate"})),
-        node("value", "literal", &one, json!({"members": [], "term": "aggregate"})),
+        node(
+            "value",
+            "parameter",
+            &x,
+            json!({"members": [], "term": "aggregate"}),
+        ),
+        node(
+            "value",
+            "literal",
+            &one,
+            json!({"members": [], "term": "aggregate"}),
+        ),
     ];
     let add_id = |k: usize| id(vec!["add".to_owned(), k.to_string()]);
     let let_id = |k: usize| id(vec!["let".to_owned(), k.to_string()]);
@@ -26981,21 +31003,59 @@ fn deep_body_package(shape: &str, count: usize) -> (Value, Vec<Value>) {
     if shape == "add" {
         body_root = add_id(0);
         for k in 0..count {
-            let left = if k + 1 < count { add_id(k + 1) } else { x.clone() };
-            nodes.push(node("expression", "call", &add_id(k), application("integer.add", vec![reference(&left), reference(&x)])));
+            let left = if k + 1 < count {
+                add_id(k + 1)
+            } else {
+                x.clone()
+            };
+            nodes.push(node(
+                "expression",
+                "call",
+                &add_id(k),
+                application("integer.add", vec![reference(&left), reference(&x)]),
+            ));
             rows.push(row(k, 0, if k == 0 { vec![] } else { vec![0] }));
         }
     } else {
         body_root = let_id(0);
         for k in 0..count {
-            let value = application("integer.add", vec![reference(&if k == 0 { x.clone() } else { id(vec!["binder".to_owned(), (k - 1).to_string()]) }), reference(&one)]);
+            let value = application(
+                "integer.add",
+                vec![
+                    reference(&if k == 0 {
+                        x.clone()
+                    } else {
+                        id(vec!["binder".to_owned(), (k - 1).to_string()])
+                    }),
+                    reference(&one),
+                ],
+            );
             nodes.push(node("expression", "call", &add_id(k), value));
             let binder = id(vec!["binder".to_owned(), k.to_string()]);
-            nodes.push(node("value", "parameter", &binder, json!({"members": [], "term": "aggregate"})));
-            let inner = if k + 1 < count { let_id(k + 1) } else { binder.clone() };
-            let binding = json!({"term": "binding", "name": format!("x{k}"), "value": reference(&add_id(k))});
-            nodes.push(node("expression", "let", &let_id(k), application("control.let", vec![binding, reference(&inner)])));
-            rows.push(row(k, if k == 0 { 0 } else { 1 }, if k == 0 { vec![0] } else { vec![1, 0] }));
+            nodes.push(node(
+                "value",
+                "parameter",
+                &binder,
+                json!({"members": [], "term": "aggregate"}),
+            ));
+            let inner = if k + 1 < count {
+                let_id(k + 1)
+            } else {
+                binder.clone()
+            };
+            let binding =
+                json!({"term": "binding", "name": format!("x{k}"), "value": reference(&add_id(k))});
+            nodes.push(node(
+                "expression",
+                "let",
+                &let_id(k),
+                application("control.let", vec![binding, reference(&inner)]),
+            ));
+            rows.push(row(
+                k,
+                if k == 0 { 0 } else { 1 },
+                if k == 0 { vec![0] } else { vec![1, 0] },
+            ));
         }
     }
     nodes.push(node(
@@ -27004,7 +31064,10 @@ fn deep_body_package(shape: &str, count: usize) -> (Value, Vec<Value>) {
         &function_id,
         json!({"members": [{"name": "body", "term": "binding", "value": reference(&body_root)}], "term": "aggregate"}),
     ));
-    (json!({"name": "fixture", "semantic_graph": {"nodes": nodes}}), rows)
+    (
+        json!({"name": "fixture", "semantic_graph": {"nodes": nodes}}),
+        rows,
+    )
 }
 
 /// FR-322-AC-510 (TC-2090): BL-D1 and BL-D2, the deep-body vectors, are built
@@ -27018,7 +31081,12 @@ fn deep_body_package(shape: &str, count: usize) -> (Value, Vec<Value>) {
 fn tc_2090_deep_body_vectors() {
     let vectors = parsed_fixture(CHECKED_TERM_DATA_VECTORS);
     let deep = vectors["body_locations"]["deep_body"].as_array().unwrap();
-    assert_eq!(deep.iter().map(|case| case["id"].as_str().unwrap()).collect::<Vec<_>>(), ["BL-D1-left-nested-sum", "BL-D2-nested-lets"]);
+    assert_eq!(
+        deep.iter()
+            .map(|case| case["id"].as_str().unwrap())
+            .collect::<Vec<_>>(),
+        ["BL-D1-left-nested-sum", "BL-D2-nested-lets"]
+    );
     assert_eq!(deep[0]["whole_path_entries"], 4_999_950_000u64);
     assert_eq!(deep[0]["max_location_entries"], 200_000);
     assert_eq!(deep[1]["max_location_entries_per_row"], 3);
@@ -27030,7 +31098,11 @@ fn tc_2090_deep_body_vectors() {
         let (package, rows) = deep_body_package(shape, 1_000);
         let paths = decide_body_locations(&package, &rows).expect("the deep body is admitted");
         for (k, path) in paths.iter().enumerate() {
-            let expected: Vec<u64> = if shape == "add" { vec![0; k] } else { [vec![1; k], vec![0]].concat() };
+            let expected: Vec<u64> = if shape == "add" {
+                vec![0; k]
+            } else {
+                [vec![1; k], vec![0]].concat()
+            };
             assert_eq!(*path, expected, "{shape}: row {k}");
         }
         // The vector's own size, rebuilt incrementally from the rule.
@@ -27048,11 +31120,18 @@ fn tc_2090_deep_body_vectors() {
             previous.extend(down);
             let expected_len = if shape == "add" { k } else { k + 1 };
             assert_eq!(previous.len(), expected_len, "{shape}: row {k} length");
-            assert_eq!(previous.last().copied(), (expected_len > 0).then_some(0), "{shape}: row {k} ends at 0");
+            assert_eq!(
+                previous.last().copied(),
+                (expected_len > 0).then_some(0),
+                "{shape}: row {k} ends at 0"
+            );
         }
         assert!(entries <= 2 * full + full, "{shape}: linear entries");
         if shape == "add" {
-            assert!(entries <= 200_000, "BL-D1: at most 200,000 up and down entries together");
+            assert!(
+                entries <= 200_000,
+                "BL-D1: at most 200,000 up and down entries together"
+            );
         }
     }
 }
@@ -27113,7 +31192,10 @@ fn function_result_refusal(nodes: &[Value], function: &Value) -> Option<&'static
     if root == result {
         return None;
     }
-    match (integer_type_bounds(nodes, result), integer_type_bounds(nodes, root)) {
+    match (
+        integer_type_bounds(nodes, result),
+        integer_type_bounds(nodes, root),
+    ) {
         (Some(None), Some(_)) => None,
         (Some(Some((low, high))), Some(Some((root_low, root_high))))
             if low <= root_low && root_high <= high =>
@@ -27160,7 +31242,10 @@ fn let_binder_link_refusal(nodes: &[Value]) -> Option<String> {
     fn stray_binders(value: &Value, pointer: &str, allowed: &str, found: &mut Vec<String>) {
         match value {
             Value::Object(members) => {
-                if value["term"] == "binding" && members.contains_key("binder") && pointer != allowed {
+                if value["term"] == "binding"
+                    && members.contains_key("binder")
+                    && pointer != allowed
+                {
                     found.push(format!("{pointer}/binder"));
                 }
                 for (key, member) in members {
@@ -27190,8 +31275,11 @@ fn let_binder_link_refusal(nodes: &[Value]) -> Option<String> {
             allowed = here.clone();
             let binder = by_id(binder_id).map(|index| &nodes[index]);
             let named = binder.and_then(parameter_name_and_level);
-            let linked = node["dependencies"].as_array().is_some_and(|deps| deps.contains(binder_id));
-            let Some((name, level)) = named.filter(|(name, _)| linked && binding["name"] == *name) else {
+            let linked = node["dependencies"]
+                .as_array()
+                .is_some_and(|deps| deps.contains(binder_id));
+            let Some((name, level)) = named.filter(|(name, _)| linked && binding["name"] == *name)
+            else {
                 return Some(format!("{here}/binder"));
             };
             // Every reference anywhere in the body of a node the `let` body
@@ -27214,15 +31302,25 @@ fn let_binder_link_refusal(nodes: &[Value]) -> Option<String> {
                     _ => {}
                 }
             }
-            let mut pending: Vec<usize> = by_id(&node["body"]["arguments"][1]["target"]).into_iter().collect();
+            let mut pending: Vec<usize> = by_id(&node["body"]["arguments"][1]["target"])
+                .into_iter()
+                .collect();
             while let Some(index) = pending.pop() {
                 let mut found = Vec::new();
-                references(&nodes[index]["body"], &format!("/semantic_graph/nodes/{index}/body"), &mut found);
+                references(
+                    &nodes[index]["body"],
+                    &format!("/semantic_graph/nodes/{index}/body"),
+                    &mut found,
+                );
                 for (pointer, target_id) in found {
-                    let Some(target) = by_id(&target_id) else { continue };
+                    let Some(target) = by_id(&target_id) else {
+                        continue;
+                    };
                     match parameter_name_and_level(&nodes[target]) {
                         Some((other, other_level))
-                            if other == name && other_level == level && nodes[target]["node_id"] != *binder_id =>
+                            if other == name
+                                && other_level == level
+                                && nodes[target]["node_id"] != *binder_id =>
                         {
                             return Some(pointer);
                         }
@@ -27256,9 +31354,14 @@ fn let_binder_containment_refusal(nodes: &[Value]) -> Option<String> {
         let value = find(&node["body"]["arguments"][0]["value"]["target"])?;
         let (binder_type, value_type) = (&binder["semantic_type"], &value["semantic_type"]);
         let admitted = binder_type == value_type
-            || match (integer_type_bounds(nodes, binder_type), integer_type_bounds(nodes, value_type)) {
+            || match (
+                integer_type_bounds(nodes, binder_type),
+                integer_type_bounds(nodes, value_type),
+            ) {
                 (Some(None), Some(_)) => true,
-                (Some(Some((low, high))), Some(Some((value_low, value_high)))) => low <= value_low && value_high <= high,
+                (Some(Some((low, high))), Some(Some((value_low, value_high)))) => {
+                    low <= value_low && value_high <= high
+                }
                 _ => false,
             };
         if !admitted {
@@ -27295,11 +31398,16 @@ fn tc_2099_integer_containment() {
     let cases = vectors["cases"].as_array().expect("cases");
     let ids: Vec<String> = (1..=21).map(|n| format!("IC-{n:02}")).collect();
     assert_eq!(
-        cases.iter().map(|case| case["id"].as_str().expect("id").to_owned()).collect::<Vec<_>>(),
+        cases
+            .iter()
+            .map(|case| case["id"].as_str().expect("id").to_owned())
+            .collect::<Vec<_>>(),
         ids,
         "IC-01 to IC-21, once each, in order"
     );
-    let documents = vectors["domain_documents"].as_object().expect("domain documents");
+    let documents = vectors["domain_documents"]
+        .as_object()
+        .expect("domain documents");
     assert_eq!(documents.keys().collect::<Vec<_>>(), ["acme/ledger"]);
     let (mut admitted, mut mismatch, mut ineligible) = (Vec::new(), Vec::new(), Vec::new());
     // The refusal locus of each refused case, as FR-322-AC-497 to
@@ -27325,25 +31433,42 @@ fn tc_2099_integer_containment() {
     for case in cases {
         let id = case["id"].as_str().expect("id");
         let package = &case["package"];
-        assert!(schema.is_valid(package), "{id}: the package is a valid V2 wire package");
-        let nodes = package["semantic_graph"]["nodes"].as_array().expect("nodes");
+        assert!(
+            schema.is_valid(package),
+            "{id}: the package is a valid V2 wire package"
+        );
+        let nodes = package["semantic_graph"]["nodes"]
+            .as_array()
+            .expect("nodes");
         let node = case["node"].as_u64().expect("node index") as usize;
-        assert!(node < nodes.len(), "{id}: the node under test is in the graph");
+        assert!(
+            node < nodes.len(),
+            "{id}: the node under test is in the graph"
+        );
         let converts = nodes
             .iter()
-            .filter(|node| {
-                node["body"]["operation"]["identity"] == "filament.op.numeric.convert"
-            })
+            .filter(|node| node["body"]["operation"]["identity"] == "filament.op.numeric.convert")
             .count() as u64;
         assert_eq!(case["convert_nodes"], converts, "{id}: convert node count");
-        assert_eq!(converts, u64::from(id == "IC-05"), "{id}: only IC-05 converts");
+        assert_eq!(
+            converts,
+            u64::from(id == "IC-05"),
+            "{id}: only IC-05 converts"
+        );
         match case["outcome"].as_str().expect("outcome") {
             "admitted" => {
-                assert!(case.get("locus").is_none(), "{id}: an admission has no locus");
-                assert!(case.get("enforced").is_none(), "{id}: every case is enforced");
+                assert!(
+                    case.get("locus").is_none(),
+                    "{id}: an admission has no locus"
+                );
+                assert!(
+                    case.get("enforced").is_none(),
+                    "{id}: every case is enforced"
+                );
                 admitted.push(id);
             }
-            outcome @ ("refused:ill_typed/type-mismatch" | "refused:ill_typed/operator-ineligible") => {
+            outcome @ ("refused:ill_typed/type-mismatch"
+            | "refused:ill_typed/operator-ineligible") => {
                 let locus = case["locus"].as_str().expect("locus");
                 assert_eq!(Some(locus), loci.get(id).map(String::as_str), "{id}: locus");
                 let at = format!("/semantic_graph/nodes/{node}");
@@ -27352,7 +31477,10 @@ fn tc_2099_integer_containment() {
                     mismatch.push(id);
                 } else {
                     assert!(locus.starts_with(&at), "{id}: below the node under test");
-                    assert!(package.pointer(locus).is_some() || locus == at, "{id}: the locus resolves");
+                    assert!(
+                        package.pointer(locus).is_some() || locus == at,
+                        "{id}: the locus resolves"
+                    );
                     ineligible.push(id);
                 }
             }
@@ -27360,9 +31488,14 @@ fn tc_2099_integer_containment() {
         }
         // The binder link, then the binder check, over every `let` package.
         if matches!(id, "IC-14" | "IC-15" | "IC-21") {
-            assert_eq!(let_binder_link_refusal(nodes), None, "{id}: the binder link holds");
+            assert_eq!(
+                let_binder_link_refusal(nodes),
+                None,
+                "{id}: the binder link holds"
+            );
             let verdict = let_binder_containment_refusal(nodes);
-            let expected = (case["outcome"] != "admitted").then(|| case["locus"].as_str().unwrap().to_owned());
+            let expected =
+                (case["outcome"] != "admitted").then(|| case["locus"].as_str().unwrap().to_owned());
             assert_eq!(verdict, expected, "{id}: let binder containment");
         }
         // The function-result cases through the containment rule itself.
@@ -27371,7 +31504,9 @@ fn tc_2099_integer_containment() {
                 let function = &nodes[node];
                 let parameter = nodes
                     .iter()
-                    .find(|candidate| candidate["node_id"] == function["body"]["members"][1]["value"]["target"])
+                    .find(|candidate| {
+                        candidate["node_id"] == function["body"]["members"][1]["value"]["target"]
+                    })
                     .expect("the parameter node");
                 assert_ne!(
                     parameter["semantic_type"], function["semantic_type"],
@@ -27385,21 +31520,48 @@ fn tc_2099_integer_containment() {
     }
     assert_eq!(
         admitted,
-        ["IC-01", "IC-02", "IC-05", "IC-09", "IC-10", "IC-11", "IC-14", "IC-16", "IC-17", "IC-20"]
+        [
+            "IC-01", "IC-02", "IC-05", "IC-09", "IC-10", "IC-11", "IC-14", "IC-16", "IC-17",
+            "IC-20"
+        ]
     );
     assert_eq!(mismatch, ["IC-03", "IC-04", "IC-08"]);
-    assert_eq!(ineligible, ["IC-06", "IC-07", "IC-12", "IC-13", "IC-15", "IC-18", "IC-19", "IC-21"]);
+    assert_eq!(
+        ineligible,
+        [
+            "IC-06", "IC-07", "IC-12", "IC-13", "IC-15", "IC-18", "IC-19", "IC-21"
+        ]
+    );
 
     // FR-322-AC-512: IC-14's `let` carries `binder`, among its `dependencies`,
     // and each mutation refuses `invalid_package`/`invalid-value` at its place.
-    let ic14 = cases.iter().find(|case| case["id"] == "IC-14").expect("IC-14");
-    let base = ic14["package"]["semantic_graph"]["nodes"].as_array().expect("nodes").clone();
+    let ic14 = cases
+        .iter()
+        .find(|case| case["id"] == "IC-14")
+        .expect("IC-14");
+    let base = ic14["package"]["semantic_graph"]["nodes"]
+        .as_array()
+        .expect("nodes")
+        .clone();
     assert_eq!(let_binder_link_refusal(&base), None, "IC-14 is admitted");
     let (let_at, call_at) = (11, 10);
     let binder_id = base[let_at]["body"]["arguments"][0]["binder"].clone();
-    let binder_at = base.iter().position(|node| node["node_id"] == binder_id).expect("binder node");
-    assert_eq!(parameter_name_and_level(&base[binder_at]).expect("a parameter").0, "y");
-    assert!(base[let_at]["dependencies"].as_array().unwrap().contains(&binder_id));
+    let binder_at = base
+        .iter()
+        .position(|node| node["node_id"] == binder_id)
+        .expect("binder node");
+    assert_eq!(
+        parameter_name_and_level(&base[binder_at])
+            .expect("a parameter")
+            .0,
+        "y"
+    );
+    assert!(
+        base[let_at]["dependencies"]
+            .as_array()
+            .unwrap()
+            .contains(&binder_id)
+    );
     // A second `value`/`parameter` node derived from `y`, named and typed as given.
     let sibling = |name: &str, path: &str, semantic_type: &Value| -> Value {
         let mut node = base[binder_at].clone();
@@ -27417,22 +31579,36 @@ fn tc_2099_integer_containment() {
     // `binder` removed.
     assert_eq!(
         link(&|nodes| {
-            nodes[let_at]["body"]["arguments"][0].as_object_mut().unwrap().remove("binder");
+            nodes[let_at]["body"]["arguments"][0]
+                .as_object_mut()
+                .unwrap()
+                .remove("binder");
         }),
         Some(base_path.clone())
     );
     // `binder` naming a `value`/`parameter` node named `z`, even in `dependencies`.
-    let z = sibling("z", "value/parameter/z/scalar_type/integer", &base[binder_at]["semantic_type"]);
+    let z = sibling(
+        "z",
+        "value/parameter/z/scalar_type/integer",
+        &base[binder_at]["semantic_type"],
+    );
     assert_eq!(
         link(&|nodes| {
             nodes[let_at]["body"]["arguments"][0]["binder"] = z["node_id"].clone();
-            nodes[let_at]["dependencies"].as_array_mut().unwrap().push(z["node_id"].clone());
+            nodes[let_at]["dependencies"]
+                .as_array_mut()
+                .unwrap()
+                .push(z["node_id"].clone());
             nodes.push(z.clone());
         }),
         Some(format!("{base_path}/binder"))
     );
     // `binder` naming a node outside the application's `dependencies`.
-    let outside = sibling("y", "value/parameter/y/outside", &base[binder_at]["semantic_type"]);
+    let outside = sibling(
+        "y",
+        "value/parameter/y/outside",
+        &base[binder_at]["semantic_type"],
+    );
     assert_eq!(
         link(&|nodes| {
             nodes[let_at]["body"]["arguments"][0]["binder"] = outside["node_id"].clone();
@@ -27443,27 +31619,42 @@ fn tc_2099_integer_containment() {
     // `binder` added to a binding of a node body aggregate.
     let aggregate = base
         .iter()
-        .position(|node| node["body"]["term"] == "aggregate" && node["body"]["members"][0]["term"] == "binding")
+        .position(|node| {
+            node["body"]["term"] == "aggregate" && node["body"]["members"][0]["term"] == "binding"
+        })
         .expect("a node body aggregate with a binding");
     assert_eq!(
         link(&|nodes| {
             nodes[aggregate]["body"]["members"][0]["binder"] = binder_id.clone();
         }),
-        Some(format!("/semantic_graph/nodes/{aggregate}/body/members/0/binder"))
+        Some(format!(
+            "/semantic_graph/nodes/{aggregate}/body/members/0/binder"
+        ))
     );
     // The same stray read inside a nested binding value and an aggregate member of a body node.
     let other_ref = json!({"term": "reference", "target": sibling("y", "value/parameter/y/nested", &base[4]["semantic_type"])["node_id"].clone()});
     let nested = sibling("y", "value/parameter/y/nested", &base[4]["semantic_type"]);
     for (extra, locus) in [
-        (json!({"name": "w", "term": "binding", "value": other_ref.clone()}), "value"),
-        (json!({"members": [other_ref.clone()], "term": "aggregate"}), "members/0"),
+        (
+            json!({"name": "w", "term": "binding", "value": other_ref.clone()}),
+            "value",
+        ),
+        (
+            json!({"members": [other_ref.clone()], "term": "aggregate"}),
+            "members/0",
+        ),
     ] {
         assert_eq!(
             link(&|nodes| {
-                nodes[call_at]["body"]["arguments"].as_array_mut().unwrap().push(extra.clone());
+                nodes[call_at]["body"]["arguments"]
+                    .as_array_mut()
+                    .unwrap()
+                    .push(extra.clone());
                 nodes.push(nested.clone());
             }),
-            Some(format!("/semantic_graph/nodes/{call_at}/body/arguments/2/{locus}"))
+            Some(format!(
+                "/semantic_graph/nodes/{call_at}/body/arguments/2/{locus}"
+            ))
         );
     }
     // The call argument retargeted to a second `y` at the binder's level and another type.
@@ -27492,33 +31683,91 @@ const TYPE_ARGUMENT_ALIAS_VECTORS: &str =
 fn tc_2098_named_type_argument_alias() {
     let schema = jsonschema::validator_for(&parsed_fixture(SCHEMA)).expect("V2 schema is valid");
     let vectors = parsed_fixture(TYPE_ARGUMENT_ALIAS_VECTORS);
-    assert_eq!(vectors["base"], "fixtures/positive-operation-identities.json");
+    assert_eq!(
+        vectors["base"],
+        "fixtures/positive-operation-identities.json"
+    );
     let base = parsed_fixture(POSITIVE_OPERATION_IDENTITIES);
     assert!(schema.is_valid(&base), "the base package is valid");
     let cases = vectors["cases"].as_array().expect("cases");
     let ids: Vec<String> = (1..=9).map(|n| format!("TA-{n:02}")).collect();
     assert_eq!(
-        cases.iter().map(|case| case["id"].as_str().expect("id").to_owned()).collect::<Vec<_>>(),
+        cases
+            .iter()
+            .map(|case| case["id"].as_str().expect("id").to_owned())
+            .collect::<Vec<_>>(),
         ids
     );
     // FR-322-AC-492: each case's schema verdict, outcome and locus.
     let table: BTreeMap<&str, (&str, &str, Option<&str>)> = [
         ("TA-01", ("valid", "admitted", None)),
         ("TA-02", ("valid", "admitted", None)),
-        ("TA-03", ("invalid", "refused:malformed_wire", Some("/semantic_graph/nodes/7/body/operation/member/alias"))),
-        ("TA-04", ("invalid", "refused:malformed_wire", Some("/semantic_graph/nodes/1/body/operation/member/alias"))),
-        ("TA-05", ("valid", "refused:missing_declaration/missing-selection", Some("/semantic_graph/nodes/7/body/operation/member/alias/package"))),
-        ("TA-06", ("valid", "refused:invalid_package/invalid-value", Some("/semantic_graph/nodes/7/body/operation/member/alias/node"))),
-        ("TA-07", ("valid", "refused:invalid_package/invalid-value", Some("/semantic_graph/nodes/7/body/operation/member/alias/node"))),
-        ("TA-08", ("valid", "refused:missing_declaration/missing-name", Some("/semantic_graph/nodes/7/body/operation/member/alias/node"))),
-        ("TA-09", ("valid", "refused:ill_typed/type-mismatch", Some("/semantic_graph/nodes/7/body/operation/member/alias"))),
+        (
+            "TA-03",
+            (
+                "invalid",
+                "refused:malformed_wire",
+                Some("/semantic_graph/nodes/7/body/operation/member/alias"),
+            ),
+        ),
+        (
+            "TA-04",
+            (
+                "invalid",
+                "refused:malformed_wire",
+                Some("/semantic_graph/nodes/1/body/operation/member/alias"),
+            ),
+        ),
+        (
+            "TA-05",
+            (
+                "valid",
+                "refused:missing_declaration/missing-selection",
+                Some("/semantic_graph/nodes/7/body/operation/member/alias/package"),
+            ),
+        ),
+        (
+            "TA-06",
+            (
+                "valid",
+                "refused:invalid_package/invalid-value",
+                Some("/semantic_graph/nodes/7/body/operation/member/alias/node"),
+            ),
+        ),
+        (
+            "TA-07",
+            (
+                "valid",
+                "refused:invalid_package/invalid-value",
+                Some("/semantic_graph/nodes/7/body/operation/member/alias/node"),
+            ),
+        ),
+        (
+            "TA-08",
+            (
+                "valid",
+                "refused:missing_declaration/missing-name",
+                Some("/semantic_graph/nodes/7/body/operation/member/alias/node"),
+            ),
+        ),
+        (
+            "TA-09",
+            (
+                "valid",
+                "refused:ill_typed/type-mismatch",
+                Some("/semantic_graph/nodes/7/body/operation/member/alias"),
+            ),
+        ),
     ]
     .into_iter()
     .collect();
     for case in cases {
         let id = case["id"].as_str().expect("case id");
         let (schema_verdict, outcome, locus) = table[id];
-        assert_eq!(case["schema"], schema_verdict, "{id}: recorded schema verdict");
+        assert_eq!(
+            case["schema"], schema_verdict,
+            "{id}: recorded schema verdict"
+        );
         assert_eq!(case["outcome"], outcome, "{id}: recorded outcome");
         assert_eq!(case["locus"].as_str(), locus, "{id}: recorded locus");
         let mut candidate = base.clone();
@@ -27534,25 +31783,40 @@ fn tc_2098_named_type_argument_alias() {
                 .insert(member.to_owned(), set["value"].clone());
             aliases.push(pointer.to_owned());
         }
-        assert!(case["remove"].as_array().expect("remove").is_empty(), "{id}: nothing is removed");
+        assert!(
+            case["remove"].as_array().expect("remove").is_empty(),
+            "{id}: nothing is removed"
+        );
         let valid = schema.is_valid(&candidate);
         assert_eq!(valid, case["schema"] == "valid", "{id}: schema verdict");
         let outcome = case["outcome"].as_str().expect("outcome");
         match outcome {
             "admitted" => {
                 assert!(valid, "{id}");
-                assert!(case.get("locus").is_none(), "{id}: an admission has no locus");
+                assert!(
+                    case.get("locus").is_none(),
+                    "{id}: an admission has no locus"
+                );
                 // The alias is the only difference from the base.
                 let mut stripped = candidate.clone();
                 for pointer in &aliases {
                     let (parent, member) = pointer.rsplit_once('/').expect("member");
-                    stripped.pointer_mut(parent).and_then(Value::as_object_mut).expect("parent").remove(member);
+                    stripped
+                        .pointer_mut(parent)
+                        .and_then(Value::as_object_mut)
+                        .expect("parent")
+                        .remove(member);
                 }
                 assert_eq!(stripped, base, "{id}: alias is the only difference");
             }
             "refused:malformed_wire" => {
                 assert!(!valid, "{id}: the schema refuses it");
-                assert!(case["locus"].as_str().is_some_and(|l| aliases.iter().any(|a| a == l)), "{id}: at the alias");
+                assert!(
+                    case["locus"]
+                        .as_str()
+                        .is_some_and(|l| aliases.iter().any(|a| a == l)),
+                    "{id}: at the alias"
+                );
             }
             refusal => {
                 let (code, cause) = refusal
@@ -27562,12 +31826,24 @@ fn tc_2098_named_type_argument_alias() {
                 assert!(valid, "{id}: a reader-stage refusal passes the schema");
                 assert!(
                     ["missing_declaration", "invalid_package", "ill_typed"].contains(&code)
-                        && ["missing-selection", "invalid-value", "missing-name", "type-mismatch"].contains(&cause),
+                        && [
+                            "missing-selection",
+                            "invalid-value",
+                            "missing-name",
+                            "type-mismatch"
+                        ]
+                        .contains(&cause),
                     "{id}: {refusal}"
                 );
                 let locus = case["locus"].as_str().expect("locus");
-                assert!(aliases.iter().any(|a| locus.starts_with(a.as_str())), "{id}: below the alias");
-                assert!(candidate.pointer(locus).is_some(), "{id}: the locus resolves");
+                assert!(
+                    aliases.iter().any(|a| locus.starts_with(a.as_str())),
+                    "{id}: below the alias"
+                );
+                assert!(
+                    candidate.pointer(locus).is_some(),
+                    "{id}: the locus resolves"
+                );
             }
         }
     }
@@ -27585,9 +31861,15 @@ fn canonical_interval_text(member: &Value) -> Option<String> {
         let mut denominator: u128 = value["denominator"].as_str().unwrap().parse().unwrap();
         let mut d = denominator;
         let mut scale = 0u32;
-        while d.is_multiple_of(2) { d /= 2; scale += 1; }
+        while d.is_multiple_of(2) {
+            d /= 2;
+            scale += 1;
+        }
         let mut fives = 0u32;
-        while d.is_multiple_of(5) { d /= 5; fives += 1; }
+        while d.is_multiple_of(5) {
+            d /= 5;
+            fives += 1;
+        }
         if d != 1 {
             return format!("{numerator}/{denominator}");
         }
@@ -27603,13 +31885,21 @@ fn canonical_interval_text(member: &Value) -> Option<String> {
         let text = format!("{:0width$}", fraction, width = digits as usize);
         format!("{whole}.{}", text.trim_end_matches('0'))
     }
-    let upper = if interval["upper"].is_null() { "inf".to_owned() } else { rational(&interval["upper"]) };
+    let upper = if interval["upper"].is_null() {
+        "inf".to_owned()
+    } else {
+        rational(&interval["upper"])
+    };
     let lower = rational(&interval["lower"]);
     Some(match interval.get("lower_end") {
         None => format!("steps:{lower}..{upper}"),
         Some(end) => {
             let open = if end == "open" { "(" } else { "[" };
-            let close = if interval["upper_end"] == "open" { ")" } else { "]" };
+            let close = if interval["upper_end"] == "open" {
+                ")"
+            } else {
+                "]"
+            };
             format!("time:{open}{lower}..{upper}{close}")
         }
     })
@@ -27624,30 +31914,70 @@ fn bounded_formula_nodes_carry_their_interval_in_the_path() {
     let hybrid: Value = serde_json::from_str(HYBRID_NODE_VECTORS).expect("hybrid vectors");
     let mut graphs: Vec<(String, Vec<Value>)> = published_positive_packages()
         .into_iter()
-        .map(|(name, package)| (name, package["semantic_graph"]["nodes"].as_array().unwrap().clone()))
+        .map(|(name, package)| {
+            (
+                name,
+                package["semantic_graph"]["nodes"]
+                    .as_array()
+                    .unwrap()
+                    .clone(),
+            )
+        })
         .collect();
-    let protocol: Value = serde_json::from_str(include_str!("../proposals/checked-package-v2/fixtures/protocol-node-base.json")).expect("protocol base");
-    graphs.push(("protocol-node-base".into(), protocol["semantic_graph"]["nodes"].as_array().unwrap().clone()));
-    graphs.push(("hybrid restored".into(), hybrid["restored_nodes"].as_array().unwrap().clone()));
+    let protocol: Value = serde_json::from_str(include_str!(
+        "../proposals/checked-package-v2/fixtures/protocol-node-base.json"
+    ))
+    .expect("protocol base");
+    graphs.push((
+        "protocol-node-base".into(),
+        protocol["semantic_graph"]["nodes"]
+            .as_array()
+            .unwrap()
+            .clone(),
+    ));
+    graphs.push((
+        "hybrid restored".into(),
+        hybrid["restored_nodes"].as_array().unwrap().clone(),
+    ));
     graphs.push(("hybrid".into(), hybrid["nodes"].as_array().unwrap().clone()));
     let mut bounded = 0;
     for (name, nodes) in graphs {
-        for node in nodes.iter().filter(|n| n["node_tag"] == "temporal" && n["semantic_form"] == "formula") {
+        for node in nodes
+            .iter()
+            .filter(|n| n["node_tag"] == "temporal" && n["semantic_form"] == "formula")
+        {
             let path = node["node_id"]["path"].as_array().unwrap();
             let identity = &node["body"]["operation"]["identity"];
-            let at = path.iter().position(|s| s == identity).expect("operator name in the path");
+            let at = path
+                .iter()
+                .position(|s| s == identity)
+                .expect("operator name in the path");
             match canonical_interval_text(&node["body"]["operation"]["member"]) {
                 Some(text) => {
-                    assert_eq!(path[at + 1], Value::from(text), "{name}: interval operand after {identity}");
+                    assert_eq!(
+                        path[at + 1],
+                        Value::from(text),
+                        "{name}: interval operand after {identity}"
+                    );
                     bounded += 1;
                 }
-                None => assert_eq!(path[at + 1], "temporal_formula", "{name}: no interval operand for {identity}"),
+                None => assert_eq!(
+                    path[at + 1],
+                    "temporal_formula",
+                    "{name}: no interval operand for {identity}"
+                ),
             }
         }
     }
-    assert_eq!(bounded, 11, "every bounded formula of the published packages is checked");
+    assert_eq!(
+        bounded, 11,
+        "every bounded formula of the published packages is checked"
+    );
     let two_three = canonical_interval_text(&json!({"interval": {"lower": "0", "upper": "2"}}));
-    assert_ne!(two_three, canonical_interval_text(&json!({"interval": {"lower": "0", "upper": "3"}})));
+    assert_ne!(
+        two_three,
+        canonical_interval_text(&json!({"interval": {"lower": "0", "upper": "3"}}))
+    );
     assert_eq!(
         canonical_interval_text(&json!({"interval": {"lower": {"numerator": "1", "denominator": "3"}, "lower_end": "open", "upper": {"numerator": "1", "denominator": "1"}, "upper_end": "closed"}})).as_deref(),
         Some("time:(1/3..1]")
@@ -27659,8 +31989,8 @@ fn bounded_formula_nodes_carry_their_interval_in_the_path() {
 #[trace("TC-2053", "FR-825-AC-6", "FR-825-AC-7")]
 #[test]
 fn requirement_record_vectors_publish_boolean_value_guards_and_refusal() {
-    let vectors: Value = serde_json::from_str(REQUIREMENT_RECORD_VECTORS)
-        .expect("requirement record vectors JSON");
+    let vectors: Value =
+        serde_json::from_str(REQUIREMENT_RECORD_VECTORS).expect("requirement record vectors JSON");
     assert_eq!(vectors["test_case"], "TC-2053");
     assert_eq!(vectors["requirement"], "FR-825");
 
@@ -27710,9 +32040,11 @@ fn requirement_record_vectors_publish_boolean_value_guards_and_refusal() {
         positive["expected"]["identity_includes"],
         json!(["terminal frame id only"])
     );
-    assert!(positive["expected"]["reader_derives_each_chain_from_owner_body"]
-        .as_bool()
-        .unwrap());
+    assert!(
+        positive["expected"]["reader_derives_each_chain_from_owner_body"]
+            .as_bool()
+            .unwrap()
+    );
 
     let refusal = &vectors["reader_refusals"][0];
     assert_eq!(refusal["id"], "RRV-02-non-boolean-value-guard");
@@ -27726,7 +32058,10 @@ fn requirement_record_vectors_publish_boolean_value_guards_and_refusal() {
         refusal["mutation"]["with"]["semantic_type"],
         "scalar_type/integer"
     );
-    assert_eq!(refusal["mutation"]["with"]["reachability"], "owner body root");
+    assert_eq!(
+        refusal["mutation"]["with"]["reachability"],
+        "owner body root"
+    );
     assert_eq!(refusal["mutation"]["guard_read_occurrence"]["node"], "x");
     assert_eq!(
         refusal["mutation"]["guard_read_occurrence"]["source_occurrence"],
@@ -27755,7 +32090,12 @@ fn tc_2114_operation_step_target_requires_target_type() {
     let mut valid_targets = Vec::new();
     for case in vectors["cases"].as_array().expect("cases") {
         let expected = case["valid"].as_bool().expect("valid");
-        assert_eq!(validator.is_valid(&case["target"]), expected, "{}", case["id"]);
+        assert_eq!(
+            validator.is_valid(&case["target"]),
+            expected,
+            "{}",
+            case["id"]
+        );
         if expected {
             valid_targets.push(case["target"].clone());
         }

@@ -108,7 +108,10 @@ fn layout_vectors_are_refused_by_the_schema_at_their_first_error_path() {
             .next()
             .map(|e| e.instance_path().to_string());
         if first.as_deref() != row["expect"]["locus"].as_str() {
-            defects.push(format!("{id}: first error {first:?}, recorded {}", row["expect"]["locus"]));
+            defects.push(format!(
+                "{id}: first error {first:?}, recorded {}",
+                row["expect"]["locus"]
+            ));
         }
     }
     assert!(defects.is_empty(), "{defects:#?}");
@@ -150,7 +153,14 @@ fn text(value: &str) -> Value {
 /// because no JSON Schema keyword expresses either, so tightening the rule past the enumerations fails here. Each
 /// case edits the base at one path: a scalar `replace` or the members of a
 /// list of spellings.
-#[trace("TC-946", "TC-947", "TC-948", "FR-464-AC-24", "FR-465-AC-10", "FR-466-AC-1")]
+#[trace(
+    "TC-946",
+    "TC-947",
+    "TC-948",
+    "FR-464-AC-24",
+    "FR-465-AC-10",
+    "FR-466-AC-1"
+)]
 #[test]
 fn every_admitted_enumerated_spelling_is_schema_valid() {
     let base = parse(BASE);
@@ -158,14 +168,57 @@ fn every_admitted_enumerated_spelling_is_schema_valid() {
     let node = "/semantic_graph/nodes";
     // (path, spellings, true when the path holds a list of spelling literals)
     let cases: [(String, &[&str], bool); 8] = [
-        (format!("{node}/62/body/arguments/4/value/value"), &["unknown", "at-most-once", "at-least-once", "exactly-once-premise", "[0,3]", "[0,0]", "[2,2]", "[0,18446744073709551615]", "[4,3]", "[0,18446744073709551616]"], false),
-        (format!("{node}/63/body/arguments/2/value/value"), &["reject", "block"], false),
-        (format!("{node}/66/body/arguments/2/value/members"), &["relaxed", "acquire", "release", "acq_rel", "seq_cst"], true),
-        (format!("{node}/70/body/arguments/0/value/members"), &["sc", "tso", "ra"], true),
-        (format!("{node}/70/body/arguments/4/value/members"), &["continue", "cancel"], true),
-        (format!("{node}/70/body/arguments/2/value/members/0/value/value"), &["all", "any"], false),
-        (format!("{node}/80/body/arguments/0/value/value"), &["any"], false),
-        (format!("{node}/82/body/arguments/10/value/members"), &["adversarial"], true),
+        (
+            format!("{node}/62/body/arguments/4/value/value"),
+            &[
+                "unknown",
+                "at-most-once",
+                "at-least-once",
+                "exactly-once-premise",
+                "[0,3]",
+                "[0,0]",
+                "[2,2]",
+                "[0,18446744073709551615]",
+                "[4,3]",
+                "[0,18446744073709551616]",
+            ],
+            false,
+        ),
+        (
+            format!("{node}/63/body/arguments/2/value/value"),
+            &["reject", "block"],
+            false,
+        ),
+        (
+            format!("{node}/66/body/arguments/2/value/members"),
+            &["relaxed", "acquire", "release", "acq_rel", "seq_cst"],
+            true,
+        ),
+        (
+            format!("{node}/70/body/arguments/0/value/members"),
+            &["sc", "tso", "ra"],
+            true,
+        ),
+        (
+            format!("{node}/70/body/arguments/4/value/members"),
+            &["continue", "cancel"],
+            true,
+        ),
+        (
+            format!("{node}/70/body/arguments/2/value/members/0/value/value"),
+            &["all", "any"],
+            false,
+        ),
+        (
+            format!("{node}/80/body/arguments/0/value/value"),
+            &["any"],
+            false,
+        ),
+        (
+            format!("{node}/82/body/arguments/10/value/members"),
+            &["adversarial"],
+            true,
+        ),
     ];
     let mut defects = Vec::new();
     for (path, spellings, list) in &cases {
@@ -218,9 +271,7 @@ fn appended_fence_event_and_await_nodes_are_schema_valid() {
     let appended = row["edit"][0]["value"].clone();
     let effect = &base["semantic_graph"]["nodes"][67]["body"]["arguments"];
     let term = |index: usize| effect[index]["value"].clone();
-    let binding = |name: &str, value: Value| {
-        serde_json::json!({"term": "binding", "name": name, "value": value})
-    };
+    let binding = |name: &str, value: Value| serde_json::json!({"term": "binding", "name": name, "value": value});
     let mut nodes = Vec::new();
     for ordering in ["acquire", "release", "acq_rel", "seq_cst"] {
         let mut node = appended.clone();
@@ -254,7 +305,8 @@ fn appended_fence_event_and_await_nodes_are_schema_valid() {
         .clone();
     nodes.push(("await".to_owned(), wait));
     for (label, node) in nodes {
-        let edit = [serde_json::json!({"op": "add", "path": "/semantic_graph/nodes/-", "value": node})];
+        let edit =
+            [serde_json::json!({"op": "add", "path": "/semantic_graph/nodes/-", "value": node})];
         let document = apply(&base, &edit);
         let errors: Vec<String> = validator
             .iter_errors(&document)

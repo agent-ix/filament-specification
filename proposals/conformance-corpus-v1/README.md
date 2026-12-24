@@ -405,8 +405,13 @@ BACK-021 adds two rows from two command invocations on cohort E: Driver
 `3a482c1acfce9fb69a12aa8c60ac9fd9a412943126472dc63fb7e08f271b4029`.
 In each `inputs/backend-abstraction/{positive,refusal}` directory the command
 is `fsl compile compile.json --output checked.json --format json`.
-The positive oracle is the complete 53,656-byte checked-package artifact,
-including its source map and checked term data; stdout only reports lifecycle
+The positive oracle is the complete checked-package artifact, including its
+source map and checked term data. It was captured from cohort E as a 53,656-byte
+artifact; the schema has since made the field `view` and the empty
+`clause_population_*` groups required (FR-322, FR-451-AC-9), which the cohort-E
+binary did not emit, so the published value carries them by hand edit (the
+relation node's view operand precedes its Order operand) until the cohort is
+recaptured. Stdout only reports lifecycle
 and package path/length metadata. The refusal oracle follows the existing
 `language/compile` code/cause/locus contract. Raw stdout, empty stderr, actual
 exits 0/20, inputs, artifact and lock provenance were archived before authoring
@@ -459,7 +464,7 @@ unsupported capability/fidelity outcomes below retain their own meanings.
 | V1-BACK-018 | No vector: real process registration and the bounded Kani provider are deferred with the IR phase. Cohort-C Driver `cli/commands.rs` accepts process engines only for unbounded value-validity/temporal-satisfaction (or the corresponding hybrid arm), excluding a bounded-only Kani hello. Existing internal `backend_provider::tests::invalid_domains_reach_fsl_admission_without_driver_reclassification` checks `invalid_capability` / `invalid-domains` with `[quantity]`, not the recipe's empty-array mutation or a real provider process. |
 | V1-BACK-019 | The positive recipe is a `native-prove/1` request against an SMT backend registration (cvc5 with Z3 cross-check); the adapter rejects claim-item negotiation, no cvc5 backend is registered and no request document is authored. |
 | V1-BACK-020 | No public Verus export profile or request exists. The ConfigVersion Verus emission and missing-binding disposition therefore have no consumer route. |
-| V1-BACK-021 | Captured native-compile pair over the SHOP model and singleton `Link` object binding: Order maps to Rust `store::Order`, field `id` to `id`, with no population/frame bindings. Paid has its own `pre(self.id) > 0 implies self.id = pre(self.id) - 1` guard: a model's kept CanPay gives no facts to kept Paid under FR-146 item 6. Changing only the quoted Rust type to `9lives` refuses `invalid_model_binding` / `malformed-declaration` at source `test:abstraction-rust-unit` region `[153,159)`, naming that segment; no checked artifact is emitted. This covers FR-450-AC-5 lexical binding and FR-353-AC-1's object portion, not triple/duplicate bindings or proof emission. |
+| V1-BACK-021 | Captured native-compile pair (the positive value carries the required `view` and `clause_population_*` fields by hand edit, see above) over the SHOP model and singleton `Link` object binding: Order maps to Rust `store::Order`, field `id` to `id`, with no population/frame bindings. Paid has its own `pre(self.id) > 0 implies self.id = pre(self.id) - 1` guard: a model's kept CanPay gives no facts to kept Paid under FR-146 item 6. Changing only the quoted Rust type to `9lives` refuses `invalid_model_binding` / `malformed-declaration` at source `test:abstraction-rust-unit` region `[153,159)`, naming that segment; no checked artifact is emitted. This covers FR-450-AC-5 lexical binding and FR-353-AC-1's object portion, not triple/duplicate bindings or proof emission. |
 | V1-BACK-022 | The ordinary `language/export` adapter does not expose item-local implementation-binding results or a Verus emission route. Thus it cannot return the FR-353 `ExportRefusal::Unbound` result for the ParentOrder implementation item. |
 | V1-BACK-023 | The refinement certificate check is a Rust test construction (`World::new`, `certificate(request, 7)`); no adapter or input bytes. |
 | V1-BACK-024 | The comparator's 256 recorded member verdicts have no corpus form or adapter; the `VV-01` model exists only as a provider vector. |
