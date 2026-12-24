@@ -592,7 +592,7 @@
       "additionalProperties": false
     },
     "TemporalLimits": {
-      "description": "FR-368 limits (max_states, max_transitions, max_automaton_states), FR-415 max_clocks and max_task_product_work, FR-392 max_walk_steps, FR-399 max_witness_set and max_relation_tuples, FR-439 max_store_buffer and max_messages, FR-428 max_live_instances, FR-368 SMT solver budgets max_solver_steps and max_solver_time (whole seconds, outside request identity); each absent member takes the routed provider's published default.",
+      "description": "FR-368 limits (max_states, max_transitions, max_automaton_states), FR-415 max_clocks, FR-392 max_walk_steps, FR-399 max_witness_set and max_relation_tuples, FR-439 max_store_buffer and max_messages, FR-428 max_live_instances, FR-368 SMT solver budgets max_solver_steps and max_solver_time (whole seconds, outside request identity); each absent member takes the routed provider's published default.",
       "type": "object",
       "minProperties": 1,
       "properties": {
@@ -600,7 +600,6 @@
         "max_transitions": {"$ref": "#/$defs/PositiveCount"},
         "max_automaton_states": {"$ref": "#/$defs/PositiveCount"},
         "max_clocks": {"description": "FR-415: the most live clocks a state of the explored graph may hold (setting model_check.max_clocks, default 1024).", "$ref": "#/$defs/PositiveCount"},
-        "max_task_product_work": {"description": "FR-415: the maximum task-product nodes expanded (setting zone_check.max_task_product_work, default 1048576).", "$ref": "#/$defs/PositiveCount"},
         "max_check_work": {"description": "FR-418, FR-461: the work limit of the task-product certificate checker and the exhaustive refined-region proof pass (setting zone_check.max_check_work, default 100000 work units when omitted; an explicit positive admitted override is used as supplied).", "$ref": "#/$defs/PositiveCount"},
         "max_walk_steps": {"$ref": "#/$defs/PositiveCount"},
         "max_witness_set": {"$ref": "#/$defs/PositiveCount"},
@@ -2142,7 +2141,7 @@
         {"description": "FR-331: a real task-search limit stop carries its limit in the evidence.", "if": {"required": ["task_search", "cause"], "properties": {"cause": {"properties": {"type": {"const": "limit-reached"}}, "required": ["type"]}}}, "then": {"properties": {"task_search": {"required": ["limit"]}}}},
         {"description": "FR-331: unresolved task-search dynamics carries no claimed limit and has an unresolved-choice frontier; the rule does not apply to reason certificate-unchecked, which carries no frontier.", "if": {"required": ["task_search", "cause"], "properties": {"cause": {"properties": {"type": {"const": "bounded-search-incomplete"}, "reason": {"const": "unresolved-dynamics"}}, "required": ["type", "reason"]}}}, "then": {"properties": {"task_search": {"properties": {"limit": false, "frontier": {"contains": {"properties": {"reason": {"const": "unresolved-choice"}}, "required": ["reason"]}}}}}}},
         {"description": "FR-331: bounded-search-incomplete with reason unresolved-dynamics requires task-search evidence; reason certificate-unchecked is allowed without it.", "if": {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"const": "bounded-search-incomplete"}, "reason": {"const": "unresolved-dynamics"}}, "required": ["type", "reason"]}}}, "then": {"required": ["task_search"]}},
-        {"description": "FR-331/FR-415: the max_task_product_work cause uses a work-limit frontier.", "if": {"required": ["task_search", "cause"], "properties": {"cause": {"properties": {"type": {"const": "limit-reached"}, "limit": {"const": "max_task_product_work"}}, "required": ["type", "limit"]}}}, "then": {"properties": {"task_search": {"properties": {"frontier": {"contains": {"properties": {"reason": {"const": "work-limit"}}, "required": ["reason"]}}}}}}}
+        {"description": "FR-331/FR-415: the task_product.max_steps cause uses a work-limit frontier.", "if": {"required": ["task_search", "cause"], "properties": {"cause": {"properties": {"type": {"const": "limit-reached"}, "setting": {"const": "task_product.max_steps"}}, "required": ["type", "setting"]}}}, "then": {"properties": {"task_search": {"properties": {"frontier": {"contains": {"properties": {"reason": {"const": "work-limit"}}, "required": ["reason"]}}}}}}}
       ],
       "additionalProperties": false
     },

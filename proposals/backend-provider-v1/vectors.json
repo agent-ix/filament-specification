@@ -5807,23 +5807,11 @@
           "op": "add",
           "path": "/results/0/task_search/limit",
           "value": {
-            "limit": "max_task_product_work",
-            "setting": "zone_check.max_task_product_work",
+            "limit": "max_steps",
+            "setting": "task_product.max_steps",
             "type": "limit-reached",
-            "value": 1048576
+            "value": 100000
           }
-        }
-      ]
-    },
-    {
-      "base": "temporal-request",
-      "name": "temporal-limits-task-product-work-zero",
-      "owner": "FR-415",
-      "patch": [
-        {
-          "op": "replace",
-          "path": "/request/items/0/temporal/limits/max_task_product_work",
-          "value": 0
         }
       ]
     },
@@ -12014,7 +12002,6 @@
                   "max_solver_steps": 1000,
                   "max_solver_time": 5,
                   "max_states": 250000,
-                  "max_task_product_work": 1048576,
                   "max_walk_steps": 64
                 },
                 "max_depth": 40,
@@ -12078,7 +12065,6 @@
         "/request/items/0/temporal/limits/max_solver_steps": "FR-368",
         "/request/items/0/temporal/limits/max_solver_time": "FR-368",
         "/request/items/0/temporal/limits/max_states": "FR-368",
-        "/request/items/0/temporal/limits/max_task_product_work": "FR-415",
         "/request/items/0/temporal/limits/max_walk_steps": "FR-392",
         "/request/items/0/temporal/max_depth": "FR-368",
         "/request/items/0/temporal/seed": "FR-392",
@@ -20480,11 +20466,11 @@
         "accounting": [
           {
             "limits": {
-              "max_task_product_work": 1048576
+              "max_steps": 100000
             },
             "method": "exploration",
             "reached": [
-              "max_task_product_work"
+              "max_steps"
             ],
             "request_index": 0,
             "settled_by": "result"
@@ -20504,10 +20490,10 @@
           {
             "backend": "fsl-model-check",
             "cause": {
-              "limit": "max_task_product_work",
-              "setting": "zone_check.max_task_product_work",
+              "limit": "max_steps",
+              "setting": "task_product.max_steps",
               "type": "limit-reached",
-              "value": 1048576
+              "value": 100000
             },
             "kind": "temporal-satisfaction",
             "request_index": 0,
@@ -20574,10 +20560,10 @@
                 "ordinal": 0
               },
               "limit": {
-                "limit": "max_task_product_work",
-                "setting": "zone_check.max_task_product_work",
+                "limit": "max_steps",
+                "setting": "task_product.max_steps",
                 "type": "limit-reached",
-                "value": 1048576
+                "value": 100000
               },
               "nodes": [
                 {
@@ -23081,7 +23067,6 @@
                   "max_solver_steps": 1000,
                   "max_solver_time": 5,
                   "max_states": 250000,
-                  "max_task_product_work": 1048576,
                   "max_walk_steps": 64
                 },
                 "max_depth": 40,
@@ -23145,7 +23130,6 @@
         "/request/items/0/temporal/limits/max_solver_steps": "FR-368",
         "/request/items/0/temporal/limits/max_solver_time": "FR-368",
         "/request/items/0/temporal/limits/max_states": "FR-368",
-        "/request/items/0/temporal/limits/max_task_product_work": "FR-415",
         "/request/items/0/temporal/limits/max_walk_steps": "FR-392",
         "/request/items/0/temporal/max_depth": "FR-368",
         "/request/items/0/temporal/seed": "FR-392",
