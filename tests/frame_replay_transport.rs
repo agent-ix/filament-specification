@@ -355,9 +355,15 @@ fn frame_pair_value_limit_mismatch_is_a_pre_dispatch_collision() {
     let schema = validator("FrameReplayRequest");
     let mut value = fixture();
     assert!(schema.is_valid(&value));
-    assert!(frame_value_limits_match(&value), "matching effective limits pass collision comparison");
+    assert!(
+        frame_value_limits_match(&value),
+        "matching effective limits pass collision comparison"
+    );
     value["envelope"]["value_limits"]["integer_bits"] = json!("4095");
-    assert!(schema.is_valid(&value), "both sides retain their closed value-limit shapes");
+    assert!(
+        schema.is_valid(&value),
+        "both sides retain their closed value-limit shapes"
+    );
     assert!(
         !frame_value_limits_match(&value),
         "mismatched R/E effective value limits refuse before dispatch"
@@ -373,9 +379,16 @@ fn frame_pair_value_limit_mismatch_is_a_pre_dispatch_collision() {
         !frame_value_limits_match(&defaults),
         "an empty R carries the published defaults, which differ from this E"
     );
-    for name in ["integer_bits", "decimal_digits", "scale_expansion", "text_input_bytes",
-        "text_scalars", "normalized_scalars", "unit_edges", "value_occurrences"]
-    {
+    for name in [
+        "integer_bits",
+        "decimal_digits",
+        "scale_expansion",
+        "text_input_bytes",
+        "text_scalars",
+        "normalized_scalars",
+        "unit_edges",
+        "value_occurrences",
+    ] {
         defaults["envelope"]["value_limits"][name] = published_default(name);
     }
     assert!(

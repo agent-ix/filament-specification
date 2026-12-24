@@ -49,7 +49,11 @@ fn apply_published(base: &Value, edit: &[Value]) -> Value {
                 map.insert(last.to_owned(), op["value"].clone());
             }
             ("add", Value::Array(items)) => {
-                let at = if last == "-" { items.len() } else { last.parse().expect("index") };
+                let at = if last == "-" {
+                    items.len()
+                } else {
+                    last.parse().expect("index")
+                };
                 items.insert(at, op["value"].clone());
             }
             ("replace", Value::Array(items)) => {
@@ -84,7 +88,10 @@ fn package(vectors: &Value, name: &str) -> Value {
 }
 
 fn case_package(vectors: &Value, case: &Value) -> Value {
-    apply(&package(vectors, case["package"].as_str().unwrap()), case["edit"].as_array().unwrap())
+    apply(
+        &package(vectors, case["package"].as_str().unwrap()),
+        case["edit"].as_array().unwrap(),
+    )
 }
 
 /// The member rows a case's edit adds, if it adds the member as an array.
@@ -97,28 +104,42 @@ fn rows_of(case: &Value) -> Option<Vec<Value>> {
 }
 
 fn cases<'a>(vectors: &'a Value, group: &str) -> &'a Vec<Value> {
-    vectors[group].as_array().unwrap_or_else(|| panic!("{group}"))
+    vectors[group]
+        .as_array()
+        .unwrap_or_else(|| panic!("{group}"))
 }
 
 fn case_named<'a>(vectors: &'a Value, group: &str, id: &str) -> &'a Value {
-    cases(vectors, group).iter().find(|c| c["id"] == id).unwrap_or_else(|| panic!("{id}"))
+    cases(vectors, group)
+        .iter()
+        .find(|c| c["id"] == id)
+        .unwrap_or_else(|| panic!("{id}"))
 }
 
 // ---- package facts, all read from the package ----
 
 fn text_len(segment: &Value) -> u64 {
-    segment.as_str().map_or_else(|| segment.to_string().len() as u64, |s| s.len() as u64)
+    segment
+        .as_str()
+        .map_or_else(|| segment.to_string().len() as u64, |s| s.len() as u64)
 }
 
 /// The byte length of a NodeRef's package text and every path segment text
 /// (FR-831 "Reader checks": the bytes a row charge or a node charge pays for).
 fn ref_bytes(reference: &Value) -> u64 {
     reference["package"].as_str().unwrap().len() as u64
-        + reference["path"].as_array().unwrap().iter().map(text_len).sum::<u64>()
+        + reference["path"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(text_len)
+            .sum::<u64>()
 }
 
 fn operator(node: &Value) -> &str {
-    node["body"]["operation"]["member"]["operator"].as_str().unwrap_or("")
+    node["body"]["operation"]["member"]["operator"]
+        .as_str()
+        .unwrap_or("")
 }
 
 fn is_control(node: &Value) -> bool {
@@ -150,7 +171,12 @@ fn is_eligible(node: &Value) -> bool {
 /// shorter path first), then ordinal.
 fn cmp_ref(a: &Value, b: &Value) -> Ordering {
     let seg = |r: &Value| -> Vec<String> {
-        r["path"].as_array().unwrap().iter().map(|s| s.as_str().map_or_else(|| s.to_string(), str::to_owned)).collect()
+        r["path"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|s| s.as_str().map_or_else(|| s.to_string(), str::to_owned))
+            .collect()
     };
     a["package"]
         .as_str()
@@ -163,8 +189,16 @@ fn cmp_ref(a: &Value, b: &Value) -> Ordering {
 /// that reaches the key has role `declaration`), then `source_ordinal`.
 fn cmp_key(a: &Value, b: &Value) -> Ordering {
     cmp_ref(&a["control"], &b["control"])
-        .then_with(|| a["occurrence"]["ordinal"].as_u64().cmp(&b["occurrence"]["ordinal"].as_u64()))
-        .then_with(|| a["source_ordinal"].as_u64().cmp(&b["source_ordinal"].as_u64()))
+        .then_with(|| {
+            a["occurrence"]["ordinal"]
+                .as_u64()
+                .cmp(&b["occurrence"]["ordinal"].as_u64())
+        })
+        .then_with(|| {
+            a["source_ordinal"]
+                .as_u64()
+                .cmp(&b["source_ordinal"].as_u64())
+        })
 }
 
 fn node_ref(node: &Value) -> &Value {
@@ -184,14 +218,20 @@ fn find_node<'a>(pkg: &'a Value, control: &Value) -> Option<&'a Value> {
 
 fn source_entry<'a>(pkg: &'a Value, control: &Value, occurrence: &Value) -> Option<&'a Value> {
     pkg["source_map"].as_array()?.iter().find(|e| {
-        e["node_id"] == *control && e["role"] == occurrence["role"] && e["ordinal"] == occurrence["ordinal"]
+        e["node_id"] == *control
+            && e["role"] == occurrence["role"]
+            && e["ordinal"] == occurrence["ordinal"]
     })
 }
 
 /// Protocol/control nodes in ascending structural node-id order.
 fn control_nodes(pkg: &Value) -> Vec<&Value> {
-    let mut nodes: Vec<&Value> =
-        pkg["semantic_graph"]["nodes"].as_array().unwrap().iter().filter(|n| is_control(n)).collect();
+    let mut nodes: Vec<&Value> = pkg["semantic_graph"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|n| is_control(n))
+        .collect();
     nodes.sort_by(|a, b| cmp_ref(node_ref(a), node_ref(b)));
     nodes
 }
@@ -204,29 +244,40 @@ fn control_nodes(pkg: &Value) -> Vec<&Value> {
 fn check_rows(pkg: &Value, rows: &[Value]) -> Result<(), String> {
     let mut previous: Option<&Value> = None;
     for (i, row) in rows.iter().enumerate() {
-        let node = find_node(pkg, &row["control"]).ok_or(format!("row {i}: control names no node of the package"))?;
+        let node = find_node(pkg, &row["control"])
+            .ok_or(format!("row {i}: control names no node of the package"))?;
         if !is_eligible(node) {
             return Err(format!("row {i}: ineligible operator"));
         }
         if row["occurrence"]["role"] != "declaration"
             || source_entry(pkg, &row["control"], &row["occurrence"]).is_none()
         {
-            return Err(format!("row {i}: no admitted source_map entry of the full key"));
+            return Err(format!(
+                "row {i}: no admitted source_map entry of the full key"
+            ));
         }
         if row["canonical_index"].as_u64().unwrap() >= related_len(node) {
             return Err(format!("row {i}: canonical_index at or above m"));
         }
         let same_group = previous.is_some_and(|p| {
-            cmp_ref(&p["control"], &row["control"]) == Ordering::Equal && p["occurrence"] == row["occurrence"]
+            cmp_ref(&p["control"], &row["control"]) == Ordering::Equal
+                && p["occurrence"] == row["occurrence"]
         });
         if let Some(p) = previous
             && cmp_key(p, row) != Ordering::Less
         {
             return Err(format!("row {i}: key not strictly after its predecessor"));
         }
-        let expected = if same_group { previous.unwrap()["source_ordinal"].as_u64().unwrap() + 1 } else { 0 };
+        let expected = if same_group {
+            previous.unwrap()["source_ordinal"].as_u64().unwrap() + 1
+        } else {
+            0
+        };
         if row["source_ordinal"].as_u64().unwrap() != expected {
-            return Err(format!("row {i}: source_ordinal {} expected {expected}", row["source_ordinal"]));
+            return Err(format!(
+                "row {i}: source_ordinal {} expected {expected}",
+                row["source_ordinal"]
+            ));
         }
         previous = Some(row);
     }
@@ -240,7 +291,12 @@ fn check_rows(pkg: &Value, rows: &[Value]) -> Result<(), String> {
 /// canonical position no row names: its control, occurrence and position.
 fn first_uncovered(pkg: &Value, rows: &[Value]) -> Option<(Value, Value, u64)> {
     for node in control_nodes(pkg).into_iter().filter(|n| is_eligible(n)) {
-        for occurrence in node["occurrences"].as_array().unwrap().iter().filter(|o| o["role"] == "declaration") {
+        for occurrence in node["occurrences"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|o| o["role"] == "declaration")
+        {
             for index in 0..related_len(node) {
                 let named = rows.iter().any(|r| {
                     r["control"] == *node_ref(node)
@@ -271,7 +327,11 @@ struct Charge {
 /// bytes of the previous row's control text (0 for row 0; the previous alias is not
 /// part of the key). The key comparison reads the previous control text.
 fn row_charge(rows: &[Value], i: usize) -> u64 {
-    let previous = if i == 0 { 0 } else { ref_bytes(&rows[i - 1]["control"]) };
+    let previous = if i == 0 {
+        0
+    } else {
+        ref_bytes(&rows[i - 1]["control"])
+    };
     1 + ref_bytes(&rows[i]["control"]) + rows[i]["alias"].as_str().unwrap().len() as u64 + previous
 }
 
@@ -280,25 +340,55 @@ fn charges(pkg: &Value, rows: Option<&[Value]>) -> Vec<Charge> {
     let Some(rows) = rows else { return Vec::new() };
     let mut out = Vec::new();
     for i in 0..rows.len() {
-        out.push(Charge { counter: "work", amount: Some(row_charge(rows, i)), locus: format!("{MEMBER}/{i}"), label: format!("row {i}") });
+        out.push(Charge {
+            counter: "work",
+            amount: Some(row_charge(rows, i)),
+            locus: format!("{MEMBER}/{i}"),
+            label: format!("row {i}"),
+        });
     }
     let groups = rows
         .iter()
         .enumerate()
-        .filter(|(i, r)| *i == 0 || cmp_ref(&rows[i - 1]["control"], &r["control"]) != Ordering::Equal || rows[i - 1]["occurrence"] != r["occurrence"])
+        .filter(|(i, r)| {
+            *i == 0
+                || cmp_ref(&rows[i - 1]["control"], &r["control"]) != Ordering::Equal
+                || rows[i - 1]["occurrence"] != r["occurrence"]
+        })
         .count();
     if groups > 0 {
-        out.push(Charge { counter: "read_storage", amount: None, locus: MEMBER.to_owned(), label: "view".to_owned() });
+        out.push(Charge {
+            counter: "read_storage",
+            amount: None,
+            locus: MEMBER.to_owned(),
+            label: "view".to_owned(),
+        });
     }
     for node in control_nodes(pkg) {
         let mut amount = 1 + 2 * ref_bytes(node_ref(node));
         if is_eligible(node) {
             amount += declaration_occurrences(node) + related_len(node);
         }
-        let name = node_ref(node)["path"].as_array().unwrap().iter().map(|s| s.as_str().unwrap()).collect::<Vec<_>>().join("/");
-        out.push(Charge { counter: "work", amount: Some(amount), locus: MEMBER.to_owned(), label: format!("scan of {name}") });
+        let name = node_ref(node)["path"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|s| s.as_str().unwrap())
+            .collect::<Vec<_>>()
+            .join("/");
+        out.push(Charge {
+            counter: "work",
+            amount: Some(amount),
+            locus: MEMBER.to_owned(),
+            label: format!("scan of {name}"),
+        });
         if is_eligible(node) && related_len(node) >= 1 {
-            out.push(Charge { counter: "read_storage", amount: Some(related_len(node)), locus: MEMBER.to_owned(), label: format!("flags of {name}") });
+            out.push(Charge {
+                counter: "read_storage",
+                amount: Some(related_len(node)),
+                locus: MEMBER.to_owned(),
+                label: format!("flags of {name}"),
+            });
         }
     }
     out
@@ -310,7 +400,9 @@ fn limit_value(limit: &Value, g: u64) -> u64 {
         return n;
     }
     let text = limit.as_str().unwrap().replace(' ', "");
-    let rest = text.strip_prefix('G').unwrap_or_else(|| panic!("limit {text}"));
+    let rest = text
+        .strip_prefix('G')
+        .unwrap_or_else(|| panic!("limit {text}"));
     match rest.chars().next() {
         None => g,
         Some('+') => g + rest[1..].parse::<u64>().unwrap(),
@@ -321,7 +413,13 @@ fn limit_value(limit: &Value, g: u64) -> u64 {
 
 /// The first charge a limit denies, if any: the counter's cumulative total plus
 /// the amount passes the limit. The other counter has no limit here.
-fn first_unpaid(charges: &[Charge], counter: &str, limit: u64, g: u64, prior_work: u64) -> Option<Charge> {
+fn first_unpaid(
+    charges: &[Charge],
+    counter: &str,
+    limit: u64,
+    g: u64,
+    prior_work: u64,
+) -> Option<Charge> {
     let mut used = if counter == "work" { prior_work } else { 0 };
     for charge in charges.iter().filter(|c| c.counter == counter) {
         let amount = charge.amount.unwrap_or(g);
@@ -348,14 +446,25 @@ fn every_case_package_is_complete_and_schema_valid() {
     let validator = jsonschema::validator_for(&parse(SCHEMA)).expect("schema");
     for name in ["PC-BASE", "PC-REL", "PC-DEP", "PC-ROOT"] {
         let pkg = package(&vectors, name);
-        let first = validator.iter_errors(&pkg).next().map(|e| format!("{} {}", e.instance_path(), e));
+        let first = validator
+            .iter_errors(&pkg)
+            .next()
+            .map(|e| format!("{} {}", e.instance_path(), e));
         assert!(first.is_none(), "{name} is schema-valid: {first:?}");
         let mut with_member = pkg.clone();
-        with_member.as_object_mut().unwrap().insert("protocol_correlation_occurrences".into(), json!([]));
+        with_member
+            .as_object_mut()
+            .unwrap()
+            .insert("protocol_correlation_occurrences".into(), json!([]));
         assert!(validator.is_valid(&with_member), "{name} with []");
     }
     let mut defects = Vec::new();
-    for group in ["positive", "reader_refusals", "budget_cases", "consumer_cases"] {
+    for group in [
+        "positive",
+        "reader_refusals",
+        "budget_cases",
+        "consumer_cases",
+    ] {
         let list: Vec<Value> = match group {
             "budget_cases" => cases(&vectors["budget"], "cases").clone(),
             "consumer_cases" => cases(&vectors["consumer"], "cases").clone(),
@@ -390,11 +499,27 @@ fn the_related_package_carries_all_six_forms() {
         .collect();
     forms.sort_unstable();
     forms.dedup();
-    assert_eq!(forms, ["attempt", "effect", "event", "receive", "recommend", "send"]);
-    let total: u64 = rel["semantic_graph"]["nodes"].as_array().unwrap().iter().filter(|n| is_eligible(n)).map(related_len).sum();
+    assert_eq!(
+        forms,
+        ["attempt", "effect", "event", "receive", "recommend", "send"]
+    );
+    let total: u64 = rel["semantic_graph"]["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|n| is_eligible(n))
+        .map(related_len)
+        .sum();
     assert_eq!(total, 7);
     let base = parse(BASE);
-    assert!(base["semantic_graph"]["nodes"].as_array().unwrap().iter().all(|n| related_len(n) == 0), "the base is related-empty");
+    assert!(
+        base["semantic_graph"]["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|n| related_len(n) == 0),
+        "the base is related-empty"
+    );
     assert_eq!(package(&vectors, "PC-DEP")["name"], "acme/flow");
     assert_eq!(package(&vectors, "PC-ROOT")["name"], "example");
 }
@@ -413,26 +538,49 @@ fn positive_rows_are_consistent_with_their_package_and_borrow_its_source_map() {
         seen_member += 1;
         let pkg = package(&vectors, case["package"].as_str().unwrap());
         check_rows(&pkg, &rows).unwrap_or_else(|e| panic!("{id}: {e}"));
-        let Some(groups) = case["expect"]["read"]["groups"].as_array() else { continue };
+        let Some(groups) = case["expect"]["read"]["groups"].as_array() else {
+            continue;
+        };
         let mut distinct: Vec<(&Value, &Value)> = Vec::new();
         for row in &rows {
-            if !distinct.iter().any(|(c, o)| **c == row["control"] && **o == row["occurrence"]) {
+            if !distinct
+                .iter()
+                .any(|(c, o)| **c == row["control"] && **o == row["occurrence"])
+            {
                 distinct.push((&row["control"], &row["occurrence"]));
             }
         }
-        assert_eq!(groups.len(), distinct.len(), "{id}: one group per (control, occurrence)");
+        assert_eq!(
+            groups.len(),
+            distinct.len(),
+            "{id}: one group per (control, occurrence)"
+        );
         for (group, (control, occurrence)) in groups.iter().zip(distinct) {
-            assert_eq!(&group["control"], control, "{id}: group order is table order");
+            assert_eq!(
+                &group["control"], control,
+                "{id}: group order is table order"
+            );
             assert_eq!(&group["occurrence"], occurrence, "{id}");
-            let entry = source_entry(&pkg, control, occurrence).unwrap_or_else(|| panic!("{id}: entry"));
-            assert_eq!(&group["source_map_entry"], entry, "{id}: the whole entry, every region");
-            assert!(!entry["regions"].as_array().unwrap().is_empty(), "{id}: nonempty regions");
+            let entry =
+                source_entry(&pkg, control, occurrence).unwrap_or_else(|| panic!("{id}: entry"));
+            assert_eq!(
+                &group["source_map_entry"], entry,
+                "{id}: the whole entry, every region"
+            );
+            assert!(
+                !entry["regions"].as_array().unwrap().is_empty(),
+                "{id}: nonempty regions"
+            );
             let clauses: Vec<Value> = rows
                 .iter()
                 .filter(|r| r["control"] == *control && r["occurrence"] == *occurrence)
                 .map(|r| json!({"source_ordinal": r["source_ordinal"], "canonical_index": r["canonical_index"], "alias": r["alias"]}))
                 .collect();
-            assert_eq!(group["clauses"], Value::Array(clauses), "{id}: clauses in source order");
+            assert_eq!(
+                group["clauses"],
+                Value::Array(clauses),
+                "{id}: clauses in source order"
+            );
         }
     }
     assert!(seen_member >= 9);
@@ -450,23 +598,52 @@ fn refusal_vectors_are_inconsistent_and_coverage_vectors_retain_the_first_uncove
         let id = case["id"].as_str().unwrap();
         let rows = rows_of(case).unwrap_or_else(|| panic!("{id}: a refusal carries rows"));
         let pkg = package(&vectors, case["package"].as_str().unwrap());
-        assert!(check_rows(&pkg, &rows).is_err(), "{id}: the rows are inconsistent with the package");
+        assert!(
+            check_rows(&pkg, &rows).is_err(),
+            "{id}: the rows are inconsistent with the package"
+        );
         assert_eq!(case["expect"]["decision"], "refuse", "{id}");
-        if ["CO-R18", "CO-R19", "CO-R20", "CO-R21"].iter().any(|p| id.starts_with(p)) {
-            let (control, occurrence, index) = first_uncovered(&pkg, &rows).unwrap_or_else(|| panic!("{id}: uncovered"));
+        if ["CO-R18", "CO-R19", "CO-R20", "CO-R21"]
+            .iter()
+            .any(|p| id.starts_with(p))
+        {
+            let (control, occurrence, index) =
+                first_uncovered(&pkg, &rows).unwrap_or_else(|| panic!("{id}: uncovered"));
             let retained = &case["expect"]["retained"];
             assert_eq!(retained["control"], control, "{id}: retained control");
-            assert_eq!(retained["occurrence"], occurrence, "{id}: retained occurrence");
-            assert_eq!(retained["canonical_index"].as_u64(), Some(index), "{id}: first uncovered canonical_index");
+            assert_eq!(
+                retained["occurrence"], occurrence,
+                "{id}: retained occurrence"
+            );
+            assert_eq!(
+                retained["canonical_index"].as_u64(),
+                Some(index),
+                "{id}: first uncovered canonical_index"
+            );
             assert_eq!(case["expect"]["locus"], MEMBER, "{id}");
         }
     }
-    let r17 = case_named(&vectors, "reader_refusals", "CO-R17-join-before-order-in-one-row");
+    let r17 = case_named(
+        &vectors,
+        "reader_refusals",
+        "CO-R17-join-before-order-in-one-row",
+    );
     let rows = rows_of(r17).unwrap();
     let pkg = package(&vectors, "PC-REL");
-    assert!(find_node(&pkg, &rows[1]["control"]).is_none(), "row 1 has a join defect");
-    assert_eq!(cmp_key(&rows[1], &rows[0]), Ordering::Less, "row 1 also sorts before row 0 (a key defect)");
-    assert_eq!(r17["expect"]["locus"], format!("{MEMBER}/1/control"), "the join is reported, not the key");
+    assert!(
+        find_node(&pkg, &rows[1]["control"]).is_none(),
+        "row 1 has a join defect"
+    );
+    assert_eq!(
+        cmp_key(&rows[1], &rows[0]),
+        Ordering::Less,
+        "row 1 also sorts before row 0 (a key defect)"
+    );
+    assert_eq!(
+        r17["expect"]["locus"],
+        format!("{MEMBER}/1/control"),
+        "the join is reported, not the key"
+    );
 }
 
 /// FR-831-AC-10: mutating a key, an ordinal, an occurrence, a package or the
@@ -505,11 +682,20 @@ fn the_consistency_check_fails_on_a_wrong_key_or_context() {
         assert!(check_rows(&pkg, &mutated).is_err(), "{label} must fail");
     }
     let mut no_entry = pkg.clone();
-    no_entry["source_map"].as_array_mut().unwrap().retain(|e| e["node_id"]["path"].as_array().unwrap().last().unwrap() != "Requested");
-    assert!(check_rows(&no_entry, &rows).is_err(), "a missing source_map entry must fail");
+    no_entry["source_map"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|e| e["node_id"]["path"].as_array().unwrap().last().unwrap() != "Requested");
+    assert!(
+        check_rows(&no_entry, &rows).is_err(),
+        "a missing source_map entry must fail"
+    );
     let mut missing_row = rows.clone();
     missing_row.pop();
-    assert!(check_rows(&pkg, &missing_row).is_err(), "an uncovered control must fail");
+    assert!(
+        check_rows(&pkg, &missing_row).is_err(),
+        "an uncovered control must fail"
+    );
 }
 
 /// FR-831-AC-10: every budget case's expectation equals the charge model
@@ -524,7 +710,10 @@ fn budget_expectations_equal_the_recomputed_charge_model() {
     for case in cases(budget, "cases") {
         let id = case["id"].as_str().unwrap();
         let pkg = case_package(&vectors, case);
-        let rows = pkg.get("protocol_correlation_occurrences").and_then(Value::as_array).cloned();
+        let rows = pkg
+            .get("protocol_correlation_occurrences")
+            .and_then(Value::as_array)
+            .cloned();
         let model = charges(&pkg, rows.as_deref());
         let prior = case["prior_work"].as_u64().unwrap_or(0);
         for g in [6_u64, 96, 1200] {
@@ -536,15 +725,26 @@ fn budget_expectations_equal_the_recomputed_charge_model() {
                 ("incomplete", Some(charge)) => {
                     let first = &expect["first_unpaid"];
                     assert_eq!(first["kind"], charge.counter, "{id}: counter");
-                    assert_eq!(expected_amount(&first["amount"], g), charge.amount.unwrap_or(g), "{id}: first unpaid amount (G={g})");
+                    assert_eq!(
+                        expected_amount(&first["amount"], g),
+                        charge.amount.unwrap_or(g),
+                        "{id}: first unpaid amount (G={g})"
+                    );
                     assert_eq!(first["locus"], charge.locus, "{id}: locus");
                     if charge.label.starts_with("scan of") || charge.label.starts_with("flags of") {
-                        assert!(first["charge"].as_str().unwrap().contains(&charge.label), "{id}: charge description {:?} vs {}", first["charge"], charge.label);
+                        assert!(
+                            first["charge"].as_str().unwrap().contains(&charge.label),
+                            "{id}: charge description {:?} vs {}",
+                            first["charge"],
+                            charge.label
+                        );
                     }
                     assert_eq!(expect["limit"], case["counter"], "{id}");
                     assert_eq!(expect["partial_view"], false, "{id}");
                 }
-                (decision, outcome) => panic!("{id}: expected {decision}, the model gives {outcome:?} (G={g})"),
+                (decision, outcome) => {
+                    panic!("{id}: expected {decision}, the model gives {outcome:?} (G={g})")
+                }
             }
         }
     }
@@ -553,24 +753,58 @@ fn budget_expectations_equal_the_recomputed_charge_model() {
     let pkg = case_package(&vectors, b01);
     let rows = rows_of(b01).unwrap();
     let model = charges(&pkg, Some(&rows));
-    let work: Vec<u64> = model.iter().filter(|c| c.counter == "work").map(|c| c.amount.unwrap()).collect();
-    let recorded_rows: Vec<u64> = b01["work_units"]["rows"].as_array().unwrap().iter().map(|v| v.as_u64().unwrap()).collect();
+    let work: Vec<u64> = model
+        .iter()
+        .filter(|c| c.counter == "work")
+        .map(|c| c.amount.unwrap())
+        .collect();
+    let recorded_rows: Vec<u64> = b01["work_units"]["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_u64().unwrap())
+        .collect();
     assert_eq!(&work[..rows.len()], recorded_rows.as_slice());
-    let recorded_scan: Vec<u64> = b01["work_units"]["scan"].as_array().unwrap().iter().map(|v| v["amount"].as_u64().unwrap()).collect();
+    let recorded_scan: Vec<u64> = b01["work_units"]["scan"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v["amount"].as_u64().unwrap())
+        .collect();
     assert_eq!(&work[rows.len()..], recorded_scan.as_slice());
-    assert_eq!(b01["work_units"]["total"].as_u64().unwrap(), work.iter().sum::<u64>());
-    assert_eq!(b01["limit_over_baseline"].as_u64().unwrap(), work.iter().sum::<u64>());
-    let flags: u64 = model.iter().filter(|c| c.label.starts_with("flags")).map(|c| c.amount.unwrap()).sum();
+    assert_eq!(
+        b01["work_units"]["total"].as_u64().unwrap(),
+        work.iter().sum::<u64>()
+    );
+    assert_eq!(
+        b01["limit_over_baseline"].as_u64().unwrap(),
+        work.iter().sum::<u64>()
+    );
+    let flags: u64 = model
+        .iter()
+        .filter(|c| c.label.starts_with("flags"))
+        .map(|c| c.amount.unwrap())
+        .sum();
     assert_eq!(b01["storage_units"]["flags_total"].as_u64().unwrap(), flags);
     // The long-alias row and the long control text are paid by their bytes.
     let b07 = case_named(budget, "cases", "CO-B07-alias-payload");
     let alias_rows = rows_of(b07).unwrap();
     assert_eq!(alias_rows[0]["alias"].as_str().unwrap().len(), 64);
-    assert_eq!(row_charge(&alias_rows, 0), 1 + ref_bytes(&alias_rows[0]["control"]) + 64, "row 0 has no predecessor");
+    assert_eq!(
+        row_charge(&alias_rows, 0),
+        1 + ref_bytes(&alias_rows[0]["control"]) + 64,
+        "row 0 has no predecessor"
+    );
     let b15 = case_named(budget, "cases", "CO-B15-control-bytes-are-charged");
     let long = &rows_of(b15).unwrap()[1];
-    assert!(ref_bytes(&long["control"]) > 200, "the long control text is charged by its bytes");
-    assert!(find_node(&case_package(&vectors, b15), &long["control"]).is_none(), "the long control names no node: charged, then refused by the join");
+    assert!(
+        ref_bytes(&long["control"]) > 200,
+        "the long control text is charged by its bytes"
+    );
+    assert!(
+        find_node(&case_package(&vectors, b15), &long["control"]).is_none(),
+        "the long control names no node: charged, then refused by the join"
+    );
 }
 
 /// FR-831-AC-6: every `schema_valid` edit is schema-valid and every
@@ -596,7 +830,10 @@ fn the_schema_decides_the_member_shape_at_the_recorded_first_error_path() {
             .next()
             .map(|e| e.instance_path().to_string());
         if first.as_deref() != case["expect"]["locus"].as_str() {
-            defects.push(format!("{}: first error {first:?}, recorded {}", case["id"], case["expect"]["locus"]));
+            defects.push(format!(
+                "{}: first error {first:?}, recorded {}",
+                case["id"], case["expect"]["locus"]
+            ));
         }
     }
     assert!(defects.is_empty(), "{defects:#?}");
@@ -615,10 +852,17 @@ fn the_member_is_the_sole_difference_between_invariance_packages() {
         let a = apply(&base, case["editA"].as_array().unwrap());
         let b = apply(&base, case["editB"].as_array().unwrap());
         let strip = |mut p: Value| {
-            p.as_object_mut().unwrap().remove("protocol_correlation_occurrences");
+            p.as_object_mut()
+                .unwrap()
+                .remove("protocol_correlation_occurrences");
             p
         };
-        assert_eq!(strip(a.clone()), strip(b.clone()), "{}: only the member differs", case["id"]);
+        assert_eq!(
+            strip(a.clone()),
+            strip(b.clone()),
+            "{}: only the member differs",
+            case["id"]
+        );
         assert_ne!(a, b, "{}: the packages differ in bytes", case["id"]);
     }
 }
@@ -632,18 +876,49 @@ fn the_member_is_the_sole_difference_between_invariance_packages() {
 #[test]
 fn the_predecessor_control_bytes_are_charged_by_the_following_row() {
     let vectors = parse(VECTORS);
-    let case = case_named(&vectors["budget"], "cases", "CO-B16-predecessor-bytes-are-charged");
+    let case = case_named(
+        &vectors["budget"],
+        "cases",
+        "CO-B16-predecessor-bytes-are-charged",
+    );
     let rows = rows_of(case).unwrap();
-    let (first, second) = (ref_bytes(&rows[0]["control"]), ref_bytes(&rows[1]["control"]));
+    let (first, second) = (
+        ref_bytes(&rows[0]["control"]),
+        ref_bytes(&rows[1]["control"]),
+    );
     assert_ne!(first, second, "the two control texts differ in length");
     let alias = |i: usize| rows[i]["alias"].as_str().unwrap().len() as u64;
     assert_eq!(row_charge(&rows, 0), 1 + first + alias(0));
     assert_eq!(row_charge(&rows, 1), 1 + second + alias(1) + first);
-    assert_ne!(row_charge(&rows, 1), 1 + second + alias(1), "a charge without the predecessor differs");
-    assert_ne!(row_charge(&rows, 1), 1 + 2 * second + alias(1), "a charge of the current length twice differs");
-    assert_eq!(case["expect"]["first_unpaid"]["amount"].as_u64(), Some(row_charge(&rows, 1)));
-    assert_eq!(case["limit_over_baseline"].as_u64(), Some(row_charge(&rows, 0) + row_charge(&rows, 1) - 1));
+    assert_ne!(
+        row_charge(&rows, 1),
+        1 + second + alias(1),
+        "a charge without the predecessor differs"
+    );
+    assert_ne!(
+        row_charge(&rows, 1),
+        1 + 2 * second + alias(1),
+        "a charge of the current length twice differs"
+    );
+    assert_eq!(
+        case["expect"]["first_unpaid"]["amount"].as_u64(),
+        Some(row_charge(&rows, 1))
+    );
+    assert_eq!(
+        case["limit_over_baseline"].as_u64(),
+        Some(row_charge(&rows, 0) + row_charge(&rows, 1) - 1)
+    );
     // CO-B15: the predecessor is the 39-byte Requested control and the current text is long.
-    let b15 = rows_of(case_named(&vectors["budget"], "cases", "CO-B15-control-bytes-are-charged")).unwrap();
-    assert_eq!(row_charge(&b15, 1), 1 + ref_bytes(&b15[1]["control"]) + b15[1]["alias"].as_str().unwrap().len() as u64 + ref_bytes(&b15[0]["control"]));
+    let b15 = rows_of(case_named(
+        &vectors["budget"],
+        "cases",
+        "CO-B15-control-bytes-are-charged",
+    ))
+    .unwrap();
+    assert_eq!(
+        row_charge(&b15, 1),
+        1 + ref_bytes(&b15[1]["control"])
+            + b15[1]["alias"].as_str().unwrap().len() as u64
+            + ref_bytes(&b15[0]["control"])
+    );
 }

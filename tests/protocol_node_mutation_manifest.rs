@@ -739,10 +739,26 @@ fn schema_first_placement_rows_and_the_single_listing_row_pin_their_loci() {
     let validator = jsonschema::validator_for(&parse(PACKAGE_SCHEMA)).expect("schema is valid");
     let mut defects = Vec::new();
     for (id, node, step_code) in [
-        ("V3", "Example::OrderFlow::role::Orders", "operator-ineligible"),
-        ("V4", "Example::OrderFlow::role::Orders", "operator-ineligible"),
-        ("V7", "Example::OrderFlow::run::Main::Requested", "operation-member-mismatch"),
-        ("L19", "Example::OrderFlow::run::Main::Requested", "operation-member-mismatch"),
+        (
+            "V3",
+            "Example::OrderFlow::role::Orders",
+            "operator-ineligible",
+        ),
+        (
+            "V4",
+            "Example::OrderFlow::role::Orders",
+            "operator-ineligible",
+        ),
+        (
+            "V7",
+            "Example::OrderFlow::run::Main::Requested",
+            "operation-member-mismatch",
+        ),
+        (
+            "L19",
+            "Example::OrderFlow::run::Main::Requested",
+            "operation-member-mismatch",
+        ),
     ] {
         let row = rows(&manifest).iter().find(|r| r["id"] == id).expect("row");
         let expect = &row["expect"];
@@ -762,10 +778,15 @@ fn schema_first_placement_rows_and_the_single_listing_row_pin_their_loci() {
             || first.as_deref() != Some(pointer.as_str())
             || expect["step_alone"]["cause"] != step_code
         {
-            defects.push(format!("{id}: schema first error {first:?}, recorded {expect}"));
+            defects.push(format!(
+                "{id}: schema first error {first:?}, recorded {expect}"
+            ));
         }
     }
-    let m1 = rows(&manifest).iter().find(|r| r["id"] == "M1").expect("M1");
+    let m1 = rows(&manifest)
+        .iter()
+        .find(|r| r["id"] == "M1")
+        .expect("M1");
     let orders = nodes_of(&base)
         .iter()
         .position(|n| declaration_name(n) == "Example::OrderFlow::role::Orders")
@@ -799,19 +820,27 @@ fn nested_application_and_unheld_root_rows_pin_their_stage_and_locus() {
         .iter_errors(&apply(&base, &edit_of(v5)))
         .next()
         .map(|e| e.instance_path().to_string());
-    let main = format!("/semantic_graph/nodes/{}", index_of("Example::OrderFlow::run::Main"));
+    let main = format!(
+        "/semantic_graph/nodes/{}",
+        index_of("Example::OrderFlow::run::Main")
+    );
     if v5["expect"]["stage"] != "schema"
         || v5["expect"]["locus"] != main.as_str()
         || first.as_deref() != Some(main.as_str())
     {
-        defects.push(format!("V5: schema first error {first:?}, recorded {}", v5["expect"]));
+        defects.push(format!(
+            "V5: schema first error {first:?}, recorded {}",
+            v5["expect"]
+        ));
     }
     let c12 = row("C12");
-    if c12["expect"]["locus"] != main.as_str() || c12["expect"]["code"] != "invalid_semantic_graph" {
+    if c12["expect"]["locus"] != main.as_str() || c12["expect"]["code"] != "invalid_semantic_graph"
+    {
         defects.push(format!("C12: recorded {}", c12["expect"]));
     }
     if !validator.is_valid(&apply(&base, &edit_of(c12))) {
-        defects.push("C12: the edit is refused by the schema, so the row is not a reader row".into());
+        defects
+            .push("C12: the edit is refused by the schema, so the row is not a reader row".into());
     }
     for id in ["V16", "CP28", "C11"] {
         let r = row(id);
@@ -885,14 +914,19 @@ fn amended_vector_and_test_case_cells_agree_with_the_manifest_rows() {
             .as_str()
             .or_else(|| expect["cause"].as_str());
         let found = cells.get(id).expect("a vector cell");
-        assert!(found.iter().any(|(source, _)| source == "vectors"), "{id}: vectors cell");
+        assert!(
+            found.iter().any(|(source, _)| source == "vectors"),
+            "{id}: vectors cell"
+        );
         for (source, cell) in found {
             let mut wants = vec![format!("`{code}`"), phrase.to_owned()];
             if let Some(cause) = cause {
                 wants.push(cause.to_owned());
             }
             for want in wants {
-                if !cell.contains(&want) && !(source != "vectors" && want == format!("`{code}`") && cell.contains(code)) {
+                if !cell.contains(&want)
+                    && !(source != "vectors" && want == format!("`{code}`") && cell.contains(code))
+                {
                     defects.push(format!("{id} ({source}): cell {cell:?} lacks {want:?}"));
                 }
             }

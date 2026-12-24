@@ -8,8 +8,8 @@
 //! argument typing and slot typing) are the prose rules of FR-322 and FR-440
 //! applied over a small selected document.
 
-use ix_trace_rs::trace;
 use filament_verification_contracts::operation_catalog::CHECKED_OPERATION_CATALOG_V1;
+use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
@@ -456,7 +456,10 @@ fn tc_281_record_conformance_decides_projection_calls_and_slots() {
         );
     }
     // RCF-03 to RCF-05, for both call forms
-    for identity in ["filament.op.function.call", "filament.op.model.dispatch_call"] {
+    for identity in [
+        "filament.op.function.call",
+        "filament.op.model.dispatch_call",
+    ] {
         let call_of = |callee: &str, args: &[Ty]| call(&catalog, &doc, identity, callee, args);
         assert_eq!(
             call_of("take_money", std::slice::from_ref(&taxed)),
@@ -503,7 +506,10 @@ fn tc_281_record_conformance_decides_projection_calls_and_slots() {
         Outcome::Ineligible
     );
     // RCF-08
-    for identity in ["filament.op.collection.set", "filament.op.collection.sequence"] {
+    for identity in [
+        "filament.op.collection.set",
+        "filament.op.collection.sequence",
+    ] {
         let result = if identity.ends_with("set") {
             set_money.clone()
         } else {

@@ -4,7 +4,7 @@
 //! Schema and fixture-data controls for the occurrence carrier.
 
 use ix_trace_rs::trace;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 #[path = "support/operand_slots.rs"]
 mod operand_slots;
@@ -154,9 +154,13 @@ fn protocol_requirement_occurrence_carrier_schema() {
     let local = parse(LOCAL);
     let foreign = parse(FOREIGN);
     let current_local = current_schema_package(&local, &overlay, Some(rows));
+    let errors: Vec<String> = full_schema
+        .iter_errors(&current_local)
+        .map(|error| format!("{error} at {}", error.instance_path()))
+        .collect();
     assert!(
-        full_schema.is_valid(&current_local),
-        "current-schema positive companion"
+        errors.is_empty(),
+        "current-schema positive companion: {errors:#?}"
     );
     assert!(
         full_schema.is_valid(&current_schema_package(&foreign, &overlay, None)),

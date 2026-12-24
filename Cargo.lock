@@ -179,7 +179,7 @@ dependencies = [
 [[package]]
 name = "filament-verification-contracts"
 version = "0.2.1"
-source = "git+https://github.com/agent-ix/filament-verification-contracts?rev=cd0c8ef67e5d4263ce12773831cedd771246e5e5#cd0c8ef67e5d4263ce12773831cedd771246e5e5"
+source = "git+https://github.com/agent-ix/filament-verification-contracts?tag=v0.2.1-clock-catalog#cd0c8ef67e5d4263ce12773831cedd771246e5e5"
 dependencies = [
  "jsonschema",
  "quire-canonical",

@@ -10,8 +10,8 @@
 //! reference equality over conforming object types and a model field
 //! projection over a `deref` result.
 
-use ix_trace_rs::trace;
 use filament_verification_contracts::operation_catalog::CHECKED_OPERATION_CATALOG_V1;
+use ix_trace_rs::trace;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -277,7 +277,12 @@ fn unit_element_type(package: &Value, name: &str) -> Option<Value> {
         .iter()
         .any(|unit| {
             unit.as_array().is_some_and(|segments| {
-                segments.iter().filter_map(Value::as_str).collect::<Vec<_>>().join("/") == name
+                segments
+                    .iter()
+                    .filter_map(Value::as_str)
+                    .collect::<Vec<_>>()
+                    .join("/")
+                    == name
             })
         })
         .then(|| json!({"type": "Quantity", "unit": name}))
@@ -711,7 +716,11 @@ fn tc_280_rational_decimal_and_bare_text_members_have_no_type() {
         "the result control resolves"
     );
     assert_eq!(
-        retyped(&scaled, "ix://filament/native/Boolean", Some(json!({"type": "Boolean"}))),
+        retyped(
+            &scaled,
+            "ix://filament/native/Boolean",
+            Some(json!({"type": "Boolean"}))
+        ),
         json!({"resolves": "ix://acme/orders/Order/scaled", "member_type": {"type": "Integer"}}),
         "the parameter control resolves"
     );

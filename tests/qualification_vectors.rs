@@ -8,8 +8,8 @@
 
 use std::collections::BTreeSet;
 
-use ix_trace_rs::trace;
 use filament_specification::{QUALIFICATION_VECTORS, TestCase, vectors_of};
+use ix_trace_rs::trace;
 
 const DIR: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/spec/test-cases");
 

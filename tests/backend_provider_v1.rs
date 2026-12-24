@@ -12,8 +12,8 @@
 
 use std::collections::BTreeSet;
 
-use ix_trace_rs::{implements, trace};
 use filament_verification_contracts::jcs_canonicalize;
+use ix_trace_rs::{implements, trace};
 use serde_json::{Value, json};
 
 #[path = "support/base64url.rs"]
@@ -48,15 +48,13 @@ const CLOCK_PREDICATE_VECTORS: &str =
     include_str!("../proposals/checked-package-v2/clock-predicate-vectors.json");
 const LOOP_PACKAGE: &str =
     include_str!("../proposals/checked-package-v2/fixtures/protocol-node-base.json");
-const FR331: &str =
-    include_str!("../spec/objects/interfaces/FR-331-backend-provider-envelope.md");
+const FR331: &str = include_str!("../spec/objects/interfaces/FR-331-backend-provider-envelope.md");
 const CHECKED_PACKAGE_SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
 const PACKAGE_FIXTURE: &str =
     include_str!("../proposals/checked-package-v2/fixtures/positive-all-families.json");
 
 const DEPENDENCY_FIXTURE: &str =
     include_str!("../proposals/checked-package-v2/fixtures/positive-dependency-library.json");
-
 
 fn parsed(text: &str) -> Value {
     serde_json::from_str(text).expect("authored JSON is valid")
@@ -98,7 +96,10 @@ fn package_bytes() -> Vec<u8> {
 
 fn loop_package() -> Value {
     let mut package = parsed(LOOP_PACKAGE);
-    for patch in parsed(LOOP_VECTORS)["package_patch"].as_array().expect("package patches") {
+    for patch in parsed(LOOP_VECTORS)["package_patch"]
+        .as_array()
+        .expect("package patches")
+    {
         apply(&mut package, patch).expect("authored loop package patch applies");
     }
     package
@@ -164,7 +165,9 @@ fn definition(name: &str) -> jsonschema::Validator {
     let registry = registry();
     jsonschema::options()
         .with_registry(&registry)
-        .build(&serde_json::json!({"$ref": format!("urn:filament:backend-provider:v1#/$defs/{name}")}))
+        .build(
+            &serde_json::json!({"$ref": format!("urn:filament:backend-provider:v1#/$defs/{name}")}),
+        )
         .expect("definition compiles")
 }
 
@@ -236,7 +239,13 @@ fn positives() -> Vec<Value> {
         .as_array()
         .expect("positive vectors")
         .clone();
-    vectors.extend(parsed(LOOP_VECTORS)["positive"].as_array().expect("loop positive vectors").iter().cloned());
+    vectors.extend(
+        parsed(LOOP_VECTORS)["positive"]
+            .as_array()
+            .expect("loop positive vectors")
+            .iter()
+            .cloned(),
+    );
     vectors
 }
 
@@ -277,8 +286,10 @@ fn patch_token(token: &str) -> Result<String, PatchError> {
 }
 
 fn patch_index(member: &str) -> Result<usize, PatchError> {
-    if member.is_empty() || (member.len() > 1 && member.starts_with('0'))
-        || !member.bytes().all(|byte| byte.is_ascii_digit()) {
+    if member.is_empty()
+        || (member.len() > 1 && member.starts_with('0'))
+        || !member.bytes().all(|byte| byte.is_ascii_digit())
+    {
         return Err(PatchError::InvalidArrayIndex);
     }
     member.parse().map_err(|_| PatchError::InvalidArrayIndex)
@@ -290,11 +301,17 @@ fn patch_index(member: &str) -> Result<usize, PatchError> {
 /// Errors are fixture defects, never evidence of schema refusal. No missing
 /// value becomes null; invalid operations leave the document unchanged.
 fn apply(document: &mut Value, patch: &Value) -> Result<(), PatchError> {
-    let op = patch.get("op").and_then(Value::as_str).ok_or(PatchError::InvalidOperation)?;
+    let op = patch
+        .get("op")
+        .and_then(Value::as_str)
+        .ok_or(PatchError::InvalidOperation)?;
     if !matches!(op, "add" | "remove" | "replace") {
         return Err(PatchError::InvalidOperation);
     }
-    let path = patch.get("path").and_then(Value::as_str).ok_or(PatchError::InvalidPath)?;
+    let path = patch
+        .get("path")
+        .and_then(Value::as_str)
+        .ok_or(PatchError::InvalidPath)?;
     let tokens = path.strip_prefix('/').ok_or(PatchError::InvalidPath)?;
     for token in tokens.split('/') {
         patch_token(token)?;
@@ -306,7 +323,10 @@ fn apply(document: &mut Value, patch: &Value) -> Result<(), PatchError> {
     } else {
         Some(patch.get("value").ok_or(PatchError::MissingValue)?.clone())
     };
-    match document.pointer_mut(parent).ok_or(PatchError::MissingParent)? {
+    match document
+        .pointer_mut(parent)
+        .ok_or(PatchError::MissingParent)?
+    {
         Value::Object(object) => match op {
             "remove" => {
                 object.remove(&member).ok_or(PatchError::MissingTarget)?;
@@ -365,45 +385,71 @@ fn errors(validator: &jsonschema::Validator, document: &Value) -> Vec<String> {
 #[test]
 fn patch_operations_preserve_literal_results() {
     for (document, patch, expected) in [
-        (serde_json::json!([10, 20, 30]),
+        (
+            serde_json::json!([10, 20, 30]),
             serde_json::json!({"op": "remove", "path": "/1"}),
-            serde_json::json!([10, 30])),
-        (serde_json::json!([10, 20, 30]),
+            serde_json::json!([10, 30]),
+        ),
+        (
+            serde_json::json!([10, 20, 30]),
             serde_json::json!({"op": "remove", "path": "/0"}),
-            serde_json::json!([20, 30])),
-        (serde_json::json!([10, 20, 30]),
+            serde_json::json!([20, 30]),
+        ),
+        (
+            serde_json::json!([10, 20, 30]),
             serde_json::json!({"op": "remove", "path": "/2"}),
-            serde_json::json!([10, 20])),
-        (serde_json::json!([10, 30]),
+            serde_json::json!([10, 20]),
+        ),
+        (
+            serde_json::json!([10, 30]),
             serde_json::json!({"op": "add", "path": "/1", "value": 20}),
-            serde_json::json!([10, 20, 30])),
-        (serde_json::json!([20]),
+            serde_json::json!([10, 20, 30]),
+        ),
+        (
+            serde_json::json!([20]),
             serde_json::json!({"op": "add", "path": "/0", "value": 10}),
-            serde_json::json!([10, 20])),
-        (serde_json::json!([10]),
+            serde_json::json!([10, 20]),
+        ),
+        (
+            serde_json::json!([10]),
             serde_json::json!({"op": "add", "path": "/1", "value": 20}),
-            serde_json::json!([10, 20])),
-        (serde_json::json!([]),
+            serde_json::json!([10, 20]),
+        ),
+        (
+            serde_json::json!([]),
             serde_json::json!({"op": "add", "path": "/-", "value": null}),
-            serde_json::json!([null])),
-        (serde_json::json!([10, 20]),
+            serde_json::json!([null]),
+        ),
+        (
+            serde_json::json!([10, 20]),
             serde_json::json!({"op": "replace", "path": "/1", "value": null}),
-            serde_json::json!([10, null])),
-        (serde_json::json!({"keep": 1, "remove": null}),
+            serde_json::json!([10, null]),
+        ),
+        (
+            serde_json::json!({"keep": 1, "remove": null}),
             serde_json::json!({"op": "remove", "path": "/remove"}),
-            serde_json::json!({"keep": 1})),
-        (serde_json::json!({"keep": 1}),
+            serde_json::json!({"keep": 1}),
+        ),
+        (
+            serde_json::json!({"keep": 1}),
             serde_json::json!({"op": "add", "path": "/new", "value": null}),
-            serde_json::json!({"keep": 1, "new": null})),
-        (serde_json::json!({"keep": 1}),
+            serde_json::json!({"keep": 1, "new": null}),
+        ),
+        (
+            serde_json::json!({"keep": 1}),
             serde_json::json!({"op": "replace", "path": "/keep", "value": 2}),
-            serde_json::json!({"keep": 2})),
-        (serde_json::json!({"a/b": {"~key": [10, 20]}}),
+            serde_json::json!({"keep": 2}),
+        ),
+        (
+            serde_json::json!({"a/b": {"~key": [10, 20]}}),
             serde_json::json!({"op": "remove", "path": "/a~1b/~0key/0"}),
-            serde_json::json!({"a/b": {"~key": [20]}})),
-        (serde_json::json!({"a/b": 1, "~key": 2}),
+            serde_json::json!({"a/b": {"~key": [20]}}),
+        ),
+        (
+            serde_json::json!({"a/b": 1, "~key": 2}),
             serde_json::json!({"op": "remove", "path": "/a~1b"}),
-            serde_json::json!({"~key": 2})),
+            serde_json::json!({"~key": 2}),
+        ),
     ] {
         let mut actual = document;
         assert_eq!(apply(&mut actual, &patch), Ok(()), "literal patch applies");
@@ -418,39 +464,103 @@ fn invalid_patches_are_errors_and_leave_the_document_unchanged() {
     let original = serde_json::json!({"array": [10, 20], "empty": [],
         "object": {"existing": 1}, "scalar": 7});
     for (patch, expected) in [
-        (serde_json::json!({"op": "remove", "path": "/object/missing"}), PatchError::MissingTarget),
-        (serde_json::json!({"op": "replace", "path": "/object/missing", "value": 3}), PatchError::MissingTarget),
-        (serde_json::json!({"op": "add", "path": "/object/existing", "value": 2}), PatchError::ExistingTarget),
-        (serde_json::json!({"op": "remove", "path": "/array/2"}), PatchError::IndexOutOfBounds),
-        (serde_json::json!({"op": "replace", "path": "/array/2", "value": 3}), PatchError::IndexOutOfBounds),
-        (serde_json::json!({"op": "add", "path": "/array/3", "value": 3}), PatchError::IndexOutOfBounds),
-        (serde_json::json!({"op": "remove", "path": "/empty/0"}), PatchError::IndexOutOfBounds),
-        (serde_json::json!({"op": "replace", "path": "/empty/0", "value": 3}), PatchError::IndexOutOfBounds),
-        (serde_json::json!({"op": "add", "path": "/empty/1", "value": 3}), PatchError::IndexOutOfBounds),
-        (serde_json::json!({"op": "move", "path": "/array/0"}), PatchError::InvalidOperation),
-        (serde_json::json!({"path": "/array/0"}), PatchError::InvalidOperation),
-        (serde_json::json!({"op": 1, "path": "/array/0"}), PatchError::InvalidOperation),
+        (
+            serde_json::json!({"op": "remove", "path": "/object/missing"}),
+            PatchError::MissingTarget,
+        ),
+        (
+            serde_json::json!({"op": "replace", "path": "/object/missing", "value": 3}),
+            PatchError::MissingTarget,
+        ),
+        (
+            serde_json::json!({"op": "add", "path": "/object/existing", "value": 2}),
+            PatchError::ExistingTarget,
+        ),
+        (
+            serde_json::json!({"op": "remove", "path": "/array/2"}),
+            PatchError::IndexOutOfBounds,
+        ),
+        (
+            serde_json::json!({"op": "replace", "path": "/array/2", "value": 3}),
+            PatchError::IndexOutOfBounds,
+        ),
+        (
+            serde_json::json!({"op": "add", "path": "/array/3", "value": 3}),
+            PatchError::IndexOutOfBounds,
+        ),
+        (
+            serde_json::json!({"op": "remove", "path": "/empty/0"}),
+            PatchError::IndexOutOfBounds,
+        ),
+        (
+            serde_json::json!({"op": "replace", "path": "/empty/0", "value": 3}),
+            PatchError::IndexOutOfBounds,
+        ),
+        (
+            serde_json::json!({"op": "add", "path": "/empty/1", "value": 3}),
+            PatchError::IndexOutOfBounds,
+        ),
+        (
+            serde_json::json!({"op": "move", "path": "/array/0"}),
+            PatchError::InvalidOperation,
+        ),
+        (
+            serde_json::json!({"path": "/array/0"}),
+            PatchError::InvalidOperation,
+        ),
+        (
+            serde_json::json!({"op": 1, "path": "/array/0"}),
+            PatchError::InvalidOperation,
+        ),
         (serde_json::json!({"op": "remove"}), PatchError::InvalidPath),
-        (serde_json::json!({"op": "remove", "path": 1}), PatchError::InvalidPath),
-        (serde_json::json!({"op": "remove", "path": "array/0"}), PatchError::InvalidPath),
-        (serde_json::json!({"op": "remove", "path": ""}), PatchError::InvalidPath),
-        (serde_json::json!({"op": "remove", "path": "/object/~"}), PatchError::InvalidPath),
-        (serde_json::json!({"op": "remove", "path": "/object/~2"}), PatchError::InvalidPath),
-        (serde_json::json!({"op": "remove", "path": "/bad~2/child"}), PatchError::InvalidPath),
+        (
+            serde_json::json!({"op": "remove", "path": 1}),
+            PatchError::InvalidPath,
+        ),
+        (
+            serde_json::json!({"op": "remove", "path": "array/0"}),
+            PatchError::InvalidPath,
+        ),
+        (
+            serde_json::json!({"op": "remove", "path": ""}),
+            PatchError::InvalidPath,
+        ),
+        (
+            serde_json::json!({"op": "remove", "path": "/object/~"}),
+            PatchError::InvalidPath,
+        ),
+        (
+            serde_json::json!({"op": "remove", "path": "/object/~2"}),
+            PatchError::InvalidPath,
+        ),
+        (
+            serde_json::json!({"op": "remove", "path": "/bad~2/child"}),
+            PatchError::InvalidPath,
+        ),
     ] {
         let mut actual = original.clone();
-        assert_eq!(apply(&mut actual, &patch), Err(expected), "fixture error for {patch}");
+        assert_eq!(
+            apply(&mut actual, &patch),
+            Err(expected),
+            "fixture error for {patch}"
+        );
         assert_eq!(actual, original, "failed patch cannot mutate {patch}");
     }
     for op in ["add", "remove", "replace"] {
         for member in ["", "01", "+1", "-1", "one", "184467440737095516160"] {
-            let patch = serde_json::json!({"op": op, "path": format!("/array/{member}"), "value": 3});
+            let patch =
+                serde_json::json!({"op": op, "path": format!("/array/{member}"), "value": 3});
             let mut actual = original.clone();
-            assert_eq!(apply(&mut actual, &patch), Err(PatchError::InvalidArrayIndex));
+            assert_eq!(
+                apply(&mut actual, &patch),
+                Err(PatchError::InvalidArrayIndex)
+            );
             assert_eq!(actual, original);
         }
-        for (path, expected) in [("/missing/child", PatchError::MissingParent),
-            ("/scalar/child", PatchError::InvalidParent)] {
+        for (path, expected) in [
+            ("/missing/child", PatchError::MissingParent),
+            ("/scalar/child", PatchError::InvalidParent),
+        ] {
             let patch = serde_json::json!({"op": op, "path": path, "value": 3});
             let mut actual = original.clone();
             assert_eq!(apply(&mut actual, &patch), Err(expected));
@@ -459,14 +569,26 @@ fn invalid_patches_are_errors_and_leave_the_document_unchanged() {
     }
     for op in ["remove", "replace"] {
         let mut actual = original.clone();
-        assert_eq!(apply(&mut actual, &serde_json::json!({"op": op,
-            "path": "/array/-", "value": 3})), Err(PatchError::InvalidArrayIndex));
+        assert_eq!(
+            apply(
+                &mut actual,
+                &serde_json::json!({"op": op,
+            "path": "/array/-", "value": 3})
+            ),
+            Err(PatchError::InvalidArrayIndex)
+        );
         assert_eq!(actual, original);
     }
     for op in ["add", "replace"] {
         let mut actual = original.clone();
-        assert_eq!(apply(&mut actual, &serde_json::json!({"op": op,
-            "path": "/array/0"})), Err(PatchError::MissingValue));
+        assert_eq!(
+            apply(
+                &mut actual,
+                &serde_json::json!({"op": op,
+            "path": "/array/0"})
+            ),
+            Err(PatchError::MissingValue)
+        );
         assert_eq!(actual, original);
     }
 }
@@ -479,32 +601,58 @@ fn hp3_array_removal_is_refused_and_restoration_is_admitted() {
     let whole = validator();
     assert!(whole.is_valid(&base), "original positive is admitted");
     let adverse = parsed(VECTORS);
-    let vector = adverse["adverse"].as_array().expect("adverse vectors").iter()
+    let vector = adverse["adverse"]
+        .as_array()
+        .expect("adverse vectors")
+        .iter()
         .find(|vector| vector["name"] == "hp3-empty-universal-single-existential")
         .expect("original adverse vector retained");
     assert_eq!(vector["base"], "certificate-rejected-hyper-identities");
-    assert_eq!(vector["patch"], serde_json::json!([
-        {"op": "remove", "path": "/results/4/cause/at/witness_set/0/states/1"}
-    ]));
+    assert_eq!(
+        vector["patch"],
+        serde_json::json!([
+            {"op": "remove", "path": "/results/4/cause/at/witness_set/0/states/1"}
+        ])
+    );
     let mut actual = base.clone();
-    assert_eq!(apply(&mut actual, &vector["patch"][0]), Ok(()), "real removal applies");
-    assert_eq!(actual["results"][4]["cause"]["at"], serde_json::json!({
-        "states": [], "automaton_state": "AQ", "witness_set": [{
-            "states": [state(1)],
-            "automaton_state": "Ag"
-        }]
-    }));
+    assert_eq!(
+        apply(&mut actual, &vector["patch"][0]),
+        Ok(()),
+        "real removal applies"
+    );
+    assert_eq!(
+        actual["results"][4]["cause"]["at"],
+        serde_json::json!({
+            "states": [], "automaton_state": "AQ", "witness_set": [{
+                "states": [state(1)],
+                "automaton_state": "Ag"
+            }]
+        })
+    );
     assert!(!whole.is_valid(&actual), "n=0, m=1 is a real negative");
     let stage = definition("OutcomeStage");
-    assert!(stage.iter_errors(&actual).any(|error| located_at_patch(
-        &error.instance_path().to_string(), "/results/4/cause/at/witness_set/0/states/1")),
-        "refusal belongs to the changed witness tuple");
-    assert_eq!(apply(&mut actual, &serde_json::json!({"op": "add",
+    assert!(
+        stage.iter_errors(&actual).any(|error| located_at_patch(
+            &error.instance_path().to_string(),
+            "/results/4/cause/at/witness_set/0/states/1"
+        )),
+        "refusal belongs to the changed witness tuple"
+    );
+    assert_eq!(
+        apply(
+            &mut actual,
+            &serde_json::json!({"op": "add",
         "path": "/results/4/cause/at/witness_set/0/states/1",
-        "value": state(2)})),
-        Ok(()), "restoring insertion applies");
+        "value": state(2)})
+        ),
+        Ok(()),
+        "restoring insertion applies"
+    );
     assert_eq!(actual, base, "restoration changes no other component");
-    assert!(whole.is_valid(&actual), "restored n=0, m=2 positive is admitted");
+    assert!(
+        whole.is_valid(&actual),
+        "restored n=0, m=2 positive is admitted"
+    );
 }
 
 /// Every positive vector of every stage is admitted by the schema, and every
@@ -527,7 +675,13 @@ fn hp3_array_removal_is_refused_and_restoration_is_admitted() {
 #[trace("TC-431", "FR-415-AC-26")]
 #[trace("TC-431", "FR-331-AC-66")]
 #[trace("FR-413-AC-12")]
-#[trace("TC-431", "FR-331-AC-78", "FR-331-AC-79", "FR-331-AC-80", "FR-331-AC-82")]
+#[trace(
+    "TC-431",
+    "FR-331-AC-78",
+    "FR-331-AC-79",
+    "FR-331-AC-80",
+    "FR-331-AC-82"
+)]
 #[trace("TC-431", "FR-331-AC-87")]
 #[trace("TC-431", "FR-331-AC-95")]
 #[test]
@@ -546,7 +700,9 @@ fn tc_431_positive_vectors_are_admitted_with_owned_members() {
         if let (Some(dispositions), Some(accounting)) = (
             document["dispositions"].as_array(),
             document["accounting"].as_array(),
-        ) && !dispositions.is_empty() && !accounting.is_empty() {
+        ) && !dispositions.is_empty()
+            && !accounting.is_empty()
+        {
             let indices = |records: &[Value]| -> Vec<u64> {
                 let mut found: Vec<u64> = records
                     .iter()
@@ -580,7 +736,10 @@ fn tc_431_positive_vectors_are_admitted_with_owned_members() {
     }
 
     let withheld = positive("certified-guard-proof-scope");
-    for (index, name) in ["verus-proof-scope", "kani-outcome-proved"].into_iter().enumerate() {
+    for (index, name) in ["verus-proof-scope", "kani-outcome-proved"]
+        .into_iter()
+        .enumerate()
+    {
         let proof = positive(name);
         let proof = &proof["document"]["results"][0];
         let withheld = &withheld["document"]["results"][index];
@@ -629,7 +788,10 @@ fn tc_431_task_product_finite_gate_schema_is_typed() {
         "diagonal_constraints": [],
         "subtractions": []
     });
-    assert!(task_product.is_valid(&valid), "typed finite-product gate validates");
+    assert!(
+        task_product.is_valid(&valid),
+        "typed finite-product gate validates"
+    );
     let mut policy_override = valid.clone();
     policy_override["policy"] = serde_json::json!("edf");
     assert!(
@@ -643,7 +805,10 @@ fn tc_431_task_product_finite_gate_schema_is_typed() {
     ] {
         let mut candidate = valid.clone();
         candidate["time_progress"] = bad;
-        assert!(!task_product.is_valid(&candidate), "malformed finite gate is refused");
+        assert!(
+            !task_product.is_valid(&candidate),
+            "malformed finite gate is refused"
+        );
     }
 }
 
@@ -657,37 +822,73 @@ fn tc_431_task_queue_growth_vector_has_consistent_affine_cycle() {
     let whole = validator();
     let vector = positive("task-queue-growth-overload");
     let document = composed(&vector);
-    assert!(whole.is_valid(&document), "queue-growth positive wire vector");
+    assert!(
+        whole.is_valid(&document),
+        "queue-growth positive wire vector"
+    );
     let miss = &document["counterexamples"][0]["counterexample"]["prefix"][0];
     assert_eq!(miss["transition"]["type"], "task-transition");
-    assert!(miss.get("delay").is_some(), "typed task witness steps carry exact delay");
+    assert!(
+        miss.get("delay").is_some(),
+        "typed task witness steps carry exact delay"
+    );
     let witness = &document["counterexamples"][0]["counterexample"]["queue_growth"];
-    let shift = witness["iteration_shift"].as_u64().expect("iteration shift");
+    let shift = witness["iteration_shift"]
+        .as_u64()
+        .expect("iteration shift");
     let before = &witness["before"];
     let after = &witness["after"];
     assert_eq!(before["cycle_offset"], 0);
     assert_eq!(after["cycle_offset"], shift);
-    assert_eq!(after["block_offset"].as_u64().unwrap(),
-        before["block_offset"].as_u64().unwrap() + shift);
+    assert_eq!(
+        after["block_offset"].as_u64().unwrap(),
+        before["block_offset"].as_u64().unwrap() + shift
+    );
     let block_len = before["growth_block"].as_array().unwrap().len() as u64;
-    assert_eq!(witness["backlog_growth"].as_u64().unwrap(), shift * block_len);
+    assert_eq!(
+        witness["backlog_growth"].as_u64().unwrap(),
+        shift * block_len
+    );
 
     let rational_sum = |steps: &[Value], member: &str| -> i128 {
-        steps.iter().filter_map(|step| step.get(member)).map(|value| {
-            value["numerator"].as_str().unwrap().parse::<i128>().unwrap()
-                / value["denominator"].as_str().unwrap().parse::<i128>().unwrap()
-        }).sum()
+        steps
+            .iter()
+            .filter_map(|step| step.get(member))
+            .map(|value| {
+                value["numerator"]
+                    .as_str()
+                    .unwrap()
+                    .parse::<i128>()
+                    .unwrap()
+                    / value["denominator"]
+                        .as_str()
+                        .unwrap()
+                        .parse::<i128>()
+                        .unwrap()
+            })
+            .sum()
     };
-    assert_eq!(rational_sum(witness["cycle"].as_array().unwrap(), "delay"), 2,
-        "two unit delays make the exact two-unit cycle");
-    assert_eq!(rational_sum(witness["cycle"].as_array().unwrap(), "service"), 2,
-        "the head receives exactly its two units of work");
+    assert_eq!(
+        rational_sum(witness["cycle"].as_array().unwrap(), "delay"),
+        2,
+        "two unit delays make the exact two-unit cycle"
+    );
+    assert_eq!(
+        rational_sum(witness["cycle"].as_array().unwrap(), "service"),
+        2,
+        "the head receives exactly its two units of work"
+    );
     assert_eq!(witness["elapsed"]["numerator"], "2");
 
     for cycle in 0..64 {
         let left = expand_queue_word(after, cycle);
         let right = expand_queue_word(before, cycle + shift);
-        assert_eq!(left, right, "after({cycle}) equals before({})", cycle + shift);
+        assert_eq!(
+            left,
+            right,
+            "after({cycle}) equals before({})",
+            cycle + shift
+        );
     }
 
     let vector_set = parsed(VECTORS);
@@ -697,10 +898,18 @@ fn tc_431_task_queue_growth_vector_has_consistent_affine_cycle() {
         "task-queue-growth-loop-conflict",
         "task-counterexample-task-transition-missing-delay",
     ] {
-        let adverse = vector_set["adverse"].as_array().unwrap().iter()
-            .find(|candidate| candidate["name"] == name).expect("queue-growth adverse vector");
+        let adverse = vector_set["adverse"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|candidate| candidate["name"] == name)
+            .expect("queue-growth adverse vector");
         let mut mutated = document.clone();
-        assert_eq!(apply(&mut mutated, &adverse["patch"][0]), Ok(()), "{name} patch applies");
+        assert_eq!(
+            apply(&mut mutated, &adverse["patch"][0]),
+            Ok(()),
+            "{name} patch applies"
+        );
         assert!(!whole.is_valid(&mutated), "{name} is refused by schema");
     }
 }
@@ -734,8 +943,10 @@ fn expand_queue_job(job: &Value, cycle: u64, cohort: u64) -> Value {
         let form = &job[name];
         let value = |part: &str| -> (i128, i128) {
             let rational = &form[part];
-            (rational["numerator"].as_str().unwrap().parse().unwrap(),
-                rational["denominator"].as_str().unwrap().parse().unwrap())
+            (
+                rational["numerator"].as_str().unwrap().parse().unwrap(),
+                rational["denominator"].as_str().unwrap().parse().unwrap(),
+            )
         };
         let (b_n, b_d) = value("base");
         let (c_n, c_d) = value("cycle_stride");
@@ -792,7 +1003,13 @@ fn located_at_patch(error: &str, patched: &str) -> bool {
 #[trace("FR-413-AC-13")]
 #[trace("TC-431", "FR-331-AC-71")]
 #[trace("TC-431", "FR-393-AC-7")]
-#[trace("TC-431", "FR-331-AC-78", "FR-331-AC-79", "FR-331-AC-80", "FR-331-AC-82")]
+#[trace(
+    "TC-431",
+    "FR-331-AC-78",
+    "FR-331-AC-79",
+    "FR-331-AC-80",
+    "FR-331-AC-82"
+)]
 #[trace("TC-431", "FR-331-AC-87")]
 #[trace("TC-431", "FR-331-AC-95")]
 #[test]
@@ -814,7 +1031,11 @@ fn tc_431_adverse_vectors_are_refused() {
         let patch = vector["patch"].as_array().expect("patch list");
         assert_eq!(patch.len(), 1, "{name} changes one member");
         let mut document = composed(&base);
-        assert_eq!(apply(&mut document, &patch[0]), Ok(()), "{name}: authored patch applies");
+        assert_eq!(
+            apply(&mut document, &patch[0]),
+            Ok(()),
+            "{name}: authored patch applies"
+        );
         assert!(
             !whole.is_valid(&document),
             "{name} is refused by the schema"
@@ -866,26 +1087,56 @@ fn tc_431_workspace_and_storage_stops_use_physical_shape() {
 
         let mut with_cause = stop.clone();
         with_cause["cause"] = json!("workspace-limit");
-        assert!(!stream.is_valid(&with_cause), "physical stop has no top-level cause");
+        assert!(
+            !stream.is_valid(&with_cause),
+            "physical stop has no top-level cause"
+        );
         let mut with_needed = stop.clone();
         with_needed["physical"]["needed"] = json!(65);
-        assert!(!stream.is_valid(&with_needed), "physical stop has requested, not semantic needed");
-        assert!(!linked.is_valid(&with_needed), "linked physical stop has no semantic needed");
+        assert!(
+            !stream.is_valid(&with_needed),
+            "physical stop has requested, not semantic needed"
+        );
+        assert!(
+            !linked.is_valid(&with_needed),
+            "linked physical stop has no semantic needed"
+        );
 
         let mut missing_requested = stop.clone();
-        missing_requested["physical"].as_object_mut().unwrap().remove("requested");
-        assert!(!stream.is_valid(&missing_requested), "physical stop requires requested bytes");
-        assert!(!linked.is_valid(&missing_requested), "linked physical stop requires requested bytes");
+        missing_requested["physical"]
+            .as_object_mut()
+            .unwrap()
+            .remove("requested");
+        assert!(
+            !stream.is_valid(&missing_requested),
+            "physical stop requires requested bytes"
+        );
+        assert!(
+            !linked.is_valid(&missing_requested),
+            "linked physical stop requires requested bytes"
+        );
 
         let mut unknown_class = stop.clone();
         unknown_class["physical"]["class"] = json!("value");
-        assert!(!stream.is_valid(&unknown_class), "physical stop class is closed");
-        assert!(!linked.is_valid(&unknown_class), "linked physical stop class is closed");
+        assert!(
+            !stream.is_valid(&unknown_class),
+            "physical stop class is closed"
+        );
+        assert!(
+            !linked.is_valid(&unknown_class),
+            "linked physical stop class is closed"
+        );
 
         let mut extra_member = stop.clone();
         extra_member["physical"]["diagnostic_work"] = json!(65);
-        assert!(!stream.is_valid(&extra_member), "physical stop has a closed shape");
-        assert!(!linked.is_valid(&extra_member), "linked physical stop has a closed shape");
+        assert!(
+            !stream.is_valid(&extra_member),
+            "physical stop has a closed shape"
+        );
+        assert!(
+            !linked.is_valid(&extra_member),
+            "linked physical stop has a closed shape"
+        );
     }
     let value_stop = json!({
         "type": "limit-stop", "cause": "value-limit", "setting": "value.integer_bits",
@@ -915,12 +1166,13 @@ fn tc_431_value_limit_stop_vectors_keep_portable_context() {
     assert_eq!(stop["needed"], json!({"kind":"exact","size":"9"}));
     assert!(stop.get("where").is_some());
     assert_eq!(stop["call_stack"], json!([]));
-    assert!(whole.is_valid(&document), "the published positive is admitted");
+    assert!(
+        whole.is_valid(&document),
+        "the published positive is admitted"
+    );
 
     let vectors = parsed(VECTORS);
-    let adverse = vectors["adverse"]
-        .as_array()
-        .expect("adverse vectors");
+    let adverse = vectors["adverse"].as_array().expect("adverse vectors");
     for (name, missing_field) in [
         ("linked-evaluation-stop-without-locus", "where"),
         ("linked-evaluation-stop-without-call-stack", "call_stack"),
@@ -958,7 +1210,10 @@ fn tc_431_fixed_sample_preflight_required_is_an_exact_positive_string() {
     let ordinary = composed(&positive("limit-reached-model-check-states"));
     assert_eq!(ordinary["results"][0]["cause"]["type"], "limit-reached");
     assert_eq!(ordinary["results"][0]["cause"].get("required"), None);
-    assert!(whole.is_valid(&ordinary), "an ordinary reached limit needs no count");
+    assert!(
+        whole.is_valid(&ordinary),
+        "an ordinary reached limit needs no count"
+    );
     let adverse = parsed(VECTORS)["adverse"].clone();
     for (name, spelling) in [
         ("limit-reached-required-zero-string", json!("0")),
@@ -972,7 +1227,10 @@ fn tc_431_fixed_sample_preflight_required_is_an_exact_positive_string() {
             .iter()
             .find(|vector| vector["name"] == name)
             .unwrap_or_else(|| panic!("adverse vector {name} exists"));
-        assert_eq!(vector["base"], "limit-reached-fixed-sample-preflight", "{name}");
+        assert_eq!(
+            vector["base"], "limit-reached-fixed-sample-preflight",
+            "{name}"
+        );
         assert_eq!(
             vector["patch"],
             json!([{"op": "replace", "path": "/results/0/cause/required", "value": spelling}]),
@@ -980,7 +1238,10 @@ fn tc_431_fixed_sample_preflight_required_is_an_exact_positive_string() {
         );
         let mut document = preflight.clone();
         assert_eq!(apply(&mut document, &vector["patch"][0]), Ok(()), "{name}");
-        assert!(!whole.is_valid(&document), "{name} is refused by the schema");
+        assert!(
+            !whole.is_valid(&document),
+            "{name} is refused by the schema"
+        );
         let stage = definition(stage_definition(base["stage"].as_str().expect("stage")));
         let locations: Vec<String> = stage
             .iter_errors(&document)
@@ -1229,7 +1490,10 @@ fn clock_predicate_request_carries_package_bytes_through_provider_v1() {
             .expect("request package bytes"),
     )
     .expect("provider package uses canonical base64url");
-    assert_eq!(embedded, bytes, "provider request carries the authored V2 package");
+    assert_eq!(
+        embedded, bytes,
+        "provider request carries the authored V2 package"
+    );
     let package_validator = jsonschema::options()
         .build(&parsed(CHECKED_PACKAGE_SCHEMA))
         .expect("checked-package V2 schema compiles");
@@ -1389,10 +1653,14 @@ fn tc_431_item_level_causes_reach_negotiation() {
     let document = composed(&positive("request-item-level-defects"));
     assert!(validator.is_valid(&document));
     let mut missing = document.clone();
-    assert_eq!(apply(
-        &mut missing,
-        &serde_json::json!({"op": "remove", "path": "/request/items/0/candidates"}),
-    ), Ok(()), "candidate removal applies");
+    assert_eq!(
+        apply(
+            &mut missing,
+            &serde_json::json!({"op": "remove", "path": "/request/items/0/candidates"}),
+        ),
+        Ok(()),
+        "candidate removal applies"
+    );
     assert!(!validator.is_valid(&missing));
 }
 
@@ -1533,48 +1801,76 @@ fn tc_431_canonical_key_bindings_are_complete() {
     let schema = parsed(SCHEMA);
     let certificate = &schema["$defs"]["LegacyProbabilityCertificate"]["properties"];
     for field in ["values", "ranking", "policy"] {
-        assert_eq!(certificate[field]["items"]["properties"]["state"]["$ref"],
-            "#/$defs/ProbabilityProductKey", "complete key for {field}");
+        assert_eq!(
+            certificate[field]["items"]["properties"]["state"]["$ref"],
+            "#/$defs/ProbabilityProductKey",
+            "complete key for {field}"
+        );
     }
-    assert_eq!(certificate["components"]["items"]["properties"]["bias"]
-        ["items"]["properties"]["state"]["$ref"], "#/$defs/ProbabilityProductKey");
-    assert_eq!(certificate["policy"]["items"]["properties"]["choice"]["$ref"],
-        "#/$defs/ProbabilityPolicyChoice");
-    assert_eq!(schema["$defs"]["ProbabilityPolicyChoice"]["oneOf"][0]["$ref"],
-        "#/$defs/TransitionIdentity");
+    assert_eq!(
+        certificate["components"]["items"]["properties"]["bias"]["items"]["properties"]["state"]["$ref"],
+        "#/$defs/ProbabilityProductKey"
+    );
+    assert_eq!(
+        certificate["policy"]["items"]["properties"]["choice"]["$ref"],
+        "#/$defs/ProbabilityPolicyChoice"
+    );
+    assert_eq!(
+        schema["$defs"]["ProbabilityPolicyChoice"]["oneOf"][0]["$ref"],
+        "#/$defs/TransitionIdentity"
+    );
     for shape in ["ProductStateLocus", "HyperProductStateLocus"] {
-        assert_eq!(schema["$defs"][shape]["properties"]["automaton_state"]["$ref"],
-            "#/$defs/AutomatonStateKey");
+        assert_eq!(
+            schema["$defs"][shape]["properties"]["automaton_state"]["$ref"],
+            "#/$defs/AutomatonStateKey"
+        );
     }
-    assert_eq!(schema["$defs"]["HyperProductStateLocus"]["properties"]["witness_set"]
-        ["items"]["properties"]["automaton_state"]["$ref"], "#/$defs/AutomatonStateKey");
+    assert_eq!(
+        schema["$defs"]["HyperProductStateLocus"]["properties"]["witness_set"]["items"]["properties"]
+            ["automaton_state"]["$ref"],
+        "#/$defs/AutomatonStateKey"
+    );
 
     let rejection = definition("CertificateRejected");
     let mut admitted = 0;
     for rule in CERTIFICATE_RULES {
-        let expected = matches!(rule,
-            "inequality-fails" | "rank-missing" | "rank-broken" | "threshold-missed");
+        let expected = matches!(
+            rule,
+            "inequality-fails" | "rank-missing" | "rank-broken" | "threshold-missed"
+        );
         let candidate = serde_json::json!({"type": "certificate-rejected", "rule": rule,
             "at": {"product_key": "AQ"}});
-        assert_eq!(rejection.is_valid(&candidate), expected, "probability locus / {rule}");
+        assert_eq!(
+            rejection.is_valid(&candidate),
+            expected,
+            "probability locus / {rule}"
+        );
         admitted += usize::from(expected);
     }
     assert_eq!(admitted, 4);
     for rule in ["inequality-fails", "threshold-missed"] {
-        assert!(!rejection.is_valid(&serde_json::json!({"type": "certificate-rejected",
-            "rule": rule, "at": state(1)})));
+        assert!(
+            !rejection.is_valid(&serde_json::json!({"type": "certificate-rejected",
+            "rule": rule, "at": state(1)}))
+        );
     }
     let locus = definition("ProbabilityProductStateLocus");
-    for invalid in [serde_json::json!({}), serde_json::json!({"product_key": "AQ=="}),
-        serde_json::json!({"product_key": "AQ", "state": "AQ"})] {
+    for invalid in [
+        serde_json::json!({}),
+        serde_json::json!({"product_key": "AQ=="}),
+        serde_json::json!({"product_key": "AQ", "state": "AQ"}),
+    ] {
         assert!(!locus.is_valid(&invalid));
     }
 
     // Independent exact octet oracle: FSL TC-525's parameter-free Counter
     // deadlock-freedom safety key. Codec/JCS checks only, not translation.
     let octets = br#"["filament.automaton-state-key/v1",[["deadlock-freedom"],"filament.temporal.infinite-trace/v1","infinite",[]],["safety",[[[[[],"positive"]],[],[],[]]]]]"#;
-    assert_eq!(jcs_canonicalize(&serde_json::from_slice::<Value>(octets)
-        .expect("literal canonical key")).expect("JCS"), octets.to_vec());
+    assert_eq!(
+        jcs_canonicalize(&serde_json::from_slice::<Value>(octets).expect("literal canonical key"))
+            .expect("JCS"),
+        octets.to_vec()
+    );
     let spelling = encode(octets);
     assert_eq!(decode(&spelling), Some(octets.to_vec()));
     assert!(definition("AutomatonStateKey").is_valid(&serde_json::json!(spelling)));
@@ -1659,7 +1955,10 @@ fn tc_431_certificate_rules_have_positive_coverage() {
             admitted.insert(rule["const"].as_str().expect("single rule spelling"));
         }
     }
-    assert_eq!(admitted, expected, "schema retains the entire owned rule set");
+    assert_eq!(
+        admitted, expected,
+        "schema retains the entire owned rule set"
+    );
 }
 
 /// Independent finite rule/shape and required-field controls. These are
@@ -1677,7 +1976,8 @@ fn tc_431_hyper_loci_have_closed_shapes_and_rule_pairs() {
         {"pre_state": first, "transition": {"type": "transition", "operation": "set", "receiver": null, "arguments": [{"type": "integer", "value": "0"}]}, "post_state": first, "result": null},
         {"pre_state": first, "transition": {"type": "transition", "operation": "set", "receiver": null, "arguments": [{"type": "integer", "value": "1"}]}, "post_state": second, "result": null}
     ]});
-    let empty_witnesses = serde_json::json!({"states": [], "automaton_state": "AQ", "witness_set": []});
+    let empty_witnesses =
+        serde_json::json!({"states": [], "automaton_state": "AQ", "witness_set": []});
     let nonempty_witnesses = serde_json::json!({"states": [], "automaton_state": "AQ", "witness_set": [
         {"states": [first, second], "automaton_state": "Ag"}
     ]});
@@ -1814,43 +2114,127 @@ fn tc_431_certificate_loci_are_the_catalogued_spellings() {
     let verdict = serde_json::json!({"kind": "NoAbstractMatch", "position": "1",
         "transition": {"type": "transition", "operation": "inc", "receiver": null, "arguments": []}});
     let loci: [(Value, &[&str]); 9] = [
-        (serde_json::json!("step/3"),
-            &["query-mismatch", "shape-mismatch", "malformed", "not-refutation"]),
-        (serde_json::json!({"part": "step/3", "index": "7"}),
-            &["proof-step-invalid", "not-refutation"]),
-        (serde_json::json!({"model_state": model_state, "automaton_state": "AQ"}),
-            &["initial-missing", "successor-missing", "bad-state", "not-partition",
-              "backward-edge", "witness-fails", "shape-mismatch"]),
-        (model_state.clone(),
-            &["initial-missing", "successor-missing", "bad-state", "predicate-undefined",
-              "rank-missing", "rank-broken", "order-broken", "count-broken", "malformed"]),
+        (
+            serde_json::json!("step/3"),
+            &[
+                "query-mismatch",
+                "shape-mismatch",
+                "malformed",
+                "not-refutation",
+            ],
+        ),
+        (
+            serde_json::json!({"part": "step/3", "index": "7"}),
+            &["proof-step-invalid", "not-refutation"],
+        ),
+        (
+            serde_json::json!({"model_state": model_state, "automaton_state": "AQ"}),
+            &[
+                "initial-missing",
+                "successor-missing",
+                "bad-state",
+                "not-partition",
+                "backward-edge",
+                "witness-fails",
+                "shape-mismatch",
+            ],
+        ),
+        (
+            model_state.clone(),
+            &[
+                "initial-missing",
+                "successor-missing",
+                "bad-state",
+                "predicate-undefined",
+                "rank-missing",
+                "rank-broken",
+                "order-broken",
+                "count-broken",
+                "malformed",
+            ],
+        ),
         (serde_json::json!({"entry": "2"}), &["malformed"]),
-        (serde_json::json!({"position": "0", "edge": null, "verdict": null}),
-            &["initial-mismatch", "successors-differ", "bad-state", "malformed"]),
-        (serde_json::json!({"position": "0", "edge": "1", "verdict": null}), &["post-differs"]),
-        (serde_json::json!({"position": "0", "edge": "1", "verdict": verdict}), &["step-fails"]),
-        (serde_json::json!("base"),
-            &["query-mismatch", "shape-mismatch", "malformed", "not-refutation"]),
+        (
+            serde_json::json!({"position": "0", "edge": null, "verdict": null}),
+            &[
+                "initial-mismatch",
+                "successors-differ",
+                "bad-state",
+                "malformed",
+            ],
+        ),
+        (
+            serde_json::json!({"position": "0", "edge": "1", "verdict": null}),
+            &["post-differs"],
+        ),
+        (
+            serde_json::json!({"position": "0", "edge": "1", "verdict": verdict}),
+            &["step-fails"],
+        ),
+        (
+            serde_json::json!("base"),
+            &[
+                "query-mismatch",
+                "shape-mismatch",
+                "malformed",
+                "not-refutation",
+            ],
+        ),
     ];
     for (at, rules) in &loci {
         for rule in CERTIFICATE_RULES {
             let cause = serde_json::json!({"type": "certificate-rejected", "rule": rule, "at": at});
-            assert_eq!(rejection.is_valid(&cause), rules.contains(&rule), "rule {rule} at {at}");
+            assert_eq!(
+                rejection.is_valid(&cause),
+                rules.contains(&rule),
+                "rule {rule} at {at}"
+            );
         }
     }
-    for spelling in ["unrolling", "base", "step", "step/0", "step/7", "step/18446744073709551615"] {
-        assert!(part.is_valid(&serde_json::json!(spelling)), "{spelling} is a query part");
+    for spelling in [
+        "unrolling",
+        "base",
+        "step",
+        "step/0",
+        "step/7",
+        "step/18446744073709551615",
+    ] {
+        assert!(
+            part.is_valid(&serde_json::json!(spelling)),
+            "{spelling} is a query part"
+        );
     }
-    for spelling in ["Step", "loop", "step/", "step/01", "step/-1", "step/+1", "step/1.0",
-        "step/ 1", "step/1/2", "step/18446744073709551616", "base/0", "unrolling/0", "step3"] {
-        assert!(!part.is_valid(&serde_json::json!(spelling)), "{spelling} is not a query part");
+    for spelling in [
+        "Step",
+        "loop",
+        "step/",
+        "step/01",
+        "step/-1",
+        "step/+1",
+        "step/1.0",
+        "step/ 1",
+        "step/1/2",
+        "step/18446744073709551616",
+        "base/0",
+        "unrolling/0",
+        "step3",
+    ] {
+        assert!(
+            !part.is_valid(&serde_json::json!(spelling)),
+            "{spelling} is not a query part"
+        );
     }
     let maximum = u64::MAX.to_string();
     for length in 1..=maximum.len() + 1 {
         for row in [format!("1{}", "0".repeat(length - 1)), "9".repeat(length)] {
-            let canonical = row.parse::<u64>().is_ok_and(|value| value.to_string() == row);
-            assert_eq!(part.is_valid(&serde_json::json!(format!("step/{row}"))), canonical,
-                "step/{row} is admitted exactly when {row} is a canonical u64");
+            let canonical = row
+                .parse::<u64>()
+                .is_ok_and(|value| value.to_string() == row);
+            assert_eq!(
+                part.is_valid(&serde_json::json!(format!("step/{row}"))),
+                canonical,
+                "step/{row} is admitted exactly when {row} is a canonical u64"
+            );
         }
     }
     // The member names and nesting of other spellings are refused at every rule.
@@ -1863,7 +2247,10 @@ fn tc_431_certificate_loci_are_the_catalogued_spellings() {
     ] {
         for rule in CERTIFICATE_RULES {
             let cause = serde_json::json!({"type": "certificate-rejected", "rule": rule, "at": at});
-            assert!(!rejection.is_valid(&cause), "rule {rule} at {at} is refused");
+            assert!(
+                !rejection.is_valid(&cause),
+                "rule {rule} at {at} is refused"
+            );
         }
     }
     // FR-149's verdict is tagged by `kind`, with decimal-string integers.
@@ -1879,7 +2266,10 @@ fn tc_431_certificate_loci_are_the_catalogued_spellings() {
         serde_json::json!({"kind": "Undetermined", "cause": "UndecidedSuccessor",
             "evaluation": {"outcome": "incomplete", "limit": "integer_bits"}}),
     ] {
-        assert!(step_verdict.is_valid(&admitted), "{admitted} is a step verdict");
+        assert!(
+            step_verdict.is_valid(&admitted),
+            "{admitted} is a step verdict"
+        );
     }
     for refused in [
         serde_json::json!({"kind": "StutterChanged", "position": 2}),
@@ -1892,7 +2282,10 @@ fn tc_431_certificate_loci_are_the_catalogued_spellings() {
         serde_json::json!({"kind": "Undetermined", "cause": "UndecidedSuccessor",
             "evaluation": {"outcome": "incomplete"}}),
     ] {
-        assert!(!step_verdict.is_valid(&refused), "{refused} is not a step verdict");
+        assert!(
+            !step_verdict.is_valid(&refused),
+            "{refused} is not a step verdict"
+        );
     }
 }
 
@@ -1926,7 +2319,10 @@ fn tc_431_step_verdicts_admit_the_closed_fsl_wire_forms() {
         serde_json::json!({"kind": "Undefined", "position": "2"}),
         serde_json::json!({"kind": "UndefinedContract", "position": "2"}),
     ] {
-        assert!(step_verdict.is_valid(&verdict), "{verdict} is a step verdict");
+        assert!(
+            step_verdict.is_valid(&verdict),
+            "{verdict} is a step verdict"
+        );
     }
 
     for path in ["universe", "object_type", "identity"] {
@@ -1944,24 +2340,45 @@ fn tc_431_step_verdicts_admit_the_closed_fsl_wire_forms() {
         malformed["receiver"]["identity"] = serde_json::json!(identity);
         let verdict = serde_json::json!({"kind": "NoAbstractMatch", "position": "2",
             "transition": malformed});
-        assert!(!step_verdict.is_valid(&verdict), "{verdict} has invalid identity hex");
+        assert!(
+            !step_verdict.is_valid(&verdict),
+            "{verdict} has invalid identity hex"
+        );
     }
 
     for locus in [
-        "atom", "activation", "capture", "contract", "terminal", "constraint",
-        "invariant", "protocol", "mapping", "claim-predicate",
+        "atom",
+        "activation",
+        "capture",
+        "contract",
+        "terminal",
+        "constraint",
+        "invariant",
+        "protocol",
+        "mapping",
+        "claim-predicate",
     ] {
         for cause in ["kernel", "family", "insufficient-data"] {
             let verdict = serde_json::json!({"kind": "UndefinedEvaluation",
                 "where": {"position": "2", "state_key": state_key, "locus": locus},
                 "cause": cause});
-            assert!(step_verdict.is_valid(&verdict), "{verdict} is a step verdict");
+            assert!(
+                step_verdict.is_valid(&verdict),
+                "{verdict} is a step verdict"
+            );
         }
     }
-    for cause in ["MappingUndetermined", "UndecidedSuccessor", "ProtocolAssumptionNotEstablished"] {
+    for cause in [
+        "MappingUndetermined",
+        "UndecidedSuccessor",
+        "ProtocolAssumptionNotEstablished",
+    ] {
         let verdict = serde_json::json!({"kind": "Undetermined", "cause": cause,
             "evaluation": {"outcome": "incomplete", "limit": "integer_bits"}});
-        assert!(step_verdict.is_valid(&verdict), "{verdict} is a step verdict");
+        assert!(
+            step_verdict.is_valid(&verdict),
+            "{verdict} is a step verdict"
+        );
     }
 
     for verdict in [
@@ -1989,7 +2406,10 @@ fn tc_431_step_verdicts_admit_the_closed_fsl_wire_forms() {
         serde_json::json!({"kind": "StutterChanged", "position": "2", "extra": true}),
         serde_json::json!({"kind": "StutterChanged", "position": 2}),
     ] {
-        assert!(!step_verdict.is_valid(&verdict), "{verdict} is not a step verdict");
+        assert!(
+            !step_verdict.is_valid(&verdict),
+            "{verdict} is not a step verdict"
+        );
     }
 }
 
@@ -2107,7 +2527,10 @@ fn tc_431_memory_models_is_a_nonempty_unique_subset_on_temporal_descriptors() {
 fn tc_431_tool_version_is_manifest_content_outside_the_backend_id() {
     let whole = validator();
     let hello = positive("kani-hello")["document"].clone();
-    assert!(whole.is_valid(&hello), "the hello with its tool is admitted");
+    assert!(
+        whole.is_valid(&hello),
+        "the hello with its tool is admitted"
+    );
     let entry = hello["manifest"][0].clone();
     assert_eq!(entry["tool"]["name"], "kani");
     assert_eq!(entry["tool"]["version"], "0.56.0");
@@ -2121,7 +2544,10 @@ fn tc_431_tool_version_is_manifest_content_outside_the_backend_id() {
         linked["tool"],
         json!({"name": "filament-contract-codegen", "version": "0.1.2"})
     );
-    assert!(whole.is_valid(&request), "the snapshot with its tool is admitted");
+    assert!(
+        whole.is_valid(&request),
+        "the snapshot with its tool is admitted"
+    );
 
     let mut upgraded = hello.clone();
     upgraded["manifest"][0]["tool"]["version"] = Value::String("0.57.0".into());
@@ -2137,14 +2563,20 @@ fn tc_431_tool_version_is_manifest_content_outside_the_backend_id() {
         .as_object_mut()
         .expect("descriptor")
         .remove("tool");
-    assert!(!whole.is_valid(&linked_without), "a snapshot descriptor requires tool");
+    assert!(
+        !whole.is_valid(&linked_without),
+        "a snapshot descriptor requires tool"
+    );
 
     // A pure in-process engine names its implementing crate and version.
     let engine = composed(&positive("temporal-request"));
     let engine_entry = engine["manifest"][0].clone();
     assert_eq!(engine_entry["tool"]["name"], "fsl-analyze");
     assert_eq!(engine_entry["tool"]["version"], "0.1.0");
-    assert!(whole.is_valid(&engine), "a pure engine's snapshot descriptor is admitted");
+    assert!(
+        whole.is_valid(&engine),
+        "a pure engine's snapshot descriptor is admitted"
+    );
 
     for malformed in [
         serde_json::json!({"name": "kani"}),
@@ -2274,7 +2706,10 @@ fn tc_431_context_pairs_are_admitted_by_shape_alone() {
         ("successor-missing", state(1)),
     ] {
         let cause = serde_json::json!({"type": "certificate-rejected", "rule": rule, "at": at});
-        assert!(rejection.is_valid(&cause), "{rule} at {at} is a well-formed pair");
+        assert!(
+            rejection.is_valid(&cause),
+            "{rule} at {at} is a well-formed pair"
+        );
     }
 }
 
@@ -2291,60 +2726,117 @@ fn tc_431_derived_items_name_their_anchor_and_follow_the_structural_order() {
     const DERIVED: [&str; 3] = ["deadlock-freedom", "time-lock-freedom", "race-freedom"];
     // Claim nodes are document-held ids; compare them with the index view.
     let package = operand_slots::index_view(&parsed(PACKAGE_FIXTURE));
-    let nodes = package["semantic_graph"]["nodes"].as_array().expect("nodes");
+    let nodes = package["semantic_graph"]["nodes"]
+        .as_array()
+        .expect("nodes");
     let document = composed(&positive("derived-items-request"));
     assert_eq!(errors(&validator(), &document), Vec::<String>::new());
     let items = document["request"]["items"].as_array().expect("items");
-    let kind = |item: &Value| item["temporal"]["item_kind"].as_str().expect("kind").to_owned();
-    let derived_from = items.iter().position(|item| DERIVED.contains(&kind(item).as_str())).expect("a derived item");
+    let kind = |item: &Value| {
+        item["temporal"]["item_kind"]
+            .as_str()
+            .expect("kind")
+            .to_owned()
+    };
+    let derived_from = items
+        .iter()
+        .position(|item| DERIVED.contains(&kind(item).as_str()))
+        .expect("a derived item");
     for (index, item) in items.iter().enumerate() {
-        assert_eq!(item["request_index"], index, "request_index is the position");
-        assert_eq!(DERIVED.contains(&kind(item).as_str()), index >= derived_from,
-            "the caller's items precede every derived item");
+        assert_eq!(
+            item["request_index"], index,
+            "request_index is the position"
+        );
+        assert_eq!(
+            DERIVED.contains(&kind(item).as_str()),
+            index >= derived_from,
+            "the caller's items precede every derived item"
+        );
         if kind(item) == "formula" {
             continue;
         }
         let claim = &item["claim"];
         let domain = item["extent"]["domains"]
             .as_array()
-            .and_then(|domains| domains.iter().find(|domain| domain["kind"] == "infinite-trace"))
+            .and_then(|domains| {
+                domains
+                    .iter()
+                    .find(|domain| domain["kind"] == "infinite-trace")
+            })
             .expect("an infinite-trace domain");
-        assert_eq!(domain["domain"]["node"], claim["node"], "the domain is keyed by the claim node");
+        assert_eq!(
+            domain["domain"]["node"], claim["node"],
+            "the domain is keyed by the claim node"
+        );
         assert_eq!(domain["domain"]["path"], serde_json::json!([]));
         assert_eq!(item["extent"]["finite_bound_available"], false);
         assert!(item["extent"].get("bounds").is_none(), "no extent bounds");
         if kind(item) == "refinement" {
             // The fixture holds no refinement node; the rule is a constant.
-            assert_eq!(claim["occurrence"], serde_json::json!({"role": "declaration", "ordinal": 0}));
+            assert_eq!(
+                claim["occurrence"],
+                serde_json::json!({"role": "declaration", "ordinal": 0})
+            );
             continue;
         }
-        let anchor = nodes.iter().find(|node| node["node_id"] == claim["node"]).expect("anchor node in the package");
-        let protocol = item["temporal"]["subject"] == document["request"]["items"][1]["temporal"]["subject"];
-        let (tag, form, role) = if protocol { ("protocol", "protocol_clause", "declaration") } else { ("model", "model_root", "generated") };
+        let anchor = nodes
+            .iter()
+            .find(|node| node["node_id"] == claim["node"])
+            .expect("anchor node in the package");
+        let protocol =
+            item["temporal"]["subject"] == document["request"]["items"][1]["temporal"]["subject"];
+        let (tag, form, role) = if protocol {
+            ("protocol", "protocol_clause", "declaration")
+        } else {
+            ("model", "model_root", "generated")
+        };
         assert_eq!(anchor["node_tag"], tag, "anchor of item {index}");
         assert_eq!(anchor["semantic_form"], form, "anchor of item {index}");
         // The occurrence is declaration ordinal 0, else expression ordinal 0, else generated ordinal 0.
         let has = |role: &str| {
-            anchor["occurrences"].as_array().expect("occurrences").iter()
+            anchor["occurrences"]
+                .as_array()
+                .expect("occurrences")
+                .iter()
                 .any(|occurrence| occurrence["role"] == role && occurrence["ordinal"] == 0)
         };
-        let picked = ["declaration", "expression", "generated"].into_iter().find(|role| has(role)).expect("an occurrence");
+        let picked = ["declaration", "expression", "generated"]
+            .into_iter()
+            .find(|role| has(role))
+            .expect("an occurrence");
         assert_eq!(picked, role);
-        assert_eq!(claim["occurrence"], serde_json::json!({"role": picked, "ordinal": 0}));
+        assert_eq!(
+            claim["occurrence"],
+            serde_json::json!({"role": picked, "ordinal": 0})
+        );
     }
     // Position: subjects by first occurrence among the caller's items, then the kind order.
     let subject_rank = |item: &Value| {
-        items[..derived_from].iter().position(|first| first["temporal"]["subject"] == item["temporal"]["subject"])
+        items[..derived_from]
+            .iter()
+            .position(|first| first["temporal"]["subject"] == item["temporal"]["subject"])
             .expect("a derived item's subject occurs among the caller's items")
     };
-    let kind_rank = |item: &Value| DERIVED.iter().position(|name| *name == kind(item)).expect("derived kind");
-    let keys: Vec<(usize, usize)> = items[derived_from..].iter().map(|item| (subject_rank(item), kind_rank(item))).collect();
+    let kind_rank = |item: &Value| {
+        DERIVED
+            .iter()
+            .position(|name| *name == kind(item))
+            .expect("derived kind")
+    };
+    let keys: Vec<(usize, usize)> = items[derived_from..]
+        .iter()
+        .map(|item| (subject_rank(item), kind_rank(item)))
+        .collect();
     let mut sorted = keys.clone();
     sorted.sort();
     sorted.dedup();
-    assert_eq!(keys, sorted, "derived items are in subject then kind order, once each");
+    assert_eq!(
+        keys, sorted,
+        "derived items are in subject then kind order, once each"
+    );
     // Deadlock-freedom and time-lock-freedom of one model subject share their claim.
-    let claim_of = |name: &str| items.iter().find(|item| kind(item) == name).expect(name)["claim"].clone();
+    let claim_of =
+        |name: &str| items.iter().find(|item| kind(item) == name).expect(name)["claim"].clone();
     assert_eq!(claim_of("deadlock-freedom"), claim_of("time-lock-freedom"));
 }
 
@@ -2358,26 +2850,52 @@ fn tc_431_zone_loci_admit_the_refinement_form_rules_and_the_added_members() {
     let verdict = serde_json::json!({"kind": "NoAbstractMatch", "position": "1",
         "transition": {"type": "transition", "operation": "inc", "receiver": null, "arguments": []}});
     let loci: [(Value, &[&str]); 5] = [
-        (serde_json::json!({"node": 2}), &["successor-missing", "bad-state", "witness-fails", "initial-mismatch", "unreached-node"]),
-        (serde_json::json!({"edge": 2}), &["backward-edge", "post-differs", "extra-edge"]),
-        (serde_json::json!({"edge": 2, "verdict": verdict}), &["step-fails"]),
+        (
+            serde_json::json!({"node": 2}),
+            &[
+                "successor-missing",
+                "bad-state",
+                "witness-fails",
+                "initial-mismatch",
+                "unreached-node",
+            ],
+        ),
+        (
+            serde_json::json!({"edge": 2}),
+            &["backward-edge", "post-differs", "extra-edge"],
+        ),
+        (
+            serde_json::json!({"edge": 2, "verdict": verdict}),
+            &["step-fails"],
+        ),
         (serde_json::json!({"edge": 2, "verdict": null}), &[]),
         (serde_json::json!({"component": 2}), &["witness-fails"]),
     ];
     for (at, rules) in &loci {
         for rule in CERTIFICATE_RULES {
             let cause = serde_json::json!({"type": "certificate-rejected", "rule": rule, "at": at});
-            assert_eq!(rejection.is_valid(&cause), rules.contains(&rule), "rule {rule} at {at}");
+            assert_eq!(
+                rejection.is_valid(&cause),
+                rules.contains(&rule),
+                "rule {rule} at {at}"
+            );
         }
     }
     // The names are exactly the property names, at any depth, of the two certificates and
     // the certificate-owned definitions they reference (FR-331 "Certificate member").
     let walked = certificate_member_names();
     let specified = certificate_member_names_from_fr331();
-    let enumerated: std::collections::BTreeSet<String> = parsed(SCHEMA)["$defs"]["CertificateRejected"]["oneOf"]
-        .as_array().expect("causes").iter()
-        .filter_map(|cause| cause["properties"]["at"]["properties"]["member"]["enum"].as_array())
-        .flatten().map(|name| name.as_str().expect("name").to_owned()).collect();
+    let enumerated: std::collections::BTreeSet<String> =
+        parsed(SCHEMA)["$defs"]["CertificateRejected"]["oneOf"]
+            .as_array()
+            .expect("causes")
+            .iter()
+            .filter_map(|cause| {
+                cause["properties"]["at"]["properties"]["member"]["enum"].as_array()
+            })
+            .flatten()
+            .map(|name| name.as_str().expect("name").to_owned())
+            .collect();
     assert_eq!(
         specified, enumerated,
         "FR-331's certificate member row matches the schema enum"
@@ -2386,13 +2904,28 @@ fn tc_431_zone_loci_admit_the_refinement_form_rules_and_the_added_members() {
         specified, walked,
         "FR-331's certificate member row matches the walked property names"
     );
-    assert_eq!(enumerated, walked, "the {{member}} enum is the walked member set");
-    assert_eq!(walked.len(), enumerated.len(), "the reconciled certificate member count");
+    assert_eq!(
+        enumerated, walked,
+        "the {{member}} enum is the walked member set"
+    );
+    assert_eq!(
+        walked.len(),
+        enumerated.len(),
+        "the reconciled certificate member count"
+    );
     for member in &walked {
         let cause = serde_json::json!({"type": "certificate-rejected", "rule": "malformed", "at": {"member": member}});
         assert!(rejection.is_valid(&cause), "{member} is a member");
     }
-    for member in ["initial", "initials[0]", "position", "refinement_name", "refinement.node", "", "Initial"] {
+    for member in [
+        "initial",
+        "initials[0]",
+        "position",
+        "refinement_name",
+        "refinement.node",
+        "",
+        "Initial",
+    ] {
         let cause = serde_json::json!({"type": "certificate-rejected", "rule": "malformed", "at": {"member": member}});
         assert!(!rejection.is_valid(&cause), "{member} is not a member");
     }
@@ -2410,10 +2943,18 @@ fn abstract_subject() -> Value {
 #[test]
 fn tc_431_item_kinds_are_the_seven_spellings_and_derived_items_carry_no_fairness() {
     let temporal = definition("Temporal");
-    let base = composed(&positive("derived-items-request"))["request"]["items"][3]["temporal"].clone();
+    let base =
+        composed(&positive("derived-items-request"))["request"]["items"][3]["temporal"].clone();
     let fair = serde_json::json!([{"kind": "weak", "operation": "Example::Session::step", "granularity": "whole"}]);
-    for (kind, derived) in [("formula", false), ("deadlock-freedom", true), ("time-lock-freedom", true),
-        ("race-freedom", true), ("loop-invariant", true), ("loop-termination", true), ("refinement", false)] {
+    for (kind, derived) in [
+        ("formula", false),
+        ("deadlock-freedom", true),
+        ("time-lock-freedom", true),
+        ("race-freedom", true),
+        ("loop-invariant", true),
+        ("loop-termination", true),
+        ("refinement", false),
+    ] {
         let mut item = base.clone();
         item["item_kind"] = kind.into();
         if kind == "refinement" {
@@ -2421,10 +2962,25 @@ fn tc_431_item_kinds_are_the_seven_spellings_and_derived_items_carry_no_fairness
         }
         assert!(temporal.is_valid(&item), "{kind} with no fairness");
         item["fairness"] = fair.clone();
-        assert_eq!(temporal.is_valid(&item), !derived, "{kind} with a fairness constraint");
+        assert_eq!(
+            temporal.is_valid(&item),
+            !derived,
+            "{kind} with a fairness constraint"
+        );
     }
-    for kind in ["time-lock", "race", "deadlock", "refine", "Formula", "", "deadlock_freedom", "transfer",
-        "loop", "loop-variant", "loop_invariant"] {
+    for kind in [
+        "time-lock",
+        "race",
+        "deadlock",
+        "refine",
+        "Formula",
+        "",
+        "deadlock_freedom",
+        "transfer",
+        "loop",
+        "loop-variant",
+        "loop_invariant",
+    ] {
         let mut item = base.clone();
         item["item_kind"] = kind.into();
         assert!(!temporal.is_valid(&item), "{kind} is no kind");
@@ -2660,7 +3216,12 @@ fn tc_431_abstract_subject_is_present_exactly_on_a_refinement_item() {
     for item in items {
         let t = &item["temporal"];
         let refinement = t["item_kind"] == "refinement";
-        assert_eq!(t.get("abstract_subject").is_some(), refinement, "request_index {}", item["request_index"]);
+        assert_eq!(
+            t.get("abstract_subject").is_some(),
+            refinement,
+            "request_index {}",
+            item["request_index"]
+        );
         assert!(temporal.is_valid(t));
         let mut flipped = t.clone();
         if refinement {
@@ -2668,20 +3229,33 @@ fn tc_431_abstract_subject_is_present_exactly_on_a_refinement_item() {
         } else {
             flipped["abstract_subject"] = abstract_subject();
         }
-        assert!(!temporal.is_valid(&flipped), "request_index {} with the member flipped", item["request_index"]);
+        assert!(
+            !temporal.is_valid(&flipped),
+            "request_index {} with the member flipped",
+            item["request_index"]
+        );
     }
-    for (member, value) in [("universes", serde_json::json!([])), ("proof_bounds", serde_json::json!([]))] {
+    for (member, value) in [
+        ("universes", serde_json::json!([])),
+        ("proof_bounds", serde_json::json!([])),
+    ] {
         let mut extra = abstract_subject();
         extra[member] = value;
         let mut t = items[2]["temporal"].clone();
         t["abstract_subject"] = extra;
-        assert!(!temporal.is_valid(&t), "{member} is not a member of abstract_subject");
+        assert!(
+            !temporal.is_valid(&t),
+            "{member} is not a member of abstract_subject"
+        );
     }
     let mut bare = items[2]["temporal"].clone();
     bare["abstract_subject"]["identity"] = serde_json::json!(5);
     assert!(!temporal.is_valid(&bare));
-    assert_ne!(abstract_subject()["initial_states"], items[2]["temporal"]["subject"]["initial_states"],
-        "the abstract subject's states are its own, not the concrete subject's");
+    assert_ne!(
+        abstract_subject()["initial_states"],
+        items[2]["temporal"]["subject"]["initial_states"],
+        "the abstract subject's states are its own, not the concrete subject's"
+    );
 }
 
 /// Document references preserve both labels; domain packages keep their
@@ -2951,18 +3525,37 @@ fn abstract_protocol_selection_is_optional_and_closed() {
 fn tc_431_abstract_subject_package_is_one_of_the_request_dependencies() {
     let in_dependencies = |document: &Value| {
         let wanted = &document["request"]["items"][2]["temporal"]["abstract_subject"]["identity"];
-        document["request"]["dependencies"].as_array().is_some_and(|all| all.iter().any(|d| &d["identity"] == wanted))
+        document["request"]["dependencies"]
+            .as_array()
+            .is_some_and(|all| all.iter().any(|d| &d["identity"] == wanted))
     };
     let document = composed(&positive("derived-items-request"));
     assert_eq!(errors(&validator(), &document), Vec::<String>::new());
-    assert!(in_dependencies(&document), "the positive vector's abstract package is a dependency");
+    assert!(
+        in_dependencies(&document),
+        "the positive vector's abstract package is a dependency"
+    );
     let mut other = document.clone();
-    other["request"]["items"][2]["temporal"]["abstract_subject"]["identity"] = serde_json::json!("test/other");
-    assert_eq!(errors(&validator(), &other), Vec::<String>::new(), "the schema admits it: the reader refuses");
-    assert!(!in_dependencies(&other), "an identity outside request.dependencies is refused by the reader");
+    other["request"]["items"][2]["temporal"]["abstract_subject"]["identity"] =
+        serde_json::json!("test/other");
+    assert_eq!(
+        errors(&validator(), &other),
+        Vec::<String>::new(),
+        "the schema admits it: the reader refuses"
+    );
+    assert!(
+        !in_dependencies(&other),
+        "an identity outside request.dependencies is refused by the reader"
+    );
     let mut none = document.clone();
-    none["request"].as_object_mut().unwrap().remove("dependencies");
-    assert!(!in_dependencies(&none), "a request with no dependencies has no abstract package");
+    none["request"]
+        .as_object_mut()
+        .unwrap()
+        .remove("dependencies");
+    assert!(
+        !in_dependencies(&none),
+        "a request with no dependencies has no abstract package"
+    );
 }
 
 /// FR-322 "Derived request items": a derived freedom item has no node of its
@@ -2983,18 +3576,27 @@ fn tc_431_a_derived_item_is_keyed_by_its_anchor_node_and_kind() {
     const DERIVED: [&str; 3] = ["deadlock-freedom", "time-lock-freedom", "race-freedom"];
     // Claim nodes are document-held ids; compare them with the index view.
     let package = operand_slots::index_view(&parsed(PACKAGE_FIXTURE));
-    let nodes = package["semantic_graph"]["nodes"].as_array().expect("nodes");
+    let nodes = package["semantic_graph"]["nodes"]
+        .as_array()
+        .expect("nodes");
     // The reader's anchor check: Some((tag, form)) of the resolved anchor, or None when refused.
     let anchor_of = |document: &Value, index: usize| -> Option<(String, String)> {
         let item = &document["request"]["items"][index];
         let kind = item["temporal"]["item_kind"].as_str().expect("kind");
-        let protocol = item["temporal"]["subject"] == document["request"]["items"][1]["temporal"]["subject"];
+        let protocol =
+            item["temporal"]["subject"] == document["request"]["items"][1]["temporal"]["subject"];
         let (tag, form, role) = match (protocol, kind) {
-            (false, "deadlock-freedom" | "time-lock-freedom") => ("model", "model_root", "generated"),
-            (true, "deadlock-freedom" | "race-freedom") => ("protocol", "protocol_clause", "declaration"),
+            (false, "deadlock-freedom" | "time-lock-freedom") => {
+                ("model", "model_root", "generated")
+            }
+            (true, "deadlock-freedom" | "race-freedom") => {
+                ("protocol", "protocol_clause", "declaration")
+            }
             _ => return None,
         };
-        let node = nodes.iter().find(|node| node["node_id"] == item["claim"]["node"])?;
+        let node = nodes
+            .iter()
+            .find(|node| node["node_id"] == item["claim"]["node"])?;
         (node["node_tag"] == tag
             && node["semantic_form"] == form
             && item["claim"]["occurrence"] == serde_json::json!({"role": role, "ordinal": 0}))
@@ -3006,17 +3608,30 @@ fn tc_431_a_derived_item_is_keyed_by_its_anchor_node_and_kind() {
         graph
             .iter()
             .filter(|node| node["node_id"] != *anchor)
-            .filter(|node| node["semantic_form"] == kind || node["semantic_form"] == underscored.as_str())
+            .filter(|node| {
+                node["semantic_form"] == kind || node["semantic_form"] == underscored.as_str()
+            })
             .map(|node| node["node_id"].clone())
             .collect()
     };
     let document = composed(&positive("derived-items-request"));
     assert_eq!(errors(&validator(), &document), Vec::<String>::new());
     let items = document["request"]["items"].as_array().expect("items");
-    let kind = |index: usize| items[index]["temporal"]["item_kind"].as_str().expect("kind").to_owned();
+    let kind = |index: usize| {
+        items[index]["temporal"]["item_kind"]
+            .as_str()
+            .expect("kind")
+            .to_owned()
+    };
     for (index, item) in items.iter().enumerate().take(7).skip(3) {
-        assert!(DERIVED.contains(&kind(index).as_str()), "item {index} is derived");
-        assert!(anchor_of(&document, index).is_some(), "item {index} resolves through its anchor");
+        assert!(
+            DERIVED.contains(&kind(index).as_str()),
+            "item {index} is derived"
+        );
+        assert!(
+            anchor_of(&document, index).is_some(),
+            "item {index} resolves through its anchor"
+        );
         assert_eq!(
             item_nodes(nodes, &kind(index), &item["claim"]["node"]),
             Vec::<Value>::new(),
@@ -3027,13 +3642,29 @@ fn tc_431_a_derived_item_is_keyed_by_its_anchor_node_and_kind() {
     let handshake = serde_json::json!({"package": "example", "path": ["Example", "Handshake", {"node": 44}], "ordinal": 0});
     assert_eq!(items[3]["claim"]["node"], model_root);
     assert_eq!(items[5]["claim"]["node"], handshake);
-    assert_eq!(anchor_of(&document, 3), Some(("model".into(), "model_root".into())));
-    assert_eq!(anchor_of(&document, 5), Some(("protocol".into(), "protocol_clause".into())));
+    assert_eq!(
+        anchor_of(&document, 3),
+        Some(("model".into(), "model_root".into()))
+    );
+    assert_eq!(
+        anchor_of(&document, 5),
+        Some(("protocol".into(), "protocol_clause".into()))
+    );
     // Items sharing an anchor and a subject differ only in item_kind: the key is (subject, node_id, item_kind).
     for (a, b) in [(3, 4), (5, 6)] {
-        assert_eq!(items[a]["claim"], items[b]["claim"], "items {a} and {b} share their anchor");
-        assert_eq!(items[a]["temporal"]["subject"], items[b]["temporal"]["subject"], "items {a} and {b} share their subject");
-        assert_ne!(kind(a), kind(b), "items {a} and {b} are told apart by item_kind");
+        assert_eq!(
+            items[a]["claim"], items[b]["claim"],
+            "items {a} and {b} share their anchor"
+        );
+        assert_eq!(
+            items[a]["temporal"]["subject"], items[b]["temporal"]["subject"],
+            "items {a} and {b} share their subject"
+        );
+        assert_ne!(
+            kind(a),
+            kind(b),
+            "items {a} and {b} are told apart by item_kind"
+        );
     }
     // A package that mints a node for the model subject's deadlock-freedom item: the no-node check
     // finds it and the checked-package schema refuses it.
@@ -3042,19 +3673,39 @@ fn tc_431_a_derived_item_is_keyed_by_its_anchor_node_and_kind() {
         .with_registry(&registry)
         .build(&parsed(CHECKED_PACKAGE_SCHEMA))
         .expect("checked-package schema compiles");
-    assert!(package_validator.is_valid(&package), "the fixture package is admitted");
+    assert!(
+        package_validator.is_valid(&package),
+        "the fixture package is admitted"
+    );
     let mut minted = package.clone();
-    let mut node = nodes.iter().find(|node| node["node_id"] == model_root).expect("model_root node").clone();
+    let mut node = nodes
+        .iter()
+        .find(|node| node["node_id"] == model_root)
+        .expect("model_root node")
+        .clone();
     node["semantic_form"] = serde_json::json!("deadlock_freedom");
     node["node_id"] = serde_json::json!({"package": "acme/orders", "path": ["model", "deadlock_freedom", model_root], "ordinal": 0});
-    minted["semantic_graph"]["nodes"].as_array_mut().expect("nodes").push(node.clone());
+    minted["semantic_graph"]["nodes"]
+        .as_array_mut()
+        .expect("nodes")
+        .push(node.clone());
     let minted_nodes = minted["semantic_graph"]["nodes"].as_array().expect("nodes");
-    assert_eq!(item_nodes(minted_nodes, &kind(3), &model_root), vec![node["node_id"].clone()], "the no-node check finds the minted node");
-    assert!(!package_validator.is_valid(&minted), "the checked-package schema refuses a node for a derived item");
+    assert_eq!(
+        item_nodes(minted_nodes, &kind(3), &model_root),
+        vec![node["node_id"].clone()],
+        "the no-node check finds the minted node"
+    );
+    assert!(
+        !package_validator.is_valid(&minted),
+        "the checked-package schema refuses a node for a derived item"
+    );
     // Retarget item 3 (claim node with its infinite-trace domain, or the occurrence alone):
     // the schema admits each, the reader refuses.
     let absent = serde_json::json!({"package": "acme/orders", "path": ["model", "model_root"], "ordinal": 1});
-    assert!(nodes.iter().all(|node| node["node_id"] != absent), "the retarget is absent from the graph");
+    assert!(
+        nodes.iter().all(|node| node["node_id"] != absent),
+        "the retarget is absent from the graph"
+    );
     let retarget_node = |target: Value| {
         move |item: &mut Value| {
             item["claim"]["node"] = target.clone();
@@ -3067,18 +3718,36 @@ fn tc_431_a_derived_item_is_keyed_by_its_anchor_node_and_kind() {
     };
     type Retarget = (&'static str, Box<dyn Fn(&mut Value)>);
     let retargets: Vec<Retarget> = vec![
-        ("the protocol clause node", Box::new(retarget_node(items[5]["claim"]["node"].clone()))),
-        ("item 0's temporal formula node", Box::new(retarget_node(items[0]["claim"]["node"].clone()))),
+        (
+            "the protocol clause node",
+            Box::new(retarget_node(items[5]["claim"]["node"].clone())),
+        ),
+        (
+            "item 0's temporal formula node",
+            Box::new(retarget_node(items[0]["claim"]["node"].clone())),
+        ),
         ("an absent node id", Box::new(retarget_node(absent))),
-        ("the declaration occurrence", Box::new(|item: &mut Value| {
-            item["claim"]["occurrence"] = serde_json::json!({"role": "declaration", "ordinal": 0});
-        })),
+        (
+            "the declaration occurrence",
+            Box::new(|item: &mut Value| {
+                item["claim"]["occurrence"] =
+                    serde_json::json!({"role": "declaration", "ordinal": 0});
+            }),
+        ),
     ];
     for (name, retarget) in retargets {
         let mut retargeted = document.clone();
         retarget(&mut retargeted["request"]["items"][3]);
-        assert_eq!(errors(&validator(), &retargeted), Vec::<String>::new(), "{name}: the schema admits it");
-        assert_eq!(anchor_of(&retargeted, 3), None, "{name}: the reader refuses it");
+        assert_eq!(
+            errors(&validator(), &retargeted),
+            Vec::<String>::new(),
+            "{name}: the schema admits it"
+        );
+        assert_eq!(
+            anchor_of(&retargeted, 3),
+            None,
+            "{name}: the reader refuses it"
+        );
     }
 }
 
@@ -3096,18 +3765,35 @@ fn tc_431_a_derived_item_takes_provider_defaults_and_inherits_no_limits() {
         let kind = t["item_kind"].as_str().expect("kind");
         if ["deadlock-freedom", "time-lock-freedom", "race-freedom"].contains(&kind) {
             derived += 1;
-            assert!(t.get("max_depth").is_none() && t.get("smt_encoding").is_none(), "{kind}");
+            assert!(
+                t.get("max_depth").is_none() && t.get("smt_encoding").is_none(),
+                "{kind}"
+            );
             let mut set = t.clone();
             set["limits"] = serde_json::json!({"max_states": 250000});
             assert!(temporal.is_valid(&set), "{kind} with a caller setting");
             // The limits meaningful for an exhaustive check are admitted, one at a time.
-            for name in ["max_states", "max_transitions", "max_clocks", "max_store_buffer", "max_messages",
-                "max_live_instances", "max_solver_steps", "max_solver_time"] {
+            for name in [
+                "max_states",
+                "max_transitions",
+                "max_clocks",
+                "max_store_buffer",
+                "max_messages",
+                "max_live_instances",
+                "max_solver_steps",
+                "max_solver_time",
+            ] {
                 set["limits"] = serde_json::json!({ name: 7 });
                 assert!(temporal.is_valid(&set), "{kind} with {name}");
             }
             // The automaton, sampling and hyper limits are unknown members of a derived item's limits.
-            for name in ["max_automaton_states", "max_walk_steps", "max_witness_set", "max_relation_tuples", "max_samples"] {
+            for name in [
+                "max_automaton_states",
+                "max_walk_steps",
+                "max_witness_set",
+                "max_relation_tuples",
+                "max_samples",
+            ] {
                 set["limits"] = serde_json::json!({ name: 7 });
                 assert!(!temporal.is_valid(&set), "{kind} with {name}");
             }
@@ -3115,7 +3801,10 @@ fn tc_431_a_derived_item_takes_provider_defaults_and_inherits_no_limits() {
             set["max_depth"] = 40.into();
             assert!(!temporal.is_valid(&set), "{kind} with a max_depth");
         } else {
-            assert!(t.get("max_depth").is_some() && t.get("limits").is_some(), "{kind} carries the caller's settings");
+            assert!(
+                t.get("max_depth").is_some() && t.get("limits").is_some(),
+                "{kind} carries the caller's settings"
+            );
             // An authored or refinement item is not restricted to the exhaustive-check names.
             let mut set = t.clone();
             set["limits"] = serde_json::json!({"max_automaton_states": 7});
@@ -3165,13 +3854,23 @@ fn certificate_member_names_for(roots: &[&str]) -> BTreeSet<String> {
         "RegionCornerGiven",
         "RegionCornerDue",
     ];
-    fn walk(node: &Value, defs: &Value, names: &mut std::collections::BTreeSet<String>, seen: &mut Vec<String>) {
+    fn walk(
+        node: &Value,
+        defs: &Value,
+        names: &mut std::collections::BTreeSet<String>,
+        seen: &mut Vec<String>,
+    ) {
         match node {
             Value::Object(map) => {
-                if let Some(target) = map.get("$ref").and_then(Value::as_str).and_then(|r| r.strip_prefix("#/$defs/"))
-                    && OWNED.contains(&target) && !seen.iter().any(|s| s == target) {
-                        seen.push(target.to_owned());
-                        walk(&defs[target], defs, names, seen);
+                if let Some(target) = map
+                    .get("$ref")
+                    .and_then(Value::as_str)
+                    .and_then(|r| r.strip_prefix("#/$defs/"))
+                    && OWNED.contains(&target)
+                    && !seen.iter().any(|s| s == target)
+                {
+                    seen.push(target.to_owned());
+                    walk(&defs[target], defs, names, seen);
                 }
                 for (key, value) in map {
                     if key == "properties" {
@@ -3210,7 +3909,11 @@ fn certificate_member_names_from_fr331() -> BTreeSet<String> {
         .expect("FR-331 certificate member row describes the schema-derived names")
         .0;
     let quoted_names: Vec<&str> = listed_names.split('`').collect();
-    assert_eq!(quoted_names.len() % 2, 0, "FR-331 member names are backtick-delimited");
+    assert_eq!(
+        quoted_names.len() % 2,
+        0,
+        "FR-331 member names are backtick-delimited"
+    );
     let mut names = BTreeSet::new();
     for name in quoted_names.iter().step_by(2) {
         assert!(
@@ -3234,8 +3937,12 @@ fn certificate_member_names_from_fr331() -> BTreeSet<String> {
 #[test]
 fn tc_431_a_model_subject_over_several_selections_has_no_derived_item() {
     fn anchor(package: &Value) -> Result<Value, (&'static str, &'static str)> {
-        let roots: Vec<&Value> = package["semantic_graph"]["nodes"].as_array().expect("nodes").iter()
-            .filter(|node| node["semantic_form"] == "model_root").collect();
+        let roots: Vec<&Value> = package["semantic_graph"]["nodes"]
+            .as_array()
+            .expect("nodes")
+            .iter()
+            .filter(|node| node["semantic_form"] == "model_root")
+            .collect();
         match roots.as_slice() {
             [root] => Ok(root["node_id"].clone()),
             _ => Err(("unsupported_projection", "unsupported-requested-capability")),
@@ -3245,12 +3952,25 @@ fn tc_431_a_model_subject_over_several_selections_has_no_derived_item() {
     let package = operand_slots::index_view(&parsed(PACKAGE_FIXTURE));
     let document = composed(&positive("derived-items-request"));
     let item = &document["request"]["items"][3];
-    assert_eq!(anchor(&package), Ok(item["claim"]["node"].clone()), "one selection: the anchor is the model_root");
+    assert_eq!(
+        anchor(&package),
+        Ok(item["claim"]["node"].clone()),
+        "one selection: the anchor is the model_root"
+    );
     let mut two = package.clone();
-    let nodes = two["semantic_graph"]["nodes"].as_array_mut().expect("nodes");
-    let root = nodes.iter().find(|node| node["semantic_form"] == "model_root").expect("root").clone();
+    let nodes = two["semantic_graph"]["nodes"]
+        .as_array_mut()
+        .expect("nodes");
+    let root = nodes
+        .iter()
+        .find(|node| node["semantic_form"] == "model_root")
+        .expect("root")
+        .clone();
     nodes.push(root);
-    assert_eq!(anchor(&two), Err(("unsupported_projection", "unsupported-requested-capability")));
+    assert_eq!(
+        anchor(&two),
+        Err(("unsupported_projection", "unsupported-requested-capability"))
+    );
 }
 
 /// FR-368-AC-16, AC-20, AC-21 and FR-331-AC-44: the adverse vectors that pin
@@ -3262,23 +3982,46 @@ fn tc_431_a_model_subject_over_several_selections_has_no_derived_item() {
 #[trace("TC-431", "FR-331-AC-44")]
 #[test]
 fn tc_431_the_derived_item_adverse_vectors_cover_every_kind() {
-    let adverse: Vec<String> = parsed(VECTORS)["adverse"].as_array().expect("adverse").iter()
-        .map(|vector| vector["name"].as_str().expect("name").to_owned()).collect();
-    for kind in ["deadlock-freedom", "time-lock-freedom", "race-freedom", "refinement"] {
-        let stem = kind.strip_suffix("-freedom").map_or_else(|| "refinement-item".to_owned(), |_| kind.to_owned());
-        for name in [format!("{stem}-bounded-extent"), format!("{stem}-without-infinite-trace-domain")] {
+    let adverse: Vec<String> = parsed(VECTORS)["adverse"]
+        .as_array()
+        .expect("adverse")
+        .iter()
+        .map(|vector| vector["name"].as_str().expect("name").to_owned())
+        .collect();
+    for kind in [
+        "deadlock-freedom",
+        "time-lock-freedom",
+        "race-freedom",
+        "refinement",
+    ] {
+        let stem = kind
+            .strip_suffix("-freedom")
+            .map_or_else(|| "refinement-item".to_owned(), |_| kind.to_owned());
+        for name in [
+            format!("{stem}-bounded-extent"),
+            format!("{stem}-without-infinite-trace-domain"),
+        ] {
             // The deadlock-freedom pair predates the per-kind names.
             let name = match name.as_str() {
                 "deadlock-freedom-bounded-extent" => "derived-item-bounded-extent".to_owned(),
-                "deadlock-freedom-without-infinite-trace-domain" => "derived-item-without-infinite-trace-domain".to_owned(),
+                "deadlock-freedom-without-infinite-trace-domain" => {
+                    "derived-item-without-infinite-trace-domain".to_owned()
+                }
                 _ => name,
             };
             assert!(adverse.contains(&name), "adverse vector {name}");
         }
     }
-    for name in ["deadlock-freedom-with-max-depth", "time-lock-freedom-with-max-depth", "race-freedom-with-max-depth", "item-kind-transfer",
-        "deadlock-freedom-with-max-automaton-states", "time-lock-freedom-with-max-walk-steps",
-        "deadlock-freedom-protocol-with-max-witness-set", "race-freedom-with-max-relation-tuples"] {
+    for name in [
+        "deadlock-freedom-with-max-depth",
+        "time-lock-freedom-with-max-depth",
+        "race-freedom-with-max-depth",
+        "item-kind-transfer",
+        "deadlock-freedom-with-max-automaton-states",
+        "time-lock-freedom-with-max-walk-steps",
+        "deadlock-freedom-protocol-with-max-witness-set",
+        "race-freedom-with-max-relation-tuples",
+    ] {
         assert!(adverse.contains(&name.to_owned()), "adverse vector {name}");
     }
 }
@@ -3290,10 +4033,19 @@ fn tc_431_the_derived_item_adverse_vectors_cover_every_kind() {
 #[test]
 fn tc_431_the_request_has_a_memory_member_and_its_identity_includes_it() {
     let mut document = composed(&positive("derived-items-request"));
-    document["request"]["memory"] = serde_json::json!([{"parallel": "Example::Session::par", "model": "tso"}]);
-    assert_eq!(errors(&validator(), &document), Vec::<String>::new(), "a memory selection is a request member");
+    document["request"]["memory"] =
+        serde_json::json!([{"parallel": "Example::Session::par", "model": "tso"}]);
+    assert_eq!(
+        errors(&validator(), &document),
+        Vec::<String>::new(),
+        "a memory selection is a request member"
+    );
     document["request"]["memory"][0]["model"] = "weak".into();
-    assert_ne!(errors(&validator(), &document), Vec::<String>::new(), "only sc, tso and ra are models");
+    assert_ne!(
+        errors(&validator(), &document),
+        Vec::<String>::new(),
+        "only sc, tso and ra are models"
+    );
 }
 
 const REFINEMENT_FAILURE_VECTORS: &str =
@@ -3333,18 +4085,47 @@ fn tc_431_refinement_failure_wire_kinds_are_closed() {
         })
         .map(|kind| kind.as_str().expect("closed kind spelling"))
         .collect();
-    assert_eq!(admitted.len(), twelve.len(), "each kind has one branch: {admitted:?}");
-    assert_eq!(admitted.into_iter().collect::<BTreeSet<_>>(), twelve, "the schema admits the twelve kinds");
+    assert_eq!(
+        admitted.len(),
+        twelve.len(),
+        "each kind has one branch: {admitted:?}"
+    );
+    assert_eq!(
+        admitted.into_iter().collect::<BTreeSet<_>>(),
+        twelve,
+        "the schema admits the twelve kinds"
+    );
     let vectors = parsed(REFINEMENT_FAILURE_VECTORS);
     let validator = definition("RefinementFailure");
-    let positive = vectors["wire"]["positive"].as_array().expect("positive wire cases");
-    let kinds: BTreeSet<&str> = positive.iter().map(|case| case["failure"]["kind"].as_str().expect("kind")).collect();
-    assert_eq!(kinds, twelve, "each of the twelve kinds has a positive case");
+    let positive = vectors["wire"]["positive"]
+        .as_array()
+        .expect("positive wire cases");
+    let kinds: BTreeSet<&str> = positive
+        .iter()
+        .map(|case| case["failure"]["kind"].as_str().expect("kind"))
+        .collect();
+    assert_eq!(
+        kinds, twelve,
+        "each of the twelve kinds has a positive case"
+    );
     for case in positive {
-        assert_eq!(errors(&validator, &case["failure"]), Vec::<String>::new(), "{}", case["name"]);
+        assert_eq!(
+            errors(&validator, &case["failure"]),
+            Vec::<String>::new(),
+            "{}",
+            case["name"]
+        );
     }
-    for case in vectors["wire"]["adverse"].as_array().expect("adverse wire cases") {
-        assert_ne!(errors(&validator, &case["failure"]), Vec::<String>::new(), "{} is refused", case["name"]);
+    for case in vectors["wire"]["adverse"]
+        .as_array()
+        .expect("adverse wire cases")
+    {
+        assert_ne!(
+            errors(&validator, &case["failure"]),
+            Vec::<String>::new(),
+            "{} is refused",
+            case["name"]
+        );
     }
 }
 
@@ -3358,12 +4139,19 @@ fn has(list: &[Value], label: &Value) -> bool {
 
 /// A product state's prefix step count in its wire spelling, a decimal string.
 fn wire_position(product: &Value) -> Value {
-    Value::String(product["position"].as_u64().expect("prefix step count").to_string())
+    Value::String(
+        product["position"]
+            .as_u64()
+            .expect("prefix step count")
+            .to_string(),
+    )
 }
 
 /// A member is stable when it enables no internal step.
 fn stable(member: &Value) -> bool {
-    !member["internal_enabled"].as_bool().expect("internal_enabled")
+    !member["internal_enabled"]
+        .as_bool()
+        .expect("internal_enabled")
 }
 
 fn terminal(member: &Value) -> bool {
@@ -3379,32 +4167,49 @@ fn relation_failure(product: &Value) -> Option<Value> {
     let position = wire_position(product);
     let concrete = &product["concrete"];
     let visible = labels(&concrete["visible"]);
-    let concrete_stable = !concrete["stutter_enabled"].as_bool().expect("stutter_enabled");
+    let concrete_stable = !concrete["stutter_enabled"]
+        .as_bool()
+        .expect("stutter_enabled");
     let members = product["abstract"].as_array().expect("abstract members");
     let stable_members: Vec<&Value> = members.iter().filter(|member| stable(member)).collect();
     if concrete_stable && !stable_members.is_empty() {
         let mut qualifying: Vec<Value> = labels(&stable_members[0]["enabled"])
             .into_iter()
             .filter(|label| {
-                stable_members.iter().all(|member| has(&labels(&member["enabled"]), label)) && !has(&visible, label)
+                stable_members
+                    .iter()
+                    .all(|member| has(&labels(&member["enabled"]), label))
+                    && !has(&visible, label)
             })
             .collect();
         qualifying.sort_by_key(|label| jcs_canonicalize(label).expect("canonical label"));
         if let Some(label) = qualifying.first() {
-            return Some(serde_json::json!({"kind": "RefusalNotPermitted", "position": position, "label": label}));
+            return Some(
+                serde_json::json!({"kind": "RefusalNotPermitted", "position": position, "label": label}),
+            );
         }
     }
     let intended = concrete["intended"].as_bool().expect("intended");
-    let concrete_terminal = !concrete["stutter_enabled"].as_bool().expect("stutter_enabled") && visible.is_empty();
-    let success = |member: &&Value| terminal(member) && member["intended"].as_bool().expect("intended");
+    let concrete_terminal = !concrete["stutter_enabled"]
+        .as_bool()
+        .expect("stutter_enabled")
+        && visible.is_empty();
+    let success =
+        |member: &&Value| terminal(member) && member["intended"].as_bool().expect("intended");
     let direction = if concrete_terminal && intended && !members.iter().any(|m| success(&m)) {
         "concrete-only"
-    } else if concrete_terminal && !intended && !members.is_empty() && members.iter().all(|m| success(&m)) {
+    } else if concrete_terminal
+        && !intended
+        && !members.is_empty()
+        && members.iter().all(|m| success(&m))
+    {
         "abstract-only"
     } else {
         return None;
     };
-    Some(serde_json::json!({"kind": "TerminalSuccessMismatch", "position": position, "direction": direction}))
+    Some(
+        serde_json::json!({"kind": "TerminalSuccessMismatch", "position": position, "direction": direction}),
+    )
 }
 
 /// Replay of a recorded failure over a product state: the result label.
@@ -3413,31 +4218,52 @@ fn replay_relation_failure(product: &Value, recorded: &Value, loop_steps: u64) -
     if loop_steps > 0 {
         return "invalid_runtime_input/invalid-value";
     }
-    if product.get("incoming_step_failure").is_some() || recorded["position"] != wire_position(product) {
+    if product.get("incoming_step_failure").is_some()
+        || recorded["position"] != wire_position(product)
+    {
         return "replay-parity";
     }
     let concrete = &product["concrete"];
     let visible = labels(&concrete["visible"]);
     let members = product["abstract"].as_array().expect("abstract members");
-    let success = |member: &&Value| terminal(member) && member["intended"].as_bool().expect("intended");
-    let concrete_terminal = !concrete["stutter_enabled"].as_bool().expect("stutter_enabled") && visible.is_empty();
+    let success =
+        |member: &&Value| terminal(member) && member["intended"].as_bool().expect("intended");
+    let concrete_terminal = !concrete["stutter_enabled"]
+        .as_bool()
+        .expect("stutter_enabled")
+        && visible.is_empty();
     let intended = concrete["intended"].as_bool().expect("intended");
     let holds = match recorded["kind"].as_str().expect("kind") {
         "RefusalNotPermitted" => {
             let label = &recorded["label"];
             let stable_members: Vec<&Value> = members.iter().filter(|m| stable(m)).collect();
-            !concrete["stutter_enabled"].as_bool().expect("stutter_enabled")
+            !concrete["stutter_enabled"]
+                .as_bool()
+                .expect("stutter_enabled")
                 && !stable_members.is_empty()
-                && stable_members.iter().all(|m| has(&labels(&m["enabled"]), label))
+                && stable_members
+                    .iter()
+                    .all(|m| has(&labels(&m["enabled"]), label))
                 && !has(&visible, label)
         }
         "TerminalSuccessMismatch" => match recorded["direction"].as_str().expect("direction") {
-            "concrete-only" => concrete_terminal && intended && !members.iter().any(|m| success(&m)),
-            _ => concrete_terminal && !intended && !members.is_empty() && members.iter().all(|m| success(&m)),
+            "concrete-only" => {
+                concrete_terminal && intended && !members.iter().any(|m| success(&m))
+            }
+            _ => {
+                concrete_terminal
+                    && !intended
+                    && !members.is_empty()
+                    && members.iter().all(|m| success(&m))
+            }
         },
         _ => false,
     };
-    if holds { "reproduced-with-evaluated-witness" } else { "replay-parity" }
+    if holds {
+        "reproduced-with-evaluated-witness"
+    } else {
+        "replay-parity"
+    }
 }
 
 /// FR-379-AC-8 to AC-13: the product and replay vectors of the two protocol
@@ -3457,16 +4283,43 @@ fn tc_318_protocol_relation_failure_vectors() {
     for product in products {
         let computed = relation_failure(product);
         let expected = product["expected"].clone();
-        assert_eq!(computed.clone().unwrap_or(Value::Null), expected, "{}", product["name"]);
+        assert_eq!(
+            computed.clone().unwrap_or(Value::Null),
+            expected,
+            "{}",
+            product["name"]
+        );
         if let Some(failure) = computed {
-            assert_eq!(errors(&validator, &failure), Vec::<String>::new(), "{} is a wire failure", product["name"]);
+            assert_eq!(
+                errors(&validator, &failure),
+                Vec::<String>::new(),
+                "{} is a wire failure",
+                product["name"]
+            );
         }
     }
     for replay in vectors["replays"].as_array().expect("replays") {
-        let product = products.iter().find(|p| p["name"] == replay["product"]).expect("replay product");
-        assert_eq!(errors(&validator, &replay["recorded"]), Vec::<String>::new(), "{} records a wire failure", replay["name"]);
-        let result = replay_relation_failure(product, &replay["recorded"], replay["loop_steps"].as_u64().expect("loop_steps"));
-        assert_eq!(result, replay["expected"].as_str().expect("expected"), "{}", replay["name"]);
+        let product = products
+            .iter()
+            .find(|p| p["name"] == replay["product"])
+            .expect("replay product");
+        assert_eq!(
+            errors(&validator, &replay["recorded"]),
+            Vec::<String>::new(),
+            "{} records a wire failure",
+            replay["name"]
+        );
+        let result = replay_relation_failure(
+            product,
+            &replay["recorded"],
+            replay["loop_steps"].as_u64().expect("loop_steps"),
+        );
+        assert_eq!(
+            result,
+            replay["expected"].as_str().expect("expected"),
+            "{}",
+            replay["name"]
+        );
     }
 }
 
@@ -3479,7 +4332,10 @@ fn tc_318_protocol_relation_failure_vectors() {
 fn certificate_unchecked_incomplete_needs_no_task_search() {
     let base = positive("task-search-unresolved-dynamics");
     let stage = definition(stage_definition(base["stage"].as_str().expect("stage")));
-    assert!(stage.is_valid(&base["document"]), "the base vector is admitted");
+    assert!(
+        stage.is_valid(&base["document"]),
+        "the base vector is admitted"
+    );
 
     let mut unchecked = base["document"].clone();
     unchecked["results"][0]["cause"]["reason"] = Value::from("certificate-unchecked");
@@ -3488,16 +4344,28 @@ fn certificate_unchecked_incomplete_needs_no_task_search() {
         .as_object_mut()
         .expect("result entry")
         .remove("task_search");
-    assert!(stage.is_valid(&unchecked), "certificate-unchecked is admitted without task_search");
-    assert!(!stage.is_valid(&with_search), "certificate-unchecked carries no task_search");
+    assert!(
+        stage.is_valid(&unchecked),
+        "certificate-unchecked is admitted without task_search"
+    );
+    assert!(
+        !stage.is_valid(&with_search),
+        "certificate-unchecked carries no task_search"
+    );
 
     let mut unresolved = unchecked.clone();
     unresolved["results"][0]["cause"]["reason"] = Value::from("unresolved-dynamics");
-    assert!(!stage.is_valid(&unresolved), "unresolved-dynamics still requires task_search");
+    assert!(
+        !stage.is_valid(&unresolved),
+        "unresolved-dynamics still requires task_search"
+    );
 
     let mut unknown = unchecked;
     unknown["results"][0]["cause"]["reason"] = Value::from("closed");
-    assert!(!stage.is_valid(&unknown), "an unregistered reason is refused");
+    assert!(
+        !stage.is_valid(&unknown),
+        "an unregistered reason is refused"
+    );
 }
 
 /// FR-331-AC-74: the required region route has one typed incomplete cause.
@@ -3552,8 +4420,10 @@ fn expected_total_claim_bound_wire_forms() {
 
     let with_level = serde_json::json!({"type": "expected-total", "comparison": "less-or-equal", "threshold": half, "level": half});
     let extra = serde_json::json!({"type": "expected-total", "comparison": "less-or-equal", "threshold": half, "reward": "energy"});
-    let strict_less = serde_json::json!({"type": "expected-total", "comparison": "less", "threshold": half});
-    let strict_greater = serde_json::json!({"type": "expected-total", "comparison": "greater", "threshold": half});
+    let strict_less =
+        serde_json::json!({"type": "expected-total", "comparison": "less", "threshold": half});
+    let strict_greater =
+        serde_json::json!({"type": "expected-total", "comparison": "greater", "threshold": half});
     assert!(!bound.is_valid(&with_level), "a level is refused");
     assert!(!bound.is_valid(&extra), "an extra member is refused");
     assert!(!bound.is_valid(&strict_less), "`less` is refused");
@@ -3562,10 +4432,16 @@ fn expected_total_claim_bound_wire_forms() {
     let verdict = definition("StatisticalVerdict");
     let mut judged = published_statistical_verdict();
     judged["bound"] = serde_json::json!({"type": "probability", "comparison": "less-or-equal", "threshold": half});
-    assert!(verdict.is_valid(&judged), "a verdict with a probability bound is admitted");
+    assert!(
+        verdict.is_valid(&judged),
+        "a verdict with a probability bound is admitted"
+    );
     for refused in [at_most, at_least] {
         judged["bound"] = refused;
-        assert!(!verdict.is_valid(&judged), "a verdict does not carry expected-total");
+        assert!(
+            !verdict.is_valid(&judged),
+            "a verdict does not carry expected-total"
+        );
     }
 }
 
@@ -3895,7 +4771,17 @@ fn published_statistical_verdict() -> Value {
 
 /// FR-410-AC-6 to FR-410-AC-11 and FR-331's `no-estimate` cause: the
 /// statistical verdict wire forms, decided by the schema.
-#[trace("TC-355", "TC-358", "TC-359", "FR-410-AC-6", "FR-410-AC-7", "FR-410-AC-8", "FR-410-AC-9", "FR-410-AC-10", "FR-410-AC-11")]
+#[trace(
+    "TC-355",
+    "TC-358",
+    "TC-359",
+    "FR-410-AC-6",
+    "FR-410-AC-7",
+    "FR-410-AC-8",
+    "FR-410-AC-9",
+    "FR-410-AC-10",
+    "FR-410-AC-11"
+)]
 #[test]
 fn statistical_verdict_wire_forms() {
     let verdict = definition("StatisticalVerdict");
@@ -3908,70 +4794,110 @@ fn statistical_verdict_wire_forms() {
     // AC-6: scheduled identity and the witness-local stutter form.
     let send = serde_json::json!({"type": "transition", "operation": "Server::send", "receiver": null, "arguments": [{"type": "integer", "value": "1"}]});
     let stutter = serde_json::json!({"type": "stutter"});
-    let step = |transition: &Value, scheduled: &Value, random: Value| serde_json::json!({
-        "transition": transition, "post_state": base["provenance"]["tests"][0]["initial_state"], "scheduled": scheduled, "random": random, "draws": [], "rewards": []
-    });
-    let sample = |steps: Vec<Value>, value: Value| serde_json::json!({
-        "test": 0, "trace_index": "0", "steps": steps, "probability": {"numerator": "1", "denominator": "2"}, "value": value
-    });
+    let step = |transition: &Value, scheduled: &Value, random: Value| {
+        serde_json::json!({
+            "transition": transition, "post_state": base["provenance"]["tests"][0]["initial_state"], "scheduled": scheduled, "random": random, "draws": [], "rewards": []
+        })
+    };
+    let sample = |steps: Vec<Value>, value: Value| {
+        serde_json::json!({
+            "test": 0, "trace_index": "0", "steps": steps, "probability": {"numerator": "1", "denominator": "2"}, "value": value
+        })
+    };
     let event_false = serde_json::json!({"type": "event", "value": false});
     let schema_state = |w: &Value| witness.is_valid(w);
     let with_state = |mut w: Value| {
-        // A State is whatever the schema's State admits; reuse a published one.
-        let state = parsed(VECTORS)["positive"].as_array().unwrap().iter()
-            .find_map(|v| {
-                let mut stack = vec![v.clone()];
-                while let Some(x) = stack.pop() {
-                    match x {
-                        Value::Object(m) => {
-                            if let Some(s) = m.get("post_state") { return Some(s.clone()); }
-                            stack.extend(m.into_iter().map(|(_, v)| v));
-                        }
-                        Value::Array(a) => stack.extend(a),
-                        _ => {}
-                    }
-                }
-                None
-            })
-            .expect("a published post_state");
-        for s in w["steps"].as_array_mut().unwrap() { s["post_state"] = state.clone(); }
+        let state = serde_json::json!({"key": "eyJmaWVsZHMiOlt7Im5hbWUiOiJuIiwidmFsdWUiOnsidHlwZSI6ImludGVnZXIiLCJ2YWx1ZSI6IjIifX1dLCJuYW1lIjoiU3RhdGUiLCJ0eXBlIjoicmVjb3JkIn0"});
+        for s in w["steps"].as_array_mut().unwrap() {
+            s["post_state"] = state.clone();
+        }
         w
     };
-    let admitted = with_state(sample(vec![step(&send, &send, serde_json::json!([{"type": "integer", "value": "3"}])), step(&stutter, &stutter, serde_json::json!([]))], event_false.clone()));
-    assert!(schema_state(&admitted), "AC-6: a scheduled identity and a stutter step are admitted");
+    let admitted = with_state(sample(
+        vec![
+            step(
+                &send,
+                &send,
+                serde_json::json!([{"type": "integer", "value": "3"}]),
+            ),
+            step(&stutter, &stutter, serde_json::json!([])),
+        ],
+        event_false.clone(),
+    ));
+    assert!(
+        schema_state(&admitted),
+        "AC-6: a scheduled identity and a stutter step are admitted"
+    );
     let mut bare = admitted.clone();
     bare["steps"][0]["scheduled"] = serde_json::json!({"type": "integer", "value": "1"});
-    assert!(!schema_state(&bare), "AC-6: a bare typed value is no scheduled identity");
+    assert!(
+        !schema_state(&bare),
+        "AC-6: a bare typed value is no scheduled identity"
+    );
     let mut stutter_op = admitted.clone();
-    stutter_op["steps"][1]["transition"] = serde_json::json!({"type": "stutter", "operation": "Server::send"});
-    assert!(!schema_state(&stutter_op), "AC-6: a stutter names no operation");
-    assert!(!transition.is_valid(&stutter), "the stutter form is local to the witness step");
+    stutter_op["steps"][1]["transition"] =
+        serde_json::json!({"type": "stutter", "operation": "Server::send"});
+    assert!(
+        !schema_state(&stutter_op),
+        "AC-6: a stutter names no operation"
+    );
+    assert!(
+        !transition.is_valid(&stutter),
+        "the stutter form is local to the witness step"
+    );
 
     // AC-7: censored measure and quantile.
     let horizon = serde_json::json!({"type": "censored", "horizon": {"value": {"numerator": "10", "denominator": "1"}}});
     let censored = with_state(sample(vec![], horizon.clone()));
-    assert!(schema_state(&censored), "AC-7: a censored witness value is admitted");
-    assert!(!schema_state(&with_state(sample(vec![], serde_json::json!({"type": "censored"})))), "AC-7: censored needs horizon");
+    assert!(
+        schema_state(&censored),
+        "AC-7: a censored witness value is admitted"
+    );
+    assert!(
+        !schema_state(&with_state(sample(
+            vec![],
+            serde_json::json!({"type": "censored"})
+        ))),
+        "AC-7: censored needs horizon"
+    );
     let mut quantile = base.clone();
     quantile["estimate"]["quantile"] = horizon;
-    assert!(verdict.is_valid(&quantile), "AC-7: a censored quantile is admitted");
+    assert!(
+        verdict.is_valid(&quantile),
+        "AC-7: a censored quantile is admitted"
+    );
 
     // AC-8: no estimate, and the no-estimate cause.
     let mut no_estimate = base.clone();
     no_estimate.as_object_mut().unwrap().remove("estimate");
-    assert!(!verdict.is_valid(&no_estimate), "AC-8: an accepted verdict needs an estimate");
+    assert!(
+        !verdict.is_valid(&no_estimate),
+        "AC-8: an accepted verdict needs an estimate"
+    );
     let mut no_value = base.clone();
-    no_value["estimate"].as_object_mut().unwrap().remove("value");
-    assert!(!verdict.is_valid(&no_value), "AC-8: an estimate carries value");
+    no_value["estimate"]
+        .as_object_mut()
+        .unwrap()
+        .remove("value");
+    assert!(
+        !verdict.is_valid(&no_value),
+        "AC-8: an estimate carries value"
+    );
     for reason in ["no-counted-sample", "no-positive-weight-cycle"] {
-        assert!(cause.is_valid(&serde_json::json!({"type": "no-estimate", "reason": reason})), "{reason}");
+        assert!(
+            cause.is_valid(&serde_json::json!({"type": "no-estimate", "reason": reason})),
+            "{reason}"
+        );
     }
     assert!(!cause.is_valid(&serde_json::json!({"type": "no-estimate", "reason": "no-counted-sample", "limit": "max_samples"})), "AC-8: no-estimate names no limit");
 
     // AC-9: counts are integers.
     let mut text_count = base.clone();
     text_count["basis"]["samples"] = Value::from("40");
-    assert!(!verdict.is_valid(&text_count), "AC-9: a count is a JSON integer");
+    assert!(
+        !verdict.is_valid(&text_count),
+        "AC-9: a count is a JSON integer"
+    );
 
     // AC-10 and AC-11: the two decisions that carry no estimate.
     let undefined = serde_json::json!({"type": "undefined-evaluation", "where": {"position": 1, "document": "document-3", "locus": {"node": {"ordinal": 0, "package": "example", "path": ["Example", "Tank"]}, "occurrence": {"role": "claim", "ordinal": 0}}}, "cause": "absent-key"});
@@ -3984,8 +4910,14 @@ fn statistical_verdict_wire_forms() {
         v
     };
     for (id, decision) in [
-        ("AC-10", serde_json::json!({"type": "rejected", "cause": undefined})),
-        ("AC-11", serde_json::json!({"type": "undecided", "cause": {"type": "undecided-successor"}})),
+        (
+            "AC-10",
+            serde_json::json!({"type": "rejected", "cause": undefined}),
+        ),
+        (
+            "AC-11",
+            serde_json::json!({"type": "undecided", "cause": {"type": "undecided-successor"}}),
+        ),
     ] {
         let absent = without(decision);
         assert!(verdict.is_valid(&absent), "{id}: no estimate is admitted");
@@ -3993,8 +4925,12 @@ fn statistical_verdict_wire_forms() {
         present["estimate"] = base["estimate"].clone();
         assert!(!verdict.is_valid(&present), "{id}: an estimate is refused");
     }
-    let indifference = without(serde_json::json!({"type": "undecided", "cause": {"type": "indifference-region"}}));
-    assert!(!verdict.is_valid(&indifference), "AC-11: indifference-region needs an estimate");
+    let indifference =
+        without(serde_json::json!({"type": "undecided", "cause": {"type": "indifference-region"}}));
+    assert!(
+        !verdict.is_valid(&indifference),
+        "AC-11: indifference-region needs an estimate"
+    );
 }
 
 /// FR-410-AC-14: a sampled witness records each step's draws in consumption
@@ -4031,67 +4967,173 @@ fn sampled_witness_draws_rewards_and_end() {
     };
 
     let admitted = with(&timed, witness(vec![step.clone()], Some(time_lock.clone())));
-    assert!(verdict.is_valid(&admitted), "a timed witness with a loser draw and a time-lock end is admitted");
-    for end in [json!({"type": "crossing", "step": step.clone()}), json!({"type": "idle-tail"}), json!({"type": "complete"})] {
-        assert!(verdict.is_valid(&with(&timed, witness(vec![step.clone()], Some(end.clone())))), "end {end} is admitted");
+    assert!(
+        verdict.is_valid(&admitted),
+        "a timed witness with a loser draw and a time-lock end is admitted"
+    );
+    for end in [
+        json!({"type": "crossing", "step": step.clone()}),
+        json!({"type": "idle-tail"}),
+        json!({"type": "complete"}),
+    ] {
+        assert!(
+            verdict.is_valid(&with(
+                &timed,
+                witness(vec![step.clone()], Some(end.clone()))
+            )),
+            "end {end} is admitted"
+        );
     }
     let mut free_point = step.clone();
     free_point["draws"][1]["choice"] = Value::Null;
-    assert!(verdict.is_valid(&with(&timed, witness(vec![free_point], Some(time_lock.clone())))), "a delay draw that drew no value has choice null");
+    assert!(
+        verdict.is_valid(&with(
+            &timed,
+            witness(vec![free_point], Some(time_lock.clone()))
+        )),
+        "a delay draw that drew no value has choice null"
+    );
     let mut rewarded = step.clone();
     rewarded["rewards"] = json!([{"name": "duration", "value": {"type": "rational", "numerator": "1", "denominator": "1", "unit": "ms"}}]);
-    assert!(verdict.is_valid(&with(&timed, witness(vec![rewarded.clone()], Some(time_lock.clone())))), "a step reward is admitted");
+    assert!(
+        verdict.is_valid(&with(
+            &timed,
+            witness(vec![rewarded.clone()], Some(time_lock.clone()))
+        )),
+        "a step reward is admitted"
+    );
 
     let untimed = published_statistical_verdict();
-    assert!(untimed["basis"].get("grid").is_none(), "the published verdict has no grid");
+    assert!(
+        untimed["basis"].get("grid").is_none(),
+        "the published verdict has no grid"
+    );
     let send = identity("Server::send");
     let untimed_step = json!({
         "transition": send, "post_state": state(1), "scheduled": send, "random": [],
         "draws": [{"choice": 0, "item": 1}], "rewards": []
     });
-    assert!(verdict.is_valid(&with(&untimed, witness(vec![untimed_step], None))), "an untimed witness with item draws and no end is admitted");
+    assert!(
+        verdict.is_valid(&with(&untimed, witness(vec![untimed_step], None))),
+        "an untimed witness with item draws and no end is admitted"
+    );
 
     let refused = |v: &Value, why: &str| assert!(!verdict.is_valid(v), "{why} is refused");
     for member in ["draws", "rewards"] {
         let mut missing = step.clone();
         missing.as_object_mut().unwrap().remove(member);
-        refused(&with(&timed, witness(vec![missing], Some(time_lock.clone()))), &format!("a step without {member}"));
+        refused(
+            &with(&timed, witness(vec![missing], Some(time_lock.clone()))),
+            &format!("a step without {member}"),
+        );
     }
     let mut both = step.clone();
     both["draws"][0]["item"] = json!(0);
-    refused(&with(&timed, witness(vec![both], Some(time_lock.clone()))), "a draw with delay and item");
+    refused(
+        &with(&timed, witness(vec![both], Some(time_lock.clone()))),
+        "a draw with delay and item",
+    );
     let mut null_item = step.clone();
     null_item["draws"] = json!([{"choice": null, "item": 0}]);
-    refused(&with(&timed, witness(vec![null_item], Some(time_lock.clone()))), "an item draw with choice null");
+    refused(
+        &with(&timed, witness(vec![null_item], Some(time_lock.clone()))),
+        "an item draw with choice null",
+    );
     let mut no_identity = step.clone();
-    no_identity["draws"][1]["delay"].as_object_mut().unwrap().remove("identity");
-    refused(&with(&timed, witness(vec![no_identity], Some(time_lock.clone()))), "a delay draw without identity");
+    no_identity["draws"][1]["delay"]
+        .as_object_mut()
+        .unwrap()
+        .remove("identity");
+    refused(
+        &with(&timed, witness(vec![no_identity], Some(time_lock.clone()))),
+        "a delay draw without identity",
+    );
     let mut nameless = rewarded.clone();
-    nameless["rewards"][0].as_object_mut().unwrap().remove("name");
-    refused(&with(&timed, witness(vec![nameless], Some(time_lock.clone()))), "a reward without name");
-    refused(&with(&timed, witness(vec![step.clone()], None)), "a witness without end under a grid");
-    refused(&with(&untimed, witness(vec![step.clone()], Some(time_lock.clone()))), "a witness with end and no grid");
-    refused(&with(&timed, witness(vec![step.clone()], Some(json!({"type": "time-lock", "state": state(2)})))), "a time-lock end without stamp");
-    refused(&with(&timed, witness(vec![step.clone()], Some(json!({"type": "crossing"})))), "a crossing end without step");
-    refused(&with(&timed, witness(vec![step.clone()], Some(json!({"type": "horizon"})))), "an unknown end type");
+    nameless["rewards"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("name");
+    refused(
+        &with(&timed, witness(vec![nameless], Some(time_lock.clone()))),
+        "a reward without name",
+    );
+    refused(
+        &with(&timed, witness(vec![step.clone()], None)),
+        "a witness without end under a grid",
+    );
+    refused(
+        &with(
+            &untimed,
+            witness(vec![step.clone()], Some(time_lock.clone())),
+        ),
+        "a witness with end and no grid",
+    );
+    refused(
+        &with(
+            &timed,
+            witness(
+                vec![step.clone()],
+                Some(json!({"type": "time-lock", "state": state(2)})),
+            ),
+        ),
+        "a time-lock end without stamp",
+    );
+    refused(
+        &with(
+            &timed,
+            witness(vec![step.clone()], Some(json!({"type": "crossing"}))),
+        ),
+        "a crossing end without step",
+    );
+    refused(
+        &with(
+            &timed,
+            witness(vec![step.clone()], Some(json!({"type": "horizon"}))),
+        ),
+        "an unknown end type",
+    );
 
     // A stutter step consumes no draw and earns no reward (a schema rule).
     let stutter = json!({"type": "stutter"});
     let stutter_step = json!({"transition": stutter, "post_state": state(1), "scheduled": stutter, "random": [], "draws": [], "rewards": []});
-    assert!(verdict.is_valid(&with(&timed, witness(vec![step.clone(), stutter_step.clone()], Some(time_lock.clone())))), "a stutter step with no draws and no rewards is admitted");
+    assert!(
+        verdict.is_valid(&with(
+            &timed,
+            witness(
+                vec![step.clone(), stutter_step.clone()],
+                Some(time_lock.clone())
+            )
+        )),
+        "a stutter step with no draws and no rewards is admitted"
+    );
     let mut drawn_stutter = stutter_step.clone();
     drawn_stutter["draws"] = json!([{"choice": 0, "item": 0}]);
-    refused(&with(&timed, witness(vec![step.clone(), drawn_stutter], Some(time_lock.clone()))), "a stutter step with a draw");
+    refused(
+        &with(
+            &timed,
+            witness(vec![step.clone(), drawn_stutter], Some(time_lock.clone())),
+        ),
+        "a stutter step with a draw",
+    );
     let mut rewarded_stutter = stutter_step;
     rewarded_stutter["rewards"] = rewarded["rewards"].clone();
-    refused(&with(&timed, witness(vec![step, rewarded_stutter], Some(time_lock.clone()))), "a stutter step with a reward");
+    refused(
+        &with(
+            &timed,
+            witness(vec![step, rewarded_stutter], Some(time_lock.clone())),
+        ),
+        "a stutter step with a reward",
+    );
 
     // Reward order, duplicates and one entry per declared reward are replay
     // checks: the schema admits a reward named twice.
     let mut twice = rewarded.clone();
     let reward = twice["rewards"][0].clone();
     twice["rewards"].as_array_mut().unwrap().push(reward);
-    assert!(verdict.is_valid(&with(&timed, witness(vec![twice], Some(time_lock)))), "a reward named twice is left to replay");
+    assert!(
+        verdict.is_valid(&with(&timed, witness(vec![twice], Some(time_lock)))),
+        "a reward named twice is left to replay"
+    );
 }
 
 /// FR-418-AC-19: a task-product certificate's unreached node and extra edge
@@ -4185,11 +5227,18 @@ fn tc_2115_scalar_zero_pair_retains_rationals_and_canonical_shape() {
     let mut certificate = vectors["base"].clone();
     certificate["components"] = vectors["cases"][0]["components"].clone();
     let bytes = jcs_canonicalize(&certificate).unwrap();
-    assert_eq!(serde_json::from_slice::<Value>(&bytes).unwrap(), certificate);
+    assert_eq!(
+        serde_json::from_slice::<Value>(&bytes).unwrap(),
+        certificate
+    );
     let pair = &certificate["components"][0]["zero_weight"];
     assert_eq!(jcs_canonicalize(pair).unwrap(),
         br#"{"bias":[{"state":"Ag","value":{"denominator":"1","numerator":"0"}}],"gain":{"denominator":"1","numerator":"0"},"policy":[{"choice":{"arguments":[],"operation":"stay-b","receiver":null,"type":"transition"},"state":"Ag"}],"value":{"denominator":"2","numerator":"1"}}"#);
-    for value in [json!("1/2"), json!(0.5), json!({"numerator": 1, "denominator": "2"})] {
+    for value in [
+        json!("1/2"),
+        json!(0.5),
+        json!({"numerator": 1, "denominator": "2"}),
+    ] {
         let mut adverse = certificate.clone();
         adverse["components"][0]["zero_weight"]["value"] = value;
         assert!(!validator.is_valid(&adverse));
@@ -4239,7 +5288,10 @@ fn tc_431_state_graph_result_instance_and_evidence_list() {
     });
     assert!(result.is_valid(&proved), "{:?}", errors(&result, &proved));
     proved["instance"] = instance;
-    assert!(!result.is_valid(&proved), "a proved entry names no instance");
+    assert!(
+        !result.is_valid(&proved),
+        "a proved entry names no instance"
+    );
 
     let evidence = definition("GraphEvidence");
     let binding = |parameter: &str| json!({"parameter": parameter, "key": key});
@@ -4252,7 +5304,11 @@ fn tc_431_state_graph_result_instance_and_evidence_list() {
         })
     };
     let listed = arm(json!([binding("v"), binding("w")]));
-    assert!(evidence.is_valid(&listed), "{:?}", errors(&evidence, &listed));
+    assert!(
+        evidence.is_valid(&listed),
+        "{:?}",
+        errors(&evidence, &listed)
+    );
     for refused in [
         json!([binding("v")]),
         json!([binding("v"), {"parameter": "w", "key": null}]),
@@ -4270,9 +5326,7 @@ fn tc_431_graph_instance_parameter_and_key_are_null_together() {
     let evidence = definition("GraphEvidence");
     let result = definition("Result");
     let key = json!({"type": "integer", "value": "1"});
-    let instance = |parameter: Value, key: Value| {
-        json!({"type": "instance", "parameter": parameter, "key": key})
-    };
+    let instance = |parameter: Value, key: Value| json!({"type": "instance", "parameter": parameter, "key": key});
     let arm = |instance: &Value| {
         json!({
             "type": "graph-evidence",
@@ -4291,16 +5345,32 @@ fn tc_431_graph_instance_parameter_and_key_are_null_together() {
             "instance": instance
         })
     };
-    for admitted in [instance(Value::Null, Value::Null), instance(json!("c"), key.clone())] {
+    for admitted in [
+        instance(Value::Null, Value::Null),
+        instance(json!("c"), key.clone()),
+    ] {
         let value = arm(&admitted);
-        assert!(evidence.is_valid(&value), "{admitted}: {:?}", errors(&evidence, &value));
+        assert!(
+            evidence.is_valid(&value),
+            "{admitted}: {:?}",
+            errors(&evidence, &value)
+        );
     }
-    for refused in [instance(json!("c"), Value::Null), instance(Value::Null, key)] {
+    for refused in [
+        instance(json!("c"), Value::Null),
+        instance(Value::Null, key),
+    ] {
         assert!(!evidence.is_valid(&arm(&refused)), "{refused}");
-        assert!(!result.is_valid(&entry(&refused)), "result entry: {refused}");
+        assert!(
+            !result.is_valid(&entry(&refused)),
+            "result entry: {refused}"
+        );
     }
     let unbound = instance(Value::Null, Value::Null);
-    assert!(!result.is_valid(&entry(&unbound)), "a result entry's key is never null");
+    assert!(
+        !result.is_valid(&entry(&unbound)),
+        "a result entry's key is never null"
+    );
 }
 
 /// FR-331-AC-71, FR-393-AC-7: a proved witnessed entry carries its evidence as
@@ -4344,5 +5414,8 @@ fn tc_431_proved_witnessed_evidence_is_an_array_of_witness_arms() {
     });
     assert!(!result.is_valid(&trap), "an array holds witness arms only");
     let inductive = entry(json!({"type": "inductive", "depth": 1}), json!([arm("1")]));
-    assert!(!result.is_valid(&inductive), "an inductive proof carries no evidence");
+    assert!(
+        !result.is_valid(&inductive),
+        "an inductive proof carries no evidence"
+    );
 }

@@ -68,13 +68,14 @@ fn published_value_limit_schemas_have_no_charge_counters() {
     let corpus: Value = value(include_str!(
         "../proposals/conformance-corpus-v1/schema.json"
     ));
-    let provider: Value = value(include_str!(
-        "../proposals/backend-provider-v1/schema.json"
-    ));
+    let provider: Value = value(include_str!("../proposals/backend-provider-v1/schema.json"));
     let expected = expected_value_limits();
 
     let corpus_limits = &corpus["$defs"]["ScalarLimits"];
-    assert_eq!(required_names(&corpus, &["$defs", "ScalarLimits"]), expected);
+    assert_eq!(
+        required_names(&corpus, &["$defs", "ScalarLimits"]),
+        expected
+    );
     assert_eq!(
         corpus_limits["properties"]
             .as_object()
@@ -101,7 +102,10 @@ fn published_value_limit_schemas_have_no_charge_counters() {
 
     for (schema, forbidden) in [
         (&corpus, ["result_units", "projection_bytes"].as_slice()),
-        (&provider, ["DiagnosticChargePoint", "DiagnosticAccountingStop"].as_slice()),
+        (
+            &provider,
+            ["DiagnosticChargePoint", "DiagnosticAccountingStop"].as_slice(),
+        ),
     ] {
         let text = schema.to_string();
         for field in forbidden {
@@ -132,23 +136,33 @@ fn frame_replay_and_package_fixtures_have_no_accounting_identity_or_rows() {
     for (fixture, contents) in [
         (
             "frame-replay-structural/packet.json",
-            include_str!("../proposals/conformance-corpus-v1/fixtures/frame-replay-structural/packet.json"),
+            include_str!(
+                "../proposals/conformance-corpus-v1/fixtures/frame-replay-structural/packet.json"
+            ),
         ),
         (
             "frame-replay-structural/duplicate-member.json",
-            include_str!("../proposals/conformance-corpus-v1/fixtures/frame-replay-structural/duplicate-member.json"),
+            include_str!(
+                "../proposals/conformance-corpus-v1/fixtures/frame-replay-structural/duplicate-member.json"
+            ),
         ),
         (
             "frame-replay-captured/reproduced/request.json",
-            include_str!("../proposals/conformance-corpus-v1/fixtures/frame-replay-captured/reproduced/request.json"),
+            include_str!(
+                "../proposals/conformance-corpus-v1/fixtures/frame-replay-captured/reproduced/request.json"
+            ),
         ),
         (
             "frame-replay-captured/permitted-sibling/request.json",
-            include_str!("../proposals/conformance-corpus-v1/fixtures/frame-replay-captured/permitted-sibling/request.json"),
+            include_str!(
+                "../proposals/conformance-corpus-v1/fixtures/frame-replay-captured/permitted-sibling/request.json"
+            ),
         ),
         (
             "frame-replay-captured/refused/request.json",
-            include_str!("../proposals/conformance-corpus-v1/fixtures/frame-replay-captured/refused/request.json"),
+            include_str!(
+                "../proposals/conformance-corpus-v1/fixtures/frame-replay-captured/refused/request.json"
+            ),
         ),
     ] {
         let document: Value = value(contents);
@@ -192,7 +206,10 @@ fn value_limit_definition_has_eight_limits_and_portable_stops() {
         "monotonic deadline",
         "counter is diagnostic only",
     ] {
-        assert!(DEFINITION.contains(required), "missing contract term {required}");
+        assert!(
+            DEFINITION.contains(required),
+            "missing contract term {required}"
+        );
     }
     for removed in [
         "filament.value.accounting/v1",
@@ -201,7 +218,10 @@ fn value_limit_definition_has_eight_limits_and_portable_stops() {
         "projection_bytes",
         "charge_point",
     ] {
-        assert!(!DEFINITION.contains(removed), "removed contract term {removed}");
+        assert!(
+            !DEFINITION.contains(removed),
+            "removed contract term {removed}"
+        );
     }
     let power_sizing = QUANTITY_VECTORS
         .lines()

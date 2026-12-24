@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 //! Case-preserving identities in the authored model fixture (FR-154).
 
-use ix_trace_rs::trace;
 use filament_specification::ACME_COLORS_DOMAIN_PACKAGE;
+use ix_trace_rs::trace;
 use serde_json::{Value, json};
 
 const SHAPES_DOCUMENT: &str =

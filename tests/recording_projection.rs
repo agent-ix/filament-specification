@@ -206,8 +206,12 @@ fn recording_projection_retains_incomplete_input_and_rejects_unattributed_invali
 }
 
 fn draft_json(root: &std::path::Path, path: &str) -> Value {
+    let shared = std::path::Path::new("../../../fixtures/inputs");
+    let contained = std::path::Path::new(path)
+        .strip_prefix(shared)
+        .unwrap_or(std::path::Path::new(path));
     assert!(
-        std::path::Path::new(path)
+        contained
             .components()
             .all(|component| matches!(component, std::path::Component::Normal(_))),
         "candidate closure path must be relative and contained: {path}"
@@ -511,7 +515,14 @@ fn recording_projection_accepts_only_the_closed_typed_evidence_refusal_shape() {
 #[trace("FR-336-AC-23")]
 fn recording_expected_value_distinguishes_original_outcomes_from_recording_projections() {
     let mut schema = parsed(SCHEMA);
-    schema["$defs"]["RecordingExpectedBranch"] = schema["$defs"]["Vector"]["allOf"][0].clone();
+    let branch = schema["$defs"]["Vector"]["allOf"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|branch| branch.to_string().contains("recording-analysis"))
+        .expect("the recording-analysis expected-value branch")
+        .clone();
+    schema["$defs"]["RecordingExpectedBranch"] = branch;
     let validator = definition_validator(&schema, "RecordingExpectedBranch");
     for category in ["refusal", "incomplete"] {
         let original = json!({"format":"filament-outcome/1","operation":"analyze",
@@ -619,7 +630,7 @@ fn prepared_recording_corpus_keeps_core_88_and_supplemental_routes_closed_and_un
         .iter()
         .map(|case| case["id"].as_str().unwrap())
         .collect::<BTreeSet<_>>();
-    assert_eq!(pending.len(), 22);
+    assert_eq!(pending.len(), 20);
     assert_eq!(pending_cases.len(), 11);
     for id in &pending {
         let case = id
@@ -838,7 +849,29 @@ fn prepared_recording_corpus_keeps_core_88_and_supplemental_routes_closed_and_un
     ] {
         for case in cases {
             let case_id = case["case_id"].as_str().unwrap();
-            assert_eq!(case["output_qualification"], "UNEXECUTED", "{case_id}");
+            if matches!(
+                case_id,
+                "V1-PROT-019-adverse"
+                    | "V1-PROT-019-positive"
+                    | "V1-PROT-021-retained-retry-labels"
+                    | "V1-PROT-021-third-distinct-attempt"
+            ) {
+                assert!(
+                    case["output_qualification"].as_str().unwrap().starts_with(
+                        "QUALIFIED-COHORT-E-EXACT-CLI-STDOUT-SOURCE-PACKAGE-BYTE-IDENTICAL"
+                    ),
+                    "{case_id}: cohort-E captured pair"
+                );
+            } else if matches!(
+                case_id,
+                "V1-PROT-020-equal-replay" | "V1-PROT-020-definitions-one-over"
+            ) {
+                // Published as qualified cohort-C pairs in complete-v1.json (#1080); this draft
+                // index keeps its pre-publication status and is not their record. The other two
+                // PROT-020 draft cases are unpublished and stay UNEXECUTED below.
+            } else {
+                assert_eq!(case["output_qualification"], "UNEXECUTED", "{case_id}");
+            }
             for route in ["source", "package"] {
                 let id = format!("{case_id}-{route}");
                 let vector = by_id[id.as_str()];
@@ -850,8 +883,12 @@ fn prepared_recording_corpus_keeps_core_88_and_supplemental_routes_closed_and_un
                 let mut listed = BTreeSet::new();
                 for file in files {
                     let path = file["path"].as_str().unwrap();
+                    let shared_inputs = Path::new("../../../fixtures/inputs").join(case_id);
+                    let contained = Path::new(path)
+                        .strip_prefix(&shared_inputs)
+                        .unwrap_or(Path::new(path));
                     assert!(
-                        Path::new(path)
+                        contained
                             .components()
                             .all(|part| matches!(part, Component::Normal(_))),
                         "{id}: contained published file {path}"
@@ -913,14 +950,29 @@ fn prepared_recording_corpus_keeps_core_88_and_supplemental_routes_closed_and_un
     let active = parsed(include_str!(
         "../proposals/conformance-corpus-v1/fixtures/complete-v1.json"
     ));
+    let published = [
+        "V1-PROT-019-adverse",
+        "V1-PROT-019-positive",
+        "V1-PROT-021-retained-retry-labels",
+        "V1-PROT-021-third-distinct-attempt",
+        "V1-PROT-020-equal-replay",
+        "V1-PROT-020-definitions-one-over",
+    ]
+    .iter()
+    .flat_map(|case| [format!("{case}-source"), format!("{case}-package")])
+    .collect::<BTreeSet<_>>();
     for capability in counts.keys() {
-        assert!(
-            active["vectors"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .all(|vector| vector["capability_id"] != *capability)
-        );
+        for vector in active["vectors"].as_array().unwrap() {
+            if vector["capability_id"] == *capability {
+                assert!(
+                    published.contains(vector["id"].as_str().unwrap()),
+                    "{capability}: only the published captured pairs are active"
+                );
+            }
+        }
+        if published.iter().any(|id| id.starts_with(capability)) {
+            continue;
+        }
         for collection in ["primary", "criteria_rollups", "consumer_rollups"] {
             assert!(
                 !active["coverage"][collection]

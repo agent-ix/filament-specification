@@ -413,7 +413,11 @@ fn linked_assembly_is_a_tool_pair_on_the_existing_protocol_capability() {
         .collect();
     assert_eq!(rows.len(), 2, "one linked assembly value and refusal");
     for (id, class, status) in [
-        ("V1-PROT-003-linked-assembly-positive", "positive", "admitted"),
+        (
+            "V1-PROT-003-linked-assembly-positive",
+            "positive",
+            "admitted",
+        ),
         ("V1-PROT-003-linked-assembly-refusal", "refusal", "refused"),
     ] {
         let row = rows.iter().find(|row| row["id"] == id).expect(id);
@@ -457,9 +461,15 @@ fn native_protocol_pairs_keep_the_complete_operation_result() {
                     .as_array()
                     .expect("obligations")
                     .iter()
-                    .filter(|entry| entry["obligation"]["kind"] == "causal-order" && entry["verdict"] == "violated")
+                    .filter(|entry| {
+                        entry["obligation"]["kind"] == "causal-order"
+                            && entry["verdict"] == "violated"
+                    })
                     .collect();
-                assert!(!ordering.is_empty(), "{capability}: a violated causal-order obligation");
+                assert!(
+                    !ordering.is_empty(),
+                    "{capability}: a violated causal-order obligation"
+                );
                 assert!(ordering.iter().all(|entry| entry["cause"] == "misordered"));
             } else if class == "refusal" {
                 assert_eq!(outcome["category"], "refusal");

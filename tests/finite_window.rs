@@ -487,11 +487,7 @@ fn tc_980_counter_cover_straddling_a_bound_is_indeterminate() {
         );
         assert!(w >= reach && complete >= reach, "{id} is established");
         let verdict = if case["cover"] == "exact" || case["cover"] == "omitted" {
-            if ack - req <= bound {
-                "true"
-            } else {
-                "false"
-            }
+            if ack - req <= bound { "true" } else { "false" }
         } else {
             let u = case["uncertainty"].as_i64().unwrap();
             let (b, a) = (cover(ack, u), cover(req, u));
