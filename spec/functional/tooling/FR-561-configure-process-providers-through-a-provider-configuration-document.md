@@ -78,8 +78,11 @@ process-plugin path that does not exist. If present, `linked_smt` SHALL be
 an object. Its required `cvc5_path` and any supplied `z3_path` SHALL be
 non-blank strings. A supplied `null` is a wrong-type value for each of
 these members. A different `format` string refuses
-`unknown_wire`/`unsupported-wire`. Each refusal exits `20` with empty
-stdout. A verb that routes no items refuses the option as unknown
+`unknown_wire`/`unsupported-wire`. Each configuration refusal exits `20`
+with empty stderr. Routed `prove` and `generate` also leave stdout empty.
+`analyze`, `monitor`, `run` and `replay` write the refusal outcome to stdout
+in the selected format, using text when no valid output mode is selected.
+A verb that routes no items refuses the option as unknown
 (FR-301-AC-3). A plugin that fails after it starts settles its items as
 FR-305 states. `linked_smt` is accepted only for `analyze`; another verb
 refuses it before any stage or process plugin starts.
@@ -89,7 +92,7 @@ refuses it before any stage or process plugin starts.
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-561-AC-1 | `prove --provider-config providers.json` whose one entry names a fixture plugin by a path relative to the document starts it, registers its manifest and routes to it only the items negotiation settles on it; `providers` `[]` runs with the linked providers only. | Test (TC-1241) |
-| FR-561-AC-2 | A missing or malformed `providers` array, an unknown top-level or entry member, an entry with no `path`, a nonexistent process-plugin path, and each malformed `linked_smt` selection refuse as Behavior states. In particular, an unknown `linked_smt` member, missing `cvc5_path`, and explicit null, wrong-type or blank values for `cvc5_path` or `z3_path` refuse `invalid-request` naming the file and member. A supplied null or other non-object `linked_smt` refuses naming `linked_smt`. A `format` of `filament.provider-config/v2` refuses `unknown_wire`/`unsupported-wire`. Each refusal exits `20` with empty stdout and starts no plugin. | Test (TC-1241) |
+| FR-561-AC-2 | A missing or malformed `providers` array, an unknown top-level or entry member, an entry with no `path`, a nonexistent process-plugin path, and each malformed `linked_smt` selection refuse as Behavior states. In particular, an unknown `linked_smt` member, missing `cvc5_path`, and explicit null, wrong-type or blank values for `cvc5_path` or `z3_path` refuse `invalid-request` naming the file and member. A supplied null or other non-object `linked_smt` refuses naming `linked_smt`. A `format` of `filament.provider-config/v2` refuses `unknown_wire`/`unsupported-wire`. Each refusal exits `20` with empty stderr and starts no plugin. `analyze`, `monitor`, `run` and `replay` write the refusal on stdout in the selected format, with text as fallback. Routed `prove` and `generate` leave stdout empty. | Test (TC-1241) |
 | FR-561-AC-3 | `parse --provider-config providers.json` refuses the option as unknown, exit `20`. | Test (TC-1241) |
 | FR-561-AC-4 | `analyze --provider-config providers.json` resolves relative `linked_smt.cvc5_path` and `linked_smt.z3_path` against the document directory and passes the checked request to the linked SMT provider through the normal FR-331 envelope. Omitting `linked_smt` preserves prior linked-provider selection; omitting optional `z3_path` lets configured cvc5 settle with FR-349's absent-cross-check warning. Limits continue to come from caller options. A configured but absent executable reaches the supported item's FR-331 probe outcome. | Test (TC-1241) |
 | FR-561-AC-5 | `prove`, `monitor`, `run`, `replay` and `generate` preserve their existing `providers[]` behavior and do not use `linked_smt`; `linked_smt` on these verbs refuses before any stage or plugin starts. | Test (TC-1241) |
