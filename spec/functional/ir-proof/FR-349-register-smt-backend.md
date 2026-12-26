@@ -96,10 +96,12 @@ entry carries no `diagnostic`, and no accounting warning carries a verdict.
 When Z3 is not configured in the SMT descriptor, no cross-check
 runs: cvc5's verdict settles the claim on its own, and the settlement carries
 a warning naming the absent cross-check; this is a warned outcome, never a
-hold on cvc5's settlement. A configured Z3 whose tool probe finds it
-missing, errors or exceeds its limit is the same warned absent
-cross-check: cvc5's verdict settles the claim, and the item never records the
-FR-290 tool-absence result `unsupported` on Z3's account. Counterexamples and witnesses retain the FR-036
+hold on cvc5's settlement. Failed admission at either bounded Z3 probe
+also gives the warned absent-cross-check outcome. If the admitted Z3
+executable is lost after both probes pass, its attempted cross-check counts
+as inconclusive in the table. FR-331's shared cancellation and timeout
+causes take precedence during either solver's probe or execution.
+Counterexamples and witnesses retain the FR-036
 original source spans and replay through the FSL complete-V1 executor per AD-010
 (FR-197, AD-016 arrow 7). A
 claim whose required capability kind no registered backend advertises settles
