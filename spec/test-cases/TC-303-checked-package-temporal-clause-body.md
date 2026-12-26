@@ -82,6 +82,18 @@ Encode as V2 packages:
 18. FR-370-AC-22: FSpec FR-640-AC-8's package as emitted; the same with `P95`'s `measure` `from` referencing `Avail`'s formula node; and with `Avail`'s `event` `formula` referencing a `temporal`/`fairness` node.
 19. FR-370-AC-24: under `filament.temporal.timed/v1`, each of `eventually`, `always`, `until`, `release`, `once`, `historically`, `since` and `triggered` with timed lower-bounded intervals, using both a closed and an open lower end and `upper: null`, `upper_end: open`; an otherwise matching timed member with `upper_end: closed`; and both lower-end variants of the timed lower-bounded form under each excluded profile: infinite-trace and the three bounded profiles identified in step 6.
 
+20. FR-370-AC-25: emit TC-238's exact capture-free `on origin` Record root
+    `always holds(p)` with its selected event-position profile and the
+    occurrence-bound event-position authority in `temporal_bindings`. Read
+    that strict package with the existing `always` application and
+    `{kind: "temporal_interval", interval: null}`. Independently change
+    activation to `on each`, add a capture, move the bare operator below the
+    root, replace it with bare `eventually`, or select a non-Record subject.
+    Keep the exact shape for separate variants with a missing clock binding
+    and a wrong-kind configured authority bound to that occurrence and role.
+    With conforming bindings, exercise a fixed-sample bare profile mutation
+    and separate legal infinite-trace and timed bare positives.
+
 ## Expected Results
 
 1. Both are admitted: each body is a `filament.op.temporal.clause` application
@@ -115,7 +127,8 @@ Encode as V2 packages:
    `[0,3]` and timed `[2,*]` or `(q,*)` with `upper: null` and
    `upper_end: open`, and refuses integer `[0,3]` and integer `[2,*]` as
    `invalid_package`/`operation-member-mismatch` there. Each of the three
-   bounded profiles admits only integer `[0,3]`, and refuses `null`, integer
+   bounded profiles admits only integer `[0,3]` in this general interval
+   matrix, outside the exact event-position root in step 20, and refuses `null`, integer
    `[2,*]`, and both lower-end variants of the timed `[q,*]` form as
    `invalid_package`/`operation-member-mismatch` at the temporal operator
    application. A timed `[q,*]` or `(q,*)` with `upper_end: closed` refuses
@@ -158,3 +171,11 @@ Encode as V2 packages:
 17. The clause whose bounds name the domain package's `ms` node is admitted, its clause node's `node_id.package` being `acme/orders`, and the package holds one node with path `["scalar_type", "unit", "ix://acme/rpc/unit/ms"]`; the clause with `upper` in `s` refuses `ill_typed`/`unit-mismatch` at `upper`'s value (FR-370-AC-20).
 18. The emitted package is admitted by the temporal step; each of the two other packages refuses `ill_typed`/`operator-ineligible` at the claim node (FR-370-AC-22).
 19. Every operator in the timed-profile open-ended set is admitted with both lower-end variants and `upper: null`, `upper_end: open`; the corresponding closed `upper_end` form refuses `invalid_package`/`invalid-value` at `/semantic_graph/nodes/{n}/body/operation/member/interval/upper`; both lower-end variants of the timed open-ended form refuse `invalid_package`/`operation-member-mismatch` at the temporal operator application under infinite-trace and each of the three bounded profiles listed in step 6 (FR-370-AC-24).
+20. The strict package admits the exact event-position root and preserves
+    its operator identity and null interval. With valid event-position
+    bindings, each independent activation, capture, nesting, operator and
+    subject mutation refuses at the applicable contextual package check.
+    Missing and wrong-kind configured authority variants retain their
+    existing typed binding refusals before contextual admission. The
+    fixed-sample bare mutation refuses, and the independently well-bound
+    infinite-trace and timed bare positives admit (FR-370-AC-25).

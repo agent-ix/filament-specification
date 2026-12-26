@@ -75,15 +75,21 @@ continues to refuse every other unbounded form.
 
 For this exact event-position root, let the admitted observations be
 `r[0] ... r[n-1]`, in the authority's order, and let `p(r[i])` be its checked
-predicate value. For a nonempty closed trace, the truth is `true` exactly when
-every `p(r[i])` is true; otherwise it is `false`. The open-prefix result is
-`false` as soon as an admitted position has a false predicate, and is
-`pending` while all admitted positions are true (including an empty prefix).
-At each actual position `i` where `p(r[i])` is false, the online monitor
-reports a breach at absolute position `i`. Closure contributes no synthetic
-position and therefore no additional breach. An input refused before
-admission consumes no position and cannot create a breach. This fold applies
-only to the exact root above; explicit-window operators and every other
+predicate value. A false predicate settles the root false at origin with the
+first false operand and its actual position as evidence. An online monitor
+reports every actual false at its absolute position, without replacing the
+first result. A reading refused before admission consumes no position and
+produces no breach. If predicate evaluation returns a typed refusal or stop
+before a decisive false, preserve that result and its evidence. A decisive
+false retains precedence over later input or closure.
+
+A prefix whose admitted predicates are all true stays pending while open,
+including an empty open prefix. It settles true only for a nonempty closed
+trace with authenticated completeness covering the admitted prefix from
+origin or through an equivalent admitted carry. Incomplete closure without
+a decisive false retains its typed incomplete or refused disposition. Empty
+closed input retains its existing refusal. Closure contributes no synthetic
+position, evaluation or breach. Explicit-window operators and every other
 false-extension formula retain their existing closure semantics.
 
 When the infinite-trace profile governs a refinement declaration

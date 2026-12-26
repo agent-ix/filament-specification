@@ -1510,11 +1510,10 @@ not to an implicit decimal interval conversion.
 
 ### Unbounded temporal operator grammar edition (infinite-trace)
 
-The refusal above governs the bracketed `interval` production. Under an
-explicitly selected `filament.temporal.infinite-trace/v1` profile
-([FR-090](../../spec/functional/temporal/FR-090-select-temporal-profile-and-clock.md),
-[FR-250](../../spec/objects/temporal/FR-250-temporal-semantic-profile.md)),
-this edition makes the interval optional on every interval-capable operator:
+This edition recognizes an optional interval on the operators below.
+[FR-090](../../spec/functional/temporal/FR-090-select-temporal-profile-and-clock.md)
+and [FR-250](../../spec/objects/temporal/FR-250-temporal-semantic-profile.md)
+govern profile admission.
 
 ```ebnf
 temporal-unary-unbounded = 'not', temporal-unary-unbounded
@@ -1528,13 +1527,17 @@ temporal-relation-unbounded = temporal-unary-unbounded,
 
 These productions reuse the existing reserved keywords. An operator written
 with an interval is an interval operator and one written without is an
-unbounded operator; the two nest in any order, so
+unbounded operator; the two nest in any order under infinite-trace, so
 `always (holds(fail) implies eventually always[0,10] holds(healthy))` is one
 admitted formula
 ([FR-367](../../spec/functional/temporal/FR-367-evaluate-interval-operators-under-infinite-trace.md)).
-A package that does not select `filament.temporal.infinite-trace/v1` receives
-`unsupported_construct` for an operator written without an interval. Selecting the profile
-admits them without reinterpreting the bracketed form, per the edition rule in
+A package that selects event-position false-extension additionally admits only
+the capture-free on-origin Record root `always holds(p)` with a configured
+event-position authority. Every other interval-less form under event-position, and every
+interval-less form under fixed-sample or timestamped-event, receives
+`unsupported_construct`. Selecting infinite-trace admits the forms above
+with the bracketed form retaining its meaning. Timed forms follow FR-766.
+See the edition rule in
 [AD-003](../../spec/assurance/AD-003-native-filament-language-charter.md).
 [AD-012](../../spec/assurance/AD-012-unbounded-temporal-operator-grammar.md)
 accepts this edition; [FR-048](../../spec/functional/foundation/FR-048-bind-native-temporal-syntax.md)

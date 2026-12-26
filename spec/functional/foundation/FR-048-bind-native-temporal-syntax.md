@@ -56,18 +56,19 @@ report the unsupported mapping against the retained native subject.
 
 The frontend SHALL parse the unbounded temporal operator grammar edition
 (no interval bound) defined by [the shared grammar](../../../proposals/filament-v1/shared-grammar.md#unbounded-temporal-operator-grammar-edition-infinite-trace)
-and accepted by [AD-012](../../assurance/AD-012-unbounded-temporal-operator-grammar.md)
-only where the clause selects `filament.temporal.infinite-trace/v1`. Under any
-other selected profile the same recognized form receives `unsupported_construct`
-at its exact construct span, owning declaration and selected profile, as AD-003's
-required diagnostic dispositions state for a recognized form prohibited by the
-selected profile. The event-position false-extension profile additionally
-provisionally recognizes only the exact capture-free `on origin` Record root
-`always holds(p)` specified by FR-090. Recognition of the form does not supply
+and accepted by [AD-012](../../assurance/AD-012-unbounded-temporal-operator-grammar.md).
+Profile admission SHALL admit those forms under
+`filament.temporal.infinite-trace/v1` and apply FR-766's separate timed rules.
+Under event-position false-extension, source checking provisionally admits
+only the exact capture-free `on origin` Record root
+`always holds(p)` specified by FR-090 with its resolved clock role.
+Recognition of the form does not supply
 or infer the authority: before evaluation or emission, the clause's clock role
 must be selected and bound to its authoritative event-position sequence. The
 exception does not admit nested or other bare operators, a capture, or an
-explicit interval.
+explicit interval. Where the selected profile excludes a recognized form, the
+frontend SHALL report `unsupported_construct` at the exact construct span
+with the owning declaration and selected profile, per AD-003.
 
 Where the clause selects the infinite-trace profile, the frontend SHALL also
 parse the bracketed interval form `[a,b]` and the lower-bounded form `[a,*]`
@@ -76,9 +77,9 @@ on every interval-capable operator, nested with the interval-less form
 the clause's fairness constraints
 ([FR-362](../temporal/FR-362-apply-fairness-constraints.md)) and a model's
 `terminal` declaration ([FR-366](../temporal/FR-366-check-deadlock-freedom.md)).
-Under any other selected profile the lower-bounded form `[a,*]` receives
+Under the three bounded profiles the integer lower-bounded form `[a,*]` receives
 `unsupported_construct` at its exact construct span, owning declaration and
-selected profile, as the interval-less form does.
+selected profile. Timed intervals follow FR-766.
 
 ## Acceptance Criteria
 
