@@ -33,11 +33,12 @@ authority. Other profiles and forms retain their profile refusals.
    timestamped-event. Keep the bare operator matrix outside the exact
    event-position exception. Include the mixed formulas
    `always (holds(fail) implies eventually always[0,10] holds(healthy))`
-   and `once[1,1] holds(p) since holds(q)`. For a profile-only mutation, change
-   an accepted infinite-trace `eventually holds(p)` Record clause to
-   event-position while keeping the configured event-position clock and the
-   clause body. Exercise a valid bare timed root with its timed binding under
-   FR-766 as a separate positive.
+   and `once[1,1] holds(p) since holds(q)`. At S3 source checking only,
+   compare an infinite-trace Record clause with `eventually holds(p)`
+   against the same clause selecting event-position false-extension. Use
+   the same clause body and canonical clock role spelling in both inputs.
+   Supply no configured clock to either S3 input. Exercise a valid bare
+   timed root with its timed binding under FR-766 as a separate positive.
 2. Check the capture-free `on origin` Record root `always holds(p)` under
    event-position with its configured event-position authority. Independently
    change the activation to `on each`, introduce a capture, nest an operator,
@@ -61,9 +62,10 @@ authority. Other profiles and forms retain their profile refusals.
    and refuse ineligible bare and lower-bounded forms with
    `unsupported_construct` at the construct span, naming the declaration
    and selected profile (FR-048-AC-9, FR-048-AC-10, FR-090-AC-7,
-   FR-367-AC-1, FR-367-AC-7, FR-250-AC-6). The profile-only
-   `eventually` mutation is refused. The independently well-bound timed
-   positive is admitted under FR-766.
+   FR-367-AC-1, FR-367-AC-7, FR-250-AC-6). At S3 the infinite-trace
+   `eventually holds(p)` clause is admitted and the event-position mutation
+   receives the located `unsupported_construct` profile refusal. The
+   independently well-bound timed positive is admitted under FR-766.
 2. The exact root passes source shape checking and emits a strict package
    with the existing `temporal_interval` member and `interval: null`. The
    activation, capture, nesting, operator and subject mutations refuse at
