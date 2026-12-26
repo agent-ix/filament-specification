@@ -636,7 +636,7 @@ hash of the build inputs is carried; name and version identify the code.
 - A backend **fronts an external tool** when any result it gives depends on
   an executable that is not part of the producer's build: a tool binary the
   backend runs, such as an SMT solver binary, or a process provider's own
-  executable. Outside the linked Kani and Verus routes below, its `name`
+  executable. Outside the linked Kani, SMT and Verus routes below, its `name`
   is the executable the backend invokes and its `version` the version
   that executable reports. A process provider whose
   engine is its own code and that runs no other executable names its own
@@ -663,6 +663,20 @@ hash of the build inputs is carried; name and version identify the code.
   version in the producer's build, the same descriptor identity rule as
   linked Kani. Building the descriptor does not probe the selected Verus
   executable; its actual version remains run evidence.
+- The linked `smt` backend selects cvc5 and its optional Z3 cross-check from
+  the caller-named FR-561 provider-configuration document. Its descriptor
+  SHALL name `filament-contract-codegen` and its package version in the
+  producer's build, using the same linked-adapter identity rule as Kani and
+  Verus. The descriptor carries its declared `obligation_forms` and exact
+  FR-290 capability and mode pairs even when a configured solver is absent.
+  Registration does not probe either executable. After a checked item is
+  negotiated to the linked SMT backend, the adapter probes the selected cvc5
+  path under the bounded probe policy below. A failed cvc5 probe settles that
+  supported item `unsupported` with
+  `unsupported_projection`/`tool-unavailable`, preserving its `supported`
+  disposition. A missing, failing or unlisted optional Z3 probe emits the
+  FR-349 absent-cross-check warning and cvc5 may settle the item. Z3 is part of
+  the one SMT descriptor and is never a candidate backend.
 
 Neither linked Kani nor linked Verus reuses a result from another request.
 Each admissible supported run that reaches execution obtains a fresh tool
@@ -678,7 +692,8 @@ does not replay the implementation a second time. For external plugin and
 FSL-internal SMT routes, FSL FR-968's replay rule remains in force.
 
 The product SHALL maintain the finite list of exact versions it has tested
-for each of Kani and Verus. After routing and generation, each adapter SHALL
+for Kani, Verus and the linked SMT executables. After routing and generation,
+each adapter SHALL
 probe the selected executable at its admitted entry point in a bounded
 selection probe and query the same entry point independently in a bounded
 final pre-run probe. Both observations SHALL agree exactly with each other
@@ -2121,6 +2136,7 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-98 | A linked Kani bound-code invariant request admits an optional exact checked state-constraint occurrence for preservation only; its initial-state obligation remains unconditional. Its proved and certification-withheld forms preserve that occurrence as one distinct state-constraint scope entry in JSON and display it as a pre-state condition for preservation in text. With no selection the scope omits the entry. The schema refuses malformed selector and entry shapes, duplicate constraint entries and constraint scope on entries outside Kani `operation-contract`; the reader also refuses a claim form other than invariant. The reader refuses a missing, extra or wrong occurrence in scope and a selector whose route, claim form, clause kind, execution point or checked binding fails admission. | Test (TC-431 BP-91, BP-92; TC-218) |
 | FR-331-AC-99 | Admitting the same evaluation-stop, unwind, bound-site or replay record under its linked origin succeeds, while placing it on an inapplicable item or a same-label process origin refuses at the offending cause or member. With zero successful goal checks, an attributable failed goal proceeds to replay, a reached evaluation stop keeps its exact typed payload and checked location, and an otherwise clean cover-only report settles vacuity. In a two-operation fold a later reproduced violation or decisive stop settles the item despite earlier vacuity. The evaluation stop remains distinct from process exhaustion and undefinedness. | Test |
 | FR-331-AC-100 | Linked operation replay uses a canonical body with a separate transcript artifact. Attempted native calls retain replay trust on refutation, parity and non-return. A same-label process origin refuses the trust member on identical result bytes. Proof, no-call replay and pre-call refusal omit trust. A source capture refusal preserves its pre-call phase and variant with no witness, and an exited-without-record variant retains its available exit code. Tool accounting appears only after proof launch. Settling dispositions carry neither generated artifacts nor result-only accounting. | Test |
+| FR-331-AC-101 | When caller configuration selects linked SMT, its descriptor uses `tool: {name: filament-contract-codegen, version: <producer package version>}` and retains its exact FR-290 capability/mode pairs and declared `obligation_forms` when the configured cvc5 path is absent. This linked descriptor origin admits the ordinary FR-290 `unsupported`/`tool-unavailable` result after a supported disposition. It refuses a descriptor that names the cvc5 or Z3 executable as the backend identity or registers Z3 as a candidate. A missing, unlisted, changing or failed optional Z3 probe keeps cvc5's settlement eligible and yields the FR-349 absent-cross-check warning. | Test (TC-266) |
 
 ## Dependencies
 

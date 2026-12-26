@@ -116,8 +116,9 @@ in the default build:
 
 - `version` also reports the build inventory ([FR-560](FR-560-discover-the-build-inventory-through-version.md)).
 - `analyze`, `prove`, `monitor`, `replay` and `generate` take
-  `--provider-config <file>`, the process providers to start
-  ([FR-561](FR-561-configure-process-providers-through-a-provider-configuration-document.md)).
+  `--provider-config <file>` to name process providers. `analyze` may also
+  select the linked SMT provider in that document under
+  [FR-561](FR-561-configure-process-providers-through-a-provider-configuration-document.md).
 - Provider-routing invocations take `--provider-limit <name>=<value>`, the
   one run-wide provider limit set of FR-777. This includes `generate`; the
   option is not a member of the request or provider-configuration document.

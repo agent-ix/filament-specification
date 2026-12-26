@@ -40,6 +40,7 @@ result and artifact accounting with the criterion.
 | SMT-05 | Configure Z3 in the SMT descriptor, then remove its tool from `PATH` before a claim within cvc5's advertised subset | cvc5's verdict settles the claim, with a warning naming the absent cross-check; the item's result is never `unsupported` on Z3's account |
 | SMT-06 | Give a cvc5 `proved` whose certificate the core's certificate check rejects, with Z3 `proved`, `refuted` and `inconclusive` (FR-349-AC-7) | Each settles `inconclusive`, `certificate-rejected{rule, at}` with the check's rule and locus, never `cross-check-disagreement`; the result carries no `cross_check`, and neither the result entry nor its accounting record holds Z3's verdict |
 | SMT-07 | Give a cvc5 `incomplete`, `failed` (a failed tool run included), `unsupported` and `declined` result, each with Z3 `proved`, `refuted` and `inconclusive` (FR-349-AC-8) | Each keeps cvc5's settlement, with no `cross_check` and no refusal |
+| SMT-08 | Configure linked SMT with a cvc5 path that is absent, while retaining its published descriptor; then configure an absent, unlisted, changing or failed optional Z3 executable | The descriptor keeps the Codegen linked-adapter identity, advertised kind/mode pairs and declared obligation forms when cvc5 is absent; an admitted cvc5 item settles `unsupported`/`tool-unavailable` with disposition `supported`. Z3 is not a candidate, and its absent probe emits the FR-349 warning while cvc5 remains eligible to settle |
 
 ## Expected Results
 
