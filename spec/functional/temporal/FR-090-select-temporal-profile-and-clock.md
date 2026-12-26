@@ -63,8 +63,34 @@ interval `[a,*]`, nested in any order
 ([FR-367](FR-367-evaluate-interval-operators-under-infinite-trace.md)). FR-161
 defines the checked infinite-trace subject and its sound-provider result
 vocabulary; FR-048 and AD-012 define the unbounded temporal operator grammar
-it admits. The event-position false-extension, fixed-sample and
-timestamped-event profiles admit no unbounded operator.
+it admits. The event-position false-extension profile has one bounded
+exception: for a trace subject whose selected clock role is bound to an
+authoritative event-position sequence, the capture-free `on origin` record
+clause whose complete formula is bare `always holds(p)` is admitted. Here
+`p` is the typed Boolean predicate over the current record. This exact root
+form uses the profile's false-extension meaning over admitted positions; it
+does not admit other unbounded operators or nested forms. Fixed-sample and
+timestamped-event profiles admit no unbounded operator, and event-position
+continues to refuse every other unbounded form.
+
+For this exact event-position root, let the admitted observations be
+`r[0] ... r[n-1]`, in the authority's order, and let `p(r[i])` be its checked
+predicate value. A false predicate settles the root false at origin with the
+first false operand and its actual position as evidence. An online monitor
+reports every actual false at its absolute position, without replacing the
+first result. A reading refused before admission consumes no position and
+produces no breach. If predicate evaluation returns a typed refusal or stop
+before a decisive false, preserve that result and its evidence. A decisive
+false retains precedence over later input or closure.
+
+A prefix whose admitted predicates are all true stays pending while open,
+including an empty open prefix. It settles true only for a nonempty closed
+trace with authenticated completeness covering the admitted prefix from
+origin or through an equivalent admitted carry. Incomplete closure without
+a decisive false retains its typed incomplete or refused disposition. Empty
+closed input retains its existing refusal. Closure contributes no synthetic
+position, evaluation or breach. Explicit-window operators and every other
+false-extension formula retain their existing closure semantics.
 
 When the infinite-trace profile governs a refinement declaration
 ([FR-375](../analysis/FR-375-declare-model-refinement.md)), it requires
@@ -151,7 +177,7 @@ definition identity; old profile bytes and results remain historical subjects.
 | FR-090-AC-3 | Changing a sample period, epoch, timestamp unit, sequence authority or closed-boundary rule changes the binding identity and cannot reuse an earlier result. | Test (TC-113) |
 | FR-090-AC-4 | Equal timestamps without an admitted causal/sequence order refuse `until`, `release`, `since` and `triggered`; ingestion order is not substituted. | Test (TC-113) |
 | FR-090-AC-5 | Historical profile definitions remain unchanged and a backend capability request cannot silently select a different executable profile. | Test (TC-117) |
-| FR-090-AC-7 | Selecting `filament.temporal.infinite-trace/v1` or `filament.temporal.timed/v1` admits the unbounded temporal operator grammar edition, and `filament.temporal.infinite-trace/v1` also admits interval operators nested with unbounded ones; selecting the event-position false-extension, fixed-sample or timestamped-event profile admits no unbounded operator. | Test (TC-238, TC-368) |
+| FR-090-AC-7 | Selecting `filament.temporal.infinite-trace/v1` or `filament.temporal.timed/v1` admits the unbounded temporal operator grammar edition, and `filament.temporal.infinite-trace/v1` also admits interval operators nested with unbounded ones; event-position false-extension admits only its exact capture-free on-origin Record root `always holds(p)` exception, while refusing every other unbounded operator; fixed-sample and timestamped-event admit no unbounded operator. | Test (TC-238, TC-368) |
 | FR-090-AC-8 | Over a model subject, a clause under the event-position false-extension or infinite-trace profile binds its clock role to the subject's step sequence with one tick per step, and a clause under the fixed-sample or timestamped-event profile settles `unsupported`. | Test (TC-290) |
 | FR-090-AC-9 | Selecting `filament.temporal.timed/v1` reads intervals as exact rational time bounds with open or closed ends between time-stamped positions; the same numeric interval under the timed profile and under a step-counting profile retains two distinct meanings. | Test (TC-368) |
 | FR-090-AC-10 | A refinement governed by `filament.temporal.infinite-trace/v1` admits `mod` and `Reference` comparison in its rows under the layers the profile requires, whatever the unit's other declarations select, and a Boolean field row `ready = protocol Fill` naming a protocol declared in the unit refuses `unsupported_construct`/`expression-form` at the `protocol` token naming `filament.protocol.complete/v1`, the layer that admits the form and that the rows' layer set lacks; a plain temporal clause under the profile, outside any refinement, does not newly require `filament.value.complete/v1` and is admitted in a unit that selects no value layer. | Test (TC-310) |
