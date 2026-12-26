@@ -102,6 +102,18 @@ A literal of another kind is `refused { code: ill_typed, cause: type-mismatch }`
 A present bound is checked by construction at run time, not by type checking;
 an absent bound admits every constructed count.
 
+When a collection literal spelling `set`, `bag` or `orderedSet` is also the
+name of a value binding visible at the expression, and the bracketed form can
+be checked both as that binding's postfix index and as a collection literal
+against the position's expected type, the expression is ambiguous. The checker
+SHALL refuse it as `ill_typed` with cause `ambiguous-literal`; neither the
+expected type nor parser alternative order selects one interpretation. This
+rule applies to the complete `set[...]`, `bag[...]` and `orderedSet[...]`
+spellings, including an index whose result type is itself a collection. If
+only one interpretation is well-typed, that interpretation applies. A
+collection literal with no visible value binding of the same spelling keeps
+the unique-expected-type rule above.
+
 ## Element admission and canonical keys
 
 Uniqueness and multiplicity in a `Set`, `Bag` and `OrderedSet` are decided by
@@ -493,6 +505,11 @@ incomplete at the first unavailable occurrence met, with the cause of FR-145
 | FR-144-AC-33 | A parameter `m: Map<Text[0, 8; nfc], Int[0, 9]>[0, 4]` and a record field of type `Map<Int[0, 3], Boolean>` are admitted; `m[k]` under `contains(m, k)` is typed `Int[0, 9]` and is the value at `k`, `m[k]` without that fact is `undefined_expression`/`unproved-presence` at `k`, `size(m)` is the entry count and `contains(m, k)` tests keys only; `Map<Cfg, Integer>` over `record Cfg { a: Boolean; }`, `Map<Option<Integer>, Integer>` and `Map<M::Ratio, Integer>`, where `M` selects a domain package whose value type `Ratio` has `scalar` `rational` and no `constraints` (FR-154-AC-42's unbounded `Rational`, the native key that has no row in the canonical-key table), are `ill_typed`/`operator-ineligible` at the key type, while `Map<Rational[0, 1; 1, 12], Integer>` is admitted with the bounded `Rational[..]` row's key; `Map<Integer, Integer>[0, 2]` and `Map<Integer, Integer>` are different types; a `Set<Map<Integer, Boolean>>` orders its members by the `Map<K, V>` canonical-key row. | Test (TC-1321) |
 | FR-144-AC-34 | Under direct kernel evaluation with no linking proof, `s[-1]`, `s[3]`, `o[2]` and `m[0]` are `undefined` with reason `no-element` after both operands complete and expose no value; none is refused, a default, wrapped or clamped, and valid indices return the element at that position. | Test (TC-1927) |
 | FR-144-AC-35 | In an expected `Map<Integer, Integer>` context, `map[1 -> 2, 3 -> 4]` checks as a map containing both pairs, `map[]` checks as the empty map, and `map[1 -> 2, 1 -> 3]` refuses `duplicate-member` at the second occurrence of key `1`; each key and value is checked against the expected key and value types. | Test (TC-189) |
+| FR-144-AC-36 | With a visible binding `set: Sequence<Set<Integer>>`, `set[0]` in a context expecting `Set<Integer>` refuses `ill_typed`/`ambiguous-literal` because both the index and set-literal interpretations type-check. | Test (TC-1320) |
+| FR-144-AC-37 | With a visible binding `bag: Sequence<Bag<Integer>>`, `bag[0]` in a context expecting `Bag<Integer>` refuses `ill_typed`/`ambiguous-literal` because both the index and bag-literal interpretations type-check. | Test (TC-1320) |
+| FR-144-AC-38 | With a visible binding `orderedSet: Sequence<OrderedSet<Integer>>`, `orderedSet[0]` in a context expecting `OrderedSet<Integer>` refuses `ill_typed`/`ambiguous-literal` because both the index and ordered-set-literal interpretations type-check. | Test (TC-1320) |
+| FR-144-AC-39 | The literals `set[1]`, `bag[1]` and `orderedSet[1]` with no same-spelled visible value binding are admitted against expected `Set<Integer>`, `Bag<Integer>` and `OrderedSet<Integer>` types respectively. | Test (TC-189) |
+| FR-144-AC-40 | With the visible binding `set: Sequence<Integer>` and expected type `Integer`, `set[0]` resolves as the index because the literal interpretation is not well-typed in that position. | Test (TC-1320) |
 
 ## Dependencies
 
