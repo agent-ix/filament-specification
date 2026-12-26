@@ -31,6 +31,8 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-380
     type: references
+  - target: ix://agent-ix/filament-specification/FR-114
+    type: references
 ---
 
 # FR-364: Carry and replay a temporal counterexample
@@ -85,6 +87,7 @@ this table does not list refuses before replay.
 | `kind` | `"formula"` for a refutation of an authored clause on which the evaluator returns false; `"deadlock"` for a refutation of the deadlock-freedom item (model arm only); `"time-lock"` for a refutation of the time-lock-freedom item ([FR-417](FR-417-settle-time-lock-freedom.md), model arm only); or the undefined-evaluation envelope below |
 | `initial_state` | model arm: the zero-based index of the behaviour's initial state in the subject's ordered list of initial states ([FR-181](../runtime/FR-181-simulate-finite-executions.md) orders distinct initial states by ascending unsigned-lexicographic state-key bytes); observed arm: `null` |
 | `prefix` | the ordered steps of the prefix |
+| `omitted_prefix` | only in the observed-arm evidence of an incremental monitor, when the finite retained `prefix` omits one or more leading steps of the prefix that report would otherwise cite. The count of omitted steps is a nonzero canonical unsigned 64-bit decimal string. See “Windowed monitor evidence.” |
 | `loop` | the ordered steps of the loop; empty for a finite prefix |
 | `queue_growth` | present only for a task-automaton deadline-miss counterexample whose divergent continuation has an unbounded live queue; the inductive witness below; absent for every other counterexample and mutually exclusive with a nonempty `loop` |
 | `over_binding` | model arm: the reference of the object the clause's `over` parameter is bound to; `null` for `kind: deadlock` or a clause with no `over` parameter; observed arm: `null` |
@@ -421,16 +424,49 @@ An engine whose evaluation point is not one position names it with the same
 keys in their plural forms (`positions`, `state_keys`), and its own
 requirement states which keys its `where` carries.
 
-A counterexample travels as an
+A replayable provider counterexample travels as an
 [FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md)
 `counterexamples` entry whose identity binds the item's subject or supplied
 trace. Every engine returns this one type. An engine reads each step from its
 own encoding and names the initial state by index, so its counterexample
 replays with no engine present.
 
+### Windowed monitor evidence
+
+When the identity window of
+[FR-114](../observation/FR-114-assess-replay-and-incremental-consistently.md)
+has removed steps that would otherwise appear at the start of an incremental
+monitor report's finite observed prefix, the monitor SHALL emit the retained suffix
+as `prefix` with `omitted_prefix` equal to the actual number of removed leading
+steps. For a later formula breach the otherwise complete prefix starts at the
+breach position. Count omissions from that start rather than from the beginning
+of the stream. A window boundary at or before the start of the otherwise complete
+prefix SHALL produce no `omitted_prefix`. The retained suffix can be empty when
+all steps of the required prefix have expired. The reported `trace_position`,
+an undefined evaluation's `where.position`, and retained sample position indices
+SHALL keep their absolute positions in the original trace. A report SHALL neither
+renumber its positions nor replace an omitted observation with a fabricated one.
+
+Only an incremental monitor's observed evidence with `loop: []` admits this
+member. Its spelling is `[1-9][0-9]*` within the unsigned 64-bit range, with no
+sign, whitespace, leading zero, zero, JSON number or null. Full batch evidence,
+model evidence and the FR-331 provider envelope SHALL refuse the member as
+`malformed_wire` at `/omitted_prefix`. The provider's closed
+[schema](../../../proposals/backend-provider-v1/schema.json) covers provider
+evidence and excludes the incremental monitor extension.
+
+Windowed evidence reports the monitor's observed breach but supplies an incomplete
+prefix for independent replay. When the replay entry point receives well-formed
+observed monitor evidence carrying `omitted_prefix`, it SHALL refuse before
+admitting observations or replaying any step, with
+`invalid_runtime_input`/`invalid-value` at `/omitted_prefix` identifying the
+incomplete prefix. The replay result SHALL carry no reproduced witness or
+refuted settlement. A malformed member SHALL refuse during wire validation.
+
 ### Replay
 
-The replayer SHALL, in this order:
+After wire validation and the windowed monitor evidence refusal above, the
+replayer SHALL, in this order:
 
 1. Re-admit the checked package. Model arm: re-admit the subject's initial
    states and universes, and select initial state `initial_state`. Observed
@@ -594,7 +630,7 @@ counterexamples an engine returned.
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-364-AC-1 | A liveness refutation is a lasso with a non-empty loop, a safety refutation a finite prefix with an empty `loop`, a terminated behaviour's refutation a lasso whose loop is the one terminal stutter step, and a deadlock refutation a finite prefix ending at the deadlocked state with `kind: deadlock`. | Test (TC-295, TC-297) |
-| FR-364-AC-2 | A counterexample carries exactly the members `trace`, `kind`, `initial_state`, `prefix`, `loop`, `over_binding`, `fairness`, `interval` and `trace_position`, plus the required `final_delay` of a `time-lock` counterexample, `refinement_failure` of a refinement item, or `queue_growth` of an unbounded task-miss continuation; `interval` is `null`; each model-arm step carries its FR-181 transition identity, the terminal-stutter identity or the closure-stutter identity, and its post-state key; each observed-arm step carries its document position; each fairness member carries its kind, operation and granularity. A missing, extra or mistyped member, or an arm or kind the wire-form table does not list, refuses before replay. | Test |
+| FR-364-AC-2 | Replayable counterexamples carry exactly the members `trace`, `kind`, `initial_state`, `prefix`, `loop`, `over_binding`, `fairness`, `interval` and `trace_position`, plus the required `final_delay` of a `time-lock` counterexample, `refinement_failure` of a refinement item, or `queue_growth` of an unbounded task-miss continuation; `interval` is `null`; each model-arm step carries its FR-181 transition identity, the terminal-stutter identity or the closure-stutter identity, and its post-state key; each observed-arm step carries its document position; each fairness member carries its kind, operation and granularity. A missing, extra or mistyped member, or an arm or kind the wire-form table does not list, refuses before replay. | Test |
 | FR-364-AC-3 | A valid formula counterexample replays through the model, passes the fairness check and evaluates false at `trace_position`, settling `reproduced-with-evaluated-witness` and the item `refuted`. | Test (TC-293, TC-295) |
 | FR-364-AC-4 | A loop whose last post-state is not its entry state, a step whose transition is not enabled, and a terminal stutter step at a non-terminal state refuse `invalid_runtime_input`/`invalid-value`. | Test (TC-295) |
 | FR-364-AC-5 | A lasso that fails a weak or a strong constraint of its fairness set, with enabledness recomputed from the model, refuses as an unfair lasso naming the constraint and settles no `refuted`. | Test (TC-295, TC-299) |
@@ -619,6 +655,8 @@ counterexamples an engine returned.
 | FR-364-AC-27 | A `closure-stutter` step refuses `invalid_runtime_input`/`invalid-value` before any step is re-executed, steps taken in wire order (prefix, then loop) and the first failing step refused, by the first failing check of: (a) at its `/transition/type` for an item that does not select `stutter_closure` or for a timed, task-derived, hybrid or protocol subject (time-divergence and task continuations are not waived); (b) at its `/transition/type` in the `prefix` (`/prefix/<i>/transition/type`) or in a loop of more than one step (`/loop/<j>/transition/type`); (c) at its `/transition/type` in a non-`formula` counterexample; (d) at its own `/delay` with a `delay` member; then, after re-execution, at `/loop/0/transition` at a terminal state and at `/loop/0/post_state` with a key that is not the entry state's. | Test (TC-295) |
 | FR-364-AC-28 | A `closure-stutter` lasso under a fairness set with a weak or a strong constraint enabled at the loop state refuses as an unfair lasso naming that constraint; with no constraint enabled there it is fair. | Test (TC-295) |
 | FR-364-AC-29 | A writer drops every closure stutter of an engine lasso in the prefix and the loop except the sole-loop form and re-indexes `trace_position` onto the written lasso; for a stutter-sensitive clause whose truth differs from its truth with the dropped stutters, replay settles `inconclusive`, `replay-parity`, never `refuted`. | Test (TC-295) |
+| FR-364-AC-30 | At an incremental monitor window boundary of 7, a later breach whose otherwise complete evidence spans positions 5 through 10 retains positions 7 through 10 with `omitted_prefix: "2"` and `trace_position` 5. A breach whose complete evidence starts at 7 has no marker. An undefined evaluation reported at absolute position 5 keeps `where.position` and `trace_position` 5 even if its whole evidence prefix has expired. | Test |
+| FR-364-AC-31 | A replay request over observed monitor evidence carrying canonical `omitted_prefix: "2"` refuses before admitting trace steps, with `invalid_runtime_input`/`invalid-value` at `/omitted_prefix` identifying the incomplete prefix and no reproduced witness. Zero, a JSON number, a leading zero and overflow refuse during wire validation. The same member on model, full batch or provider evidence refuses as `malformed_wire`, while replayable observed evidence without it still follows AC-9 and AC-16. | Test |
 
 ## Dependencies
 

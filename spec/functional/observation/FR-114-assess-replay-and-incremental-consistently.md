@@ -11,6 +11,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-094
     type: references
+  - target: ix://agent-ix/filament-specification/FR-364
+    type: references
 ---
 ## Description
 
@@ -33,18 +35,60 @@ production monitor.
 An incremental assessment SHALL carry between observations exactly the state
 the next observation needs: the positions an open activation or a past operator
 can still read, each obligation's open future requirements or its settled
-result, the progress ledger of FR-094, and the stamp order. After each
-observation, every obligation's disposition SHALL equal the batch assessment of
-the same obligation over the observations received so far, under the latest
-progress assertion and an open surrounding execution; at the end of input it
-SHALL equal the batch assessment over the closed or open trace the end declares.
-A disposition once settled SHALL NOT change at a later observation. A refused
-observation (out of order, contradicting the ledger, or failing admission)
-SHALL leave the carried state unchanged. When retained state would exceed its
-limit, only the obligation that needs it SHALL report a resource disposition.
+result, the progress ledger of [FR-094](../temporal/FR-094-interpret-progress-history-and-closure.md),
+and the stamp order of retained observations. After each accepted observation
+or progress call, each open obligation's disposition SHALL agree with batch assessment over that
+prefix under the latest progress assertion and an open surrounding execution.
+At finish, each still-open obligation SHALL agree with batch assessment over the
+closed or open trace the end declares. At its deciding call, a settled obligation
+SHALL retain the disposition of batch assessment for that input. That disposition,
+including its report, settlement, category and truth, SHALL remain immutable at
+later calls and at finish. Later evidence SHALL agree with batch assessment on
+the category and truth of the settled obligation and on the definite breach
+positions. The sole difference permitted by the identity window in the deciding
+evidence is the explicitly omitted prefix under
+[FR-364](../temporal/FR-364-replay-temporal-counterexamples.md). When a retained
+value or work limit prevents evaluation, only the obligation that needs it SHALL
+report a resource disposition. A refused or cancelled call SHALL leave the
+carried state unchanged and SHALL emit no breach.
 The carried state SHALL be restorable from a checkpoint, which is the
 state-restoration contract FR-094-AC-6 requires of a restarted monitor, and a
 checkpoint taken for another package or obligation set SHALL be refused.
+
+### Breaches and retained evidence
+
+The incremental temporal assessor SHALL report every definite breach for each
+admitted trace kind, temporal profile and subject, including observed records and
+model-object snapshots. A breach is:
+
+- For `on each`, a violated activation, reported at its activation position.
+  A guarded activation is selected when its guard holds.
+- For `on origin` with a bounded or unbounded `always`, a position in its
+  applicable window whose operand is false, reported at that position.
+- For either activation form, an undefined value read by an open activation
+  or operand, reported once at the position of the undefined value even if
+  several activations read it.
+- For any other `on origin` formula, the violation of its single activation.
+
+The assessor SHALL report a breach once, at the first counted call at which the
+breach is definite over the admitted positions and progress. Accepted observation
+and progress calls are counted from one. An undecided earlier position SHALL neither
+delay nor suppress a definite breach. When a breach becomes definite only at
+finish under the profile's closed-trace rule, including applicable false
+extension, the assessor SHALL report it at finish before the final summary.
+Finish uses the count of preceding counted calls. Each later breach SHALL
+have its own settled report at the reported
+position while the original settled disposition is retained. A later breach of a
+violated formula SHALL start its unwindowed evidence at the breach position. Undefined
+evaluation retains its evidence through the reported position.
+
+The assessor SHALL use its retention window for recent position identities and
+SHALL carry any values that future evaluation still needs subject to the separate
+retained-value limit. Expiring an identity SHALL neither advance the absolute
+position nor settle an obligation. Where an identity expired within the prefix
+that the otherwise equivalent report would cite, the incremental report SHALL
+declare the lost prefix as FR-364 specifies. A clause that can have no later
+breach SHALL release the evaluation state held for finding further breaches.
 
 When the temporal analysis reports settlement basis `unsettled` (FR-243,
 [FR-161](../temporal/FR-161-analyze-infinite-trace-properties.md)
@@ -63,6 +107,10 @@ merely the same label.
 | FR-114-AC-3 | Unsupported capability and exhausted retained state remain explicit and cannot become settled success. | Test (TC-144) |
 | FR-114-AC-4 | For a temporal result carrying settlement basis `unsettled`, QObs batch and incremental assessment agree on the non-conclusive disposition and its exact progress identity, and neither mode resolves it to a settled truth. | Test (TC-239) |
 | FR-114-AC-5 | Observations fed one at a time give, after each, the dispositions of the batch assessment over the prefix received; a settled violation stays unchanged at later observations; a refused out-of-order observation leaves the state unchanged; a checkpoint resumed gives the same later dispositions, and one taken for another package is refused. | Test (TC-1162) |
+| FR-114-AC-6 | On stream inputs that breach an infinite-trace `always` at absolute positions 2, 5 and 6, the assessor emits exactly one breach at each position on the first definite counted call over finite, progressed and timestamped inputs and over record samples and model-object snapshots. Each later breach leaves the first settled report, settlement, category and truth unchanged. An earlier undecided position does not delay a definite later one. | Test |
+| FR-114-AC-7 | Event-position and fixed-sample `always (req implies eventually[0,3] ack)` report each missed request once, including a request decided by closed-trace settlement only at finish. For `on each` under infinite-trace, event-position, fixed-sample and finite-window profiles, the emitted positions match all violated activations. An undefined position read by two open activations is emitted once, and one single-activation formula emits at most one breach. | Test |
+| FR-114-AC-8 | Against batch evaluation on generated traces, the reported positions equal the definite violated operand or activation positions and the undefined positions read while open. With a four-identity window the verdicts and positions agree with a larger window, with an FR-364 omission marker only on reports that lost part of their prefix. A trace within the window has identical deciding evidence. | Test |
+| FR-114-AC-9 | Checkpoint and resume after a breach with an open activation reproduces the later breach sequence and the corresponding checkpoint bytes. A refused observation, refused progress assertion or cancelled call advances neither the count nor carried state and loses or emits no breach. A settled clause with no possible later breach releases its breach-evaluation state. | Test |
 
 ## Dependencies
 
