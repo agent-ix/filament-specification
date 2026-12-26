@@ -70,13 +70,30 @@ operator, without one an unbounded operator, and the two nest in any order
 ([FR-367](../functional/temporal/FR-367-evaluate-interval-operators-under-infinite-trace.md)).
 An interval always has two integer bounds; the `interval` production carries
 no open upper end under any profile. Every bounded profile keeps its required
-interval and its refusal of the interval-less spelling.
+interval and its refusal of the interval-less spelling, with the sole
+event-position exception owned by FR-090. That exception is a separate,
+capture-free `on origin` Record root `always holds(p)` selected under the
+event-position false-extension profile and bound to its configured
+event-position authority. Source recognition alone never establishes the
+clock binding. It is admitted as the existing `always` application with the
+existing temporal-interval member wire form; for this one root the interval is
+`null`, and every other application and interval form keeps its current
+profile rules. No nested operator or capture is admitted by the exception.
+
+The root's false-extension result is a fold over actual admitted positions:
+each observed false predicate settles the online obligation as false and
+reports its absolute position; all-true open prefixes remain pending; a
+nonempty closed trace is true iff all its observed predicate values are true.
+The empty open prefix is pending, while an empty closed trace retains its
+existing refusal. Closure adds no synthetic position. A rejected reading
+consumes no position and produces no breach. These rules do not change the
+meaning of bounded operators or authorize this exception in any other profile.
 
 ## Decisions
 
 | Decision | Alternatives rejected | Consequence |
 | --- | --- | --- |
-| Add `temporal-unary-unbounded`/`temporal-relation-unbounded` with an optional interval, admitted only under the infinite-trace profile | Make the interval optional under every profile | The bounded grammar, its refusals and its test evidence (TC-049, TC-110) are untouched, and infinite-trace formulas nest interval and unbounded operators |
+| Keep the interval-less grammar production separate from profile admission; admit it under infinite-trace and only the FR-090 event-position root exception | Make the interval optional under every profile | Existing bounded forms and refusals remain, apart from the named root fold; infinite-trace formulas continue to nest interval and unbounded operators |
 | Gate admission on the selected profile, not on edition alone | Make the bare spelling valid under every `1-draft` package | A source file that never selects the infinite-trace profile keeps today's syntax refusal for `always p` |
 | Reuse existing reserved keywords | Mint new interval-less keyword spellings (e.g. `always-forever`) | No lexical surface grows; the same eight operators keep one spelling across both grammar forms |
 | No TL lowering target for this form | Approximate with a bounded TL window | FR-095/FR-251 keep the absence explicit instead of emitting a semantically wrong finite formula |
@@ -85,7 +102,7 @@ interval and its refusal of the interval-less spelling.
 
 | Risk | Control | Owner |
 | --- | --- | --- |
-| A bare temporal spelling silently parses under a profile that did not intend infinite-trace meaning | Profile-gated admission (FR-048-AC-9) plus TC-238 mutation coverage across all four v1 profiles | A |
+| A bare temporal spelling silently parses under a profile that did not intend infinite-trace meaning | Profile-gated admission (FR-048-AC-9) plus TC-238 mutation coverage across all four v1 profiles and the exact event-position root predicates | A |
 | The new production is read as widening the historical bounded grammar | Explicit non-reinterpretation clause above and in the shared grammar; disjoint non-terminal names | A |
 | An item with no candidate is read as a hold or blocking error | FR-161's explicit `unsupported`-with-warning settlement (FR-161-AC-7); no hold state exists in the result vocabulary | E |
 

@@ -934,6 +934,12 @@ An interval is a closed `[a,b]` or a lower-bounded `[a,*]`; `[a,*]` is
 admitted only on a clause that selects `filament.temporal.infinite-trace/v1`, and
 an unbounded operator is written with no interval
 ([FR-367](../../spec/functional/temporal/FR-367-evaluate-interval-operators-under-infinite-trace.md)).
+The interval-less productions are recognized by the grammar edition; profile
+admission is separate. They are admitted under the infinite-trace profile, and
+FR-090 defines the sole event-position exception: the capture-free on-origin
+Record root `always holds(p)` with its configured event-position authority.
+Every other interval-less form remains subject to its selected profile's
+existing refusal.
 `fair`, `weak`, `strong`, `whole`, `terminal` and `any` are reserved words of
 the temporal facet. A `fairness` constraint is admitted only on a clause that
 selects `filament.temporal.infinite-trace/v1`; its unwritten kind is `weak` and

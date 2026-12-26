@@ -28,7 +28,10 @@ and FR-092 states for the past that
 and that "Implicit history reconstruction is refused under every profile."
 
 The unbounded forms of these operator labels belong to the infinite-trace
-profile and are not members of this table. FR-091 states that under that profile
+profile and are not members of this table, except for the exact event-position
+false-extension Record root `always holds(p)` defined by FR-090. That exception
+is a separate root fold and is not a member of this interval-bearing table.
+FR-091 states that under the infinite-trace profile
 "the evaluator shall admit the unbounded always, eventually, until and release operators"
 with the meaning FR-161 states, and FR-092 states the same for the unbounded
 historically, once, since and triggered operators. The members of this table are
@@ -112,7 +115,7 @@ timestamps never substitutes for it.
 | FR-254-AC-2 | `strong previous` resolves to `once[1,1]` and is not represented as a distinct member. | Test |
 | FR-254-AC-3 | The same operator label and interval under two different profile identities compares unequal. | Test |
 | FR-254-AC-4 | Exactly `until[a,b]`, `release[a,b]`, `since[a,b]` and `triggered[a,b]` are recorded as order-sensitive. | Test |
-| FR-254-AC-5 | Where a bounded temporal profile is selected, an unbounded interval is refused rather than recorded as an absent bound; where the infinite-trace profile is selected, the unbounded operator resolves through FR-161 rather than as a member of this table carrying an absent bound. | Test |
+| FR-254-AC-5 | Where a bounded temporal profile is selected, an unbounded interval is refused rather than recorded as an absent bound, except for the exact event-position false-extension Record root `always holds(p)` fold defined by FR-090; where the infinite-trace profile is selected, an unbounded operator resolves through FR-161 rather than as a member of this table carrying an absent bound. | Test |
 
 ## Dependencies
 
