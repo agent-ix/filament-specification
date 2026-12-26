@@ -120,6 +120,25 @@ caller supplies and the evaluator returns; two requests carrying the same ledger
 bytes apply the monotonic rule above exactly as one long-lived evaluator would,
 and a request without a ledger asserts no retained progress.
 
+### Windowed incremental ledger
+
+Where the incremental assessor of
+[FR-114](../observation/FR-114-assess-replay-and-incremental-consistently.md)
+uses a bounded identity window, the progress ledger SHALL retain the newest
+covered entries in that window for each binding in absolute position order.
+The ledger SHALL retain the coverage boundary needed to recognize an arrival
+inside a previously asserted complete range whose identity is no longer available
+for comparison. A comparable retained entry SHALL use the existing duplicate and
+contradiction rules. When an observation is supplied below the retained window
+inside that covered range, the assessor SHALL refuse it as a typed completeness
+contradiction, even if the caller re-delivers the original observation. The
+refusal SHALL name the binding and offending position with its retained boundary.
+It SHALL leave the ledger, counted-call number, carried evaluator state and all
+earlier results unchanged, and SHALL emit no breach. Eviction alone SHALL neither
+retract a progress assertion nor change the position of any retained entry. A
+restored ledger SHALL apply the same rule at the same boundary. Batch evaluation
+continues to use its full covered-position ledger and its own resource limits.
+
 ### Late-data cutoff
 
 A late-data cutoff decides which observations that arrive after progress has
@@ -184,6 +203,7 @@ that precedes it in arrival order. Every other observation is `on-time`
 | FR-094-AC-11 | A progress watermark `W` covers an instant stamped `W` and does not cover one stamped `W + 1` (`FWV-45` to `FWV-47`, `proposals/finite-window/finite-window-vectors.json`). | Test (TC-980) |
 | FR-094-AC-12 | Under `filament.temporal.late-data.allowed-lateness/v1` with `d` 2, over a window with deadline 5: the window is not established at watermark 6 and is established at watermark 7; an observation stamped 4 admitted at arrival watermark 6 is `on-time` and enters the evaluation; one stamped 3 admitted at arrival watermark 6 is `late`, is excluded from the result, is reported beside it with its identity, and leaves the result's bytes and identity unchanged. Under `filament.temporal.late-data.fixed-instant/v1` with `C` 5, the observation stamped 3 admitted at watermark 6 is `late` and one stamped 6 is `on-time`. An observation with interval `[2, 4]` under allowed lateness 2 admitted at watermark 6 is `on-time`. | Test (TC-1043) |
 | FR-094-AC-13 | A late-data cutoff and a history cutoff selected together keep separate keys: changing either changes only its own key and the result identity; a late observation never makes history missing, a history cutoff never classifies an observation `late`, and a revisioned repair that admits a late observation produces a new result linked to the prior result and naming the observation. With no late-data cutoff selected, the same late arrival into a window asserted complete is a completeness contradiction and is not classified `late`. | Test (TC-1043) |
+| FR-094-AC-14 | After complete progress covers positions 0 through 4 for one binding with a four-entry window, a redelivery of position 0, including the original bytes, refuses as a completeness contradiction naming that binding, position 0 and boundary 1. The ledger, counted calls, settled results and emitted breaches are unchanged. Position 1 remains eligible for the existing duplicate check, position 5 can advance the binding, and the same refusal and acceptance hold after checkpoint and restore. | Test |
 
 ## Dependencies
 
