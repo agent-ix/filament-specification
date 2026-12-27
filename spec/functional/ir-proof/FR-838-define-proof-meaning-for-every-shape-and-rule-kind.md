@@ -96,7 +96,7 @@ the abstraction relation, and FR-488 governs temporal guarantee transfer.
 | State graph | Reachability, deadlock, and graph predicates are evaluated over the exact transition graph and selected bounds. A finite graph result says nothing about omitted/unbounded states. |
 | Two-run | The predicate relates two independent executions from admitted invariant-satisfying pre-states; outputs, call order, and counterexample tuple retain both runs. |
 | Step relation | Each actual code step is related to the named model step or allowed stutter; each side is independently invoked, and the relation is checked for all admitted pre-states and arguments. |
-| Timing | Logical-time meaning comes from FR-252/FR-255 and the selected clock binding. A code timing obligation is an explicit `TimingObligation` with clock, start/end observations, and finite step/horizon scope; physical elapsed time or WCET requires measured evidence and is not inferred from a logical-time proof. |
+| Timing | Logical-time meaning comes from FR-252/FR-255 and the selected clock binding. A code timing obligation is one of FR-252's `MonitorAgreement{plan,events}`, `TickArithmetic{plan,width_bits,buffers,rate}`, or `TimestampContract{contract}` variants; clock, interval, and observation identities are resolved from the referenced plan or contract and its FR-252/FR-255 bindings, not invented as extra variant fields. Physical elapsed time or WCET requires measured evidence and is not inferred from a logical-time proof. |
 | Protocol | Model protocol claims use the protocol transition semantics. A code-bound role claim means each named Rust role operation implements the corresponding protocol role transition under its checked precondition, result, and frame; a binding alone is insufficient. |
 | Refinement | Model refinement uses the declared mapping and step relation. A code-bound refinement claim means every named implementation transition maps through the checked abstraction/refinement relation to an allowed abstract transition or stutter, including initial states and frames; one sample trace is not universal refinement. |
 
@@ -191,9 +191,13 @@ Code-bound temporal and hyperproperty checks have Kani bounded refutation only,
 never Kani `Proved`.
 
 Timing obligations SHALL use FR-252's clock binding and FR-255's interval
-semantics. A code-bound timing claim names the exact clock, start/end
-observations, finite horizon or step bound, and the `TimingObligation` being
-checked. The KG-1..KG-4 monitor agreement obligations compare emitted monitor
+semantics. A code-bound timing claim SHALL identify its exact FR-252
+`TimingObligation` variant and source identity. `MonitorAgreement{plan,events}`
+resolves the finite monitor horizon and event observations from its plan;
+`TickArithmetic{plan,width_bits,buffers,rate}` resolves tick and buffer rules
+from its plan; and `TimestampContract{contract}` resolves timestamp semantics
+from its contract. Clock and interval identities come from the selected
+FR-252/FR-255 bindings. The KG-1..KG-4 monitor agreement obligations compare emitted monitor
 behavior with the `TemporalTrace` authority within that finite horizon.
 Logical ticks do not prove elapsed wall-clock time, execution latency, or WCET.
 Those claims require separately measured evidence and remain inconclusive as
