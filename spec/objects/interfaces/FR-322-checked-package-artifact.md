@@ -3381,6 +3381,14 @@ display name:
    (FR-790). The strict read joins each dispatch candidate to its row; the
    identity-row join checks the carrier's coverage against the `operations`
    each source type's identity row lists (FR-610 "Identity rows").
+   A result entry in that same operation row joins under this declaration
+   identity. A data result names an admitted type node. For a row naming a
+   checked body, the identity-row join also checks the declared result
+   against the body's checked callable signature where that signature
+   supplies the original result type and presence. A mismatch refuses at
+   the operation's `result` member. Clock results use FR-610's clock entry.
+   An operation's body or anchor is unnecessary to join an original result
+   member supplied by its declaring row.
 
 **Identity against a domain declaration.** A source-declared object type is
 identified by its `SourceOwner` and qualified name; a domain-package object
@@ -8240,6 +8248,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-684 | Two checked function bodies reference one local protocol at distinct source occurrences of the same carrier. A third body reaches that carrier with occurrence ordinals 0, 1 and 0, the first and last through one shared subgraph. Each body lends its original captured visits in order, with full function handle, carrier, expression occurrence, term ordinal and semantic path. A body whose visits use occurrence ordinals 1 then 0 also lends them in that order. An authored expression slot lends a row for each visit under its own root and visit ordinals. Recompiling with one reference bound to a different conforming local protocol changes that binding's selected target and the checked package content identity. Both bindings satisfy AC-66. | Test |
 | FR-322-AC-685 | Removing an eligible carrier visit refuses at the applicable `body_locations` or `use_locations` array. A row naming the wrong reached carrier refuses at its `application` member. If two rows of one carrier name distinct expression occurrences and both carry rank zero, the later row `i` in canonical array order refuses at `/checked_term_data/body_locations/{i}/term_ordinal`. A gap refuses at the first nonconsecutive rank in owner and walk order. At typed selection, substituting another expression ordinal of the same carrier, another term ordinal of the same expression occurrence, or another owning body, root or visit refuses without issuing a target. | Test |
 | FR-322-AC-686 | An admitted dependency's callee uses one shared protocol carrier at two genuine expression occurrences. The checked call lends both visits from the exact callee body in that dependency instance, each with its own occurrence and term ordinal. Selecting either visit returns its local target. Swapping the two visit selections or substituting a different dependency instance with an equal carrier, function key or target key refuses the original selection. A carrier with a missing local target in its own graph still refuses at `/semantic_graph/nodes/{n}/body/target` under AC-66, even when another selected dependency carries the target key. | Test |
+| FR-322-AC-687 | The source-object identity join retains the declared result of a query whose operation body row has no body and which owns no anchor. It refuses an operation result naming an unknown or non-type node and a result disagreeing with the same declaration's checked callable signature at the operation's `result` member. A callable from another operation cannot supply a missing result. | Test |
 
 
 ### FR-322-AC-683

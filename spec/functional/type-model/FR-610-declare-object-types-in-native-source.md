@@ -194,7 +194,8 @@ declares, in source order) and `operations` (one entry per operation the
 type itself declares, in source order: its source identity
 `<type>::<operation>`, whether it is a query, `parameters`, one member entry
 per parameter in declaration order (a data entry naming the parameter's type
-node, a clock entry for a parameter whose type has no node), and
+node, a clock entry for a parameter whose type has no node), `result`, the
+declared result member or `null` when the declaration has no result, and
 `clock_parameters`, the names of its parameters whose declared type is `Clock` or an alias of it, in
 declaration order; an operation the type only inherits has no entry, and a
 redefining operation has its own), keyed by (`source_authority`,
@@ -215,6 +216,14 @@ of each collection layer of its type, outermost first (empty for a member
 that is no collection). A clock entry carries no type node and a data entry
 no `member_type`, and no clock entry shares a name with a binding.
 
+The operation's `result` uses the same member-entry grammar with name
+`result`. A data result names the declaration's checked result type node,
+including when the operation has no body or operation anchor. A clock result
+uses the clock-member form, including any enclosing optional or collection
+shape. It does not enter `clock_parameters`. A result on an operation that
+modifies state is still a result. The query flag supplies neither the
+result type nor evidence that a non-query has no result.
+
 The names of an operation entry's clock entries whose `member_type` is
 `ix://filament/native/Clock` SHALL be exactly its `clock_parameters`, and a
 consumer refuses a row whose entries disagree. A consumer reads a
@@ -234,6 +243,21 @@ object type node no row names. The rows are joined after the strict read of
 the package, which never receives them; the joins that read them (the clock
 places of FR-789, the operation-body coverage of FR-790) run then.
 
+When a proof needs the complete operation census of a source context, it
+uses the same FR-151 effective view as source checking, with the original
+declaring operation for each member and the effective view's operation order.
+The admitted `operations` entry and its FR-790 row still identify a declared
+operation with no body. An absent operation anchor does not remove that
+member from the census.
+
+An older identity row can omit `result`. The reader SHALL distinguish that
+absence from explicit `null`. A proof which needs the complete signature
+SHALL use an existing checked signature or an authenticated source
+recompilation when it supplies the missing declaration fact. Otherwise the
+proof selection SHALL report the missing signature at that original
+operation. It SHALL neither shorten the census nor infer a result from a
+precondition, postcondition or query flag.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -247,6 +271,8 @@ places of FR-789, the operation-body coverage of FR-790) run then.
 | FR-610-AC-7 | A `protocol_clause` whose `owner_model` is a source-declared object type node and a static role whose `model` targets it are admitted, joined through the node's `SourceOwner`; the same targets with a `SourceOwner` that joins no `lock.sources` entry refuse `missing_declaration`/`missing-selection` at the target's `node_id`; a `owner_model` on a source-declared record node refuses `invalid_model_binding`/`malformed-declaration`. | Test (TC-1443) |
 | FR-610-AC-8 | A source-declared operation's effects row carries `document` the unit's source identity, `declaring` the source node, `provenance.origin` `source_declaration_operation_frame` and `provenance.member` `Order::bump`; its authored precondition clause function `Qs` carries `declaration` `["Order", "size", "precondition", "Qs"]` and the `SourceOwner`. The identity rows of `Order`, `Sub` and `Shape` read back with their `abstract`, `supertypes`, `identity_fields`, `members` and `populations`; a row of a foreign authority, a row naming a frame node and a missing `Order` row each refuse. | Test (TC-1443) |
 | FR-610-AC-9 | The identity row of `object O { d: Clock; operation arm(x: Clock, k: Int[1, 3]) modifies self.d; }` lists `O::arm` with `parameters` the clock entry `x` then the data entry `k` (the `Int[1, 3]` type node) and `clock_parameters` `["x"]`; a row whose `clock_parameters` is `[]` beside the clock entry `x`, and one whose `parameters` omit `k`, each refuse. | Test (TC-2033) |
+| FR-610-AC-10 | A source operation without a result emits explicit `result: null`; data and clock results emit their checked member entries, including a result on an operation with effects and a query without a body or an anchor. A source type and its read-back package have the same effective operation census, including an inherited operation at its original declaring type and a locally redefined operation at its new declaration. The census retains a member whose FR-790 row records no body. | Test |
+| FR-610-AC-11 | An older row with absent `result` supplies the original complete signature when checked evidence or authenticated source recompilation recovers it. An absent result fact which neither source supplies yields missing signature evidence for the same member, regardless of its query flag. It never behaves like explicit `null` or drops an inherited member. | Test |
 
 ## Dependencies
 
