@@ -116,8 +116,8 @@ below.
 | `crate` | Required | Required | `missing-member` |
 | `toolchain` | Required | Required | `missing-member` |
 | `unwind` | Optional, canonical `U64String` in `1..=1024` | Refused as `unknown-option` | Kani toolchain default behavior; see below |
-| `memory_bytes` | Optional canonical `U64String` in `1..=17179869184` | Optional canonical `U64String` in `1..=17179869184` | `17179869184` (16 GiB) |
-| `wall_clock_ms` | Optional canonical `U64String` in `0..=9007199254740991` | Optional canonical `U64String` in `0..=9007199254740991` | `1800000` ms |
+| `memory_bytes` | Optional canonical `U64String` in `1..=17179869184` | Optional canonical `U64String` in `1..=17179869184` | Product memory ceiling below |
+| `wall_clock_ms` | Optional canonical `U64String` in `0..=9007199254740991` | Optional canonical `U64String` in `0..=9007199254740991` | Product wall-clock ceiling below |
 
 `crate` is a nonempty path to the selected package's `Cargo.toml`; the
 package must have exactly one library target. `toolchain` is a nonempty path
@@ -146,11 +146,21 @@ by the product at `product.verus.solver_rlimit`. Reaching it settles
 fixed decimal value and that product setting. A request cannot raise this
 limit.
 
-An absent `memory_bytes` or `wall_clock_ms` uses the table's default. A
-requested memory ceiling above 16 GiB is refused as
-`invalid-option-value`; a lower ceiling is used as supplied. The selected
-runner enforces `memory_bytes` over the process group and refuses before
-launch with its typed outcome if the host cannot enforce that ceiling.
+The producer SHALL validate the requested values against the option table
+before choosing the effective execution limits. A requested memory value
+above `17179869184` bytes is refused as `invalid-option-value`. A valid
+request retains its authored values in the request echo.
+
+Each proof has product ceilings of `16000000000` bytes and `300000` ms.
+The producer SHALL use the lowest applicable ceiling for each resource among
+the product ceiling, the supplied item limit and the remaining allowance
+of the enclosing request or provider. An omitted item option contributes no
+lower limit. The producer sets one monotonic deadline before proof preparation
+and carries it through tool probes, build, all proof members, witness search,
+replay, checking and teardown. The effective memory ceiling covers retained
+proof data and the aggregate memory of the process group and its descendants.
+If the host cannot enforce that ceiling, the runner SHALL refuse before
+launch with its typed outcome.
 Applicable item resource ceilings and request/provider deadlines are enforced
 concurrently; the first applicable stop ends the affected item or run. The
 producer maps each stop to FR-331's closed settlement for its actual cause:
@@ -167,8 +177,7 @@ variants owned by FR-331. A Kani unwind bound is proof scope, not a resource
 ceiling or deadline, and an insufficient bound follows the separate
 inconclusive unwinding-failure rule above. `wall_clock_ms` limits one item.
 FR-520 request limits and FR-777 provider deadlines cover the whole run and
-may stop it earlier; a default never lengthens an earlier request or provider
-deadline.
+may stop it earlier.
 
 The backend descriptor publishes the allowed names for its selected tool;
 `crate` and `toolchain` are required for either backend, while `unwind` is
@@ -334,7 +343,7 @@ outcome with operation `prove`.
 | FR-833-AC-24 | An unknown option for the selected Verus or Kani backend, absent `crate`, absent `toolchain` and explicitly empty `toolchain` each settle the item with the specified code, cause and option or input-path payload, exit `20`, and preserve sibling results. An omitted options map names `crate`. | Test |
 | FR-833-AC-25 | Through phases 1 and 2, registering linked Verus leaves the candidates and terminal result of an otherwise identical prove item with no named backend unchanged; supplying Verus option keys alone does not add Verus to its candidates; and an unnamed item retains FR-290's Kani candidate routing and ambiguity behavior. In those phases, explicitly naming `verus` selects it under FR-290, while explicitly naming `kani` when the operation-to-tool table requires Verus settles `unsupported` with `unsupported_projection`/`unsupported-requested-capability` carrying `backend: kani` and `required_backend: verus`, before dispatch. These invariance and Kani-fallback rules do not apply in phase 3: a later FR-290 change makes the operation-to-tool table the routing authority and begins automatic tool choice. | Test |
 | FR-833-AC-26 | Kani and Verus admit one item `options` map with required `crate` and `toolchain`; Kani alone admits optional `unwind`, and both admit optional `memory_bytes` and `wall_clock_ms`. Numeric values use canonical `U64String`; request-relative path resolution and authored path echo are preserved. Unknown, missing and malformed options settle only the affected item with the specified member path, preserving siblings. | Test |
-| FR-833-AC-27 | With `memory_bytes` and `wall_clock_ms` absent, either backend uses 16 GiB and 1800000 ms. A memory ceiling above 16 GiB is refused, a lower ceiling is used as supplied, and inability to enforce the selected memory ceiling refuses before launch with its typed outcome. | Test |
+| FR-833-AC-27 | Given a Kani or Verus item with both limits omitted, or with valid requested limits above `16000000000` bytes and `300000` ms, and no lower enclosing limit, the runner applies those product ceilings to the whole proof, including retained proof data and all descendants. Given a lower item limit or remaining enclosing allowance, the runner applies the lower value. A requested memory value above `17179869184` bytes still refuses as `invalid-option-value`. If the host cannot enforce the effective memory ceiling, the runner returns its typed refusal before any proof tool starts. | Test |
 | FR-833-AC-28 | Applicable item resource ceilings and request/provider deadlines are enforced concurrently; the first reached stop ends the affected item or run and is mapped to FR-331's existing closed settlement: Kani `ResourceExhausted` is `incomplete`/`limit-reached{limit, value, setting}` with `kani.<limit>`; Verus reaching the product-fixed solver resource limit is `incomplete`/`limit-reached{limit: solver_rlimit, value: <fixed decimal string>, setting: product.verus.solver_rlimit}`; Verus memory exhaustion uses `verus.memory_bytes`; Verus's own wall-clock stop is `incomplete`/`timed-out` governed by `verus.wall_clock_ms`; and caller deadlines are `incomplete`/`cancelled{source: deadline}`. A backend's own `TimedOut` is `incomplete`/`timed-out`, distinct from the caller deadline. A request cannot raise a `product.*` setting. An earlier request or provider deadline stops the run before the item wall-clock default can lengthen it. The FR-833 behavior adds no result-wire variant. | Test |
 | FR-833-AC-29 | Kani `unwind` accepts canonical `U64String` values from 1 through 1024; Verus refuses that option. When absent, no explicit bound is passed and the selected Kani toolchain's `--default-unwind` default is authoritative: loop-free code uses its effective no-loop bound, while looping code retains Kani's default loop-unwinding behavior. Supplying a bound too small for the proof settles `inconclusive` with an unwinding-failure cause naming `unwind`, never `proved` or `refuted`. | Test |
 | FR-833-AC-30 | An unavailable explicitly selected Kani or Verus toolchain follows FR-290's tool-probe and FR-350's warning rules; supplying options does not add either backend to the candidate set unless the item selects that backend under FR-290. | Test |
