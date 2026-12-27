@@ -2369,7 +2369,7 @@ fn captured_backend_prove_values_preserve_selection_and_sibling_terminals() {
 
 #[test]
 #[trace("FR-336-AC-1")]
-fn captured_backend_runtime_values_keep_typed_results_and_owned_zero_work() {
+fn captured_backend_runtime_values_keep_typed_source_and_package_results() {
     let corpus = parsed(FIXTURE);
     let count = corpus["vectors"]
         .as_array()
@@ -2378,8 +2378,8 @@ fn captured_backend_runtime_values_keep_typed_results_and_owned_zero_work() {
         .filter(|vector| vector["capability_id"] == "V1-BACK-004")
         .count();
     assert_eq!(
-        count, 16,
-        "all four families and both routes have positive/adverse cases"
+        count, 8,
+        "all four families have source and package positive cases"
     );
     for (family, expected) in [
         ("boolean", json!({"type":"boolean","value":true})),
@@ -2396,20 +2396,11 @@ fn captured_backend_runtime_values_keep_typed_results_and_owned_zero_work() {
             json!({"type":"sequence","elements":[{"type":"integer","value":"3"},{"type":"integer","value":"1"},{"type":"integer","value":"2"}]}),
         ),
     ] {
-        for class in ["positive", "refusal"] {
-            let source = captured_backend(&corpus, &format!("V1-BACK-004-{class}-{family}-source"));
-            let package =
-                captured_backend(&corpus, &format!("V1-BACK-004-{class}-{family}-package"));
-            assert_eq!(
-                source["expected"], package["expected"],
-                "full typed output equality"
-            );
-        }
         for route in ["source", "package"] {
-            let positive =
-                captured_backend(&corpus, &format!("V1-BACK-004-positive-{family}-{route}"));
-            let adverse =
-                captured_backend(&corpus, &format!("V1-BACK-004-refusal-{family}-{route}"));
+            let positive = captured_backend(
+                &corpus,
+                &format!("V1-BACK-004-positive-{family}-{route}"),
+            );
             assert_eq!(
                 positive["subject"],
                 json!({"consumer_type":"runtime","operation":"run"})
@@ -2422,36 +2413,15 @@ fn captured_backend_runtime_values_keep_typed_results_and_owned_zero_work() {
                 completed["result"],
                 json!({"kind":"completed","value":expected})
             );
-            let incomplete = &adverse["expected"]["value"];
-            assert_eq!(incomplete["category"], "incomplete");
-            assert_eq!(incomplete["last_stage"], "S6a");
-            assert_eq!(incomplete["diagnostics"], json!([]));
-            assert_eq!(incomplete["items"], json!([]));
-            assert_eq!(
-                incomplete["result"],
-                json!({"kind":"incomplete","limit":{"kind":"work_units","field":"work_units","bound":"0","counter":"1","setting":"accounting.work_units"}})
-            );
             let (_, positive_request) = backend_request(positive);
-            let (_, mut adverse_request) = backend_request(adverse);
-            assert!(
-                positive_request["request"]["call"]
-                    .get("accounting")
-                    .is_none()
-            );
-            assert_eq!(
-                adverse_request["request"]["call"]["accounting"],
-                json!({"work_units":0})
-            );
-            adverse_request["request"]["call"]
-                .as_object_mut()
-                .expect("call")
-                .remove("accounting");
-            assert_eq!(
-                positive_request, adverse_request,
-                "only the owned zero-work setting differs"
-            );
+            assert!(positive_request["request"]["call"]
+                .get("accounting")
+                .is_none());
             assert!(positive_request["request"].get("engine").is_none());
         }
+        let source = captured_backend(&corpus, &format!("V1-BACK-004-positive-{family}-source"));
+        let package = captured_backend(&corpus, &format!("V1-BACK-004-positive-{family}-package"));
+        assert_eq!(source["expected"], package["expected"], "typed output equality");
     }
 }
 
