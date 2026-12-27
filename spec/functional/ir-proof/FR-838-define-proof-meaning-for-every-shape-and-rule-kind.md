@@ -250,13 +250,13 @@ These are concrete bounded examples, not measurements of an implementation.
 The current specification evidence contains no named bound Rust `authorize`,
 `enqueue`, or `dequeue` source snapshot and no captured Kani/Verus run for these
 fixtures. Therefore the measured-example decision is not yet evidenced.
-**IR-1768 remains open and FR-838-AC-9 is unmet** until the protocol-role and
-refinement fixtures each have a measured source-bound run record from a host
-that can execute the proof. Each record must name the source snapshot and bound
-functions, exact value encodings and admitted input/transition counts, tool and
-version, result and replay outcome, elapsed seconds, and peak bytes. Until
-those records exist, the examples decide the required meaning and scope but
-make no empirical performance or implementation-correctness claim.
+**FR-838-AC-9 is unmet and planned for layers D/E.** These measured run records
+are later acceptance evidence and do not gate layer B. Each record must name
+the source snapshot and bound functions, exact value encodings and admitted
+input/transition counts, tool and version, result and replay outcome, elapsed
+seconds, and peak bytes. Until the records are produced on a proof-capable
+host, the examples decide the required meaning and scope but make no empirical
+performance or implementation-correctness claim.
 
 ## Acceptance Criteria
 
