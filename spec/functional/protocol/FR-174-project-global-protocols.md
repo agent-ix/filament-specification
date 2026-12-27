@@ -55,6 +55,12 @@ preserves channel-key order and all admitted interleavings. Correctness requires
 both local-composition trace inclusion in the global semantics and preservation
 of every globally required visible action.
 
+A code-bound role obligation under
+[FR-838](../ir-proof/FR-838-define-proof-meaning-for-every-shape-and-rule-kind.md)
+uses the exact selected checked projection as its model premise. Projection
+settlement covers the role model. The bound operation's observed transitions
+and frame require their own executable evidence under FR-838.
+
 ## Derived-artifact identity
 
 A role-local graph, like a realizability witness (FR-175), is a derived

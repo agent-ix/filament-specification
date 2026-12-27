@@ -27,6 +27,12 @@ relationships:
     type: constrains
   - target: ix://agent-ix/filament-specification/FR-252
     type: references
+  - target: ix://agent-ix/filament-specification/FR-170
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-174
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-831
+    type: references
   - target: ix://agent-ix/filament-specification/FR-290
     type: references
   - target: ix://agent-ix/filament-specification/FR-331
@@ -237,6 +243,43 @@ Logical ticks do not prove elapsed wall-clock time, execution latency, or WCET.
 Those claims require separately measured evidence and remain inconclusive as
 proofs about code when the measurement is absent.
 
+### Code-bound protocol roles
+
+Use the checked [FR-174](../protocol/FR-174-project-global-protocols.md)
+projection for the selected role, profile, channel and visibility premises,
+and bounds. Derive the role's transition choices from its checked control
+state, incoming action, correlation key and guard. Preserve the projection's
+allowed interleavings and outcomes under these premises. The projection owns
+the role model. A code claim SHALL bind its allowed transitions to the named
+Rust operations and the checked FR-353 input, state, result and frame views.
+
+Before invocation, check that the demanded guards and correlation predicates
+are defined and apply the effective preconditions. For a queue action, use
+[FR-170](../protocol/FR-170-evaluate-channel-queue-semantics.md) to determine
+the eligible occurrence and outcome within the selected key. Check payload
+type and value, correlation key, and the matching message, delivery and effect
+identities. A matching payload from another key or occurrence does not match
+the role transition. When a control requires authored correlation order, use
+the admitted [FR-831](../../objects/interfaces/FR-831-carry-the-authored-correlation-clauses-of-protocol-controls.md)
+rows for the original control occurrence. Interpret each clause by its checked
+canonical record and evaluate it in authored order, retaining duplicates and
+diagnostic aliases. For a nonempty `related` list whose order is needed, apply
+FR-831's `unavailable_correlation_provenance` refusal when the rows are
+unavailable. Canonical order and an empty premise do not substitute.
+
+For each admitted role transition, require one actual invocation of the bound
+operation or a proof of that operation. Compare the observed return or token,
+next control, retry or recovery branch, sent and consumed occurrences, and
+effects with the allowed transition. Check the declared frame, including
+unchanged observations on unrelated keys. Check all outcomes and interleavings
+permitted by the selected scope. The operation's declared postcondition cannot
+discard a forbidden observed result. Use FR-841 to confirm a counterexample on
+its original inputs, control and observation. Kani may prove only an
+exhaustive finite operation obligation, and Verus may prove the universal
+bound operation when its obligations discharge. FSL's model projection,
+realizability and trace checks retain their own results. A Lean model theorem
+does not discharge the executable role obligation.
+
 ### Code refinement and correspondence
 
 A code refinement SHALL use the checked FR-353 implementation binding and
@@ -293,6 +336,14 @@ prove the universally quantified operation contract when its range and frame
 obligations discharge. A protocol model theorem is checked by Lean through the
 checked import and is not evidence that the Rust operation implements the role.
 
+For the planned payment controls, sufficient balance debits the selected
+transaction and returns its authorization token. Insufficient balance leaves
+the transaction pending and returns no token. Both outcomes preserve audit
+state and unrelated transactions. Independently alter the returned token,
+associate an otherwise matching message with another correlation key, and
+write audit state outside the frame. Replay each failing observation on the
+original operation and role binding. These controls specify required evidence.
+
 A code-bound refinement claim for a bounded queue SHALL identify the concrete
 Rust enqueue/dequeue functions, map concrete ring-buffer slots and head/tail
 indices to the abstract FIFO sequence, prove initial-state mapping, and map
@@ -334,6 +385,7 @@ observation, the matching failure and its replay disposition.
 | FR-838-AC-11 | A finite two-run or step-relation code item may settle Kani `Proved` only after exhaustive checking of the full finite product; it settles `Refuted` only with replay, and vacuous or incomplete checking is inconclusive. The result is distinct from model/code refinement simulation and from temporal/fairness/state-graph `BoundReached`. | Inspection |
 | FR-838-AC-12 | Join all 198 identities to the current checked catalog. Independently mutate a signature, law, domain, body and dependency. No stale qualification survives. Confirm String round-trip and the nine uncovered native IEEE cases in ADR-005 §8.3. | Test |
 | FR-838-AC-13 | The queue code-refinement obligations cover the mapped initializer, actual enqueue/dequeue outcomes and whole frame, including permitted full and empty stutter. An omitted wrap or stale inactive slot fails its original row on native replay. An incomplete search for an abstract match gives no refutation. Hidden, history and `any` cases use the whole paired system. A model-only result or local stutter gives no implementation temporal guarantee. | Test |
+| FR-838-AC-14 | A payment role check retains the selected role, control, action, correlation provenance and guard. Its bound operation covers the success and insufficient-balance branches, the required queue and observable outcome choices and the unrelated-key frame. A wrong token, an equal payload from another correlation key or an audit write reproduces a violation at the original binding. Missing required authored correlation order refuses without a guessed transition. A model-only result gives no code proof. | Test |
 
 ## Dependencies
 
