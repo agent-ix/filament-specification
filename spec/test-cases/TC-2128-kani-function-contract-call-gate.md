@@ -65,8 +65,9 @@ healthy paired run: remove the contract entry, duplicate it, assign it a
 different checked identity, mark it failed, or mark the run trusted. Each
 mutation must withhold caller proof credit.
 
-In a stateful caller with a shared alias, observe an allowed write through
-both views and retain an independent off-frame observation. The healthy
+**Planned alias, unwind and cycle control.** In a stateful caller with a
+shared alias, observe an allowed write through both views and retain an
+independent off-frame observation. The healthy
 replacement preserves both alias observations and the frame. Independently
 omit the alias-preservation or unwind obligation from its proof, or make
 the required receipts cyclic. If a defect is known during preparation,

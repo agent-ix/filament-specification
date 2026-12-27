@@ -250,7 +250,9 @@ projection for the selected role, profile, channel and visibility premises,
 and bounds. Derive the role's transition choices from its checked control
 state, incoming action, correlation key and guard. Preserve the projection's
 allowed interleavings and outcomes under these premises. The projection owns
-the role model. A code claim SHALL bind its allowed transitions to the named
+the role model. The executable check is an FR-290 `operation-contract` item
+at the original bound operation-contract occurrence. It SHALL use the checked
+role projection as a premise and bind its allowed transitions to the named
 Rust operations and the checked FR-353 input, state, result and frame views.
 
 Before invocation, check that the demanded guards and correlation predicates
@@ -325,7 +327,7 @@ FR-488 owns transfer and its separate premises.
 
 ### Protocol-role and refinement examples
 
-A code-bound protocol-role claim for a payment role SHALL identify the named
+The planned payment-role fixture SHALL identify the named
 Rust `authorize` operation, the protocol transition from `pending` to
 `authorized`, the entry predicate `amount > 0`, the returned authorization
 token, and the frame that leaves unrelated transactions unchanged. A concrete
@@ -344,7 +346,7 @@ associate an otherwise matching message with another correlation key, and
 write audit state outside the frame. Replay each failing observation on the
 original operation and role binding. These controls specify required evidence.
 
-A code-bound refinement claim for a bounded queue SHALL identify the concrete
+The planned bounded ring-buffer queue fixture SHALL identify the concrete
 Rust enqueue/dequeue functions, map concrete ring-buffer slots and head/tail
 indices to the abstract FIFO sequence, prove initial-state mapping, and map
 every operation transition (including full/empty outcomes) to the corresponding
@@ -384,8 +386,8 @@ observation, the matching failure and its replay disposition.
 | FR-838-AC-10 | The 300-second and 16,000,000,000-byte proof-wide ceilings include descendants; typed refusal is limited to the four named conditions and receives no proof credit. | Inspection |
 | FR-838-AC-11 | A finite two-run or step-relation code item may settle Kani `Proved` only after exhaustive checking of the full finite product; it settles `Refuted` only with replay, and vacuous or incomplete checking is inconclusive. The result is distinct from model/code refinement simulation and from temporal/fairness/state-graph `BoundReached`. | Inspection |
 | FR-838-AC-12 | Join all 198 identities to the current checked catalog. Independently mutate a signature, law, domain, body and dependency. No stale qualification survives. Confirm String round-trip and the nine uncovered native IEEE cases in ADR-005 §8.3. | Test |
-| FR-838-AC-13 | The queue code-refinement obligations cover the mapped initializer, actual enqueue/dequeue outcomes and whole frame, including permitted full and empty stutter. An omitted wrap or stale inactive slot fails its original row on native replay. An incomplete search for an abstract match gives no refutation. Hidden, history and `any` cases use the whole paired system. A model-only result or local stutter gives no implementation temporal guarantee. | Test |
-| FR-838-AC-14 | A payment role check retains the selected role, control, action, correlation provenance and guard. Its bound operation covers the success and insufficient-balance branches, the required queue and observable outcome choices and the unrelated-key frame. A wrong token, an equal payload from another correlation key or an audit write reproduces a violation at the original binding. Missing required authored correlation order refuses without a guessed transition. A model-only result gives no code proof. | Test |
+| FR-838-AC-13 | The planned ring-buffer queue fixture covers the mapped initializer, actual enqueue/dequeue outcomes and whole frame, including permitted full and empty stutter. An omitted wrap or stale inactive slot fails its original row on native replay. An incomplete search for an abstract match gives no refutation. Hidden, history and `any` cases use the whole paired system. A model-only result or local stutter gives no implementation temporal guarantee. | Test |
+| FR-838-AC-14 | The planned payment-role fixture retains the selected role, control, action, correlation provenance and guard. Its bound operation covers the success and insufficient-balance branches, the required queue and observable outcome choices and the unrelated-key frame. A wrong token, an equal payload from another correlation key or an audit write reproduces a violation at the original binding. Missing required authored correlation order refuses without a guessed transition. A model-only result gives no code proof. | Test |
 
 ## Dependencies
 
