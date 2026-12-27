@@ -1684,9 +1684,11 @@ A frame body refusal, meaning-join or canonical-order
   occurrence from each actual visit, independently of its ordinal. For the
   `k`-th visit to that carrier in a function's walk, the reader SHALL use
   that function's carrier row of rank `k` in increasing `term_ordinal`
-  order. The reader SHALL check the consecutive carrier ordinals in owner
-  and walk order. A duplicate or nonconsecutive carrier ordinal refuses
-  `invalid_package`/`invalid-value` at the offending `term_ordinal`.
+  order. After the row-key and coverage checks, before rebuilding paths,
+  the reader SHALL check the consecutive carrier ordinals in owner and
+  walk order. A rank reused across different row keys or a nonconsecutive
+  carrier ordinal refuses `invalid_package`/`invalid-value` at the offending
+  `term_ordinal`.
   The reader SHALL join the full function handle, reached carrier, captured
   occurrence and its source-map entry. A typed request tied to a
   function-body visit SHALL resolve the target
@@ -8235,7 +8237,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-681 | In that `Braking` package, exchange the first `Moving` mode zero's occurrence ordinal with the last `Stopped` mode zero's ordinal in the source map and restore canonical row order. The node's occurrence set and the two regions' row counts are equal to the original package's. The selected read associates `Moving`'s invariant zero with the ordinal previously used for its rate of `a`. | Test |
 | FR-322-AC-684 | Two checked function bodies reference one local protocol at distinct source occurrences of the same carrier. A third body reaches that carrier with occurrence ordinals 0, 1 and 0, the first and last through one shared subgraph. Each body lends its original captured visits in order, with full function handle, carrier, expression occurrence, term ordinal and semantic path. A body whose visits use occurrence ordinals 1 then 0 also lends them in that order. An authored expression slot lends a row for each visit under its own root and visit ordinals. Recompiling with one reference bound to a different conforming local protocol changes that binding's selected target and the checked package content identity. Both bindings satisfy AC-66. | Test |
 | FR-322-AC-685 | Removing an eligible carrier visit refuses at the applicable `body_locations` or `use_locations` array. A row naming the wrong reached carrier refuses at its `application` member. A duplicate or nonconsecutive function-body carrier rank refuses at `term_ordinal`. At typed selection, substituting another expression ordinal of the same carrier, another term ordinal of the same expression occurrence, or another owning body, root or visit refuses without issuing a target. | Test |
-| FR-322-AC-686 | A checked call into an admitted dependency lends a protocol-reference visit from the exact selected callee body in that instance. A different dependency instance with an equal carrier, function key or target key cannot answer that selection. A carrier with a missing local target in its own graph still refuses at `/semantic_graph/nodes/{n}/body/target` under AC-66, even when another selected dependency carries the target key. | Test |
+| FR-322-AC-686 | An admitted dependency's callee uses one shared protocol carrier at two genuine expression occurrences. The checked call lends both visits from the exact callee body in that dependency instance, each with its own occurrence and term ordinal. Selecting either visit returns its local target. Swapping the two visit selections or substituting a different dependency instance with an equal carrier, function key or target key refuses the original selection. A carrier with a missing local target in its own graph still refuses at `/semantic_graph/nodes/{n}/body/target` under AC-66, even when another selected dependency carries the target key. | Test |
 
 
 ### FR-322-AC-683
