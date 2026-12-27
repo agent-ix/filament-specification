@@ -82,10 +82,10 @@ the abstraction relation, and FR-488 governs temporal guarantee transfer.
 
 | Rule kind | Meaning applied to the row's exact shape |
 |---|---|
-| Value | The expression's observed typed value agrees with the FSL evaluator's value for the same admitted inputs; it does not assert that a Boolean clause is true. |
+| Value | For a bound implementation value-agreement obligation, the observed typed value agrees with the FSL evaluator's value for the same admitted inputs; this comparison does not assert that a Boolean clause is true. Separately, an FR-484 `value-validity` claim's goal is its Boolean clause, which must be defined and true. Neither obligation substitutes for the other. |
 | Definedness | Every evaluated subexpression is defined under the explicit premises; undefinedness is a counterexample, not an arbitrary value. |
-| Precondition | The authored Boolean clause is valid (true and defined) for every admitted entry state and argument; only explicitly selected preconditions are premises for an invocation. Value agreement for evaluating the clause is a separate obligation. |
-| Postcondition | The authored Boolean clause is valid (true and defined) on the actual entry state, actual result, and actual exit state after the one real invocation. Value agreement for evaluating the clause is a separate obligation. |
+| Precondition | In an FR-485 `precondition` operation-contract item, the goal is that the authored clause is defined at every state and argument satisfying the declared-type, parameter-domain, and invariant premises. A defined false clause is not a violation of that definedness item. When an invocation is actually checked, the operation's effective precondition must be true as an invocation premise; value agreement for evaluating it is separate. |
+| Postcondition | In an FR-485 bound `postcondition` operation-contract item, the goal is that the authored postcondition is defined and true for every actual outcome of the one real invocation from states and arguments satisfying the pre-state premises, including the effective precondition. Without an implementation binding, the operation-contract clause item checks definedness under its premises. Value agreement for evaluating the clause is separate. |
 | Frame | Every abstract location outside the declared write frame is unchanged across the actual transition. |
 | Invariant initial | The invariant's Boolean clause is valid (true and defined) for every admitted initial state, independently of preservation; evaluating the clause to a Boolean value is a separate value-agreement obligation. |
 | Invariant preserved | Every admitted operation, including each declared outcome, preserves the invariant's Boolean validity from a pre-state satisfying the applicable premises. Preservation is quantified over every operation in scope. |
@@ -249,12 +249,14 @@ refinement proof.
 These are concrete bounded examples, not measurements of an implementation.
 The current specification evidence contains no named bound Rust `authorize`,
 `enqueue`, or `dequeue` source snapshot and no captured Kani/Verus run for these
-fixtures. Therefore the measured-example decision is not yet evidenced. To
-close that evidence gap, a run record must name the source snapshot and bound
-functions, the exact value encodings and admitted input/transition counts, the
-tool and version, the result and replay outcome, elapsed seconds, and peak
-bytes. Until those records exist, the examples decide the required meaning and
-scope but make no empirical performance or implementation-correctness claim.
+fixtures. Therefore the measured-example decision is not yet evidenced.
+**IR-1768 remains open and FR-838-AC-9 is unmet** until the protocol-role and
+refinement fixtures each have a measured source-bound run record from a host
+that can execute the proof. Each record must name the source snapshot and bound
+functions, exact value encodings and admitted input/transition counts, tool and
+version, result and replay outcome, elapsed seconds, and peak bytes. Until
+those records exist, the examples decide the required meaning and scope but
+make no empirical performance or implementation-correctness claim.
 
 ## Acceptance Criteria
 
@@ -268,7 +270,7 @@ scope but make no empirical performance or implementation-correctness claim.
 | FR-838-AC-6 | Bytes retain octet semantics and JSON retains recursive tagged JSON semantics; neither is silently converted to the other. | Inspection |
 | FR-838-AC-7 | The monitor source is `fsl-eval::automaton`, temporal semantic authority is `TemporalTrace`, and `tl-mltl` is not named as normative monitor semantics; hyperproperty model ownership is assigned to FSL as stated. | Inspection |
 | FR-838-AC-8 | Timing uses `TimingObligation`, FR-252 clock binding and FR-255 interval semantics; logical time is not claimed to prove physical elapsed time or WCET without measured evidence. | Inspection |
-| FR-838-AC-9 | Protocol-role and refinement sections define concrete finite fixtures, distinguish code and model routes, and explicitly identify the missing source-bound Kani/Verus run evidence (function bindings, encodings, admitted counts, outcomes, elapsed seconds, and peak bytes) without claiming the examples are measured. | Inspection |
+| FR-838-AC-9 | Both the protocol-role and refinement fixtures have source-bound measured run records naming bound functions, source snapshot, exact encodings, admitted input/transition counts, tool/version, result/replay outcome, elapsed seconds, and peak bytes. Current status: unmet pending runs on a proof-capable host; IR-1768 remains open until both records exist. | Inspection |
 | FR-838-AC-10 | The 300-second and 16,000,000,000-byte proof-wide ceilings include descendants; typed refusal is limited to the four named conditions and receives no proof credit. | Inspection |
 | FR-838-AC-11 | A finite two-run or step-relation code item may settle Kani `Proved` only after exhaustive checking of the full finite product; it settles `Refuted` only with replay, and vacuous or incomplete checking is inconclusive. The result is distinct from model/code refinement simulation and from temporal/fairness/state-graph `BoundReached`. | Inspection |
 
