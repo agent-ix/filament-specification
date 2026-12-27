@@ -205,7 +205,8 @@ the run stops `incomplete`, `limit-reached` naming `max_cycle_steps`, with no
 `measured` result. An undecided successor prevents recurrence from being
 established and keeps its `undecided-successor` outcome. If the support walk
 establishes a reachable nonterminal state with no return path to `s0`, the
-provider stops without a statistical decision. The run stops once the
+provider stops `incomplete`, `limit-reached` naming `max_cycle_steps`, with no
+`measured` result or statistical decision. The run stops once the
 half-width is at
 most `ι` and at least `min_cycles` cycles are complete, and decides as the
 fixed-sample method. Its coverage is `asymptotic`; the fixed-sample and
@@ -381,7 +382,7 @@ is a new, independent measurement of the same obligation.
 | FR-408-AC-2 | Okamoto's `N` for `α = β = 1/100`, `m = 1` is 9,210,341 at `ι = 1/2000` and 23,026 at `ι = 1/100`, and the decision follows the interval's position against `θ`. | Test (TC-355) |
 | FR-408-AC-3 | SPRT accepts or rejects at the thresholds `ln(β')` and `ln(1/α')` from the per-sample increments, and on the `P95` vector (TC-355) at `<= 2 ms` it settles rejected. | Test (TC-355) |
 | FR-408-AC-4 | A not-activated sample advances the trace index and counts toward `max_draws` only. | Test (TC-355) |
-| FR-408-AC-5 | The regenerative method on the `LongRun` vector (TC-356) settles accepted with coverage `asymptotic`; a run whose cycle does not return to `s0` within `max_cycle_steps` settles `incomplete`, `limit-reached{limit, value, setting}` naming `max_cycle_steps`, its value and the request setting that raises it, with no `measured` value. A support walk that proves a reachable nonterminal state cannot return to `s0` also stops without a statistical decision. | Test (TC-356) |
+| FR-408-AC-5 | The regenerative method on the `LongRun` vector (TC-356) settles accepted with coverage `asymptotic`; a run whose cycle does not return to `s0` within `max_cycle_steps`, or whose support walk proves a reachable nonterminal state cannot return to `s0`, settles `incomplete`, `limit-reached{limit, value, setting}` naming `max_cycle_steps`, its value and the request setting that raises it, with no `measured` value or statistical decision. | Test (TC-356) |
 | FR-408-AC-6 | With two initial states each test runs at `α/2` and `β/2`; a symmetric pair whose workload and distributions are invariant runs one test. | Test (TC-357) |
 | FR-408-AC-7 | Every logarithm and square root, and every normal quantile for `δ <= 1/2`, is a rational bound within `2^-64`; `N`, the SPRT sums and thresholds and the regenerative half-width round outward toward undecided, so a sum or half-width within the rounding error of a threshold gives undecided; two runs on different platforms with the same inputs give identical counts and decisions. | Test (TC-355) |
 | FR-408-AC-8 | Reaching `max_samples`, `max_draws`, `max_cycle_steps`, time or the clause meter settles `incomplete`, `limit-reached` naming the budget, its value and the request setting that raises it; a caller cancellation settles `incomplete`, `cancelled{source}` with `source` `requested`, never `limit-reached`; neither records a `measured` value. | Test (TC-356) |
