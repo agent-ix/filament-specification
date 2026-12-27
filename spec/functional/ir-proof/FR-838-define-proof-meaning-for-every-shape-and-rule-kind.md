@@ -250,13 +250,13 @@ These are concrete bounded examples, not measurements of an implementation.
 The current specification evidence contains no named bound Rust `authorize`,
 `enqueue`, or `dequeue` source snapshot and no captured Kani/Verus run for these
 fixtures. Therefore the measured-example decision is not yet evidenced.
-**FR-838-AC-9 is unmet and planned for layers D/E.** These measured run records
-are later acceptance evidence and do not gate layer B. Each record must name
-the source snapshot and bound functions, exact value encodings and admitted
-input/transition counts, tool and version, result and replay outcome, elapsed
-seconds, and peak bytes. Until the records are produced on a proof-capable
-host, the examples decide the required meaning and scope but make no empirical
-performance or implementation-correctness claim.
+**FR-838-AC-9 is unmet and planned for layers D/E.** The measured run records
+are later acceptance evidence tracked by IR-1774 and do not gate layer B. Each
+record must name the source snapshot and bound functions, exact value encodings
+and admitted input/transition counts, tool and version, result and replay
+outcome, elapsed seconds, and peak bytes. Until the records are produced on a
+proof-capable host, the examples decide the required meaning and scope but make
+no empirical performance or implementation-correctness claim.
 
 ## Acceptance Criteria
 
@@ -270,7 +270,7 @@ performance or implementation-correctness claim.
 | FR-838-AC-6 | Bytes retain octet semantics and JSON retains recursive tagged JSON semantics; neither is silently converted to the other. | Inspection |
 | FR-838-AC-7 | The monitor source is `fsl-eval::automaton`, temporal semantic authority is `TemporalTrace`, and `tl-mltl` is not named as normative monitor semantics; hyperproperty model ownership is assigned to FSL as stated. | Inspection |
 | FR-838-AC-8 | Timing uses `TimingObligation`, FR-252 clock binding and FR-255 interval semantics; logical time is not claimed to prove physical elapsed time or WCET without measured evidence. | Inspection |
-| FR-838-AC-9 | Both the protocol-role and refinement fixtures have source-bound measured run records naming bound functions, source snapshot, exact encodings, admitted input/transition counts, tool/version, result/replay outcome, elapsed seconds, and peak bytes. Status: unmet (planned for layers D/E). This is later acceptance evidence and is not a blocker for layer B. | Inspection |
+| FR-838-AC-9 | Both the protocol-role and refinement fixtures have source-bound measured run records naming bound functions, source snapshot, exact encodings, admitted input/transition counts, tool/version, result/replay outcome, elapsed seconds, and peak bytes. Status: unmet (planned for layers D/E); these are later acceptance records tracked by IR-1774, not a blocker for layer B. | Inspection |
 | FR-838-AC-10 | The 300-second and 16,000,000,000-byte proof-wide ceilings include descendants; typed refusal is limited to the four named conditions and receives no proof credit. | Inspection |
 | FR-838-AC-11 | A finite two-run or step-relation code item may settle Kani `Proved` only after exhaustive checking of the full finite product; it settles `Refuted` only with replay, and vacuous or incomplete checking is inconclusive. The result is distinct from model/code refinement simulation and from temporal/fairness/state-graph `BoundReached`. | Inspection |
 
