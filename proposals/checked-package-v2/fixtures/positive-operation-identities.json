@@ -1772,6 +1772,7 @@
               "denominator_min",
               "1",
               "denominator_max",
+              "9",
               {
                 "operand": 2
               }
@@ -1849,6 +1850,7 @@
             "denominator_min",
             "1",
             "denominator_max",
+            "9",
             {
               "operand": 2
             }
@@ -4844,6 +4846,7 @@
             "denominator_min",
             "1",
             "denominator_max",
+            "9",
             {
               "operand": 1
             }
@@ -7291,6 +7294,7 @@
           "denominator_min",
           "1",
           "denominator_max",
+          "9",
           {
             "node": 51
           }

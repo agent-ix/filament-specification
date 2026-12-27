@@ -1397,7 +1397,10 @@
         "denominator_min",
         "1",
         "denominator_max",
-        "12"
+        "12",
+        {
+          "node": "rational"
+        }
       ],
       "body": {
         "term": "aggregate",
