@@ -2393,7 +2393,7 @@ fn captured_backend_runtime_values_keep_typed_source_and_package_results() {
         ),
         (
             "collection",
-            json!({"type":"sequence","elements":[{"type":"integer","value":"3"},{"type":"integer","value":"1"},{"type":"integer","value":"2"}]}),
+            json!({"sequence":[{"integer":"3"},{"integer":"1"},{"integer":"2"}]}),
         ),
     ] {
         for route in ["source", "package"] {
