@@ -105,9 +105,7 @@ The library crate is named `filament_specification`. A consumer reads the
 documents by reference:
 
 ```rust
-use filament_specification::{
-    COMPLETE_VALUE_SELECTION_VECTORS, NATIVE_DIAGNOSTICS,
-};
+use filament_specification::NATIVE_DIAGNOSTICS;
 ```
 
 Each constant holds exactly the bytes of the file under

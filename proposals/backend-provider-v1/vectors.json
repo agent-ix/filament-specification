@@ -10298,8 +10298,7 @@
               "owner": "memory.load-buffering-shape",
               "status": "incomplete",
               "usage": {
-                "retained_bytes": "128",
-                "frontier_visits": "17"
+                "retained_bytes": "128"
               },
               "warnings": []
             },
@@ -10323,8 +10322,7 @@
               "owner": "memory.load-buffering-shape",
               "status": "incomplete",
               "usage": {
-                "retained_bytes": "128",
-                "frontier_visits": "17"
+                "retained_bytes": "128"
               },
               "warnings": []
             },
@@ -10348,8 +10346,7 @@
               "owner": "memory.load-buffering-shape",
               "status": "incomplete",
               "usage": {
-                "retained_bytes": "128",
-                "frontier_visits": "17"
+                "retained_bytes": "128"
               },
               "warnings": []
             },
@@ -10369,8 +10366,7 @@
               "owner": "memory.load-buffering-shape",
               "status": "incomplete",
               "usage": {
-                "retained_bytes": "128",
-                "frontier_visits": "17"
+                "retained_bytes": "128"
               },
               "warnings": []
             },
@@ -10385,8 +10381,7 @@
               "owner": "memory.load-buffering-shape",
               "status": "incomplete",
               "usage": {
-                "retained_bytes": "128",
-                "frontier_visits": "17"
+                "retained_bytes": "128"
               },
               "warnings": []
             },
@@ -10520,8 +10515,7 @@
               "owner": "memory.load-buffering-shape",
               "status": "incomplete",
               "usage": {
-                "retained_bytes": "128",
-                "frontier_visits": "17"
+                "retained_bytes": "128"
               },
               "warnings": []
             },
@@ -10584,8 +10578,7 @@
           "diagnostics": {
             "load_buffering": {
               "expansion_limits": {
-                "max_candidates": "0",
-                "max_frontier_visits": "0"
+                "max_candidates": "0"
               },
               "retained_bytes": "18446744073709551615",
               "scalar_limits": {
@@ -10642,8 +10635,7 @@
               "owner": "memory.load-buffering-shape",
               "status": "complete",
               "usage": {
-                "retained_bytes": "0",
-                "frontier_visits": "0"
+                "retained_bytes": "0"
               },
               "warnings": []
             },
@@ -10661,8 +10653,7 @@
               "owner": "memory.load-buffering-shape",
               "status": "complete",
               "usage": {
-                "retained_bytes": "128",
-                "frontier_visits": "11"
+                "retained_bytes": "128"
               },
               "warnings": [
                 {
@@ -10694,8 +10685,7 @@
               "owner": "memory.load-buffering-shape",
               "status": "incomplete",
               "usage": {
-                "retained_bytes": "128",
-                "frontier_visits": "11"
+                "retained_bytes": "128"
               },
               "warnings": []
             },
@@ -10714,8 +10704,7 @@
               "owner": "memory.load-buffering-shape",
               "status": "incomplete",
               "usage": {
-                "retained_bytes": "128",
-                "frontier_visits": "11"
+                "retained_bytes": "128"
               },
               "warnings": [
                 {
@@ -23475,8 +23464,7 @@
               "owner": "memory.load-buffering-shape",
               "status": "incomplete",
               "usage": {
-                "retained_bytes": "128",
-                "frontier_visits": "17"
+                "retained_bytes": "128"
               },
               "warnings": []
             },
@@ -23576,8 +23564,7 @@
               "owner": "memory.load-buffering-shape",
               "status": "incomplete",
               "usage": {
-                "retained_bytes": "128",
-                "frontier_visits": "17"
+                "retained_bytes": "128"
               },
               "warnings": []
             },

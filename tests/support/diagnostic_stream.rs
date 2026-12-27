@@ -8,7 +8,7 @@ use std::collections::BTreeSet;
 
 /// The explicit grant admits zero and the full native u64 range, while all
 /// eight semantic value limits stay required.
-#[trace("TC-431", "FR-331-AC-78")]
+#[trace("TC-431", "FR-331-AC-81")]
 #[test]
 fn tc_431_diagnostic_grant_preserves_native_bounds_and_scalar_vocabulary() {
     let grant = definition("LoadBufferingDiagnosticGrant");
@@ -41,7 +41,6 @@ fn tc_431_diagnostic_grant_preserves_native_bounds_and_scalar_vocabulary() {
     let mut paths = vec![
         "/retained_bytes".to_owned(),
         "/expansion_limits/max_candidates".to_owned(),
-        "/expansion_limits/max_frontier_visits".to_owned(),
     ];
     paths.extend(names.iter().map(|kind| format!("/scalar_limits/{kind}")));
     for path in paths {
@@ -75,7 +74,7 @@ fn tc_431_diagnostic_grant_preserves_native_bounds_and_scalar_vocabulary() {
 
 /// Completion is independent of warning cardinality, and only this producer
 /// may appear in the stream. This exercises the actual admitted definitions.
-#[trace("TC-431", "FR-331-AC-79", "FR-331-AC-82")]
+#[trace("TC-431", "FR-331-AC-82")]
 #[test]
 fn tc_431_diagnostic_stream_completion_owns_its_producer_and_cause() {
     let stream = definition("LoadBufferingDiagnosticStream");
@@ -94,7 +93,7 @@ fn tc_431_diagnostic_stream_completion_owns_its_producer_and_cause() {
         for (field, value) in [
             ("status", json!("unknown")),
             ("owner", json!("fairness.strong-would-exclude")),
-            ("usage", json!({"frontier_visits":"0"})),
+            ("usage", json!({"retained_bytes":"0"})),
             ("warnings", Value::Null),
         ] {
             let mut bad = good.clone();
@@ -208,7 +207,6 @@ fn tc_431_diagnostic_causes_preserve_value_stops_and_cancellation() {
     }
     for (limit, setting) in [
         ("max_candidates", "expansion.max_candidates"),
-        ("max_frontier_visits", "expansion.max_frontier_visits"),
         ("retained_bytes", "analysis.retained_bytes"),
     ] {
         let good = json!({"type":"limit-reached","limit":limit,"value":"0","setting":setting,"attempted":"18446744073709551616"});
