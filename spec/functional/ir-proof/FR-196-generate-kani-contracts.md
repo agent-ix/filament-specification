@@ -62,23 +62,20 @@ constructs emit no approximate harness. Generated crates are Rust-only and
 
 ## Kani mapping contract
 
-Each lowered claim generates one Rust item and one proof harness. Preconditions
-encode checked domain membership and definedness; postconditions invoke the
-generated oracle over pre/post state and result; frame conditions assert
+Each required member of a lowered claim generates one Rust item and one proof harness under [FR-840](FR-840-lower-checked-proof-programs.md). Preconditions
+encode checked domain membership and definedness; bound postconditions invoke the actual implementation once and check the observed pre/post state and result; frame conditions assert
 unchanged non-frame locations; invariants hold at admitted state boundaries.
 Integer and collection ranges use model-derived inclusive bounds with checked
 conversions. Graph, temporal or protocol state is generated only under a finite
 exact encoding whose correspondence is recorded. A time rule additionally
 requires a finite, exact number of steps. The harness and evidence SHALL record
-that count, and the proof covers only the behavior encoded for it. An
-unbounded time rule or one without exact finite step semantics emits no harness.
+that count, and the proof covers only the behavior encoded for it. A universal unbounded time proof emits no Kani harness. A separate bounded search over an infinite-trace formula requires an exact finite product bound.
 Harness identity derives from
 claim identity rather than source spelling. The evidence names the Kani version
 it ran, its target, solver, unwind/loop bounds and command options.
 
 Kani checks temporal, fairness, and state-graph code claims only for bounded
-refutation: it settles a reproduced violation `Falsified` or an incomplete
-search `BoundReached`, never `Proved`, for TP-1 through TP-4, fairness, or
+refutation: it settles a reproduced violation `Falsified` or a completed search through its requested horizon without decisive violation `BoundReached`, never `Proved`, for TP-1 through TP-4, fairness, or
 SG-1 through SG-3. Finite Kani `Proved` elsewhere means exhaustive coverage of
 the declared finite code domain, not an unbounded claim. FR-838 fixes the
 meaning of all supported shapes and rule kinds and does not widen this Kani
@@ -250,8 +247,7 @@ successful goal checks. A missing required summary is a tool defect.
 A `value-validity` item whose claim is a Boolean value clause ([FR-484](FR-484-check-value-validity-items.md)
 "Forms": the `clause` or `case-clause` form, including the body root of a Boolean
 function, whose parameters are the clause's variables) generates one Rust item,
-the generated function of the clause, and one proof harness, as every lowered
-claim does. Each parameter is an unconstrained value of its declared type with its
+the generated function of the clause, and one proof harness, for that member. Each parameter is an unconstrained value of its declared type with its
 inclusive bounds assumed, and the clause's Boolean node, with its definedness
 checks, is asserted (FR-484 "Kani mapping"; an undefined subexpression is a
 violation). The harness carries one non-vacuity cover as its last statement
@@ -331,7 +327,7 @@ caller-supplied assumption may authorize a call abstraction.
 | FR-196-AC-3 | Evidence accounts for every requested obligation with its disposition and the unwind/loop bounds it was checked under. | Inspection |
 | FR-196-AC-4 | Preconditions, postconditions, invariants and frame clauses map separately to the generated contract and harness. | Test (TC-218) |
 | FR-196-AC-5 | A finite encoding records its one-to-one semantic correspondence; absent correspondence emits unsupported and no Rust item. | Test (TC-218) |
-| FR-196-AC-6 | An exact finite-step time encoding records the same finite step count in its harness and proof evidence. An unbounded time rule or one without an exact finite step encoding settles unsupported and emits no harness. | Test |
+| FR-196-AC-6 | An exact finite-step time encoding records the same finite step count in its harness and proof evidence. A universal time proof without an exact finite encoding emits no Kani harness. A bounded refutation request over an infinite trace retains its stated horizon. | Test |
 | FR-196-AC-7 | An invariant item's Kani preservation harness calls each bound operation from states satisfying its declared domains, applicable invariants and effective preconditions, then checks the selected invariant on every actual outcome, including returned errors and outcomes that violate operation postconditions or frames. It checks postconditions and frames as separate obligations and reports a replayable `preservation` counterexample when the operation breaks the invariant. An empty admitted set settles `inconclusive` `kani_vacuous_proof`. | Test |
 | FR-196-AC-8 | On a selected invariant preservation check, a state constraint is evaluated over every object in its context population, or the root when there is no population, on each operation's independent pre-state; the invariant's initial-state obligation is unchanged. Undefined evaluation of the constraint at any otherwise-admitted candidate refutes with `undefined-evaluation`/`definedness` before invocation, even when all candidates are undefined; when it is defined but no candidate satisfies it, the result is `inconclusive` with `kani_vacuous_proof`. The result identifies the constraint on a conditional preservation proof. An admitted call that breaks the obligation refutes it even if the outcome leaves the constraint; a preserving call may leave it. | Test (TC-218) |
 | FR-196-AC-9 | An eligible invariant item's preservation harness receives the admitted checked constraint occurrence, and its source map and run and replay evidence retain it. The initial-state obligation is unchanged. For the same claim and FR-201 base obligation, absence and different selected occurrences, including two on the same node, produce distinct Kani obligation identities. A selection naming a missing node or occurrence, a non-constraint clause, a point-bearing constraint, a different package or proof context, an ineligible item form or route is refused before harness generation. | Test (TC-218) |

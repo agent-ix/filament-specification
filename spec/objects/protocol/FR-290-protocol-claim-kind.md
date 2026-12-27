@@ -506,23 +506,14 @@ its `dynamics` for an item carrying the hybrid-dynamics requirement and
 `discrete` only ([FR-193](../../functional/analysis/FR-193-analyze-continuous-hybrid-models.md)
 "Routing a hybrid item").
 
-Through phases 1 and 2 of the linked-tool rollout, the operation-to-tool
-table requires an explicit `backend: "verus"` selection for a Verus item;
-the linked `verus` backend matches only that named item. An item explicitly
-naming `kani` when the operation-to-tool table requires Verus settles
-`unsupported` with `unsupported_projection`/`unsupported-requested-capability`,
-carrying selected `backend: "kani"` and `required_backend: "verus"`, before
-dispatch. Compute the matching set before applying any FR-776 default rule.
-An item's `options` alone does not select Verus. A later phase-3 change makes
-the operation-to-tool table the routing authority and enables automatic
-selection; the phase-1-and-2 Kani fallback does not apply then.
+For linked implementation items, apply the operation-to-tool rule in [ADR-005](../../decisions/ADR-005-kani-generation-ownership.md) §1 before the default candidate rule. Match only a provider preserving the selected subject, operation laws, domain and extent. For automatic selection prefer Kani for exhaustive finite checks within its admitted envelope and bounded trace searches. Select Verus for universal or inductive obligations and matching exact arithmetic outside Kani's qualified envelope. A named provider is binding. When an item explicitly names Kani and requires Verus, return `unsupported` with `unsupported_projection`/`unsupported-requested-capability`, `backend: kani` and `required_backend: verus` before dispatch. Options alone never select a provider.
 
 - When the request names a registered backend, the set is that backend if it
   matches the item, and is empty otherwise.
 - When the request names an unregistered backend, the value is the
   unknown-backend mark carrying that identity.
 - When the request names none, the set is every registered backend that
-  matches the item, narrowed only as FR-776 permits.
+  matches the item under these rules, narrowed only as FR-776 permits.
 
 The `filament-spec-language` registry computes `candidates`
 ([filament-spec-language#185](https://github.com/agent-ix/filament-spec-language/issues/185)).

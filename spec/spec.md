@@ -554,6 +554,10 @@ relationships:
     type: contains
   - target: ix://agent-ix/filament-specification/FR-839
     type: contains
+  - target: ix://agent-ix/filament-specification/FR-840
+    type: contains
+  - target: ix://agent-ix/filament-specification/FR-841
+    type: contains
   - target: ix://agent-ix/filament-specification/FR-302
     type: contains
   - target: ix://agent-ix/filament-specification/FR-303
@@ -1314,6 +1318,8 @@ The requirement artifacts are indexed below.
 | [FR-836](objects/interfaces/FR-836-supplied-protocol-trace-document.md) | FR | Supplied finite protocol trace document admission and replay |
 | [FR-838](functional/ir-proof/FR-838-define-proof-meaning-for-every-shape-and-rule-kind.md) | FR | Proof meaning and route for every value shape and rule kind |
 | [FR-839](functional/ir-proof/FR-839-check-bounded-transition-products.md) | FR | One bounded transition product for every multi-step rule |
+| [FR-840](functional/ir-proof/FR-840-lower-checked-proof-programs.md) | FR | Lower checked obligations through one typed proof program |
+| [FR-841](functional/ir-proof/FR-841-confirm-proof-evidence.md) | FR | Confirm implementation evidence against the original obligation |
 | [FR-434](functional/memory/FR-434-select-memory-models-for-parallel.md) | FR | Select the memory model of each parallel from source and request |
 | [FR-435](functional/memory/FR-435-classify-memory-accesses-and-orderings.md) | FR | Classify memory accesses, orderings and fences |
 | [FR-436](functional/memory/FR-436-explore-total-store-order.md) | FR | Explore a parallel under the x86-TSO memory model |

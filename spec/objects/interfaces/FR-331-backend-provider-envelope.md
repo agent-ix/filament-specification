@@ -1435,6 +1435,8 @@ where it reads that value.
 
 ### Kani results
 
+For [FR-839](../../functional/ir-proof/FR-839-check-bounded-transition-products.md) monitored or multi-step searches, the reader SHALL retain the product disposition and scope in evidence. A replayed `Falsified` maps to `refuted` with the checked trace. A completed `BoundReached` maps to `inconclusive` with `bound-reached{depth}` at the requested depth and no proof basis. A resource stop or failed unwind cannot produce `BoundReached`. The one-step operation-contract exception uses the ordinary rows below.
+
 A Kani item settles exactly one result: from its AD-016 `KaniOutcomeKind`,
 or from a failure around the run:
 
