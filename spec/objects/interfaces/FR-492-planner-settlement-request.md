@@ -66,7 +66,7 @@ first defect's member by its RFC 6901 pointer.
   "guarantees": [ {} ],
   "discharges": [ {"slot": 3, "guarantee": 0} ],
   "documents": [ {"reference": "<snapshot or universe reference>", "digest": "sha256:<64 hex>"} ],
-  "limits": {"max_work": 100000}
+  "limits": {"max_steps": 100000}
 }
 ```
 
@@ -156,11 +156,12 @@ first defect's member by its RFC 6901 pointer.
   these digests. On a context-bound settlement the planner computes each digest
   from the operation's retained document bytes, and a supplied `digest` that
   differs is a defect.
-- `limits` — `max_work`, the planner's work units (one per slot read, per
+- `limits` — `max_steps`, the planner's settlement steps (one per slot read, per
   pool entry compared, per fixed-point result checked, and per SCC group or
-  local round record admitted), FR-461
-  setting `planner.max_work`, defaulting to the planner's published
-  default. This is the planner's accounting bound, not a provider budget.
+  local round record admitted). It names the FR-461 setting
+  `planner.max_steps` and uses the planner's published default of 100000
+  unless the caller supplies a fallback bound or the request sets a bound.
+  The planner accounts for these steps independently of provider work.
   Each component result retains the applicable limits of its exact FR-331
   request item; FR-331's item-specific limits and their FR-461 settings remain
   authoritative for provider work. FR-492 does not introduce a generic
@@ -455,7 +456,7 @@ capability.
   supplied only as an assumption), or the fragment cause above; on
   `unsupported`, the deciding slot's unsupported cause; on `incomplete`, the
   deciding slot's incomplete cause, or `limit-reached` with `limit`
-  `max_work`, its `value` and `setting` `planner.max_work` when the
+  `max_steps`, its `value` and `setting` `planner.max_steps` when the
   planner's own budget stops it.
 - `mismatch` — on `refuted` only for "Interface mismatch", and then exactly:
   `{component, interface, premise, reason}`; a fixed-point component
@@ -645,7 +646,7 @@ carries them (FR-331 "Result entries").
 | FR-492-AC-8 | A proved item whose premises include one `trusted` plugin result is `proved` with certification `trusted`; with only `certified` entries read from the request it is `uncertified`, never `certified`. | Test (TC-986) |
 | FR-492-AC-11 | A guarantee item whose clause nests an interval operator under an unbounded one, and one whose clause uses previous, each settle `inconclusive`, `transfer-not-preserving{reason: fragment}` naming the operator, with every slot proved. | Test (TC-986) |
 | FR-492-AC-12 | A model-claim result naming an assumption no environment record supplies settles the item `inconclusive`, `premise-unproved` naming the model-claim slot; a `rely` slot whose only discharger is an environment record settles `premise-unproved` with `result` `assumption`. | Test (TC-986) |
-| FR-492-AC-9 | A `max_work` budget smaller than the slot count settles the item `incomplete`, `limit-reached` naming `max_work`. | Test (TC-986) |
+| FR-492-AC-9 | A `max_steps` budget smaller than the slot count settles the item `incomplete` with `limit-reached` naming `max_steps`, the configured value and `planner.max_steps`. | Test (TC-986) |
 | FR-492-AC-10 | A provider result entry carrying `premise-unproved`, `transfer-not-preserving` or `provider-answer-unconfirmed` is refused by FR-331's reader (`unknown-cause`), so no premise result carries a planner-only or core-guard cause from a provider. | Test (TC-986) |
 | FR-492-AC-13 | A composition with an `absent` mismatch at slot 4 and a `weaker` mismatch at slot 3 settles `refuted`, `decisive-counterexample`, `mismatch` naming the slot 4 peer component, its clause node, the slot and `reason` `absent`; with only the `weaker` slot it names that slot with `reason` `weaker`; with two `absent` slots, the lower slot. The `slots` member lists every slot outcome in slot order. | Test (TC-986) |
 | FR-492-AC-14 | A composition whose peer interface is declared and not weaker, with the peer guarantee's result absent, `tested`, `inconclusive` or over another subject, or supplied by a stronger but different clause, settles `inconclusive`, `premise-unproved` and never `refuted`; no other planner item kind is ever `refuted`. | Test (TC-986) |

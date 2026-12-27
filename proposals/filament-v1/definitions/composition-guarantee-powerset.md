@@ -42,5 +42,6 @@ proper-subset outcome. Non-proof, non-refuting results add no guarantee.
 The discharge record binds the profile definition and retains every round's
 prior proved set and the exact FR-492 request/result for each guarantee. The
 checker recomputes every next set from those results; provider-supplied set
-summaries have no authority. Planner work is charged to `planner.max_work`;
-provider work remains subject to the exact FR-331 item limits and settings.
+summaries have no authority. The planner counts settlement steps against
+`planner.max_steps`. Provider work remains subject to the exact FR-331 item
+limits and settings.

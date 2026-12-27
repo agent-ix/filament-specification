@@ -17,12 +17,16 @@ Verify the nodes the planner reads and its separation from FR-492. Scope: FR-807
 
 1. Plan from a package with and without its temporal clause node.
 2. Send a planner settlement request carrying a plan outcome as a slot result.
-3. Set `planner.max_work` to 1 and run the plan search, and set `plan_search.max_states` to 1 and run a planner settlement.
+3. Run the plan search and the FR-492 settlement with their default limits.
+   Then rerun both with the settlement request's `limits.max_steps` set to 1
+   and the plan search's limits at their defaults. Finally, rerun both with
+   `plan_search.max_states` set to 1 and the settlement limits at their defaults.
 4. Check an invariant over a reported plan's execution.
 
 ## Expected Results
 
 - Step 1: plans, then the policy refused.
 - Step 2: `invalid_runtime_input` at `/slots/<i>/result`.
-- Step 3: each unchanged.
+- Step 3: The plan run is unchanged when only the settlement bound changes.
+  The planner settlement is unchanged when only the plan search bound changes.
 - Step 4: the item settles on its own.

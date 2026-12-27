@@ -219,8 +219,8 @@ A stable proper subset then settles `unsupported`, basis `unavailable`, with
 the FR-331 `unsupported_projection`/`unsupported-requested-capability`
 diagnostic naming kind `composition`, form `fixed-point`, the cycle and its
 unproved guarantees. No guarantee in the SCC is available as an assumption to
-another composition item. Exhausting planner `max_work` (FR-492's
-`planner.max_work`) or an applicable limit on an exact FR-331 provider item
+another composition item. Exhausting the planner's `max_steps` (FR-492's
+`planner.max_steps`) or an applicable limit on an exact FR-331 provider item
 (whose item-specific setting is defined by FR-331/FR-461) settles typed
 `incomplete`; no partial set discharges a guarantee. A malformed declaration
 keeps its FR-491 static refusal.

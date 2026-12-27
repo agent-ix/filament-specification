@@ -30,7 +30,7 @@ FR-820-AC-6.
    clause whose abstract-claim result lacks `stutter_closure`; seed the
    abstract-claim result `unsupported`, `incomplete` and `refuted` for a
    fragment clause, one per run.
-5. Settle with `max_work` zero, and read the `transfer` record of every
+5. Settle with `max_steps` zero, and read the `transfer` record of every
    result above.
 6. Wrap step 1 in `native-run/1` using a program or checked package whose lock
    selects `filament.assurance.certified/v1`; run with `require_certified`
@@ -50,7 +50,7 @@ FR-820-AC-6.
    `transfer-not-preserving{reason: stutter-closure}`; `premise-unproved`
    naming slot 1 with `unsupported`, `incomplete` and `refuted`; none
    `refuted`.
-5. `incomplete`, `limit-reached` naming `max_work`; every record carries all
+5. `incomplete`, `limit-reached` naming `max_steps`; every record carries all
    four facts.
 6. Under the profile, absence and explicit `true` settle the uncertified
    transfer `inconclusive`, `proof-not-certified`; explicit `false` settles it

@@ -34,7 +34,7 @@ mutate the selected profile reference in the body, lock, and iteration record
 separately. Exercise a stable proper subset and provider outcomes `refuted`,
 malformed/mismatched evidence, `unsupported`, `incomplete`, cancellation,
 `inconclusive`, `tested`, `measured`, `declined` and absent. Exhaust
-`planner.max_work` and one applicable FR-331 item-specific limit.
+`planner.max_steps` and one applicable FR-331 item-specific limit.
 
 ## Expected Results
 
