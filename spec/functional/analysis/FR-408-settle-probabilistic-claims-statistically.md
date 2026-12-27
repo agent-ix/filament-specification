@@ -187,14 +187,26 @@ contributes its weighted count `Y_k` of positions where `P` holds and its
 total weight `L_k`. The estimate is `Â = Σ Y_k / Σ L_k`, and the interval
 half-width is the Chow–Robbins half-width
 
-`z · √(S² + 1/n) / (L̄ · √n)`
+`z · √(S² + max(1, L̄²)/n) / (L̄ · √n)`
 
 for `n` complete cycles, `S²` the sample variance of `Y_k − Â · L_k`, `L̄` the
 mean cycle weight and `z` the one-sided `1 − min(α', β')` standard normal
-quantile. The `1/n` term keeps the half-width positive when `S²` is 0, as it
-is while every complete cycle has the same ratio `Y_k / L_k`, for example
-before any cycle has left the regeneration state, so a degenerate sample
-never yields a zero-width interval. The run stops once the half-width is at
+quantile. The `max(1, L̄²)/n` term keeps the half-width positive when `S²` is
+0, as it is while every complete cycle has the same ratio `Y_k / L_k`, for
+example before any cycle has left the regeneration state, so a degenerate
+sample never yields a zero-width interval. Before using this estimator, the
+provider SHALL establish recurrence of `s0` over the whole support of the
+workload: every nonterminal state reachable from `s0` by a positive-probability
+step SHALL have a positive-probability path back to `s0`. Checking only the
+sampled behaviour does not establish recurrence. The recurrence walk SHALL
+charge every distinct visited state to storage and `max_cycle_steps`; if more
+than `max_cycle_steps` states must be visited before recurrence is established,
+the run stops `incomplete`, `limit-reached` naming `max_cycle_steps`, with no
+`measured` result. An undecided successor prevents recurrence from being
+established and keeps its `undecided-successor` outcome. If the support walk
+establishes a reachable nonterminal state with no return path to `s0`, the
+provider stops without a statistical decision. The run stops once the
+half-width is at
 most `ι` and at least `min_cycles` cycles are complete, and decides as the
 fixed-sample method. Its coverage is `asymptotic`; the fixed-sample and
 sequential methods have coverage `finite-sample`. A cycle that does not return
@@ -369,14 +381,14 @@ is a new, independent measurement of the same obligation.
 | FR-408-AC-2 | Okamoto's `N` for `α = β = 1/100`, `m = 1` is 9,210,341 at `ι = 1/2000` and 23,026 at `ι = 1/100`, and the decision follows the interval's position against `θ`. | Test (TC-355) |
 | FR-408-AC-3 | SPRT accepts or rejects at the thresholds `ln(β')` and `ln(1/α')` from the per-sample increments, and on the `P95` vector (TC-355) at `<= 2 ms` it settles rejected. | Test (TC-355) |
 | FR-408-AC-4 | A not-activated sample advances the trace index and counts toward `max_draws` only. | Test (TC-355) |
-| FR-408-AC-5 | The regenerative method on the `LongRun` vector (TC-356) settles accepted with coverage `asymptotic`; a run whose cycle does not return to `s0` within `max_cycle_steps` settles `incomplete`, `limit-reached{limit, value, setting}` naming `max_cycle_steps`, its value and the request setting that raises it, with no `measured` value. | Test (TC-356) |
+| FR-408-AC-5 | The regenerative method on the `LongRun` vector (TC-356) settles accepted with coverage `asymptotic`; a run whose cycle does not return to `s0` within `max_cycle_steps` settles `incomplete`, `limit-reached{limit, value, setting}` naming `max_cycle_steps`, its value and the request setting that raises it, with no `measured` value. A support walk that proves a reachable nonterminal state cannot return to `s0` also stops without a statistical decision. | Test (TC-356) |
 | FR-408-AC-6 | With two initial states each test runs at `α/2` and `β/2`; a symmetric pair whose workload and distributions are invariant runs one test. | Test (TC-357) |
 | FR-408-AC-7 | Every logarithm and square root, and every normal quantile for `δ <= 1/2`, is a rational bound within `2^-64`; `N`, the SPRT sums and thresholds and the regenerative half-width round outward toward undecided, so a sum or half-width within the rounding error of a threshold gives undecided; two runs on different platforms with the same inputs give identical counts and decisions. | Test (TC-355) |
 | FR-408-AC-8 | Reaching `max_samples`, `max_draws`, `max_cycle_steps`, time or the clause meter settles `incomplete`, `limit-reached` naming the budget, its value and the request setting that raises it; a caller cancellation settles `incomplete`, `cancelled{source}` with `source` `requested`, never `limit-reached`; neither records a `measured` value. | Test (TC-356) |
 | FR-408-AC-9 | Re-running with the same seed reproduces every sample and the decision; the method, seed and budgets are outside the obligation identity. | Test (TC-355) |
 | FR-408-AC-10 | A request naming the sequential method for a mean of a fraction settles `invalid-request` at negotiation with `invalid_capability`/`not-statistical`, and no sample is drawn. | Test (TC-355) |
 | FR-408-AC-11 | A run in which the claim evaluates undefined on a drawn sample stops at that sample and settles `measured: rejected`, cause `undefined-evaluation` naming the test index, trace index, position, state key, expression locus and catalogued reason, with that sample as its first sampled witness, which replays to the same undefined value. | Test (TC-359) |
-| FR-408-AC-12 | The regenerative half-width is the Chow–Robbins half-width `z · √(S² + 1/n) / (L̄ · √n)`, rounded outward, and is positive when the sample variance is 0: on a fixture whose every cycle is identical (length 1, `P` holding), the half-width is `z / n`, the run does not stop at `min_cycles` 1000, and with `z = z_{0.99} ≈ 2.3263478740` and `ι = 1/5000` it stops at exactly `n = 11632`, the least `n` with `z / n <= ι`. | Test (TC-356) |
+| FR-408-AC-12 | The regenerative half-width is the Chow–Robbins half-width `z · √(S² + max(1, L̄²)/n) / (L̄ · √n)`, rounded outward, and is positive when the sample variance is 0: on a fixture whose every cycle is identical (length 1, `P` holding), `L̄ = 1` and the half-width is `z / n`; the run does not stop at `min_cycles` 1000, and with `z = z_{0.99} ≈ 2.3263478740` and `ι = 1/5000` it stops at exactly `n = 11632`, the least `n` with `z / n <= ι`. | Test (TC-356) |
 | FR-408-AC-13 | With `α = β = 1/100`, `m = 1`, `ι = 1/10` and `probability >= 0.9`, the exact binomial method draws `N = 231` counted samples, as Okamoto's method does. Of `k` holding samples, it accepts for `k >= 219` (`G(219, 9/10) ≈ 0.006343`, `G(218, 9/10) ≈ 0.012772`), rejects for `k <= 196` (`L(196, 9/10) ≈ 0.008772`, `L(197, 9/10) ≈ 0.014642`), and is undecided for `197 <= k <= 218`, while Okamoto's method on the same counts accepts only at `k = 231` and rejects only for `k <= 184`. At `k = 219` the exact Clopper–Pearson ends, each truncated after 20 digits, are `0.90351472792271070929…` (lower) and `0.97621175445884490995…` (upper); the reported lower end is at most the exact lower end and within `2^-64` of it, and the reported upper end is at least the exact upper end and within `2^-64` of it; the coverage is `finite-sample`. | Test (TC-355) |
 | FR-408-AC-14 | A request naming the exact binomial method for a mean of a fraction or a long-run fraction settles `invalid-request` at negotiation with `invalid_capability`/`not-statistical`, and no sample is drawn. Each binomial tail the method reads is a pair of binary floating bounds within a relative `2^-90` of the true tail, and a tail whose exact value lies below its level by less than the rounding error, so that its upper bound exceeds the level, gives undecided; two runs on different platforms give identical counts, tail bounds, interval ends and decisions. | Test (TC-355) |
 | FR-408-AC-15 | When a statistical request carries `workers` of 1, 2, 4 or 64, the provider returns the decision, per-test counts, estimates, witnesses, provenance, certificates, findings, verdict and stop (limit and value) byte-equal to the one-worker run's, including when a sampler test double finishes the sample of a higher trace index first, and a run stopped by `max_samples` 100 with `workers` 4 counts no sample beyond trace index 99. | Test (TC-356) |

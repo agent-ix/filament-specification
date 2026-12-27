@@ -125,6 +125,16 @@ proof the rows apply in this order: a subject with no initial state settles
 tuple is needed: a finite subject with an initial state has a fair behaviour,
 and every tuple of fair behaviours is matched.
 
+For an HP-2 `InductionStep` at depth `d`, the joint states at positions
+`0..=d` are pairwise distinct when the `μ_U` match into position `d` is
+defined. When that final match is undefined, the state at `d` MAY equal an
+earlier joint state; that undefined-match step remains a step counterexample
+and does not close the induction. It therefore settles `inconclusive`,
+`unsettled`, `induction-not-closed{depth: d}`, never `proved`. This exception
+applies only to the final state of an induction-step query. An undefined match
+at a concrete reachable joint step continues to settle `refuted` with
+`undefined-evaluation` after replay.
+
 An item has one instance per admitted key (FR-361) of the populations
 overlapping its parameter's type, a key listed by several populations being one
 instance, and with several parameters one per tuple of such keys (FR-395). The
@@ -241,6 +251,7 @@ steps and automaton states for hyper items.
 | FR-399-AC-13 | An HP-2 k-induction outcome at depth 1 whose solver stops at `max_solver_steps` 1000 settles `failed` with execution `resource-incomplete`, FR-331 `incomplete`, `limit-reached{limit: max_solver_steps, value: 1000, setting: smt.max_solver_steps}`; one stopped at `max_solver_time` 5 settles `limit-reached{limit: max_solver_time, value: 5, setting: smt.max_solver_time}`, never `timed-out`; neither is ever `induction-not-closed`. | Test (TC-340) |
 | FR-399-AC-14 | The instancing outcomes come in order across all parameters: a missing universe with an empty list of initial states returns `requires-bound`; bounded universes with an empty list settle `no-initial-state`, never `no-instance`, also when only one of two aliases' subjects has the empty list; two records of one universe key with different types in one parameter's overlapping populations refuse `invalid_runtime_input`/`conflicting-identity`, also when another parameter has no admitted key, while a subject with an empty list settles `no-initial-state` before it; and a subject with an initial state, no conflicting identity and no admitted key settles `no-instance`. | Test (TC-340) |
 | FR-399-AC-15 | Under event-position false-extension, a nonvacuous HP-3 clause settles `proved`, `closed-scope` when every matched universal tuple has a satisfying matched completion. A matched universal tuple with no such completion settles `refuted`, `decisive-counterexample` after replay confirms exhaustion. No fair cycle is required. | Test |
+| FR-399-AC-16 | An HP-2 `InductionStep` at depth `d` permits the joint state at `d` to equal an earlier state only when the `μ_U` match into `d` is undefined; that final undefined-match case leaves induction unclosed and settles `inconclusive`, `unsettled`, `induction-not-closed{depth: d}`, never `proved`. An undefined match at a concrete reachable joint step still settles `refuted`, `undefined-evaluation` after replay. | Test (TC-340) |
 
 ## Dependencies
 

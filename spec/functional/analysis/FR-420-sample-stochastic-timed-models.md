@@ -172,9 +172,11 @@ beyond it, the delay is `2^-(q+1)` of the window interval's length inside that
 end (for an unbounded interval, of the mean `1/λ` of an `exponential(λ)`), and an
 included end is kept. A window part of a single point has no mass under a
 continuous law, so a law races on the rest of the window. A law with no mass in its window does not race, except that `uniform` over a window made only of points, and `uniform[a, a]`, are uniform over those points (see "Delay from the grid value").
-A sampled delay is the declared distribution quantised to that grid, which
-changes each draw's distribution function by at most `2^-q`; the `measured`
-result is a measurement of the quantised model, and its basis records `q`. A
+A sampled delay is the declared distribution quantised to that grid; the
+`measured` result is a measurement of the quantised model, and its basis
+records `q`. No universal `2^-q` bound is claimed for the difference between
+the quantised and original distribution functions; rounding an exponential
+delay as well as quantising its uniform input can exceed that bound. A
 sample ends when its next position's time stamp passes the end of the event's
 or measure's window, or at an idle tail. The window ends its time horizon after
 the stamp of the activating position, and for `elapsed` after the stamp of the
@@ -366,6 +368,27 @@ A clock that no step resets keeps the key from recurring, and a run that
 reaches no regeneration point within `max_cycle_steps` steps stops with
 `incomplete`, `limit-reached` naming `max_cycle_steps` (FR-408).
 
+**Recurrence over the step support.** Before using the regenerative cycle
+estimator for nonterminal behaviours, the provider SHALL establish that the
+initial regeneration key is recurrent over the whole support of the request's
+workload or timed race: every nonterminal state key reachable from the initial
+key by a positive-probability step SHALL have a positive-probability path back
+to the initial key. Checking only the sampled path does not establish
+recurrence. Terminal behaviours retain the terminal-limit scoring below and
+do not require a return to the initial key. Each distinct state visited by the
+recurrence walk counts against storage and against `max_cycle_steps`; if the
+walk reaches more than `max_cycle_steps` states before recurrence is
+established, the run stops without a `measured` result as `incomplete`,
+`limit-reached` naming `max_cycle_steps`. An undecided successor also prevents
+recurrence from being established and keeps its `undecided-successor` outcome.
+If the walk establishes that a reachable nonterminal state has no
+positive-probability path back to the initial key, the provider stops without
+a `measured` result as `unsupported`, `not-stochastic`.
+The provider SHALL stop without a `measured` result as `unsupported`,
+`not-stochastic`, when recurrence cannot be established because a free delay
+races, a continuous delay law runs on a model with clocks or a bounded time
+window, or a race tie has more than four tied steps.
+
 **Delay-weighted cycles.** For `long_run_fraction holds(P) weighted by delay`
 (FR-407), cycle `k` contributes `Y_k`, the sum of the delays, clipped to the
 cycle, of the positions where `P` holds, and `L_k`, the cycle's total delay,
@@ -421,6 +444,8 @@ model and ignore distributions.
 | FR-420-AC-20 | On `Wake` (TC-374), whose idle tail begins at the position stamped 1 ms (`phase = 1`, `x = 1 ms`, `x` never reset), each of these claims, whose predicate reads a clock, has a reading that differs between completions and settles at trace 0 either `unsupported`, `not-stochastic` with `state` the timed state just after `go`, `idle_tail` true and no `identity`, or `incomplete`, `idle-tail-undecided` with that `state` and `reason` `clock-predicate`, and never a `measured` decision: `quantile 0.5 of (elapsed from holds(c.x >= 2 ms) until holds(c.phase = 0) within 2 ms) <= 1 ms` (conditioned on activation: the empty completion starts no window and is not counted; a completion with a stutter position at 2 ms or later starts the window there, is counted and is censored, exceeding `1 ms`); and `mean of (fraction holds(c.x >= 2 ms) over [0 ms, 4 ms]) <= 0.25` (value 0 with no stutter position, `1/3` with one at 3 ms). | Test (TC-374) |
 | FR-420-AC-21 | On `Wake` (TC-374), each of these claims, whose predicate reads a clock, has the same reading on every completion and is decided: `probability >= 0.5 [elapsed from holds(c.x >= 1 ms) until holds(c.phase = 1) within 2 ms <= 1 ms]` (`A` and `B` first hold at the idle tail's first position, so the elapsed time is 0 on every completion: estimate 1, `measured: accepted`); and `mean of (fraction holds(c.x >= 2 ms) over [0 ms, 1 ms]) <= 0.25` (the idle tail begins at the window's end, so the empty choice is the only completion: value 0, estimate 0, `measured: accepted`). | Test (TC-374) |
 | FR-420-AC-22 | On `Wake` (TC-374), `probability >= 0.5 [eventually[0 ms, 1 ms] holds(k.phase = 0)]` under `on each (k: M::Call) when (k.x >= 2 ms)`, whose `when` guard reads a clock, is refused at checking `unsupported_construct`/`not-yet-implemented` at the read `k.x`, never `UnknownField`, so no sample is drawn and no `measured` decision is given (FSL FR-254-AC-13). Its idle-tail reading, either typed stop of FR-420-AC-20 at trace 0 and never `measured`, is tracked in QSL-3703. | Test (TC-374) |
+| FR-420-AC-23 | A regenerative long-run fraction uses the cycle estimator only after every nonterminal state reachable from the initial key through positive-probability workload or timed-race steps can return to that key; terminal behaviours retain their terminal-limit score. An undecided successor prevents a statistical decision. A reachable nonterminal state with no positive-probability return path, a racing free delay, a continuous delay law on a model with clocks or a bounded time window, or a race tie of more than four steps stops `unsupported`, `not-stochastic`, with no `measured` result. A recurrence walk that exceeds `max_cycle_steps` distinct states stops `incomplete`, `limit-reached`, with no `measured` result. The recurrence walk charges each visited state to storage. | Test (TC-374) |
+| FR-420-AC-24 | For `exponential(10000)` over the unbounded window at `q = 10` and `t = 0.0005` model units, the original delay CDF is `1 − e^-5` (approximately `0.9933`), while the quantised delay CDF is only the grid-zero input mass `1/1024` because every positive grid delay is at least `2^-10`; the difference exceeds `2^-q`. The run measures the quantised model and asserts no universal `2^-q` CDF-error bound. | Test (TC-374) |
 
 ## Dependencies
 
