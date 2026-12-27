@@ -80,7 +80,7 @@ restate a fact the package already holds.
 - A value synthesis's `limits` is a closed object of FR-461 limits with the
   engine name `synthesis`: `max_candidates` (setting
   `synthesis.max_candidates`, one per candidate value enumerated, default
-  10000000) and `max_work` (setting `synthesis.max_work`, one per
+  10000000) and `max_steps` (setting `synthesis.max_steps`, one per
   evaluation of the block or of the objective on one candidate, default
   100000000). Each is an unsigned integer of at least 1; `0` refuses
   `invalid-value`, and any other name refuses `unknown-member`, at
@@ -89,7 +89,7 @@ restate a fact the package already holds.
   weakens the check.
 - Every pointer is relative to the synthesis request object; a host
   surface prefixes it as FR-805 states, so the native runtime's member
-  reports `/request/synthesis/declaration` and `/request/synthesis/limits/max_work`.
+  reports `/request/synthesis/declaration` and `/request/synthesis/limits/max_steps`.
 
 ### Selection
 
@@ -132,7 +132,7 @@ obligation set the request did not state.
   "explored": {"visited": 8, "work": 8},
   "lineage": {"node": {"package": "<package>", "path": ["Pick"], "ordinal": 0}, "index": 7, "symmetry": "identity", "synthesizer": "filament.synthesis.enumerate/v1", "checker": "filament.native.value-validity/v1"},
   "counterexample": null,
-  "limits": {"synthesis.max_candidates": 10000000, "synthesis.max_work": 100000000},
+  "limits": {"synthesis.max_candidates": 10000000, "synthesis.max_steps": 100000000},
   "cause": null
 }
 ```
@@ -153,8 +153,8 @@ obligation set the request did not state.
   optimality claim), and `null` otherwise.
 - `explored.visited` is the number of candidates evaluated, the reported one
   included, so with an objective `visited - 1` earlier candidates were
-  evaluated and failed the block; `explored.work` the granted
-  `synthesis.max_work` units.
+  evaluated and failed the block. `explored.work` counts the block and
+  objective evaluations spent against `synthesis.max_steps`.
 - `lineage` identifies the candidate's origin (FR-194-AC-2, AC-5): the
   `synthesis_request` node, the candidate's zero-based `index` in the cost
   ordering, the symmetry rule, the synthesizer's identity and the
@@ -165,8 +165,8 @@ obligation set the request did not state.
   otherwise.
 - `limits` lists both `synthesis.*` limits in force with defaults filled.
 - `cause` is FR-801's `limit-reached{limit, value, setting}` (the setting
-  `synthesis.max_candidates`, `synthesis.max_work`, a value-limit stop
-  or `deadline_ms`) or `cancelled` on `incomplete`; FR-193's
+  `synthesis.max_candidates`, `synthesis.max_steps` with limit `max_steps`,
+  a value-limit stop or `deadline_ms`) or `cancelled` on `incomplete`; FR-193's
   `unsupported_projection`/`unsupported-requested-capability` on
   `unsupported`; the provider's FR-331 failure on `failed`; and `null`
   otherwise.
@@ -200,7 +200,7 @@ plan: a proof that no value of `D` meets the block.
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-823-AC-1 | Over FR-194-AC-6's `Pick`, a request `{"declaration": "Pick"}` writes `filament.synthesis-outcome/v1` with `status` `candidate`, `check` `validated`, `candidate` `{"type": "integer", "value": "7"}`, `objective` and `optimal` `null`, `explored.visited` 8, `lineage.index` 7 and `lineage.symmetry` `identity`, `counterexample` and `cause` `null`, and every member present, exit `0`; `Pick * Pick = 50` writes `no-candidate` with `explored.visited` 10 and every other result member `null`, exit `10`; `minimize Pick` with `Pick >= 3` writes candidate 3, `optimal` `true`, `objective` `{"direction": "minimize", "expression": "Pick", "value": {"type": "integer", "value": "3"}}` and `explored.visited` 4. | Test (TC-2038) |
-| FR-823-AC-2 | `Pick * Pick = 50` with `limits` `{"max_candidates": 3}` writes `incomplete` with `limit-reached` naming `synthesis.max_candidates` and `explored.visited` 3, exit `22`, never `no-candidate`; `limits` `{"work": 1}` refuses `invalid_runtime_input`/`unknown-member` at `/limits/work` and `{"max_work": 0}` `invalid-value` at `/limits/max_work`, exit `20`. | Test (TC-2038) |
+| FR-823-AC-2 | `Pick * Pick = 50` with `limits` `{"max_candidates": 3}` writes `incomplete` with `limit-reached` naming `synthesis.max_candidates` and `explored.visited` 3, exit `22`, never `no-candidate`. With `{"max_steps": 1}`, it writes `incomplete` with `limit-reached{limit: max_steps, value: 1, setting: synthesis.max_steps}`, `explored.visited` and `explored.work` both 1, and `limits["synthesis.max_steps"]` 1, exit `22`. The limit objects `{"work": 1}` and `{"max_work": 1}` refuse `invalid_runtime_input`/`unknown-member` at `/limits/work` and `/limits/max_work`, respectively. `{"max_steps": 0}` refuses `invalid_runtime_input`/`invalid-value` at `/limits/max_steps`. Each refusal exits `20`. The native host prefixes these paths with `/request/synthesis`. | Test (TC-2038) |
 | FR-823-AC-3 | A package holding only `Pick` runs it for a request with no `declaration`; a package holding `Pick` and `Reach` refuses that request `invalid_runtime_input`/`missing-member` at `/declaration` naming both; `declaration` `Nope` refuses `missing_declaration`/`missing-name` at `/declaration`; `declaration` naming the invariant `Positive` refuses `missing_declaration`/`missing-name` at `/declaration` naming `state_clause`; a bare `Pick` matching `A::Pick` and `B::Pick` refuses `ambiguous_declaration`/`ambiguous-name` at `/declaration`, and `A::Pick` runs; each refusal exits `20` before any search. | Test (TC-2038) |
 | FR-823-AC-4 | A request selecting the value synthesis `Pick` with `initial`, `policy` or `dwell_grid` refuses `invalid_runtime_input`/`unknown-member` at `/initial`, `/policy` or `/dwell_grid`; a request selecting the plan synthesis `Reach` without `initial` refuses `missing-member` at `/initial`; a value synthesis request carrying `i2` refuses `unknown-member` at `/i2` once the kind is known, after a package read governed by the supported caller-supplied I2 size and storage bounds and cancellation behavior; a member `engines` refuses `unknown-member` at `/engines` before any stage runs; under a native run's `synthesis` member each pointer carries the `/request/synthesis` prefix. | Test (TC-2038) |
 | FR-823-AC-5 | A candidate the independent checker rejects (a checker fault injected through a library test seam, never a request member) writes `check` `rejected`, the checker's `counterexample` and the `lineage`, exit `30`, never exit `0`. | Test (TC-2038) |

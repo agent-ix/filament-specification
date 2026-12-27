@@ -19,8 +19,9 @@ FR-823-AC-1 to FR-823-AC-5.
 
 1. Request `Pick` with `Pick * Pick = 49`, `= 50`, and `minimize Pick` with
    `Pick >= 3`.
-2. Request `= 50` with `max_candidates` 3, and with `limits` `{"work": 1}`
-   and `{"max_work": 0}`.
+2. Request `Pick * Pick = 50` with each of these `limits` objects:
+   `{"max_candidates": 3}`, `{"max_steps": 1}`, `{"work": 1}`,
+   `{"max_work": 1}` and `{"max_steps": 0}`.
 3. Omit `declaration` over a package holding only `Pick`, then over one
    holding `Pick` and `Reach`; name `Nope`, the invariant `Positive`, a bare
    `Pick` declared as `A::Pick` and `B::Pick`, and `A::Pick`.
@@ -33,8 +34,15 @@ FR-823-AC-1 to FR-823-AC-5.
 - Step 1: `candidate` 7 `validated`, `visited` 8, exit 0; `no-candidate`,
   `visited` 10, exit 10; candidate 3 `optimal`, `visited` 4; every member
   present in each.
-- Step 2: `incomplete` naming `synthesis.max_candidates`, exit 22;
-  `unknown-member` at `/limits/work`; `invalid-value` at `/limits/max_work`.
+- Step 2: `incomplete` naming `synthesis.max_candidates`, with
+  `explored.visited` 3, exit 22. With `max_steps` 1, the outcome is
+  `incomplete` with `limit-reached{limit: max_steps, value: 1, setting: synthesis.max_steps}`,
+  `explored.visited` and `explored.work` both 1, and
+  `limits["synthesis.max_steps"]` 1, exit 22. The other three requests
+  refuse with exit 20. The first two refusals are `unknown-member` at
+  `/limits/work` and `/limits/max_work`. The third is `invalid-value` at
+  `/limits/max_steps`. In a native run these pointers include
+  `/request/synthesis` before `/limits`.
 - Step 3: `Pick` runs; `missing-member` at `/declaration` naming both;
   `missing-name` at `/declaration` (naming `state_clause` for `Positive`);
   `ambiguous-name` at `/declaration`; `A::Pick` runs.
