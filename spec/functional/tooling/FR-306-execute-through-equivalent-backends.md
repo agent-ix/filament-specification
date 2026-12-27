@@ -94,8 +94,10 @@ points and are never semantic verdicts:
    preparation.
 8. **Failures.** An internal backend error is an internal failure (exit 30)
    and never a verdict.
-9. **No effects.** Generated code performs no I/O and calls only the kernel
-   and the semantic-value runtime.
+9. **No effects.** Generated evaluation entry bodies perform no I/O and
+   call only the shared executor and its kernel and semantic-value runtime.
+   The AOT child launcher owns framing on the parent-provided transport
+   outside the execution of an entry.
 
 The outcome carries no member naming the backend that ran. Code generation
 negotiates per node before emission, and an item not settled `supported`
