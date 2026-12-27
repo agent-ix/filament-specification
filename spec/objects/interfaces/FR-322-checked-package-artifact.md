@@ -1754,14 +1754,13 @@ A frame body refusal, meaning-join or canonical-order
   node and an `expression`/`application` node whose operator is
   `filament.op.control.let`, `filament.op.control.if` or
   `filament.op.control.case` are walked through and are not terms; every
-  other expression form is a term. A visit of a
-  `protocol`/`protocol_reference` node is also a term. It contributes one row
-  and ends that branch of the location walk. This is the producer's term set (FSL
-  FR-383: a literal, a local read, a `let`, a conditional and a `case` are
-  never terms), so a checker-introduced `#ieee_operand` `let` has no row. FSL FR-383 "Protocol term
-  locations" is the producer-side statement of the same walk over the
-  checked tree; the producer writes its rows so that this wire walk pairs
-  them.
+  other expression form is a term. FSL FR-383 defines the checked-tree
+  expression walk used for these terms. Its leaves and control nodes include
+  literals, local reads, `let`, conditionals and `case`, which contribute
+  no rows. Function bodies and the covered consuming expression slots also
+  treat each visit of a `protocol`/`protocol_reference` node as a term. It
+  contributes one row and ends that branch of the location walk. The
+  application-only `protocol_locations` slots use FR-383's own term set.
 
   The producer SHALL write, for every function `F` with a body walk and
   every term node `A`, exactly as many rows whose origin `function` is `F`
