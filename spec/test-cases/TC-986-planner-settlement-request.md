@@ -40,7 +40,7 @@ case through the real local Rust boundary:
 7. Make the model-claim result `tested`.
 8. Make one result a plugin's `trusted` proof; then make every result
    `certified`.
-9. Set `max_work` to 2.
+9. Set `max_steps` to 2.
 10. Read a provider result entry carrying `premise-unproved`, then one
     carrying `transfer-not-preserving`.
 11. Replace the clause with `always (holds(c.value >= 1) implies eventually always[0,1] holds(c.value = 2))`, then with a clause using `previous`, every slot proved.
@@ -129,7 +129,8 @@ case through the real local Rust boundary:
 7. `inconclusive`, `premise-unproved` naming the model-claim slot; no
    `refuted`.
 8. `proved` with `trusted`; then `proved` with `uncertified`.
-9. `incomplete`, `limit-reached` naming `max_work`.
+9. `incomplete` with `limit-reached` naming `max_steps`, value 2 and
+   setting `planner.max_steps`.
 10. Each refused `unknown-cause`.
 11. Each `inconclusive`, `transfer-not-preserving{reason: fragment}` naming
     the interval and the previous operator.

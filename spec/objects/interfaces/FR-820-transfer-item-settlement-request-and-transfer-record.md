@@ -67,7 +67,7 @@ A planner result with a `transfer` record (below), or an
     {"role": "refinement", "identity": {}, "result": {}},
     {"role": "abstract-claim", "identity": {}, "result": {}}
   ],
-  "limits": {"max_work": 100000}
+  "limits": {"max_steps": 100000}
 }
 ```
 
@@ -142,8 +142,8 @@ order for a transfer item:
    certification rule over the two premises, so a premise read from request
    bytes never makes the item `certified`.
 
-The planner's own `max_work` budget, exhausted before a rule decides,
-settles `incomplete`, `unavailable`, `limit-reached` naming `max_work`
+The planner's own `max_steps` budget, exhausted before a rule decides,
+settles `incomplete`, `unavailable`, `limit-reached` naming `max_steps`
 (FR-492). A transfer item is never `refuted`.
 
 ### Transfer record
@@ -197,7 +197,7 @@ member:
 | FR-820-AC-2 | The same request over the compare-and-set refinement settles `inconclusive`, `unsettled`, `transfer-not-preserving{reason: fragment, operator: once[1,1]}`, with `step_for_step.holds` `false` and `row` naming its first `stutter` arm; a refinement with an `any` arm names that row, and one over a `time dense` concrete subject names `{"time": "dense"}`. | Test (TC-2000) |
 | FR-820-AC-3 | A third slot, the two slots swapped, a slot with no `result`, a refinement result over another concrete subject, an abstract-claim result over another abstract package, initial state or universe, and an `item.clause` naming a bounded-profile clause each refuse `invalid_runtime_input`/`invalid-value` at the member; no planner result is written. | Test (TC-2000) |
 | FR-820-AC-4 | With rule 2's unimplied constraint, the item settles `transfer-not-preserving{reason: fairness}` naming it; a liveness clause whose abstract-claim result lacks `stutter_closure` settles `transfer-not-preserving{reason: stutter-closure}`; with a fragment clause and abstract-claim results `unsupported`, `incomplete` and `refuted` seeded one per run, each settles `inconclusive`, `premise-unproved` naming slot 1 and that result; no transfer item settles `refuted`. | Test (TC-2000) |
-| FR-820-AC-5 | A `max_work` budget of zero settles the item `incomplete`, `limit-reached` naming `max_work`; every settled transfer result carries all four facts of the `transfer` record whichever rule decided it. | Test (TC-2000) |
+| FR-820-AC-5 | A `max_steps` budget of zero settles the item `incomplete`, `limit-reached` naming `max_steps`; every settled transfer result carries all four facts of the `transfer` record whichever rule decided it. | Test (TC-2000) |
 | FR-820-AC-6 | In `native-run/1`, a transfer step whose byte-read premises yield `proved`, `uncertified` settles `inconclusive`, `proof-not-certified` when its program or checked-package lock selects `filament.assurance.certified/v1` and `require_certified` is absent or `true`; explicit `false` settles `proved`, `uncertified`. With no such profile and an absent member, it also settles `proved`, `uncertified`. | Test (TC-2000) |
 
 ## Dependencies

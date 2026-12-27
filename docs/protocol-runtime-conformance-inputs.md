@@ -527,7 +527,7 @@ component premises are therefore `proved`. Supply their complete matching
 request/result records in slots 0 and 1, with serialized proved entries of
 certification `uncertified`; put the slot-0 record at index 0
 of the guarantee pool and set `discharges:[{slot:2,guarantee:0}]`.
-Use `max_work:100000`, no environment assumptions and no certified-proof
+Use `max_steps:100000`, no environment assumptions and no certified-proof
 requirement. These are complete premise records at the planner boundary,
 not a plugin's bare composition claim; no certificate is asserted or checked.
 

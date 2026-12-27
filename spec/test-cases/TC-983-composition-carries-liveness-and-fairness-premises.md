@@ -62,7 +62,7 @@ boundary:
    malformed/mismatched evidence and provider outcomes `unsupported`,
    `incomplete` and cancellation. Also return `inconclusive`, `tested`,
    `measured`, `declined` and absent results, and exercise a stable proper
-   subset. Exhaust `planner.max_work` and an applicable FR-331 item-specific
+   subset. Exhaust `planner.max_steps` and an applicable FR-331 item-specific
    limit in separate runs.
 
 ## Expected Results

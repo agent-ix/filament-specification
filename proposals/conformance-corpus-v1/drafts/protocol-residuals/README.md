@@ -69,8 +69,9 @@ snapshot and complete universe. The declaration derives, in order:
 Both clauses state `always holds(c.value <= 3)` over the finite domain `0..=3`.
 Initial zero and every admitted increment preserve that bound. Independently
 supplied complete premise results can therefore be `proved`, `uncertified`.
-Guarantee pool 0 is the slot-0 pair and discharges rely slot 2. The intended
-planner work bound is `100000`; the context explicitly permits uncertified proof.
+Guarantee pool 0 is the slot-0 pair and discharges rely slot 2. The settlement
+request sets `limits.max_steps` to `100000`. The context explicitly permits
+uncertified proof.
 
 [The positive expectation](expected/composition-positive.json) retains the
 planner label, basis, certification, every slot outcome and every identity
