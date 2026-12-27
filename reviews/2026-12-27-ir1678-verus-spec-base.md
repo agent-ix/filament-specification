@@ -9,7 +9,7 @@ review_set: subset
 
 ## Summary
 
-Reviewed the changed recursive-hint and Kani f32-division quarantine criteria, their FR-290/FR-331 settlement interfaces, FR-838 route meaning, and ADR-005 §11. The new cases are locally coherent; the existing arbitrary-precision receipt language in FR-350-AC-12 remains a checklist concern outside this edit.
+Reviewed the changed recursive-hint and Kani f32-division quarantine criteria, their FR-290/FR-331 settlement interfaces, FR-838 route meaning, and ADR-005 §11. The new cases are locally coherent. The earlier concern about FR-350-AC-12 was a false positive and is withdrawn: its receipts are verified operation evidence required by ADR-005 §§4 and 8.3, bound to the concrete operation and domain, not a separate file-tracking system.
 
 ### Review selection
 
@@ -22,4 +22,4 @@ Reviewed the changed recursive-hint and Kani f32-division quarantine criteria, t
 
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
-| FND-001 | high | Existing FR-350-AC-12 still requires executable receipts bound to source and target, which conflicts with the mandatory receipt/provenance prohibition in the review checklist; this edit intentionally did not change that separate criterion. | FR-350-AC-12 |
+| FND-001 | low | False positive withdrawn: FR-350-AC-12 receipts are verified operation evidence required by ADR-005 §§4 and 8.3, bound to concrete declarations and domains; they do not create a separate file-tracking system. No change to AC-12 is needed. | FR-350-AC-12; ADR-005 §§4, 8.3 |
