@@ -44,6 +44,11 @@ canonical sequence form accepted for an argument. The outcome form lets two
 conforming implementations compare per-item results componentwise (FR-323
 "Identity and validation").
 
+For a completed `Sequence<T>` result, the `filament-outcome/1` value uses the
+run-value form `{"sequence":[<run-value>, ...]}` and retains sequence order;
+each element uses the run-value form for `T`. This is distinct from the
+FR-181 typed canonical sequence form accepted for an argument.
+
 ## Inputs
 
 - An FR-323 envelope whose `state_environment` supplies argument values,
@@ -85,7 +90,9 @@ conforming implementations compare per-item results componentwise (FR-323
   the function's declared result type; a reference with its own universe,
   most-specific type and object identity (FR-204); a population-typed result
   as the `set` of its members' references. A sequence uses the `sequence`
+ 
   run-value object defined above, with each element in FR-650's run-value form.
+  run-value object defined above, with each element in its run-value form.
 - The runtime SHALL settle each selected item independently against the same
   checked package: a refused, undefined, incomplete or violated item is that
   item's disposition and SHALL NOT change, skip or reorder another item's.
