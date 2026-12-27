@@ -181,7 +181,7 @@ relation is emitted in the unbound element's place. Rebinding an element to a
 different implementation representation is an explicit new relation revision;
 it does not silently reinterpret an already-generated contract.
 
-### Resolve the initial Verus target
+### Resolve the implementation target
 
 The generator SHALL resolve the authored operation path and receiver against
 the one Rust library target admitted by
@@ -201,6 +201,8 @@ attempted Rust target. Exact representation for successfully resolved
 integer fields is checked under
 [FR-350](FR-350-emit-verus-contracts.md#initial-verus-delivery).
 
+Both code providers SHALL share the resolved instance and ordered observations of [FR-840](FR-840-lower-checked-proof-programs.md). Resolution includes trait implementation, generic substitutions, accessible constructors and views, outcome mapping and the effect environment. A private field requires a legal projection and coverage of all hidden preimages. A mutable argument has entry and exit observations. A nonreturning invocation supplies no invented output. An async binding identifies its executor, admissible schedules and completion obligation.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -216,6 +218,7 @@ integer fields is checked under
 | FR-353-AC-9 | The checked package carries the identity selector's authored direct Rust field spelling unchanged when present and omits it when the source omits it; the field is not inferred from row order or business meaning. Existing checked-package/v2 bodies without the selector remain valid. | Test (TC-412) |
 | FR-353-AC-10 | The checked package carries each relationship binding's selected relationship target, collection path, source and target field selectors, and exactly the nullable position selectors required by FR-152. It preserves the authored binding and canonical target ordering; it does not define Rust collection element evaluation. | Test (TC-412) |
 | FR-353-AC-11 | Two populations may contain the same FR-204 identity tuple and denote the same object; all bound state-field projections for that tuple agree across the population memberships. An inconsistent projection refuses `invalid_runtime_input`/`conflicting-identity` naming both members and the field. Repeating one tuple within a population refuses `invalid_runtime_input`/`duplicate_object`, even if the projections agree. Equal universe and object identity with different most-specific types refuse `invalid_runtime_input`/`conflicting-identity` under FR-204-AC-5. | Test (TC-990) |
+| FR-353-AC-12 | A changed method body invalidates both providers’ evidence. A constructor omitting an observable private state, ambiguous generic target or substituted proof body fails binding. | Test |
 
 ## Dependencies
 

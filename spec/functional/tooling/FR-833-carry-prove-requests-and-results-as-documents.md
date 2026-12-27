@@ -100,21 +100,21 @@ including refusal of ambiguity. The tool computes `request_index`, `extent`
 and `candidates`; caller-supplied versions refuse the whole request as FR-520
 requires. No backend is selected by registration order or silently substituted.
 
+### Bound code fixtures
+
+A linked code item may select an operation by its qualified name for its generated frame, or a checked model refinement by its qualified name for the complete ordered simulation set, with kind `operation-contract`. Resolve these names before expanding generated members. A temporal clause selected with explicit Kani and `options.steps` identifies the FR-839 monitored code search through its unique implementation guarantee. Use its initial binding and checked finite domains. Missing or ambiguous bindings refuse before dispatch. Preserve caller identity on all expanded members and replay. No implicit initial snapshot or bound is taken from the package.
+
 ### Prove item options
 
 Verus and Kani use the same per-item `options` map. The map does not select a
-backend and its values do not add or remove a backend candidate. Through
-phases 1 and 2, with no `backend`, FR-290's ordinary candidate-table rules
-apply, including Kani's unnamed-candidate routing and ambiguity refusal. On
-those phases the linked Verus backend matches only when `backend` explicitly
-names `verus`; automatic selection from the operation-to-tool table begins
-in phase 3. The selected backend admits only the option names listed for it
+backend and its values do not add or remove a backend candidate. When the item names no backend, apply the [FR-290](../../objects/protocol/FR-290-protocol-claim-kind.md) automatic selection rule. The selected backend admits only the option names listed for it
 below.
 
 | Option | Kani | Verus | When absent |
 | --- | --- | --- | --- |
 | `crate` | Required | Required | `missing-member` |
 | `toolchain` | Required | Required | `missing-member` |
+| `steps` | Positive canonical U64String for FR-839 monitored searches only | Refused | `requires-bound` for a monitored search. Independent of loop unwind. |
 | `unwind` | Optional, canonical `U64String` in `1..=1024` | Refused as `unknown-option` | Kani toolchain default behavior; see below |
 | `memory_bytes` | Optional canonical `U64String` in `1..=17179869184` | Optional canonical `U64String` in `1..=17179869184` | Product memory ceiling below |
 | `wall_clock_ms` | Optional canonical `U64String` in `0..=9007199254740991` | Optional canonical `U64String` in `0..=9007199254740991` | Product wall-clock ceiling below |
@@ -204,7 +204,11 @@ order using FR-520's "Result items" member contract, with exactly one
 [FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md)
 terminal accounting record per item. `settled_by` distinguishes a disposition
 from a provider result; a disposition-settled item has no invented result
-entry. The document carries FR-520's root `aggregate` and `registry` members.
+entry. For either settlement the terminal record SHALL satisfy
+[FR-331’s proof trust report](../../objects/interfaces/FR-331-backend-provider-envelope.md#proof-trust-report)
+contract. Preserve `accounting[i].trust_report` in JSON and render all six
+members in text for the same request index, including empty arrays.
+The document carries FR-520's root `aggregate` and `registry` members.
 The `prove` operation changes neither the FR-331 terminal vocabulary nor the
 meaning of `measured`, `tested`, bounded evidence, proof basis or certification.
 
@@ -341,8 +345,8 @@ outcome with operation `prove`.
 | FR-833-AC-22 | Placing provider configuration or transport-limit members inside the prove request refuses `invalid-request`, exit `20`, without dispatch. | Test |
 | FR-833-AC-23 | With a request stored outside the current working directory, both Verus paths resolve relative to that request and select its library target and verifier. The original strings remain in the request echo. A workspace-only manifest or selected package without a unique library target refuses `invalid-option-value` for `crate` before launch. | Test |
 | FR-833-AC-24 | An unknown option for the selected Verus or Kani backend, absent `crate`, absent `toolchain` and explicitly empty `toolchain` each settle the item with the specified code, cause and option or input-path payload, exit `20`, and preserve sibling results. An omitted options map names `crate`. | Test |
-| FR-833-AC-25 | Through phases 1 and 2, registering linked Verus leaves the candidates and terminal result of an otherwise identical prove item with no named backend unchanged; supplying Verus option keys alone does not add Verus to its candidates; and an unnamed item retains FR-290's Kani candidate routing and ambiguity behavior. In those phases, explicitly naming `verus` selects it under FR-290, while explicitly naming `kani` when the operation-to-tool table requires Verus settles `unsupported` with `unsupported_projection`/`unsupported-requested-capability` carrying `backend: kani` and `required_backend: verus`, before dispatch. These invariance and Kani-fallback rules do not apply in phase 3: a later FR-290 change makes the operation-to-tool table the routing authority and begins automatic tool choice. | Test |
-| FR-833-AC-26 | Kani and Verus admit one item `options` map with required `crate` and `toolchain`; Kani alone admits optional `unwind`, and both admit optional `memory_bytes` and `wall_clock_ms`. Numeric values use canonical `U64String`; request-relative path resolution and authored path echo are preserved. Unknown, missing and malformed options settle only the affected item with the specified member path, preserving siblings. | Test |
+| FR-833-AC-25 | An unnamed finite implementation check selects eligible Kani. An unnamed inductive implementation check selects eligible Verus. Options alone never select Verus. Explicit Kani on a Verus-only obligation yields the required-backend diagnostic before dispatch. | Test |
+| FR-833-AC-26 | Kani and Verus admit one item `options` map with required `crate` and `toolchain`; Kani alone admits `steps` for monitored searches and optional `unwind`, and both admit optional `memory_bytes` and `wall_clock_ms`. Numeric values use canonical `U64String`; request-relative path resolution and authored path echo are preserved. Unknown, missing and malformed options settle only the affected item with the specified member path, preserving siblings. | Test |
 | FR-833-AC-27 | Given a Kani or Verus item with both limits omitted, or with valid requested limits above `16000000000` bytes and `300000` ms, and no lower enclosing limit, the runner applies those product ceilings to the whole proof, including retained proof data and all descendants. Given a lower item limit or remaining enclosing allowance, the runner applies the lower value. A requested memory value above `17179869184` bytes still refuses as `invalid-option-value`. If the host cannot enforce the effective memory ceiling, the runner returns its typed refusal before any proof tool starts. | Test |
 | FR-833-AC-28 | Applicable item resource ceilings and request/provider deadlines are enforced concurrently; the first reached stop ends the affected item or run and is mapped to FR-331's existing closed settlement: Kani `ResourceExhausted` is `incomplete`/`limit-reached{limit, value, setting}` with `kani.<limit>`; Verus reaching the product-fixed solver resource limit is `incomplete`/`limit-reached{limit: solver_rlimit, value: <fixed decimal string>, setting: product.verus.solver_rlimit}`; Verus memory exhaustion uses `verus.memory_bytes`; Verus's own wall-clock stop is `incomplete`/`timed-out` governed by `verus.wall_clock_ms`; and caller deadlines are `incomplete`/`cancelled{source: deadline}`. A backend's own `TimedOut` is `incomplete`/`timed-out`, distinct from the caller deadline. A request cannot raise a `product.*` setting. An earlier request or provider deadline stops the run before the item wall-clock default can lengthen it. The FR-833 behavior adds no result-wire variant. | Test |
 | FR-833-AC-29 | Kani `unwind` accepts canonical `U64String` values from 1 through 1024; Verus refuses that option. When absent, no explicit bound is passed and the selected Kani toolchain's `--default-unwind` default is authoritative: loop-free code uses its effective no-loop bound, while looping code retains Kani's default loop-unwinding behavior. Supplying a bound too small for the proof settles `inconclusive` with an unwinding-failure cause naming `unwind`, never `proved` or `refuted`. | Test |
@@ -351,6 +355,7 @@ outcome with operation `prove`.
 | FR-833-AC-32 | Given two separate requests with otherwise identical linked Kani or Verus work, the producer never settles the second request by reusing a result from the first. Each request is admitted and settled independently; a stop before execution keeps its existing typed outcome and has no execution result. No result cache key or digest participates. | Test |
 | FR-833-AC-33 | `native-prove/1` admits `state_constraint` only as the exact `{node, occurrence}` selector on a linked-Kani `operation-contract` invariant item for a bounded proof about bound code. A malformed selector shape refuses the whole request `invalid-request`, exit `20`, naming its member path; a well-formed but ineligible selection declines only that item with `invalid_runtime_input`/`invalid-value` and FR-520's native diagnostic. The selected constraint affects preservation, not the independent initial-state obligation. Absence adds no constraint, and distinct selections affect Kani obligation identity only; the provider request remains identity-free on the linked in-process route. | Test (TC-218; TC-431) |
 | FR-833-AC-34 | The public linked Kani deposit request produces the two original indexed items. Correct code proves both with bounded-proof and uncertified. Forgot-deposit proves the precondition and refutes the postcondition with an actual replay, exit 10. A missing Rust method retains the precondition proof and settles only the postcondition by the `invalid-request` disposition with a located missing name, no postcondition generation or launch, and exit 20. An unsupported operand refuses before generation, exit 21. | Test |
+| FR-833-AC-35 | Admit the five ADR-005 §11 requests, retaining both deposit indices, explicit Verus, distinct relation lanes, three monitored steps and the complete simulation set. Reject a zero step count or its use on an exact frame. Missing required depth gives requires-bound. | Test |
 
 ## Dependencies
 

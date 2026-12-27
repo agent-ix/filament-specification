@@ -123,7 +123,7 @@ The generation-specific `target` member is:
 | --- | --- | --- |
 | `target` | 1..1 | One of `proof-harness`, `aot-crate` or `runtime-monitor`. There is no default. |
 
-The request-level `kani` member supplies the one Kani generation context shared
+For each proof harness the generator SHALL consume the identical [FR-840](../ir-proof/FR-840-lower-checked-proof-programs.md) program, binding and ordered members as verification. The published harness carries no proof verdict. The request-level `kani` member supplies the one Kani generation context shared
 by every `proof-harness` item in this request:
 
 | Member | Multiplicity | Meaning |

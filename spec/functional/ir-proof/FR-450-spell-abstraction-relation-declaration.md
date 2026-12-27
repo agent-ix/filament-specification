@@ -82,6 +82,22 @@ If the view or either mapping is missing, the compiler SHALL refuse with
 `invalid_model_binding`/`unpreserved-model-meaning` and name the missing
 clause or entry. FR-353 defines the exact quotient and its domain.
 
+### Production bindings
+
+Extend the forms above in shared grammar order. Each contextual suffix occurs at most once.
+
+|Position and spelling|Meaning and absence|
+|---|---|
+|After identity, `construct "T::new"(x,y)`|Total deterministic constructor in argument order. Name every effective field once. Otherwise require a constructible direct literal.|
+|Field RHS `get "T::x"`|Pure total shared receiver getter with no arguments. Otherwise read the direct field. Identity stays direct.|
+|After selector, `via "L::view" inverse "L::build"`|Pure total Rust-to-model projection and model-to-Rust construction over the selected domains. Prove both compositions equal to identity under the respective equality laws before use. Otherwise identity under the existing view.|
+|After optional result, `cases { "Ok" as success; "Err::Short" as short; }`|Exhaustive disjoint constructor paths to members of the operation’s declared union result. Each arm occurs exactly once. A nested path follows constructors from the outer result. A nullary arm consumes unit or a nullary variant. Otherwise match the payload arity and ordered types of that arm under the result view. Reject non-union targets, overlapping prefixes and unmapped values. Map payload through matching arm view, unit to empty payload. Otherwise require structural result identity.|
+|Next, `types ("U","V")`|Concrete paths in receiver then method declaration order. Empty by absence. Reject remaining parameters including unresolved constants.|
+|Next, `effects (x,y)`|Exact mutable footprint by model field or declared environment channel. Observe writes even on error. Absence uses receiver and mutable arguments only. Check frame separately.|
+|Last, `executor "E::run"`|Polling and cancellation driver over declared schedule inputs. Absence requires synchronous call.|
+
+Resolve model keys before emission. Unknown, repeated or missing required entries refuse at the offending token or closing delimiter with `invalid_model_binding/unpreserved-model-meaning`. At preparation check signatures, visibility in the defining module, totality, purity and reachable effects against the captured closure. Missing evidence refuses the affected binding with that code before any credit.
+
 ### Rust spellings
 
 A Rust string's content is its source bytes between the quotes. A content
@@ -254,6 +270,8 @@ no evaluation and is carried in the checked package as one node
 | FR-450-AC-10 | A Rational field, parameter or result with `means M::V` accepts signed members named `numerator` and `denominator` or their explicit mappings to `n` and `d`. Omitting the view or either required rename refuses with `invalid_model_binding`/`unpreserved-model-meaning` and identifies the missing clause or entry. | Test (TC-412) |
 | FR-450-AC-11 | `type M::ConfigVersion to "Config" identity field "key";` checks as one object binding with identity field `key`; omitting the selector remains valid when no referenced item requires object identity. An identity selector with malformed Rust-field spelling refuses at that spelling. The binding projects only the `object_identity` component of the FR-204 tuple; universe and most-specific type come from checked model identity, and population is not a key component. | Test (TC-411 AR-14–AR-16) |
 | FR-450-AC-12 | A relationship binding with one `source` and one `target` field and exactly one position field for each FR-152 ordered end checks as one binding keyed by the FR-322 relationship declaration. Missing or repeated endpoint selectors, missing position for an ordered end, a position selector for an unordered end, malformed Rust-field spelling or a non-relationship target refuses with the specified binding code and locus. Position requirements follow the checked relationship declaration. | Test (TC-411 AR-17–AR-25) |
+| FR-450-AC-13 | Round-trip ADR-005 Wallet and an async generic with conversion. Independently omit a constructor argument or executor, duplicate an outcome, swap distinct types, mutate a getter, hide an effect and break a conversion. Each fails at its binding. | Test |
+| FR-450-AC-14 | Reject a one-way via, a failing inverse composition, non-union cases, a missing or extra payload and a getter lacking a checked ghost correspondence. A wrong success tag refutes Debit even with a correct frame. | Test |
 
 ## Dependencies
 

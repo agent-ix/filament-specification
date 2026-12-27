@@ -42,13 +42,13 @@ nothing else.
   bindings, preserving packages written before this member was introduced:
   - `objects` — one entry per object binding:
     `{type: NodeRef, rust_type: RustPath, identity?: {field: RustField},
-    fields: [{name: Identifier, rust_field: RustField, view: ValueView}]}`;
+    constructor?: {path: RustPath, arguments: [Identifier]}, fields: [{name: Identifier, rust_field?: RustField, getter?: RustPath, conversion?: {forward: RustPath, inverse: RustPath}, view: ValueView}]}`;
   - `populations` — one entry per population binding:
     `{population: NodeRef, collection: RustPath}`;
   - `frames` — one entry per operation binding:
     `{context: NodeRef, operation: Identifier, function: RustPath,
     receiver: RustReceiver, parameters: [{name: Identifier,
-    rust_parameter: RustIdentifier, view: ValueView}], result_view: ValueView | null}`.
+    rust_parameter: RustIdentifier, view: ValueView}], result_view: ValueView | null, outcomes?: [{path: RustPath, tag: Identifier}], type_arguments?: [RustPath], effects?: [Identifier], executor?: RustPath}`.
   - `relationships` — when present, one entry per relationship binding:
     `{relationship: NodeRef, collection: RustPath, source: RustField,
     target: RustField, source_position: RustField | null,
@@ -163,6 +163,12 @@ nothing else.
   different checked-package value, and two checked packages are the same
   package only when their values are equal (FR-322).
 
+### Adapter members
+
+Exactly one of `rust_field` and `getter` is present. Either satisfies field selection below. Encode FR-450 construct, get, via, cases, types, effects and executor respectively as constructor, getter, conversion, outcomes, type_arguments, effects and executor. Map via and inverse in that order. Both paths are mandatory when conversion is present. Require each tag to resolve to a distinct member of the union named by result_view and exhaust its members. Match each nested constructor payload to that member in declaration order. Seal both conversion receipts and the getter view identity at preparation. Use RustPath segment arrays including nested variants. Omit absent suffixes and apply FR-450 defaults. Null is illegal. Only effects admits an empty list, declaring no writes.
+
+Preserve argument order. Sort outcomes by UTF-8 path segments then tag and effects by UTF-8 name. Reject duplicate constructor names, paths, tags or effects, noncanonical order, unknown members and wrong forms at the first offending pointer. Resolve against the original object and frame. Require exact field coverage and payload agreement. Retain every member in identity and replay. Apply FR-450 semantic refusals and check Rust at preparation.
+
 ## Canonical order
 
 `objects` is sorted ascending by its `type` node id, `populations` by its
@@ -257,6 +263,7 @@ object, population, relationship or operation key refuses `invalid_model_binding
 | FR-451-AC-10 | The Rational record view carries both names in byte order and two empty Integer child views. A single part, duplicate name, foreign name, repeated Rust field, wrong child type or nested child refuses `invalid_model_binding`/`malformed-declaration`. An empty scalar view remains unchanged. | Test (TC-412) |
 | FR-451-AC-11 | An object entry may omit `identity` for compatibility; when present it has exactly one `field` containing the source spelling. The reader preserves that field unchanged and does not infer identity from a Rust type, business field or collection position. A package using only the prior required members remains admitted. | Test (TC-412) |
 | FR-451-AC-12 | A relationship row has exactly one target, collection, source and target field, plus nullable source and target positions. Its target is a declared `relation`/`relationship` dependency; its position members are non-null exactly for FR-152 ordered ends. Rows are canonical by relationship target. Removing `relationships` remains valid and means no relationship bindings; a present empty array has the same binding meaning. | Test (TC-412) |
+| FR-451-AC-13 | FR-450-AC-13 emits all seven members. Re-encode identically. Reject both selectors, neither, duplicate path, unordered effects and null executor. Argument permutation changes identity. | Test |
 
 ## Dependencies
 

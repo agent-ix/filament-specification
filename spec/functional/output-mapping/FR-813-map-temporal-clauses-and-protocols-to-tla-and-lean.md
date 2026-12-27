@@ -669,6 +669,10 @@ lowered:
 | `since[a,*]` or `triggered[a,*]` over a protocol subject | the operator node's `node_tag`/`semantic_form` | not yet stated by this requirement |
 | a timed interval inside a temporal operator other than `always` | the interval node's `node_tag`/`semantic_form` | not yet stated by this requirement |
 
+### Checked Lean targets
+
+For each applicable model rule the Lean mapper SHALL construct the exact quantified target in [ADR-005](../../decisions/ADR-005-kani-generation-ownership.md) §§6–8. In particular, retain execution-variable order, fairness granularity, interval profile, role events and simulation premises. The mapper SHALL distinguish first-hit paths by edge identity and keep the empty path at a target. No implementation call is represented as a model proof.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |

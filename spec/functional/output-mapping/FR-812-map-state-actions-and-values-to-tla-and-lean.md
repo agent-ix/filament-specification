@@ -99,10 +99,12 @@ The state, action and value regions of the TLA+ module or Lean file.
 | option | `[tag \|-> "none"]` or `[tag \|-> "some", value \|-> v]` | `Option` |
 | union, variant, recursive type | a tagged record per variant, recursive operators declared `RECURSIVE` | an `inductive` |
 | sequence | a TLA+ sequence | `List` |
-| set, ordered set | a finite set; an ordered set as a sequence of distinct elements | a `List` sorted in the canonical value order with no duplicates |
+| set, ordered set | a finite set; an ordered set as a sequence of distinct elements | a distinct `List` in canonical order for sets and first-occurrence order for ordered sets |
 | bag | a function from elements to positive counts | a sorted `List (Elem × Nat)` |
 | map | a function on its key set | a sorted `List (Key × Val)`, keys distinct |
 | object reference | the key | the key |
+
+Lean SHALL use the [FR-840](../ir-proof/FR-840-lower-checked-proof-programs.md) shape for every checked value. Preserve decimal coefficient, scale, mode and loss beside the rational projection, quantity carrier and unit identity, raw String scalars, byte octets, recursive tagged JSON, UUID bits, signed timestamp ticks and clock universe and place. Preserve absent and null fields separately. Population membership is a relation over stable keys, independent of key equality. Profile normalization uses the exact pinned tables.
 
 The Lean set, bag and map encodings keep one canonical list per value, so
 list equality is value equality.

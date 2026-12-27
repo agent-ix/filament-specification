@@ -36,9 +36,7 @@ and result limits, SHALL be those in
 [FR-838](./FR-838-define-proof-meaning-for-every-shape-and-rule-kind.md).
 Verus may settle a universal code obligation only when every generated
 representation, arithmetic, precondition, postcondition, frame, and induction
-obligation is discharged. This general meaning does not enlarge the
-initial-delivery route below: its selected postcondition and explicitly
-described exclusions remain the scope of that delivery.
+obligation is discharged. The bound program follows [FR-840](FR-840-lower-checked-proof-programs.md).
 
 ## Inputs
 
@@ -73,7 +71,7 @@ obligation settles `proved` with the FR-331 `verus` basis and FR-354
 `uncertified` certification. A completed run that reports an undischarged
 obligation and has no replayed counterexample settles `inconclusive` with
 `verus-obligation-unproved`. It carries no counterexample or proof basis.
-Tool failures, cancellations and work limits retain their FR-331 categories.
+Tool failures, cancellations and resource limits retain their FR-331 categories.
 
 When Verus verification is unavailable, a claim whose model-level
 obligation the registered SMT backend already settled `proved` keeps that
@@ -85,15 +83,17 @@ backend remains `unsupported`.
 
 ### Initial Verus delivery
 
+The ConfigVersion example fixes the observation convention. The linked provider SHALL apply that convention to every applicable universal obligation, including frames, preservation, relations and simulation. It SHALL verify the original Rust body with representation, termination and safety obligations.
+
 The linked backend identity is `verus`. It advertises
 `(operation-contract, unbounded)` with no finite-bound `domains`. The
 [FR-483 linked Verus check arm](FR-483-settle-backend-items-at-the-check-arm.md#linked-verus-check-arm)
-applies this initial postcondition scope after the shared negotiation. The
+applies the selected checked rule after the shared negotiation. The
 [FR-485 extent](FR-485-check-operation-contract-items.md#extent) retains the
 unbounded covering population of ConfigVersion. This route needs no
 enumeration of that population.
 
-The first route covers the selected checked VersionAdvances postcondition
+The example covers the selected checked VersionAdvances postcondition
 on ConfigVersion. The generator takes the Rust function identity from
 the authored FR-353 operation binding, which names
 `store::Version::attempt_update` in the worked example. It resolves that
@@ -103,9 +103,7 @@ referenced receiver field at exit as the current read, and that field at
 entry as `pre`. Emit the selected postcondition and its representation
 obligations. An explicitly selected authored precondition for the same checked
 operation, owner and binding context is an additional, separate `requires`
-over the entry observations. Without an explicit selection, omit the authored
-`requires`. Unselected invariants, frame checks, refinement obligations and
-termination are outside this route.
+over the entry observations. A selected-clause projection without additional premises remains unconditional over its representation range. A whole operation check retains all mandatory effective premises.
 
 For a referenced dimensionless `Int[L,U]` field bound directly to an
 `i64` field, the generator SHALL require the entire inclusive model range
@@ -132,23 +130,7 @@ selected authored precondition. The proof result SHALL report the effective
 entry range and the selected precondition, when present, as distinct FR-331
 `scope` entries.
 
-Rust-loop addressing and loop-invariant emission are excluded from this
-delivery. FR-353 names a function and its entry, exit and result
-observations. A loop needs its own authored identity within the function
-and an observation at that loop boundary.
-
-The local typed Verus generation boundary takes an emission kind
-(`Postcondition` or `RustLoopInvariant`), a checked clause occurrence
-and a bound implementation function. The native routed postcondition
-supplies `Postcondition`. A local `RustLoopInvariant` request supplies
-a checked state invariant occurrence and an explicitly selected bound
-function in that invariant's context. It settles `unsupported` at the
-generation boundary, before lowering or looking up a loop, with
-`unsupported_projection`/`unsupported-requested-capability`,
-`form: "loop-invariant"` and `reason: "rust-loop-addressing"`, located
-at the checked invariant occurrence. No native prove item field or option
-selects this emission kind. Neither the checked invariant nor a protocol
-loop identity supplies a Rust loop address or loop observation.
+A RustLoopInvariant binding SHALL select one loop by resolved function, expansion path and loop span in the immutable source. The generator SHALL check the invariant at entry and every back edge, prove exit obligations for normal and early exits and check a decreasing measure. A missing or ambiguous address receives the located unsupported projection with form `loop-invariant` and reason `rust-loop-addressing`. A state invariant alone supplies no address. User hints may introduce proved lemmas and strengthened invariants only. Erased executable behavior and the original claim must remain unchanged.
 
 ## Acceptance Criteria
 
@@ -161,9 +143,10 @@ loop identity supplies a Rust loop address or loop observation.
 | FR-350-AC-5 | An unavailable Verus capability settles `unsupported` with a warning naming the required capability. A missing finite bound settles `requires-bound` when FR-290 requires one. A completed run with an undischarged obligation and no replayed counterexample settles `inconclusive` with `verus-obligation-unproved`. | Test (TC-267) |
 | FR-350-AC-6 | When Verus is not registered, a claim the registered SMT backend already settled `proved` keeps that settlement and its FR-354 certification and records a warning naming the absent Verus verification capability, rather than settling `unsupported`. | Test (TC-267) |
 | FR-350-AC-7 | The VersionAdvances fixture emits exactly the selected postcondition over the bound function's return and entry/exit field reads, an inclusive `0..1000` representation `requires`, and the exit range obligation. An unchanged field with a false return proves. Returning true without changing the field leaves an obligation undischarged. Increasing 1000 to 1001 and returning true leaves the exit range obligation undischarged. | Test |
-| FR-350-AC-8 | A mapped Rust field that cannot encode the entire model interval settles `unsupported` before emission. At the local typed boundary, `RustLoopInvariant` with the checked ParentOrder occurrence and the bound ConfigVersion implementation function settles `unsupported` at that occurrence before lowering or loop lookup, naming the specified form and reason. An independent `Postcondition` request still emits its artifact. | Test |
+| FR-350-AC-8 | A mapped Rust field that cannot encode the entire model interval settles `unsupported` before emission. At the local typed boundary, `RustLoopInvariant` with the checked ParentOrder occurrence and the bound ConfigVersion implementation function but no loop address settles `unsupported` at that occurrence before emission, naming the specified form and reason. An independent `Postcondition` request still emits its artifact. | Test |
 | FR-350-AC-9 | Selecting the checked precondition `self.versionNumber < 1000` for the same operation adds that exact authored `requires` beside the unchanged inclusive `0..1000` representation premise. An unconditional increment discharges the postcondition under this complete premise. Omitting the selection emits no authored `requires`. An unresolved or foreign precondition occurrence refuses before emission. | Test |
 | FR-350-AC-10 | When an exact code rule Kani cannot prove within the fixed budget is explicitly routed to Verus, a completed successful Verus check settles `proved` with the Verus basis and `uncertified` in the absence of independent checking. | Test |
+| FR-350-AC-11 | A uniquely bound loop proves its initialization, preservation, exits and termination. A changed step or a hint that adds a premise cannot discharge the original claim. | Test |
 
 ## Dependencies
 
