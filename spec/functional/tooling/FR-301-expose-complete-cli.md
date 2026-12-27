@@ -189,6 +189,12 @@ in the default build:
 Each of these refuses a malformed input document before any stage runs,
 exit `20`.
 
+For `monitor`, if the stream refuses at least one record and takes no
+`observation`, `progress` or `through` record, the command exits `20`. A
+`checkpoint` record alone does not count as a record taken for this rule. If
+an observation, progress or through record is taken, the normal outcome
+category mapping applies.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -202,6 +208,7 @@ exit `20`.
 | FR-301-AC-7 | `export <request> --output m.tla` over the counter request exits `0`, writes the target file and writes an outcome document with operation `export`; `export <request> --evidence e.json --output m.tla` and `export --evidence e.json --output m.tla` each refuse `invalid-request` naming the options, exit `20`, with no file written; `--evidence` on `compile` and `--output` on `run` each refuse as an unknown option, exit `20`. | Driver test (TC-2021): the CLI binary parses the options and routes the verb, so the code ticket adds the test in the driver repository. |
 | FR-301-AC-8 | `analyze --require-certified` over FR-520-AC-9's request without the member writes the same outcome document as the request with `"require_certified": true` and no flag; `--require-certified` on `check` refuses as an unknown option, exit `20`. | Driver test (TC-2116): the CLI binary parses the option, so the code ticket adds the test in the driver repository. |
 | FR-301-AC-9 | `generate request.json` writes its `native-generate/1` result to stdout with the FR-331 artifact bytes; `generate request.json --output out` writes those same bytes under FR-834's indexed artifact paths and still writes the same outcome document to stdout; an existing output path refuses before generation and remains unchanged. | Driver test |
+| FR-301-AC-10 | A `monitor` stream that refuses at least one record and takes no `observation`, `progress` or `through` record exits `20`, even if it takes a `checkpoint`; a checkpoint alone does not count as a record taken for this rule. | Test (TC-221) |
 
 ## Dependencies
 
