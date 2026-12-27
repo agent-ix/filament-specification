@@ -1,1 +1,1 @@
-{"format":"native-run/1","request":{"call":{"accounting":{"work_units":0},"arguments":[{"parameter":"x","value":{"type":"boolean","value":true}}],"function":"Flag"},"models":[],"package":{"file":"values.package.json"}}}
+{"format":"native-run/1","request":{"limits":{"s1.work_units":0},"call":{"arguments":[{"parameter":"x","value":{"type":"boolean","value":true}}],"function":"Flag"},"models":[],"package":{"file":"values.package.json"}}}

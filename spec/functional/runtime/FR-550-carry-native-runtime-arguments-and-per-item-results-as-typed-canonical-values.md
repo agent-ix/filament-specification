@@ -37,6 +37,11 @@ unchanged as an argument of a later request, and lets two conforming
 implementations compare their per-item results componentwise (FR-323
 "Identity and validation").
 
+For a completed `Sequence<T>` result, the `filament-outcome/1` value uses the
+run-value form `{"sequence":[<run-value>, ...]}` and retains sequence order;
+each element uses the run-value form for `T`. This is distinct from the
+FR-181 typed canonical sequence form accepted for an argument.
+
 ## Inputs
 
 - An FR-323 envelope whose `state_environment` supplies argument values,
@@ -74,10 +79,11 @@ implementations compare their per-item results componentwise (FR-323
   whose element type contains a population, FR-144) refuses
   `unknown_required_feature`/`unsupported-feature` naming the parameter or
   the function, category unsupported. No other type refuses.
-- The runtime SHALL write a completed value in the FR-181 typed canonical form of
+- The runtime SHALL write a completed value in its outcome run-value form for
   the function's declared result type; a reference with its own universe,
   most-specific type and object identity (FR-204); a population-typed result
-  as the `set` of its members' references.
+  as the `set` of its members' references. A sequence uses the `sequence`
+  run-value object defined above, with each element in its run-value form.
 - The runtime SHALL settle each selected item independently against the same
   checked package: a refused, undefined, incomplete or violated item is that
   item's disposition and SHALL NOT change, skip or reorder another item's.
@@ -91,7 +97,7 @@ implementations compare their per-item results componentwise (FR-323
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-550-AC-1 | A request selecting an identity function of each FR-181 kind (integer above 2^64, Boolean, float64, rational, decimal, text, string, option, sequence, set, record, tuple, enum member, reference) with an argument in that kind's typed canonical form yields a completed disposition whose value is the same form, normalized where FR-181 normalizes (a rational `4/6` as `2/3`, a set's elements in canonical order). | Test (TC-1200) |
+| FR-550-AC-1 | A request selecting an identity function of each FR-181 kind (integer above 2^64, Boolean, float64, rational, decimal, text, string, option, sequence, set, record, tuple, enum member, reference) with an argument in that kind's typed canonical form yields a completed disposition for the same semantic value, normalized where FR-181 normalizes (a rational `4/6` as `2/3`, a set's elements in canonical order); the completed value uses its outcome run-value form. In particular, a sequence argument `{"type":"sequence","elements":[{"type":"integer","value":"3"},{"type":"integer","value":"1"}]}` is returned as `{"sequence":[{"integer":"3"},{"integer":"1"}]}`. | Test (TC-1200) |
 | FR-550-AC-2 | An argument of another kind, a record missing a field, a set with a repeated element and a sequence above its bound each refuse `invalid_runtime_input` (`wrong-value-kind`, `missing-member`, `duplicate-member`) or `cardinality_out_of_bound`, naming the parameter and the location in the value; a reference resolving to no object refuses `dangling_reference`/`absent-target-in-complete-population`; a population argument naming a supplied population binds it; a result type with no FR-181 form refuses `unknown_required_feature`/`unsupported-feature` naming the function. | Test (TC-1201) |
 | FR-550-AC-3 | A request selecting three items, the second of which refuses, yields three dispositions in selection order whose first and third equal those of the same items selected alone, and an overall category of refusal; a request with a violated item and an incomplete item has overall category incomplete. | Test (TC-1202) |
 
