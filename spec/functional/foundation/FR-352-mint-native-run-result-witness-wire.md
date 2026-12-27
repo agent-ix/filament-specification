@@ -25,6 +25,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-spec-language/FR-267
     type: references
+  - target: ix://agent-ix/filament-spec-language/FR-286
+    type: references
   - target: ix://agent-ix/filament-spec-language/FR-663
     type: references
   - target: ix://agent-ix/filament-spec-language/FR-330
@@ -167,24 +169,25 @@ enters no checked-package identity (FR-322).
 `evaluation_admissions`, and `evaluation_consumed` (an array of closed
 objects each holding string `kind` and unsigned `consumed`).
 
-A limit `outcome`, `{"kind": "incomplete", "limit": ...}`, names what stopped
-the run and, when a setting raises it, how to raise it
-([FR-461](FR-461-name-the-limit-value-and-setting.md)). It carries `value` and
-`setting` beside `limit` exactly when `limit` is one of these:
+A bounded-execution stop in a state or temporal clause run SHALL write
+`disposition.outcome` as the closed object `{"kind": "stopped", "stop": Stop}`.
+`Stop` uses FSL FR-286's common stop record and preserves its `cause`,
+`setting`, `bound`, `needed`, `location`, `call_stack` and `position`, with
+optional build-specific `steps` as FSL FR-286 defines. The `needed` object
+retains the amount and its measurement `unit` in that encoding. This includes
+semantic value and live-occurrence stops and a `max_candidates` expansion
+stop, which uses `expansion.max_candidates` as its setting
+([FR-461](FR-461-name-the-limit-value-and-setting.md)). The reader SHALL
+restore the common stop record and refuse a malformed or missing required
+member and the compact `{"kind": "incomplete", "limit": ...}` form for a
+bounded-execution stop, with a located diagnostic naming the member.
 
-| `limit` | `setting` |
-| --- | --- |
-| a semantic value limit | the setting named by the portable value-stop record |
-| `evaluation.live_occurrences` | `evaluation.live_occurrences` |
-| `max_candidates` | `expansion.max_candidates` |
-
-`value` is the configured bound as a decimal string with no leading zero (`"0"`
-for a bound of zero) and at most 2^64-1. Every other `limit` (an observation
-admission bound, `relationship-correlation` and `max_window_values`, whose
-temporal row carries its own `value` and `setting`) takes neither member. The
-strict reader SHALL refuse, naming the member, a limit of the table without
-both members, another limit with either, a `setting` other than the table's for
-its `limit`, and a `value` that is not such a string.
+Typed admission incompleteness retains its assigned reason. A
+`window-limit-reached` row carries its own `limit`, `value` and `setting` and
+its outcome is `{"kind": "incomplete", "limit": "max_window_values"}`.
+A `progress-limit-reached` row carries its own `limit`, `value` and `setting`
+and has no `outcome`. The strict reader SHALL refuse a common stop outcome
+on either row.
 
 `limits` is a closed object recording every evaluation limit the run was
 bounded by, keyed by the limit's setting name ([FR-461](FR-461-name-the-limit-value-and-setting.md)),
@@ -355,7 +358,7 @@ this requirement adds none.
 | `pending-next-event` | `position` | `pending` | absent | `unsettled` | absent |
 | `indeterminate` | `position`, `reason` | `indeterminate` | absent | `unavailable` | absent |
 | `missing-fairness-premise` | `constraint` | `unsupported` | absent | `unavailable` | `refused`, `unsupported_projection`/`missing-fairness-premise` |
-| `incomplete` | none | `incomplete` | absent | `unavailable` | FR-100's `incomplete` with its limit, `value` and `setting` (Members) |
+| `incomplete` | none | `incomplete` | absent | `unavailable` | `{"kind": "stopped", "stop": Stop}` for bounded execution (Members) |
 | `activation-incomplete` | `position`, `guard` | `incomplete` | absent | `unavailable` | absent |
 | `window-limit-reached` | `limit`, `value`, `setting` | `incomplete` | absent | `unavailable` | `incomplete` with limit `max_window_values` |
 | `progress-limit-reached` | `limit` (`node count`), `value`, `setting` (`progress.covered_positions`) | `incomplete` | absent | `unavailable` | absent |
@@ -546,12 +549,13 @@ back SHALL restore an equal record.
 | FR-352-AC-27 | A clause-run record of a state clause selection and of a temporal clause selection over a compiled package each carry `package_id` equal to that package's `name` and `lock` and `claim` naming the selected clause's node with `occurrence.role` `claim`, and both read back equal; a record over an admitted checked package carries the same two values as the record of the same run from its source. | Test (TC-255) |
 | FR-352-AC-28 | A record of a function selection, of a name the package does not declare and of a value-invariant item carries `package_id` and no `claim`; a record of a unit refused at stage `compile` and of an item whose population the request does not hold carries neither member. | Test (TC-255) |
 | FR-352-AC-29 | Independently: `package_id` `null`; `package_id` without `lock` or with an added member; `claim` `null`, without `occurrence`, with an added member, with a malformed `node` or with `occurrence.role` other than `claim`; `claim` with no `package_id`; and either member beside a `compile` disposition each refuse with a located wire diagnostic naming `package_id` or `claim`. | Test (TC-255) |
-| FR-352-AC-30 | A temporal clause run and a state clause run stopped by a configured value limit write and read back the portable stop's `cause`, `setting`, `bound`, `needed` and `unit` fields. A `model`-trace run stopped by `max_candidates` 1 writes and reads back its stage-owned limit outcome. Removing a required stop field, using a malformed bound, or adding stop fields to a `window-limit-reached` record refuses with a located wire diagnostic naming the member. | Test (TC-255) |
+| FR-352-AC-30 | A temporal clause run and a state clause run stopped by a configured bound each write `disposition.outcome` as `{"kind": "stopped", "stop": Stop}` and read back the equal common stop record, including `cause`, `setting`, `bound` and `needed` with its amount and unit. A `model`-trace run stopped by `max_candidates` 1 writes the same form with setting `expansion.max_candidates` and bound 1. Independently removing `stop`, `stop.setting`, `stop.bound`, `stop.needed` or `stop.needed.unit`, making `stop.bound` malformed, replacing the outcome with its compact limit form, or supplying a common stop outcome on a `window-limit-reached` or `progress-limit-reached` row each refuses with a located wire diagnostic naming the member. | Test (TC-255) |
 
 ## Dependencies
 
 - [FR-014](FR-014-read-exact-wire.md) supplies the closed-wire contract and
   the identifier refusal.
+- FSL FR-286 supplies the common `Stop` encoding.
 - [FR-243](../../objects/protocol/FR-243-settlement-basis.md) supplies the
   `basis` labels.
 - [FR-351](../../objects/protocol/FR-351-separating-witness-record.md) supplies
