@@ -15,6 +15,10 @@ relationships:
     type: constrains
   - target: ix://agent-ix/filament-specification/FR-353
     type: references
+  - target: ix://agent-ix/filament-specification/FR-375
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-468
+    type: references
   - target: ix://agent-ix/filament-specification/FR-354
     type: references
   - target: ix://agent-ix/filament-specification/FR-485
@@ -22,6 +26,12 @@ relationships:
   - target: ix://agent-ix/filament-specification/FR-488
     type: constrains
   - target: ix://agent-ix/filament-specification/FR-252
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-170
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-174
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-831
     type: references
   - target: ix://agent-ix/filament-specification/FR-290
     type: references
@@ -34,15 +44,17 @@ relationships:
 ## Description
 
 The proof system SHALL assign the same compositional meaning to each checked
-value shape and rule kind in the matrix below. A matrix cell is the composition
-of its row's value interpretation and its column's rule interpretation, followed
-by every route named in that cell. The matrix is exhaustive: a nested value
+value shape and rule kind in the matrix below. A matrix cell composes its row's
+value interpretation and its column's rule interpretation. The named routes
+are methods for the applicable subject and extent. FR-290 selects at most one
+backend per original item; comparisons between methods use distinct request
+items. The matrix is exhaustive: a nested value
 uses the recursively composed shape, and no shape or rule kind creates a
 separate encoding, job, provider route, result vocabulary, or replay path.
 
 The code generator SHALL derive the code-bound interpretation from the checked
-package's original typed position and its shared Shape/Encoding contract
-(IR-1665 and IR-1767). It SHALL preserve member identity, positional domains, intermediate
+package's original typed position through FR-840's shared proof program and
+the shape and encoding rules of ADR-005. It SHALL preserve member identity, positional domains, intermediate
 and result ranges, representation, refusal semantics, production definition,
 emitted template, proof dependencies, and controls. A binding to a Rust
 function alone does not establish correspondence or a proof. FR-196 governs
@@ -114,7 +126,7 @@ Preserve declaration order, active-arm validity, collection uniqueness, identity
 
 ### Total shape-by-rule route matrix
 
-Every cell below explicitly selects routes and result limits for the intersection
+Every cell below specifies applicable methods and result limits for the intersection
 of its shape row and rule column. `K/V/L` means (K) Kani finite code claim,
 `Proved` only for exhaustive coverage of the declared finite domain, `Refuted`
 only for a reproduced counterexample, otherwise `Inconclusive`; (V) Verus
@@ -206,7 +218,7 @@ arms or implicit approximations.
 
 ### Temporal monitors, hyperproperties, and timing
 
-The layer-5 `TemporalTrace` evaluator is the semantic authority for temporal
+The independent native `TemporalTrace` evaluator is the semantic authority for temporal
 properties. The `fsl-eval::automaton` property-automaton construction is the
 monitor source; Kani checks bounded agreement against `TemporalTrace`. The
 `tl-mltl` adapter is a lowering/cross-evaluation adapter and is not normative
@@ -231,9 +243,91 @@ Logical ticks do not prove elapsed wall-clock time, execution latency, or WCET.
 Those claims require separately measured evidence and remain inconclusive as
 proofs about code when the measurement is absent.
 
+### Code-bound protocol roles
+
+Use the checked [FR-174](../protocol/FR-174-project-global-protocols.md)
+projection for the selected role, profile, channel and visibility premises,
+and bounds. Derive the role's transition choices from its checked control
+state, incoming action, correlation key and guard. Preserve the projection's
+allowed interleavings and outcomes under these premises. The projection owns
+the role model. The executable check is an FR-290 `operation-contract` item
+at the original bound operation-contract occurrence. It SHALL use the checked
+role projection as a premise and bind its allowed transitions to the named
+Rust operations and the checked FR-353 input, state, result and frame views.
+
+Before invocation, check that the demanded guards and correlation predicates
+are defined and apply the effective preconditions. For a queue action, use
+[FR-170](../protocol/FR-170-evaluate-channel-queue-semantics.md) to determine
+the eligible occurrence and outcome within the selected key. Check payload
+type and value, correlation key, and the matching message, delivery and effect
+identities. A matching payload from another key or occurrence does not match
+the role transition. When a control requires authored correlation order, use
+the admitted [FR-831](../../objects/interfaces/FR-831-carry-the-authored-correlation-clauses-of-protocol-controls.md)
+rows for the original control occurrence. Interpret each clause by its checked
+canonical record and evaluate it in authored order, retaining duplicates and
+diagnostic aliases. For a nonempty `related` list whose order is needed, apply
+FR-831's `unavailable_correlation_provenance` refusal when the rows are
+unavailable. Canonical order and an empty premise do not substitute.
+
+For each admitted role transition, require one actual invocation of the bound
+operation or a proof of that operation. Compare the observed return or token,
+next control, retry or recovery branch, sent and consumed occurrences, and
+effects with the allowed transition. Check the declared frame, including
+unchanged observations on unrelated keys. Check all outcomes and interleavings
+permitted by the selected scope. The operation's declared postcondition cannot
+discard a forbidden observed result. Use FR-841 to confirm a counterexample on
+its original inputs, control and observation. Kani may prove only an
+exhaustive finite operation obligation, and Verus may prove the universal
+bound operation when its obligations discharge. FSL's model projection,
+realizability and trace checks retain their own results. A Lean model theorem
+does not discharge the executable role obligation.
+
+### Code refinement and correspondence
+
+A code refinement SHALL use the checked FR-353 implementation binding and
+the authored FR-375 refinement. Apply the authored population, object and
+relationship maps to the checked images of the concrete states. Use the
+row's assumptions, `ensure` clauses, argument mapping and history rules at
+their specified positions. The binding alone supplies no simulation result.
+
+The initialization obligation SHALL check every admitted concrete initial
+state. If it binds an initializer, check that initializer's actual results
+and frame from all its admitted inputs. Its image SHALL satisfy the abstract
+initial-state rule, the relation and any specified history initialization.
+The step obligation SHALL check defined receiver and argument mappings under
+the concrete pre-state premises before invocation. Execute the exact bound
+step once for each admitted input and outcome, or verify that same executable
+step and its outcomes symbolically. Observe its actual result and post-state,
+including an error or unsuccessful return. The checked images SHALL satisfy
+the relation. Check the whole authorized frame against the actual transition
+and its abstract images, preserving every off-frame observation under the
+FR-353 view. An undefined mapping on an admitted transition is a violation. The
+implementation's expected postcondition and frame cannot filter out an
+observed bad transition.
+
+For each admitted concrete step, require an allowed abstract successor from
+the mapped pre-state with related results and post-state. A permitted stutter
+must satisfy the checked step rule, including its output and frame conditions,
+and leave the abstract state unchanged. For finite matching, Kani SHALL
+exclude every legal abstract choice before treating a missing match as a
+counterexample. Failure of a single chosen match or an unfinished search
+supplies no refutation. Verus SHALL prove existence with a witness meeting the
+same rule. Kani may prove the finite obligation only after exhaustive coverage
+of the admitted domain and may refute only on a reproduced violation.
+
+An FR-485 or FR-468 per-step model item reads no Rust implementation.
+A refinement with hidden fields, history or an `any` row needs the whole
+paired transition system, with sets of possible abstract states and synchronized
+history, under the FR-377 rules. No isolated per-step query can replace that
+check. A Lean model theorem supplies model evidence only. A failed simulation
+item retains its own result, distinct from the composed model refinement
+verdict and the FR-488 implementation guarantee. Local stutter permission
+does not establish progress, absence of infinite silent divergence or fairness.
+FR-488 owns transfer and its separate premises.
+
 ### Protocol-role and refinement examples
 
-A code-bound protocol-role claim for a payment role SHALL identify the named
+The planned payment-role fixture SHALL identify the named
 Rust `authorize` operation, the protocol transition from `pending` to
 `authorized`, the entry predicate `amount > 0`, the returned authorization
 token, and the frame that leaves unrelated transactions unchanged. A concrete
@@ -244,7 +338,15 @@ prove the universally quantified operation contract when its range and frame
 obligations discharge. A protocol model theorem is checked by Lean through the
 checked import and is not evidence that the Rust operation implements the role.
 
-A code-bound refinement claim for a bounded queue SHALL identify the concrete
+For the planned payment controls, sufficient balance debits the selected
+transaction and returns its authorization token. Insufficient balance leaves
+the transaction pending and returns no token. Both outcomes preserve audit
+state and unrelated transactions. Independently alter the returned token,
+associate an otherwise matching message with another correlation key, and
+write audit state outside the frame. Replay each failing observation on the
+original operation and role binding. These controls specify required evidence.
+
+The planned bounded ring-buffer queue fixture SHALL identify the concrete
 Rust enqueue/dequeue functions, map concrete ring-buffer slots and head/tail
 indices to the abstract FIFO sequence, prove initial-state mapping, and map
 every operation transition (including full/empty outcomes) to the corresponding
@@ -259,12 +361,21 @@ refinement proof.
 
 For each of the seven sequences the fixture SHALL include both head positions, with inactive slots empty. The 14 encodings yield 28 enqueue and 14 dequeue cases, including 16 full and two empty outcomes. These counts describe required coverage. They supply no measurement evidence.
 
+For the planned queue controls, a healthy initialization maps to the abstract
+empty queue, successful operations preserve FIFO order and full or empty
+failures meet their declared stutter and frame rules. Remove the head wrap in
+one control and retain a stale value in a removed slot in another. Replay the
+selected failing row against the same binding. A bad head or nonempty inactive
+slot violates the representation and cannot be discarded by projecting only
+the active elements. The planned controls require the original concrete
+observation, the matching failure and its replay disposition.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |---|---|---|
 | FR-838-AC-1 | The shape table contains all 26 named shapes and the rule table contains all 17 rule kinds, with separate bounded/unbounded integer, invariant initial/preserved, two-run/step relation, and protocol/refinement entries. | Inspection |
-| FR-838-AC-2 | The route matrix has exactly 26 shape rows and 17 rule columns, and every cell selects a route and inherits explicit meaning from its row and column without a blank, wildcard, or “design first” cell. | Analysis |
+| FR-838-AC-2 | The route matrix has exactly 26 shape rows and 17 rule columns. Every cell inherits its row and column meaning and names applicable methods without a blank, wildcard, or “design first” cell. A cell naming multiple methods does not dispatch an original item more than once. | Analysis |
 | FR-838-AC-3 | Every matrix route states the code/model boundary and result limit: finite Kani coverage is not unbounded proof, Kani temporal/fairness/state-graph claims including TP-1..4 and SG-1..3 are bounded-refutation-only, Verus results require every obligation discharged, and Lean checks only checked-import model theorems. | Inspection |
 | FR-838-AC-4 | A fixed-width Rust integer binding to an unbounded mathematical integer reports and proves only its representable range; no finite range is reported as an unbounded code proof. | Analysis |
 | FR-838-AC-5 | Initial invariant checks remain distinct from preservation; preservation covers every operation and outcome; state constraints are premises only for an explicitly admitted selected obligation; call replacement requires a proved contract and caller proof of its precondition. | Inspection |
@@ -275,8 +386,10 @@ For each of the seven sequences the fixture SHALL include both head positions, w
 | FR-838-AC-10 | The 300-second and 16,000,000,000-byte proof-wide ceilings include descendants; typed refusal is limited to the four named conditions and receives no proof credit. | Inspection |
 | FR-838-AC-11 | A finite two-run or step-relation code item may settle Kani `Proved` only after exhaustive checking of the full finite product; it settles `Refuted` only with replay, and vacuous or incomplete checking is inconclusive. The result is distinct from model/code refinement simulation and from temporal/fairness/state-graph `BoundReached`. | Inspection |
 | FR-838-AC-12 | Join all 198 identities to the current checked catalog. Independently mutate a signature, law, domain, body and dependency. No stale qualification survives. Confirm String round-trip and the nine uncovered native IEEE cases in ADR-005 §8.3. | Test |
+| FR-838-AC-13 | The planned ring-buffer queue fixture covers the mapped initializer, actual enqueue/dequeue outcomes and whole frame, including permitted full and empty stutter. An omitted wrap or stale inactive slot fails its original row on native replay. An incomplete search for an abstract match gives no refutation. Hidden, history and `any` cases use the whole paired system. A model-only result or local stutter gives no implementation temporal guarantee. | Test |
+| FR-838-AC-14 | The planned payment-role fixture retains the selected role, control, action, correlation provenance and guard. Its bound operation covers the success and insufficient-balance branches, the required queue and observable outcome choices and the unrelated-key frame. A wrong token, an equal payload from another correlation key or an audit write reproduces a violation at the original binding. Missing required authored correlation order refuses without a guessed transition. A model-only result gives no code proof. | Test |
 
 ## Dependencies
 
 - **Upstream**: [FR-196](./FR-196-generate-kani-contracts.md) finite Kani code claims; [FR-350](./FR-350-emit-verus-contracts.md) Verus code obligations; [FR-353](./FR-353-declare-abstraction-relation.md) code/model relation; [FR-488](./FR-488-attach-a-temporal-guarantee-to-implementation-rust.md) temporal transfer premises.
-- **Related**: IR-1665 / IR-1767 shared Shape and Encoding meaning; FR-252 clock binding; FR-290 capability negotiation; FR-331 evidence settlement.
+- **Related**: ADR-005 shared shape and encoding meaning; FR-252 clock binding; FR-290 capability negotiation; FR-331 evidence settlement.

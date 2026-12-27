@@ -149,12 +149,13 @@ Values table states.
 | FR-146 `case` exhaustiveness obligation | none; it is discharged during language admission, and an unproved obligation refuses as `undefined_expression`/`unproved-exhaustiveness` | none |
 | Operation precondition, postcondition or invariant ([FR-196](../../functional/ir-proof/FR-196-generate-kani-contracts.md)) | `operation-contract` | `state-model` |
 | Frame obligation over `modifies`, `creates` and `deletes` sets | `operation-contract` | `state-model` |
+| Executable protocol-role check of a bound operation contract (FR-838), selected at its original operation-contract occurrence with a checked FR-174 role projection as a premise | `operation-contract` | `state-model` |
 | Replay of one finite execution against protocol semantics | `finite-replay` | `protocol` |
 | Temporal requirement under a finite-trace or infinite-trace profile | `temporal-satisfaction` | `temporal-trace` |
 | State-graph claim (`possible`, `always possible`, `unique path`) over a model subject ([FR-390](../../functional/analysis/FR-390-analyze-state-graph-claims.md)) | `temporal-satisfaction`; its form is an obligation form | `temporal-trace` |
 | `hyper` clause over `behaviours` of model subjects ([FR-395](../../functional/analysis/FR-395-analyze-hyperproperties-over-behaviours.md)) | `temporal-satisfaction`; its form is an obligation form | `temporal-trace` |
 | Model claim of a `relation` clause over model operations ([FR-397](../../functional/analysis/FR-397-check-step-relations-over-model-operations.md)) | `temporal-satisfaction`; its form is an obligation form | `relation-claim` |
-| Code claim of a `relation` clause over model operations whose every operation has an implementation binding | `operation-contract`; one claim per relation, with every declared invariant of each execution's model as its pre-state premise | `relation-claim` |
+| Code claim of a `relation` clause over model operations whose every operation has an implementation binding | `operation-contract`; one claim per relation, universally checking the independent executions under their declared invariants and effective preconditions (FR-397, FR-485) | `relation-claim` |
 | Refinement between two protocols ([FR-177](../../functional/protocol/FR-177-check-protocol-refinement.md)) | `refinement` | `protocol` |
 | Whole refinement between two model subjects ([FR-377](../../functional/analysis/FR-377-decide-model-refinement.md)) | `temporal-satisfaction` | `relation-claim` |
 | Per-step simulation obligation of a model refinement, or a relation-family refinement gate between two operation contracts | `operation-contract`; each implication between the two contracts' clauses is one `operation-contract` claim, and a model refinement's step-row and initial-state obligations are such implications | `relation-claim` |
@@ -173,6 +174,19 @@ Values table states.
 | Derived deadlock-freedom item over a model subject ([FR-366](../../functional/temporal/FR-366-check-deadlock-freedom.md)) or a protocol subject (FR-429), `item_kind` `deadlock-freedom` ([FR-368](../../functional/temporal/FR-368-negotiate-temporal-model-check-items.md)) | `temporal-satisfaction` | `temporal-trace` |
 | Derived race-freedom item over a protocol subject (FR-438), `item_kind` `race-freedom` (FR-368) | `temporal-satisfaction` | `temporal-trace` |
 | Derived loop-invariant and loop-termination items of a protocol `repeat` with a loop proof ([FR-171](../../functional/protocol/FR-171-evaluate-dynamic-control.md)), `item_kind` `loop-invariant` and `loop-termination` (FR-368) | `temporal-satisfaction` | `temporal-trace` |
+
+FSL owns the model `hyper` claim. The FR-395 quantifier prefix and its preceding
+assignments govern the witnesses for existential executions. The distinct code
+relation uses the named universally quantified executions of FR-397 and FR-485.
+Neither discharge changes the subject or premises of the other.
+
+FSL's FR-419 scheduling analysis owns `schedulable` and `response` for the
+named task model and policy. Its result depends on the declared execution-time
+bounds and timing premises. Physical elapsed time and WCET require measured
+evidence (FR-838). Synthesis under FR-194, FR-823 and FR-807 produces a
+candidate for independent checks under their owning requirements. A synthesis
+request creates no FR-290 claim, and a synthesized candidate grants no proof
+credit.
 
 A scalar operation application is an application in a function body whose
 operation identity has one of the prefixes `filament.op.integer` (FR-044,
@@ -229,8 +243,9 @@ planner-local FR-380 transfer item.
 
 ### Reading the family from a request item
 
-`negotiate_*` reads an item's declaration family from the request, never from
-the item's kind. When the item carries an `item_kind` other than `formula`
+The admission owner in "Candidate set and negotiation" reads an item's
+declaration family from its checked request, never from the item's kind.
+When the item carries an `item_kind` other than `formula`
 (FR-331, FR-368), the item kind decides:
 
 | `item_kind` | Declaration family |
@@ -263,7 +278,13 @@ names, by the node's tag and `semantic_form` (FR-322) and its occurrence role:
 | `claim`/`probabilistic_claim` | `probabilistic` |
 | `claim`/`schedulability` | `real-time` |
 | `correspondence`/`component_composition` of any rule ([FR-491](../../functional/analysis/FR-491-spell-and-check-a-component-composition-declaration.md)) | `protocol` |
-| any `protocol` node | `protocol` |
+| a `protocol` node other than a `step_read` or `step_identity_type` operand carrier | `protocol` |
+
+An executable protocol-role obligation reads the original bound operation
+contract's checked node and occurrence by these state-model rules. Its checked
+role projection is a premise and supplies no claim node or occurrence. The
+protocol-model projection and replay items keep their own kinds and claim
+identities.
 
 A `component_composition` node read for the planner's FR-492 settlement request is not a request item and has no family; the family applies only to a `composition` request item an analyze request names. A cycle in a composition declaration derives no `fixed-point` item. A cycle without the exact selected and held `filament.composition.guarantee-powerset/v1` profile, or under a rule other than `assume-guarantee`, settles `unsupported` on the existing composition item (FR-489 "Cycles"). With that matching profile, the existing planner-local composition item is settled by FR-492's fixed-point procedure (FR-176); it does not become a `fixed-point` request item.
 
@@ -272,10 +293,18 @@ any other `expression` occurrence, a `claim`/`verification_claim`,
 `analysis_claim` or `synthesis_request` node, and a node absent from the
 package. Every kind is inapplicable to such a claim (see below).
 
+The FR-828 step identity reads and types are checked operands of the enclosing
+obligation. This also applies when the enclosing obligation is checked over a
+recorded execution under FSL FR-895. The FR-829 `clock_reference` operand keeps
+its checked clock-place identity. Constructing it does not sample a clock;
+reading time requires the exact clock binding of the enclosing observation.
+Pointing a request directly at one of these operand-only nodes supplies no
+declaration family or separately dispatchable claim.
+
 ### The refusal
 
 If a request item's admitted kind does not apply to its claim's declaration
-family, then `negotiate_*` SHALL settle the item `invalid-request` with
+family, the admission owner SHALL settle it `invalid-request` with
 `invalid_capability`/`inapplicable-kind`. The cause's payload is:
 
 - `request_index`, the item's request index;
@@ -286,8 +315,8 @@ family, then `negotiate_*` SHALL settle the item `invalid-request` with
 No negotiation arm and no engine runs the item, and no other kind is
 substituted for its kind.
 
-`negotiate_*` SHALL NOT refuse `inapplicable-kind` an item whose kind is the
-kind the claim-form assignment table assigns to its claim's form.
+The admission owner SHALL NOT refuse `inapplicable-kind` an item whose kind
+is the kind the claim-form assignment table assigns to its claim's form.
 
 For FR-834 `aot-crate` generation, the checked executable entry binding
 determines applicability: `value-validity` applies to a checked pure value
@@ -385,7 +414,7 @@ bounded-only candidate as `unsupported` with
 `unsupported_projection`/`unbounded-extent`. No candidate settles
 `requires-bound` on this route.
 
-If an item carries no extent classification, then `negotiate_*` SHALL settle it
+If an item carries no extent classification, the admission owner SHALL settle it
 `invalid-request` with `invalid_capability`/`absent-extent`.
 
 ### Single-candidate arm
@@ -498,7 +527,8 @@ receives the unknown-backend mark and it is a candidate for no item.
 
 An item's `candidates` value in the [FR-331](../interfaces/FR-331-backend-provider-envelope.md)
 request is valid when it equals the registry snapshot's candidate set for the
-item, narrowed only as FR-776 permits. A backend *matches* an item when it advertises the item's kind, its
+item after the linked implementation selection below, when applicable, and
+the generic narrowing FR-776 permits otherwise. A backend *matches* an item when it advertises the item's kind, its
 evidence kind for a `probabilistic-satisfaction` item ("Evidence kinds"),
 and, for a `temporal-satisfaction` item, the item's dynamics: `hybrid` in
 its `dynamics` for an item carrying the hybrid-dynamics requirement and
@@ -506,26 +536,54 @@ its `dynamics` for an item carrying the hybrid-dynamics requirement and
 `discrete` only ([FR-193](../../functional/analysis/FR-193-analyze-continuous-hybrid-models.md)
 "Routing a hybrid item").
 
-For linked implementation items, apply the operation-to-tool rule in [ADR-005](../../decisions/ADR-005-kani-generation-ownership.md) §1 before the default candidate rule. Match only a provider preserving the selected subject, operation laws, domain and extent. For automatic selection prefer Kani for exhaustive finite checks within its admitted envelope and bounded trace searches. Select Verus for universal or inductive obligations and matching exact arithmetic outside Kani's qualified envelope. A named provider is binding. When an item explicitly names Kani and requires Verus, return `unsupported` with `unsupported_projection`/`unsupported-requested-capability`, `backend: kani` and `required_backend: verus` before dispatch. Options alone never select a provider.
+For a linked implementation item, FSL SHALL admit the original checked
+occurrence and apply the operation-to-tool rule in
+[ADR-005](../../decisions/ADR-005-kani-generation-ownership.md) §1 when
+computing candidates. Apply it only to providers preserving the same checked
+subject, operation laws, domain and requested extent. For an unnamed item
+where both code proofs qualify, prefer exhaustive Kani for a finite job within
+its measured envelope, including a finite induction obligation both can
+discharge exhaustively over the same domain. Otherwise prefer Verus when both
+qualify. Select eligible Verus for a Verus-only universal or inductive
+obligation, or when Kani cannot check the same laws and extent. Keep Kani
+eligible for an explicitly bounded trace search under its bounded result
+rules. An otherwise admitted unmeasured finite encoding may run under
+containment without giving qualification credit to another encoding. If no
+provider can check the same item, preserve the applicable typed disposition.
+Retain rejected candidates and reasons under the existing ADR-005 evidence
+rules. The producer SHALL retain one selected backend and the original extent
+for each dispatched item.
+
+A named provider is binding. When an item explicitly names Kani and requires
+Verus, return `unsupported` with
+`unsupported_projection`/`unsupported-requested-capability`, `backend: kani`
+and `required_backend: verus` before dispatch. Options alone never select a
+provider. A failed or stopped attempt cannot trigger substitution or change
+the item's admitted extent.
 
 - When the request names a registered backend, the set is that backend if it
   matches the item, and is empty otherwise.
 - When the request names an unregistered backend, the value is the
   unknown-backend mark carrying that identity.
-- When the request names none, the set is every registered backend that
-  matches the item under these rules, narrowed only as FR-776 permits.
+- When the request names none and the linked rule selects a backend, the set
+  is that one backend. Outside the linked rule, use every registered backend
+  that matches the item, narrowed only as FR-776 permits.
 
-The `filament-spec-language` registry computes `candidates`
-([filament-spec-language#185](https://github.com/agent-ix/filament-spec-language/issues/185)).
-Capability negotiation happens at one point, `filament-contract-codegen`'s
-`negotiate_*` ([AD-016](../../assurance/AD-016-semantic-family-extension-path.md)).
-`negotiate_*` SHALL evaluate each item's rules in this order, and the first
-that matches settles the item: an absent kind or an unknown kind; a kind that
-does not apply to the claim's declaration family ("Declaration-family
-applicability"); an absent extent classification; then the candidate table
-below, top row first. The declaration-family check is part of `negotiate_*`
-and not a separate point: it reads the request's checked package, which the
-request already carries.
+The `filament-spec-language` registry computes `candidates`. The same
+negotiation path SHALL apply the pre-candidate rules once in this order:
+absent or unknown kind, inapplicable kind for the declaration family, then
+absent extent classification. For a linked implementation item, FSL applies
+these rules to its checked request before linked selection. An admission or
+selection refusal settles there without invoking an engine. Otherwise FSL
+supplies the computed candidates and Codegen's `negotiate_*`
+([AD-016](../../assurance/AD-016-semantic-family-extension-path.md)) consumes
+that selection at the candidate table. It SHALL preserve the admitted
+occurrence, backend and extent while checking the received candidate entry
+and the selected arm's domain and mode. Outside linked selection,
+`negotiate_*` retains the pre-candidate checks and the ordinary candidate
+table. That table runs top row first wherever it applies. The first applicable
+refusal settles the item. A linked refusal does not pass through generic
+negotiation as an empty candidate set.
 
 A state-graph item is a `temporal-satisfaction` item with one FR-390 form.
 A registered backend matches that item only when its FR-331
@@ -547,7 +605,9 @@ the candidate set is empty and the empty-candidate row below settles it.
 display names and ambient state never change a candidate set, its order or a
 disposition. The caller resolves a multi-candidate item by
 naming one backend, or the producer narrows a tie between its own backends by
-a published claim-form rule while it computes the set (FR-776). Candidates match on kind, evidence kind and dynamics,
+a published claim-form rule while it computes the set (FR-776). Linked
+implementation selection takes place before this table and does not remove
+generic ambiguity. Candidates match on kind, evidence kind and dynamics,
 and state-graph items additionally match on exact `state_graph_forms`
 membership. A bounded-only and an unbounded-only registrant of one kind are
 both candidates, and the mode is compared only at the single candidate's arm.
@@ -626,6 +686,7 @@ backend identity.
 | FR-290-AC-17 | An item whose admitted kind is not listed for its claim's declaration family settles `invalid-request` with `invalid_capability`/`inapplicable-kind` and payload `request_index`, `capability` (its kind label) and `family` (the declaration family label). The family is read from the item's `item_kind` when it is not `formula`, and otherwise from its claim node's tag, `semantic_form` and occurrence role by the tables of "Reading the family from a request item". An item whose claim node is in no row has no `family` member and is refused for every kind. No negotiation arm or engine runs the item, whatever its extent, evidence kind, statistical method, candidates or named backend, so it never settles `absent-evidence-kind`, `unknown-evidence-kind`, `not-statistical`, `absent-extent` or a candidate-table cause. An item with an absent or unknown kind settles `absent-kind` or `unknown-kind` instead. The item keeps its request position, its disposition is its terminal record with no result entry, and the request's other items settle independently. For every claim-form row whose family is not "none", the request item of that row's kind on such a claim is never refused this way. This includes both claims of one `relation` clause with an implementation binding, and the derived deadlock-freedom and race-freedom items anchored on a protocol clause node. | Test (TC-271) |
 | FR-290-AC-18 | The declaration-family vocabulary has exactly seven labels: `value`, `state-model`, `temporal-trace`, `relation-claim`, `protocol`, `probabilistic` and `real-time`. For each label, the kinds the family table lists are exactly the kinds the claim-form assignment table assigns to the rows whose "Declaration family" cell names it; `state-model` lists `operation-contract` only, and `finite-replay` is listed for `protocol` only. Every node row and `item_kind` row of "Reading the family from a request item" names a label of that vocabulary, and the rows whose family is "none" request no item. | Inspection |
 | FR-290-AC-19 | A domain-free FR-491 root composition item passes the domain-kind check vacuously; an unbounded composition candidate reaches its own form/assumption arm, while a bounded-only candidate settles `unsupported`/`unbounded-extent`, never `requires-bound`. Component bounds and planner limits cannot change the root's false finite-bound flag; ordinary claim and backend registration domain rules remain unchanged. | Test |
+| FR-290-AC-20 | Linked implementation selection retains the original claim and extent. A named Kani request for a Verus-only obligation returns the typed required-backend refusal with zero dispatches. When both qualify for the same finite obligation within Kani's measured envelope, including a finite inductive obligation, an unnamed item dispatches once to Kani. An unnamed Verus-only inductive item dispatches once to Verus. Missing exact coverage cannot silently narrow the obligation or select a substitute. The generic multi-candidate case remains ambiguous. | Test (TC-271) |
 
 ## Dependencies
 

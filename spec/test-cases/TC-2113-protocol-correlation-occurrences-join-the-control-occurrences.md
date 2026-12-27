@@ -9,6 +9,8 @@ relationships:
     type: verifies
   - target: ix://agent-ix/filament-specification/FR-466
     type: verifies
+  - target: ix://agent-ix/filament-specification/FR-838
+    type: verifies
 ---
 
 # TC-2113: Protocol correlation occurrences join the control occurrences
@@ -19,8 +21,9 @@ Verify that a reader admits the optional `protocol_correlation_occurrences`
 member of `protocol-correlation-vectors.json` over complete published packages
 and refuses each mutation with the stated code, cause and locus, in the single
 row pass and the coverage pass of FR-831, and that a producer and a consumer meet
-their obligations. Scope: FR-831-AC-1 to FR-831-AC-12, FR-322-AC-516 and
-FR-466-AC-20. Every case names a complete package of `packages` (the base
+their obligations. Scope: FR-831-AC-1 to FR-831-AC-12, FR-322-AC-516,
+FR-466-AC-20 and the provenance control of FR-838-AC-14. Each published vector
+names a complete package of `packages` (the base
 `fixtures/protocol-node-base.json` plus RFC 6902 `ops`, or a complete fixture
 file) and an `edit` that adds the member; no projection stands in for a package.
 
@@ -70,7 +73,10 @@ refuses the member as `unknown_member`.
 6. **Consumer (planned).** For each `consumer.cases` case, give a consumer the
    package and the control it needs and compare `refuse`/`proceed`, the refusal
    name and the clauses it receives. The existing FSL guard stays until the
-   capability and pin land.
+   capability and pin land. For the planned FR-838 code-role consumer, use
+   equal payloads on two correlation keys and preserve the selected control's
+   authored order, multiplicity and alias. Independently change the consumed
+   occurrence to the other key or remove the required authored-order rows.
 7. **Vector consistency (executed).** Compute from each package the eligible
    control occurrences and their `related` lengths, the full structural key order
    of the rows, the per-group ordinals, the `source_map` lookup by the full key and
@@ -94,7 +100,10 @@ refuses the member as `unknown_member`.
   stated first unpaid charge.
 - Step 5: only the member differs.
 - Step 6: an absent member over a nonempty `related` is refused by name and no
-  empty premises are used.
+  empty premises are used. The healthy code-role control joins the exact
+  selected occurrence and uses the admitted clause order. The equal-payload
+  mutation cannot justify the wrong transition. Native replay must reproduce
+  the correlation failure on the original binding (FR-838-AC-14).
 
 ## Boundaries
 
