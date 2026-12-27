@@ -29,6 +29,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-833
     type: references
+  - target: ix://agent-ix/filament-specification/FR-838
+    type: references
 ---
 
 # FR-196: Generate exact Kani contracts and harnesses
@@ -52,7 +54,8 @@ dispositions, or generation failure.
 ## Behavior
 
 Boolean, numeric, state, collection, graph, temporal and protocol items are
-accepted only where the selected Kani profile encodes their exact semantics.
+accepted only where the selected Kani profile encodes their exact semantics
+as defined by [FR-838](./FR-838-define-proof-meaning-for-every-shape-and-rule-kind.md).
 Finite bounds come from model domains or explicit proof requests. Unsupported
 constructs emit no approximate harness. Generated crates are Rust-only and
 `publish = false`.
@@ -72,6 +75,14 @@ unbounded time rule or one without exact finite step semantics emits no harness.
 Harness identity derives from
 claim identity rather than source spelling. The evidence names the Kani version
 it ran, its target, solver, unwind/loop bounds and command options.
+
+Kani checks temporal, fairness, and state-graph code claims only for bounded
+refutation: it settles a reproduced violation `Falsified` or an incomplete
+search `BoundReached`, never `Proved`, for TP-1 through TP-4, fairness, or
+SG-1 through SG-3. Finite Kani `Proved` elsewhere means exhaustive coverage of
+the declared finite code domain, not an unbounded claim. FR-838 fixes the
+meaning of all supported shapes and rule kinds and does not widen this Kani
+result boundary.
 
 An `operation-contract` item whose claim is an FR-485 `invariant` form,
 routed to linked Kani for a bounded proof about bound code, MAY select one

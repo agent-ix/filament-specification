@@ -17,6 +17,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-833
     type: references
+  - target: ix://agent-ix/filament-specification/FR-838
+    type: references
 ---
 
 # FR-350: Emit Verus contracts from FSL state contracts
@@ -28,6 +30,15 @@ function, the backend SHALL derive each supported authored `requires`,
 `ensures` or loop invariant clause from the function's bound FSL state
 contract. It SHALL identify separately any generated representation
 obligation and record the Verus version and options it ran.
+
+The exact meanings of supported shapes and rule kinds, including representation
+and result limits, SHALL be those in
+[FR-838](./FR-838-define-proof-meaning-for-every-shape-and-rule-kind.md).
+Verus may settle a universal code obligation only when every generated
+representation, arithmetic, precondition, postcondition, frame, and induction
+obligation is discharged. This general meaning does not enlarge the
+initial-delivery route below: its selected postcondition and explicitly
+described exclusions remain the scope of that delivery.
 
 ## Inputs
 
