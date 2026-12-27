@@ -92,6 +92,16 @@ these is `proved` as its own item over the bound implementation:
 3. *Frame*: no step changes abstract state outside the operation's frame
    (FR-013, FR-353-AC-1).
 
+Use FR-838's code-refinement meaning for these obligations. The planner SHALL
+join each proved result to the exact required premise slot, checked mapping,
+bound implementation, admitted extent and environment of the guarantee.
+A result for an independent FR-485 or FR-468 model-only query, a proof of a
+different premise, or a proof over a narrower extent cannot discharge a slot
+for the bound implementation. FR-492 owns request admission and the refusal
+of mismatched evidence. An allowed stutter can discharge a step of transition
+simulation. The required no-divergence, progress and fairness premises still
+need their own evidence.
+
 A step that violates the abstraction relation refutes the transition item with
 a replayable counterexample for the emitted function (FR-350-AC-4) and the
 guarantee item settles `inconclusive`, cause `premise-unproved`, naming the
@@ -182,6 +192,7 @@ invalidates the record.
 | FR-488-AC-12 | Rebinding the model to a new relation revision, changing an implementation source or changing an environment premise invalidates the recorded conclusion, and the item is settled again from its premises. | Test (TC-982) |
 | FR-488-AC-13 | A clause with an interval operator nested under an unbounded one, and a clause using previous, each settle `inconclusive`, cause `transfer-not-preserving` with reason `fragment` naming the operator, although every premise is `proved`. | Test (TC-982) |
 | FR-488-AC-14 | Two operations whose `progress` measures each decrease on their own stutters, where one operation's stutter increases the other's earlier-declared measure, leave the no-divergence premise of the stutter that increases it not `proved`, and the item `inconclusive`, cause `premise-unproved`. | Test (TC-982) |
+| FR-488-AC-15 | Initialization, transition simulation and frame results for the bound implementation can discharge only their own matching slots. Substituting model-only, swapped, narrower-scope or stale-binding evidence prevents transfer under FR-492. A proved simulation containing an allowed stutter still needs separately discharged no-divergence and fairness premises for a liveness guarantee. | Test (TC-982) |
 
 ## Dependencies
 

@@ -14,7 +14,7 @@ relationships:
 Settle an implementation-guarantee item over the compare-and-set counter
 implementation, and show which premise each defect defeats.
 
-Scope: FR-488-AC-1 to FR-488-AC-14.
+Scope: FR-488-AC-1 to FR-488-AC-15.
 
 ## Test Procedure
 
@@ -44,6 +44,13 @@ Rust boundary and compare the complete typed result.
 9. Rebind the model to a new relation revision; then change an environment premise.
 10. Request `always (holds(c.value >= 0) implies eventually always[0,1] holds(c.value = 2))` with every premise proved.
 11. Add an operation `reset_retry` whose stutter step raises `inc_cas`'s retry measure, both with `progress` members, `inc` declared first.
+12. Planned receipt-join control. From case 1, keep the proved transition
+    premise, including an allowed failed compare-and-set stutter. Remove the
+    progress evidence and then restore it and remove the fairness evidence.
+    In independent runs replace the proved transition premise record with a
+    proved model-only simulation, swap it with the proved frame premise, or
+    substitute a record for a narrower extent or a different relation
+    revision. Keep other records unchanged and check the FR-492 intake.
 
 ## Expected Results
 
@@ -58,3 +65,7 @@ Rust boundary and compare the complete typed result.
 9. Each invalidates the record and the item is settled again.
 10. `inconclusive`/`transfer-not-preserving` reason `fragment` naming `always[0,1]`.
 11. The `reset_retry` no-divergence premise not proved; the item `inconclusive`/`premise-unproved` naming it.
+12. The proved step correspondence stands in the allowed stutter control but
+    does not supply the missing liveness premises. The transfer cannot settle
+    `proved`. Each substitution names the mismatched premise under FR-492 and
+    supplies no correspondence or transfer credit (FR-488-AC-15).

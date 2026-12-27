@@ -15,6 +15,10 @@ relationships:
     type: constrains
   - target: ix://agent-ix/filament-specification/FR-353
     type: references
+  - target: ix://agent-ix/filament-specification/FR-375
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-468
+    type: references
   - target: ix://agent-ix/filament-specification/FR-354
     type: references
   - target: ix://agent-ix/filament-specification/FR-485
@@ -233,6 +237,49 @@ Logical ticks do not prove elapsed wall-clock time, execution latency, or WCET.
 Those claims require separately measured evidence and remain inconclusive as
 proofs about code when the measurement is absent.
 
+### Code refinement and correspondence
+
+A code refinement SHALL use the checked FR-353 implementation binding and
+the authored FR-375 refinement. Apply the authored population, object and
+relationship maps to the checked images of the concrete states. Use the
+row's assumptions, `ensure` clauses, argument mapping and history rules at
+their specified positions. The binding alone supplies no simulation result.
+
+The initialization obligation SHALL check every admitted concrete initial
+state. If it binds an initializer, check that initializer's actual results
+and frame from all its admitted inputs. Its image SHALL satisfy the abstract
+initial-state rule, the relation and any specified history initialization.
+The step obligation SHALL check defined receiver and argument mappings under
+the concrete pre-state premises before invocation. Execute the exact bound
+step once for each admitted input and outcome, or verify that same executable
+step and its outcomes symbolically. Observe its actual result and post-state,
+including an error or unsuccessful return. The checked images SHALL satisfy
+the relation. Check the whole authorized frame against the actual transition
+and its abstract images, preserving every off-frame observation under the
+FR-353 view. An undefined mapping on an admitted transition is a violation. The
+implementation's expected postcondition and frame cannot filter out an
+observed bad transition.
+
+For each admitted concrete step, require an allowed abstract successor from
+the mapped pre-state with related results and post-state. A permitted stutter
+must satisfy the checked step rule, including its output and frame conditions,
+and leave the abstract state unchanged. For finite matching, Kani SHALL
+exclude every legal abstract choice before treating a missing match as a
+counterexample. Failure of a single chosen match or an unfinished search
+supplies no refutation. Verus SHALL prove existence with a witness meeting the
+same rule. Kani may prove the finite obligation only after exhaustive coverage
+of the admitted domain and may refute only on a reproduced violation.
+
+An FR-485 or FR-468 per-step model item reads no Rust implementation.
+A refinement with hidden fields, history or an `any` row needs the whole
+paired transition system, with sets of possible abstract states and synchronized
+history, under the FR-377 rules. No isolated per-step query can replace that
+check. A Lean model theorem supplies model evidence only. A failed simulation
+item retains its own result, distinct from the composed model refinement
+verdict and the FR-488 implementation guarantee. Local stutter permission
+does not establish progress, absence of infinite silent divergence or fairness.
+FR-488 owns transfer and its separate premises.
+
 ### Protocol-role and refinement examples
 
 A code-bound protocol-role claim for a payment role SHALL identify the named
@@ -261,6 +308,15 @@ refinement proof.
 
 For each of the seven sequences the fixture SHALL include both head positions, with inactive slots empty. The 14 encodings yield 28 enqueue and 14 dequeue cases, including 16 full and two empty outcomes. These counts describe required coverage. They supply no measurement evidence.
 
+For the planned queue controls, a healthy initialization maps to the abstract
+empty queue, successful operations preserve FIFO order and full or empty
+failures meet their declared stutter and frame rules. Remove the head wrap in
+one control and retain a stale value in a removed slot in another. Replay the
+selected failing row against the same binding. A bad head or nonempty inactive
+slot violates the representation and cannot be discarded by projecting only
+the active elements. The planned controls require the original concrete
+observation, the matching failure and its replay disposition.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -277,6 +333,7 @@ For each of the seven sequences the fixture SHALL include both head positions, w
 | FR-838-AC-10 | The 300-second and 16,000,000,000-byte proof-wide ceilings include descendants; typed refusal is limited to the four named conditions and receives no proof credit. | Inspection |
 | FR-838-AC-11 | A finite two-run or step-relation code item may settle Kani `Proved` only after exhaustive checking of the full finite product; it settles `Refuted` only with replay, and vacuous or incomplete checking is inconclusive. The result is distinct from model/code refinement simulation and from temporal/fairness/state-graph `BoundReached`. | Inspection |
 | FR-838-AC-12 | Join all 198 identities to the current checked catalog. Independently mutate a signature, law, domain, body and dependency. No stale qualification survives. Confirm String round-trip and the nine uncovered native IEEE cases in ADR-005 §8.3. | Test |
+| FR-838-AC-13 | The queue code-refinement obligations cover the mapped initializer, actual enqueue/dequeue outcomes and whole frame, including permitted full and empty stutter. An omitted wrap or stale inactive slot fails its original row on native replay. An incomplete search for an abstract match gives no refutation. Hidden, history and `any` cases use the whole paired system. A model-only result or local stutter gives no implementation temporal guarantee. | Test |
 
 ## Dependencies
 
