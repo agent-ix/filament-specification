@@ -46,7 +46,7 @@ meaning.
 A package selection assigns each selectable definition artifact a role and
 places that role in exactly one slot. Catalog membership is not selection.
 
-- Always roles: `edition`, `root`, `accounting`, `compound_unit`,
+- Always roles: `edition`, `root`, `compound_unit`,
   `compound_unit_schema`, `compound_unit_vectors`, `rule_package_contract`,
   `rule_shared_grammar`, `rule_ad_005`, `rule_fr_140`, `rule_fr_141`,
   `rule_fr_142`, `rule_fr_147`, `rule_fr_148` and `rule_fr_149`.
@@ -69,11 +69,9 @@ role exactly when its trigger is present and exactly one alternative exactly
 when the alternative trigger is present. A refused selection reports the first
 failing check in this order, using the closed codes
 `selection_unknown_trigger`, `selection_duplicate_trigger`,
-`selection_unknown_role`,
-`selection_duplicate_role`, `selection_required_missing`,
-`selection_alternative_conflict`, `selection_trigger_unsatisfied` and
-`selection_untriggered_profile`. The canonical accepted and refused selections
-are [`complete-value-selection-vectors.json`](complete-value-selection-vectors.json).
+`selection_unknown_role`, `selection_duplicate_role`,
+`selection_required_missing`, `selection_alternative_conflict`,
+`selection_trigger_unsatisfied` and `selection_untriggered_profile`.
 
 ## Selected rules
 

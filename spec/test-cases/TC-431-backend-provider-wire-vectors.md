@@ -38,7 +38,7 @@ relationships:
 ## Description
 
 The independent load-buffering grant and stream controls qualify
-FR-331-AC-78 through FR-331-AC-83 and FR-331-AC-87 at the schema boundary: explicit zero and
+FR-331-AC-80 through FR-331-AC-83 and FR-331-AC-87 at the schema boundary: explicit zero and
 u64 grants; complete/incomplete empty/nonempty streams; native-owned limit,
 accounting, cancellation, refusal, undefined and context causes; malformed
 members and ownership; legacy warning preservation; and exact published

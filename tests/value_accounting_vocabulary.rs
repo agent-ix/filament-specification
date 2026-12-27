@@ -130,7 +130,7 @@ fn published_value_limit_schemas_have_no_charge_counters() {
     }
 }
 
-#[trace("TC-426", "FR-331-AC-79", "FR-331-AC-80")]
+#[trace("TC-426", "FR-331-AC-80")]
 #[test]
 fn frame_replay_and_package_fixtures_have_no_accounting_identity_or_rows() {
     for (fixture, contents) in [

@@ -38,12 +38,6 @@ pub fn conformance_criterion_exists(criterion: &str) -> bool {
     CONFORMANCE_CRITERIA.binary_search(&criterion).is_ok()
 }
 
-/// `proposals/filament-v1/definitions/complete-value-selection-vectors.json`:
-/// the accepted, refused and ordering vectors for the complete-value
-/// package selection.
-pub const COMPLETE_VALUE_SELECTION_VECTORS: &str =
-    include_str!("../proposals/filament-v1/definitions/complete-value-selection-vectors.json");
-
 /// `proposals/filament-v1/definitions/native-diagnostics.md`: the
 /// `filament.native.diagnostics/v1` interpretation catalog document.
 pub const NATIVE_DIAGNOSTICS: &str =

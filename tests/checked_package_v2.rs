@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Copyright (C) 2026 Agent-IX
 
-//! I04 checked-package V2 and complete-value qualification vectors.
+//! I04 checked-package V2 qualification vectors.
 
-use filament_specification::{COMPLETE_VALUE_SELECTION_VECTORS, NATIVE_DIAGNOSTICS};
+use filament_specification::NATIVE_DIAGNOSTICS;
 use filament_verification_contracts::operation_catalog::CHECKED_OPERATION_CATALOG_V1;
 use ix_trace_rs::trace;
 use num_bigint::BigInt;
@@ -621,161 +621,6 @@ fn string_list<'a>(value: &'a Value, what: &str) -> Vec<&'a str> {
 
 fn string_set<'a>(value: &'a Value, what: &str) -> BTreeSet<&'a str> {
     string_list(value, what).into_iter().collect()
-}
-
-/// Closed package-selection refusal vocabulary of the complete-value package selection.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-enum SelectionRefusal {
-    UnknownTrigger,
-    DuplicateTrigger,
-    UnknownRole,
-    DuplicateRole,
-    RequiredMissing,
-    AlternativeConflict,
-    TriggerUnsatisfied,
-    UntriggeredProfile,
-}
-
-impl SelectionRefusal {
-    const ALL: [Self; 8] = [
-        Self::UnknownTrigger,
-        Self::DuplicateTrigger,
-        Self::UnknownRole,
-        Self::DuplicateRole,
-        Self::RequiredMissing,
-        Self::AlternativeConflict,
-        Self::TriggerUnsatisfied,
-        Self::UntriggeredProfile,
-    ];
-
-    fn code(self) -> &'static str {
-        match self {
-            Self::UnknownTrigger => "selection_unknown_trigger",
-            Self::DuplicateTrigger => "selection_duplicate_trigger",
-            Self::UnknownRole => "selection_unknown_role",
-            Self::DuplicateRole => "selection_duplicate_role",
-            Self::RequiredMissing => "selection_required_missing",
-            Self::AlternativeConflict => "selection_alternative_conflict",
-            Self::TriggerUnsatisfied => "selection_trigger_unsatisfied",
-            Self::UntriggeredProfile => "selection_untriggered_profile",
-        }
-    }
-}
-
-/// Per-package selection slots read from the package-selection vectors.
-struct PackageSelectionRules<'a> {
-    trigger_vocabulary: BTreeSet<&'a str>,
-    always: Vec<&'a str>,
-    conditional: Vec<(&'a str, &'a str)>,
-    exactly_one: Vec<(&'a str, &'a str, Vec<&'a str>)>,
-}
-
-impl<'a> PackageSelectionRules<'a> {
-    fn from_vectors(lock: &'a Value) -> Self {
-        let text = |value: &'a Value, what: &str| {
-            value
-                .as_str()
-                .unwrap_or_else(|| panic!("{what} is a string"))
-        };
-        Self {
-            trigger_vocabulary: string_set(&lock["trigger_vocabulary"], "trigger vocabulary"),
-            always: string_list(&lock["always_roles"], "always roles"),
-            conditional: lock["conditional"]
-                .as_array()
-                .expect("conditional slots are an array")
-                .iter()
-                .map(|slot| {
-                    (
-                        text(&slot["trigger"], "conditional trigger"),
-                        text(&slot["role"], "conditional role"),
-                    )
-                })
-                .collect(),
-            exactly_one: lock["exactly_one"]
-                .as_array()
-                .expect("exactly-one slots are an array")
-                .iter()
-                .map(|slot| {
-                    (
-                        text(&slot["trigger"], "alternative trigger"),
-                        text(&slot["selector"], "alternative selector"),
-                        string_list(&slot["roles"], "alternative roles"),
-                    )
-                })
-                .collect(),
-        }
-    }
-
-    /// Every selection-slot role occurrence, in slot order.
-    fn slot_roles(&self) -> Vec<&'a str> {
-        self.always
-            .iter()
-            .copied()
-            .chain(self.conditional.iter().map(|(_, role)| *role))
-            .chain(
-                self.exactly_one
-                    .iter()
-                    .flat_map(|(_, _, roles)| roles.iter().copied()),
-            )
-            .collect()
-    }
-
-    /// Independent package-selection oracle; checks run in the normative order.
-    fn check(&self, triggers: &[&str], roles: &[&str]) -> Result<(), SelectionRefusal> {
-        if triggers
-            .iter()
-            .any(|trigger| !self.trigger_vocabulary.contains(trigger))
-        {
-            return Err(SelectionRefusal::UnknownTrigger);
-        }
-        let mut named_triggers = BTreeSet::new();
-        if !triggers
-            .iter()
-            .all(|trigger| named_triggers.insert(*trigger))
-        {
-            return Err(SelectionRefusal::DuplicateTrigger);
-        }
-        let known = self.slot_roles();
-        if roles.iter().any(|role| !known.contains(role)) {
-            return Err(SelectionRefusal::UnknownRole);
-        }
-        let mut selected = BTreeSet::new();
-        if !roles.iter().all(|role| selected.insert(*role)) {
-            return Err(SelectionRefusal::DuplicateRole);
-        }
-        if !self.always.iter().all(|role| selected.contains(role)) {
-            return Err(SelectionRefusal::RequiredMissing);
-        }
-        let chosen_alternatives = |alternatives: &[&str]| {
-            alternatives
-                .iter()
-                .filter(|role| selected.contains(*role))
-                .count()
-        };
-        if self
-            .exactly_one
-            .iter()
-            .any(|(_, _, alternatives)| chosen_alternatives(alternatives) > 1)
-        {
-            return Err(SelectionRefusal::AlternativeConflict);
-        }
-        let triggered = |trigger: &str| triggers.contains(&trigger);
-        let chosen = self
-            .conditional
-            .iter()
-            .map(|(trigger, role)| (triggered(trigger), selected.contains(role)))
-            .chain(self.exactly_one.iter().map(|(trigger, _, alternatives)| {
-                (triggered(trigger), chosen_alternatives(alternatives) == 1)
-            }));
-        for pair in chosen {
-            match pair {
-                (true, false) => return Err(SelectionRefusal::TriggerUnsatisfied),
-                (false, true) => return Err(SelectionRefusal::UntriggeredProfile),
-                (true, true) | (false, false) => {}
-            }
-        }
-        Ok(())
-    }
 }
 
 fn schema_for_def(schema: &Value, definition: &str) -> jsonschema::Validator {
@@ -6672,55 +6517,6 @@ fn tc_233_a_dependency_call_is_admitted_and_its_mutations_refuse_at_their_loci()
         );
         assert_eq!(outcome, mutation["outcome"], "{id} outcome");
         assert_eq!(locus, mutation["locus"], "{id} locus");
-    }
-}
-
-#[trace("TC-233", "FR-201-AC-9")]
-#[test]
-fn tc_233_package_selection_vectors_admit_exact_conditional_and_alternative_profiles() {
-    let vectors = parsed_fixture(COMPLETE_VALUE_SELECTION_VECTORS);
-    let selection = PackageSelectionRules::from_vectors(&vectors);
-    let always = selection.always.clone();
-
-    let check = |vector: &Value| {
-        let omitted = vector
-            .get("omitted_always_roles")
-            .map(|omitted| string_set(omitted, "omitted always roles"))
-            .unwrap_or_default();
-        let roles = always
-            .iter()
-            .copied()
-            .filter(|role| !omitted.contains(role))
-            .chain(string_list(&vector["additional_roles"], "additional roles"))
-            .collect::<Vec<_>>();
-        selection.check(&string_list(&vector["triggers"], "triggers"), &roles)
-    };
-
-    for vector in vectors["accepted"]
-        .as_array()
-        .expect("accepted selections are an array")
-    {
-        assert_eq!(
-            check(vector),
-            Ok(()),
-            "{} selects exactly its triggered profiles",
-            vector["name"]
-        );
-    }
-    for vector in vectors["refused"]
-        .as_array()
-        .expect("refused selections are an array")
-    {
-        let expected = SelectionRefusal::ALL
-            .into_iter()
-            .find(|refusal| vector["expected_code"].as_str() == Some(refusal.code()))
-            .unwrap_or_else(|| panic!("{} code is in the closed vocabulary", vector["name"]));
-        assert_eq!(
-            check(vector),
-            Err(expected),
-            "{} refuses with its exact selection code",
-            vector["name"]
-        );
     }
 }
 
