@@ -101,6 +101,8 @@ also gives the warned absent-cross-check outcome. If the admitted Z3
 executable is lost after both probes pass, its attempted cross-check counts
 as inconclusive in the table. FR-331's shared cancellation and timeout
 causes take precedence during either solver's probe or execution.
+FR-331 accounting records the checked Z3 identity for an authenticated
+query that started, independently of the verdict fields in this table.
 Counterexamples and witnesses retain the FR-036
 original source spans and replay through the FSL complete-V1 executor per AD-010
 (FR-197, AD-016 arrow 7). A

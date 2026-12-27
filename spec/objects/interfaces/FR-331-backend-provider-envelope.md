@@ -728,7 +728,9 @@ or an overrun of the request's `deadline_ms` gives `incomplete` with
 above.
 
 Every result from an executed Kani, Verus or primary cvc5 run records the
-actual primary tool version in its accounting `tool.version`. The Verus proof
+actual primary tool version in its accounting `tool.version`. For linked SMT,
+`cross_check_tool` records the alternate execution as specified under
+"Artifacts, counterexamples and accounting". The Verus proof
 basis also records that version and the effective proof options. The linked
 descriptors keep their build versions. Before execution starts, accounting
 omits the execution version.
@@ -1664,6 +1666,24 @@ witness.
   `memory.load-buffering-shape{load, store}` under FR-439 (each member a
   transition identity), and `cross-check-absent{tool}` for FR-349's absent cross-check) and the FR-196
   `tool` record (name, version, target, solver, bounds, options).
+- For a linked SMT result, accounting SHALL carry `cross_check_tool` with
+  the checked Z3 executable identity in the existing closed `ToolRecord`
+  shape when an authenticated Z3 query for that item actually started after
+  version validation. This applies to results that record disagreement or a
+  stop after the alternate query started. Omit it when Z3 is unconfigured,
+  its probe is refused, or its query never starts. The primary cvc5 identity
+  uses `tool` when its own execution starts. The tools have independent
+  launch conditions. `cross_check_tool` identifies execution and carries
+  no verdict. FR-349's result `cross_check` retains its existing shape and
+  applicability.
+- The contextual reader SHALL admit omission of `cross_check_tool` on
+  existing records. For a supplied member, it SHALL use the admitted linked
+  origin and the host's authenticated execution evidence for that item to
+  check the alternate identity, query association and successful launch
+  after version validation. Refuse the member as `invalid_result` /
+  `invalid-value` at `/accounting/<i>/cross_check_tool` if the origin or
+  evidence fails that check. A matching backend label from a process
+  provider does not establish linked origin.
 - An `unsupported` or `invalid-request` disposition carries its FR-272
   `diagnostic`; the warning an unsupported disposition shows is that
   diagnostic.
@@ -2151,6 +2171,7 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-101 | When caller configuration selects linked SMT, its single descriptor has backend ID `smt` and descriptor `tool.name` `filament-contract-codegen` with the producer's package version in `tool.version`. It retains the exact FR-290 capability and mode pairs and declared `obligation_forms` when the configured cvc5 path is absent. Neither executable supplies the linked descriptor's `tool.name`. Z3 is part of the linked SMT provider and has no candidate descriptor. | Test (TC-266) |
 | FR-331-AC-102 | An admitted cvc5 item preserves its `supported` disposition. Absence, a failed or exhausted probe, an unlisted version or changed version observations settle `unsupported` with `tool-unavailable`. Unlisted and mismatched observations retain the applicable version details. Loss after both probes pass settles `failed` with `tool-unavailable`. Probe observations and prelaunch loss omit accounting execution version. An executed primary run records its actual version. | Test (TC-266) |
 | FR-331-AC-103 | A missing, unlisted, changing or failed optional Z3 probe permits cvc5 settlement and emits the FR-349 absent-cross-check warning. Z3 loss after both probes pass is an inconclusive cross-check and follows the FR-349 table. During a probe or query of either solver, caller cancellation or a caller frontend deadline settles `incomplete` with `cancelled{source}`. A backend wall-clock expiry or enforced `deadline_ms` overrun without caller cancellation settles `incomplete` with `timed-out`. | Test (TC-266) |
+| FR-331-AC-104 | A linked SMT item records cvc5 in `accounting.tool` after primary launch. A validated and started authenticated Z3 query for that same item records its identity in `accounting.cross_check_tool`, including on disagreement or a stop after launch. An alternate execution may supply this member without a primary tool record when primary execution never starts. When Z3 is unconfigured, probe-refused or never starts its query, the producer omits the member. The schema admits old records without it and refuses a malformed or extra member including a verdict. The contextual reader refuses a process origin even with backend label `smt`, an identity from another item or attempt, and a probe-only or prelaunch claim. | Test |
 
 ## Dependencies
 

@@ -2414,11 +2414,12 @@
         "warnings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/Warning"}},
         "load_buffering_diagnostics": {"$ref": "#/$defs/LoadBufferingDiagnosticStream"},
         "tool": {"$ref": "#/$defs/ToolRecord"},
+        "cross_check_tool": {"description": "FR-331: the checked Z3 executable identity for an authenticated cross-check query that started for this linked SMT item. The reader verifies linked origin and launch provenance.", "$ref": "#/$defs/ToolRecord"},
         "trust_assumption": {"const": "user_code_runs_as_written"},
         "failure_detail": {"$ref": "#/$defs/LinkedFailureDetail"}
       },
       "allOf": [
-        {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "load_buffering_diagnostics": false, "tool": false, "trust_assumption": false, "failure_detail": false}}},
+        {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "load_buffering_diagnostics": false, "tool": false, "cross_check_tool": false, "trust_assumption": false, "failure_detail": false}}},
         {"if": {"required": ["failure_detail"], "properties": {"failure_detail": {"properties": {"phase": {"enum": ["selection_probe", "final_probe"]}}}}}, "then": {"properties": {"tool": false, "trust_assumption": false}}},
         {"if": {"required": ["failure_detail"], "properties": {"failure_detail": {"properties": {"phase": {"enum": ["prepare", "build", "replay_prepare"]}}}}}, "then": {"properties": {"trust_assumption": false}}}
       ],

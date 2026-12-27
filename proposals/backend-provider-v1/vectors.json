@@ -1,6 +1,68 @@
 {
   "adverse": [
     {
+      "base": "linked-smt-cross-check-tool-outcome",
+      "name": "cross-check-tool-null",
+      "owner": "FR-331",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/accounting/0/cross_check_tool",
+          "value": null
+        }
+      ]
+    },
+    {
+      "base": "linked-smt-cross-check-tool-outcome",
+      "name": "cross-check-tool-without-version",
+      "owner": "FR-331",
+      "patch": [
+        {
+          "op": "remove",
+          "path": "/accounting/0/cross_check_tool/version"
+        }
+      ]
+    },
+    {
+      "base": "linked-smt-cross-check-tool-outcome",
+      "name": "cross-check-tool-with-numeric-version",
+      "owner": "FR-331",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/accounting/0/cross_check_tool/version",
+          "value": 4
+        }
+      ]
+    },
+    {
+      "base": "linked-smt-cross-check-tool-outcome",
+      "name": "cross-check-tool-with-verdict",
+      "owner": "FR-331",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/accounting/0/cross_check_tool/verdict",
+          "value": "proved"
+        }
+      ]
+    },
+    {
+      "base": "negotiation-dispositions",
+      "name": "cross-check-tool-on-disposition",
+      "owner": "FR-331",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/accounting/0/cross_check_tool",
+          "value": {
+            "name": "z3",
+            "version": "4.15.4"
+          }
+        }
+      ]
+    },
+    {
       "base": "linked-kani-populated-no-link-precondition",
       "name": "linked-provider-result-with-claim-where",
       "owner": "FR-483",
@@ -23580,9 +23642,129 @@
         "/results/0/cause": "FR-331"
       },
       "stage": "outcome"
+    },
+    {
+      "document": {
+        "accounting": [
+          {
+            "cross_check_tool": {
+              "name": "z3",
+              "version": "4.15.4"
+            },
+            "request_index": 0,
+            "settled_by": "result",
+            "tool": {
+              "name": "cvc5",
+              "version": "1.4.2"
+            }
+          },
+          {
+            "cross_check_tool": {
+              "name": "z3",
+              "version": "4.15.4"
+            },
+            "request_index": 1,
+            "settled_by": "result",
+            "tool": {
+              "name": "cvc5",
+              "version": "1.4.2"
+            }
+          },
+          {
+            "cross_check_tool": {
+              "name": "z3",
+              "version": "4.15.4"
+            },
+            "request_index": 2,
+            "settled_by": "result"
+          }
+        ],
+        "artifacts": [],
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "contract_version": "filament.backend-provider/v1",
+        "counterexamples": [],
+        "dispositions": [
+          {
+            "disposition": "supported",
+            "request_index": 0
+          },
+          {
+            "disposition": "supported",
+            "request_index": 1
+          },
+          {
+            "disposition": "supported",
+            "request_index": 2
+          }
+        ],
+        "results": [
+          {
+            "backend": "smt",
+            "cause": {
+              "cross_check": "refuted",
+              "primary": "proved",
+              "tool": "z3",
+              "type": "cross-check-disagreement"
+            },
+            "kind": "temporal-satisfaction",
+            "request_index": 0,
+            "result": "inconclusive"
+          },
+          {
+            "backend": "smt",
+            "cause": {
+              "type": "timed-out"
+            },
+            "kind": "temporal-satisfaction",
+            "request_index": 1,
+            "result": "incomplete"
+          },
+          {
+            "backend": "smt",
+            "diagnostic": {
+              "cause": "tool-unavailable",
+              "code": "unsupported_projection",
+              "detail": {
+                "backend": "smt",
+                "kind": "temporal-satisfaction"
+              }
+            },
+            "kind": "temporal-satisfaction",
+            "request_index": 2,
+            "result": "failed"
+          }
+        ]
+      },
+      "name": "linked-smt-cross-check-tool-outcome",
+      "owners": {
+        "/accounting/0/cross_check_tool": "FR-331",
+        "/accounting/1/cross_check_tool": "FR-331",
+        "/accounting/2/cross_check_tool": "FR-331"
+      },
+      "stage": "outcome"
     }
   ],
   "reader_refusals": [
+    {
+      "ac": [
+        "FR-331-AC-104"
+      ],
+      "base": "linked-smt-cross-check-tool-outcome",
+      "context": {
+        "backend": "smt",
+        "kind": "temporal-satisfaction",
+        "origin": "process",
+        "request_index": 0
+      },
+      "expected": {
+        "cause": "invalid-value",
+        "code": "invalid_result",
+        "pointer": "/accounting/0/cross_check_tool",
+        "stage": "reader"
+      },
+      "id": "FR331-R31-cross-check-tool-from-process",
+      "mutation": []
+    },
     {
       "ac": [
         "FR-485-AC-22",
