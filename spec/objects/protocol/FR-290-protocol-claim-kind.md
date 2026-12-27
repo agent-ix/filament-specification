@@ -289,6 +289,14 @@ substituted for its kind.
 `negotiate_*` SHALL NOT refuse `inapplicable-kind` an item whose kind is the
 kind the claim-form assignment table assigns to its claim's form.
 
+For FR-834 `aot-crate` generation, the checked executable entry binding
+determines applicability: `value-validity` applies to a checked pure value
+function and `operation-contract` applies to an executable state clause.
+The negotiator SHALL apply the same advertised kind, extent and candidate
+selection rules to those bindings. This entry binding supplies applicability
+only for AOT generation and creates no proof claim or capability kind.
+FR-834-AC-32 verifies valid and inapplicable kind pairings.
+
 - **Order.** This is the first item rule after kind admission. An item with an
   absent or unknown kind settles `absent-kind` or `unknown-kind` and is not
   checked for applicability. An inapplicable item settles `inapplicable-kind`
@@ -357,12 +365,25 @@ defines, together with that architecture's classification of the extent as
 the representation, the classification and the "finite bound is available"
 predicate.
 
-The premise-only root composition rule of FR-491 is the explicit exception to
+The premise-only root composition rule of FR-491 is an explicit exception to
 ADR-014 section 4's ordinary nonempty `ClaimExtent`/`UnboundedDomains`
 representation. Its extent is exactly `{classification: "unbounded",
 domains: [], finite_bound_available: false}`: it has no independent domain or
 B-4 substitution, and is not a new domain kind. Ordinary domain-owning claims
 retain the nonempty invariant. This is not a union of component domains.
+
+An FR-834 `aot-crate` executable entry is domain-free in native generation
+negotiation. The
+driver SHALL form its extent as exactly `{classification: "unbounded",
+domains: [], finite_bound_available: false}`. Parameter bounds and model
+domains remain execution data and supply no finite proof extent for this
+route. This extent is internal to the native generation binding. The driver
+SHALL keep it out of FR-331 proof-provider request items. The empty domain-kind
+comparison therefore passes. The advertised
+mode rules send an unbounded candidate to its generator and settle a
+bounded-only candidate as `unsupported` with
+`unsupported_projection`/`unbounded-extent`. No candidate settles
+`requires-bound` on this route.
 
 If an item carries no extent classification, then `negotiate_*` SHALL settle it
 `invalid-request` with `invalid_capability`/`absent-extent`.

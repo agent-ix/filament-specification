@@ -110,9 +110,10 @@ as FR-520 states.
 A `program` selects source to check and package in this invocation. A
 `package` selects an existing checked-package handoff. In either case, the
 driver obtains the emitted package from that check or handoff. For
-`proof-harness` and `aot-crate` it passes the package through the FSL `lower`
-operation before generation. For `runtime-monitor` it uses the checked clause
-and its occurrence directly. Item selection preserves the selected package and
+`proof-harness` it passes the package through the FSL `lower` operation.
+For `aot-crate` it uses FSL typed-plan lowering over the checked entry.
+For `runtime-monitor` it uses the checked clause and its occurrence directly.
+Item selection preserves the selected package and
 source identity on both routes. The request accepts neither caller-supplied IR
 bytes nor node ids.
 
@@ -170,7 +171,7 @@ once when its target or selected backend differs. A missing or empty item
 list, absent required item member, unknown member, duplicate member, malformed
 member, unknown `kind` or unknown `target` refuses the whole request
 `invalid-request`, exit `20`, naming the first offending member in request
-order. On the FR-290 routes, a `claim` resolves as FR-520 states for analyze: a
+order. For `proof-harness`, a `claim` resolves as FR-520 states for analyze: a
 clause or claim name or, for a `value-validity` item, a `Boolean`-result function's body root
 ([FR-484](../ir-proof/FR-484-check-value-validity-items.md) "Claim"; the
 FR-290 claim-form table). A function that is not `Boolean`-result is not a
@@ -181,7 +182,14 @@ the generator cannot emit, naming the kind, selected backend, target and the
 function's declaration locus. A `claim` that does not resolve in the checked
 package (unknown, or a bare name shared by two declarations) refuses only that
 item as `invalid-request` with its request index and request-member locus; no
-source locus is fabricated.
+source locus is fabricated. For `aot-crate`, a `value-validity` item names
+a checked pure value function of any checked result type, and an
+`operation-contract` item names an executable state clause. The name
+resolves in the same admitted package. The driver retains the actual
+checked entry and occurrence, using the function declaration occurrence
+where the body has no claim occurrence. These kind values select advertised
+provider capability pairs for generation. A function entry does not thereby
+assert a proof claim or acquire a proof-harness projection.
 
 ## Outputs
 
@@ -226,18 +234,28 @@ outcome documents under FR-300.
 
 ## Behavior
 
-- **Generation and routing.** When an item requests `proof-harness` or
-  `aot-crate`, the driver SHALL resolve `claim` to the selected checked
-  package's lowered IR before routing it. The driver's
-  `lower` then `generate_routed` sequence is the route in
-  [filament-driver FR-001](ix://agent-ix/filament-driver/FR-001): this
-  requirement defines the document contract passed to that sequence, not a
-  driver implementation. FSL's `lower` supplies target-neutral IR, and its
-  generator boundary supplies FR-331 artifacts as
+- **Generation and routing.** The driver SHALL resolve a `proof-harness`
+  claim to the selected checked package's lowered IR. The driver SHALL use
+  the `lower` then `generate_routed` sequence in
+  [filament-driver FR-001](ix://agent-ix/filament-driver/FR-001).
+  The driver SHALL resolve an `aot-crate` claim to the selected checked executable
+  entry. When FR-290 selects a backend, the AOT generator SHALL emit from the FSL
+  typed plan of the selected entry under FSL FR-1059. Both routes supply
+  FR-331 artifacts as
   [filament-spec-language FR-280](ix://agent-ix/filament-spec-language/FR-280)
   and ADR-029 EB-6 specify. `proof-harness`, `aot-crate` and
   `runtime-monitor` are distinct generation targets; requesting one never
   silently substitutes another.
+- **AOT artifact.** A generated `aot-crate` item SHALL carry one FR-331
+  artifact containing the uncompressed crate archive and occurrence map
+  defined by FSL FR-1059. The output directory SHALL retain the exact archive
+  bytes in the existing indexed location. A consumer materializes that
+  archive into a build directory under FSL FR-1059.
+  When a selected AOT generator refuses a checked construct, the diagnostic SHALL
+  name the construct and its checked source locus in addition to the kind,
+  backend and target. The diagnostic uses
+  `unsupported_projection`/`unsupported-requested-capability`. The item
+  emits no archive or output file.
 - **Kani context.** When any item requests `proof-harness`, the caller SHALL
   provide the request-level `kani` object above. The driver SHALL pass its
   explicit proof ceilings, subject path, optional authored and resolved crate
@@ -265,6 +283,23 @@ outcome documents under FR-300.
   retry another candidate or substitute a different target. FR-290 and the
   FR-331 manifest schema gain no target-advertisement member under this
   contract.
+- **AOT extent and registration.** The driver SHALL classify checked AOT
+  executable entries with FR-290's domain-free unbounded extent. The linked
+  AOT generator registration SHALL advertise `(value-validity, unbounded)`
+  and `(operation-contract, unbounded)`. A bounded-only candidate settles
+  `unsupported_projection`/`unbounded-extent` before generation. An
+  AOT item has no `requires-bound` disposition.
+- **AOT generator interface.** Native AOT generation SHALL use the linked
+  typed-plan generator interface. The driver SHALL retain FR-290 process
+  provider candidates in the candidate table. The driver's AOT negotiation
+  extent stays in the native generation binding and never enters a FR-331
+  proof-provider request. When FR-290 selects a process provider that passes
+  extent negotiation, the driver SHALL settle it under the existing
+  `unsupported_projection`/`unsupported-requested-capability` rule for an
+  unavailable target. Registry startup and manifest acquisition follow
+  ADR-029. When a process provider is selected for AOT, the driver SHALL send no AOT request frame, make
+  no generator invocation for the process provider, and neither launch
+  another process for the item nor retry another candidate.
 - **Built-in runtime monitor.** The built-in generator SHALL serve
   `runtime-monitor` items without FR-290 candidate selection or calls to a
   proof or process backend for those items. This route is available with an
@@ -458,6 +493,9 @@ artifact files; all result artifacts are present in the stdout outcome.
 | FR-834-AC-29 | Over the checked brake rule, two runs and the equivalent checked-package handoff produce the same single Rust module bytes and source map. The FR-331 artifact maps back to the checked clause occurrence. `--output` writes exactly those bytes. The module exposes `Reading`, `Verdict`, `Monitor`, `CLAUSE` and `PACKAGE_DIGEST` as specified, with the digest matching the exact admitted package bytes. The module compiles with warnings denied on the host and for `thumbv7em-none-eabi` in a `no_std` crate without dependencies or allocation. | Test |
 | FR-834-AC-30 | For the brake record cases and generated cases covering bounded integer endpoints, both Boolean values and enum cases where present, the module reports the same breach positions as incremental `monitor`. Consecutive false readings give distinct positions starting from the zero-based accepted count. An out-of-bound reading returns `Refused` and the next accepted reading keeps the position it would have had without the refusal. | Test |
 | FR-834-AC-31 | Individually select a clause with nested temporal operators, a past operator, a window, a timed profile, `on each`, a capture, a helper call, a model-object subject, or arithmetic whose bounds can overflow `i128`. Each item settles `unsupported`, naming the reason and checked locus, and writes no artifact. A supported sibling still emits its module. | Test |
+| FR-834-AC-32 | Source and checked-package handoff requests for the same admitted package with a `value-validity` item for a non-Boolean pure value function and an `operation-contract` item for an executable state clause emit one byte-identical crate archive per supported item and identical checked occurrence mappings. With `--output`, each indexed file equals its artifact bytes and materializes as the crate from FSL FR-1059. An unsupported checked construct names its cause and locus and writes no archive. Swapping the two kinds settles each `inapplicable-kind`, and an unnamed ambiguous selection settles `ambiguous-backend`, before any generator runs for that item. The same function on the proof-harness route preserves AC-24. | Test |
+| FR-834-AC-33 | A named linked AOT candidate advertising both required unbounded pairs reaches generation on each valid entry of AC-32. A selected bounded-only candidate returns `unsupported_projection`/`unbounded-extent` without invoking a generator or returning `requires-bound`, including for a function with finite parameter bounds. Naming an unknown backend preserves FR-290's `unknown-backend` with the same checked entry. A named proof-harness request still uses its proof extent and keeps AC-24 and AC-27's respective unsupported and requires-bound behavior. | Test |
+| FR-834-AC-34 | With one linked and one process provider advertising the item's kind and unbounded mode, an unnamed AOT item settles `ambiguous-backend`. The same item naming the process provider settles `unsupported_projection`/`unsupported-requested-capability` with the selected backend, target and checked locus. The process fixture supplies its manifest through ordinary ADR-029 startup and hello. After registry startup neither item causes an AOT request frame, process generator invocation, additional process launch, artifact or retry of the linked candidate. A proof-provider frame still rejects this empty-domain extent under FR-331-AC-89. | Test |
 
 ## Dependencies
 
