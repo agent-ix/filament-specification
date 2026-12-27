@@ -1605,6 +1605,31 @@ The status alone establishes no observation. The reader checks these
 accounting fields against admitted origin before acting on a candidate
 witness.
 
+### Proof trust report
+
+For every settled `prove` item the host SHALL validate the terminal
+`accounting[i]` as `ProofAccountingRecord` in the backend-provider schema,
+including `settled_by: "disposition"` and stops before launch. The host adds
+`trust_report` on settlement, independently of provider output. It is policy
+metadata and requires neither a result entry nor a tool launch. Other operations
+retain the ordinary `AccountingRecord` contract. A provider cannot select
+the policy or establish trust by supplying its own report.
+
+The closed `TrustReport` has six required members. `policy` is `V1`,
+`version` is the ADR-005 §4 pin `0.2026.11.02.8bf68ee`, and `vstd_digest`
+is the lowercase hexadecimal SHA-256 of the pinned vstd.vir bytes from the
+host's sealed release manifest, available even without a local executable.
+`allowed` lists all six specification names in schema order. `used`
+is their duplicate-free subsequence in that order. `receipts` lists the
+distinct lowercase hexadecimal SHA-256 identities of the external library
+receipts consumed, sorted lexicographically. Use empty arrays for both
+on non-Verus items, dispositions and stopped items. Preserve the full policy.
+
+On admission and readback compare the report with the sealed policy and
+item evidence. Reject missing, extra, reordered or mismatched data as
+`invalid_result` / `invalid-value` at the offending member under
+`/accounting/<i>/trust_report`. Never infer certification from this report.
+
 ### Artifacts, counterexamples and accounting
 
 - An artifact is `{request_index, kind, identity, bytes, source_map}`:
@@ -2174,6 +2199,7 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-102 | An admitted cvc5 item preserves its `supported` disposition. Absence, a failed or exhausted probe, an unlisted version or changed version observations settle `unsupported` with `tool-unavailable`. Unlisted and mismatched observations retain the applicable version details. Loss after both probes pass settles `failed` with `tool-unavailable`. Probe observations and prelaunch loss omit accounting execution version. An executed primary run records its actual version. | Test (TC-266) |
 | FR-331-AC-103 | A missing, unlisted, changing or failed optional Z3 probe permits cvc5 settlement and emits the FR-349 absent-cross-check warning. Z3 loss after both probes pass is an inconclusive cross-check and follows the FR-349 table. During a probe or query of either solver, caller cancellation or a caller frontend deadline settles `incomplete` with `cancelled{source}`. A backend wall-clock expiry or enforced `deadline_ms` overrun without caller cancellation settles `incomplete` with `timed-out`. | Test (TC-266) |
 | FR-331-AC-104 | A linked SMT item records cvc5 in `accounting.tool` after primary launch. Its authenticated Z3 query records `accounting.cross_check_tool` after validated launch, including disagreement or caller interruption after start. Alternate accounting is independent of primary launch. The producer omits the alternate member for absent configuration, failed probe admission or a query that never starts. The closed `ToolRecord` requires `name` `z3` and refuses malformed or extra fields, including a verdict. Live admission refuses a different item or attempt and probe-only or prelaunch evidence. A saved record retains the checked-shape identity as an observation only after fresh first-party linked SMT route admission, without a separate launch receipt. It also admits old omission. Both readers refuse a process origin even with backend label `smt`. | Test |
+| FR-331-AC-105 | Validate both settlement arms as ProofAccountingRecord. Require the full policy on pre-launch dispositions without tool or result, stopped runs and non-Verus items. Reject missing reports, changed pins or digests, reordered or duplicate uses and missing receipts. Verify replay trust independently. | Test |
 
 ## Dependencies
 

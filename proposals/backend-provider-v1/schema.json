@@ -2393,6 +2393,26 @@
         {"required": ["type", "phase", "where"], "properties": {"type": {"enum": ["replay_parity", "replay_refused"]}, "phase": {"const": "confirm"}, "where": {"$ref": "#/$defs/Where"}}, "additionalProperties": false}
       ]
     },
+    "TrustReport": {
+      "description": "FR-331 proof trust report. The host checks the admitted policy, evidence and canonical order.",
+      "type": "object",
+      "required": ["policy", "version", "vstd_digest", "allowed", "used", "receipts"],
+      "properties": {
+        "policy": {"const": "V1"},
+        "version": {"const": "0.2026.11.02.8bf68ee"},
+        "vstd_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "allowed": {"const": ["[T]::len", "<[T] as Index<usize>>::index", "u8::wrapping_add", "u8::wrapping_sub", "Option<T>::is_some", "Result<T,E>::is_ok"]},
+        "used": {"type": "array", "uniqueItems": true, "items": {"enum": ["[T]::len", "<[T] as Index<usize>>::index", "u8::wrapping_add", "u8::wrapping_sub", "Option<T>::is_some", "Result<T,E>::is_ok"]}},
+        "receipts": {"type": "array", "uniqueItems": true, "items": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+      },
+      "additionalProperties": false
+    },
+    "ProofAccountingRecord": {
+      "description": "FR-331, FR-833, FR-841: terminal accounting for every settled prove item, including a disposition.",
+      "$ref": "#/$defs/AccountingRecord",
+      "required": ["trust_report"],
+      "type": "object"
+    },
     "AccountingRecord": {
       "description": "FR-331 accounting: exactly one terminal record per item. settled_by names whether its disposition (no result entry) or its one result entry settles the item; basis and cause live in that result entry.",
       "type": "object",
@@ -2400,6 +2420,7 @@
       "properties": {
         "request_index": {"$ref": "#/$defs/Count"},
         "settled_by": {"enum": ["disposition", "result"]},
+        "trust_report": {"$ref": "#/$defs/TrustReport"},
         "method": {"description": "FR-391, FR-399: the settlement method.", "enum": ["exploration", "reduced-exploration", "induction"]},
         "max_depth": {"description": "FR-363, FR-391: the search horizon the run used.", "$ref": "#/$defs/Count"},
         "seed": {"description": "FR-392, FR-391.", "$ref": "#/$defs/Decimal"},

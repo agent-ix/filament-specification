@@ -204,7 +204,11 @@ order using FR-520's "Result items" member contract, with exactly one
 [FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md)
 terminal accounting record per item. `settled_by` distinguishes a disposition
 from a provider result; a disposition-settled item has no invented result
-entry. The document carries FR-520's root `aggregate` and `registry` members.
+entry. For either settlement the terminal record SHALL satisfy
+[FR-331’s proof trust report](../../objects/interfaces/FR-331-backend-provider-envelope.md#proof-trust-report)
+contract. Preserve `accounting[i].trust_report` in JSON and render all six
+members in text for the same request index, including empty arrays.
+The document carries FR-520's root `aggregate` and `registry` members.
 The `prove` operation changes neither the FR-331 terminal vocabulary nor the
 meaning of `measured`, `tested`, bounded evidence, proof basis or certification.
 

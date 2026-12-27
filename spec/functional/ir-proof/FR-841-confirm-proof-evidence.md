@@ -24,7 +24,7 @@ The runner SHALL enforce the [FR-838](FR-838-define-proof-meaning-for-every-shap
 
 For a candidate the runner SHALL decode the complete bounded transcript once, verify the original domain and execute each owed production call once from the retained snapshot. For input-only failures the evaluator reads the original named inputs without calling an implementation. The settlement owner SHALL confirm the selected claim on the resulting observations, including the precise failing position. Search evidence and models cannot replace this observation. The outcome preserves the scope, basis, assumptions and certification of the selected route.
 
-Every settled item SHALL expose trust assumptions in the evidence record and both output renderings. Record the full ADR-005 §4 library policy, version, digest, actually used subset and external receipt identities, including an empty used subset for non-Verus and stopped items. Keep this information outside the closed FR-331 proof basis. Recheck the seal before consumption. Changing the policy invalidates dependent evidence.
+Every settled item SHALL preserve [FR-331’s proof trust report](../../objects/interfaces/FR-331-backend-provider-envelope.md#proof-trust-report) at `accounting[i].trust_report` in the evidence record and both output renderings, including disposition settlements. Recheck the seal before consumption. Changing the policy invalidates dependent evidence.
 
 ## Acceptance Criteria
 
