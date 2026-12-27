@@ -25,6 +25,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-492
     type: references
+  - target: ix://agent-ix/filament-specification/FR-838
+    type: references
 ---
 
 # FR-488: Attach a temporal guarantee to implementation Rust through checked correspondence
@@ -39,6 +41,15 @@ the model and the environment premises, and, for a liveness or progress claim
 only, a progress-preservation premise. A
 state abstraction binding (FR-353) is one input of the correspondence and is
 never by itself a temporal proof.
+
+Temporal and fairness meaning, shape interpretation, and finite Kani result
+limits are fixed by
+[FR-838](./FR-838-define-proof-meaning-for-every-shape-and-rule-kind.md).
+This requirement's correspondence and progress premises remain necessary for
+every implementation temporal guarantee: the model claim, initialization,
+transition simulation, and frame must be proved, with liveness progress and
+fairness correspondence proved when applicable. A finite Kani run can refute
+such a code claim but cannot settle an unbounded temporal guarantee `Proved`.
 
 ## Inputs
 

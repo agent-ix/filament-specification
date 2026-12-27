@@ -1,0 +1,280 @@
+---
+id: FR-838
+title: "Define proof meaning and routes for every value shape and rule kind"
+type: FR
+relationships:
+  - target: ix://agent-ix/filament-specification/US-011
+    type: implements
+  - target: ix://agent-ix/filament-specification/FR-196
+    type: constrains
+  - target: ix://agent-ix/filament-specification/FR-350
+    type: constrains
+  - target: ix://agent-ix/filament-specification/FR-353
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-354
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-485
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-488
+    type: constrains
+  - target: ix://agent-ix/filament-specification/FR-252
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-290
+    type: references
+  - target: ix://agent-ix/filament-specification/FR-331
+    type: references
+---
+
+# FR-838: Define proof meaning and routes for every value shape and rule kind
+
+## Description
+
+The proof system SHALL assign the same compositional meaning to each checked
+value shape and rule kind in the matrix below. A matrix cell is the composition
+of its row's value interpretation and its column's rule interpretation, followed
+by every route named in that cell. The matrix is exhaustive: a nested value
+uses the recursively composed shape, and no shape or rule kind creates a
+separate encoding, job, provider route, result vocabulary, or replay path.
+
+The code generator SHALL derive the code-bound interpretation from the checked
+package's original typed position and its shared Shape/Encoding contract
+(IR-1665 and IR-1767). It SHALL preserve member identity, positional domains, intermediate
+and result ranges, representation, refusal semantics, production definition,
+emitted template, proof dependencies, and controls. A binding to a Rust
+function alone does not establish correspondence or a proof. FR-196 governs
+finite Kani code checks, FR-350 governs Verus code obligations, FR-353 governs
+the abstraction relation, and FR-488 governs temporal guarantee transfer.
+
+## Behavior
+
+### Shape meanings
+
+| Shape | Exact value meaning used by every rule column |
+|---|---|
+| Boolean | The two Boolean values, with Rust `bool` representation and ordinary logical operations. |
+| Bounded integer | Mathematical integer values in the declared inclusive lower and upper bounds; a Rust representation must encode every admitted value exactly. |
+| Unbounded integer | Mathematical integers without a finite model bound. A fixed-width Rust binding covers only its representable range, which SHALL be reported as that range and SHALL NOT be described as an unbounded code proof. |
+| Rational | An exact rational number, with normalized numerator/denominator value semantics; division is defined only for nonzero denominator. |
+| Decimal | An exact decimal coefficient and scale with the declared rounding and overflow rules; a binary floating approximation is not an exact decimal representation. |
+| Float | The selected IEEE floating-point format, including signed zero, infinities, NaNs, and the selected NaN equality rule; it is not mathematical real arithmetic. |
+| Quantity | A numeric value paired with its declared dimension/unit; comparisons and arithmetic require the exact declared compatible units and conversion rule. |
+| Text | The declared sequence of Unicode scalar values and the selected equality/order semantics; normalization is applied only when explicitly declared. |
+| Bytes | An exact finite sequence of octets. Byte equality, indexing, length, and slicing use octet positions; bytes are not implicitly decoded as text or JSON. |
+| JSON | A recursively tagged JSON value (null, Boolean, number, string, array, or object) with the declared canonical object-key and number semantics; byte serialization is a separate observation. |
+| UUID | The 128-bit UUID value and its declared version/variant constraints; textual spelling is only a representation. |
+| Timestamp | An instant in the declared time scale and precision, represented by exact ticks/nanoseconds and an explicit overflow policy. |
+| Clock reference | An identity-bearing reference to the declared clock and epoch; it is not a numeric timestamp or an implicit wall clock read. |
+| Enum | The declared set of named tags and payloads, if any; source tag identity is authoritative, not a Rust discriminant unless representation correspondence is proved. |
+| Option | A tagged absent/present value; a present payload has the recursively declared shape. |
+| Record | A named product of declared fields, preserving field identity, presence, and each field's shape. |
+| Tuple | An ordered product whose position identifies each member and whose members retain their declared shapes. |
+| Union | A tagged sum of declared alternatives; exactly the active tag and that alternative's recursively shaped payload are observed. |
+| Sequence | An ordered finite sequence; length and every position are observable. |
+| Set | An unordered finite collection of distinct values with extensional membership/equality semantics. |
+| Bag | An unordered finite multiset whose multiplicity for each value is observable. |
+| Ordered set | A finite sequence-like collection with distinct elements; membership, uniqueness, and declared iteration order are observable. |
+| Map | A finite key-to-value relation with declared key equality, uniqueness, and value shape; iteration order is absent unless explicitly specified. |
+| Reference | A logical reference identity resolved through the checked relation; pointer addresses are not logical identity. |
+| Population | A typed population with stable member identity, declared capacity or bound, and explicit live-slot membership; a count alone does not define its members. |
+| Arbitrary nesting | Recursive composition of the preceding meanings, preserving every tag, member position, identity, bound, and child rule semantics at each depth. |
+
+### Rule meanings
+
+| Rule kind | Meaning applied to the row's exact shape |
+|---|---|
+| Value | For a bound implementation value-agreement obligation, the observed typed value agrees with the FSL evaluator's value for the same admitted inputs; this comparison does not assert that a Boolean clause is true. Separately, an FR-484 `value-validity` claim's goal is its Boolean clause, which must be defined and true. Neither obligation substitutes for the other. |
+| Definedness | Every evaluated subexpression is defined under the explicit premises; undefinedness is a counterexample, not an arbitrary value. |
+| Precondition | In an FR-485 `precondition` operation-contract item, the goal is that the authored clause is defined at every state and argument satisfying the declared-type, parameter-domain, and invariant premises. A defined false clause is not a violation of that definedness item. When an invocation is actually checked, the operation's effective precondition must be true as an invocation premise; value agreement for evaluating it is separate. |
+| Postcondition | In an FR-485 bound `postcondition` operation-contract item, the goal is that the authored postcondition is defined and true for every actual outcome of the one real invocation from states and arguments satisfying the pre-state premises, including the effective precondition. Without an implementation binding, the operation-contract clause item checks definedness under its premises. Value agreement for evaluating the clause is separate. |
+| Frame | Every abstract location outside the declared write frame is unchanged across the actual transition. |
+| Invariant initial | The invariant's Boolean clause is valid (true and defined) for every admitted initial state, independently of preservation; evaluating the clause to a Boolean value is a separate value-agreement obligation. |
+| Invariant preserved | Every admitted operation, including each declared outcome, preserves the invariant's Boolean validity from a pre-state satisfying the applicable premises. Preservation is quantified over every operation in scope. |
+| State constraint | The declared Boolean clause is valid at exactly the selected state or transition position. For code preservation it is an explicit premise only where FR-196 admits the checked selector; it never silently restricts initialization or another obligation. |
+| Function/contract | A function's declared precondition, result, postcondition, frame, and representation obligations hold for the named implementation. A call may be replaced by a proved contract only when the caller proves its precondition and uses the contract's result/post/frame guarantees; otherwise the body must be checked. |
+| Temporal | The property has its FR-250..FR-258 trace semantics over the selected model behaviours. An implementation guarantee additionally requires FR-488's proved model claim, initialization, transition simulation, frame, and when applicable progress and fairness correspondence premises. |
+| Fairness | The declared weak/strong fairness constraint and `whole`/`each` granularity apply to model behaviours as FR-362 defines. Code correspondence must establish the actual scheduler premise; finite absence of a violation is not a fairness proof. |
+| State graph | Reachability, deadlock, and graph predicates are evaluated over the exact transition graph and selected bounds. A finite graph result says nothing about omitted/unbounded states. |
+| Two-run | The relation clause is Boolean-valid over independently bound execution variables. For the code claim, each named implementation runs once from its own pre-state satisfying its own model invariants and effective precondition; calls share no state, all nondeterministic outcomes are included, and a counterexample carries each execution's pre-state, arguments, result, and post-state. An unsatisfiable premise is vacuity and settles inconclusive, never proved. |
+| Step relation | The FR-397/FR-485 code relation is a finite multi-execution operation-contract hyperproperty, not model/code simulation: each named bound implementation runs once from its own invariant-satisfying pre-state and effective precondition, with calls sharing no state; the relation clause must be Boolean-valid on their results and post-states. An unsatisfiable premise settles inconclusive with the vacuity cause, and a counterexample carries every execution's pre-state, arguments, result, and post-state. Model/code transition simulation belongs to Refinement. |
+| Timing | Logical-time meaning comes from FR-252/FR-255 and the selected clock binding. A code timing obligation is one of FR-252's `MonitorAgreement{plan,events}`, `TickArithmetic{plan,width_bits,buffers,rate}`, or `TimestampContract{contract}` variants; clock, interval, and observation identities are resolved from the referenced plan or contract and its FR-252/FR-255 bindings, not invented as extra variant fields. Physical elapsed time or WCET requires measured evidence and is not inferred from a logical-time proof. |
+| Protocol | Model protocol claims use the protocol transition semantics. A code-bound role claim means each named Rust role operation implements the corresponding protocol role transition under its checked precondition, result, and frame; a binding alone is insufficient. |
+| Refinement | Model refinement uses the declared mapping and step relation. A code-bound refinement claim means every named implementation transition maps through the checked abstraction/refinement relation to an allowed abstract transition or stutter, including initial states and frames; one sample trace is not universal refinement. |
+
+### Total shape-by-rule route matrix
+
+Every cell below explicitly selects routes and result limits for the intersection
+of its shape row and rule column. `K/V/L` means (K) Kani finite code claim,
+`Proved` only for exhaustive coverage of the declared finite domain, `Refuted`
+only for a reproduced counterexample, otherwise `Inconclusive`; (V) Verus
+universal code obligation where induction, unbounded structure, loop invariants,
+or stronger arithmetic is needed, `Proved` only when every obligation discharges,
+`Refuted` only with a reproduced violation, otherwise `Inconclusive`; and (L)
+Lean checked-import model theorem, `Proved` for a checked theorem, `Refuted` for
+a checked counterexample, `Bounded` for an incomplete finite search, otherwise
+`Inconclusive`. `KB/V*/L` means Kani is bounded-refutation-only and may return
+only a reproduced finite `Falsified` result or `BoundReached`; Verus may prove
+only a separately discharged safety/invariant obligation, never fairness or an
+unbounded temporal result; Lean uses the checked-import model-theorem results
+above. `KT/V/L` means Kani checks the finite exact timing contract and monitor
+agreement, Verus discharges universal arithmetic/inductive code obligations,
+and Lean checks model timing theorems, with the respective result rules above.
+Thus each cell composes its row/column meaning with these explicit routes and
+outcomes. Lean proves only the imported model theorem, never a claim about Rust
+code. A missing binding, required user bound, measured resource excess, or
+backend without the relevant meaning produces the named typed refusal or
+inconclusive disposition, not proof credit.
+
+| Shape | Value | Definedness | Precondition | Postcondition | Frame | Inv. initial | Inv. preserved | State constraint | Function/contract | Temporal | Fairness | State graph | Two-run | Step relation | Timing | Protocol | Refinement |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Boolean | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Bounded integer | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Unbounded integer | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Rational | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Decimal | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Float | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Quantity | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Text | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Bytes | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| JSON | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| UUID | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Timestamp | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Clock reference | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Enum | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Option | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Record | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Tuple | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Union | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Sequence | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Set | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Bag | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Ordered set | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Map | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Reference | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Population | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+| Arbitrary nesting | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | K/V/L | KB/V*/L | KB/V*/L | KB/V*/L | K/V/L | K/V/L | KT/V/L | K/V/L | K/V/L |
+
+### Result limits and code/model boundary
+
+Kani's `Proved` means exhaustive checking only over the exact declared finite
+domain and selected unwind/loop bounds. For TP-1 through TP-4, fairness, and
+SG-1 through SG-3, a Kani run may settle `BoundReached` or a replayed
+`Falsified`; it SHALL never settle `Proved`. Verus may prove universal code
+obligations only when all generated representation, arithmetic, precondition,
+postcondition, frame, and induction obligations are discharged. An undischarged
+Verus obligation without a replayed violation is `inconclusive`. Lean checks an
+exported model theorem through the existing checked import and cannot establish
+a Rust-code fact. A finite model search with no counterexample is `bounded`, not
+`proved`; a checked counterexample is `refuted`; undecided, incomplete, or
+resource-limited work is `inconclusive`.
+
+The bounded-refutation-only rule above applies to code-bound temporal,
+fairness, and state-graph claims. A finite two-run or step-relation
+`operation-contract` code item has a different sound result: Kani may settle
+`Proved` only when it exhaustively checks the full explicitly finite Cartesian
+product of invariant-satisfying pre-states, arguments, and implementation
+outcomes for every execution in the relation; it may settle `Refuted` only
+with a replayed per-execution counterexample. An incomplete product search,
+unsatisfiable premises, or an exceeded bound is `Inconclusive`, never `Proved`.
+This result proves only that bounded code obligation. A Verus proof may establish
+the universal obligation over all invariant-satisfying pre-states and arguments
+when it discharges every obligation; neither result discharges the separate
+model claim. A two-run code claim does not inherit the temporal, fairness, or
+state-graph `BoundReached` rule merely because its relation names multiple
+executions.
+
+The proof-wide resource ceiling is 300 seconds and 16,000,000,000 bytes,
+including descendants and child processes. Exceeding a measured ceiling is an
+inconclusive/resource-limit result with measured usage. A typed named refusal is
+allowed only when the claim needs a user-supplied bound, has no Rust binding,
+exceeds that measured ceiling, or a backend lacks the required meaning. The
+refusal identifies the exact obligation and reason; it earns no proof credit.
+When a backend lacks a meaning, another assigned backend SHALL cover it or the
+limitation SHALL be recorded explicitly. Missing semantics are never wildcard
+arms or implicit approximations.
+
+### Temporal monitors, hyperproperties, and timing
+
+The layer-5 `TemporalTrace` evaluator is the semantic authority for temporal
+properties. The `fsl-eval::automaton` property-automaton construction is the
+monitor source; Kani checks bounded agreement against `TemporalTrace`. The
+`tl-mltl` adapter is a lowering/cross-evaluation adapter and is not normative
+monitor semantics. Hyperproperty model semantics, including product successors,
+property automata, and fairness, belong to FSL `fsl-eval`; exploration belongs
+to `fsl-analyze`; replay, settlement, and certificates belong to `fsl-replay`.
+Codegen translates checked claims and does not own hyperproperty semantics.
+Code-bound temporal-trace, fairness, and state-graph checks have Kani bounded
+refutation only, never Kani `Proved`. The separate finite two-run and
+step-relation operation-contract route has the bounded exhaustive settlement
+defined below.
+
+Timing obligations SHALL use FR-252's clock binding and FR-255's interval
+semantics. A code-bound timing claim SHALL identify its exact FR-252
+`TimingObligation` variant and source identity. `MonitorAgreement{plan,events}`
+resolves the finite monitor horizon and event observations from its plan;
+`TickArithmetic{plan,width_bits,buffers,rate}` resolves tick and buffer rules
+from its plan; and `TimestampContract{contract}` resolves timestamp semantics
+from its contract. Clock and interval identities come from the selected
+FR-252/FR-255 bindings. The KG-1..KG-4 monitor agreement obligations compare emitted monitor
+behavior with the `TemporalTrace` authority within that finite horizon.
+Logical ticks do not prove elapsed wall-clock time, execution latency, or WCET.
+Those claims require separately measured evidence and remain inconclusive as
+proofs about code when the measurement is absent.
+
+### Protocol-role and refinement examples
+
+A code-bound protocol-role claim for a payment role SHALL identify the named
+Rust `authorize` operation, the protocol transition from `pending` to
+`authorized`, the entry predicate `amount > 0`, the returned authorization
+token, and the frame that leaves unrelated transactions unchanged. A concrete
+finite fixture with balance `0..=7` and amount `1..=3` has 24 admitted
+balance/amount pairs; Kani's exhaustive result is limited to those 24 pairs,
+and a reproduced bad token or frame change refutes the role binding. Verus can
+prove the universally quantified operation contract when its range and frame
+obligations discharge. A protocol model theorem is checked by Lean through the
+checked import and is not evidence that the Rust operation implements the role.
+
+A code-bound refinement claim for a bounded queue SHALL identify the concrete
+Rust enqueue/dequeue functions, map concrete ring-buffer slots and head/tail
+indices to the abstract FIFO sequence, prove initial-state mapping, and map
+every operation transition (including full/empty outcomes) to the corresponding
+abstract step or allowed stutter while preserving the frame. A concrete fixture
+with capacity two and element domain `{A, B}` has seven abstract sequences
+(empty, two singletons, and four length-two sequences); the proof report SHALL
+state the exact concrete encodings and admitted transition count actually
+covered for that fixture. A finite Kani counterexample may refute that finite
+binding; a Verus proof can discharge universal simulation obligations. A single
+observed enqueue/dequeue trace or a model-only Lean theorem is not a code
+refinement proof.
+
+These are concrete bounded examples, not measurements of an implementation.
+The current specification evidence contains no named bound Rust `authorize`,
+`enqueue`, or `dequeue` source snapshot and no captured Kani/Verus run for these
+fixtures. Therefore the measured-example decision is not yet evidenced.
+**IR-1768 remains open and FR-838-AC-9 is unmet** until the protocol-role and
+refinement fixtures each have a measured source-bound run record from a host
+that can execute the proof. Each record must name the source snapshot and bound
+functions, exact value encodings and admitted input/transition counts, tool and
+version, result and replay outcome, elapsed seconds, and peak bytes. Until
+those records exist, the examples decide the required meaning and scope but
+make no empirical performance or implementation-correctness claim.
+
+## Acceptance Criteria
+
+| ID | Criteria | Verification |
+|---|---|---|
+| FR-838-AC-1 | The shape table contains all 26 named shapes and the rule table contains all 17 rule kinds, with separate bounded/unbounded integer, invariant initial/preserved, two-run/step relation, and protocol/refinement entries. | Inspection |
+| FR-838-AC-2 | The route matrix has exactly 26 shape rows and 17 rule columns, and every cell selects a route and inherits explicit meaning from its row and column without a blank, wildcard, or “design first” cell. | Analysis |
+| FR-838-AC-3 | Every matrix route states the code/model boundary and result limit: finite Kani coverage is not unbounded proof, Kani temporal/fairness/state-graph claims including TP-1..4 and SG-1..3 are bounded-refutation-only, Verus results require every obligation discharged, and Lean checks only checked-import model theorems. | Inspection |
+| FR-838-AC-4 | A fixed-width Rust integer binding to an unbounded mathematical integer reports and proves only its representable range; no finite range is reported as an unbounded code proof. | Analysis |
+| FR-838-AC-5 | Initial invariant checks remain distinct from preservation; preservation covers every operation and outcome; state constraints are premises only for an explicitly admitted selected obligation; call replacement requires a proved contract and caller proof of its precondition. | Inspection |
+| FR-838-AC-6 | Bytes retain octet semantics and JSON retains recursive tagged JSON semantics; neither is silently converted to the other. | Inspection |
+| FR-838-AC-7 | The monitor source is `fsl-eval::automaton`, temporal semantic authority is `TemporalTrace`, and `tl-mltl` is not named as normative monitor semantics; hyperproperty model ownership is assigned to FSL as stated. | Inspection |
+| FR-838-AC-8 | Timing uses `TimingObligation`, FR-252 clock binding and FR-255 interval semantics; logical time is not claimed to prove physical elapsed time or WCET without measured evidence. | Inspection |
+| FR-838-AC-9 | Both the protocol-role and refinement fixtures have source-bound measured run records naming bound functions, source snapshot, exact encodings, admitted input/transition counts, tool/version, result/replay outcome, elapsed seconds, and peak bytes. Current status: unmet pending runs on a proof-capable host; IR-1768 remains open until both records exist. | Inspection |
+| FR-838-AC-10 | The 300-second and 16,000,000,000-byte proof-wide ceilings include descendants; typed refusal is limited to the four named conditions and receives no proof credit. | Inspection |
+| FR-838-AC-11 | A finite two-run or step-relation code item may settle Kani `Proved` only after exhaustive checking of the full finite product; it settles `Refuted` only with replay, and vacuous or incomplete checking is inconclusive. The result is distinct from model/code refinement simulation and from temporal/fairness/state-graph `BoundReached`. | Inspection |
+
+## Dependencies
+
+- **Upstream**: [FR-196](./FR-196-generate-kani-contracts.md) finite Kani code claims; [FR-350](./FR-350-emit-verus-contracts.md) Verus code obligations; [FR-353](./FR-353-declare-abstraction-relation.md) code/model relation; [FR-488](./FR-488-attach-a-temporal-guarantee-to-implementation-rust.md) temporal transfer premises.
+- **Related**: IR-1665 / IR-1767 shared Shape and Encoding meaning; FR-252 clock binding; FR-290 capability negotiation; FR-331 evidence settlement.
