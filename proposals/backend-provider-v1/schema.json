@@ -2414,7 +2414,7 @@
         "warnings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/Warning"}},
         "load_buffering_diagnostics": {"$ref": "#/$defs/LoadBufferingDiagnosticStream"},
         "tool": {"$ref": "#/$defs/ToolRecord"},
-        "cross_check_tool": {"description": "FR-331: the checked Z3 executable identity for an authenticated cross-check query that started for this linked SMT item. The reader verifies linked origin and launch provenance.", "$ref": "#/$defs/ToolRecord"},
+        "cross_check_tool": {"description": "FR-331: the Z3 executable identity for an authenticated cross-check query that started for this linked SMT item. Live admission checks launch provenance. Persisted admission retains the identity as an observation of a readmitted first-party route.", "$ref": "#/$defs/ToolRecord", "properties": {"name": {"const": "z3"}}},
         "trust_assumption": {"const": "user_code_runs_as_written"},
         "failure_detail": {"$ref": "#/$defs/LinkedFailureDetail"}
       },
