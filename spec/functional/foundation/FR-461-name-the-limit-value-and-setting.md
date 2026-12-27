@@ -103,10 +103,10 @@ setting.
    operation's `--limit zone_check.max_check_work=<n>` use the same allocation.
    This bound is independent of the task-product expansion bound
    `task_product.max_steps` (FR-415).
-   The I2 reader's work bound `i2.work_units` is an unsigned 64-bit integer of at
-   least 1 whose published default is 1,000,000 work units; an omitted bound
-   selects it, and an explicit positive value (a plan request's `i2`, FR-805)
-   is used as supplied.
+   `i2.steps` and `i2.work_units` are not settings. A `--limit` argument using
+   either name refuses as an unknown setting before any stage runs and names
+   the exact argument. The I2 reader retains its input-byte, node, edge,
+   occurrence, diagnostic and native-join storage limits (FR-323).
    The simulator (FR-181 "Simulation bounds and their published defaults") has `simulation.max_steps`, default 16,777,216 (2^24), and `simulation.samples`, default 1, beside `explore.states` (default 10,000,000) and `identity.input_bytes` (default 16,777,216) for its state count and state-key bytes. The list of counters is open: each engine's limits
    type defines its members, and each member has exactly one setting name. An
    engine item that stops at a limit settles `incomplete` and names the limit,
@@ -139,7 +139,7 @@ setting.
 | FR-461-AC-1 | A `stage_limit_exceeded` outcome carries the stage, the counter, the configured bound, the count the denied charge would have reached, the locus where known and the setting name, and its rendering states each of them. | Test (TC-426) |
 | FR-461-AC-2 | For each stage limit, an input that exceeds its default is rerun with that limit raised through the library setter and through `--limit <name>=<value>` where those entry points expose it; for each setting replay consumes, the corresponding replay request's `stage_limits` entry raises the recompile or replay bound and the replay succeeds with the same verdict. | Test (TC-426) |
 | FR-461-AC-3 | During replay, each `stage_limits` setting permitted by FR-323-AC-8 is applied only to the recompile stage, package emission or replay checker that consumes it; a consumed bound with no entry runs at its published default. This criterion applies only where the selected stage or checker consumes the setting; an entry outside FR-323-AC-8 refuses under FR-461-AC-14. | Test (TC-426) |
-| FR-461-AC-4 | An unknown setting name, or a setting name naming a depth, given to `--limit` or to a replay request's `stage_limits` refuses before any stage runs and names the argument. | Test (TC-426) |
+| FR-461-AC-4 | An unknown setting name, or a setting name naming a depth, given to `--limit` or to a replay request's `stage_limits` refuses before any stage runs and names the argument. In particular, `--limit i2.steps=1` and `--limit i2.work_units=1` each refuse as unknown settings and identify the supplied setting name. | Test (TC-426, TC-1955) |
 | FR-461-AC-5 | A portable value stop names its value-limit setting, bound, needed size and unit; a storage stop names its owning byte setting and bound; neither stop exposes work consumption or a charge record. Raising a configured value or storage bound through an entry point that exposes it admits the same value when it fits. | Test (TC-426) |
 | FR-461-AC-6 | An analysis engine item stopped at an engine limit, such as the model checker's state count, settles `incomplete` naming the limit, its value and its dotted setting name, such as `model_check.max_states`; raising that setting through the library setter and the analysis operation's `--limit` entry lets the same item finish. This does not require replay to rerun the analysis engine item. | Test (TC-426) |
 | FR-461-AC-7 | A byte-emitting lifecycle operation with an `output_bytes` limit reports the operation's `*.output_bytes` setting when the next emitted byte would exceed the configured bound, returns no partial output, succeeds at the exact output length including its terminating newline, and accepts the same bound through its typed limits field and the CLI settings operation. | Test (TC-930) |
