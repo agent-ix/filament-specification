@@ -40,8 +40,9 @@ certificate checking; the default objective is `length`.
 2. Cancel a run; run one past its deadline.
 3. Plan over a model where `inc, dec` returns to the start.
 4. Plan with a goal reading `Reach.steps[0]`.
-5. Run the plan search before and after settling a separate FR-492 request
-   with `limits.max_steps` set to 1. Then run the plan search with each of
+5. Run FR-650-AC-1's counter plan and TC-986 case 1's admitted settlement at
+   default limits. Repeat the settlement with `limits.max_steps` set to 1 and
+   rerun the plan search at defaults. Then run the plan search with each of
    `--limit plan_search.max_work=1`, `--limit plan_search.max_steps=1` and
    `--limit plan_search.max_check_work=1`.
 6. Over the counter, run twice with `plan_search.max_states` 2 and twice with `plan_search.max_states` 1.
@@ -55,9 +56,11 @@ certificate checking; the default objective is `length`.
 - Step 2: `cancelled{source: requested}` and `cancelled{source: deadline}`, best plan as `feasible`, never `infeasible`.
 - Step 3: `states` counts distinct nodes.
 - Step 4: no merging; `optimal` with first step `double`.
-- Step 5: The plan search's effective limits are identical before and after
-  the separate settlement. Each of the three CLI settings refuses as an
-  unknown setting name (FR-461-AC-4).
+- Step 5: At defaults, the counter plan is `optimal` and the settlement is
+  `proved`. The bounded settlement is `incomplete` with `limit-reached`
+  naming `max_steps`, value 1 and setting `planner.max_steps`. The rerun of
+  the plan is still `optimal` with the same effective limits. Each of the
+  three CLI settings refuses as an unknown setting name (FR-461-AC-4).
 - Step 6: `explored.states` 2 and 1, plan `null`, each pair byte-identical.
 - Step 7: `infeasible`, `explored.states` 4: the initial node and the three
   distinct outcomes of `choose`; `blocked` is disabled and adds no node, and

@@ -74,7 +74,7 @@ plan certificate is read by the same kind of checker; and
 above any finite model's key and well below the certificate byte ceiling.
 The search has no work-unit limit: no member charges invocations, policy
 monitor updates, goal evaluations, frontier comparisons or checker reads, and
-`max_steps`, `max_check_work` and `max_steps` are not members. The evaluation
+`max_work`, `max_check_work` and `max_steps` are not members. The evaluation
 meter's defaults are the value limits of FR-461 Behavior 6, not members of
 this table.
 
@@ -197,7 +197,7 @@ their per-applied-step search.
 | FR-801-AC-3 | A cancelled run is `incomplete` with `cancelled{source: requested}`; a run past its deadline with `cancelled{source: deadline}`; each carries its best plan as `feasible` when one was found and never `infeasible`. | Test (TC-1951) |
 | FR-801-AC-4 | Over a model where `inc, dec` returns to the start state, the search admits one node for the start state at each step count and reports `states` equal to the number of distinct nodes, not the number of plan prefixes. | Test (TC-1951) |
 | FR-801-AC-5 | A goal `Reach.steps[0].operation = M::Op::double` disables merging: `states` equals the number of admissible prefixes, and the result is still `optimal` with the plan whose first step is `double`. | Test (TC-1951) |
-| FR-801-AC-6 | Setting `limits.max_steps` to 1 on a separate FR-492 settlement request leaves the plan search's effective limits unchanged. Each of `--limit plan_search.max_work=1`, `--limit plan_search.max_steps=1` and `--limit plan_search.max_check_work=1` refuses as an unknown setting name under FR-461-AC-4. | Test (TC-1951) |
+| FR-801-AC-6 | Setting `limits.max_steps` to 1 on TC-986 case 1's settlement request stops that settlement at `planner.max_steps` and leaves the plan search's effective limits unchanged. Each of `--limit plan_search.max_work=1`, `--limit plan_search.max_steps=1` and `--limit plan_search.max_check_work=1` refuses as an unknown setting name under FR-461-AC-4. | Test (TC-1951) |
 | FR-801-AC-7 | FR-650-AC-1's request with no `limits` member writes an outcome whose `limits` is exactly `{plan_search.max_states: 10000000, plan_search.max_certificate_entries: 16777216, plan_search.max_state_key_bytes: 1048576}`; the same request with `limits` `{max_states: 500}` lists `plan_search.max_states` 500 and the two other defaults. `limits.max_states` 0, `-1`, `1.5` and 18446744073709551616 each refuse `invalid_runtime_input`/`invalid-value` at `/limits/max_states`, `"10"` refuses `wrong-value-kind` there, and `limits.max_steps` and `limits.max_work` each refuse `unknown-member` at their pointer, each exit `20` before any search. | Test (TC-2003) |
 | FR-801-AC-8 | Over the counter (FR-650 "The counter fixture"), `plan_search.max_states` 2 gives `incomplete` with `explored.states` 2 (the initial node and node `(2, 1)` admitted, the admission of the next node denied) and plan `null`, and `plan_search.max_states` 1 gives `explored.states` 1; two runs of each give byte-identical documents. | Test (TC-1951) |
 | FR-801-AC-9 | TC-1951's invocation fixture with domain `Int[1,1]`, false goal and empty policy completes with `explored.states` 4: the initial node and the three distinct outcomes of one invocation, the other invocation being disabled. Rejected raw frame trials add no node. | Test (TC-1951) |
