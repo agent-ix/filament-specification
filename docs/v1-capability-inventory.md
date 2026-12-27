@@ -964,11 +964,17 @@ those `Snapshot::High.document()` and `selection()` construct.
   format, disposition, usage, basis, witness, package and selected-claim data.
 - **C:** `run("AllBelow", Snapshot::Low, "child")`, then the same writer;
   `[0,1,1]` has no refuting element, so true is `closed-scope`, no witness.
-- **Z:** `run_clause(clause_request("AllBelow", Snapshot::High, "mid", 0))`,
-  then the same writer. This supplies all request members, the exact source,
-  admitted domain, snapshot bytes and default preparation limits; the final
-  argument is the accounting work ceiling. Expect incomplete/work_units/0,
-  basis unavailable and no witness, as FR-352-AC-30 requires.
+- **Z:** `let mut bounded = clause_request("AllBelow", Snapshot::High,
+  "mid")`; set `bounded.accounting.integer_bits = 0`, pass `bounded` to
+  `run_clause`, then call the same writer. This supplies all request members,
+  the exact source, admitted domain, snapshot bytes and default preparation
+  limits. The writer
+  reports `basis: unavailable`, no witness, and an incomplete result at stage
+  `admit` with a stopped outcome: `value-limit` for `value.integer_bits`,
+  bound `0`, exact needed amount `1` `bits`, with null `location`, `call_stack`
+  and `position`
+  (the [writer witness](https://github.com/agent-ix/filament-spec-language/blob/8afc6b710b97f0107885d499375b993559ec0bf4/fsl-replay-clause/src/spine/clause/tests/witness.rs#L875-L930)).
+  This is the witness-free admission case under FR-352-AC-30.
 
 The [existing complete construction](https://github.com/agent-ix/filament-spec-language/blob/main/fsl-replay-clause/src/spine/clause/tests/witness.rs#L727-L778)
 shows the producer/reader boundary. For stored-member path evidence use
