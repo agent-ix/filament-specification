@@ -4014,8 +4014,11 @@ lower and upper endpoint appears once in the body and once in the structural
 path, including `denominator_min` and `denominator_max` for
 `bounded_domain`/`rational_range`, just as `scale_min` and `scale_max` each
 appear for `decimal_range`. No endpoint may be elided because it equals its
-partner. Thus Braking2's `Rational[0,20;1,1]` carries both denominator
-bindings in the body and both names and values in its path.
+partner. The `rational_range` path records the endpoint occurrences in the
+order `numerator_min`, `numerator_max`, `denominator_min`, `denominator_max`
+and ends with the `scalar_type`/`rational` base node operand. Thus
+Braking2's `Rational[0,20;1,1]` carries both denominator bindings in the
+body and both names and values before the base operand in its path.
 
 A derived shape is identified by its structural path and by nothing else,
 independently of a package version and of a source alias spelling.
