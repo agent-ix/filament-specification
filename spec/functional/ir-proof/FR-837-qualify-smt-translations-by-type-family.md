@@ -49,9 +49,10 @@ encoding, any representation or domain bounds, its refused cases, and the
 corresponding native-runtime comparison corpus. A block SHALL not advertise
 behavior whose translation or corpus evidence it does not define.
 
-The parity corpus SHALL include positive members and members at the admitted
-fragment's boundaries. Each member SHALL use the same package, type, values,
-domain and claim identity for SMT and native evaluation. Agreement and parity
+The parity corpus SHALL include at least one positive member for every
+admitted operation and members that exercise every declared boundary. Each
+member SHALL use the same package, type, values, domain and claim identity for
+SMT and native evaluation. Agreement and parity
 failure follow FR-355; a translation, decode, domain or verdict mismatch is
 recorded as a parity failure with both results and is never resolved toward
 either evaluator. A family is not qualified while any corpus member lacks a
@@ -74,7 +75,7 @@ operation. It SHALL not produce `proved` or `refuted` from a partial encoding.
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-837-AC-1 | The initial family set is fractions and decimals, records, collections, and text equality; each family has a separate block naming its admitted types and operations, SMT encoding, representation and domain bounds, refusal boundary, parity corpus, and certification disposition. | Test (TC-2130) |
+| FR-837-AC-1 | The initial family set is fractions and decimals, records, collections, and text equality; each family has a separate block naming its admitted types and operations, SMT encoding, representation and domain bounds, refusal boundary, at least one positive parity member per admitted operation, members for every declared boundary, and a certification disposition. | Test (TC-2130) |
 | FR-837-AC-2 | Every member of each family corpus evaluates the same package, type, values, domain and claim identity through the SMT translation and native runtime; matching verdicts record agreement under FR-355, while a translation, decode, domain or verdict mismatch records both results as a parity failure and never becomes a proof or refutation. | Test (TC-2130) |
 | FR-837-AC-3 | A family is not qualified while a corpus member is missing, undecided without an explicit matching native outcome, or parity-failed; a corpus report accounts for every declared member exactly once. | Test (TC-2130) |
 | FR-837-AC-4 | For each family, the qualification record states whether the FR-314 checker can certify its emitted proof fragment and names any unchecked rule; only a certificate accepted by the checker using its checked rule set settles `certified`. | Test (TC-2130) |
