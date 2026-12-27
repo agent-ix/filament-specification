@@ -46,21 +46,36 @@ One product transition SHALL symbolically choose an operation from the product's
 already bound operation set and apply that operation's prepared contracts and
 transition to the product state. When a product contains multiple execution lanes,
 the proof planner SHALL choose and execute each lane's operation independently
-without shared state; the symbolic choices do not merge lanes or replace the per-execution
+without shared state; the symbolic choices do not merge lanes or replace the
+per-execution
 invariant, precondition, frame, or result premises. The caller supplies one
 finite positive `k` bound for the product run. The harness checks at most `k`
 product transitions and does not infer a larger bound from a type, operation,
 or backend limit. A missing required user bound uses FR-290's typed
 `requires-bound` disposition; it is not silently capped or synthesized.
 
-For every product Kani item, a replayed violating trace settles `Falsified`.
-Absence of a violation through the requested `k`, including a monitor or loop
-obligation that remains open at the bound, settles `BoundReached`. A transition
-product Kani item SHALL never settle `Proved`, even when all checked values and
-steps are finite. `BoundReached` is not a proof of an unbounded claim or of the
-absence of a longer trace. A counterexample trace SHALL replay against the
-retained source snapshot by the existing FR-197 replay route; replay failure is
-inconclusive and cannot remain `Falsified`.
+**Settlement boundary.** An exact one-transition-per-execution
+`operation-contract` obligation retains the FR-196/FR-485 settlement defined
+by FR-838-AC-11, including Kani `Proved` after exhaustive checking of its
+finite product. This includes a finite two-call step-relation item. When the
+same obligation is represented inside the product at `k = 1`, it retains the
+same obligation identity, Kani scope, evidence, replay, and settlement as the
+`operation-contract` route; the product wrapper SHALL NOT change the result.
+Kani's `Falsified`/`BoundReached`-only rule below applies to Layer-E claims
+that need more than one transition per execution (`k > 1`) or a temporal,
+fairness, state-graph, or timing monitor, and that ask whether a violation
+occurs within the requested bound. Such claims are not finite one-step
+operation-contract proofs.
+
+For a Layer-E multi-step or monitor Kani item, a replayed violating trace
+settles `Falsified`. Absence of a violation through the requested `k`, including
+a monitor or loop obligation that remains open at the bound, settles
+`BoundReached`. These items SHALL never settle `Proved`, even when all checked
+values and steps are finite. The one-transition operation-contract exception
+above follows FR-838-AC-11. `BoundReached` is not a proof of an unbounded claim
+or of the absence of a longer trace. A counterexample trace SHALL replay against
+the retained source snapshot by the existing FR-197 replay route; replay
+failure is inconclusive and cannot remain `Falsified`.
 
 Verus remains responsible for universal code obligations that require
 induction, loop invariants, unbounded structure, or arithmetic beyond Kani's
@@ -116,70 +131,82 @@ bound does not close a decisive fair lasso, Kani reports `BoundReached`.
 | Temporal | Advance the TP-1..4 monitor on each observed transition and settle only finite violations or `BoundReached`, never a Kani proof of trace completeness. |
 | Fairness | Check the lasso's weak/strong fairness condition at the declared `whole`/`each` granularity; Kani can refute a finite violating lasso, but cannot prove unbounded fairness. |
 | State graph | Interpret possible, always-possible, and unique-path claims over the bounded product: a concrete path/witness or pair of paths can refute a universal negation; no witness by `k` is `BoundReached`, never proof of unreachability or uniqueness beyond `k`. |
-| Two-run | Keep two independent execution lanes and independently choose/run the bound operation in each lane from that lane's invariant-satisfying state and effective precondition; check the relation over both actual results/post-states. Unsatisfiable premises are vacuous/inconclusive. |
-| Step relation | Keep every bound execution independent, run each selected operation once, and check FR-397/FR-485's relation body over the resulting tuple; counterexamples carry per-execution states, arguments, results, and post-states, with no reachability prefix unless separately required by the model claim. |
+| Two-run | Keep two independent execution lanes and independently choose/run the bound operation in each lane from that lane's invariant-satisfying state and effective precondition; check the relation over both actual results/post-states. Unsatisfiable premises are vacuous/inconclusive. One transition per lane with the existing FR-485 operation-contract identity retains FR-838-AC-11's finite exhaustive result; a deeper product is `Falsified`/`BoundReached` only. |
+| Step relation | Keep every bound execution independent, run each selected operation once, and check FR-397/FR-485's relation body over the resulting tuple; counterexamples carry per-execution states, arguments, results, and post-states, with no reachability prefix unless separately required by the model claim. A one-transition-per-execution operation-contract item retains FR-838-AC-11's result; a deeper product is `Falsified`/`BoundReached` only. |
 | Timing | Advance the monitor with the existing FR-252 `MonitorAgreement{plan,events}`, `TickArithmetic{plan,width_bits,buffers,rate}`, or `TimestampContract{contract}` identity and FR-255 interval binding; KG-1..KG-3 are bounded agreement/arithmetic/contract obligations, not physical latency or WCET proof. |
-| Protocol | Check each selected bound role operation against the protocol role transition, its effective precondition, result, and frame; a model-only protocol theorem does not prove the implementation role. |
-| Refinement | Check each bounded concrete transition against the checked refinement row and abstract transition/stutter, including the initial mapping when in scope; universal model/code simulation remains a Verus obligation when needed, and one finite Kani trace never proves refinement. |
+| Protocol | Check each selected bound role operation against the protocol role transition, its effective precondition, result, and frame; a model-only protocol theorem does not prove the implementation role. An exact one-transition operation-contract item retains FR-838-AC-11's result; a multi-step product is `Falsified`/`BoundReached` only. |
+| Refinement | Check each bounded concrete transition against the checked refinement row and abstract transition/stutter, including the initial mapping when in scope; universal model/code simulation remains a Verus obligation when needed, and one finite Kani trace never proves refinement. An exact one-transition operation-contract item retains FR-838-AC-11's result; a multi-step product is `Falsified`/`BoundReached` only. |
 
 ### Total shape-by-rule coverage
 
-Each cell is the intersection of its shape row and rule column. `P` means the
-product consumes that exact FR-838 Shape and its already prepared member, with
-identity, range, representation, and production agreement preserved. `Kᵇ`
-means one Kani transition-product harness using the user-supplied `k`: only a
-replayed `Falsified` violation or `BoundReached`, never `Proved`. `Vᵘ` means
-Verus owns the universal code obligation where that rule has a code meaning;
-for temporal/fairness/state-graph it proves only separately expressible
-safety/induction premises, not temporal acceptance or fairness by itself. `Lᵐ`
-means Lean checks the exported model theorem through checked import only. A
-backend that cannot express a meaning must use the existing typed refusal and
-the other assigned backend or an explicit limitation; there is no per-cell
-fallback route. Every cell names all applicable routes and their boundaries.
+Each cell is the intersection of its shape row and rule column. `P/K*` selects
+one exact prepared product and its Kani settlement branch. If the obligation is
+an exact one-transition-per-execution `operation-contract` with no temporal
+monitor, `K*` is FR-196/FR-485's existing one-step route and retains
+FR-838-AC-11's finite exhaustive result, including `Proved`; otherwise, when
+the claim requires more than one transition per execution or a
+temporal/fairness/state-graph/timing monitor, `K*` is Layer E's bounded route
+with caller-supplied `k`, settling only replayed `Falsified` or `BoundReached`,
+never `Proved`. The product consumes that exact FR-838 Shape and its prepared
+member. The same one-step obligation identity, scope, evidence, replay, and
+settlement apply whether it reaches the operation-contract route directly or
+through the `k = 1` product representation; the wrapper cannot change its
+result.
+The matrix does not assert that Verus and Lean are applicable to every cell.
+An exact one-transition-per-execution operation-contract claim, including a
+two-call relation, retains its existing FR-196/FR-485 Kani route and
+FR-838-AC-11 settlement (`Proved` only after exhaustive finite checking), even
+when represented with `k = 1`; its identity and result do not change in the
+product. Verus is applicable only to universal code obligations within its
+meaning, and Lean only to an exported model theorem through checked import.
+Temporal/fairness/state-graph Verus results are limited to separately expressible
+safety or induction premises, never monitor acceptance or fairness itself. A
+backend without a meaning uses only the existing typed refusal or an explicitly
+recorded limitation; Layer E adds no fallback route.
 
 | Shape | Value | Definedness | Precondition | Postcondition | Frame | Invariant initial | Invariant preserved | State constraint | Function/contract | Temporal | Fairness | State graph | Two-run | Step relation | Timing | Protocol | Refinement |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Boolean | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Bounded integer | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Unbounded integer | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Rational | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Decimal | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Float | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Quantity | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Text | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Bytes | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| JSON | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| UUID | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Timestamp | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Clock reference | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Enum | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Option | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Record | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Tuple | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Union | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Sequence | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Set | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Bag | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Ordered set | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Map | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Reference | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Population | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
-| Arbitrary nesting | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ | P/Kᵇ/Vᵘ/Lᵐ |
+| Boolean | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Bounded integer | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Unbounded integer | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Rational | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Decimal | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Float | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Quantity | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Text | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Bytes | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| JSON | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| UUID | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Timestamp | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Clock reference | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Enum | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Option | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Record | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Tuple | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Union | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Sequence | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Set | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Bag | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Ordered set | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Map | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Reference | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Population | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
+| Arbitrary nesting | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* | P/K* |
 
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
 |---|---|---|
-| FR-839-AC-1 | The route matrix contains exactly 26 shape rows and 17 separate rule columns, and every intersection names the prepared-product, Kani, Verus, and Lean/model boundary described by its route token. | Inspection |
+| FR-839-AC-1 | The route matrix contains exactly 26 shape rows and 17 separate rule columns, and every intersection selects the prepared-product/Kani route; the separately stated conditions for Verus universal code obligations and Lean exported model theorems do not claim either backend applies to every cell. | Inspection |
 | FR-839-AC-2 | A product run uses one prepared member set, one product state, symbolic operation choice, and one explicit positive `k` bound; no per-shape or per-rule harness, encoding, provider, replay route, or result vocabulary is introduced. | Analysis |
-| FR-839-AC-3 | Every transition-product Kani item settles only `Falsified` with a replayed violating trace or `BoundReached`; none settles `Proved`, including a finite fully checked trace. | Inspection |
+| FR-839-AC-3 | Every Layer-E multi-step or monitor Kani item settles only `Falsified` with a replayed violating trace or `BoundReached`; none settles `Proved`, including a finite fully checked trace. An exact one-transition-per-execution operation-contract item retains the finite exhaustive settlement of FR-838-AC-11. | Inspection |
 | FR-839-AC-4 | A Kani trace counterexample replays against the retained source snapshot through FR-197; a non-reproducing trace is inconclusive and cannot remain falsified. | Inspection |
 | FR-839-AC-5 | TP-1 event-position, TP-2 fixed-sample, TP-3 timestamped-event, and TP-4 infinite-trace products advance the `fsl-eval::automaton` monitor with `TemporalTrace` as semantic authority; no `tl-mltl` normative monitor route is added. | Inspection |
 | FR-839-AC-6 | Weak and strong fairness use finite lasso closure and FR-362 `whole`/`each` meaning; an unclosed or non-decisive prefix settles `BoundReached`, never proof of fairness. | Analysis |
 | FR-839-AC-7 | State-graph possible, always-possible, and unique-path claims report finite witnesses/violating traces only; absence of a witness by `k` settles `BoundReached`, not unreachability or universal uniqueness. | Inspection |
-| FR-839-AC-8 | Two-run and step-relation lanes execute independently from their own invariant-satisfying pre-states and effective preconditions, share no mutable state, cover every required outcome, preserve vacuity, and carry per-execution counterexample state/argument/result/post-state values. | Inspection |
+| FR-839-AC-8 | Two-run and step-relation lanes execute independently from their own invariant-satisfying pre-states and effective preconditions, share no mutable state, cover every required outcome, preserve vacuity, and carry per-execution counterexample state/argument/result/post-state values. Exactly one transition per execution keeps the FR-838-AC-11 finite exhaustive operation-contract result; a deeper product is Falsified/BoundReached-only. | Inspection |
 | FR-839-AC-9 | KG-1..KG-3 timing obligations use their existing FR-252 plan/contract identities and FR-255 interval binding; no physical latency or WCET proof is inferred from logical ticks. | Inspection |
-| FR-839-AC-10 | Protocol and refinement product steps use prepared role/transition bindings and preserve the distinction between finite Kani trace refutation, Verus universal code proof, and Lean model theorem. | Inspection |
+| FR-839-AC-10 | Protocol and refinement product steps use prepared role/transition bindings and preserve the distinction between finite Kani trace refutation, Verus universal code proof, and Lean model theorem. An exact one-transition operation-contract keeps FR-838-AC-11's result; deeper product claims are Falsified/BoundReached-only. | Inspection |
 | FR-839-AC-11 | Verus results are universal only when every required obligation discharges; Lean checks only exported model theorems through checked import; neither route is copied into the Kani product. | Inspection |
 | FR-839-AC-12 | The shared 300-second and 16,000,000,000-byte ceilings include children and descendants; missing required `k` uses the existing typed `requires-bound` disposition and the product does not synthesize or raise bounds. | Inspection |
 
