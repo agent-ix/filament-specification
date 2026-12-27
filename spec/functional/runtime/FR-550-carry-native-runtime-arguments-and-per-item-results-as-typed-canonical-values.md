@@ -1,6 +1,6 @@
 ---
 id: FR-550
-title: "Carry native-runtime arguments and per-item results as typed canonical values"
+title: "Carry native-runtime arguments and per-item results as canonical values"
 type: FR
 relationships:
   - target: ix://agent-ix/filament-specification/US-011
@@ -15,32 +15,34 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-301
     type: depends_on
+  - target: ix://agent-ix/filament-spec-language/FR-286
+    type: depends_on
   - target: ix://agent-ix/filament-spec-language/FR-650
     type: traces_to
   - target: ix://agent-ix/filament-spec-language/FR-651
     type: traces_to
 ---
 
-# FR-550: Carry native-runtime arguments and per-item results as typed canonical values
+# FR-550: Carry native-runtime arguments and per-item results as canonical values
 
 ## Description
 
 A native runtime request (FR-323) supplies function arguments and receives
-one disposition per selected item. Every supplied argument value and every
-completed value in a disposition SHALL be the FR-181 typed canonical form of
-its declared type, for every value kind FR-181 defines. No value kind is
-excluded from a request or a result, so any function a producer can check, a
-runtime can run, whatever its parameter and result types.
+one disposition per selected item. Every supplied argument value SHALL be the
+FR-181 typed canonical form of its declared type. Every completed value SHALL
+use the run-value form required by FSL FR-286 for its declared result type.
+The argument and result representations can differ while carrying the same
+semantic value. No value kind is excluded from a request or a result, so any
+function a producer can check, a runtime can run, whatever its parameter and
+result types.
 
-One value form for arguments and results lets a completed result be supplied
-unchanged as an argument of a later request, and lets two conforming
-implementations compare their per-item results componentwise (FR-323
+FSL FR-286 and FR-650 define the result run-value forms. For a completed
+`Sequence<T>` result, the `filament-outcome/1` value uses the run-value form
+`{"sequence":[V, ...]}` and retains sequence order; each element `V` uses
+FR-650's run-value form for `T`. This is distinct from the FR-181 typed
+canonical sequence form accepted for an argument. The outcome form lets two
+conforming implementations compare per-item results componentwise (FR-323
 "Identity and validation").
-
-For a completed `Sequence<T>` result, the `filament-outcome/1` value uses the
-run-value form `{"sequence":[<run-value>, ...]}` and retains sequence order;
-each element uses the run-value form for `T`. This is distinct from the
-FR-181 typed canonical sequence form accepted for an argument.
 
 ## Inputs
 
@@ -51,7 +53,7 @@ FR-181 typed canonical sequence form accepted for an argument.
 ## Outputs
 
 - One disposition per selected item in `results`, in `selection` order,
-  each completed value in its FR-181 typed canonical form.
+  each completed value in FSL FR-286's run-value form.
 
 ## Behavior
 
@@ -83,7 +85,7 @@ FR-181 typed canonical sequence form accepted for an argument.
   the function's declared result type; a reference with its own universe,
   most-specific type and object identity (FR-204); a population-typed result
   as the `set` of its members' references. A sequence uses the `sequence`
-  run-value object defined above, with each element in its run-value form.
+  run-value object defined above, with each element in FR-650's run-value form.
 - The runtime SHALL settle each selected item independently against the same
   checked package: a refused, undefined, incomplete or violated item is that
   item's disposition and SHALL NOT change, skip or reorder another item's.
