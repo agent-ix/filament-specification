@@ -335,7 +335,8 @@ not an invented unsupported node.
 no arguments and empty object environment; under default fitting limits the
 interpreter and selected linked engine return integer 0 with equal complete
 outcomes. For a concrete typed non-Boolean stop use state-result case Z,
-whose complete input and `incomplete/work_units/0` observation are below.
+whose complete input and `incomplete/admit/value.integer_bits/0` observation
+are below.
 Protocol execution uses the complete protocol construction below. These are
 separate family cases, not execution inferred from an all-node package.
 **Refusal:** select `--engine nonexistent`; reject unknown argument, exit 20.
@@ -774,15 +775,20 @@ needs no new envelope/CLI policy.
 **Owner:** [FR-351-AC-3](../spec/objects/protocol/FR-351-separating-witness-record.md#acceptance-criteria), [FR-351-AC-4](../spec/objects/protocol/FR-351-separating-witness-record.md#acceptance-criteria), [FR-351-AC-5](../spec/objects/protocol/FR-351-separating-witness-record.md#acceptance-criteria),
 [FR-352-AC-3](../spec/functional/foundation/FR-352-mint-native-run-result-witness-wire.md#acceptance-criteria), [FR-352-AC-6](../spec/functional/foundation/FR-352-mint-native-run-result-witness-wire.md#acceptance-criteria), [FR-352-AC-7](../spec/functional/foundation/FR-352-mint-native-run-result-witness-wire.md#acceptance-criteria) and [FR-352-AC-30](../spec/functional/foundation/FR-352-mint-native-run-result-witness-wire.md#acceptance-criteria).
 **Complete positive input:** state-result construction case Z supplies the
-full source/domain/snapshot request with `work_units` 0 and complete output.
-Expect `basis: unavailable`, no `witness`, and incomplete outcome
-`{"kind":"incomplete","limit":"work_units","value":"0","setting":"accounting.work_units"}`.
+full source/domain/snapshot request and complete writer output. The current
+recipe calls the three-argument `clause_request("AllBelow", Snapshot::High,
+"mid")`, sets `bounded.accounting.integer_bits = 0`, then passes `bounded` to
+`run_clause` and the result writer.
+It stops at `admit` with `basis: unavailable`, no `witness`, and a value-limit
+stop for `value.integer_bits` with bound `0`, exact needed amount `1` `bits`,
+and null `location`, `call_stack` and `position`.
 **Refusal:** add case D's complete witness to case Z's envelope; the strict
-reader refuses basis/witness disagreement. Independently remove `value`
-from the incomplete outcome; refuse naming `value`. This is a direct reader
-pair, with no invented CLI wrapper. Cancellation and unsupported results are
-additional [FR-351-AC-3](../spec/objects/protocol/FR-351-separating-witness-record.md#acceptance-criteria)/4 witness-free cases, not inferred from this zero-work
-input.
+reader refuses basis/witness disagreement naming `witness`. Independently
+remove the stop's `bound`; refuse naming `bound`. Each refusal changes only
+the member its recipe names. This is a direct reader pair, with no invented
+CLI wrapper. Cancellation and unsupported results are additional
+[FR-351-AC-3](../spec/objects/protocol/FR-351-separating-witness-record.md#acceptance-criteria)/4
+witness-free cases, not inferred from this admission-stop input.
 
 #### V1-TOOL-001 — typed Rust lifecycle
 

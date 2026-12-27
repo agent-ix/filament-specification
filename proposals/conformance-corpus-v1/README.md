@@ -1031,8 +1031,9 @@ refusal name the member. Every other refusal expects code
 `read-refused`. That cause is a harness constant: the library's error kinds
 are not catalog causes and no criterion assigns a cause to these refusals, so
 a conforming reader is compared on code and member only. V1-EVID-009's
-disagreement refusal pins member `witness`; a reader could equally name
-`basis`, so the harness projects the disagreement onto `witness`.
+disagreement refusal pins member `witness`; the stop-bound omission refusal
+pins member `bound`. A reader could name `basis` for the disagreement, so the
+harness projects that refusal onto `witness`.
 
 Residual rows for the recipes' remaining parts:
 
