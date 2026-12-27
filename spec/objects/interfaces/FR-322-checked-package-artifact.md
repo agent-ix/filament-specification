@@ -1578,8 +1578,8 @@ A frame body refusal, meaning-join or canonical-order
   mismatching row, and this rule assigns it no new code and does not widen
   `application`.
 
-  `body_locations` maps an admitted application occurrence to the semantic
-  location of each term of a function body that the package carries. An
+  `body_locations` maps an admitted term occurrence to the semantic location
+  of each eligible visit in a function body that the package carries. An
   evaluator that reads a package records a value loss, and locates a stop, at
   the position in the body where the operation ran, and the location it
   reports is the one the producer's checker assigned that position. The
@@ -1593,10 +1593,13 @@ A frame body refusal, meaning-join or canonical-order
   slot's. A row has exactly the `protocol_locations` row members
   (`application`, `occurrence`, `term_ordinal`, `location`), with the same
   key, the same consecutive-ordinal rule per application/occurrence group and
-  the same application-only and leaf rules (FR-322-AC-291, AC-310..312), each
-  stated over `body_locations` and its own locus
-  `/checked_term_data/body_locations`. Its `location.origin` is closed to one
-  variant, `{kind: "function_body", function, name, index}`: `function` is the
+  the application and leaf rules of FR-322-AC-291 and AC-310..312, with the
+  additional `protocol`/`protocol_reference` term defined below. For that
+  term the existing `application` member names the carrier, and `occurrence`
+  names the carrier's captured `expression` occurrence. The row checks use
+  the locus `/checked_term_data/body_locations`. Its `location.origin` has
+  one variant, `{kind: "function_body", function, name, index}`. The
+  `function` member is the
   full `NodeRef` of the admitted `function` node whose body holds the term,
   `index` is the zero-based index in the emitting checker's complete function
   arena, shared by local and selected-model functions, and `name` is the
@@ -1660,7 +1663,7 @@ A frame body refusal, meaning-join or canonical-order
   *Pairing rows with visits.* Rows are stored in their key order
   (`application`, `occurrence`, `term_ordinal`), not in walk order, so the
   walk, not the array, says which row a term is. The `k`-th visit (from 0)
-  that `F`'s body walk makes at a term of application `A` SHALL pair with
+  that `F`'s body walk makes at a term node `A` SHALL pair with
   the row of `F` and `A` of rank `k` in ascending (`occurrence`,
   `term_ordinal`) order. A node the walk reaches twice, as BL-03's `+` is,
   so pairs its first visit with occurrence 0 and its second with
@@ -1671,6 +1674,15 @@ A frame body refusal, meaning-join or canonical-order
   assigns them in owner structural-key order and then in each owner's visit
   order for that occurrence. The reader checks that order. Each owner's
   walk, visit rank and preceding path remain separate.
+
+  For each protocol-reference visit, the producer SHALL capture the
+  expression occurrence from that visit in the original checked function
+  body. The reader SHALL join the full function handle, reached carrier,
+  captured occurrence and its source-map entry in the existing row and visit
+  order. A typed request tied to that visit SHALL resolve the target using
+  its exact admitted origin, carrier and occurrence. A different occurrence of a
+  shared carrier is a different selection, even when both uses have the same
+  protocol target.
 
   *One encoding.* The encoding is canonical: `up` SHALL be the least number
   of entries to remove from the previous path that leaves a prefix of the
@@ -1713,8 +1725,9 @@ A frame body refusal, meaning-join or canonical-order
   After the first edge, follow only `reference` leaves in a visited node's
   `body` term, through aggregate members, binding values and application
   arguments in stored order. Follow a reference only if its target is an
-  `expression` node or a `value`/`record_value`, `tuple_value`,
-  `option_value` or `map_value` node in the scope above. This same form
+  `expression` node, a `protocol`/`protocol_reference` node, or a
+  `value`/`record_value`, `tuple_value`, `option_value` or `map_value` node
+  in the scope above. This same form
   restriction applies to the first target. Follow record fields in stored
   order, tuple positions in ascending order and an option's sole `value`
   binding as its payload. Composite values contribute no terms of their own.
@@ -1729,7 +1742,9 @@ A frame body refusal, meaning-join or canonical-order
   node and an `expression`/`application` node whose operator is
   `filament.op.control.let`, `filament.op.control.if` or
   `filament.op.control.case` are walked through and are not terms; every
-  other expression form is a term. This is the producer's term set (FSL
+  other expression form is a term. A visit of a
+  `protocol`/`protocol_reference` node is also a term. It contributes one row
+  and ends that branch of the location walk. This is the producer's term set (FSL
   FR-383: a literal, a local read, a `let`, a conditional and a `case` are
   never terms), so a checker-introduced `#ieee_operand` `let` has no row. FSL FR-383 "Protocol term
   locations" is the producer-side statement of the same walk over the
@@ -1737,7 +1752,7 @@ A frame body refusal, meaning-join or canonical-order
   them.
 
   The producer SHALL write, for every function `F` with a body walk and
-  every application `A`, exactly as many rows whose origin `function` is `F`
+  every term node `A`, exactly as many rows whose origin `function` is `F`
   and whose `application` is `A` as `F`'s body walk has terms at `A`. The
   reader SHALL refuse, as `invalid_package`/`invalid-value`: a `function`
   that resolves to no eligible `function` node with a `body` binding, at that
@@ -1746,10 +1761,9 @@ A frame body refusal, meaning-join or canonical-order
   functions with one `index`, at the later row's `index`; a row of `F` and
   `A` beyond the count of `F`'s terms at `A`, at that row's `application`;
   and, after every row-level check passes, a function and application with
-  fewer rows than terms, at `/checked_term_data/body_locations`. An application
-  row SHALL join the exact occurrence and its source-map entry, with the
-  same application and occurrence checks as a protocol row except for the
-  selected-model eligibility above. When foreign coverage is missing, the
+  fewer rows than terms, at `/checked_term_data/body_locations`. A term row
+  SHALL join the exact occurrence and its source-map entry, with the
+  application and occurrence checks above. When foreign coverage is missing, the
   refusal names the full function handle and its checker name from
   `selected_function_names`, even when all term rows for that function
   are absent. So a package
@@ -2216,14 +2230,26 @@ is the `formula_ordinal` used by its expression slots.
 
 Every other slot except `temporal_interval` has the *expression walk*: start at its selected term and
 follow the same local expression and record/tuple/option-value references,
-in the same order and with the same application-term set, as the function
-body walk above. The selected term itself is included when it references a
+including references to `protocol`/`protocol_reference` carriers, in the
+same order and with the same term set as the function body walk above.
+The selected term itself is included when it references a
 walk node. Reference expressions, `let`, `if`, `case` and composite containers
 are walked through but have no row. Atomic values, parameters, functions,
 types and foreign references end a branch. A callee's function body retains
 its existing `body_locations`; calling it never copies its rows into a use
 slot. The walk is structural: both arms of a conditional are walked,
 independently of which an evaluator later takes.
+
+A proof consumer SHALL resolve an admitted protocol-reference visit through
+the location owner for the selected body or claim slot. If the visit belongs
+to an imported function, the checked call binding selects that function
+through its exact admitted dependency instance and the consumer reads that
+instance's body location. The reached carrier's own admitted semantic graph
+supplies its `/body/target` under AC-66. The lookup is local to that graph,
+including when the graph is a selected dependency. A different dependency
+instance, a different owning body or claim slot, or a different carrier
+occurrence refuses the selection without a target. When the graph itself
+fails the local target check, admission retains AC-66's code, cause and locus.
 
 `visit` is the zero-based consecutive ordinal of a row-bearing visit in its
 slot's walk. The producer SHALL write exactly one row per such visit of every
@@ -8195,6 +8221,9 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-679 | In the two-variable `Braking` model, the source and package reads return the same node, role, ordinal and construct region for each rational-zero use in `Moving`'s invariant and rate of `a`, the guard and first reset value of its sole authored transition, and `Stopped`'s invariant and both rates. The ordinals are distinct within each construct and increase in the listed slot order. | Test |
 | FR-322-AC-680 | Remove the highest-ordinal rational-zero occurrence of that `Braking` package from both the node's occurrences and the source map. With the remaining occurrence keys still valid, the selected hybrid read refuses with `hybrid-occurrence-count` for the rational-zero node in `Stopped`, expected three and observed two. | Test |
 | FR-322-AC-681 | In that `Braking` package, exchange the first `Moving` mode zero's occurrence ordinal with the last `Stopped` mode zero's ordinal in the source map and restore canonical row order. The node's occurrence set and the two regions' row counts are equal to the original package's. The selected read associates `Moving`'s invariant zero with the ordinal previously used for its rate of `a`. | Test |
+| FR-322-AC-684 | Two checked function bodies reference one local protocol at distinct source occurrences of the same carrier. A third body reaches that carrier twice. Each body lends its original captured visits in order, with full function handle, carrier, occurrence and semantic path. An authored expression slot that reaches the same carrier lends a row for each of its visits under its own root and visit ordinals. Recompiling with one reference bound to a different conforming local protocol changes that binding's selected target and the checked package content identity. Both bindings satisfy AC-66. | Test |
+| FR-322-AC-685 | Removing an eligible carrier visit refuses at the applicable `body_locations` or `use_locations` array. A row naming the wrong reached carrier refuses at its `application` member. At typed selection, substituting another expression ordinal of the same carrier or another owning body or claim slot refuses without issuing a target. | Test |
+| FR-322-AC-686 | A checked call into an admitted dependency lends a protocol-reference visit from the exact selected callee body in that instance. A different dependency instance with an equal carrier, function key or target key cannot answer that selection. A carrier with a missing local target in its own graph still refuses at `/semantic_graph/nodes/{n}/body/target` under AC-66, even when another selected dependency carries the target key. | Test |
 
 
 ### FR-322-AC-683
