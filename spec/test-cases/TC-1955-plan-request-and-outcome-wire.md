@@ -48,7 +48,7 @@ Verify the outcome document members, native receiver/outcome identity, exits and
     two target post-states are equal.
 12. Run TC-1953 step 6's goal `true` request with `NotFour` and read the
     whole outcome document.
-13. Run FR-810-AC-3's O3 request, which states `i2` `{"work_units": 2000000}`, again with `i2` absent, again stating the published default of `i2.work_units`, 1,000,000 work units (FR-461), and with `i2` `{"work_units": 1}`; send `i2` `{"nodes": 1}`, `{"work_units": 0}` and `{"work_units": "5"}`, bare and under a host `synthesis` member. Send `i2` `{"work_units": 2000000}` on a value synthesis request.
+13. Run FR-810-AC-3's O3 request with `i2` omitted and with `i2` `{}`; send `i2` `{"steps": 1}` and `{"work_units": 1}`, both bare and under a host `synthesis` member. Send `i2` `{"steps": 1}` and `{"work_units": 1}` on a value synthesis request. Supply `--limit i2.steps=1` and `--limit i2.work_units=1` to a plan request.
 
 ## Expected Results
 
@@ -78,4 +78,4 @@ Verify the outcome document members, native receiver/outcome identity, exits and
   `objective.value`, `plan`, `replay`, `certificate`, `certification` and
   `bound` `null`, all four `explored` counts zero, every member present,
   exit `22`.
-- Step 13: with the stated bound O3 plans as FR-810-AC-3; the run with `i2` absent and the run stating the default value have the same outcome, exit code and written document (both plan, or both refuse `stage_limit_exceeded`/`work-budget-exceeded` at stage `package_read`, exit `20`, details `setting` `i2.work_units` and `bound` 1000000, with no plan outcome document), and any difference between them fails the step; with 1 the request refuses `stage_limit_exceeded`/`work-budget-exceeded` at stage `package_read`, exit `20`, details `setting` `i2.work_units` and `bound` 1, and no plan outcome document is written; the three malformed forms refuse `unknown-member` at `/i2/nodes`, `invalid-value` and `wrong-value-kind` at `/i2/work_units` (prefixed `/request/synthesis` under a host member), exit 20. The value synthesis request with `i2` refuses `unknown-member` at `/i2` once the kind is known, after a package read that `i2` still bounds.
+- Step 13: O3 plans as FR-810-AC-3; requests with `i2` omitted and `{}` have the same outcome, exit code and written document. In plan synthesis, `{"steps":1}` and `{"work_units":1}` each refuse `unknown-member` at `/i2/steps` and `/i2/work_units`; under host `synthesis`, they refuse at `/request/synthesis/i2/steps` and `/request/synthesis/i2/work_units`. On value synthesis, each refuses `unknown-member` at `/i2` once the synthesis kind is known (FR-823). The two `--limit` arguments each refuse as an unknown setting before any stage runs and identify the exact setting name (FR-461-AC-4).

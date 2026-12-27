@@ -51,7 +51,6 @@ refusal naming the first defect by its RFC 6901 pointer.
   "policy": ["NotFour"],
   "limits": {"max_states": 100000},
   "value_limits": {"integer_bits": 4096},
-  "i2": {"work_units": 2000000},
   "deadline_ms": 60000
 }
 ```
@@ -64,10 +63,9 @@ refusal naming the first defect by its RFC 6901 pointer.
   names (FR-803), each at most once; `limits` (optional) any subset of
   FR-801's planner limits; `value_limits` (optional) any subset of the eight
   value settings from the [value limits and stops](../../../proposals/filament-v1/definitions/value-accounting.md)
-  definition; `i2` (optional) an object whose only member is `work_units`, the
-  positive integer work bound of the I2 package reader that admits the
-  request's checked package, as the stage-limit name `i2.work_units` of FR-323
-  states it; `deadline_ms` (optional) the wall-clock
+  definition; `i2` (optional) an empty object retained only so the reader can
+  refuse former `steps` and `work_units` members at their exact pointers;
+  `deadline_ms` (optional) the wall-clock
   deadline; `dwell_grid` (required for, and only admitted on, a hybrid plan,
   FR-819) the exact positive dwell grid.
 - The member list is closed: these eight members and `format` and
@@ -286,7 +284,7 @@ which is a definite negative answer and is never success.
 | FR-805-AC-10 | TC-1955's three-outcome steps carry JSON-integer ordinals 0, 1 or 2; omission, `-1`, `3`, a non-integer, or ordinal `0` on a singleton fails the FR-650 library checks with the respective replay method-failure or certificate `closure` contract. A valid changed ordinal selecting an equal post-state replays as a different result/step identity; duplicating that identity in a certificate while losing the original edge rejects `closure`. | Test (TC-1955) |
 | FR-805-AC-11 | FR-803-AC-6's run with `NotFour` writes `status` `inconclusive` and `cause` `{"type": "no-instance"}`, with `objective` `{"direction": "minimize", "expression": "length", "value": null}`, `plan`, `replay`, `certificate`, `certification` and `bound` `null`, `explored` `{"states": 0, "nan_objectives": 0, "undefined_objectives": 0}`, `limits` listed, no member absent, and exits `22`. | Test (TC-1955) |
 | FR-805-AC-12 | TC-1956's non-enumerable unbounded result with no finite checked result fragment refuses `unsupported_construct`/`not-yet-implemented` as FR-806-AC-9 specifies, exit `21`, before search, and writes no `filament.plan-outcome/v1` document. | Test (TC-1956) |
-| FR-805-AC-13 | A plan request may state `i2` `{"work_units": N}` beside `value_limits`: with N above the I2 reader work the request's checked package needs, the package is read and the plan runs, and with N below it the request refuses `stage_limit_exceeded` (cause `work-budget-exceeded`, FR-272) at stage `package_read`, exit `20`, with details `kind`, `bound` N, `actual` the denied visit count and `setting` `i2.work_units`, and writes no `filament.plan-outcome/v1` document; with `i2` absent the package read is bounded by the `i2.work_units` stage-limit default, so a request that omits `i2` has exactly the outcome, exit code and written document of the same request stating that default value, whether it plans or refuses `stage_limit_exceeded`/`work-budget-exceeded` at `package_read` with `bound` the default; the criterion does not depend on how much reader work any one package needs; FR-810-AC-3's O3 request states `i2` `{"work_units": 2000000}`. A value synthesis request carrying `i2` refuses `unknown-member` at `/i2` (FR-823) once the kind is known; the `i2` bound still governs the package read that precedes it. An `i2` member other than `work_units` refuses `unknown-member` at `/i2/<member>`, `work_units` `0` refuses `invalid-value` and a non-integer `work_units` refuses `wrong-value-kind`, each at `/i2/work_units`, and under a host `synthesis` member at `/request/synthesis/i2/work_units`. | Test (TC-1955) |
+| FR-805-AC-13 | The O3 request with `i2` omitted and the same request with `i2` `{}` have the same outcome, exit code and written document. In a plan request, `i2` `{"steps": 1}` and `i2` `{"work_units": 1}` each refuse `unknown-member`, respectively at `/i2/steps` and `/i2/work_units`; under a host `synthesis` member the pointers are respectively `/request/synthesis/i2/steps` and `/request/synthesis/i2/work_units`. An `i2` member other than those retired names also refuses `unknown-member` at `/i2/<member>`. A value synthesis request carrying `i2` refuses `unknown-member` at `/i2` (FR-823) once the kind is known. | Test (TC-1955) |
 
 ## Dependencies
 
