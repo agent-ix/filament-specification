@@ -167,6 +167,13 @@ resolved transitive calls in the same source snapshot. Any change to runtime
 behavior or the selected claim prevents the hint from supporting a proof.
 An undischarged goal still follows the original typed settlement rule.
 
+The known Kani f32-division disagreement retained by ADR-005 §11 is a
+quarantine control, not proof evidence. A recorded Kani result for that
+control SHALL NOT establish either a proof or a counterexample for the Rust
+claim. Verus may be selected only when its own exact operation and domain are
+qualified; otherwise the request settles under FR-290 without credit from the
+quarantined Kani result.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -181,8 +188,9 @@ An undischarged goal still follows the original typed settlement rule.
 | FR-350-AC-8 | A mapped Rust field that cannot encode the entire model interval settles `unsupported` before emission. At the local typed boundary, `RustLoopInvariant` with the checked ParentOrder occurrence and the bound ConfigVersion implementation function but no loop address settles `unsupported` at that occurrence before emission, naming the specified form and reason. An independent `Postcondition` request still emits its artifact. | Test |
 | FR-350-AC-9 | Selecting the checked precondition `self.versionNumber < 1000` for the same operation adds that exact authored `requires` beside the unchanged inclusive `0..1000` representation premise. An unconditional increment discharges the postcondition under this complete premise. Omitting the selection emits no authored `requires`. An unresolved or foreign precondition occurrence refuses before emission. | Test |
 | FR-350-AC-10 | When an exact code rule Kani cannot prove within the fixed budget is explicitly routed to Verus, a completed successful Verus check settles `proved` with the Verus basis and `uncertified` in the absence of independent checking. | Test |
-| FR-350-AC-11 | A uniquely bound loop proves its initialization, preservation, exits and termination. A valid typed ghost hint erases to the same executable closure and preserves the claim. Altering a resolved span, the body or its calls, adding an unchecked assumption or requires, weakening an ensures, or failing the required proof obligation cannot discharge the original claim. | Test (TC-267) |
+| FR-350-AC-11 | A uniquely bound loop proves its initialization, preservation, exits and termination, and a recursive function with a valid typed proof hint discharges its recursive proof obligation. Each valid hint erases to the same executable closure and preserves the original claim. Altering a resolved span, the body or its calls, adding an unchecked assumption or requires, weakening an ensures, or failing either proof obligation cannot discharge the original claim. | Test (TC-267) |
 | FR-350-AC-12 | Exact mathematical arithmetic with a fixed-width implementation proves only an explicitly selected representable scope. An implementation proof over all mathematical integers requires verified executable arbitrary-precision operations and matching receipts over the whole scope. Removing a receipt or using one bound to a different target, operation, law or domain grants no proof over that scope. | Test (TC-267) |
+| FR-350-AC-13 | The recorded known-wrong Kani f32-division result is retained only as a quarantine control and never settles a Rust claim `proved` or `refuted`. A Verus result receives credit only for its own qualified operation and domain; without a qualified route the claim follows FR-290 and receives no credit from the quarantined result. | Test (TC-267) |
 
 ## Dependencies
 
