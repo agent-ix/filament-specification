@@ -55,6 +55,14 @@ enum Shape {
     Population { object: Id, cap: Size, key: PopId },
 }
 enum Order { Sequence, Set, Bag, OrderedSet }
+struct Selected { package: PackageId, claim: Occ, members: [Occ], inputs: [SiteId],
+    bindings: [BindingId], scope: Scope, request_index: u32 }
+struct Field { name: FieldId, shape: Id, presence: Presence }
+struct Arm { tag: Tag, payload: [Field] }
+struct Bounds { widths: [Width], sizes: [Size], depth: u32, steps: Option<u64> }
+struct Representation { shape: Id, abi: TypeId, slots: [Slot], validity: BlockId }
+struct Receipt { subject: Digest, policy: Digest, artifact: Digest, dependencies: [Digest] }
+enum Cause { Domain(LawId), Binding(SiteId), Unsupported(Occ), Limit(BoundId), Evidence(Digest) }
 enum Presence { Required, Optional, Nullable, OptionalNullable }
 struct Site { occurrence: Occ, phase: Phase, lane: u32, path: PathId,
               shape: Id, representation: ReprId, domain: DomainId }
@@ -89,7 +97,7 @@ struct Instruction { op: Op, inputs: [Slot], outputs: [(Slot,Id)],
     children: [(BlockId,[Slot])], site: SiteId, origin: Occ }
 enum Op { Const(ValueId), Read, Construct(Id), Select(FieldId), Apply(LawId),
     Branch, Switch([Tag]), Iterate(BoundId), Call(CallId), Observe(Phase),
-    Require, Cover, Assert(GoalId), Return, RunProduct(ProductId) }
+    Require, Cover, Assert(GoalId), Return, Undefined(Cause), Refused(Cause), RunProduct(ProductId) }
 struct Material { backend: BackendId, program: ProgramId, encodings: [Encoding],
     layout: [Representation], unwind: [Bound], lemmas: [Receipt], seal: Digest }
 struct Product { lanes: [Lane], initial: BlockId, choices: [BlockId],
@@ -193,13 +201,17 @@ X src/value.rs:619 has 23 ValueType arms. Composite(NodeKey) resolves to S16–1
 
 6. Include reachable globals, heap identities, I/O, clocks, randomness, synchronization and destructor effects in the relation. Use actual production interfaces with explicit input event streams, logged writes and independently reset environments. Quantify schedules and nondeterministic results, prove the environment abstraction covers them. For async pin the real returned task, drive poll with the declared waker, record wake order, Pending, Ready and cancellation/drop. Require a complete poll/schedule bound for finite completion, or prove a verified state-machine refinement plus progress. Bound exhaustion leaves completion inconclusive. Without controllable effects or faithful executor binding report the missing binding or backend meaning, retaining model proof only. Never silently serialize concurrency. See X4 and X5 in §10.
 
-7.
+7. For contract replacement, derive the exact ordered proof_for_contract census from checked call sites. Verify the callee body once at identical or wider domain, representation, dependencies, frame, outcomes and termination. Prove caller implies requires. Havoc only allowed output/write locations with independent choices constrained by proved guarantees, preserve everything else including aliases. Require totality so the surrogate cannot eliminate transitions. Reject cycles in reuse, duplicate, missing, extra or reordered receipts, stale body or incompatible versions. Inline otherwise, using decreasing recursion for a recursive SCC. A spurious abstract failure needs concrete replay.
 
-For contract replacement, derive the exact ordered proof_for_contract census from checked call sites. Verify the callee body once at identical or wider domain, representation, dependencies, frame, outcomes and termination. Prove caller implies requires. Havoc only allowed output/write locations with independent choices constrained by proved guarantees, preserve everything else including aliases. Require totality so the surrogate cannot eliminate transitions. Reject cycles in reuse, duplicate, missing, extra or reordered receipts, stale body or incompatible versions. Inline otherwise, using decreasing recursion for a recursive SCC. A spurious abstract failure needs concrete replay.
+For ordinary Rust, collect the reachable monomorphized call graph after cfg and derive expansion, including drop glue. Mark unreachable items external and wrap supported reached definitions in verification mode with generated contracts. Recheck erased tokens and resolved calls. Verify expanded derives and third-party bodies identically or require matching sealed receipts. Wrap reached type declarations as well as methods. Admit primitive operations under verifier semantics. The coordinator authorizes the following reversible policy until the owner changes it.
 
-For ordinary Rust, collect the reachable monomorphized call graph after cfg and derive expansion, including drop glue. Mark unreachable items external and wrap supported reached definitions in verification mode with generated contracts. Recheck erased tokens and resolved calls. Verify expanded derives and third-party bodies identically or require matching sealed receipts. The initial trusted library list is empty. Admit primitive language arithmetic, branching, borrowing and indexing under the pinned verifier semantics. Any library call including a vstd external specification requires its own approved proof receipt. Untranslated unsafe code, unresolved dispatch or missing receipts leave the universal claim uncovered. Unhinted loops lacking an inferred checked invariant and decreases proof are inconclusive.
+**Trust policy V1.** Pin Verus and bundled vstd 0.2026.11.02.8bf68ee. Allow only `[T]::len`, `<[T] as Index<usize>>::index`, `u8::wrapping_add`, `u8::wrapping_sub`, `Option<T>::is_some` and `Result<T,E>::is_ok` specifications. Resolve by concrete defining item and generic substitutions in that distribution. No blanket module trust. Record these names, the bundled vstd.vir digest, actually used entries and every additional receipt in every result’s trust assumptions, including unsuccessful runs. Ghost Seq, Map and Set use the pinned logical foundations. No executable Vec, String, hash table, JSON or bigint method is authorized by that fact. The qualification owner must verify any other reached implementation, dependencies and contract, bind the receipt to source, target and domain, and invalidate it on change. Without a receipt the affected V cell is NOT DESIGNED. Reversal invalidates every dependent seal.
 
-The model declares balance and audit and outcome tags success and short. The checked debit row stores outcomes [{path:["Err","Short"],tag:"short"},{path:["Ok"],tag:"success"}], effects ["balance"] and receiver "self".
+**Getter bridge.** In the defining child generate a closed spec fn per getter from normalized field projections. For computed getters translate the pure expression graph with the same checked laws, branches, overflow guards and termination measure into spec mode. Verify the unchanged exec getter ensures result equals that view on every valid representation and has no effects. In old and final conditions call only the ghost view. Outside the module expose an opaque view with proved projection lemmas. If synthesis fails require a supplied view and the same correspondence proof. No assumed getter equality. Missing correspondence leaves V NOT DESIGNED. K calls the actual getter and checks the view independently.
+
+ Untranslated unsafe code, unresolved dispatch or missing receipts leave the universal claim uncovered. Unhinted loops lacking an inferred checked invariant and decreases proof are inconclusive.
+
+The model uses a union for the debit result. Its nullary members bind unit and Short. The conversion spelling `balance to get "Wallet::cents" via "L::view" inverse "L::build";` emits `conversion: {forward:["L","view"],inverse:["L","build"]}` when an explicit view is needed. The checked debit row stores outcomes [{path:["Err","Short"],tag:"short"},{path:["Ok"],tag:"success"}], effects ["balance"] and receiver "self".
 
 ```fsl
 abstraction WalletView using M {
@@ -208,7 +220,7 @@ abstraction WalletView using M {
     audit to get "Wallet::audit";
   };
   operation M::Wallet::debit to "Wallet::debit" receiver "self"
-    (amount to "a") cases { "Ok" as success; "Err::Short" as short; } effects (balance);
+    (amount to "a") result means M::DebitResult cases { "Ok" as success; "Err::Short" as short; } effects (balance);
   operation M::Wallet::deposit to "Wallet::deposit" receiver "self"
     (amount to "a") effects (balance);
 }
@@ -870,49 +882,251 @@ abbrev Bad_n : Prop := (false : Bool) ≠ true
 theorem Pf_n : Bad_n := by decide
 abbrev Covers_p : Prop := [0,1,2].all (fun n : Nat => n < 3) = true
 theorem Pf_p : Covers_p := by decide
+theorem paired_id : two (fun (s : Nat) (_ : Unit) r u => r = s ∧ u = s)
+    (fun r u q v => r = u ∧ q = v) := by
+  intro x a r u y b q v h g
+  exact ⟨h.1.trans h.2.symm, g.1.trans g.2.symm⟩
+theorem role_ok (f : S → A → R → S → Prop) : role f f := by
+  intro s a r u h
+  exact h
+theorem sim_id (e : S → S → Prop) : sim id e e := by
+  intro s u h
+  exact Or.inl h
+theorem strong_weak (p q : Nat → Prop) (h : strong p q) : weak p q := by
+  intro ⟨i,hi⟩
+  apply h
+  intro n
+  exact ⟨max n i, Nat.le_max_left _ _, hi _ (Nat.le_max_right _ _)⟩
+
 ```
 
 Use sim's second disjunct only on authorized rows. For liveness prove the progress rank decreases until a goal or an enabled fair action, derive eventual occurrence by contradiction with weak/strong, then induct over obligations. For graph uniqueness prove existence by Reach induction and uniqueness by equality of first edges followed by path induction. Time-indexed monitor agreement uses list induction with buffer-content equality at each prefix. For protocol and two-run proofs introduce each execution, split transition constructors, substitute result and frame equations and apply the checked relational lemma.
+
+#### 8.2.1 Independent fixture modules
+
+Run these two files separately with the §8 pins. The first tests canonical fraction uniqueness, nearest-even decimal and binary boundaries, unordered object equality over UTF-8 keys, actual role and ring methods, a deadline monitor and the production fixtures for walks 3–5. Run `kani hard.rs` and `verus --crate-type lib hard_v.rs` respectively. Four harnesses and eight Verus checks passed. The four harnesses do not qualify full-width arithmetic. The second proves getter correspondence, return tags, collection frame laws, keyed JSON observation, authorization and queue rotation as a sequence simulation.
+
+```rust
+fn gcd(mut a:u8,mut b:u8)->u8 {while b!=0{(a,b)=(b,a%b)} a}
+fn even(x:u8)->u8 {let q=x/10; q+u8::from(x%10>5 || x%10==5 && q%2==1)}
+#[kani::proof]
+#[kani::unwind(10)]
+fn arithmetic(){
+ let (a,b,c,d):(u8,u8,u8,u8)=kani::any();
+ kani::assume(a<8 && c<8 && b>0 && b<8 && d>0 && d<8);
+ kani::assume(gcd(a,b)==1 && gcd(c,d)==1);
+ assert_eq!(a*d==b*c,a==c && b==d);
+ let x:u8=kani::any(); let y=even(x) as i16*10;
+ assert!((y-x as i16).abs()<=5);
+ if x%10==5 {assert_eq!(even(x)%2,0);}
+ let bit:bool=kani::any();
+ let n=0x3f800000u32+bit as u32;
+ let r=f32::from_bits(n)+f32::from_bits(0x33800000);
+ assert_eq!(r.to_bits(),n+bit as u32);
+}
+fn object(x:[(&str,u8);2],y:[(&str,u8);2])->bool{
+ x.iter().all(|p|y.iter().any(|q|p==q))
+}
+#[kani::proof]
+#[kani::unwind(12)]
+fn json(){
+ let s=if kani::any() {"ab"} else {"aé"};
+ let x:u8=kani::any(); let y:u8=kani::any();
+ let a=[(s,x),("b",y)];
+ assert!(object(a,[("b",y),(s,x)]));
+ assert!(!object(a,[("b",y),(s,x^1)]));
+}
+struct Role { balance:u8, pending:bool, audit:bool }
+impl Role {
+ fn authorize(&mut self,a:u8)->Option<u8>{
+  if self.pending && a<=self.balance {
+    self.pending=false; self.balance-=a; Some(a)
+  } else {None}
+ }
+}
+struct Ring{head:usize,size:usize,slots:[Option<bool>;2]}
+impl Ring{
+ fn new(head:usize,size:usize,slots:[Option<bool>;2])->Self{Self{head,size,slots}}
+ fn enqueue(&mut self,item:bool)->bool{
+  if self.size==2{return false}
+  self.slots[(self.head+self.size)%2]=Some(item);self.size+=1;true
+ }
+ fn dequeue(&mut self)->Option<bool>{
+  if self.size==0{return None}
+  let x=self.slots[self.head].take();self.head=1-self.head;self.size-=1;x
+ }
+}
+#[kani::proof]
+#[kani::unwind(6)]
+fn calls(){
+ let b:u8=kani::any();let a:u8=kani::any();let log:bool=kani::any();
+ kani::assume(b<8 && a>0 && a<=3);
+ let mut s=Role{balance:b,pending:true,audit:log};
+ let token=s.authorize(a);
+ assert_eq!(token,if a<=b {Some(a)} else {None});
+ assert_eq!((s.balance,s.pending,s.audit),(if a<=b {b-a}else{b},a>b,log));
+ let h=usize::from(kani::any::<bool>());let n:usize=kani::any();
+ kani::assume(n<=2);
+ let x:bool=kani::any();let y:bool=kani::any();let z:bool=kani::any();
+ let mut slots=[None,None];
+ if n>0 {slots[h]=Some(x)} if n==2 {slots[1-h]=Some(y)}
+ let mut q=Ring::new(h,n,slots);
+ if kani::any(){
+   assert_eq!(q.enqueue(z),n<2);
+   if n<2 {slots[(h+n)%2]=Some(z);}
+   assert_eq!((q.size,q.head,q.slots),((n+1).min(2),h,slots));
+ }else{
+   assert_eq!(q.dequeue(),slots[h]);slots[h]=None;
+   assert_eq!((q.size,q.head,q.slots),(n.saturating_sub(1),if n==0{h}else{1-h},slots));
+ }
+}
+#[derive(Clone,Copy,PartialEq)] enum Tier{Low,High}
+struct Quote{tier:Tier,cached:bool}
+impl Quote{
+ fn new(tier:Tier,cached:bool)->Self{Self{tier,cached}}
+ fn tier(&self)->Tier{self.tier}
+ fn cached(&self)->bool{self.cached}
+ fn quote(&self,amount:u16)->u16{if self.tier==Tier::High{amount}else{0}}
+}
+struct Controller{speed:u8,valid:bool,stale:bool,brake:bool}
+impl Controller{
+ fn new()->Self{Self{speed:17,valid:true,stale:false,brake:false}}
+ fn tick(&mut self,packet:(u8,bool,u8)){
+  (self.speed,self.valid,self.stale)=decode(packet);
+  self.brake=!self.valid||self.stale||self.speed>=18;
+ }
+}
+fn decode(p:(u8,bool,u8))->(u8,bool,bool){(p.0,p.1,p.2>0)}
+fn monitor(start:u8,now:u8,seen:bool)->bool{seen||now.wrapping_sub(start)<=2}
+#[kani::proof]
+#[kani::unwind(6)]
+fn observe_calls(){
+ let start:u8=kani::any();let dt:u8=kani::any();let seen:bool=kani::any();
+ assert_eq!(monitor(start,start.wrapping_add(dt),seen),seen||dt<=2);
+ let mut c=Controller::new();
+ for _ in 0..3 {
+   let (v,valid,age):(u8,bool,u8)=kani::any();
+   kani::assume(v>=17 && v<=19 && age<=1);
+   c.tick((v,valid,age)); assert_eq!(c.brake,!valid||age==1||v>17);
+ }
+ let t=if kani::any(){Tier::High}else{Tier::Low};let a:u16=kani::any();kani::assume(a<=1000);
+ let l=Quote::new(t,false);let r=Quote::new(t,true);
+ assert!(l.tier()==r.tier() && l.cached()!=r.cached());
+ assert_eq!(l.quote(a),r.quote(a));
+}
+```
+
+```rust
+use vstd::prelude::*;
+mod production {
+ use vstd::prelude::*;
+verus! {
+ pub struct Wallet { balance:u32, log:u8 }
+ pub struct Short;
+}
+ mod adapter {
+  use super::*;
+  verus! {
+  impl Wallet {
+   closed spec fn view(&self)->int {self.balance as int}
+   fn cents(&self)->(r:u32) ensures r as int==self.view()
+   {self.balance}
+   fn debit(&mut self,a:u32)->(r:Result<(),Short>)
+    ensures final(self).log==old(self).log,
+      r.is_ok()==(a<=old(self).view()),
+      final(self).view()==if r.is_ok(){old(self).view()-a}else{old(self).view()},
+   {
+    if self.balance<a{return Err(Short)}
+    self.balance-=a; Ok(())
+   }
+  }
+  }
+ }
+}
+verus! {
+proof fn frame(m:Map<int,int>,k:int,v:int,q:int)
+ requires m.dom().contains(q), q!=k,
+ ensures m.insert(k,v)[q]==m[q], m.insert(k,v).dom().contains(q),
+{}
+proof fn set_bag(s:Set<int>, counts:Map<int,nat>,k:int)
+ requires counts.dom().contains(k),
+ ensures s.insert(k).contains(k), counts.insert(k,counts[k]+1)[k]>0,
+{}
+proof fn text(x:Seq<char>,a:char)
+ ensures x.push(a).take(x.len() as int)==x,
+{assert(x.push(a).take(x.len() as int) =~= x);}
+enum Json { Null, Num(int), Obj(Map<Seq<char>,int>) }
+spec fn lookup(x:Json,k:Seq<char>)->Option<int>{
+ match x {Json::Obj(m)=>if m.dom().contains(k){Some(m[k])}else{None},_=>None}
+}
+proof fn json_field(m:Map<Seq<char>,int>,k:Seq<char>,n:int)
+ ensures lookup(Json::Obj(m.insert(k,n)),k)==Some(n),
+{}
+struct Role{pending:bool, balance:u8}
+fn authorize(s:&mut Role,a:u8)->(r:Option<u8>)
+ requires old(s).pending,
+ ensures final(s).pending==(a>old(s).balance),
+  r==if a<=old(s).balance {Some(a)}else{None},
+  final(s).balance as int==if r.is_some(){old(s).balance-a}else{old(s).balance as int},
+{
+ if a<=s.balance {s.pending=false;s.balance-=a;Some(a)} else {None}
+}
+struct Queue{first:u8,second:u8}
+spec fn contents(q:Queue)->Seq<u8>{seq![q.first,q.second]}
+fn rotate(q:&mut Queue)->(r:u8)
+ ensures r==contents(*old(q))[0],
+   contents(*final(q))==contents(*old(q)).drop_first().push(r),
+{
+ let x=q.first;q.first=q.second;q.second=x;
+ assert(contents(*q) =~= contents(*old(q)).drop_first().push(x));
+ x
+}
+}
+```
 
 #### 8.3 Matrix
 
 Each entry selects a recipe subject to the exclusions below. Take the S row from §3 including its child recursion, apply the R column of §6 to the §5 program and instantiate §8.1–2 under §4. Finish with §9. K/V/L means finite exhaustive code or input check, universal code or input obligation, checked model theorem respectively. KB/V*/L means bounded-refutation product, independent safety premise only, checked model theorem. V* cannot prove fairness, temporal acceptance or global graph claims by local induction. KT/V/L selects §7 timing with FR-839 cap on monitored search. For **any** column a deeper bounded search uses KB. No tool can turn InputsOnly into a code claim. Each cell includes the row's explicit generators, validity and lemma, the column's invocation, assumptions and goals, and the route's result ceiling. Thus S23×R05×V compares the post map domain and every value outside the allowed key set after the real method, by finite-map extensionality. A missing physical key law goes to the binding diagnostic, never a smaller key set.
 
-**Cell decoder.** Each entry is material code, dot, §6 goal and K/V/L methods. The code selects the exact §3 row in table order, including its draw, validity, ghost view and induction. Use the §6 column for invocation and goals. Unless overridden below, status is designed with §9 ceilings. K unwinds every prefix loop to capacity + 1, nested loops independently, recursion to admitted depth + 1. Check unwinding assertions. V uses the row invariant at loop entry, proves each update and decreases remaining length or height. L uses the row eliminator over every constructor. Apply all child restrictions to consumers, including carriers, frames, monitor payloads and result-only expressions.
+**Cell decoder.** Each cell states the type-specific obligation. Use §3 for the exact draw, view and induction, §6 for invocation and quantification, §9 for verdicts. K loops need capacity plus one unwinding checks at each level. V needs initialization, preservation and decreases. L inducts over the model constructor. ND means **NOT DESIGNED** for the named operation or executable representation, even inside another shape. It never designates a successful refusal. Other entries specify algorithms pending qualification. For active claims, missing specifics stay NOT DESIGNED until the corresponding §10 experiment succeeds. All V calls inherit the getter and library conditions in §4.
 
-* A suffix B (BigBD, RatBQ, DecBM, UnitB, TextB, BytesB, JsonB, SeqB, SetB, BagB, OrderedB, MapB, RefB, PopB and TreeB) requires explicit finite bounds for every dimension lacking a declared finite maximum (limbs, coefficient, denominator, scalar or octet count, JSON nodes/bytes/depth, population and child capacities). Unbounded universal K is **impossible** by finite enumeration. Use V for the same Rust claim where supported, L for the model. No silent truncation. A bound on a search never proves its unbounded parent.
-* IntD and BigBD, RatBQ, DecBM and BitsF mark §10 division, fraction, decimal and IEEE exceptions. K is **NOT DESIGNED** on each excluded tuple, including any enclosing shape, until X2 or X3 passes. For native IEEE arithmetic without a verified bridge V is **NOT DESIGNED** (X3). Neither tool covers a native multiply when both exclusions hold. L cannot repair that gap. Bit transport stays separate.
+**Uncovered code.** F means native nearest-even f64 add, sub, mul, div, sqrt and fma, plus f32 div, sqrt and fma. Both K and V are NOT DESIGNED for all nine. X3 must compare native semantics across all classes and rounding boundaries. Guarded add/mul or a bit kernel cannot close them. Q includes rational ordering, multiplication, addition and subtraction at eight bits and conservatively all wider unqualified variants. M covers full-width decimal multiplication. D covers unqualified division, remainder and modulo from 16 bits. X2 must establish each replacement width separately. V needs X5a and any bigint receipts. No route exists where both fail.
+
+For every unbounded carrier K is impossible without narrowing. Unbounded library-backed code with no V receipt therefore has no proof route, including bigint, String, bytes, JSON and container-backed populations. X5b must verify the concrete calls as well as the view. R10–12 have no direct code proof, monitored R15 only refutes and physical WCET requires measurement. Missing effect control, executor or pointer binding leaves neither code route. L proves only the model.
+
+* Require explicit finite bounds for missing size, depth, limb and population limits on K.
+* For other native IEEE arithmetic, V remains NOT DESIGNED without a verified bridge. Apply the same exclusions recursively to all consumers.
 * V* as a global R10–12 proof is **impossible** under this local-step interface. Histories with identical steps can differ in scheduling and progress. L covers the model and needs §7 transfer for code. KB can refute. Every V call with an unproved loop invariant or variant is inconclusive, including unhinted loops. Every adapter needing an unqualified feature below retains that dependency. No proof for a missing binding.
 * Example: Float R04 F K/V/L draws all ABI bits, calls once and checks flags plus result. Native f64 multiply loses both code methods under X3. Map R05 requires key and length bounds for K, visits the union of pre/post keys and checks unchanged off-frame cells. V proves keywise extensionality. L proves the corresponding model transition only.
 
 |Shape|R01|R02|R03|R04|R05|R06|R07|R08|R09|R10|R11|R12|R13|R14|R15|R16|R17|
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-|S01 Boolean|Bool.value K/V/L|Bool.demand K/V/L|Bool.pre K/V/L|Bool.post K/V/L|Bool.frame K/V/L|Bool.init K/V/L|Bool.preserve K/V/L|Bool.state K/V/L|Bool.call K/V/L|Bool.monitor KB/V*/L|Bool.lasso KB/V*/L|Bool.graph KB/V*/L|Bool.pair K/V/L|Bool.lanes K/V/L|Bool.tick KT/V/L|Bool.role K/V/L|Bool.simulate K/V/L|
-|S02 Bounded integer|IntD.value K/V/L|IntD.demand K/V/L|IntD.pre K/V/L|IntD.post K/V/L|IntD.frame K/V/L|IntD.init K/V/L|IntD.preserve K/V/L|IntD.state K/V/L|IntD.call K/V/L|IntD.monitor KB/V*/L|IntD.lasso KB/V*/L|IntD.graph KB/V*/L|IntD.pair K/V/L|IntD.lanes K/V/L|IntD.tick KT/V/L|IntD.role K/V/L|IntD.simulate K/V/L|
-|S03 Unbounded integer|BigBD.value K/V/L|BigBD.demand K/V/L|BigBD.pre K/V/L|BigBD.post K/V/L|BigBD.frame K/V/L|BigBD.init K/V/L|BigBD.preserve K/V/L|BigBD.state K/V/L|BigBD.call K/V/L|BigBD.monitor KB/V*/L|BigBD.lasso KB/V*/L|BigBD.graph KB/V*/L|BigBD.pair K/V/L|BigBD.lanes K/V/L|BigBD.tick KT/V/L|BigBD.role K/V/L|BigBD.simulate K/V/L|
-|S04 Rational|RatBQ.value K/V/L|RatBQ.demand K/V/L|RatBQ.pre K/V/L|RatBQ.post K/V/L|RatBQ.frame K/V/L|RatBQ.init K/V/L|RatBQ.preserve K/V/L|RatBQ.state K/V/L|RatBQ.call K/V/L|RatBQ.monitor KB/V*/L|RatBQ.lasso KB/V*/L|RatBQ.graph KB/V*/L|RatBQ.pair K/V/L|RatBQ.lanes K/V/L|RatBQ.tick KT/V/L|RatBQ.role K/V/L|RatBQ.simulate K/V/L|
-|S05 Decimal|DecBM.value K/V/L|DecBM.demand K/V/L|DecBM.pre K/V/L|DecBM.post K/V/L|DecBM.frame K/V/L|DecBM.init K/V/L|DecBM.preserve K/V/L|DecBM.state K/V/L|DecBM.call K/V/L|DecBM.monitor KB/V*/L|DecBM.lasso KB/V*/L|DecBM.graph KB/V*/L|DecBM.pair K/V/L|DecBM.lanes K/V/L|DecBM.tick KT/V/L|DecBM.role K/V/L|DecBM.simulate K/V/L|
-|S06 Float|BitsF.value K/V/L|BitsF.demand K/V/L|BitsF.pre K/V/L|BitsF.post K/V/L|BitsF.frame K/V/L|BitsF.init K/V/L|BitsF.preserve K/V/L|BitsF.state K/V/L|BitsF.call K/V/L|BitsF.monitor KB/V*/L|BitsF.lasso KB/V*/L|BitsF.graph KB/V*/L|BitsF.pair K/V/L|BitsF.lanes K/V/L|BitsF.tick KT/V/L|BitsF.role K/V/L|BitsF.simulate K/V/L|
-|S07 Quantity|UnitB.value K/V/L|UnitB.demand K/V/L|UnitB.pre K/V/L|UnitB.post K/V/L|UnitB.frame K/V/L|UnitB.init K/V/L|UnitB.preserve K/V/L|UnitB.state K/V/L|UnitB.call K/V/L|UnitB.monitor KB/V*/L|UnitB.lasso KB/V*/L|UnitB.graph KB/V*/L|UnitB.pair K/V/L|UnitB.lanes K/V/L|UnitB.tick KT/V/L|UnitB.role K/V/L|UnitB.simulate K/V/L|
-|S08 Text|TextB.value K/V/L|TextB.demand K/V/L|TextB.pre K/V/L|TextB.post K/V/L|TextB.frame K/V/L|TextB.init K/V/L|TextB.preserve K/V/L|TextB.state K/V/L|TextB.call K/V/L|TextB.monitor KB/V*/L|TextB.lasso KB/V*/L|TextB.graph KB/V*/L|TextB.pair K/V/L|TextB.lanes K/V/L|TextB.tick KT/V/L|TextB.role K/V/L|TextB.simulate K/V/L|
-|S09 Bytes|BytesB.value K/V/L|BytesB.demand K/V/L|BytesB.pre K/V/L|BytesB.post K/V/L|BytesB.frame K/V/L|BytesB.init K/V/L|BytesB.preserve K/V/L|BytesB.state K/V/L|BytesB.call K/V/L|BytesB.monitor KB/V*/L|BytesB.lasso KB/V*/L|BytesB.graph KB/V*/L|BytesB.pair K/V/L|BytesB.lanes K/V/L|BytesB.tick KT/V/L|BytesB.role K/V/L|BytesB.simulate K/V/L|
-|S10 JSON|JsonB.value K/V/L|JsonB.demand K/V/L|JsonB.pre K/V/L|JsonB.post K/V/L|JsonB.frame K/V/L|JsonB.init K/V/L|JsonB.preserve K/V/L|JsonB.state K/V/L|JsonB.call K/V/L|JsonB.monitor KB/V*/L|JsonB.lasso KB/V*/L|JsonB.graph KB/V*/L|JsonB.pair K/V/L|JsonB.lanes K/V/L|JsonB.tick KT/V/L|JsonB.role K/V/L|JsonB.simulate K/V/L|
-|S11 UUID|UUID.value K/V/L|UUID.demand K/V/L|UUID.pre K/V/L|UUID.post K/V/L|UUID.frame K/V/L|UUID.init K/V/L|UUID.preserve K/V/L|UUID.state K/V/L|UUID.call K/V/L|UUID.monitor KB/V*/L|UUID.lasso KB/V*/L|UUID.graph KB/V*/L|UUID.pair K/V/L|UUID.lanes K/V/L|UUID.tick KT/V/L|UUID.role K/V/L|UUID.simulate K/V/L|
-|S12 Timestamp|Time.value K/V/L|Time.demand K/V/L|Time.pre K/V/L|Time.post K/V/L|Time.frame K/V/L|Time.init K/V/L|Time.preserve K/V/L|Time.state K/V/L|Time.call K/V/L|Time.monitor KB/V*/L|Time.lasso KB/V*/L|Time.graph KB/V*/L|Time.pair K/V/L|Time.lanes K/V/L|Time.tick KT/V/L|Time.role K/V/L|Time.simulate K/V/L|
-|S13 Clock reference|Clock.value K/V/L|Clock.demand K/V/L|Clock.pre K/V/L|Clock.post K/V/L|Clock.frame K/V/L|Clock.init K/V/L|Clock.preserve K/V/L|Clock.state K/V/L|Clock.call K/V/L|Clock.monitor KB/V*/L|Clock.lasso KB/V*/L|Clock.graph KB/V*/L|Clock.pair K/V/L|Clock.lanes K/V/L|Clock.tick KT/V/L|Clock.role K/V/L|Clock.simulate K/V/L|
-|S14 Enum|Tag.value K/V/L|Tag.demand K/V/L|Tag.pre K/V/L|Tag.post K/V/L|Tag.frame K/V/L|Tag.init K/V/L|Tag.preserve K/V/L|Tag.state K/V/L|Tag.call K/V/L|Tag.monitor KB/V*/L|Tag.lasso KB/V*/L|Tag.graph KB/V*/L|Tag.pair K/V/L|Tag.lanes K/V/L|Tag.tick KT/V/L|Tag.role K/V/L|Tag.simulate K/V/L|
-|S15 Option|Maybe.value K/V/L|Maybe.demand K/V/L|Maybe.pre K/V/L|Maybe.post K/V/L|Maybe.frame K/V/L|Maybe.init K/V/L|Maybe.preserve K/V/L|Maybe.state K/V/L|Maybe.call K/V/L|Maybe.monitor KB/V*/L|Maybe.lasso KB/V*/L|Maybe.graph KB/V*/L|Maybe.pair K/V/L|Maybe.lanes K/V/L|Maybe.tick KT/V/L|Maybe.role K/V/L|Maybe.simulate K/V/L|
-|S16 Record|Fields.value K/V/L|Fields.demand K/V/L|Fields.pre K/V/L|Fields.post K/V/L|Fields.frame K/V/L|Fields.init K/V/L|Fields.preserve K/V/L|Fields.state K/V/L|Fields.call K/V/L|Fields.monitor KB/V*/L|Fields.lasso KB/V*/L|Fields.graph KB/V*/L|Fields.pair K/V/L|Fields.lanes K/V/L|Fields.tick KT/V/L|Fields.role K/V/L|Fields.simulate K/V/L|
-|S17 Tuple|Tuple.value K/V/L|Tuple.demand K/V/L|Tuple.pre K/V/L|Tuple.post K/V/L|Tuple.frame K/V/L|Tuple.init K/V/L|Tuple.preserve K/V/L|Tuple.state K/V/L|Tuple.call K/V/L|Tuple.monitor KB/V*/L|Tuple.lasso KB/V*/L|Tuple.graph KB/V*/L|Tuple.pair K/V/L|Tuple.lanes K/V/L|Tuple.tick KT/V/L|Tuple.role K/V/L|Tuple.simulate K/V/L|
-|S18 Union|Variant.value K/V/L|Variant.demand K/V/L|Variant.pre K/V/L|Variant.post K/V/L|Variant.frame K/V/L|Variant.init K/V/L|Variant.preserve K/V/L|Variant.state K/V/L|Variant.call K/V/L|Variant.monitor KB/V*/L|Variant.lasso KB/V*/L|Variant.graph KB/V*/L|Variant.pair K/V/L|Variant.lanes K/V/L|Variant.tick KT/V/L|Variant.role K/V/L|Variant.simulate K/V/L|
-|S19 Sequence|SeqB.value K/V/L|SeqB.demand K/V/L|SeqB.pre K/V/L|SeqB.post K/V/L|SeqB.frame K/V/L|SeqB.init K/V/L|SeqB.preserve K/V/L|SeqB.state K/V/L|SeqB.call K/V/L|SeqB.monitor KB/V*/L|SeqB.lasso KB/V*/L|SeqB.graph KB/V*/L|SeqB.pair K/V/L|SeqB.lanes K/V/L|SeqB.tick KT/V/L|SeqB.role K/V/L|SeqB.simulate K/V/L|
-|S20 Set|SetB.value K/V/L|SetB.demand K/V/L|SetB.pre K/V/L|SetB.post K/V/L|SetB.frame K/V/L|SetB.init K/V/L|SetB.preserve K/V/L|SetB.state K/V/L|SetB.call K/V/L|SetB.monitor KB/V*/L|SetB.lasso KB/V*/L|SetB.graph KB/V*/L|SetB.pair K/V/L|SetB.lanes K/V/L|SetB.tick KT/V/L|SetB.role K/V/L|SetB.simulate K/V/L|
-|S21 Bag|BagB.value K/V/L|BagB.demand K/V/L|BagB.pre K/V/L|BagB.post K/V/L|BagB.frame K/V/L|BagB.init K/V/L|BagB.preserve K/V/L|BagB.state K/V/L|BagB.call K/V/L|BagB.monitor KB/V*/L|BagB.lasso KB/V*/L|BagB.graph KB/V*/L|BagB.pair K/V/L|BagB.lanes K/V/L|BagB.tick KT/V/L|BagB.role K/V/L|BagB.simulate K/V/L|
-|S22 Ordered set|OrderedB.value K/V/L|OrderedB.demand K/V/L|OrderedB.pre K/V/L|OrderedB.post K/V/L|OrderedB.frame K/V/L|OrderedB.init K/V/L|OrderedB.preserve K/V/L|OrderedB.state K/V/L|OrderedB.call K/V/L|OrderedB.monitor KB/V*/L|OrderedB.lasso KB/V*/L|OrderedB.graph KB/V*/L|OrderedB.pair K/V/L|OrderedB.lanes K/V/L|OrderedB.tick KT/V/L|OrderedB.role K/V/L|OrderedB.simulate K/V/L|
-|S23 Map|MapB.value K/V/L|MapB.demand K/V/L|MapB.pre K/V/L|MapB.post K/V/L|MapB.frame K/V/L|MapB.init K/V/L|MapB.preserve K/V/L|MapB.state K/V/L|MapB.call K/V/L|MapB.monitor KB/V*/L|MapB.lasso KB/V*/L|MapB.graph KB/V*/L|MapB.pair K/V/L|MapB.lanes K/V/L|MapB.tick KT/V/L|MapB.role K/V/L|MapB.simulate K/V/L|
-|S24 Reference|RefB.value K/V/L|RefB.demand K/V/L|RefB.pre K/V/L|RefB.post K/V/L|RefB.frame K/V/L|RefB.init K/V/L|RefB.preserve K/V/L|RefB.state K/V/L|RefB.call K/V/L|RefB.monitor KB/V*/L|RefB.lasso KB/V*/L|RefB.graph KB/V*/L|RefB.pair K/V/L|RefB.lanes K/V/L|RefB.tick KT/V/L|RefB.role K/V/L|RefB.simulate K/V/L|
-|S25 Population|PopB.value K/V/L|PopB.demand K/V/L|PopB.pre K/V/L|PopB.post K/V/L|PopB.frame K/V/L|PopB.init K/V/L|PopB.preserve K/V/L|PopB.state K/V/L|PopB.call K/V/L|PopB.monitor KB/V*/L|PopB.lasso KB/V*/L|PopB.graph KB/V*/L|PopB.pair K/V/L|PopB.lanes K/V/L|PopB.tick KT/V/L|PopB.role K/V/L|PopB.simulate K/V/L|
-|S26 Arbitrary nesting|TreeB.value K/V/L|TreeB.demand K/V/L|TreeB.pre K/V/L|TreeB.post K/V/L|TreeB.frame K/V/L|TreeB.init K/V/L|TreeB.preserve K/V/L|TreeB.state K/V/L|TreeB.call K/V/L|TreeB.monitor KB/V*/L|TreeB.lasso KB/V*/L|TreeB.graph KB/V*/L|TreeB.pair K/V/L|TreeB.lanes K/V/L|TreeB.tick KT/V/L|TreeB.role K/V/L|TreeB.simulate K/V/L|
+|S01 Boolean|split true/false K/V/L|guard both truth values K/V/L|cover both truth values K/V/L|call then split true/false K/V/L|protect bit K/V/L|initialize both truth values K/V/L|recheck split true/false K/V/L|filter both truth values K/V/L|return and split true/false K/V/L|trace both truth values · V impossible KB/V*/L|lasso on both truth values · V impossible KB/V*/L|close over both truth values · V impossible KB/V*/L|pair both truth values K/V/L|step both, protect bit K/V/L|timestamp both truth values KT/V/L|role exit, protect bit K/V/L|simulate via split true/false K/V/L|
+|S02 Bounded integer|check widened result · K ND division K/V/L|guard offset in range · K ND division K/V/L|cover offset in range · K ND division K/V/L|call then check widened result · K ND division K/V/L|preserve endpoint · K ND division K/V/L|initialize offset in range · K ND division K/V/L|recheck check widened result · K ND division K/V/L|filter offset in range · K ND division K/V/L|return and check widened result · K ND division K/V/L|trace offset in range · K ND division · V impossible KB/V*/L|lasso on offset in range · K ND division · V impossible KB/V*/L|close over offset in range · K ND division · V impossible KB/V*/L|pair offset in range · K ND division K/V/L|step both, preserve endpoint · K ND division K/V/L|timestamp offset in range · K ND division KT/V/L|role exit, preserve endpoint · K ND division K/V/L|simulate via check widened result · K ND division K/V/L|
+|S03 Unbounded integer|normalize zero and sign · K finite only, V ND bigint K/V/L|guard signed limbs · K finite only, V ND bigint K/V/L|cover signed limbs · K finite only, V ND bigint K/V/L|call then normalize zero and sign · K finite only, V ND bigint K/V/L|compare decoded integers · K finite only, V ND bigint K/V/L|initialize signed limbs · K finite only, V ND bigint K/V/L|recheck normalize zero and sign · K finite only, V ND bigint K/V/L|filter signed limbs · K finite only, V ND bigint K/V/L|return and normalize zero and sign · K finite only, V ND bigint K/V/L|trace signed limbs · K finite only, V ND bigint · V impossible KB/V*/L|lasso on signed limbs · K finite only, V ND bigint · V impossible KB/V*/L|close over signed limbs · K finite only, V ND bigint · V impossible KB/V*/L|pair signed limbs · K finite only, V ND bigint K/V/L|step both, compare decoded integers · K finite only, V ND bigint K/V/L|timestamp signed limbs · K finite only, V ND bigint KT/V/L|role exit, compare decoded integers · K finite only, V ND bigint K/V/L|simulate via normalize zero and sign · K finite only, V ND bigint K/V/L|
+|S04 Rational|cross multiply and reduce · K ND Q K/V/L|guard coprime pair · K ND Q K/V/L|cover coprime pair · K ND Q K/V/L|call then cross multiply and reduce · K ND Q K/V/L|preserve quotient · K ND Q K/V/L|initialize coprime pair · K ND Q K/V/L|recheck cross multiply and reduce · K ND Q K/V/L|filter coprime pair · K ND Q K/V/L|return and cross multiply and reduce · K ND Q K/V/L|trace coprime pair · K ND Q · V impossible KB/V*/L|lasso on coprime pair · K ND Q · V impossible KB/V*/L|close over coprime pair · K ND Q · V impossible KB/V*/L|pair coprime pair · K ND Q K/V/L|step both, preserve quotient · K ND Q K/V/L|timestamp coprime pair · K ND Q KT/V/L|role exit, preserve quotient · K ND Q K/V/L|simulate via cross multiply and reduce · K ND Q K/V/L|
+|S05 Decimal|check tie and loss · K ND M K/V/L|guard scale and coefficient · K ND M K/V/L|cover scale and coefficient · K ND M K/V/L|call then check tie and loss · K ND M K/V/L|preserve declared scale · K ND M K/V/L|initialize scale and coefficient · K ND M K/V/L|recheck check tie and loss · K ND M K/V/L|filter scale and coefficient · K ND M K/V/L|return and check tie and loss · K ND M K/V/L|trace scale and coefficient · K ND M · V impossible KB/V*/L|lasso on scale and coefficient · K ND M · V impossible KB/V*/L|close over scale and coefficient · K ND M · V impossible KB/V*/L|pair scale and coefficient · K ND M K/V/L|step both, preserve declared scale · K ND M K/V/L|timestamp scale and coefficient · K ND M KT/V/L|role exit, preserve declared scale · K ND M K/V/L|simulate via check tie and loss · K ND M K/V/L|
+|S06 Float|compare rounded bits and flags · K+V NOT DESIGNED F K/V/L|guard all IEEE classes · K+V NOT DESIGNED F K/V/L|cover all IEEE classes · K+V NOT DESIGNED F K/V/L|call then compare rounded bits and flags · K+V NOT DESIGNED F K/V/L|preserve NaN payload · K+V NOT DESIGNED F K/V/L|initialize all IEEE classes · K+V NOT DESIGNED F K/V/L|recheck compare rounded bits and flags · K+V NOT DESIGNED F K/V/L|filter all IEEE classes · K+V NOT DESIGNED F K/V/L|return and compare rounded bits and flags · K+V NOT DESIGNED F K/V/L|trace all IEEE classes · K+V NOT DESIGNED F · V impossible KB/V*/L|lasso on all IEEE classes · K+V NOT DESIGNED F · V impossible KB/V*/L|close over all IEEE classes · K+V NOT DESIGNED F · V impossible KB/V*/L|pair all IEEE classes · K+V NOT DESIGNED F K/V/L|step both, preserve NaN payload · K+V NOT DESIGNED F K/V/L|timestamp all IEEE classes · K+V NOT DESIGNED F KT/V/L|role exit, preserve NaN payload · K+V NOT DESIGNED F K/V/L|simulate via compare rounded bits and flags · K+V NOT DESIGNED F K/V/L|
+|S07 Quantity|prove conversion ratio · inherit carrier K/V/L|guard magnitude with unit · inherit carrier K/V/L|cover magnitude with unit · inherit carrier K/V/L|call then prove conversion ratio · inherit carrier K/V/L|retain carrier and unit · inherit carrier K/V/L|initialize magnitude with unit · inherit carrier K/V/L|recheck prove conversion ratio · inherit carrier K/V/L|filter magnitude with unit · inherit carrier K/V/L|return and prove conversion ratio · inherit carrier K/V/L|trace magnitude with unit · inherit carrier · V impossible KB/V*/L|lasso on magnitude with unit · inherit carrier · V impossible KB/V*/L|close over magnitude with unit · inherit carrier · V impossible KB/V*/L|pair magnitude with unit · inherit carrier K/V/L|step both, retain carrier and unit · inherit carrier K/V/L|timestamp magnitude with unit · inherit carrier KT/V/L|role exit, retain carrier and unit · inherit carrier K/V/L|simulate via prove conversion ratio · inherit carrier K/V/L|
+|S08 Text|check normalization boundary · V ND std text K/V/L|guard valid scalar prefix · V ND std text K/V/L|cover valid scalar prefix · V ND std text K/V/L|call then check normalization boundary · V ND std text K/V/L|compare scalar sequence · V ND std text K/V/L|initialize valid scalar prefix · V ND std text K/V/L|recheck check normalization boundary · V ND std text K/V/L|filter valid scalar prefix · V ND std text K/V/L|return and check normalization boundary · V ND std text K/V/L|trace valid scalar prefix · V ND std text · V impossible KB/V*/L|lasso on valid scalar prefix · V ND std text · V impossible KB/V*/L|close over valid scalar prefix · V ND std text · V impossible KB/V*/L|pair valid scalar prefix · V ND std text K/V/L|step both, compare scalar sequence · V ND std text K/V/L|timestamp valid scalar prefix · V ND std text KT/V/L|role exit, compare scalar sequence · V ND std text K/V/L|simulate via check normalization boundary · V ND std text K/V/L|
+|S09 Bytes|check byte offsets · V ND std bytes K/V/L|guard octet prefix · V ND std bytes K/V/L|cover octet prefix · V ND std bytes K/V/L|call then check byte offsets · V ND std bytes K/V/L|preserve untouched octets · V ND std bytes K/V/L|initialize octet prefix · V ND std bytes K/V/L|recheck check byte offsets · V ND std bytes K/V/L|filter octet prefix · V ND std bytes K/V/L|return and check byte offsets · V ND std bytes K/V/L|trace octet prefix · V ND std bytes · V impossible KB/V*/L|lasso on octet prefix · V ND std bytes · V impossible KB/V*/L|close over octet prefix · V ND std bytes · V impossible KB/V*/L|pair octet prefix · V ND std bytes K/V/L|step both, preserve untouched octets · V ND std bytes K/V/L|timestamp octet prefix · V ND std bytes KT/V/L|role exit, preserve untouched octets · V ND std bytes K/V/L|simulate via check byte offsets · V ND std bytes K/V/L|
+|S10 JSON|descend active children · V ND JSON library K/V/L|guard tagged arena · V ND JSON library K/V/L|cover tagged arena · V ND JSON library K/V/L|call then descend active children · V ND JSON library K/V/L|compare key sets and child values · V ND JSON library K/V/L|initialize tagged arena · V ND JSON library K/V/L|recheck descend active children · V ND JSON library K/V/L|filter tagged arena · V ND JSON library K/V/L|return and descend active children · V ND JSON library K/V/L|trace tagged arena · V ND JSON library · V impossible KB/V*/L|lasso on tagged arena · V ND JSON library · V impossible KB/V*/L|close over tagged arena · V ND JSON library · V impossible KB/V*/L|pair tagged arena · V ND JSON library K/V/L|step both, compare key sets and child values · V ND JSON library K/V/L|timestamp tagged arena · V ND JSON library KT/V/L|role exit, compare key sets and child values · V ND JSON library K/V/L|simulate via descend active children · V ND JSON library K/V/L|
+|S11 UUID|check version mask K/V/L|guard 16 bytes K/V/L|cover 16 bytes K/V/L|call then check version mask K/V/L|preserve canonical order K/V/L|initialize 16 bytes K/V/L|recheck check version mask K/V/L|filter 16 bytes K/V/L|return and check version mask K/V/L|trace 16 bytes · V impossible KB/V*/L|lasso on 16 bytes · V impossible KB/V*/L|close over 16 bytes · V impossible KB/V*/L|pair 16 bytes K/V/L|step both, preserve canonical order K/V/L|timestamp 16 bytes KT/V/L|role exit, preserve canonical order K/V/L|simulate via check version mask K/V/L|
+|S12 Timestamp|prove precision conversion K/V/L|guard signed ticks K/V/L|cover signed ticks K/V/L|call then prove precision conversion K/V/L|preserve epoch offset K/V/L|initialize signed ticks K/V/L|recheck prove precision conversion K/V/L|filter signed ticks K/V/L|return and prove precision conversion K/V/L|trace signed ticks · V impossible KB/V*/L|lasso on signed ticks · V impossible KB/V*/L|close over signed ticks · V impossible KB/V*/L|pair signed ticks K/V/L|step both, preserve epoch offset K/V/L|timestamp signed ticks KT/V/L|role exit, preserve epoch offset K/V/L|simulate via prove precision conversion K/V/L|
+|S13 Clock reference|resolve lane slot K/V/L|guard place and epoch K/V/L|cover place and epoch K/V/L|call then resolve lane slot K/V/L|preserve clock identity K/V/L|initialize place and epoch K/V/L|recheck resolve lane slot K/V/L|filter place and epoch K/V/L|return and resolve lane slot K/V/L|trace place and epoch · V impossible KB/V*/L|lasso on place and epoch · V impossible KB/V*/L|close over place and epoch · V impossible KB/V*/L|pair place and epoch K/V/L|step both, preserve clock identity K/V/L|timestamp place and epoch KT/V/L|role exit, preserve clock identity K/V/L|simulate via resolve lane slot K/V/L|
+|S14 Enum|match actual variant K/V/L|guard declared ranks K/V/L|cover declared ranks K/V/L|call then match actual variant K/V/L|preserve discriminant K/V/L|initialize declared ranks K/V/L|recheck match actual variant K/V/L|filter declared ranks K/V/L|return and match actual variant K/V/L|trace declared ranks · V impossible KB/V*/L|lasso on declared ranks · V impossible KB/V*/L|close over declared ranks · V impossible KB/V*/L|pair declared ranks K/V/L|step both, preserve discriminant K/V/L|timestamp declared ranks KT/V/L|role exit, preserve discriminant K/V/L|simulate via match actual variant K/V/L|
+|S15 Option|guard absence K/V/L|guard tag then active child K/V/L|cover tag then active child K/V/L|call then guard absence K/V/L|compare presence before value K/V/L|initialize tag then active child K/V/L|recheck guard absence K/V/L|filter tag then active child K/V/L|return and guard absence K/V/L|trace tag then active child · V impossible KB/V*/L|lasso on tag then active child · V impossible KB/V*/L|close over tag then active child · V impossible KB/V*/L|pair tag then active child K/V/L|step both, compare presence before value K/V/L|timestamp tag then active child KT/V/L|role exit, compare presence before value K/V/L|simulate via guard absence K/V/L|
+|S16 Record|check each getter law · V ND unproved getters K/V/L|guard effective fields · V ND unproved getters K/V/L|cover effective fields · V ND unproved getters K/V/L|call then check each getter law · V ND unproved getters K/V/L|compare off-frame projections · V ND unproved getters K/V/L|initialize effective fields · V ND unproved getters K/V/L|recheck check each getter law · V ND unproved getters K/V/L|filter effective fields · V ND unproved getters K/V/L|return and check each getter law · V ND unproved getters K/V/L|trace effective fields · V ND unproved getters · V impossible KB/V*/L|lasso on effective fields · V ND unproved getters · V impossible KB/V*/L|close over effective fields · V ND unproved getters · V impossible KB/V*/L|pair effective fields · V ND unproved getters K/V/L|step both, compare off-frame projections · V ND unproved getters K/V/L|timestamp effective fields · V ND unproved getters KT/V/L|role exit, compare off-frame projections · V ND unproved getters K/V/L|simulate via check each getter law · V ND unproved getters K/V/L|
+|S17 Tuple|project by index K/V/L|guard positional product K/V/L|cover positional product K/V/L|call then project by index K/V/L|freeze other positions K/V/L|initialize positional product K/V/L|recheck project by index K/V/L|filter positional product K/V/L|return and project by index K/V/L|trace positional product · V impossible KB/V*/L|lasso on positional product · V impossible KB/V*/L|close over positional product · V impossible KB/V*/L|pair positional product K/V/L|step both, freeze other positions K/V/L|timestamp positional product KT/V/L|role exit, freeze other positions K/V/L|simulate via project by index K/V/L|
+|S18 Union|check payload under tag K/V/L|guard arm ordinal K/V/L|cover arm ordinal K/V/L|call then check payload under tag K/V/L|compare tag then payload K/V/L|initialize arm ordinal K/V/L|recheck check payload under tag K/V/L|filter arm ordinal K/V/L|return and check payload under tag K/V/L|trace arm ordinal · V impossible KB/V*/L|lasso on arm ordinal · V impossible KB/V*/L|close over arm ordinal · V impossible KB/V*/L|pair arm ordinal K/V/L|step both, compare tag then payload K/V/L|timestamp arm ordinal KT/V/L|role exit, compare tag then payload K/V/L|simulate via check payload under tag K/V/L|
+|S19 Sequence|prove index bounds · V ND Vec K/V/L|guard active prefix · V ND Vec K/V/L|cover active prefix · V ND Vec K/V/L|call then prove index bounds · V ND Vec K/V/L|compare every unaffected index · V ND Vec K/V/L|initialize active prefix · V ND Vec K/V/L|recheck prove index bounds · V ND Vec K/V/L|filter active prefix · V ND Vec K/V/L|return and prove index bounds · V ND Vec K/V/L|trace active prefix · V ND Vec · V impossible KB/V*/L|lasso on active prefix · V ND Vec · V impossible KB/V*/L|close over active prefix · V ND Vec · V impossible KB/V*/L|pair active prefix · V ND Vec K/V/L|step both, compare every unaffected index · V ND Vec K/V/L|timestamp active prefix · V ND Vec KT/V/L|role exit, compare every unaffected index · V ND Vec K/V/L|simulate via prove index bounds · V ND Vec K/V/L|
+|S20 Set|prove membership equivalence · V ND std set K/V/L|guard unique sorted keys · V ND std set K/V/L|cover unique sorted keys · V ND std set K/V/L|call then prove membership equivalence · V ND std set K/V/L|freeze domain difference · V ND std set K/V/L|initialize unique sorted keys · V ND std set K/V/L|recheck prove membership equivalence · V ND std set K/V/L|filter unique sorted keys · V ND std set K/V/L|return and prove membership equivalence · V ND std set K/V/L|trace unique sorted keys · V ND std set · V impossible KB/V*/L|lasso on unique sorted keys · V ND std set · V impossible KB/V*/L|close over unique sorted keys · V ND std set · V impossible KB/V*/L|pair unique sorted keys · V ND std set K/V/L|step both, freeze domain difference · V ND std set K/V/L|timestamp unique sorted keys · V ND std set KT/V/L|role exit, freeze domain difference · V ND std set K/V/L|simulate via prove membership equivalence · V ND std set K/V/L|
+|S21 Bag|sum counts per key · V ND count store K/V/L|guard sorted repeats · V ND count store K/V/L|cover sorted repeats · V ND count store K/V/L|call then sum counts per key · V ND count store K/V/L|preserve off-key multiplicities · V ND count store K/V/L|initialize sorted repeats · V ND count store K/V/L|recheck sum counts per key · V ND count store K/V/L|filter sorted repeats · V ND count store K/V/L|return and sum counts per key · V ND count store K/V/L|trace sorted repeats · V ND count store · V impossible KB/V*/L|lasso on sorted repeats · V ND count store · V impossible KB/V*/L|close over sorted repeats · V ND count store · V impossible KB/V*/L|pair sorted repeats · V ND count store K/V/L|step both, preserve off-key multiplicities · V ND count store K/V/L|timestamp sorted repeats · V ND count store KT/V/L|role exit, preserve off-key multiplicities · V ND count store K/V/L|simulate via sum counts per key · V ND count store K/V/L|
+|S22 Ordered set|check first index · V ND ordered store K/V/L|guard distinct insertion order · V ND ordered store K/V/L|cover distinct insertion order · V ND ordered store K/V/L|call then check first index · V ND ordered store K/V/L|preserve relative rank · V ND ordered store K/V/L|initialize distinct insertion order · V ND ordered store K/V/L|recheck check first index · V ND ordered store K/V/L|filter distinct insertion order · V ND ordered store K/V/L|return and check first index · V ND ordered store K/V/L|trace distinct insertion order · V ND ordered store · V impossible KB/V*/L|lasso on distinct insertion order · V ND ordered store · V impossible KB/V*/L|close over distinct insertion order · V ND ordered store · V impossible KB/V*/L|pair distinct insertion order · V ND ordered store K/V/L|step both, preserve relative rank · V ND ordered store K/V/L|timestamp distinct insertion order · V ND ordered store KT/V/L|role exit, preserve relative rank · V ND ordered store K/V/L|simulate via check first index · V ND ordered store K/V/L|
+|S23 Map|prove lookup and collision law · V ND std map K/V/L|guard distinct key pairs · V ND std map K/V/L|cover distinct key pairs · V ND std map K/V/L|call then prove lookup and collision law · V ND std map K/V/L|freeze domain and values off writes · V ND std map K/V/L|initialize distinct key pairs · V ND std map K/V/L|recheck prove lookup and collision law · V ND std map K/V/L|filter distinct key pairs · V ND std map K/V/L|return and prove lookup and collision law · V ND std map K/V/L|trace distinct key pairs · V ND std map · V impossible KB/V*/L|lasso on distinct key pairs · V ND std map · V impossible KB/V*/L|close over distinct key pairs · V ND std map · V impossible KB/V*/L|pair distinct key pairs · V ND std map K/V/L|step both, freeze domain and values off writes · V ND std map K/V/L|timestamp distinct key pairs · V ND std map KT/V/L|role exit, freeze domain and values off writes · V ND std map K/V/L|simulate via prove lookup and collision law · V ND std map K/V/L|
+|S24 Reference|check ancestry before dereference K/V/L|guard typed identity K/V/L|cover typed identity K/V/L|call then check ancestry before dereference K/V/L|preserve universe and key K/V/L|initialize typed identity K/V/L|recheck check ancestry before dereference K/V/L|filter typed identity K/V/L|return and check ancestry before dereference K/V/L|trace typed identity · V impossible KB/V*/L|lasso on typed identity · V impossible KB/V*/L|close over typed identity · V impossible KB/V*/L|pair typed identity K/V/L|step both, preserve universe and key K/V/L|timestamp typed identity KT/V/L|role exit, preserve universe and key K/V/L|simulate via check ancestry before dereference K/V/L|
+|S25 Population|check fresh and deleted keys · V ND extent store K/V/L|guard live mask and extent · V ND extent store K/V/L|cover live mask and extent · V ND extent store K/V/L|call then check fresh and deleted keys · V ND extent store K/V/L|freeze surviving fields and edges · V ND extent store K/V/L|initialize live mask and extent · V ND extent store K/V/L|recheck check fresh and deleted keys · V ND extent store K/V/L|filter live mask and extent · V ND extent store K/V/L|return and check fresh and deleted keys · V ND extent store K/V/L|trace live mask and extent · V ND extent store · V impossible KB/V*/L|lasso on live mask and extent · V ND extent store · V impossible KB/V*/L|close over live mask and extent · V ND extent store · V impossible KB/V*/L|pair live mask and extent · V ND extent store K/V/L|step both, freeze surviving fields and edges · V ND extent store K/V/L|timestamp live mask and extent · V ND extent store KT/V/L|role exit, freeze surviving fields and edges · V ND extent store K/V/L|simulate via check fresh and deleted keys · V ND extent store K/V/L|
+|S26 Arbitrary nesting|induct on child size · inherit all children K/V/L|guard bounded arena · inherit all children K/V/L|cover bounded arena · inherit all children K/V/L|call then induct on child size · inherit all children K/V/L|compare visited pairs once · inherit all children K/V/L|initialize bounded arena · inherit all children K/V/L|recheck induct on child size · inherit all children K/V/L|filter bounded arena · inherit all children K/V/L|return and induct on child size · inherit all children K/V/L|trace bounded arena · inherit all children · V impossible KB/V*/L|lasso on bounded arena · inherit all children · V impossible KB/V*/L|close over bounded arena · inherit all children · V impossible KB/V*/L|pair bounded arena · inherit all children K/V/L|step both, compare visited pairs once · inherit all children K/V/L|timestamp bounded arena · inherit all children KT/V/L|role exit, compare visited pairs once · inherit all children K/V/L|simulate via induct on child size · inherit all children K/V/L|
 
 ### 9. Run, confirm and settle exactly once
 
@@ -954,10 +1168,10 @@ One private AgreementRow binds operation/version, selected law, ordered types an
 
 |Native row (Kani 0.68.0, CBMC 6.11.0)|Observation|Replacement experiment|
 |---|---|---|
-|D div/rem/mod 16 bits|600 s timeout, even 8 bits took about 100–252 s|X2 specialize constants by checked reciprocal with correction. For variable divisors prove quotient/remainder uniqueness with widened product, sign and remainder constraints. Keep actual body division and compare result.|
+|D div/rem/mod 16 bits|600 s timeout. 32/64-bit division also missed at 1,800 s. Even 8 bits took about 100–252 s|X2 specialize constants by checked reciprocal with correction. For variable divisors prove quotient/remainder uniqueness with widened product, sign and remainder constraints. Keep actual body division and compare result.|
 |Q 8-bit add/sub, lt/le, mul|600 s timeout, 343.255 s ordering, 306.894 s multiplication|X2 enumerate canonical pair ranks once, cross multiply widened values without a symbolic gcd filter. Prove normalization separately before summary reuse. Include 64-bit creation, equality, ordering and arithmetic misses in the exclusion set.|
-|F nearest-even f32 div/sqrt/fma and f64 mul/div/sqrt/fma|600 s misses. Other modes and add/sub require the exact row lookup.|X3 partition by decoded class and exponent gap, prove complete disjoint coverage and check the actual native instruction per partition under one budget. A bit kernel proves only a body using that kernel.|
-|M decimal full-width multiply|No passing measurement inferred from rational rows|X2 split coefficient limbs and static scale, prove carry and discarded-digit rounding. Mark unqualified widths NOT DESIGNED until that test passes.|
+|F nearest-even f32 div/sqrt/fma and f64 add/sub/mul/div/sqrt/fma|600 s misses. Other modes and add/sub require the exact row lookup.|X3 partition by decoded class and exponent gap, prove complete disjoint coverage and check the actual native instruction per partition under one budget. A bit kernel proves only a body using that kernel.|
+|M decimal full-width multiply|Six operation harnesses at least 19 GiB at 600 s, exceeding both caps|X2 split coefficient limbs and static scale, prove carry and discarded-digit rounding. Mark unqualified widths NOT DESIGNED until that test passes.|
 
 The following are falsifiable X2 predictions for the replacement circuits, never admission limits. For two 8-bit fractions expect under 240 s and 12 GB, two 16-bit coefficients at fixed scale under 180 s and 8 GB, text equality at eight scalar slots under 90 s and 6 GB, JSON equality at eight nodes and depth three under 240 s and 12 GB. Measure compile through cleanup including validation. Exceeding prediction revises the model. Exceeding §9 removes the tuple. If V cannot verify the same body and scope, record no code coverage.
 
@@ -972,7 +1186,7 @@ The following are falsifiable X2 predictions for the replacement circuits, never
 |X4b|Calls with private state, aliasing or result variants. Mutate getter, construction and error arm independently.|Withhold affected adapter.|
 |X4c|Effectful or async calls. Compare write, panic, poll and cancellation logs against production.|No coverage for missing observations.|
 |X5a|V S02–07, S12. Mutate carry, gcd, scale and integer bounds independently.|Withhold failing law.|
-|X5b|V S08–10 and S15–26. Test Seq/Map extensionality, recursive views, Unicode, JCS and quantified frame with a changed hidden member.|Withhold affected shape and its parents.|
+|X5b.Snn.method|Run independently per S03, S08–10 and S15–26 and each reached concrete method. Verify representation, view, update and frame against the method body. Break one method postcondition and one hidden field independently. Record separate results for each shape, method and instantiation.|Exclude only that tuple and its transitive consumers.|
 |X5c|All looping and modular V calls. Break decreases, callee postcondition and invariant separately. Force solver limit and unsuccessful witness search.|Inconclusive on unproved obligations. No reuse of stale callee.|
 |X6|Lean pin, Init only. Build every constructor, nested recursion, exact shifts, positive, concrete negative, segment and lasso, user theorem and generated proof. Tamper target, extra import, axiom and witness. Require structural rejection and checker success only for genuine artifacts.|Use explicit recursors and kernel proof terms, split proof into lemmas in the same module.|
 |X7|TP-1..4 and dense time, k=1,2,4,8, interval boundaries, closure, all lasso fairness modes, SG trap/pair/open, tick wrap, role and queue. Compare automaton with TemporalTrace on all small words and model checker on complete graphs. Mutate clock, closure and progress.|Repair transition table or use checked equivalent product, never weaken horizon.|
@@ -985,6 +1199,41 @@ The following are falsifiable X2 predictions for the replacement circuits, never
 These are acceptance specifications for the released CLI under this decision. No run is represented as having occurred. In each command the native-prove/1 request selects the indicated source or strict V2 package, claim and kind, and options.crate = ./Cargo.toml for the user's single library with options.toolchain naming the installed matching entry. Repeat from both input forms, compare member identity, text, JSON, exit code, actual options, certification and replay count. Each uses §9 from intake to teardown, with explicit covers and an independently changed Rust body for the negative control.
 
 Each checked fixture uses alias M, state profile State and event-position profile Events. Paths below are relative to the request directory. Wallet walks share the entire WalletView block in §4. Declare balance and amount 0..1000, audit 0..1. The debit frame permits only balance. Deposit's Empty is an authored precondition and is selected as the post premise. Quote uses two cache values and amounts 0..1000. Brake tick calls the decoder internally, using packet speed 17..19, valid Boolean and age 0..1 with stale iff age > 0. Controller::new starts valid at speed 17 with no brake. Ring simulation uses abstract alias A, infinite profile Inf and the checked refinement Fifo with the mapping below and Valid as representation invariant.
+
+The model declarations below use M for the concrete package and A for the abstract Queue. The packet fields are speed, validity and age in order. A and B in the queue example encode false and true.
+
+```fsl
+union DebitResult { success, short }
+object Wallet {
+ balance: Int[0,1000]; audit: Int[0,1];
+ operation debit(amount: Int[0,1000]): DebitResult modifies self.balance;
+ operation deposit(amount: Int[0,1000]): Int[0,2000] modifies self.balance;
+}
+ordered enum Tier { Low, High }
+object Quote {
+ tier: Tier; cached: Boolean;
+ operation quote(amount: Int[0,1000]): Int[0,1001];
+}
+tuple Packet(Int[17,19], Boolean, Int[0,1]);
+object Controller {
+ speed: Int[17,19]; valid: Boolean; stale: Boolean; brake: Boolean;
+ operation tick(packet: Packet) modifies self.speed,self.valid,self.stale,self.brake;
+}
+object Ring {
+ population rings;
+ head: Int[0,1]; size: Int[0,2]; slots: Sequence<Option<Boolean>>[2,2];
+ operation enqueue(item: Boolean): Boolean modifies self.size,self.slots;
+ operation dequeue(): Option<Boolean> modifies self.head,self.size,self.slots;
+}
+```
+
+```fsl
+object Queue {
+ population queues; items: Sequence<Boolean>[0,2];
+ operation enqueue(item: Boolean): Boolean modifies self.items;
+ operation dequeue(): Option<Boolean> modifies self.items;
+}
+```
 
 1. `fsl prove deposit.json` — S02 R04 K. Select Wallet::deposit(amount) with balance fixed at 0, amount 0..1000, result u32. Resolve the original module and cents view, draw the complete interval and assert resulting cents = entry + amount and matching return. Check the pipeline-compiled function, including the authored FSL function node in crate::subject when it supplies the expected side. K healthy needs all 1001 values symbolically covered.
 
@@ -1003,13 +1252,13 @@ post Added using State on M::Wallet::deposit {
 
 2. `fsl prove withdrawal.json` — S16 R05 V. Select the real Wallet::debit over 0..1000 cents and amounts, both audit values, allowing cents alone. Prove error/success split, untouched audit, and representation on each exit. Healthy yields uncertified Proved with range.
 
-Mutant resets audit on insufficient funds. Search the same bounded program after failed ensures, replay balance 0, amount 1, audit 1 once, observe Err and audit 0. F reports the unauthorized location and Refuted. No hit means Inconclusive. Repeat same function under K with identical scope.
+First mutate only the return to Ok on insufficient funds. At balance 0 and amount 1 the frame holds but the postcondition fails on the success tag. Replay must distinguish this from the second mutant, which resets audit on insufficient funds. Search the same bounded program after failed ensures, replay balance 0, amount 1, audit 1 once, observe Err and audit 0. F reports the unauthorized location and Refuted. No hit means Inconclusive. Repeat same function under K with identical scope.
 
 ```fsl
 post Debit using State on M::Wallet::debit {
   self.audit = pre(self.audit) and
-  (if amount <= pre(self.balance) then self.balance = pre(self.balance) - amount
-   else self.balance = pre(self.balance))
+  (if amount <= pre(self.balance) then result = M::DebitResult::success and self.balance = pre(self.balance) - amount
+   else result = M::DebitResult::short and self.balance = pre(self.balance))
 }
 ```
 

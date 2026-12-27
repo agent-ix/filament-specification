@@ -53,6 +53,12 @@ The producer SHALL use [FR-840](FR-840-lower-checked-proof-programs.md) for all 
 
 ## Behavior
 
+### Lowering authority
+
+[ADR-005](../../decisions/ADR-005-kani-generation-ownership.md) §§2–10 supplies the single lowering design for this matrix. Its 198 catalog identities include the complete applicable signature set. String uses a sequence of raw Unicode scalars. Each tool SHALL join exact identity, ordered operand and result shapes, checked law, intermediate bounds and profile before emission. Reject a swapped argument, stale dependency, changed representation, missing branch or wrong body even when names agree. Qualification requires matching controls and separate cost evidence. No new operation inherits a sibling’s receipt.
+
+Preserve declaration order, active-arm validity, collection uniqueness, identity and explicit user bounds through common preparation and native replay. All members share one deadline and memory scope including descendants and teardown. Keep one terminal result per original item. A missing implementation cannot be classified as a semantic refusal. The table names proof meanings. Apply ADR-005 §8.3 exclusions before selecting a concrete route, including measured misses, missing library receipts and universal claims beyond a finite harness.
+
 ### Shape meanings
 
 | Shape | Exact value meaning used by every rule column |
@@ -268,6 +274,7 @@ For each of the seven sequences the fixture SHALL include both head positions, w
 | FR-838-AC-9 | Both the protocol-role and refinement fixtures have source-bound measured run records naming bound functions, source snapshot, exact encodings, admitted input/transition counts, tool/version, result/replay outcome, elapsed seconds, and peak bytes. | Test |
 | FR-838-AC-10 | The 300-second and 16,000,000,000-byte proof-wide ceilings include descendants; typed refusal is limited to the four named conditions and receives no proof credit. | Inspection |
 | FR-838-AC-11 | A finite two-run or step-relation code item may settle Kani `Proved` only after exhaustive checking of the full finite product; it settles `Refuted` only with replay, and vacuous or incomplete checking is inconclusive. The result is distinct from model/code refinement simulation and from temporal/fairness/state-graph `BoundReached`. | Inspection |
+| FR-838-AC-12 | Join all 198 identities to the current checked catalog. Independently mutate a signature, law, domain, body and dependency. No stale qualification survives. Confirm String round-trip and the nine uncovered native IEEE cases in ADR-005 §8.3. | Test |
 
 ## Dependencies
 

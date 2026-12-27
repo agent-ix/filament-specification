@@ -1056,7 +1056,7 @@ object-binding     = 'type', type-name, 'to', rust-path,
                      [ 'construct', rust-path, '(', binding-names, ')' ],
                      [ '{', field-binding, { field-binding }, '}' ], ';' ;
 field-binding      = member-name, 'to', (rust-field | 'get', rust-path),
-                     [ 'via', rust-path ], [ value-view ], ';' ;
+                     [ 'via', rust-path, 'inverse', rust-path ], [ value-view ], ';' ;
 population-binding = 'population', model-name, 'to', rust-path, ';' ;
 relationship-binding = 'relationship', model-name, 'to', rust-path, '{',
                        { relationship-endpoint-binding |

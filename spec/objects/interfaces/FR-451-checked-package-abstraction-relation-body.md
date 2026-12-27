@@ -42,7 +42,7 @@ nothing else.
   bindings, preserving packages written before this member was introduced:
   - `objects` — one entry per object binding:
     `{type: NodeRef, rust_type: RustPath, identity?: {field: RustField},
-    constructor?: {path: RustPath, arguments: [Identifier]}, fields: [{name: Identifier, rust_field?: RustField, getter?: RustPath, conversion?: RustPath, view: ValueView}]}`;
+    constructor?: {path: RustPath, arguments: [Identifier]}, fields: [{name: Identifier, rust_field?: RustField, getter?: RustPath, conversion?: {forward: RustPath, inverse: RustPath}, view: ValueView}]}`;
   - `populations` — one entry per population binding:
     `{population: NodeRef, collection: RustPath}`;
   - `frames` — one entry per operation binding:
@@ -165,7 +165,7 @@ nothing else.
 
 ### Adapter members
 
-Exactly one of `rust_field` and `getter` is present. Either satisfies field selection below. Encode FR-450 construct, get, via, cases, types, effects and executor respectively as constructor, getter, conversion, outcomes, type_arguments, effects and executor. Use RustPath segment arrays including nested variants. Omit absent suffixes and apply FR-450 defaults. Null is illegal. Only effects admits an empty list, declaring no writes.
+Exactly one of `rust_field` and `getter` is present. Either satisfies field selection below. Encode FR-450 construct, get, via, cases, types, effects and executor respectively as constructor, getter, conversion, outcomes, type_arguments, effects and executor. Map via and inverse in that order. Both paths are mandatory when conversion is present. Require each tag to resolve to a distinct member of the union named by result_view and exhaust its members. Match each nested constructor payload to that member in declaration order. Seal both conversion receipts and the getter view identity at preparation. Use RustPath segment arrays including nested variants. Omit absent suffixes and apply FR-450 defaults. Null is illegal. Only effects admits an empty list, declaring no writes.
 
 Preserve argument order. Sort outcomes by UTF-8 path segments then tag and effects by UTF-8 name. Reject duplicate constructor names, paths, tags or effects, noncanonical order, unknown members and wrong forms at the first offending pointer. Resolve against the original object and frame. Require exact field coverage and payload agreement. Retain every member in identity and replay. Apply FR-450 semantic refusals and check Rust at preparation.
 
