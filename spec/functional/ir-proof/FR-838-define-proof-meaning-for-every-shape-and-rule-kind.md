@@ -34,15 +34,17 @@ relationships:
 ## Description
 
 The proof system SHALL assign the same compositional meaning to each checked
-value shape and rule kind in the matrix below. A matrix cell is the composition
-of its row's value interpretation and its column's rule interpretation, followed
-by every route named in that cell. The matrix is exhaustive: a nested value
+value shape and rule kind in the matrix below. A matrix cell composes its row's
+value interpretation and its column's rule interpretation. The named routes
+are methods for the applicable subject and extent. FR-290 selects at most one
+backend per original item; comparisons between methods use distinct request
+items. The matrix is exhaustive: a nested value
 uses the recursively composed shape, and no shape or rule kind creates a
 separate encoding, job, provider route, result vocabulary, or replay path.
 
 The code generator SHALL derive the code-bound interpretation from the checked
-package's original typed position and its shared Shape/Encoding contract
-(IR-1665 and IR-1767). It SHALL preserve member identity, positional domains, intermediate
+package's original typed position through FR-840's shared proof program and
+the shape and encoding rules of ADR-005. It SHALL preserve member identity, positional domains, intermediate
 and result ranges, representation, refusal semantics, production definition,
 emitted template, proof dependencies, and controls. A binding to a Rust
 function alone does not establish correspondence or a proof. FR-196 governs
@@ -114,7 +116,7 @@ Preserve declaration order, active-arm validity, collection uniqueness, identity
 
 ### Total shape-by-rule route matrix
 
-Every cell below explicitly selects routes and result limits for the intersection
+Every cell below specifies applicable methods and result limits for the intersection
 of its shape row and rule column. `K/V/L` means (K) Kani finite code claim,
 `Proved` only for exhaustive coverage of the declared finite domain, `Refuted`
 only for a reproduced counterexample, otherwise `Inconclusive`; (V) Verus
@@ -206,7 +208,7 @@ arms or implicit approximations.
 
 ### Temporal monitors, hyperproperties, and timing
 
-The layer-5 `TemporalTrace` evaluator is the semantic authority for temporal
+The independent native `TemporalTrace` evaluator is the semantic authority for temporal
 properties. The `fsl-eval::automaton` property-automaton construction is the
 monitor source; Kani checks bounded agreement against `TemporalTrace`. The
 `tl-mltl` adapter is a lowering/cross-evaluation adapter and is not normative
@@ -264,7 +266,7 @@ For each of the seven sequences the fixture SHALL include both head positions, w
 | ID | Criteria | Verification |
 |---|---|---|
 | FR-838-AC-1 | The shape table contains all 26 named shapes and the rule table contains all 17 rule kinds, with separate bounded/unbounded integer, invariant initial/preserved, two-run/step relation, and protocol/refinement entries. | Inspection |
-| FR-838-AC-2 | The route matrix has exactly 26 shape rows and 17 rule columns, and every cell selects a route and inherits explicit meaning from its row and column without a blank, wildcard, or “design first” cell. | Analysis |
+| FR-838-AC-2 | The route matrix has exactly 26 shape rows and 17 rule columns. Every cell inherits its row and column meaning and names applicable methods without a blank, wildcard, or “design first” cell. A cell naming multiple methods does not dispatch an original item more than once. | Analysis |
 | FR-838-AC-3 | Every matrix route states the code/model boundary and result limit: finite Kani coverage is not unbounded proof, Kani temporal/fairness/state-graph claims including TP-1..4 and SG-1..3 are bounded-refutation-only, Verus results require every obligation discharged, and Lean checks only checked-import model theorems. | Inspection |
 | FR-838-AC-4 | A fixed-width Rust integer binding to an unbounded mathematical integer reports and proves only its representable range; no finite range is reported as an unbounded code proof. | Analysis |
 | FR-838-AC-5 | Initial invariant checks remain distinct from preservation; preservation covers every operation and outcome; state constraints are premises only for an explicitly admitted selected obligation; call replacement requires a proved contract and caller proof of its precondition. | Inspection |
@@ -279,4 +281,4 @@ For each of the seven sequences the fixture SHALL include both head positions, w
 ## Dependencies
 
 - **Upstream**: [FR-196](./FR-196-generate-kani-contracts.md) finite Kani code claims; [FR-350](./FR-350-emit-verus-contracts.md) Verus code obligations; [FR-353](./FR-353-declare-abstraction-relation.md) code/model relation; [FR-488](./FR-488-attach-a-temporal-guarantee-to-implementation-rust.md) temporal transfer premises.
-- **Related**: IR-1665 / IR-1767 shared Shape and Encoding meaning; FR-252 clock binding; FR-290 capability negotiation; FR-331 evidence settlement.
+- **Related**: ADR-005 shared shape and encoding meaning; FR-252 clock binding; FR-290 capability negotiation; FR-331 evidence settlement.

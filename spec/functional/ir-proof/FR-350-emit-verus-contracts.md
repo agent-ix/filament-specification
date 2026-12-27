@@ -81,6 +81,22 @@ model obligation. A separately routed Verus verification item follows the
 FR-290 tool-availability rule. A capability advertised by no registered
 backend remains `unsupported`.
 
+### Mathematical integer scope
+
+Interpret mathematical integers exactly in verification conditions. For a
+fixed-width Rust binding, a request explicitly restricted to a representable
+domain may prove just that domain. Its FR-331 scope SHALL record the effective
+domain; it confers no proof over all mathematical integers. A universal code
+obligation on an arbitrary-precision representation requires a verified view
+and executable receipts for the reached operations and dependencies over the
+whole admitted domain, as required by ADR-005 §§4 and 8.3. Bind the receipts
+to the concrete declarations, source, target, laws and domains. Executable
+receipts require proof of the corresponding operations over that domain.
+An unsupported executable representation settles `unsupported` with
+`unsupported_projection`/`unsupported-requested-capability` before dispatch
+for the original extent. A separately proved model theorem keeps its model
+scope.
+
 ### Initial Verus delivery
 
 The ConfigVersion example fixes the observation convention. The linked provider SHALL apply that convention to every applicable universal obligation, including frames, preservation, relations and simulation. It SHALL verify the original Rust body with representation, termination and safety obligations.
@@ -130,7 +146,26 @@ selected authored precondition. The proof result SHALL report the effective
 entry range and the selected precondition, when present, as distinct FR-331
 `scope` entries.
 
-A RustLoopInvariant binding SHALL select one loop by resolved function, expansion path and loop span in the immutable source. The generator SHALL check the invariant at entry and every back edge, prove exit obligations for normal and early exits and check a decreasing measure. A missing or ambiguous address receives the located unsupported projection with form `loop-invariant` and reason `rust-loop-addressing`. A state invariant alone supplies no address. User hints may introduce proved lemmas and strengthened invariants only. Erased executable behavior and the original claim must remain unchanged.
+### User proof hints
+
+A `RustLoopInvariant` binding SHALL select one loop by resolved function,
+expansion path and loop span in the immutable source. The generator SHALL
+check the invariant at entry and every back edge, prove exit obligations
+for normal and early exits and check a decreasing measure. A missing or
+ambiguous address receives the located unsupported projection with form
+`loop-invariant` and reason `rust-loop-addressing`. A state invariant alone
+supplies no address.
+
+Type-check hints in ghost mode against the original selected declaration or
+resolved loop or call span. Hints MAY supply proved lemmas, strengthened
+invariants, checked triggers and decreases measures. This applies equally
+when a hint assists a recursive call or nonlinear arithmetic obligation.
+The original proof must establish each added premise before using it. Reject
+`assume`, `admit`, changed signatures, additional `requires`, and weakened
+`ensures`. Check erasure against the original executable body and its
+resolved transitive calls in the same source snapshot. Any change to runtime
+behavior or the selected claim prevents the hint from supporting a proof.
+An undischarged goal still follows the original typed settlement rule.
 
 ## Acceptance Criteria
 
@@ -146,7 +181,8 @@ A RustLoopInvariant binding SHALL select one loop by resolved function, expansio
 | FR-350-AC-8 | A mapped Rust field that cannot encode the entire model interval settles `unsupported` before emission. At the local typed boundary, `RustLoopInvariant` with the checked ParentOrder occurrence and the bound ConfigVersion implementation function but no loop address settles `unsupported` at that occurrence before emission, naming the specified form and reason. An independent `Postcondition` request still emits its artifact. | Test |
 | FR-350-AC-9 | Selecting the checked precondition `self.versionNumber < 1000` for the same operation adds that exact authored `requires` beside the unchanged inclusive `0..1000` representation premise. An unconditional increment discharges the postcondition under this complete premise. Omitting the selection emits no authored `requires`. An unresolved or foreign precondition occurrence refuses before emission. | Test |
 | FR-350-AC-10 | When an exact code rule Kani cannot prove within the fixed budget is explicitly routed to Verus, a completed successful Verus check settles `proved` with the Verus basis and `uncertified` in the absence of independent checking. | Test |
-| FR-350-AC-11 | A uniquely bound loop proves its initialization, preservation, exits and termination. A changed step or a hint that adds a premise cannot discharge the original claim. | Test |
+| FR-350-AC-11 | A uniquely bound loop proves its initialization, preservation, exits and termination. A valid typed ghost hint erases to the same executable closure and preserves the claim. Altering a resolved span, the body or its calls, adding an unchecked assumption or requires, weakening an ensures, or failing the required proof obligation cannot discharge the original claim. | Test (TC-267) |
+| FR-350-AC-12 | Exact mathematical arithmetic with a fixed-width implementation proves only an explicitly selected representable scope. An implementation proof over all mathematical integers requires verified executable arbitrary-precision operations and matching receipts over the whole scope. Removing a receipt or using one bound to a different target, operation, law or domain grants no proof over that scope. | Test (TC-267) |
 
 ## Dependencies
 

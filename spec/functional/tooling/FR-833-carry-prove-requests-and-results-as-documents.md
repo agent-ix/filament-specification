@@ -95,10 +95,12 @@ An unresolved claim refuses that item `invalid-request`, exit `20`, naming
 the claim and its request position. `kind` selects an
 [FR-290](../../objects/protocol/FR-290-protocol-claim-kind.md) capability;
 its omission uses FR-520's unique-kind default only. `backend` explicitly
-selects a registered `BackendId`; absence uses FR-290's candidate-table rules,
-including refusal of ambiguity. The tool computes `request_index`, `extent`
-and `candidates`; caller-supplied versions refuse the whole request as FR-520
-requires. No backend is selected by registration order or silently substituted.
+selects a registered `BackendId`. For a linked implementation item the tool
+applies FR-290's selection rule before the candidate table. Outside that rule
+the candidate table retains its ordinary ambiguity refusal. The tool computes
+`request_index`, `extent` and `candidates`; caller-supplied versions refuse
+the whole request as FR-520 requires. No backend is selected by registration
+order or silently substituted.
 
 ### Bound code fixtures
 

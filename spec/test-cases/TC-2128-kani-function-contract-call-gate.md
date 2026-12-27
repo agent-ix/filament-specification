@@ -65,6 +65,14 @@ healthy paired run: remove the contract entry, duplicate it, assign it a
 different checked identity, mark it failed, or mark the run trusted. Each
 mutation must withhold caller proof credit.
 
+In a stateful caller with a shared alias, observe an allowed write through
+both views and retain an independent off-frame observation. The healthy
+replacement preserves both alias observations and the frame. Independently
+omit the alias-preservation or unwind obligation from its proof, or make
+the required receipts cyclic. If a defect is known during preparation,
+inspect the ordinary body or the typed refusal. When only the completed
+proof records expose the defect, inspect the caller's aggregate result.
+
 ## Expected Results
 
 The healthy run reports the caller `proved` only when both exact harness
@@ -81,4 +89,8 @@ marginal. The wrong-body raw report shows a failed contract harness and a
 successful caller harness before aggregation. The selected-caller run,
 cross-invocation substitution, generated-contract mutation and each malformed
 report mutation withhold caller proof credit; the stale substitution is tested
-inside an otherwise complete paired run, not a caller-only run.
+inside an otherwise complete paired run, not a caller-only run. The alias and
+unwind controls preserve the same call-site and scope. Preparation generates
+no substitute for a known missing proof obligation or cyclic receipt, and
+invalid completed proof records withhold caller proof credit
+(FR-196-AC-14).

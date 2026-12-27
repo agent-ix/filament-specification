@@ -116,9 +116,13 @@ state-constraint semantics: `self` ranges over every object of the constraint's
 context type in that pre-state, and it holds only if it is defined and true for
 every such object; for a context without a population, `self` is the root
 object. In an invariant item, apply it separately to every operation's own
-pre-state; operation calls remain independent and share no state. A true
-constraint admits the pair, while a false one excludes it. The constraint is
-not evaluated on post-states and is never an operation postcondition.
+pre-state; operation calls remain independent and share no state. An earlier
+false observation in the population SHALL NOT hide an undefined observation
+at another object. Apply the ordinary expression evaluation rules within
+each observation. Once all observations are defined, the constraint admits
+the pair if every observation is true and otherwise excludes it. It is
+evaluated only on the preservation pre-state, apart from the independent
+initialization, post-state and other item obligations.
 
 If the selected constraint is undefined for any candidate `(s, a)` and any
 object in that context population—or for the root object when the context has
@@ -295,6 +299,17 @@ valuation cannot authorize that call, even when every individual argument
 value remains covered and the function declaration and signature match.
 Different call sites to one declaration are joined independently.
 
+[ADR-005](../../decisions/ADR-005-kani-generation-ownership.md) §4 requires
+the callee proof to cover total execution over those joint valuations. It
+SHALL establish termination, representation, checked outcomes and effects,
+including all reachable dependencies and the applicable unwind obligations.
+The replacement SHALL preserve every off-frame observation and alias and
+constrain only the authorized result and write locations. A proof that leaves
+termination, unwinding or alias effects open cannot authorize a replacement.
+Resolve nested replacement dependencies without cycles. Missing coverage at
+preparation uses the original body under the ordinary verification rules, or
+the applicable typed refusal when the body cannot be checked.
+
 The run evidence SHALL identify the exact invocation and bind both harness
 result records, each exact generated-contract artifact identity, each call site
 and the checked joint-coverage relation above. A proof from an earlier or
@@ -335,6 +350,7 @@ caller-supplied assumption may authorize a call abstraction.
 | FR-196-AC-11 | The deposit postcondition restrictions admit exactly 15 pairs. The generated fixture uses the named public Exact functions for clause addition and ordering. A missing, extra or wrong restriction on any member prevents proof credit. Admission covers contribute zero successful goal checks. An otherwise clean cover-only report or unsatisfied required cover settles vacuity. A failed goal or reached evaluation stop retains its FR-331 settlement even with zero successful goal checks, and a missing required summary is a tool defect. | Test |
 | FR-196-AC-12 | A candidate caller and each exact `proof_for_contract` obligation run in one complete Kani invocation. After all report entries are available, the provider reports the caller `proved` only when each expected caller and contract entry appears once and succeeds, and binds both result records to the exact package/source lock, declaration, contract occurrence and generated-contract artifact identity, caller/call-site, ordered signature, generated identities, and Rust target. For each call site, non-vacuous contract-proof premises cover the complete joint set of caller-reachable receiver, argument and relevant pre-call-state valuations after the `requires` assertion is checked, not just each argument's separate marginal values. An absent, failed, duplicated, filtered, ambiguous, trusted, artifact-mismatched or cross-invocation proof never grants caller proof credit, even if the raw caller entry says success. | Test (TC-2128) |
 | FR-196-AC-13 | The typed assumption manifest classifies each `requires` as a checked call-site assertion, not an assumption. It lists every postcondition and havoc/type-validity assumption against its exact checked contract occurrence, types and target/write-set; omission, wrong-kind classification or identity mismatch prevents caller proof credit. A reachable in-domain input that violates `requires` fails that call-site assertion rather than being filtered by an assumption. | Test (TC-2129) |
+| FR-196-AC-14 | A callee replacement preserves authorized outcomes, effect locations and aliases. Incomplete totality, an unwind obligation left open, or cyclic replacement dependencies grant no substitution credit. When detected before emission the route uses the original body or returns the applicable typed refusal; invalid evidence discovered after the run withholds caller proof credit. | Test (TC-2128) |
 
 ## Dependencies
 
