@@ -1,6 +1,6 @@
 ---
 id: FR-550
-title: "Carry native-runtime arguments and per-item results as typed canonical values"
+title: "Carry native-runtime arguments and per-item results as canonical values"
 type: FR
 relationships:
   - target: ix://agent-ix/filament-specification/US-011
@@ -15,26 +15,33 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-301
     type: depends_on
+  - target: ix://agent-ix/filament-spec-language/FR-286
+    type: depends_on
   - target: ix://agent-ix/filament-spec-language/FR-650
     type: traces_to
   - target: ix://agent-ix/filament-spec-language/FR-651
     type: traces_to
 ---
 
-# FR-550: Carry native-runtime arguments and per-item results as typed canonical values
+# FR-550: Carry native-runtime arguments and per-item results as canonical values
 
 ## Description
 
 A native runtime request (FR-323) supplies function arguments and receives
-one disposition per selected item. Every supplied argument value and every
-completed value in a disposition SHALL be the FR-181 typed canonical form of
-its declared type, for every value kind FR-181 defines. No value kind is
-excluded from a request or a result, so any function a producer can check, a
-runtime can run, whatever its parameter and result types.
+one disposition per selected item. Every supplied argument value SHALL be the
+FR-181 typed canonical form of its declared type. Every completed value SHALL
+use the run-value form required by FSL FR-286 for its declared result type.
+The argument and result representations can differ while carrying the same
+semantic value. No value kind is excluded from a request or a result, so any
+function a producer can check, a runtime can run, whatever its parameter and
+result types.
 
-One value form for arguments and results lets a completed result be supplied
-unchanged as an argument of a later request, and lets two conforming
-implementations compare their per-item results componentwise (FR-323
+FSL FR-286 and FR-650 define the result run-value forms. For a completed
+`Sequence<T>` result, the `filament-outcome/1` value uses the run-value form
+`{"sequence":[V, ...]}` and retains sequence order; each element `V` uses
+FR-650's run-value form for `T`. This is distinct from the FR-181 typed
+canonical sequence form accepted for an argument. The outcome form lets two
+conforming implementations compare per-item results componentwise (FR-323
 "Identity and validation").
 
 ## Inputs
@@ -46,7 +53,7 @@ implementations compare their per-item results componentwise (FR-323
 ## Outputs
 
 - One disposition per selected item in `results`, in `selection` order,
-  each completed value in its FR-181 typed canonical form.
+  each completed value in FSL FR-286's run-value form.
 
 ## Behavior
 
@@ -74,10 +81,11 @@ implementations compare their per-item results componentwise (FR-323
   whose element type contains a population, FR-144) refuses
   `unknown_required_feature`/`unsupported-feature` naming the parameter or
   the function, category unsupported. No other type refuses.
-- The runtime SHALL write a completed value in the FR-181 typed canonical form of
+- The runtime SHALL write a completed value in its outcome run-value form for
   the function's declared result type; a reference with its own universe,
   most-specific type and object identity (FR-204); a population-typed result
-  as the `set` of its members' references.
+  as the `set` of its members' references. A sequence uses the `sequence`
+  run-value object defined above, with each element in FR-650's run-value form.
 - The runtime SHALL settle each selected item independently against the same
   checked package: a refused, undefined, incomplete or violated item is that
   item's disposition and SHALL NOT change, skip or reorder another item's.
@@ -91,7 +99,7 @@ implementations compare their per-item results componentwise (FR-323
 
 | ID | Criteria | Verification |
 |----|----------|--------------|
-| FR-550-AC-1 | A request selecting an identity function of each FR-181 kind (integer above 2^64, Boolean, float64, rational, decimal, text, string, option, sequence, set, record, tuple, enum member, reference) with an argument in that kind's typed canonical form yields a completed disposition whose value is the same form, normalized where FR-181 normalizes (a rational `4/6` as `2/3`, a set's elements in canonical order). | Test (TC-1200) |
+| FR-550-AC-1 | A request selecting an identity function of each FR-181 kind (integer above 2^64, Boolean, float64, rational, decimal, text, string, option, sequence, set, record, tuple, enum member, reference) with an argument in that kind's typed canonical form yields a completed disposition for the same semantic value, normalized where FR-181 normalizes (a rational `4/6` as `2/3`, a set's elements in canonical order); the completed value uses its outcome run-value form. In particular, a sequence argument `{"type":"sequence","elements":[{"type":"integer","value":"3"},{"type":"integer","value":"1"}]}` is returned as `{"sequence":[{"integer":"3"},{"integer":"1"}]}`. | Test (TC-1200) |
 | FR-550-AC-2 | An argument of another kind, a record missing a field, a set with a repeated element and a sequence above its bound each refuse `invalid_runtime_input` (`wrong-value-kind`, `missing-member`, `duplicate-member`) or `cardinality_out_of_bound`, naming the parameter and the location in the value; a reference resolving to no object refuses `dangling_reference`/`absent-target-in-complete-population`; a population argument naming a supplied population binds it; a result type with no FR-181 form refuses `unknown_required_feature`/`unsupported-feature` naming the function. | Test (TC-1201) |
 | FR-550-AC-3 | A request selecting three items, the second of which refuses, yields three dispositions in selection order whose first and third equal those of the same items selected alone, and an overall category of refusal; a request with a violated item and an incomplete item has overall category incomplete. | Test (TC-1202) |
 
