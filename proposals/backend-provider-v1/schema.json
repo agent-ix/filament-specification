@@ -396,7 +396,7 @@
       "required": ["backend", "tool", "advertises"],
       "properties": {
         "backend": {"description": "FR-290: backend identity.", "$ref": "#/$defs/BackendId"},
-        "tool": {"description": "FR-331: required on every descriptor: the code that decides the backend's results, by name and version. An external tool: the executable it invokes and the version that executable reports when the descriptor is built. A pure in-process engine: the crate that implements it and that crate's version in the producer's build. Never part of the backend identity.", "$ref": "#/$defs/BackendTool"},
+        "tool": {"description": "FR-331: required on every descriptor. Linked Kani, Verus and SMT name filament-contract-codegen and its package version in the producer's build. A pure in-process engine names its implementing crate and that crate's package version in the producer's build. Other external-tool descriptors name the executable and its reported version when the descriptor is built. This member is independent of the backend identity.", "$ref": "#/$defs/BackendTool"},
         "advertises": {"description": "FR-290: advertised (kind, mode) pairs. A hello refused here for an absent or unknown kind or mode, or for missing or unknown evidence kinds, is an FR-290 registration refusal, not an FR-462 wire failure.", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "object", "required": ["kind", "mode"], "properties": {"kind": {"$ref": "#/$defs/Kind"}, "mode": {"$ref": "#/$defs/Mode"}}, "additionalProperties": false}},
         "domains": {"description": "FR-331: the ADR-014 domain kinds for which the backend accepts a finite bound. FR-290 rule: on every descriptor, a present domains that is empty, holds another kind or repeats a kind is refused; an absent domains is refused only when the descriptor advertises a bounded mode, so an unbounded-only descriptor may omit it. Either refusal is the FR-290 registration refusal invalid_capability/invalid-domains.", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["collection", "population", "integer", "recursive"]}},
         "options": {"description": "FR-331 (defined): the backend's published option defaults (FR-196 options).", "$ref": "#/$defs/StringMap"},
@@ -2414,11 +2414,12 @@
         "warnings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/Warning"}},
         "load_buffering_diagnostics": {"$ref": "#/$defs/LoadBufferingDiagnosticStream"},
         "tool": {"$ref": "#/$defs/ToolRecord"},
+        "cross_check_tool": {"description": "FR-331: the Z3 executable identity for an authenticated cross-check query that started for this linked SMT item. Live admission checks launch provenance. Persisted admission retains the identity as an observation of a readmitted first-party route.", "$ref": "#/$defs/ToolRecord", "properties": {"name": {"const": "z3"}}},
         "trust_assumption": {"const": "user_code_runs_as_written"},
         "failure_detail": {"$ref": "#/$defs/LinkedFailureDetail"}
       },
       "allOf": [
-        {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "load_buffering_diagnostics": false, "tool": false, "trust_assumption": false, "failure_detail": false}}},
+        {"if": {"properties": {"settled_by": {"const": "disposition"}}}, "then": {"properties": {"method": false, "max_depth": false, "seed": false, "witness_samples": false, "limits": false, "reached": false, "constraint": false, "warnings": false, "load_buffering_diagnostics": false, "tool": false, "cross_check_tool": false, "trust_assumption": false, "failure_detail": false}}},
         {"if": {"required": ["failure_detail"], "properties": {"failure_detail": {"properties": {"phase": {"enum": ["selection_probe", "final_probe"]}}}}}, "then": {"properties": {"tool": false, "trust_assumption": false}}},
         {"if": {"required": ["failure_detail"], "properties": {"failure_detail": {"properties": {"phase": {"enum": ["prepare", "build", "replay_prepare"]}}}}}, "then": {"properties": {"trust_assumption": false}}}
       ],

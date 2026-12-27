@@ -272,8 +272,9 @@ SHALL refuse before consumption a `cross_check` on any result other than
 disagreement that FR-349 settles `inconclusive` is the cause
 `cross-check-disagreement{tool, primary, cross_check}`, `primary` the
 primary solver's result and `cross_check` the cross-check's, both result
-values. A cross-check that did not run is FR-349's `cross-check-absent{tool}`
-warning, never a `cross_check` member.
+values. A cross-check that is unconfigured or fails admission at its probe
+gives FR-349's `cross-check-absent{tool}` warning. Loss of the executable
+after both probes passed is an inconclusive cross-check under FR-349.
 A certificate a core checker rejects settles the item `inconclusive` with
 cause `certificate-rejected{rule, at}`: `rule` the check rule that failed and
 `at` where it failed. This holds for the hybrid certificate checker
@@ -636,7 +637,7 @@ hash of the build inputs is carried; name and version identify the code.
 - A backend **fronts an external tool** when any result it gives depends on
   an executable that is not part of the producer's build: a tool binary the
   backend runs, such as an SMT solver binary, or a process provider's own
-  executable. Outside the linked Kani and Verus routes below, its `name`
+  executable. Outside the linked Kani, SMT and Verus routes below, its `name`
   is the executable the backend invokes and its `version` the version
   that executable reports. A process provider whose
   engine is its own code and that runs no other executable names its own
@@ -663,6 +664,17 @@ hash of the build inputs is carried; name and version identify the code.
   version in the producer's build, the same descriptor identity rule as
   linked Kani. Building the descriptor does not probe the selected Verus
   executable; its actual version remains run evidence.
+- The linked `smt` backend selects cvc5 and its optional Z3 cross-check from
+  the caller-named FR-561 provider-configuration document. Its descriptor
+  SHALL name `filament-contract-codegen` and its package version in the
+  producer's build, using the same linked-adapter identity rule as Kani and
+  Verus. The descriptor carries its declared `obligation_forms` and exact
+  FR-290 capability and mode pairs even when a configured solver is absent.
+  Registration does not probe either executable. After a checked item is
+  negotiated to the linked SMT backend, the adapter probes the selected cvc5
+  path under the bounded probe policy below. The same probe policy governs
+  a configured Z3 cross-check. Z3 is part of the one SMT descriptor and has
+  no candidate backend of its own.
 
 Neither linked Kani nor linked Verus reuses a result from another request.
 Each admissible supported run that reaches execution obtains a fresh tool
@@ -678,8 +690,9 @@ does not replay the implementation a second time. For external plugin and
 FSL-internal SMT routes, FSL FR-968's replay rule remains in force.
 
 The product SHALL maintain the finite list of exact versions it has tested
-for each of Kani and Verus. After routing and generation, each adapter SHALL
-probe the selected executable at its admitted entry point in a bounded
+for Kani, Verus and the linked SMT executables. After routing and any
+generation, each adapter SHALL probe the selected executable at its admitted
+entry point in a bounded
 selection probe and query the same entry point independently in a bounded
 final pre-run probe. Both observations SHALL agree exactly with each other
 and with a version in that tool's tested list before the adapter runs it.
@@ -687,24 +700,40 @@ For Verus the selection establishes the matching Rust toolchain and the
 final probe confirms the selection and its availability. Execution uses the
 admitted executable and, for Verus, the matching Rust toolchain.
 
-Either probe returning absence, an unusable executable or matching Rust
-toolchain, a probe error, an unlisted version or exhaustion of its own probe limit settles the
-FR-290 result `unsupported` with `unsupported_projection`/
-`tool-unavailable` and leaves the disposition `supported`.
+For linked Kani, Verus and primary cvc5, either probe returning absence,
+an unusable executable or matching Rust toolchain, a probe error, an unlisted
+version or exhaustion of its own probe limit settles the FR-290 result
+`unsupported` with `unsupported_projection`/`tool-unavailable` and leaves
+the disposition `supported`.
 If the two observed versions differ, the adapter SHALL settle that same
 result and include `expected_version` from the selection probe and
 `observed_version` from the final probe in the diagnostic's detail,
 alongside the kind and backend. A version outside the product's tested
 list is reported as `observed_version` when the adapter stops on that
-observation. Loss of the tool after the passing final
-probe settles `failed` with the same code and cause. Caller cancellation
-and exhaustion of the caller's original deadline retain their FR-331
-cancellation causes at either probe or during verification. Every result
-from an executed Kani or Verus run records the actual tool version in its
-accounting `tool.version`. The Verus proof basis also records that version
-and the effective proof options. The linked descriptors keep their build
-versions. If no execution runs, no accounting member claims an executed
-tool version.
+observation. Loss of a primary tool after both probes pass settles `failed`
+with the same code and cause. For optional Z3, probe absence, failure, probe
+limit exhaustion, or an unlisted or changing version gives the FR-349
+absent-cross-check warning and permits cvc5 settlement. If Z3 is lost after
+both probes pass, classify the attempted cross-check as `inconclusive` and
+apply the FR-349 table to any settled cvc5 result.
+
+For Kani and Verus, caller cancellation and exhaustion of the caller's
+original deadline retain their FR-331 cancellation causes at either probe
+or during verification. For linked SMT, a shared stop takes precedence at
+either probe and during execution, including while checking Z3. A tripped
+caller cancellation handle, including the caller's frontend deadline, gives
+`incomplete` with `cancelled{source}`. Otherwise a backend wall-clock expiry
+or an overrun of the request's `deadline_ms` gives `incomplete` with
+`timed-out`. A tool's own probe limit exhaustion follows the per-tool rules
+above.
+
+Every result from an executed Kani, Verus or primary cvc5 run records the
+actual primary tool version in its accounting `tool.version`. For linked SMT,
+`cross_check_tool` records the alternate execution as specified under
+"Artifacts, counterexamples and accounting". The Verus proof
+basis also records that version and the effective proof options. The linked
+descriptors keep their build versions. Before execution starts, accounting
+omits the execution version.
 
 The schema refuses a descriptor without `tool` at every stage, and a
 registry snapshot carries each descriptor exactly as its provider gave it,
@@ -714,7 +743,7 @@ When a descriptor names an external executable, its provider SHALL obtain
 `tool.version` by querying that executable each time it builds the
 descriptor. A pure in-process engine takes `version` from the producer's
 build. The producer builds the registry anew at each invocation. For a
-descriptor naming an executable outside the Kani and Verus rules above,
+descriptor naming an executable outside the linked Kani, Verus and SMT rules above,
 the FR-290 tool probe after routing and before each run SHALL read that
 executable's version. If it differs from
 the descriptor's `tool.version`, the probe fails and the item settles
@@ -1637,6 +1666,30 @@ witness.
   `memory.load-buffering-shape{load, store}` under FR-439 (each member a
   transition identity), and `cross-check-absent{tool}` for FR-349's absent cross-check) and the FR-196
   `tool` record (name, version, target, solver, bounds, options).
+- For a linked SMT result, accounting SHALL carry `cross_check_tool` with
+  the checked executable identity in the existing closed `ToolRecord`
+  shape with `name` equal to `z3` when an authenticated alternate query for
+  that item actually started after version validation. This includes
+  disagreement or a stop after the alternate query started, including the
+  shared caller interruption under "Backend tool". Omit it when Z3 is unconfigured,
+  its probe is refused, or its query never starts. The primary cvc5 identity
+  uses `tool` when its own execution starts. The tools have independent
+  launch conditions. `cross_check_tool` identifies execution and carries
+  no verdict. FR-349's result `cross_check` retains its existing shape and
+  applicability.
+- On live admission, a supplied `cross_check_tool` SHALL match the admitted
+  first-party linked SMT origin and the host's authenticated evidence for
+  this item's query, including its actual start after version validation
+  and the checked identity. When reading a saved FSL FR-621 outcome, the
+  reader SHALL check the closed `ToolRecord` shape and the first-party
+  linked SMT route freshly readmitted and selected for that item. The
+  saved identity is an observation only. It establishes neither launch
+  authority nor any proof or verdict. The saved reader requires neither
+  a separate execution receipt nor a fresh solver query and SHALL admit
+  existing records that omit the member. For either reader, refuse the
+  member as `invalid_result` / `invalid-value` at
+  `/accounting/<i>/cross_check_tool` on a contextual mismatch. A process
+  provider with the same backend label cannot supply the member.
 - An `unsupported` or `invalid-request` disposition carries its FR-272
   `diagnostic`; the warning an unsupported disposition shows is that
   diagnostic.
@@ -2121,6 +2174,10 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-98 | A linked Kani bound-code invariant request admits an optional exact checked state-constraint occurrence for preservation only; its initial-state obligation remains unconditional. Its proved and certification-withheld forms preserve that occurrence as one distinct state-constraint scope entry in JSON and display it as a pre-state condition for preservation in text. With no selection the scope omits the entry. The schema refuses malformed selector and entry shapes, duplicate constraint entries and constraint scope on entries outside Kani `operation-contract`; the reader also refuses a claim form other than invariant. The reader refuses a missing, extra or wrong occurrence in scope and a selector whose route, claim form, clause kind, execution point or checked binding fails admission. | Test (TC-431 BP-91, BP-92; TC-218) |
 | FR-331-AC-99 | Admitting the same evaluation-stop, unwind, bound-site or replay record under its linked origin succeeds, while placing it on an inapplicable item or a same-label process origin refuses at the offending cause or member. With zero successful goal checks, an attributable failed goal proceeds to replay, a reached evaluation stop keeps its exact typed payload and checked location, and an otherwise clean cover-only report settles vacuity. In a two-operation fold a later reproduced violation or decisive stop settles the item despite earlier vacuity. The evaluation stop remains distinct from process exhaustion and undefinedness. | Test |
 | FR-331-AC-100 | Linked operation replay uses a canonical body with a separate transcript artifact. Attempted native calls retain replay trust on refutation, parity and non-return. A same-label process origin refuses the trust member on identical result bytes. Proof, no-call replay and pre-call refusal omit trust. A source capture refusal preserves its pre-call phase and variant with no witness, and an exited-without-record variant retains its available exit code. Tool accounting appears only after proof launch. Settling dispositions carry neither generated artifacts nor result-only accounting. | Test |
+| FR-331-AC-101 | When caller configuration selects linked SMT, its single descriptor has backend ID `smt` and descriptor `tool.name` `filament-contract-codegen` with the producer's package version in `tool.version`. It retains the exact FR-290 capability and mode pairs and declared `obligation_forms` when the configured cvc5 path is absent. Neither executable supplies the linked descriptor's `tool.name`. Z3 is part of the linked SMT provider and has no candidate descriptor. | Test (TC-266) |
+| FR-331-AC-102 | An admitted cvc5 item preserves its `supported` disposition. Absence, a failed or exhausted probe, an unlisted version or changed version observations settle `unsupported` with `tool-unavailable`. Unlisted and mismatched observations retain the applicable version details. Loss after both probes pass settles `failed` with `tool-unavailable`. Probe observations and prelaunch loss omit accounting execution version. An executed primary run records its actual version. | Test (TC-266) |
+| FR-331-AC-103 | A missing, unlisted, changing or failed optional Z3 probe permits cvc5 settlement and emits the FR-349 absent-cross-check warning. Z3 loss after both probes pass is an inconclusive cross-check and follows the FR-349 table. During a probe or query of either solver, caller cancellation or a caller frontend deadline settles `incomplete` with `cancelled{source}`. A backend wall-clock expiry or enforced `deadline_ms` overrun without caller cancellation settles `incomplete` with `timed-out`. | Test (TC-266) |
+| FR-331-AC-104 | A linked SMT item records cvc5 in `accounting.tool` after primary launch. Its authenticated Z3 query records `accounting.cross_check_tool` after validated launch, including disagreement or caller interruption after start. Alternate accounting is independent of primary launch. The producer omits the alternate member for absent configuration, failed probe admission or a query that never starts. The closed `ToolRecord` requires `name` `z3` and refuses malformed or extra fields, including a verdict. Live admission refuses a different item or attempt and probe-only or prelaunch evidence. A saved record retains the checked-shape identity as an observation only after fresh first-party linked SMT route admission, without a separate launch receipt. It also admits old omission. Both readers refuse a process origin even with backend label `smt`. | Test |
 
 ## Dependencies
 
