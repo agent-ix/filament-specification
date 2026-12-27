@@ -35,7 +35,7 @@ FSL owns the checked subject, its meaning and settlement. Contract IR exposes ty
 
 Take the checked occurrence, its full admitted environment and the requested extent as inputs. Construct one ordered proof program. A Rust claim quantifies over **all concrete inputs in the binding relation**, even when several have the same image. A model claim quantifies over the checked model. No implication from one to the other is built into a renderer. Only the correspondence rule in §7 can transfer a guarantee. No implementation results are claimed here.
 
-Source key for citations throughout, all paths relative to the indicated origin/main tree. S = filament-specification 1f7bcbd8, I = filament-contract-ir 94719a796, C = filament-contract-codegen 5d33b893, F = filament-spec-language f7dc709109, X = filament-exact 26277ba, D = filament-driver d9b58868. Catalog = filament-verification-contracts 29389d63, contracts/checked-operation-catalog-v1.json, pinned by I Cargo.toml and read by I crates/filament-contract-model/src/checked_package/v2/operation_catalog.rs. V2 below abbreviates that I source directory. S requirements use their unique FR numbers. Read S spec/functional/ir-proof FR-838 (meaning and limits), FR-839 (product), FR-485 (occurrences), FR-196/350 (code), FR-353 (relation), FR-488 (transfer) together. FR-838 wins for meaning.
+Source key for citations throughout, all paths relative to the indicated origin/main tree. S = filament-specification 1f7bcbd8, I = filament-contract-ir 94719a796, C = filament-contract-codegen 5d33b893, F = filament-spec-language f7dc709109, X = filament-exact 26277ba, D = filament-driver d9b58868. Catalog = filament-verification-contracts 29389d63, contracts/checked-operation-catalog-v1.json, pinned by I Cargo.toml and read by I crates/filament-contract-model/src/checked_package/v2/operation_catalog.rs. V2 below abbreviates that I source directory. S requirements use their unique FR numbers. Read S spec/functional/ir-proof FR-838 (meaning and limits), FR-839 (product), FR-485 (occurrences), FR-196/350 (code), FR-353 (relation), FR-488 (transfer) together. FR-838 wins for meaning. Evaluation nodes use filament-eval 9b908674bed2d6d76dbbea038951f554a1c40b32 pinned by F Cargo.lock.
 
 **Decision procedure.** FSL admits the request, solves capability and occurrence identity before specializing a term. Preserve an explicit provider or return its precise disposition. In automatic selection choose checked Lean export/import for a model theorem, Kani for finite executable coverage including trace search, Verus for universal Rust obligations, loops without finite completeness bounds, unbounded structures and arithmetic for which the matching Kani row lacks evidence or exceeds measured limits. For fractions, floats, wide division and mathematical integers check actual law and domain containment before selecting. If both code proofs qualify, prefer exhaustive Kani for finite jobs within its measured envelope, Verus otherwise. An unmeasured finite encoding can run under containment. Keep rejected candidates and reasons. Compare providers through distinct request indices selecting one backend each. Within an item all checks share one budget. No relabeling of a failed attempt, solver substitution on timeout, or theorem about a different domain. An explicitly restricted search gets its own stated scope. A successful search inside a universal request cannot discharge it.
 
@@ -45,8 +45,8 @@ FR-838's K/V/L are methods for the corresponding subjects. A model-only theorem 
 
 Keep dependency arrows acyclic. C crates/core/Cargo.toml already depends on F. Put the pure shared representation and lowering in a leaf **F fsl-proof-ir** depending only on I model, X, canonical and the catalog. C core re-exports those exact types and owns physical Rust planning and qualification. This moves the proposed Shape definition below both consumers so F export needs no C dependency. F package-read supplies a sealed projection through the leaf's typed input records. A projection carries checked borrows and validated indexes, never a second graph. Semantic callbacks needing F eval are supplied by F above the leaf. No runtime plugins can introduce new meanings.
 
-```rust
-// Structural sketches throughout omit imports, generated field lists and diagnostic plumbing.
+```text
+// Interface notation. IDs are indices in the sealed owner arena. References borrow the input closure.
 enum Extent { Finite { lo: Integer, hi: Integer }, Mathematical }
 enum Shape {
     Bool, Scalar(ScalarLaw), Tag(DeclId), Product(Box<[Field]>),
@@ -69,18 +69,80 @@ trait Emit {
     type Out;
     fn emit(&mut self, checked: &Program, plan: &Material) -> Result<Self::Out, Diagnostic>;
 }
+enum RuleKind { Value, Definedness, Precondition, Postcondition, Frame,
+    Initial, Preserved, Constraint, Function, Temporal, Fairness, Graph,
+    TwoRun, StepRelation, Timing, Protocol, Refinement }
+enum ScalarLaw { Integral(Extent), Fraction(DomainId), Decimal(DomainId),
+    IEEE(Width), Quantity(UnitId,Id,DomainId), Unicode(Profile), Octet,
+    Uuid, Timestamp, ClockReference, JsonAtom }
+enum Law { Builtin(Operator,Profile), Catalog(OperationId,Signature,Profile),
+    Declaration(Occ,Instantiation), Equality(Id), Transport(Id,Id) }
+struct ProofJob<'a> { selected: &'a Selected, kind: RuleKind,
+    witnesses: &'a [TypeWitness], bounds: &'a Bounds }
+struct Resolved<'a> { item: DefId, module: DefId, args: Instantiation,
+    abi: &'a Signature, frame: &'a FrameBinding, adapter: Digest, closure: Digest }
+struct Program { shapes: [Shape], sites: [Site], laws: [Law], blocks: [Block],
+    entry: BlockId, kind: RuleKind, calls: [Occ], dependencies: [Receipt],
+    products: [Product], bounds: Bounds }
+struct Block { params: [(Slot,Id)], body: [Instruction], exit: Instruction }
+struct Instruction { op: Op, inputs: [Slot], outputs: [(Slot,Id)],
+    children: [(BlockId,[Slot])], site: SiteId, origin: Occ }
+enum Op { Const(ValueId), Read, Construct(Id), Select(FieldId), Apply(LawId),
+    Branch, Switch([Tag]), Iterate(BoundId), Call(CallId), Observe(Phase),
+    Require, Cover, Assert(GoalId), Return, RunProduct(ProductId) }
+struct Material { backend: BackendId, program: ProgramId, encodings: [Encoding],
+    layout: [Representation], unwind: [Bound], lemmas: [Receipt], seal: Digest }
+struct Product { lanes: [Lane], initial: BlockId, choices: [BlockId],
+    captures: [Slot], monitor: BlockId, closure: BlockId, goals: [BlockId], k: Bound }
+struct Lane { state: Slot, image: Slot, history: Slot, environment: Slot,
+    cursor: Slot, operations: [CallId] }
 ```
 
 * F fsl-package-read/src/proof.rs owns ProofJob<'a> borrowing private Selected {package closure, original requirement or generated origin, claim, obligation, occurrence, target, required members, links, settings}. Target projects Value, Definedness, Post, Frame, Invariant and **all** remaining §6 kinds from the checked subject. A generated initial row has ordinal 0, step i has i+1. No synthetic requirement, detached public constructor or new job ID. Resolve aliases to declarations but retain paths, import instance, source maps, argument positions including names, checked leaves and modes. Reject a link swapped between packages before code generation. I V2/typed_terms.rs:42–108, 735–869, 2386 onward and C core/src/core/ir/original_encoding.rs define the retained material. Extend I projections where identity is currently text-only.
+
+* Retain original typed StageLimits and dependency packages at F admission. Authenticate before operand projection. Use public F typed access, no C reconstruction. Borrow F's packed observation interface (fsl-eval/src/simulation/model/packed.rs:17–46 describes scalar packing and canonical fallback). Make key-based access work through either underlying storage. Resolve local protocol target before imports. Check missing local despite matching dependency, wrong tag, unequal type, changed target/package and exact original locus. User hints are checked ghost annotations attached to the resolved Rust loop or function in the captured crate. Reject proof-only body switches.
 * F fsl-proof-ir/src/{shape,visit,law,term,rule,product}.rs interns Shape nodes by resolved declaration plus instantiation, retains positional constraints separately, builds a typed block graph with parameters and single assignments. Program includes shapes, sites, expression blocks, premises, cover points, invocation slots, effect comparisons, goals, evidence dependencies and bounds. Instruction set = Const, Read, Construct, Select, Apply(LawId), Branch, Switch, Iterate, Call, Observe, Require, Cover, Assert, Return. Regions carry ordered child blocks, binder slots and exit status. Type-check join arities, dominance, effect ordering, phase availability, completeness of alternatives and size arithmetic before sealing. Product is a loop region of this program.
 * One exhaustive ValueType → Shape match, one Shape → ordered enter/field/arm/element/key/exit walk, one CheckedTerm match, one closed catalog Law match, one RuleKind match, one instruction match per syntax emitter. Derive closed Law names from the pinned published catalog at Rust build time, require bijection with the semantic table in §5. A new type mapping to existing shapes needs one projection arm. A new primitive requires a walk case and compiler-enforced semantic coverage. No wildcard, string fallback or family recognizer. Walk events drive validate/draw, build, view, encode/decode, and comparison/key operations. Emitters print typed operations and proof obligations, never inspect source types to derive domains. Diagnostics carry original and innermost loci.
+
+RuleKind order is R01–17. Lower CheckedNodeKind::Claim by ClaimForm. ValueValidity → 01, OperationContract → selected State clause (pre 03, post 04, frame 05, invariant 06 and 07, constraint 08) or Function 09. Emit demanded definedness 02 before each consumer. VerificationClaim follows its checked target, Temporal → 10 plus 11 per fairness clause, Protocol → 16, Correspondence simulation → 17. StateGraph → 12, Hyperproperty → 13, StepRelation → 14. Schedulability produces 15 only for checked timing obligations. Retain the originating request kind separately.
+
+AnalysisClaim, SynthesisRequest, ProbabilisticClaim, general schedulability, Hybrid, TimedModel and Probabilistic go to their own analysis readers. Only extracted timing members enter R15. Extension without a checked law and non-proof requests yield unsupported-requested-capability here. ScalarType, CompositeType, BoundedDomain, Value, Expression, Model and Relation provide types or operands, never implicit targets. Reject inconsistent claim/target links before dispatch.
 * C crates/rule-function/src/{lib,prepare,relation}.rs retains resolve, resolve_in_crate and preservation, C user-source owns immutable inputs. C core/src/core/{layout,agreement}.rs selects representations from §3 and §10. Move neutral C kani-gen/src/kani/generate/checked_rule.rs logic to prepare. Replace that directory's record.rs, enum_scalar.rs, float_scalar.rs, scalar.rs and scalar/, collection.rs and collection/, graph.rs, clause/{value,union,division}.rs, lower/{bounded_kani_profile,finite_reference_graphs}.rs, shadow.rs and shadow/, render/{shadow,collection_operation}.rs and render/collection_operation/ with the shared walk and instruction printer. Retain clause/link, invariant, preservation, constrained and frame source joins only as checked inputs. Retire proof_table and agreement duplicates in favor of the row registry. Move corpus and shadow mutation oracles to tests. Replace C verus-gen/src/lower.rs Rule/Projection and lib.rs one-field dispatcher, narrow target.rs splice and family refusals. F fsl-export/src/lower.rs Kind and kind_of cease to select Lean semantics, lower/lean.rs prints the shared graph. Preserve unrelated TLA behavior.
+
+Retire C crates/oracle/src/oracle/function/kani_harness.rs and kani_harness/inputs.rs. They run generated subjects, with no production call credit. Move their controls to Program and the single adapter. Delete crates/replay/src/replay/composite_shadow_route.rs after moving its parity mutations to §9.
 * D src/{drive,provider,registry,execute,handoff,outcome,limits}.rs coordinates §9. Remove scalar substitution in drive/generate_callback.rs and standalone terminal/replay decisions in frame_replay.rs. C routed, kani-run, verus-run, function-runner and replay retain adapters, version checks, bounded parsers and execution helpers. F fsl-replay-base/src/proof_result.rs:148 and F replay own the extended basis and single result reader. I crates/process-runner/src/{proof,memory,launch,scope_gate,managed}.rs owns containment. Retire work counters and charges throughout these proof paths. Keep size, storage, output, search, solver, deadline and cancellation limits.
 
 ### 3. Value algebra and physical realization
 
 Each row specifies the K draw and decode, the V ghost view and the L model type. Generate the inverse Rust construction from the same field list and binding (§4). V requires valid inputs and proves view validity at exits. L quantifies over values satisfying the same predicate, using a subtype or an explicit hypothesis. Structural predicates are definitions expanded by induction, never unproved axioms. K takes independent fixed-width words in site order, guards **input membership only**, and uses checked operations on active slots. A finite interval uses an unsigned offset with ceil(log2(cardinality)) bits, singleton constant, reject spare offsets, wide intervals use little-endian limbs. Counts and offsets are computed in mathematical integers before conversion to target widths. Spare bits and inactive slots have a unique zero encoding, never interpreted as active data. Record every choice including identities, alias pattern and nondeterministic outcomes.
 
+Intern by declaration, instantiation and profile. Allocate a forward ID before filling recursive edges. S26 is the traversal policy, never a second representation. The complete ValueType match follows. Size comes from the checked domain or the explicit proof scope. Mathematical sizes require induction outside finite searches.
+
+|ValueType|Shape constructor and retained parameter|
+|---|---|
+|Boolean|Bool|
+|Integer|Scalar(Integral(Mathematical))|
+|Int|Scalar(Integral(Finite(lo,hi)))|
+|Rational|Scalar(Fraction(domain))|
+|Decimal|Scalar(Decimal(scale,rounding,loss domain))|
+|Float|Scalar(IEEE(width))|
+|Quantity|Scalar(Quantity(unit,rational ID,full domain))|
+|CarriedQuantity|Scalar(Quantity(unit,carrier ID,carrier domain))|
+|BoundedQuantity|Scalar(Quantity(unit,carrier ID,intersection with limits))|
+|Text|Seq(Unicode(profile),checked size,Sequence)|
+|String|Seq(Unicode(raw),mathematical,Sequence)|
+|Bytes|Seq(Octet,mathematical,Sequence)|
+|JsonObject|Sum(null,Bool,JsonAtom number,String,Seq(self),Map(String,self))|
+|ClockReference|Scalar(ClockReference)|
+|Uuid|Scalar(Uuid)|
+|Timestamp|Scalar(Timestamp)|
+|Enum|Tag(declaration)|
+|Option|Sum(None,Some(child))|
+|Composite|Product(record fields or tuple positions) or Sum(union arms) by resolved node|
+|Collection|Seq(child,size,Sequence/Set/Bag/OrderedSet by declaration)|
+|Map|Map(key,value,size)|
+|Reference|Ref(resolved population key)|
+|Population|Population(object,capacity from bound,original key)|
 |S|FSL and representation law including validity|Kani finite material|Verus view and proof|Lean data and proof|
 |---|---|---|---|---|
 |01|Boolean, true or false|bool|bool, split|Bool, cases|
@@ -122,14 +184,48 @@ X src/value.rs:619 has 23 ValueType arms. Composite(NodeKey) resolves to S16–1
 
 1. F reads the authored abstraction once (S FR-353, FR-450, FR-307). Extend its checked rows with constructor, accessor, conversion law, result variants, effect inventory, concrete generic instantiation and executor identity where necessary. There is no side file with competing meanings. Only authorized identity mappings are implicit. For example cents c denotes c/100 with integral inverse and range check, a text field names normalization and encoding, a collection names order/duplicates, a quantity names unit and carrier. Refuse an ambiguous or missing view at the exact imported declaration, parameter, member and phase. Missing element → invalid_model_binding/unpreserved-model-meaning or missing_declaration with owning model as appropriate, reachable from the public route.
 2. D resolves the request-relative Cargo.toml, one library, target, lock and features. Capture the complete module and dependency closure, generated files, expansion inputs, compiler/tool versions, target pointer width, cfg, overflow/panic policy and source maps by content before preparing. Confine build scripts, proc macros and tools, no ambient reads/network, pin tool binaries and copied inputs. Resolve using compiler item identity, trait selection and normalized substitutions in that snapshot. Record module, imports/re-exports, method receiver, trait impl, lifetimes, type/const arguments, ABI, ordered named arguments, return/error and mutability. No matching by last name, guessed overload or live reread. Require a finite instantiation list or a genuine V generic proof for all type parameters under verified trait laws. Verify cfg, derives and macro expansion equivalence at resolved executable-body level including dependencies. A changed body changes the evidence key. Reject divergent proof cfg, unverifiable expansion and replacement implementation before running.
-3. Construct legal owned backing storage. &T, &mut T and Box<T> view T. Enumerate admitted shared alias partitions, enforce exclusive borrows and lifetime constraints, snapshot by value before mutation, project borrowed returns before owners drop. Rc, Arc and raw pointer views lack FR-353 binding. Use declared constructors and getters for private fields or an authorized in-module child adapter compiled into the snapshot with identical production definitions. No privacy bypass through layout casts. Prove constructor totality on the domain and coverage of hidden states, or draw hidden fields through that adapter and check representation. Include auxiliary caches in coverage. Code that branches on an omitted cache requires an equivalence proof. Stable keys come from declared fields.
-4. K links a generated harness to that crate. V injects requires/ensures into the resolved declaration and invariants into the resolved loop, retains executable tokens and checks erasure against the selected body and transitive callees. Verify reached dependencies or import exact already proved contracts. Never use an external_body of the function as proof. Hints identify original loop/call spans, add only proved lemmas, invariants, triggers and decreasing measures. Reject assume, admit, substituted signatures, extra requires or weakened ensures. Check initialization, preservation, exit, overflow, indexing, unwind and termination, including early returns and breaks.
+
+3. Construct legal owned backing storage. &T, &mut T and Box<T> view T. Enumerate admitted shared alias partitions, enforce exclusive borrows and lifetime constraints, snapshot by value before mutation, project borrowed returns before owners drop. Rc, Arc and raw pointer views lack FR-353 binding. Use the same adapter for both tools. After expansion append a uniquely named child module to the defining module of each accessed private item in the captured compilation unit. Call declared constructors and getters there, otherwise use checked direct fields. Generate crate-visible forwarding functions and a single root harness. Reject collisions and dependencies whose defining modules cannot be instrumented. No privacy bypass through layout casts. Prove constructor totality on the domain and coverage of hidden states, or draw hidden fields through that adapter and check representation. Include auxiliary caches in coverage. Code that branches on an omitted cache requires an equivalence proof. Stable keys come from declared fields.
+
+4. K selects that root harness in the instrumented crate. V injects requires/ensures into the resolved declaration and invariants into the resolved loop, retains executable tokens and checks erasure against the selected body and transitive callees. Verify reached dependencies or import exact already proved contracts. Never use an external_body of the function as proof. Hints identify original loop/call spans, add only proved lemmas, invariants, triggers and decreasing measures. Reject assume, admit, substituted signatures, extra requires or weakened ensures. Check initialization, preservation, exit, overflow, indexing, unwind and termination, including early returns and breaks.
+
 5. Snapshot Entry once per call. Observe Current at each selected read and Result on return. Assert result and mutated representation for every Ok, Err, None, Some and unit outcome before any goal. Map declared errors to their checked branches. An unmapped outcome cannot disappear behind an assumption. Panic/abort, UB, divergence and no-output are distinct. A reproducible panic violates an explicit totality/safety goal. Otherwise record the failed safety obligation and inconclusive rule outcome. Never manufacture a post-state for an abort. Preserve required success covers independently.
+
 6. Include reachable globals, heap identities, I/O, clocks, randomness, synchronization and destructor effects in the relation. Use actual production interfaces with explicit input event streams, logged writes and independently reset environments. Quantify schedules and nondeterministic results, prove the environment abstraction covers them. For async pin the real returned task, drive poll with the declared waker, record wake order, Pending, Ready and cancellation/drop. Require a complete poll/schedule bound for finite completion, or prove a verified state-machine refinement plus progress. Bound exhaustion leaves completion inconclusive. Without controllable effects or faithful executor binding report the missing binding or backend meaning, retaining model proof only. Never silently serialize concurrency. See X4 and X5 in §10.
-7. For contract replacement, derive the exact ordered proof_for_contract census from checked call sites. Verify the callee body once at identical or wider domain, representation, dependencies, frame, outcomes and termination. Prove caller implies requires. Havoc only allowed output/write locations with independent choices constrained by proved guarantees, preserve everything else including aliases. Require totality so the surrogate cannot eliminate transitions. Reject cycles in reuse, duplicate, missing, extra or reordered receipts, stale body or incompatible versions. Inline otherwise, using decreasing recursion for a recursive SCC. A spurious abstract failure needs concrete replay.
+
+7.
+
+For contract replacement, derive the exact ordered proof_for_contract census from checked call sites. Verify the callee body once at identical or wider domain, representation, dependencies, frame, outcomes and termination. Prove caller implies requires. Havoc only allowed output/write locations with independent choices constrained by proved guarantees, preserve everything else including aliases. Require totality so the surrogate cannot eliminate transitions. Reject cycles in reuse, duplicate, missing, extra or reordered receipts, stale body or incompatible versions. Inline otherwise, using decreasing recursion for a recursive SCC. A spurious abstract failure needs concrete replay.
+
+For ordinary Rust, collect the reachable monomorphized call graph after cfg and derive expansion, including drop glue. Mark unreachable items external and wrap supported reached definitions in verification mode with generated contracts. Recheck erased tokens and resolved calls. Verify expanded derives and third-party bodies identically or require matching sealed receipts. The initial trusted library list is empty. Admit primitive language arithmetic, branching, borrowing and indexing under the pinned verifier semantics. Any library call including a vstd external specification requires its own approved proof receipt. Untranslated unsafe code, unresolved dispatch or missing receipts leave the universal claim uncovered. Unhinted loops lacking an inferred checked invariant and decreases proof are inconclusive.
+
+The model declares balance and audit and outcome tags success and short. The checked debit row stores outcomes [{path:["Err","Short"],tag:"short"},{path:["Ok"],tag:"success"}], effects ["balance"] and receiver "self".
+
+```fsl
+abstraction WalletView using M {
+  type M::Wallet to "Wallet" construct "Wallet::new"(balance,audit) {
+    balance to get "Wallet::cents";
+    audit to get "Wallet::audit";
+  };
+  operation M::Wallet::debit to "Wallet::debit" receiver "self"
+    (amount to "a") cases { "Ok" as success; "Err::Short" as short; } effects (balance);
+  operation M::Wallet::deposit to "Wallet::deposit" receiver "self"
+    (amount to "a") effects (balance);
+}
+```
 
 ```rust
-// Generated beside the original Wallet impl. Both tools resolve Wallet::debit.
+struct Wallet { balance:u32, log:u8 }
+struct Short;
+impl Wallet {
+ fn new(balance:u32,log:u8)->Self{ Self{balance,log} }
+ fn cents(&self)->u32{self.balance}
+ fn audit(&self)->u8{self.log}
+ fn debit(&mut self,a:u32)->Result<(),Short>{
+    if self.balance<a{return Err(Short)}
+    self.balance-=a; Ok(())
+ }
+}
 fn observe(w: &Wallet) -> (u32, u8) { (w.cents(), w.audit()) }
 #[kani::proof]
 #[kani::unwind(6)]
@@ -191,6 +287,8 @@ Row numbers below are inclusive and index §5.3. A recipe is parameterized by th
 **G 168–175,197.** deref resolves exact snapshot/key. navigate follows checked relationship role and multiplicity in reference-key order. reaches follows relationship ends, reaches_field follows declared single, optional or sequence edges. Breadth-first in discovery order, start discovered but no zero-length success. Check snapshot and dangling target and test equality before suppressing repeat expansion (S FR-043). lookup tests the named population for the conforming reference, returning Some/None for Empty or the reference on hit and AbsentKey undefined/refused as selected on miss (F evaluate.rs:6580–6622). all_instances forms live conformance set. history reads the mapped history slot. dispatch_call resolves dynamic declaration then invokes the checked operation with ordered arguments. function.call enters checked function environment with call-site premises and recursion measure. K bounded FIFO and live/seen masks, inline or §4 proved summary. V visited/frontier invariant, decreases unexpanded identities and remaining edges, callee contract. L finite-key list traversal and path-length induction or recursive functions with decreasing measure. Search cap exhaustion is a stop.
 
 **P 176–196,198.** temporal.clause binds profile, subject, captures, scope and formula. holds evaluates its predicate at the selected point, aggregate uses §7 windows, true/false are constants, not/and/or/implies apply the profile truth algebra retaining unresolved obligations. eventually, always, once, historically, until, release, since, triggered and fair have §7 equations. protocol.control executes checked role control, state.transition forms the checked successor relation, claim.clause selects its original obligation, state.clause binds the aggregate, object and Boolean body as Invariant, Constraint, Precondition or Postcondition. These wrappers bind ordered sites without eager evaluation of guarded subtrees. K bounded product, V only the corresponding inductive step or local clause, L step predicates and quantified behaviours (§§6–8).
+
+P dispatch by catalog ordinal. 176 seals profile and root. 177 samples the demanded Boolean, 178 uses §7 window state, 179–180 are constants, 181–184 negate or combine child truth and definedness with checked demand. 185–188 fold existential, universal, backward existential and backward universal over eligible offsets. 189 requires a right witness and left at all earlier positions, 191 reverses direction. 190 and 192 dualize until and since under negation. Never close an outstanding infinite suffix as false. 193 tracks enabled/taken acceptance sets. 194 reads role control and correlation, 195 advances one eligible transition, 196 selects the claim root and 198 applies the state predicate at its checked phase. K stores these registers per prefix, V proves the local update equal to the recurrence, L unfolds the same equations on finite indices or quantified histories.
 
 #### 5.3 Exact signature index
 
@@ -466,6 +564,8 @@ Define A = declared pre-state and representation, parameter domains, all applica
 
 FR-485 gives no unbound frame check against a contract which already assumes the frame. Return no-contract-level-reading for that request. R05 L needs an independent model transition. For R07 never assume implementation post/frame to filter a bad actual outcome. Keep invariant initialization and all preservation members under one item. R13–14 use the full Cartesian product, no reachability filter or shared static storage. Empty premise in any required member is inconclusive. A model hyperproperty with existential lanes needs witnesses or a strategy respecting prefix dependencies. An arbitrary second call cannot implement existential choice. K finite enumerate existential completions within each preceding assignment with completeness checks, V prove a witness function under that prefix, L use dependent quantifiers. Keep FR-397 code items universal over named executions.
 
+* S FR-196:87–156 permits state_constraint only for linked bounded K invariant preservation. Bind checked node and claim occurrence in that context without execution point. Include both in scope, source map and replay. After B evaluate for **every** context object or root. False excludes, undefined anywhere refutes definedness via InputsOnly with receiver, population, concrete args, null result/post and exact inner cause before invocation. All defined but no admitted pair is vacuous. Never restrict initialization. Require input type invariants and assert every output type invariant including mutated arguments. Apply pre-run feasibility to nonvacuity, warn only for result-independent tautologies. No generic rejection of true formulae.
+
 **Frame algorithm.** Expand CheckedFrameModification Field and Relationship plus creates, deletes and deletes_scoped against Entry and qualified owner identity. Resolve receiver, parameter key, foreign field, role and population before mutation. Compute differences over the union of old/new live keys, field presence, values and incident relationship tuples. Require every added key permitted and fresh, every removed key permitted and every required deletion gone. Compare every surviving non-authorized location by §3 including nested values, unchanged foreign instances and both ends. Validate new object shapes and referential integrity. Frame is about final abstract locations unless the checked claim also observes write events. In that case include intermediate writes, even if restored.
 
 **Replacement and current CLI finding.** D fsl-cli/src/cli/commands.rs:1354–1435 uses providers, D src/registry.rs:439–488 registers a bounded integer generation manifest and model engines, F fsl-command/src/command/prove.rs:122 onward enters analyze. The built-in prove path cannot currently report any of C's no-call generators as a proof about user Rust. It has no such linked code check. An external provider is separate. Generate only publishes artifacts. Replace the following current C kani-gen/src/kani/generate paths as a unit.
@@ -481,10 +581,17 @@ FR-485 gives no unbound frame check against a contract which already assumes the
 
 **Runtime slots.** ProofJob carries type witnesses only. PreparedMember borrows PreparedContext with the existing packed observation/layout and phase/lane handles. The layout owner exposes checked iterators, lookup, slot-presence and identity projection without exporting private indices. Bind symbolic positions bijectively to those handles for each observation, and replay through that same projection. No second slot inventory. Equality, transport and upcast use identity independent of liveness.
 
-
 ### 7. Transition product, time and correspondence
 
-Use one Product { lanes, initial, choices, captures, monitor, closure, goals, k }. Each lane holds concrete state, image, history, environment, event cursor and operation set. Start from every authorized initial state or arbitrary B state for one-step contracts. Draw length and eligible selections through caller-supplied positive k for FR-839, checking every prefix including the initial point. At each step draw each lane's operation, receiver, arguments, schedule and outcome choices independently. Evaluate guards before invocation. Reject an ineligible choice only after checking its demanded guards. Check terminal status over **all** alternatives. Preserve a prefix violation before pruning a nonextendible suffix. Snapshot, execute once per lane, view and validate effects, update histories, clocks and monitor from the observed tuple, then check ordered goals. No second predicted call. Store complete transitions including edge IDs, versioned monitor state and closure evidence. A wrapper at k=1 around an exact operation-contract retains its identity and result. A monitor or deeper search remains bounded even on finite types.
+Use one Product { lanes, initial, choices, captures, monitor, closure, goals, k }. Each lane holds concrete state, image, history, environment, event cursor and operation set. Start from every authorized initial state or arbitrary B state for one-step contracts. Draw length and eligible selections through caller-supplied positive k for FR-839, checking every prefix including the initial point.
+
+At each step draw each lane's operation, receiver, arguments, schedule and outcome choices independently. Evaluate guards before invocation. Reject an ineligible choice only after checking its demanded guards.
+
+Check terminal status over **all** alternatives. Preserve a prefix violation before pruning a nonextendible suffix.
+
+Snapshot, execute once per lane, view and validate effects, update histories, clocks and monitor from the observed tuple, then check ordered goals. No second predicted call. Store complete transitions including edge IDs, versioned monitor state and closure evidence. A wrapper at k=1 around an exact operation-contract retains its identity and result. A monitor or deeper search remains bounded even on finite types.
+
+* Keep F ADR-018's TP-1 reachable invariant, TP-2 bounded MLTL, TP-3 LTL safety and TP-4 liveness classification independent of FR-839's four observation profiles. Record both fields. Test permitted combinations and reject invalid pairings. C FR-019 cites F ADR-018/019/022 (bounded amendments F #6890) and ADR-026. Include XC-2..5 and genuine producer integration. Distinguish code step, model temporal and correspondence.
 
 **Monitor.** F fsl-eval/src/automaton/mod.rs exports the property automata. Bind its atoms, guard order, polarity, counter transitions, activation state, pending windows, capture vector, past memory, Büchi sets and terminal transitions to typed blocks. Generate transition tables and checked atom programs from that source. Compare every step and closing verdict, including unresolved and fault positions, with layer-5 TemporalTrace, the independent authority. tl-mltl is cross-evaluation only. F eval owns product successors and fairness, F analyze explores, F replay validates. Admit every applicable activation and overlapping window. Capture immutable values on the original trigger. Reset only as its profile prescribes. Formulae are pointwise on positions. Keep false, pending, indeterminate, undefined and unavailable distinct.
 
@@ -505,38 +612,132 @@ Use one Product { lanes, initial, choices, captures, monitor, closure, goals, k 
 
 ### 8. Proof templates and complete route matrix
 
-These are generated code sketches with typed domain helpers from §§3–7. They specify proof shapes, not claims of successful compilation. Only Rust implements the system. Verus annotations and Lean text are emitted artifacts. K counters in these examples are semantic indices. Retain all implicit tool checks. Cover and unwind syntax must pass X1.
+Concatenate the two Rust Kani blocks in order. The Wallet definition stands for the captured fixture. Production emission selects the original item. Verus and Lean each form one standalone file. These are small mechanism checks, with no qualification credit for larger domains.
+
+Scratch checks on Linux used `kani proof.rs` (0.68.0, CBMC 6.11.0, seven harnesses passed), `verus --crate-type lib proof_v.rs` (0.2026.11.02.8bf68ee, 20 verified), and `lean Proof.lean` (4.36.0, accepted). The queue checks the Verus size projection and Kani dequeue with both head positions. The role checks debit and frame. Full simulation and token controls remain required by §11.
 
 #### 8.1 Finite, exact, unbounded and structural calculations
 
 ```rust
 #[kani::proof]
-#[kani::unwind(5)]
-fn vector_law() {
-    let n: usize = kani::any();
-    let xs: [u8; 4] = kani::any();
-    kani::assume(n <= 4);
-    kani::cover!(n == 4);
-    let got = user::sum(&xs[..n]);
-    let mut exact = 0u16;
-    for i in 0..n { exact += xs[i] as u16; }
-    assert_eq!(got, exact);
+#[kani::unwind(6)]
+fn shapes(){
+ let xs:[u8;3]=kani::any();
+ let i:usize=kani::any(); kani::assume(i<3);
+ let mut map=xs; // domain 0,1,2
+ map[i]=0;
+ let mut seen=[false;4]; let mut bag=[0u8;4];
+ let live:[bool;3]=kani::any();
+ let mut j=0;
+ while j<3 {
+   if j!=i {assert_eq!(map[j],xs[j]);}
+   let key=(xs[j]&3) as usize;
+   seen[key]=true; bag[key]+=1;
+   if live[j] {assert!(seen[key]);}
+   j+=1;
+ }
+ for k in 0..4 {assert_eq!(seen[k],bag[k]!=0);}
+}
+fn depth(nodes:&[bool;3],i:usize)->usize{
+ if i==2 || !nodes[i] {1} else {1+depth(nodes,i+1)}
 }
 #[kani::proof]
-fn exact_cases() {
-    let (a,b,c,d): (i16,u8,i16,u8) = kani::any();
-    kani::assume(b > 0 && d > 0 && reduced(a,b) && reduced(c,d));
-    let x = user::less(a,b,c,d);
-    assert_eq!(x, (a as i64)*(d as i64) < (c as i64)*(b as i64));
-    let bits: u32 = kani::any();
-    assert_eq!(user::flip(f32::from_bits(bits)).to_bits(), bits ^ (1 << 31));
+#[kani::unwind(6)]
+fn text_json(){
+ let c:u32=kani::any();
+ kani::assume(c<=0x10ffff && !(0xd800..=0xdfff).contains(&c));
+ assert_eq!(char::from_u32(c).unwrap() as u32,c);
+ // true is a singleton array, false a null leaf
+ let nodes:[bool;3]=kani::any(); kani::assume(!nodes[2]);
+ assert!(depth(&nodes,0)<=3);
+}
+#[kani::proof]
+#[kani::unwind(6)]
+fn exact_cases(){
+ let n:u8=kani::any(); let m:u8=kani::any();
+ kani::assume(n<16 && m<16);
+ // odd sixteenths, compare by common denominator
+ let a=2*n+1; let b=2*m+1;
+ assert_eq!(a<b,n<m);
+ let lo:u8=kani::any(); let hi:u8=kani::any();
+ let (v,c)=lo.overflowing_add(1);
+ assert_eq!(v as u32+256*(hi as u32+c as u32),lo as u32+256*hi as u32+1);
+ let bits:u32=kani::any();
+ assert_eq!((-f32::from_bits(bits)).to_bits(),bits^0x80000000);
+}
+fn step(s:bool,action:bool)->bool{s||action}
+#[kani::proof]
+#[kani::unwind(6)]
+fn product(){
+ let a:[bool;3]=kani::any(); let mut h=[false;4];
+ let mut j=0;
+ while j<3 {h[j+1]=step(h[j],a[j]); j+=1;}
+ let start:usize=kani::any(); kani::assume(start<3);
+ let mut taken=false; let mut bad=true;
+ for t in start..3 {taken|=a[t]; bad&= !h[t];}
+ // action true always enabled, goal eventually true
+ assert!(!(h[start]==h[3] && taken && bad));
+ let trap:[bool;2]=kani::any();
+ let mut closed=true;
+ for s in [false,true] {for op in [false,true] {
+   if trap[s as usize] {closed &= trap[step(s,op) as usize];}
+ }}
+ assert!(!(trap[0] && !trap[1] && closed));
+}
+#[kani::proof]
+#[kani::unwind(6)]
+fn transfer(){
+ let x:u8=kani::any(); let y:u8=kani::any();
+ let amount:u8=kani::any(); kani::assume(amount<=3 && amount>0);
+ let t:u8=kani::any(); assert_eq!(x.wrapping_add(t).wrapping_sub(x),t);
+ let mut l=Wallet::new(x as u32,0); let mut r=Wallet::new(y as u32,1);
+ let p=l.debit(amount as u32); let q=r.debit(amount as u32);
+ if x==y {assert_eq!(p.is_ok(),q.is_ok());assert_eq!(l.cents(),r.cents());}
+ assert_eq!(p.is_ok(),amount<=x);
+ assert_eq!(l.cents(),if amount<=x {(x-amount) as u32} else {x as u32});
+ assert_eq!(l.audit(),0);
+}
+#[kani::proof]
+#[kani::unwind(6)]
+fn role_and_queue(){
+ let balance:u8=kani::any(); let audit:bool=kani::any(); let a:u8=kani::any();
+ kani::assume(balance<8 && a>0 && a<=3);
+ let mut w=Wallet::new(balance as u32,audit as u8);
+ let token=w.debit(a as u32).ok().map(|_|a);
+ assert_eq!(token,if a<=balance {Some(a)}else{None});
+ assert_eq!(w.audit(),audit as u8);
+ let head:usize=kani::any(); let n:usize=kani::any();
+ kani::assume(head<2 && n<=2);
+ let mut slots:[Option<bool>;2]=kani::any();
+ let mut count=0;
+ for i in 0..2 {
+   let live=slots[(head+i)%2].is_some();
+   kani::assume(live==(i<n));
+   if live {count+=1;}
+ }
+ assert_eq!(count,n);
+ let old=slots;
+ let next=if n>0 {slots[head]=None; (head+1)%2} else {head};
+ assert_eq!(slots[next],if n==2 {old[1-head]}else{None});
+ assert!(slots[1-next].is_none());
 }
 ```
 
+#### 8.2 Inductive and relational proofs
+
 ```rust
+use vstd::prelude::*;
 verus! {
 spec fn total(s: Seq<u8>) -> int decreases s.len() {
     if s.len() == 0 { 0 } else { total(s.drop_last()) + s.last() as int }
+}
+proof fn lemma_take_step(s:Seq<u8>,i:int)
+ requires 0<=i<s.len(),
+ ensures total(s.take(i+1)) == total(s.take(i))+s[i] as int,
+{
+ let t=s.take(i+1);
+ assert(t.drop_last() =~= s.take(i));
+ assert(t.last()==s[i]);
 }
 fn sum(xs: &[u8]) -> (r: u16)
     requires xs.len() <= 4,
@@ -553,6 +754,7 @@ fn sum(xs: &[u8]) -> (r: u16)
         r = r + xs[i] as u16;
         i += 1;
     }
+    assert(xs@.take(xs@.len() as int) =~= xs@);
     r
 }
 spec fn limbs(s: Seq<u32>) -> int decreases s.len() {
@@ -561,14 +763,50 @@ spec fn limbs(s: Seq<u32>) -> int decreases s.len() {
 proof fn scale_order(a: int, b: int, c: int, d: int, k: int)
     requires b > 0, d > 0, k > 0,
     ensures (a*d < c*b) == ((k*a)*d < (k*c)*b),
-{ assert((a*d < c*b) == ((k*a)*d < (k*c)*b)) by(nonlinear_arith); }
+{ assert((a*d < c*b) == ((k*a)*d < (k*c)*b)) by(nonlinear_arith) requires k > 0; }
 proof fn flip_twice(x: u32)
     ensures ((x ^ 0x80000000u32) ^ 0x80000000u32) == x,
 { assert(((x ^ 0x80000000u32) ^ 0x80000000u32) == x) by(bit_vector); }
+proof fn carry_step(lo: int, hi: int, base: int)
+    requires base > 0, lo == base - 1,
+    ensures lo + base * hi + 1 == base * (hi + 1),
+{ assert(lo + base * hi + 1 == base * (hi + 1)) by(nonlinear_arith) requires lo == base - 1; }
+spec fn fused_mantissa(x: int, y: int, z: int, p: int, q: int) -> int {
+    x * y * p + z * q
+}
+proof fn align(x: int, y: int, z: int, p: int, q: int, k: int)
+    ensures fused_mantissa(x,y,z,p*k,q*k) == fused_mantissa(x,y,z,p,q)*k,
+{ assert(x*y*(p*k)+z*(q*k) == (x*y*p+z*q)*k) by(nonlinear_arith); }
+fn pay(s:&mut u8,a:u8)->(ok:bool)
+ ensures ok == (a <= *old(s)),
+         *final(s) == (if ok { *old(s) - a } else { *old(s) as int }),
+{
+ if a<=*s { *s-=a; true } else {false}
+}
+fn two(x:&mut u8,y:&mut u8,a:u8)
+ requires *old(x)==*old(y),
+ ensures *final(x)==*final(y),
+{ pay(x,a); pay(y,a); }
+fn push(q:&mut u8)->(ok:bool)
+ requires *old(q)<=2,
+ ensures *final(q)<=2, ok==(*old(q)<2),
+         *final(q) as int == *old(q) as int + (if ok {1int} else {0int}),
+{if *q<2 {*q+=1;true} else {false}}
+spec fn step(a:int,b:int)->bool { a<=b }
+proof fn prefix(t:Seq<int>,i:nat)
+ requires i<t.len(), t[0]>=0,
+          forall|j:int| 0<=j<i ==> step(#[trigger] t[j], t[j+1]),
+ ensures t[i as int]>=0,
+ decreases i,
+{ if i>0 { prefix(t,(i-1) as nat); assert(step(t[i as int-1],t[i as int])); } }
+proof fn local_graph(s:int)
+ ensures exists|e:int| step(s,e),
+{assert(step(s,s));}
+proof fn tick8(a:u8,d:u8)
+ ensures a.wrapping_add(d).wrapping_sub(a)==d,
+{assert(a.wrapping_add(d).wrapping_sub(a)==d) by(bit_vector);}
 }
 ```
-
-The generated lemma_take_step unfolds total at prefix i+1, proves drop_last and last by index extensionality and supplies the step equation. For unbounded signed addition relate carry + limb prefix to the mathematical partial sum modulo base^i, propagate carry from widened addition, normalize trailing zero limbs and sign, induct on remaining limbs. For decimal placement instantiate scale_order with 10^s and prove rounding by remainder cases. The flip lemma alone proves no implementation fact. Attach the bit law as ensures on the actual function and prove bit transport. For set/map loops use domain of processed prefix, pairwise key distinction and equality of lookups there. For bags track counts. For BFS maintain queue = discovered minus expanded, every discovered node has a path and all outgoing edges of expanded nodes have been checked. Lexicographic measure is unexpanded population and edges left on current node.
 
 ```lean
 structure Q where
@@ -576,9 +814,9 @@ structure Q where
   d : Nat
   pos : 0 < d
 def qlt (x y : Q) : Prop := x.n * (y.d : Int) < y.n * (x.d : Int)
-def decEq (a b : Int) (s t : Nat) : Prop := a * 10^t = b * 10^s
-def flip (x : UInt32) := x ^^^ 0x80000000
-example : flip 0 = 0x80000000 := by decide
+def decimalEq (a b : Int) (s t : Nat) : Prop := a * 10^t = b * 10^s
+def flipSign (x : UInt32) := x ^^^ 0x80000000
+example : flipSign 0 = 0x80000000 := by decide
 def limbs : List Nat → Nat
   | [] => 0
   | x :: xs => x + 4294967296 * limbs xs
@@ -592,159 +830,15 @@ theorem append_total (xs ys : List Nat) :
   induction xs with
   | nil => simp [total]
   | cons x xs ih => simp [total, ih, Nat.add_assoc]
-```
-
-For recursive sums generate a discriminator theorem per constructor and a child induction hypothesis for every recursive field. Text parser correctness uses the prefix lemma with scanner state and rejected suffix, JSON uses induction on node count with key-sorted object extensionality. Float arithmetic lemmas split classes before the finite significand proof, then compare rounded significand and exception bits with X. No appeal to real-number equality.
-
-For a mathematical Integer backed by an unbounded limb vector, K can only check a named finite subdomain. This example checks two 32-bit limbs. An upper bound on input limbs does not restrict the output. The corresponding V carry step and L decomposition use a positive base and no length ceiling.
-
-```rust
-#[kani::proof]
-fn carry() {
-    let lo: u32 = kani::any();
-    let hi: u32 = kani::any();
-    let x = (hi as u128) << 32 | lo as u128;
-    let r = user::increment_big(&[lo, hi]);
-    assert!(r.len() <= 3 && canonical_limbs(&r));
-    assert_eq!(decode_u128(&r), x + 1);
-}
-verus! {
-proof fn carry_step(lo: int, hi: int, base: int)
-    requires base > 0, lo == base - 1,
-    ensures lo + base * hi + 1 == base * (hi + 1),
-{ assert(lo + base * hi + 1 == base * (hi + 1)) by(nonlinear_arith); }
-}
-```
-
-```lean
 theorem carry_step (b h : Nat) :
     b + b * h = b * (h + 1) := by
   rw [Nat.mul_add, Nat.mul_one, Nat.add_comm]
-theorem reflexive_decimal (a : Int) (s : Nat) : decEq a a s s := rfl
-```
-
-For FMA compute the signed exact sum of the product and addend at the smaller exponent before calling round. The following fragments show the finite branch for aligned integer significands. The class dispatcher in §5.2 supplies signed zero and exceptional results.
-
-```rust
-#[kani::proof]
-fn fused() {
-    let (x,y,z): (u32,u32,u32) = kani::any();
-    let want = exact_fma32(x,y,z,NEAREST_EVEN);
-    let got = user::fma_with_flags(x,y,z);
-    assert_eq!(got.bits, want.bits);
-    assert_eq!(got.flags, want.flags);
-}
-verus! {
-spec fn fused_mantissa(x: int, y: int, z: int, p: int, q: int) -> int {
-    x * y * p + z * q
-}
-proof fn align(x: int, y: int, z: int, p: int, q: int, k: int)
-    ensures fused_mantissa(x,y,z,p*k,q*k) == fused_mantissa(x,y,z,p,q)*k,
-{ assert(x*y*(p*k)+z*(q*k) == (x*y*p+z*q)*k) by(nonlinear_arith); }
-}
-```
-
-```lean
+theorem reflexive_decimal (a : Int) (s : Nat) : decimalEq a a s s := rfl
 def aligned (x y z : Int) (p q : Nat) : Int :=
   x * y * 2^p + z * 2^q
 def fused (round : Int → Int → Nat) (x y z e : Int) (p q : Nat) :=
   round (aligned x y z p q) e
 example (round : Int → Int → Nat) : fused round 3 4 (-11) 0 0 0 = round 1 0 := rfl
-```
-
-Here p and q in V are the powers of two themselves. Specialize the L parameter to the generated rounding definition, never an arbitrary interpretation in an imported theorem.
-
-#### 8.2 Transition, graph, two-run, timing, role and simulation templates
-
-```rust
-#[kani::proof]
-#[kani::unwind(9)]
-fn product() {
-    let mut p = draw_initial();
-    kani::assume(p.admitted());
-    let n: usize = kani::any();
-    kani::assume(n <= 8);
-    for i in 0..n {
-        let op = draw_op(i);
-        let g = guard(&p, &op);
-        assert!(g.defined());
-        kani::assume(g.value());
-        let edge = invoke_and_observe(&mut p, op);
-        assert!(edge.valid());
-        p.monitor.advance(&edge);
-        assert!(!p.monitor.decisive_bad());
-    }
-    if let Some(j) = draw_loop(n) {
-        assert!(!p.closed_fair_accepting_negation(j));
-    }
-}
-fn graph_check(g: &Graph, v: usize) {
-    assert!(!(g.required(v) && g.closed_trap(v)));
-    assert!(!(g.source_x(v) && g.first_hit_count_capped(v) == 2));
-}
-fn relation(mut x: State, mut y: State, a: u8, b: u8) {
-    let rx = x.apply(a);
-    let ry = y.apply(b);
-    assert!(related(&x,rx,&y,ry));
-}
-fn tick(a: u8, dt: u8) {
-    let b = a.wrapping_add(dt);
-    assert_eq!(user::elapsed(a,b),dt);
-}
-fn role(s: &mut ItemState, a: u8) {
-    let old = view(s);
-    let token = user::authorize(s,a);
-    assert!(allowed(old,a,token,view(s)) && old.audit == s.audit);
-}
-fn simulate(q: &mut Ring, x: Item) {
-    let old = fifo(q);
-    let r = q.enqueue(x);
-    assert!(valid(q) && fifo_step(old,x,r,fifo(q)));
-}
-```
-
-Each helper above other than product is a generated region under a proof entry with valid draws, B and covers as appropriate. Emit only the selected graph predicate, including an explicit undefined check. Bind the loop test to the actual fairness goal or property polarity. For KG-1 compare every observed output against the authority. For KG-2 tick input assumes gap below one modulus and matching width, otherwise the method needs more epoch information.
-
-```rust
-verus! {
-fn two(x: &mut State, y: &mut State, a: u8, b: u8)
-    requires ok(*old(x),a), ok(*old(y),b), coupled(*old(x),*old(y),a,b),
-    ensures paired(*x,*y),
-{
-    let rx = x.apply(a);
-    let ry = y.apply(b);
-    proof { step_pair_lemma(*old(x),*old(y),*x,*y,a,b,rx,ry); }
-}
-proof fn prefix(t: Seq<S>, i: nat)
-    requires i < t.len(), inv(t[0]),
-        forall|j:int| 0 <= j < i ==> step(t[j],t[j+1]),
-    ensures inv(t[i as int]),
-    decreases i,
-{
-    if i > 0 { prefix(t,(i-1) as nat); preserve(t[i as int - 1],t[i as int]); }
-}
-proof fn local_graph(s: S)
-    requires inv(s),
-    ensures exists|e: Edge| enabled(s,e),
-{ let e = choose_enabled(s); assert(enabled(s,e)); }
-proof fn tick8(a: u8, d: u8)
-    ensures a.wrapping_add(d).wrapping_sub(a) == d,
-{ assert(a.wrapping_add(d).wrapping_sub(a) == d) by(bit_vector); }
-// These wrappers rely on verified production method bodies in the same closure.
-fn pay(s: &mut ItemState, a: u8) -> (r: Option<Token>)
-    requires pending(*old(s)), a > 0,
-    ensures allowed(*old(s),a,r,*s), s.audit == old(s).audit,
-{ s.authorize(a) }
-fn push(q: &mut Ring, x: Item) -> (r: Reply)
-    requires valid(*old(q)),
-    ensures valid(*q), fifo_step(fifo(*old(q)),x,r,fifo(*q)),
-{ q.enqueue(x) }
-}
-```
-
-Emit coupled only if authored. Otherwise use the original implication inside the goal. Instantiate prefix with the independently proved payload or monitor invariant, never the temporal acceptance predicate. Prove choose_enabled by explicit legal operation and post witness. For the queue, split full from nonfull, prove modular index distinctness for the unchanged prefix, append at tail or prove stutter, and handle dequeue by the suffix lemma.
-
-```lean
 variable {S A R : Type}
 inductive Reach (step : S → S → Prop) (s : S) : S → Prop where
   | base : Reach step s s
@@ -769,42 +863,56 @@ def sim (m : S → A) (con : S → S → Prop) (abs : A → A → Prop) :=
   ∀ s u, con s u → abs (m s) (m u) ∨ m s = m u
 theorem possible_now (e : S → S → Prop) (s : S) (p : S → Prop) (h : p s) :
     ∃ u, Reach e s u ∧ p u := ⟨s, .base, h⟩
+-- Tiny closed-instance examples of the three theorem shapes, in separate artifacts.
+def Ob_m : Prop := ∀ x : Bool, (!(!x)) = x
+theorem Pf_m : Ob_m := by intro x; cases x <;> rfl
+abbrev Bad_n : Prop := (false : Bool) ≠ true
+theorem Pf_n : Bad_n := by decide
+abbrev Covers_p : Prop := [0,1,2].all (fun n : Nat => n < 3) = true
+theorem Pf_p : Covers_p := by decide
 ```
 
 Use sim's second disjunct only on authorized rows. For liveness prove the progress rank decreases until a goal or an enabled fair action, derive eventual occurrence by contradiction with weak/strong, then induct over obligations. For graph uniqueness prove existence by Reach induction and uniqueness by equality of first edges followed by path induction. Time-indexed monitor agreement uses list induction with buffer-content equality at each prefix. For protocol and two-run proofs introduce each execution, split transition constructors, substitute result and frame equations and apply the checked relational lemma.
 
 #### 8.3 Matrix
 
-Every entry is an executable recipe index. Take the S row from §3 including its child recursion, apply the R column of §6 to the §5 program and instantiate §8.1–2 under §4. Finish with §9. K/V/L means finite exhaustive code or input check, universal code or input obligation, checked model theorem respectively. KB/V*/L means bounded-refutation product, independent safety premise only, checked model theorem. V* cannot prove fairness, temporal acceptance or global graph claims by local induction. KT/V/L selects §7 timing with FR-839 cap on monitored search. For **any** column a deeper bounded search uses KB. No tool can turn InputsOnly into a code claim. Each cell includes the row's explicit generators, validity and lemma, the column's invocation, assumptions and goals, and the route's result ceiling. Thus S23×R05×V compares the post map domain and every value outside the allowed key set after the real method, by finite-map extensionality. A missing physical key law goes to the binding diagnostic, never a smaller key set.
+Each entry selects a recipe subject to the exclusions below. Take the S row from §3 including its child recursion, apply the R column of §6 to the §5 program and instantiate §8.1–2 under §4. Finish with §9. K/V/L means finite exhaustive code or input check, universal code or input obligation, checked model theorem respectively. KB/V*/L means bounded-refutation product, independent safety premise only, checked model theorem. V* cannot prove fairness, temporal acceptance or global graph claims by local induction. KT/V/L selects §7 timing with FR-839 cap on monitored search. For **any** column a deeper bounded search uses KB. No tool can turn InputsOnly into a code claim. Each cell includes the row's explicit generators, validity and lemma, the column's invocation, assumptions and goals, and the route's result ceiling. Thus S23×R05×V compares the post map domain and every value outside the allowed key set after the real method, by finite-map extensionality. A missing physical key law goes to the binding diagnostic, never a smaller key set.
+
+**Cell decoder.** Each entry is material code, dot, §6 goal and K/V/L methods. The code selects the exact §3 row in table order, including its draw, validity, ghost view and induction. Use the §6 column for invocation and goals. Unless overridden below, status is designed with §9 ceilings. K unwinds every prefix loop to capacity + 1, nested loops independently, recursion to admitted depth + 1. Check unwinding assertions. V uses the row invariant at loop entry, proves each update and decreases remaining length or height. L uses the row eliminator over every constructor. Apply all child restrictions to consumers, including carriers, frames, monitor payloads and result-only expressions.
+
+* A suffix B (BigBD, RatBQ, DecBM, UnitB, TextB, BytesB, JsonB, SeqB, SetB, BagB, OrderedB, MapB, RefB, PopB and TreeB) requires explicit finite bounds for every dimension lacking a declared finite maximum (limbs, coefficient, denominator, scalar or octet count, JSON nodes/bytes/depth, population and child capacities). Unbounded universal K is **impossible** by finite enumeration. Use V for the same Rust claim where supported, L for the model. No silent truncation. A bound on a search never proves its unbounded parent.
+* IntD and BigBD, RatBQ, DecBM and BitsF mark §10 division, fraction, decimal and IEEE exceptions. K is **NOT DESIGNED** on each excluded tuple, including any enclosing shape, until X2 or X3 passes. For native IEEE arithmetic without a verified bridge V is **NOT DESIGNED** (X3). Neither tool covers a native multiply when both exclusions hold. L cannot repair that gap. Bit transport stays separate.
+* V* as a global R10–12 proof is **impossible** under this local-step interface. Histories with identical steps can differ in scheduling and progress. L covers the model and needs §7 transfer for code. KB can refute. Every V call with an unproved loop invariant or variant is inconclusive, including unhinted loops. Every adapter needing an unqualified feature below retains that dependency. No proof for a missing binding.
+* Example: Float R04 F K/V/L draws all ABI bits, calls once and checks flags plus result. Native f64 multiply loses both code methods under X3. Map R05 requires key and length bounds for K, visits the union of pre/post keys and checks unchanged off-frame cells. V proves keywise extensionality. L proves the corresponding model transition only.
 
 |Shape|R01|R02|R03|R04|R05|R06|R07|R08|R09|R10|R11|R12|R13|R14|R15|R16|R17|
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-|S01 Boolean|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S02 Bounded integer|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S03 Unbounded integer|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S04 Rational|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S05 Decimal|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S06 Float|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S07 Quantity|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S08 Text|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S09 Bytes|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S10 JSON|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S11 UUID|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S12 Timestamp|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S13 Clock reference|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S14 Enum|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S15 Option|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S16 Record|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S17 Tuple|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S18 Union|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S19 Sequence|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S20 Set|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S21 Bag|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S22 Ordered set|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S23 Map|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S24 Reference|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S25 Population|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
-|S26 Arbitrary nesting|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|K/V/L|KB/V*/L|KB/V*/L|KB/V*/L|K/V/L|K/V/L|KT/V/L|K/V/L|K/V/L|
+|S01 Boolean|Bool.value K/V/L|Bool.demand K/V/L|Bool.pre K/V/L|Bool.post K/V/L|Bool.frame K/V/L|Bool.init K/V/L|Bool.preserve K/V/L|Bool.state K/V/L|Bool.call K/V/L|Bool.monitor KB/V*/L|Bool.lasso KB/V*/L|Bool.graph KB/V*/L|Bool.pair K/V/L|Bool.lanes K/V/L|Bool.tick KT/V/L|Bool.role K/V/L|Bool.simulate K/V/L|
+|S02 Bounded integer|IntD.value K/V/L|IntD.demand K/V/L|IntD.pre K/V/L|IntD.post K/V/L|IntD.frame K/V/L|IntD.init K/V/L|IntD.preserve K/V/L|IntD.state K/V/L|IntD.call K/V/L|IntD.monitor KB/V*/L|IntD.lasso KB/V*/L|IntD.graph KB/V*/L|IntD.pair K/V/L|IntD.lanes K/V/L|IntD.tick KT/V/L|IntD.role K/V/L|IntD.simulate K/V/L|
+|S03 Unbounded integer|BigBD.value K/V/L|BigBD.demand K/V/L|BigBD.pre K/V/L|BigBD.post K/V/L|BigBD.frame K/V/L|BigBD.init K/V/L|BigBD.preserve K/V/L|BigBD.state K/V/L|BigBD.call K/V/L|BigBD.monitor KB/V*/L|BigBD.lasso KB/V*/L|BigBD.graph KB/V*/L|BigBD.pair K/V/L|BigBD.lanes K/V/L|BigBD.tick KT/V/L|BigBD.role K/V/L|BigBD.simulate K/V/L|
+|S04 Rational|RatBQ.value K/V/L|RatBQ.demand K/V/L|RatBQ.pre K/V/L|RatBQ.post K/V/L|RatBQ.frame K/V/L|RatBQ.init K/V/L|RatBQ.preserve K/V/L|RatBQ.state K/V/L|RatBQ.call K/V/L|RatBQ.monitor KB/V*/L|RatBQ.lasso KB/V*/L|RatBQ.graph KB/V*/L|RatBQ.pair K/V/L|RatBQ.lanes K/V/L|RatBQ.tick KT/V/L|RatBQ.role K/V/L|RatBQ.simulate K/V/L|
+|S05 Decimal|DecBM.value K/V/L|DecBM.demand K/V/L|DecBM.pre K/V/L|DecBM.post K/V/L|DecBM.frame K/V/L|DecBM.init K/V/L|DecBM.preserve K/V/L|DecBM.state K/V/L|DecBM.call K/V/L|DecBM.monitor KB/V*/L|DecBM.lasso KB/V*/L|DecBM.graph KB/V*/L|DecBM.pair K/V/L|DecBM.lanes K/V/L|DecBM.tick KT/V/L|DecBM.role K/V/L|DecBM.simulate K/V/L|
+|S06 Float|BitsF.value K/V/L|BitsF.demand K/V/L|BitsF.pre K/V/L|BitsF.post K/V/L|BitsF.frame K/V/L|BitsF.init K/V/L|BitsF.preserve K/V/L|BitsF.state K/V/L|BitsF.call K/V/L|BitsF.monitor KB/V*/L|BitsF.lasso KB/V*/L|BitsF.graph KB/V*/L|BitsF.pair K/V/L|BitsF.lanes K/V/L|BitsF.tick KT/V/L|BitsF.role K/V/L|BitsF.simulate K/V/L|
+|S07 Quantity|UnitB.value K/V/L|UnitB.demand K/V/L|UnitB.pre K/V/L|UnitB.post K/V/L|UnitB.frame K/V/L|UnitB.init K/V/L|UnitB.preserve K/V/L|UnitB.state K/V/L|UnitB.call K/V/L|UnitB.monitor KB/V*/L|UnitB.lasso KB/V*/L|UnitB.graph KB/V*/L|UnitB.pair K/V/L|UnitB.lanes K/V/L|UnitB.tick KT/V/L|UnitB.role K/V/L|UnitB.simulate K/V/L|
+|S08 Text|TextB.value K/V/L|TextB.demand K/V/L|TextB.pre K/V/L|TextB.post K/V/L|TextB.frame K/V/L|TextB.init K/V/L|TextB.preserve K/V/L|TextB.state K/V/L|TextB.call K/V/L|TextB.monitor KB/V*/L|TextB.lasso KB/V*/L|TextB.graph KB/V*/L|TextB.pair K/V/L|TextB.lanes K/V/L|TextB.tick KT/V/L|TextB.role K/V/L|TextB.simulate K/V/L|
+|S09 Bytes|BytesB.value K/V/L|BytesB.demand K/V/L|BytesB.pre K/V/L|BytesB.post K/V/L|BytesB.frame K/V/L|BytesB.init K/V/L|BytesB.preserve K/V/L|BytesB.state K/V/L|BytesB.call K/V/L|BytesB.monitor KB/V*/L|BytesB.lasso KB/V*/L|BytesB.graph KB/V*/L|BytesB.pair K/V/L|BytesB.lanes K/V/L|BytesB.tick KT/V/L|BytesB.role K/V/L|BytesB.simulate K/V/L|
+|S10 JSON|JsonB.value K/V/L|JsonB.demand K/V/L|JsonB.pre K/V/L|JsonB.post K/V/L|JsonB.frame K/V/L|JsonB.init K/V/L|JsonB.preserve K/V/L|JsonB.state K/V/L|JsonB.call K/V/L|JsonB.monitor KB/V*/L|JsonB.lasso KB/V*/L|JsonB.graph KB/V*/L|JsonB.pair K/V/L|JsonB.lanes K/V/L|JsonB.tick KT/V/L|JsonB.role K/V/L|JsonB.simulate K/V/L|
+|S11 UUID|UUID.value K/V/L|UUID.demand K/V/L|UUID.pre K/V/L|UUID.post K/V/L|UUID.frame K/V/L|UUID.init K/V/L|UUID.preserve K/V/L|UUID.state K/V/L|UUID.call K/V/L|UUID.monitor KB/V*/L|UUID.lasso KB/V*/L|UUID.graph KB/V*/L|UUID.pair K/V/L|UUID.lanes K/V/L|UUID.tick KT/V/L|UUID.role K/V/L|UUID.simulate K/V/L|
+|S12 Timestamp|Time.value K/V/L|Time.demand K/V/L|Time.pre K/V/L|Time.post K/V/L|Time.frame K/V/L|Time.init K/V/L|Time.preserve K/V/L|Time.state K/V/L|Time.call K/V/L|Time.monitor KB/V*/L|Time.lasso KB/V*/L|Time.graph KB/V*/L|Time.pair K/V/L|Time.lanes K/V/L|Time.tick KT/V/L|Time.role K/V/L|Time.simulate K/V/L|
+|S13 Clock reference|Clock.value K/V/L|Clock.demand K/V/L|Clock.pre K/V/L|Clock.post K/V/L|Clock.frame K/V/L|Clock.init K/V/L|Clock.preserve K/V/L|Clock.state K/V/L|Clock.call K/V/L|Clock.monitor KB/V*/L|Clock.lasso KB/V*/L|Clock.graph KB/V*/L|Clock.pair K/V/L|Clock.lanes K/V/L|Clock.tick KT/V/L|Clock.role K/V/L|Clock.simulate K/V/L|
+|S14 Enum|Tag.value K/V/L|Tag.demand K/V/L|Tag.pre K/V/L|Tag.post K/V/L|Tag.frame K/V/L|Tag.init K/V/L|Tag.preserve K/V/L|Tag.state K/V/L|Tag.call K/V/L|Tag.monitor KB/V*/L|Tag.lasso KB/V*/L|Tag.graph KB/V*/L|Tag.pair K/V/L|Tag.lanes K/V/L|Tag.tick KT/V/L|Tag.role K/V/L|Tag.simulate K/V/L|
+|S15 Option|Maybe.value K/V/L|Maybe.demand K/V/L|Maybe.pre K/V/L|Maybe.post K/V/L|Maybe.frame K/V/L|Maybe.init K/V/L|Maybe.preserve K/V/L|Maybe.state K/V/L|Maybe.call K/V/L|Maybe.monitor KB/V*/L|Maybe.lasso KB/V*/L|Maybe.graph KB/V*/L|Maybe.pair K/V/L|Maybe.lanes K/V/L|Maybe.tick KT/V/L|Maybe.role K/V/L|Maybe.simulate K/V/L|
+|S16 Record|Fields.value K/V/L|Fields.demand K/V/L|Fields.pre K/V/L|Fields.post K/V/L|Fields.frame K/V/L|Fields.init K/V/L|Fields.preserve K/V/L|Fields.state K/V/L|Fields.call K/V/L|Fields.monitor KB/V*/L|Fields.lasso KB/V*/L|Fields.graph KB/V*/L|Fields.pair K/V/L|Fields.lanes K/V/L|Fields.tick KT/V/L|Fields.role K/V/L|Fields.simulate K/V/L|
+|S17 Tuple|Tuple.value K/V/L|Tuple.demand K/V/L|Tuple.pre K/V/L|Tuple.post K/V/L|Tuple.frame K/V/L|Tuple.init K/V/L|Tuple.preserve K/V/L|Tuple.state K/V/L|Tuple.call K/V/L|Tuple.monitor KB/V*/L|Tuple.lasso KB/V*/L|Tuple.graph KB/V*/L|Tuple.pair K/V/L|Tuple.lanes K/V/L|Tuple.tick KT/V/L|Tuple.role K/V/L|Tuple.simulate K/V/L|
+|S18 Union|Variant.value K/V/L|Variant.demand K/V/L|Variant.pre K/V/L|Variant.post K/V/L|Variant.frame K/V/L|Variant.init K/V/L|Variant.preserve K/V/L|Variant.state K/V/L|Variant.call K/V/L|Variant.monitor KB/V*/L|Variant.lasso KB/V*/L|Variant.graph KB/V*/L|Variant.pair K/V/L|Variant.lanes K/V/L|Variant.tick KT/V/L|Variant.role K/V/L|Variant.simulate K/V/L|
+|S19 Sequence|SeqB.value K/V/L|SeqB.demand K/V/L|SeqB.pre K/V/L|SeqB.post K/V/L|SeqB.frame K/V/L|SeqB.init K/V/L|SeqB.preserve K/V/L|SeqB.state K/V/L|SeqB.call K/V/L|SeqB.monitor KB/V*/L|SeqB.lasso KB/V*/L|SeqB.graph KB/V*/L|SeqB.pair K/V/L|SeqB.lanes K/V/L|SeqB.tick KT/V/L|SeqB.role K/V/L|SeqB.simulate K/V/L|
+|S20 Set|SetB.value K/V/L|SetB.demand K/V/L|SetB.pre K/V/L|SetB.post K/V/L|SetB.frame K/V/L|SetB.init K/V/L|SetB.preserve K/V/L|SetB.state K/V/L|SetB.call K/V/L|SetB.monitor KB/V*/L|SetB.lasso KB/V*/L|SetB.graph KB/V*/L|SetB.pair K/V/L|SetB.lanes K/V/L|SetB.tick KT/V/L|SetB.role K/V/L|SetB.simulate K/V/L|
+|S21 Bag|BagB.value K/V/L|BagB.demand K/V/L|BagB.pre K/V/L|BagB.post K/V/L|BagB.frame K/V/L|BagB.init K/V/L|BagB.preserve K/V/L|BagB.state K/V/L|BagB.call K/V/L|BagB.monitor KB/V*/L|BagB.lasso KB/V*/L|BagB.graph KB/V*/L|BagB.pair K/V/L|BagB.lanes K/V/L|BagB.tick KT/V/L|BagB.role K/V/L|BagB.simulate K/V/L|
+|S22 Ordered set|OrderedB.value K/V/L|OrderedB.demand K/V/L|OrderedB.pre K/V/L|OrderedB.post K/V/L|OrderedB.frame K/V/L|OrderedB.init K/V/L|OrderedB.preserve K/V/L|OrderedB.state K/V/L|OrderedB.call K/V/L|OrderedB.monitor KB/V*/L|OrderedB.lasso KB/V*/L|OrderedB.graph KB/V*/L|OrderedB.pair K/V/L|OrderedB.lanes K/V/L|OrderedB.tick KT/V/L|OrderedB.role K/V/L|OrderedB.simulate K/V/L|
+|S23 Map|MapB.value K/V/L|MapB.demand K/V/L|MapB.pre K/V/L|MapB.post K/V/L|MapB.frame K/V/L|MapB.init K/V/L|MapB.preserve K/V/L|MapB.state K/V/L|MapB.call K/V/L|MapB.monitor KB/V*/L|MapB.lasso KB/V*/L|MapB.graph KB/V*/L|MapB.pair K/V/L|MapB.lanes K/V/L|MapB.tick KT/V/L|MapB.role K/V/L|MapB.simulate K/V/L|
+|S24 Reference|RefB.value K/V/L|RefB.demand K/V/L|RefB.pre K/V/L|RefB.post K/V/L|RefB.frame K/V/L|RefB.init K/V/L|RefB.preserve K/V/L|RefB.state K/V/L|RefB.call K/V/L|RefB.monitor KB/V*/L|RefB.lasso KB/V*/L|RefB.graph KB/V*/L|RefB.pair K/V/L|RefB.lanes K/V/L|RefB.tick KT/V/L|RefB.role K/V/L|RefB.simulate K/V/L|
+|S25 Population|PopB.value K/V/L|PopB.demand K/V/L|PopB.pre K/V/L|PopB.post K/V/L|PopB.frame K/V/L|PopB.init K/V/L|PopB.preserve K/V/L|PopB.state K/V/L|PopB.call K/V/L|PopB.monitor KB/V*/L|PopB.lasso KB/V*/L|PopB.graph KB/V*/L|PopB.pair K/V/L|PopB.lanes K/V/L|PopB.tick KT/V/L|PopB.role K/V/L|PopB.simulate K/V/L|
+|S26 Arbitrary nesting|TreeB.value K/V/L|TreeB.demand K/V/L|TreeB.pre K/V/L|TreeB.post K/V/L|TreeB.frame K/V/L|TreeB.init K/V/L|TreeB.preserve K/V/L|TreeB.state K/V/L|TreeB.call K/V/L|TreeB.monitor KB/V*/L|TreeB.lasso KB/V*/L|TreeB.graph KB/V*/L|TreeB.pair K/V/L|TreeB.lanes K/V/L|TreeB.tick KT/V/L|TreeB.role K/V/L|TreeB.simulate K/V/L|
 
 ### 9. Run, confirm and settle exactly once
 
@@ -814,6 +922,8 @@ D owns a private move-only state machine Requested → Admitted → Selected →
 
 **One ceiling.** At proof intake create I ProofBudget (crates/process-runner/src/proof.rs:17–76). Effective deadline is the minimum of enclosing, requested and start+300 s. Effective memory is min(enclosing, requested, 16,000,000,000 bytes), including host and all simultaneous descendants, never 16 GiB. Preserve any stricter provider limit. Share original Cancel and first StopRecord. Run proof-specific host work inside an independently supervised memory scope from before snapshot acquisition. Reserve external retained inputs, output and supervisor storage against the same budget with StorageLease. Debit each physical allocation once. Gate process start until the remaining hard cap is confirmed at page floor, swap disabled, descendants inherit non-escapable containment. For nested scopes reserve their combined shares before launch. Verify scope readback and peak, baseline and memory.events. Without enforceable containment run no proof. Poll before growth, traversal, wait and publication. Bound logs, file counts, disk, stack, parser depth, witness bytes and search separately. Include solver, compiler, checker, version probes, replay and cleanup. Start teardown with remaining slack. On cancel, timeout, memory event or containment loss latch stop, prevent new work, kill entire scope, drain bounded output and reap descendants. Unconfirmed cleanup keeps reservations, late success loses. Record actual elapsed including overrun, effective and requested caps, aggregate peak and reason. No operation charge log, periodic work allowance or reset between phases.
 
+On macOS without an enforceable process-tree limit, refuse before compilation with containment unavailable. A local RSS sampler cannot replace Linux cgroup enforcement. Require X8 on any replacement supervisor.
+
 **Non-vacuity.** Before expensive checking, solve the exact ordered prefix and full premise with the same finite constraints or a qualified solver translation. Check satisfiable assignments natively against F, including relation and aliasability. For universal domains a verified constructive inhabitant suffices. UNSAT with validated evidence gives CoverUnsatisfied/kani_vacuous_proof, unknown needs a separately validated witness or stays inconclusive. Do not skip prefix definedness obligations because a suffix is false. Record the actual selected entry, required success and reachable assertion covers in the final tool run. A zero-check, unreachable mandatory goal, failed unwinding assertion or absent required cover cannot prove. Separate an unsatisfiable invocation from a correctly defined false precondition item.
 
 **Adapters.**
@@ -822,19 +932,11 @@ D owns a private move-only state machine Requested → Admitted → Selected →
 * V uses C verus-run/src/lib.rs:102–138. Verify the exact emitted crate in confinement with pinned Verus, matching Rust, vstd and solver, fixed product.verus.solver_rlimit and no unwind option. Audit proof-dependency closure, body selection, absence of ignored failures and unapproved trust. Require all expected VCs including execution safety and termination and nonzero verified targets. An ObligationFailed has no concrete input. Search under the remaining original budget using K on the **same** program with explicit finite witness bounds, or enumerate native candidates in size then canonical order within configured search bound. Test actual premises and goal. Record search provider separately. Reuse the native observation from a validated native search hit as the single confirmation, never invoke again for display. A failed lemma, failed search or spurious model stays verus-obligation-unproved. Search success can only refute. A failure to prove is never itself a witness.
 * L preserves F fsl-export/src/evidence/{settle.rs:443 onward,lean.rs:22–152}. Generate ASCII deterministic names by FR-814, rederive the identical module in confinement. Extend target kind to Positive (Ob_m), Negative (Bad_m w for a concrete admitted witness plus proof it entails ¬Ob_m), and Segment (Covers_m b, exact predicate over the explicitly enumerated finite subdomain, with membership and enumeration completeness). Embed witness or bounds as closed constants in the **generated** target before checking. For infinite counterexamples use certified repeatable lassos or justified finite traps. A missing theorem or arbitrary negation without replay data is inconclusive. For a finite search use a Rust-produced exhaustive enumeration and generate Pf_m by case splits and kernel reduction of the closed checks, using balanced conjunction trees and proved range partitions. For inductive cases emit structural base/step proof applications, congruence, rewriting and declared lemmas as in §8, or accept a supplied Pf_m for the identical statement. No unproved lemma becomes an axiom. Check copied olean as data, require exactly Init and the obligation module imports, FslArtifact.Pf_m a universe-free theorem of the exact target, safe declarations, no extra axioms beyond propext, Classical.choice and Quot.sound. No sorry, native_decide or untrusted initializer. Run existing lean4checker replay and transitive axiom inspection inside the same scope. Missing checker, forged dependencies, changed module, added axiom, different theorem, stale bounds and resource stops earn no proof. Report mapper fidelity, assumptions and tool versions. Only the model receives credit.
 
-```lean
--- Tiny closed-instance examples of the three theorem shapes, in separate artifacts.
-def Ob_m : Prop := ∀ x : Bool, (!(!x)) = x
-theorem Pf_m : Ob_m := by intro x; cases x <;> rfl
-def Bad_n : Prop := (false : Bool) ≠ true
-theorem Pf_n : Bad_n := by decide
-def Covers_p : Prop := [0,1,2].all (fun n : Nat => n < 3) = true
-theorem Pf_p : Covers_p := by decide
-```
-
 For Bad_n the target module fixes the broken Boolean assertion at false. For Covers_p it fixes precisely the displayed prefix. Production targets also include the membership, implication and enumeration obligations above.
 
 **Confirmation.** A ReplayNeed is Inputs(original named values) or Invoke(member, ordered execution records). Invoke carries draw, pre-image, arguments, choices, writes, result/error, post-image, monitor, timestamps, edges and loop/closure data as applicable. C converts via §3 once, verifies against the original domain and seal, then runs the real production snapshot natively exactly once for each owed observation in fresh isolated lanes, preserving state within a lane. The proof execution and witness extraction are distinct from native confirmation. Reconstruct nondeterministic inputs, never inject a predicted output. Compare actual view and complete effects with the candidate. F re-evaluates the *original* occurrence including definedness, premise order and failing site, checking native trace, trap closure or all relation components. Inputs and Lean use F model execution only. Report FSL names and images with a private sealed physical replay attachment. Malformed input, wrong source/context, domain mismatch, changed verdict, holding replay, unlike failure site, incomplete observations or failed execution give evidence failure/inconclusive replay-parity. Preserve both observations. No retry to fish for a different outcome.
+
+* Preserve composite FR-025-AC-9, FR-029-AC-17,20..27 and FR-033-AC-2..6,8,10,19. Bind every leaf and run/domain/content identity. Check exact, tightened, omitted, unbounded, unknown/duplicate keys, enum variants and whole domains on the installed route. Execute actual emitted code with native pair observations, changed bytes/context/limits and body-only mutant. Distinguish malformed out-of-range playback from well-formed inputs that reach native refusal, including RefusedInput. For TC-057 capture a genuine completed allocating result and its first real QSV membership StorageRequest at the shipped signature. Deny it separately as AllocationDenied and CapacityExceeded through the public reservation boundary. Preserve BodyFailure::QsvEnvironment and CallFailure::Body, payload, site and prior events. Verify healthy, wrong value, Undefined, Refused and Incomplete. No invented request or production hook. Allocation-free cases have inspection credit only. Attach review and native integration evidence.
 
 **Final vocabulary.** K Proved = exhaustive declared finite scope with complete covers, named ranges and unwind evidence. V Proved = all universal obligations over actual binding discharged. Both are uncertified with explicit basis. Include the FR-331 Verus function path and tool name/version/options and K check counts and domain evidence. L Proved = checked model theorem, trusted mapper, conditional assumptions displayed. A checked finite segment without full coverage is Bounded, never promoted. A reproduced ordinary violation is Refuted. For KB only, decisive replay is Falsified and clean completed search through k including pending monitor is BoundReached. An unwind failure, missed coverage, partial Cartesian product, timeout, missing verdict or solver limit is Inconclusive with typed cause (retain wire incomplete/limit-reached). No valid run where a bound is necessary, binding absent, measured limit exceeded or backend meaning unavailable receives a located refusal, never proof credit. Invalid request, malformed evidence and tool faults retain their own diagnostics. Require-certified cannot upgrade uncertified/trusted evidence. Aggregate all mandatory members, preserve every cause and failed member, never publish success until complete. First stop wins, otherwise validated decisive violation wins over an unrelated open member where the rule admits it. A conflicting proof and confirmed violation of the same claim is an evidence discrepancy requiring quarantine.
 
@@ -846,143 +948,259 @@ One private AgreementRow binds operation/version, selected law, ordered types an
 
 **Cost model, not measurements.** Generate specialized straight-line code for selected fields, no package parsing or hashing inside symbolic execution. Share immutable subterms within a dominance region. K finite layout uses W active and padding bits, linear scans O(n) comparisons, pairwise uniqueness O(n²), keyed canonical compare O(n) after verified formation, BFS O(V+E) visits plus lookup costs, product O(k × lanes × step size) unrolled copies before solver branching. Cross-products, nonlinear multiplication, symbolic indexing and nested scans can dominate. V exposes one prefix lemma per iteration shape, triggers on actual indexed reads and isolates nonlinear or bit-vector obligations. L uses structural recursion and factored lemmas to avoid reducing a whole search in the kernel. These are construction costs and proposed mitigations. No runtime guarantee follows. Predict 4–10 GB compile for prepared subject and up to 14 GB whole 1001-case run as hypotheses only. Measure the composite equality circuit separately, including canonical identity and live pair storage. Revalidate old C kani-gen/src/kani/tractability.rs rows at the new cap and cohort.
 
-**All tool feasibility and performance assumptions are unverified on the release pins.** The following is the complete experiment register. Every trial is a separate proof under §9 including compilation and replay, ≤300 s and ≤16,000,000,000 aggregate bytes. Record input and source digests, cold and warm results, diagnostics, versions, effective unwind, checks, per-stage times, total and peak. A passing capability needs every stated healthy result and rejection or replay of every adverse control within both caps. A measured miss records the exact tuple and cause, disqualifies that encoding at that tuple and requires the indicated replacement and rerun. Never interpolate a refusal to another domain.
+* For wide integer arithmetic use X checked native intervals and reserved limbs instead of charging arbitrary integers (4 GB planning target). Composite equality uses admitted identity outside the circuit and bounded pair state for real comparison (12 GB). The deposit fixture uses lossless offset and proved summaries (14 GB). The bound function uses prepared projection before compile (4–10 GB). These are X2 predictions, require current proof-wide measurements before adoption. Measure callee reuse on and off. Count comparison pairs only as an observed semantic traversal test, never a budget.
+
+**Measured exclusions.** Import C docs/qualification/ir1530-general-route-scalar-table.json at 5d33b893 by operation_ids (expand aliases), route, width, bound and provenance including rounding and kernel. Keep all observations. Disallow reuse of a measured tuple over either §9 ceiling or without a verdict. Changed kernels need fresh qualification. General-route integer add at 2 bits, sub and division family at 4 bits and float32 arithmetic already have 600 s misses. Do not fall back to that general circuit.
+
+|Native row (Kani 0.68.0, CBMC 6.11.0)|Observation|Replacement experiment|
+|---|---|---|
+|D div/rem/mod 16 bits|600 s timeout, even 8 bits took about 100–252 s|X2 specialize constants by checked reciprocal with correction. For variable divisors prove quotient/remainder uniqueness with widened product, sign and remainder constraints. Keep actual body division and compare result.|
+|Q 8-bit add/sub, lt/le, mul|600 s timeout, 343.255 s ordering, 306.894 s multiplication|X2 enumerate canonical pair ranks once, cross multiply widened values without a symbolic gcd filter. Prove normalization separately before summary reuse. Include 64-bit creation, equality, ordering and arithmetic misses in the exclusion set.|
+|F nearest-even f32 div/sqrt/fma and f64 mul/div/sqrt/fma|600 s misses. Other modes and add/sub require the exact row lookup.|X3 partition by decoded class and exponent gap, prove complete disjoint coverage and check the actual native instruction per partition under one budget. A bit kernel proves only a body using that kernel.|
+|M decimal full-width multiply|No passing measurement inferred from rational rows|X2 split coefficient limbs and static scale, prove carry and discarded-digit rounding. Mark unqualified widths NOT DESIGNED until that test passes.|
+
+The following are falsifiable X2 predictions for the replacement circuits, never admission limits. For two 8-bit fractions expect under 240 s and 12 GB, two 16-bit coefficients at fixed scale under 180 s and 8 GB, text equality at eight scalar slots under 90 s and 6 GB, JSON equality at eight nodes and depth three under 240 s and 12 GB. Measure compile through cleanup including validation. Exceeding prediction revises the model. Exceeding §9 removes the tuple. If V cannot verify the same body and scope, record no code coverage.
+
+**Qualification of replacement encodings remains open.** The following is the complete experiment register. Every trial is a separate proof under §9 including compilation and replay, ≤300 s and ≤16,000,000,000 aggregate bytes. Record input and source digests, cold and warm results, diagnostics, versions, effective unwind, checks, per-stage times, total and peak. A passing capability needs every stated healthy result and rejection or replay of every adverse control within both caps. A measured miss records the exact tuple and cause, disqualifies that encoding at that tuple and requires the indicated replacement and rerun. Never interpolate a refusal to another domain.
 
 |ID|Pinned experiment and required observation|If it fails|
 |---|---|---|
 |X1|Kani/CBMC exact harness, report, covers, stubs, recursion, unwinding and playback. Exercise loop 0,1,4 at exact and one-short unwind, false guard, panic, wrong stub, duplicated/truncated transcript and two failing harnesses. Require no false proof and exact draw order.|Inline, split independent harness reports under one budget, preserve all checks.|
 |X2|K scalar and composite crossover. Sweep width 8,16,32,64,128 and counts 0,1,2,4,8,16 with depth 1,2,4. Include 1001-value clause and 999 mutant, mixed frames, signed Q, Decimal products, set uniqueness, map key collisions, nested JSON and equality. Locate first failing size and test neighbors.|Use proved narrower intermediates, canonical order or V for identical claim.|
 |X3|X and K IEEE all eight operation groups for both widths, five exceptional classes, signed zeros, ties, subnormals, NaN payloads, flags, FMA double-round control and known wrong f32 division. Compare host where deterministic. V f64 add/mul finite non-NaN-result bridge, 1 and 2 wrong operand controls, inspect all four assumed rules and test outside guard.|Use proved bit kernel. No full native row from a guarded proof. Record neither tool if actual native semantics cannot establish it.|
-|X4|Production source closure with imports, derive, macro, private constructor, trait generics, aliasing, Ok/Err, mutable global, panic, cfg replacement, polling and cancellation. Compare K, erased V and native body identity and call/effect logs.|Use checked in-module adapter, explicit executor or validated synchronous refinement. Exclude only genuinely unsupported semantics.|
-|X5|V pin checks int/Seq/Map, mutually recursive views, carry arithmetic, gcd, scale, Unicode/JCS, quantified frame, loop termination and verified callee reuse on actual code. Mutate bound, decreases, hidden field and post. Include solver-limit and undischarged counterexample search.|Generate explicit induction/trigger lemmas, use K for equivalent finite claim.|
+|X4a|Every Call. Compare cfg, derive, macro, imports, trait instantiation and erased closure. Change a callee.|Reject changed closures.|
+|X4b|Calls with private state, aliasing or result variants. Mutate getter, construction and error arm independently.|Withhold affected adapter.|
+|X4c|Effectful or async calls. Compare write, panic, poll and cancellation logs against production.|No coverage for missing observations.|
+|X5a|V S02–07, S12. Mutate carry, gcd, scale and integer bounds independently.|Withhold failing law.|
+|X5b|V S08–10 and S15–26. Test Seq/Map extensionality, recursive views, Unicode, JCS and quantified frame with a changed hidden member.|Withhold affected shape and its parents.|
+|X5c|All looping and modular V calls. Break decreases, callee postcondition and invariant separately. Force solver limit and unsuccessful witness search.|Inconclusive on unproved obligations. No reuse of stale callee.|
 |X6|Lean pin, Init only. Build every constructor, nested recursion, exact shifts, positive, concrete negative, segment and lasso, user theorem and generated proof. Tamper target, extra import, axiom and witness. Require structural rejection and checker success only for genuine artifacts.|Use explicit recursors and kernel proof terms, split proof into lemmas in the same module.|
 |X7|TP-1..4 and dense time, k=1,2,4,8, interval boundaries, closure, all lasso fairness modes, SG trap/pair/open, tick wrap, role and queue. Compare automaton with TemporalTrace on all small words and model checker on complete graphs. Mutate clock, closure and progress.|Repair transition table or use checked equivalent product, never weaken horizon.|
 |X8|Scope test forked workers, retained host allocation, checker inspection, output flood, timeout during witness and kill race. Demand page-floor readback, bounded aggregate peak, no survivors or late success. Inject refused reservation and allocation failure.|Require functioning supervised scope before enabling execution.|
 |X9|Catalog and solver join. Mutate every constraint and law, compare same-domain native and solver probes, exact cap and cap−1, repeated endpoints, forged certificate and wrong package. Require complete independent parity and exact failure class.|Keep direct owner evaluation, quarantine failing translation.|
 |X10|Installed CLI cohort runs the entire §8 matrix and operation signatures from source and package. Verify version drift, old shadow controls, clean-machine docs and outcome identity.|Repair publication, binding or adapter and repeat affected qualification.|
 
-
 ### 11. Release controls and five complete walks
 
 These are acceptance specifications for the released CLI under this decision. No run is represented as having occurred. In each command the native-prove/1 request selects the indicated source or strict V2 package, claim and kind, and options.crate = ./Cargo.toml for the user's single library with options.toolchain naming the installed matching entry. Repeat from both input forms, compare member identity, text, JSON, exit code, actual options, certification and replay count. Each uses §9 from intake to teardown, with explicit covers and an independently changed Rust body for the negative control.
 
-1. `fsl prove deposit.json` — S02 R04 K. Select Wallet::deposit(amount) with balance fixed at 0, amount 0..1000, result u16. Resolve the original module and cents view, draw the complete interval and assert resulting cents = entry + amount and matching return. Check the pipeline-compiled function, including the authored FSL function node in crate::subject when it supplies the expected side. K healthy needs all 1001 values symbolically covered. Mutate only amount 999 to deposit 998. Require failed property and same witness, decode amount=999, native one-call observation 998, F compares 998 to 999 and reports Refuted. Retain exhaustive test evidence until symbolic controls pass.
-2. `fsl prove withdrawal.json` — S16 R05 V. Select the real Wallet::debit over 0..1000 cents and amounts, both audit values, allowing cents alone. Prove error/success split, untouched audit, and representation on each exit. Healthy yields uncertified Proved with range. Mutant resets audit on insufficient funds. Search the same bounded program after failed ensures, replay balance 0, amount 1, audit 1 once, observe Err and audit 0. F reports the unauthorized location and Refuted. No hit means Inconclusive. Repeat same function under K with identical scope.
-3. `fsl prove relation.json` — S14 R14 K. Bind two independent copies of a method quoting an ordered Low/High enum. Assert equal tier and equal amount imply equal result, with separate valid cache bits and legal inputs on each side. Draw both full products including unequal inputs. Cover the antecedent. Correct body ignores cache and proves. Mutant adds one for High when cached. Reproduce High/High at amount 1 with opposite cache bits and outputs 1 and 2 by one native call per lane. F confirms relation failure on the two images. No previous-state reachability assumption.
-4. `fsl prove brake.json` — S19 R10 KB. Select production decoder and controller transition, k=3 and event-position monitor. Exercise decoded speeds 17,18,19, validity true/false and fresh/stale ticks. Fixture requires brake on a fresh valid speed ≥18 and the declared fail-safe on stale or invalid input. Bind the fixture's actual decoder and stale threshold in the request. Check each prefix and closing flag. Healthy gives BoundReached. Change ≥ to >. Replay the event at 18 and retained prefix through each owed call, compare observed brake=false to TemporalTrace, report Falsified at that tick. Also mutate decoder, stale check and validity branch independently.
-5. `fsl prove queue.json` — S15 R17 K. Map Ring head 0 or 1 and size 0..2 to active slots (head+i)%2 with Some(A/B), inactive None. Both heads × seven sequences = 14 concrete states. Check initial mapping, enqueue A/B and dequeue, 42 cases (12 successes and 16 full for enqueue, 12 successes and two empty for dequeue). Full/empty stutter. Clear removed slot. Require all rows for Proved. Mutate omitted head wrap at head 1. Replay a length-two state [A,B] there and dequeue once. The observed head still points to a cleared slot. Confirm invalid representation and mapping failure at that row, Refuted. Export the independent model simulation via §9 L and test positive, counterexample and bounded targets without credit to Rust.
+Each checked fixture uses alias M, state profile State and event-position profile Events. Paths below are relative to the request directory. Wallet walks share the entire WalletView block in §4. Declare balance and amount 0..1000, audit 0..1. The debit frame permits only balance. Deposit's Empty is an authored precondition and is selected as the post premise. Quote uses two cache values and amounts 0..1000. Brake tick calls the decoder internally, using packet speed 17..19, valid Boolean and age 0..1 with stale iff age > 0. Controller::new starts valid at speed 17 with no brake. Ring simulation uses abstract alias A, infinite profile Inf and the checked refinement Fifo with the mapping below and Valid as representation invariant.
+
+1. `fsl prove deposit.json` — S02 R04 K. Select Wallet::deposit(amount) with balance fixed at 0, amount 0..1000, result u32. Resolve the original module and cents view, draw the complete interval and assert resulting cents = entry + amount and matching return. Check the pipeline-compiled function, including the authored FSL function node in crate::subject when it supplies the expected side. K healthy needs all 1001 values symbolically covered.
+
+Mutate only amount 999 to deposit 998. Require failed property and same witness, decode amount=999, native one-call observation 998, F compares 998 to 999 and reports Refuted. Retain exhaustive test evidence until symbolic controls pass.
+
+```fsl
+pre Empty using State on M::Wallet::deposit { self.balance = 0 }
+post Added using State on M::Wallet::deposit {
+  self.balance = pre(self.balance) + amount and result = self.balance
+}
+```
+
+```json
+{"format":"native-prove/1","request":{"package":{"directory":"./deposit"},"items":[{"claim":"Empty","kind":"operation-contract","backend":"kani","options":{"crate":"./Cargo.toml","toolchain":"./bin/kani"}},{"claim":"Added","kind":"operation-contract","backend":"kani","options":{"crate":"./Cargo.toml","toolchain":"./bin/kani"}}]}}
+```
+
+2. `fsl prove withdrawal.json` — S16 R05 V. Select the real Wallet::debit over 0..1000 cents and amounts, both audit values, allowing cents alone. Prove error/success split, untouched audit, and representation on each exit. Healthy yields uncertified Proved with range.
+
+Mutant resets audit on insufficient funds. Search the same bounded program after failed ensures, replay balance 0, amount 1, audit 1 once, observe Err and audit 0. F reports the unauthorized location and Refuted. No hit means Inconclusive. Repeat same function under K with identical scope.
+
+```fsl
+post Debit using State on M::Wallet::debit {
+  self.audit = pre(self.audit) and
+  (if amount <= pre(self.balance) then self.balance = pre(self.balance) - amount
+   else self.balance = pre(self.balance))
+}
+```
+
+```json
+{"format":"native-prove/1","request":{"package":{"directory":"./withdrawal"},"items":[{"claim":"M::Wallet::debit","kind":"operation-contract","backend":"verus","options":{"crate":"./Cargo.toml","toolchain":"./bin/verus"}},{"claim":"Debit","kind":"operation-contract","backend":"verus","options":{"crate":"./Cargo.toml","toolchain":"./bin/verus"}}]}}
+```
+
+3. `fsl prove relation.json` — S14 R14 K. Bind two independent copies of a method quoting an ordered Low/High enum. Assert equal tier and equal amount imply equal result, with separate valid cache bits and legal inputs on each side. Draw both full products including unequal inputs. Cover the antecedent.
+
+Correct body ignores cache and proves. Mutant adds one for High when cached. Reproduce High/High at amount 1 with opposite cache bits and outputs 1 and 2 by one native call per lane. F confirms relation failure on the two images. No previous-state reachability assumption.
+
+```fsl
+abstraction QuoteView using M {
+  type M::Quote to "Quote" construct "Quote::new"(tier,cached) {
+    tier to get "Quote::tier"; cached to get "Quote::cached";
+  };
+  operation M::Quote::quote to "Quote::quote" receiver "self" (amount to "amount") effects ();
+}
+relation Independent using State over (x: M::Quote::quote, y: M::Quote::quote) {
+  (pre(x.self.tier) = pre(y.self.tier) and x.amount = y.amount) implies x.result = y.result
+}
+```
+
+```json
+{"format":"native-prove/1","request":{"package":{"directory":"./relation"},"items":[{"claim":"Independent","kind":"operation-contract","backend":"kani","options":{"crate":"./Cargo.toml","toolchain":"./bin/kani"}}]}}
+```
+
+4. `fsl prove brake.json` — S19 R10 KB. Select production decoder and controller transition, k=3 and event-position monitor. Exercise decoded speeds 17,18,19, validity true/false and fresh/stale ticks. Fixture requires brake on a fresh valid speed ≥18 and the declared fail-safe on stale or invalid input. Seal the decoder and threshold through the selected package and crate. Check each prefix and closing flag. Healthy gives BoundReached.
+
+Change ≥ to >. Replay the event at 18 and retained prefix through each owed call, compare observed brake=false to TemporalTrace, report Falsified at that tick. Also mutate decoder, stale check and validity branch independently.
+
+```fsl
+abstraction BrakeView using M {
+  type M::Controller to "Controller" {
+    speed to "speed"; valid to "valid"; stale to "stale"; brake to "brake";
+  };
+  operation M::Controller::tick to "Controller::tick" receiver "self"
+    (packet to "packet") effects (speed,valid,stale,brake);
+}
+temporal Safe using Events over (c: M::Controller) on origin {
+  always holds((not c.valid or c.stale or c.speed >= 18) implies c.brake)
+}
+guarantee Monitor of Safe using BrakeView { initial to "Controller::new"; }
+```
+
+```json
+{"format":"native-prove/1","request":{"package":{"directory":"./brake"},"items":[{"claim":"Safe","kind":"temporal-satisfaction","backend":"kani","options":{"crate":"./Cargo.toml","toolchain":"./bin/kani","steps":"3"}}]}}
+```
+
+5. `fsl prove queue.json` — S15 R17 K. Map Ring head 0 or 1 and size 0..2 to active slots (head+i)%2 with Some(A/B), inactive None. Both heads × seven sequences = 14 concrete states. Check initial mapping, enqueue A/B and dequeue, 42 cases (12 successes and 16 full for enqueue, 12 successes and two empty for dequeue). Full/empty stutter. Clear removed slot. Require all rows for Proved.
+
+Mutate omitted head wrap at head 1. Replay a length-two state [A,B] there and dequeue once. The observed head still points to a cleared slot. Confirm invalid representation and mapping failure at that row, Refuted. Export the independent model simulation via §9 L and test positive, counterexample and bounded targets without credit to Rust.
+
+```fsl
+abstraction QueueView using M {
+  type M::Ring to "Ring" construct "Ring::new"(head,size,slots) {
+    head to "head"; size to "size"; slots to "slots";
+  };
+  operation M::Ring::enqueue to "Ring::enqueue" receiver "self" (item to "item") effects (size,slots);
+  operation M::Ring::dequeue to "Ring::dequeue" receiver "self" () effects (head,size,slots);
+}
+refinement Fifo using Inf abstract A concrete M {
+  population A::queues from M::rings;
+  object A::Queue from M::Ring {
+    items = seq(i in 0 .. self.size - 1: value(self.slots[(self.head + i) mod 2]));
+  }
+  step M::Ring::enqueue -> A::Queue::enqueue(self,item);
+  step M::Ring::dequeue -> A::Queue::dequeue(self);
+}
+invariant Valid using State on M::Ring at current {
+  self.head < 2 and self.size <= 2 and
+  (present(self.slots[self.head]) = (self.size > 0)) and
+  (present(self.slots[1 - self.head]) = (self.size = 2))
+}
+```
+
+```json
+{"format":"native-prove/1","request":{"package":{"directory":"./queue"},"items":[{"claim":"Fifo","kind":"operation-contract","backend":"kani","options":{"crate":"./Cargo.toml","toolchain":"./bin/kani"}}]}}
+```
 
 Also measure R16 authorize(&mut ItemState, amount: u8) → Option<Token> on Pending, balance 0..7, amount 1..3 and audit 0..1. Enumerate lexicographically, 24 pairs and **48 invocations**. If amount≤balance require debit, Authorized and Some(Token{amount}), otherwise None and unchanged. Preserve audit. Mutate token by one and separately write audit. Require replay. For both this and the ring attach FR-838-AC-9 records with exact snapshots, encoding, counts, bound functions, tool/version, result, replay, elapsed and peak. Provide clean installation guide and real quoin_measurement::verify::verify example exercising bounded strings and collections, ConfigVersion, deposit and withdrawal on both tools.
 
 **Additional acceptance obligations.**
 
-* Retain original typed StageLimits and dependency packages at F admission. Authenticate before operand projection. Use public F typed access, no C reconstruction. Borrow F's packed observation interface (fsl-eval/src/simulation/model/packed.rs:17–46 describes scalar packing and canonical fallback). Make key-based access work through either underlying storage. Resolve local protocol target before imports. Check missing local despite matching dependency, wrong tag, unequal type, changed target/package and exact original locus. User hints are checked ghost annotations attached to the resolved Rust loop or function in the captured crate. Reject proof-only body switches.
-* S FR-196:87–156 permits state_constraint only for linked bounded K invariant preservation. Bind checked node and claim occurrence in that context without execution point. Include both in scope, source map and replay. After B evaluate for **every** context object or root. False excludes, undefined anywhere refutes definedness via InputsOnly with receiver, population, concrete args, null result/post and exact inner cause before invocation. All defined but no admitted pair is vacuous. Never restrict initialization. Require input type invariants and assert every output type invariant including mutated arguments. Apply pre-run feasibility to nonvacuity, warn only for result-independent tautologies. No generic rejection of true formulae.
-* Keep F ADR-018's TP-1 reachable invariant, TP-2 bounded MLTL, TP-3 LTL safety and TP-4 liveness classification independent of FR-839's four observation profiles. Record both fields. Test permitted combinations and reject invalid pairings. C FR-019 cites F ADR-018/019/022 (bounded amendments F #6890) and ADR-026. Include XC-2..5 and genuine producer integration. Distinguish code step, model temporal and correspondence.
 * Run FR-331-AC-91..94 and FR-833-AC-23..25 positive/refusal vectors, bound-only registration, BACK-022 missing member, BACK-006 supplied fsl replay without a solver launch, PROOF-04 wrong context/certificate, all six historic clause-kind mappings, nested imported contexts, and a source four-clause case with impossible invocation and independent post/frame/invariant mutants. Preserve exact precondition definedness. Author requirement and test tags for every new signature and rule before implementation. A stale measured row is ignored. Exercise allowed row, measured full-width Decimal multiply rejection if reproduced, pure relational and multi-operation rows. Report operation, width, row and version for every measured refusal.
 * Preserve C FR-015-AC-95..102,105..111,132,151 controls including graph and collection final retirement, actual dependency and profile mutations. Delete generate_bounded_kani_corpus_case. Run the integration exemplar and installed mutant corpus. Include Boolean OrderedSet length 2 distinct vs repeated and uniqueness mutant. Test all 12 FR-035 caller Text cases at published bounds through X admission with direct and generated agreement, covers, mutations and live size/stop observations. Separate X carrier proof and independent host differential from C consumer evidence. Retain the wrong f32 division as a quarantine control.
-* For wide integer arithmetic use X checked native intervals and reserved limbs instead of charging arbitrary integers (4 GB planning target). Composite equality uses admitted identity outside the circuit and bounded pair state for real comparison (12 GB). The deposit fixture uses lossless offset and proved summaries (14 GB). The bound function uses prepared projection before compile (4–10 GB). These are X2 predictions, require current proof-wide measurements before adoption. Measure callee reuse on and off. Count comparison pairs only as an observed semantic traversal test, never a budget.
-* Preserve composite FR-025-AC-9, FR-029-AC-17,20..27 and FR-033-AC-2..6,8,10,19. Bind every leaf and run/domain/content identity. Check exact, tightened, omitted, unbounded, unknown/duplicate keys, enum variants and whole domains on the installed route. Execute actual emitted code with native pair observations, changed bytes/context/limits and body-only mutant. Distinguish malformed out-of-range playback from well-formed inputs that reach native refusal, including RefusedInput. For TC-057 capture a genuine completed allocating result and its first real QSV membership StorageRequest at the shipped signature. Deny it separately as AllocationDenied and CapacityExceeded through the public reservation boundary. Preserve BodyFailure::QsvEnvironment and CallFailure::Body, payload, site and prior events. Verify healthy, wrong value, Undefined, Refused and Incomplete. No invented request or production hook. Allocation-free cases have inspection credit only. Attach review and native integration evidence.
+
 * Generate the full acceptance manifest before coding from the sealed shape/rule/tool enums. Compare keys with the H manifest, verify S26 with multiple recursive combinations. For each concrete catalog signature test positive and discriminating negative including short-circuit skips, reached faults and invalid laws. For every matrix cell test healthy and broken outcomes through installed tools or the exact impossibility plus covering route. Require independent review, versioned reproducible commands and real measurements. No generated-only success, measured miss disguised as support, or refusal for a representable case.
 
 ### 12. Traceability appendix
 
-Line numbers below refer to the 972-line legacy acceptance inventory dated 2026-12-27. Each number denotes one complete quoted criterion, including all its subclauses. Each group inherits §11 release controls and §9 disposition tests in addition to the specific sections shown. Scope changes inside mixed quotations are itemized below. A mapping assigns a requirement, never execution credit.
+Keys are ticket plus one-based quote ordinal in source order. Keep the original ordinal for shared text. The review inventory expands IR-1548 and IR-1106 by one criterion each and IR-92 by two. Four supplemental ordinals at the end of the table identify the additional obligations by substance. Test §§9 and 11 on every mapped row.
 
-|Legacy key|Quoted lines|Destination or reason|
+|Legacy key|Quote ordinals|Destination or reason|
 |---|---|---|
 |IR-1657|No quoted AC|§2 retire reference renderer, §10 preserve differential tests.|
-|IR-1485|34|DROPPED — Retired test-tag set.|
-|IR-1490|41|DROPPED — Process inspections cannot earn Kani proof tags.|
-|IR-1486|48|DROPPED — Standalone historical tagging retired. Preserve FR-025 behavior in §11.|
-|IR-1488|56|DROPPED — SMT certificate tests belong to §10, no Kani credit.|
+|IR-1485|1|DROPPED — Retired test-tag set.|
+|IR-1490|1|DROPPED — Process inspections cannot earn Kani proof tags.|
+|IR-1486|1|DROPPED — Standalone historical tagging retired. Preserve FR-025 behavior in §11.|
+|IR-1488|1|DROPPED — SMT certificate tests belong to §10, no Kani credit.|
 |IR-828|No quoted AC|§10 TC-187 stays in integration.|
-|IR-15|72, 76, 81, 85, 89|§2, 3, 6, 9|
-|IR-598|97|§2, 5, 10, 11|
-|IR-1526|105, 109, 113, 117, 121|§10, 11|
-|IR-1436|129, 134|§10, 11|
-|IR-1671|144, 146, 148|§4, 6, 8, 11|
-|IR-1672|155, 157|§4, 6, 8, 11|
-|IR-1668|164, 166, 168|§4, 9, 11|
-|IR-1665|174, 176, 178|§2, 3, 6, 9|
-|IR-1701|187, 189, 191, 193|§2, 3, 6, 9|
-|IR-1693|200, 202, 204|§2, 3, 6, 9|
-|IR-948|210|§4, 6, 8, 11|
-|IR-32|219|§4, 6, 8, 11|
-|QSL-4334|227, 229, 231|§4, 9, 11|
-|QSL-1881|240, 242|§4, 6, 8, 11|
-|QSL-1881|244|DROPPED — The historical blocker tracked sequencing and imposed no behavioral condition.|
-|IR-1673|255, 257, 259|§4, 6, 8, 11|
-|IR-266|266|§4, 6, 8, 11|
-|IR-260|274, 276, 278, 280, 282|§1, 3, 5, 8, 10|
-|IR-1676|289, 291|§4, 6, 8, 11|
-|IR-1677|297, 299|§4, 6, 8, 11|
-|IR-1710|306, 310|§2, 4, 9, 11|
-|IR-1710|308|DROPPED — Generic tautology refusal conflicts with valid value theorems.|
-|IR-1694|320, 322, 324|§4, 6, 8, 11|
-|IR-1447|331, 333, 335|§2, 5, 10, 11|
-|IR-263|345, 347, 349, 351, 353|§1, 3, 5, 8, 10|
-|IR-261|361, 363, 365, 367, 369|§1, 3, 5, 8, 10|
-|IR-259|377, 379, 381, 383, 385|§1, 3, 5, 8, 10|
-|IR-258|392, 394, 396, 398, 400|§1, 3, 5, 8, 10|
-|IR-1678|408, 410, 412|§1, 3, 5, 8, 10|
-|IR-1679|420, 422, 424|§4, 9, 11|
-|IR-1680|432, 434|§1, 3, 5, 8, 10|
-|IR-1681|443|§1, 3, 5, 8, 10|
-|IR-1697|450|§10, 11|
-|IR-1695|459, 461, 463|§4, 6, 8, 11|
-|IR-1698|470|§1, 3, 5, 8, 10|
-|IR-1452|478, 480, 482|§2, 5, 10, 11|
-|IR-1451|490, 492, 494|§2, 5, 10, 11|
-|IR-1446|502, 504, 506, 508, 510|§10, 11|
-|IR-1453|521, 523, 525|§2, 5, 10, 11|
-|IR-1455|533|§2, 5, 10, 11|
-|IR-837|542, 544|§10, 11|
-|IR-93|553|§2, 3, 6, 9|
-|IR-264|563, 565, 567, 569, 571|§1, 3, 5, 8, 10|
-|IR-1684|579, 581|§4, 5 G, 6, 11|
-|IR-1235|588, 590, 592, 594, 596|§10, 11|
-|IR-1683|604|§1, 3, 5, 8, 10|
-|IR-1567|613, 615, 617, 619, 621|§4, 9, 11|
-|IR-1457|629, 631, 633|§4, 5 G, 6, 11|
-|IR-1460|640|§2, 5, 10, 11|
-|IR-1449|648, 650, 652|§1, 3, 5, 8, 10|
-|IR-1450|659, 661, 663|§1, 3, 5, 8, 10|
-|IR-1458|670, 672, 674|§4, 6, 8, 11|
-|IR-1127|681, 683, 685|§10, 11|
-|IR-806|694, 696|§4, 9, 11|
-|IR-1686|707, 709, 711|§2, 4, 9, 11|
-|IR-1687|720, 722|§2, 4, 9, 11|
-|IR-1685|729, 731|§2, 4, 9, 11|
-|IR-695|739, 741|§2, 4, 9, 11|
-|IR-1699|749, 751|§2, 4, 9, 11|
-|IR-1548|758|§2, 4, 9, 11|
-|IR-1509|765|§2, 4, 9, 11|
-|IR-1106|773|§4, 9, 11|
-|IR-269|781, 783, 787|§2, 4, 9, 11|
-|IR-269|785|DROPPED — Named Make targets retired. Installed corpus and mutation controls remain in §11.|
-|IR-269|789|DROPPED — Aggregate CI gate superseded by targeted checks and release evidence.|
-|IR-92|797|§4, 9, 11|
-|IR-1690|809, 811|§6, 7, 8, 11|
-|IR-1688|818|§4, 9, 11|
-|IR-1689|825, 827, 829|§6, 7, 8, 11|
-|IR-765|836|§6, 7, 8, 11|
-|IR-517|843|§6, 7, 8, 11|
+|IR-15|1, 2, 3, 4, 5|§2, 3, 6, 9|
+|IR-598|1|§2, 5, 10, 11|
+|IR-1526|1, 2, 3, 4, 5|§10, 11|
+|IR-1436|1, 2|§10, 11|
+|IR-1671|1, 2, 3|§4, 6, 8, 11|
+|IR-1672|1, 2|§4, 6, 8, 11|
+|IR-1668|1, 2, 3|§4, 9, 11|
+|IR-1665|1, 2, 3|§2, 3, 6, 9|
+|IR-1701|1, 2, 3, 4|§2, 3, 6, 9|
+|IR-1693|1, 2, 3|§2, 3, 6, 9|
+|IR-948|1|§4, 6, 8, 11|
+|IR-32|1|§4, 6, 8, 11|
+|QSL-4334|1, 2, 3|§4, 9, 11|
+|QSL-1881|1, 2|§4, 6, 8, 11|
+|QSL-1881|3|DROPPED — The historical blocker tracked sequencing and imposed no behavioral condition.|
+|IR-1673|1, 2, 3|§4, 6, 8, 11|
+|IR-266|1|§4, 6, 8, 11|
+|IR-260|1, 2, 3, 4, 5|§1, 3, 5, 8, 10|
+|IR-1676|1, 2|§4, 6, 8, 11|
+|IR-1677|1, 2|§4, 6, 8, 11|
+|IR-1710|1, 3|§2, 4, 9, 11|
+|IR-1710|2|DROPPED — Generic tautology refusal conflicts with valid value theorems.|
+|IR-1694|1, 2, 3|§4, 6, 8, 11|
+|IR-1447|1, 2, 3|§2, 5, 10, 11|
+|IR-263|1, 2, 3, 4, 5|§1, 3, 5, 8, 10|
+|IR-261|1, 2, 3, 4, 5|§1, 3, 5, 8, 10|
+|IR-259|1, 2, 3, 4, 5|§1, 3, 5, 8, 10|
+|IR-258|1, 2, 3, 4, 5|§1, 3, 5, 8, 10|
+|IR-1678|1, 2, 3|§1, 3, 5, 8, 10|
+|IR-1679|1, 2, 3|§4, 9, 11|
+|IR-1680|1, 2|§1, 3, 5, 8, 10|
+|IR-1681|1|§1, 3, 5, 8, 10|
+|IR-1697|1|§10, 11|
+|IR-1695|1, 2, 3|§4, 6, 8, 11|
+|IR-1698|1|§1, 3, 5, 8, 10|
+|IR-1452|1, 2, 3|§2, 5, 10, 11|
+|IR-1451|1, 2, 3|§2, 5, 10, 11|
+|IR-1446|1, 2, 3, 4, 5|§10, 11|
+|IR-1453|1, 2, 3|§2, 5, 10, 11|
+|IR-1455|1|§2, 5, 10, 11|
+|IR-837|1, 2|§10, 11|
+|IR-93|1|§2, 3, 6, 9|
+|IR-264|1, 2, 3, 4, 5|§1, 3, 5, 8, 10|
+|IR-1684|1, 2|§4, 5 G, 6, 11|
+|IR-1235|1, 2, 3, 4, 5|§10, 11|
+|IR-1683|1|§1, 3, 5, 8, 10|
+|IR-1567|1, 2, 3, 4, 5|§4, 9, 11|
+|IR-1457|1, 2, 3|§4, 5 G, 6, 11|
+|IR-1460|1|§2, 5, 10, 11|
+|IR-1449|1, 2, 3|§1, 3, 5, 8, 10|
+|IR-1450|1, 2, 3|§1, 3, 5, 8, 10|
+|IR-1458|1, 2, 3|§4, 6, 8, 11|
+|IR-1127|1, 2, 3|§10, 11|
+|IR-806|1, 2|§4, 9, 11|
+|IR-1686|1, 2, 3|§2, 4, 9, 11|
+|IR-1687|1, 2|§2, 4, 9, 11|
+|IR-1685|1, 2|§2, 4, 9, 11|
+|IR-695|1, 2|§2, 4, 9, 11|
+|IR-1699|1, 2|§2, 4, 9, 11|
+|IR-1548|1|§2, 4, 9, 11|
+|IR-1509|1|§2, 4, 9, 11|
+|IR-1106|1|§4, 9, 11|
+|IR-269|1, 2, 4|§2, 4, 9, 11|
+|IR-269|3|DROPPED — Named Make targets retired. Installed corpus and mutation controls remain in §11.|
+|IR-269|5|DROPPED — Aggregate CI gate superseded by targeted checks and release evidence.|
+|IR-92|1|§4, 9, 11|
+|IR-1690|1, 2|§6, 7, 8, 11|
+|IR-1688|1|§4, 9, 11|
+|IR-1689|1, 2, 3|§6, 7, 8, 11|
+|IR-765|1|§6, 7, 8, 11|
+|IR-517|1|§6, 7, 8, 11|
 |IR-518|No quoted AC|§7 KG-1..3.|
-|IR-1691|857|§6, 7, 8, 11|
-|IR-1496|867, 869|§6, 7, 8, 11|
-|IR-1466|879, 881, 883|§6, 7, 8, 11|
-|IR-1468|891|§6, 7, 8, 11|
-|IR-1465|899, 901, 903|§6, 7, 8, 11|
-|IR-1461|910, 912|§6, 7, 8, 11|
-|IR-1462|923, 925, 927|§6, 7, 8, 11|
-|IR-1467|934, 936, 938|§6, 7, 8, 11|
-|IR-1463|945, 947, 949|§6, 7, 8, 11|
-|IR-1464|956, 958, 960|§6, 7, 8, 11|
+|IR-1691|1|§6, 7, 8, 11|
+|IR-1496|1, 2|§6, 7, 8, 11|
+|IR-1466|1, 2, 3|§6, 7, 8, 11|
+|IR-1468|1|§6, 7, 8, 11|
+|IR-1465|1, 2, 3|§6, 7, 8, 11|
+|IR-1461|1, 2|§6, 7, 8, 11|
+|IR-1462|1, 2, 3|§6, 7, 8, 11|
+|IR-1467|1, 2, 3|§6, 7, 8, 11|
+|IR-1463|1, 2, 3|§6, 7, 8, 11|
+|IR-1464|1, 2, 3|§6, 7, 8, 11|
+|IR-1548|2|§§4,11. Specify subject signature, carrier and stops before implementation, then execute Kani on the emitted subject.|
+|IR-1106|2|§9. One bounded complete transcript parse into Playback then native replay.|
+|IR-92|2|§9. Canonical typed witness envelope including state and trace identity, bounds and source map.|
+|IR-92|3|§9. Check domain before replay and preserve mismatches. DROPPED in part — minimization and linked revisions would add replay passes outside the single-confirmation contract.|
 
-**Mixed clauses and precedence.** Keep the substantive tests in every mapped quote. DROPPED within them are V1-specific entry points, old dependency sequencing, twice-run or aggregate gates, PR counts and “all project tickets Done” (97,157,210,219,266,274–400,533,563,640,685,696,773,781,836,843,891). The shared program, targeted tests and V2 release manifest replace those process conditions. Keep named architecture decisions and their approval as specification work. Retire work/Meter comparisons at 542,592,758 and preserve observable size and storage stops. Replace 30 minutes, 600 seconds and 16 GiB wherever inherited with §9. At 266 and 306 keep nonvacuity, replace cover-only precondition semantics by R03 and drop mandatory anti-tautology. At 881,891,936 preserve bounded verdicts only for actual searches. Exact one-step products and timing theorems follow §§6–7. No narrower historical unsupported list overrides a representable route. The monitor question is settled by FR-838. Witness minimization is outside the requested replay contract.
+**Mixed clauses and precedence.** Keep the substantive tests in every mapped quote. DROPPED within them are V1-specific entry points, old dependency sequencing, twice-run or aggregate gates, PR counts and “all project tickets Done” (historical delivery clauses). The shared program, targeted tests and V2 release manifest replace those process conditions. Keep named architecture decisions and their approval as specification work. Retire work/Meter comparisons in differential and subject controls and preserve observable size and storage stops. Replace 30 minutes, 600 seconds and 16 GiB wherever inherited with §9. For preconditions keep nonvacuity, replace cover-only precondition semantics by R03 and drop mandatory anti-tautology. For product searches preserve bounded verdicts only for actual searches. Exact one-step products and timing theorems follow §§6–7. No narrower historical unsupported list overrides a representable route. The monitor question is settled by FR-838.
 
-Audit totals are 126 historical entries, 42 Done outside the audit, 77 Duplicate and 7 Canceled. All 84 headings accounted for, three with no quoted criterion. **205 quotes = 197 mapped + 8 wholly dropped.** Partial replacements are identified above and counted once as mapped.
+The 126 historical tickets include 42 Done and 84 audited headings. The local inventory contributes 205 quotes (197 mapped and eight dropped). Including the four review entries gives 209 obligations, 201 mapped including mixed clauses and eight wholly dropped.
 
 ## Consequences
 
@@ -997,6 +1215,6 @@ Every provider must preserve the same original obligation, argument domains and 
 
 ## Coverage and remaining uncertainty
 
-The checked source inventory contains 23 ValueType variants, 22 Value variants, 17 CheckedTerm constructors, 15 CheckedLiteralValue variants, 16 LiteralKind entries, 24 ApplicationOperator classes and 198 unique catalog identities with 22 constraint kinds. The evaluator adds 76 production NodeKind forms. The route matrix has 26 × 17 = 442 intersections, each naming three methods, or 1,326 tool cells. There are 338 K/V/L, 78 KB/V*/L and 26 KT/V/L intersections. No blank cells.
+The checked source inventory contains 23 ValueType variants, 22 Value variants, 17 CheckedTerm constructors, 15 CheckedLiteralValue variants, 16 LiteralKind entries, 24 ApplicationOperator classes and 198 unique catalog identities with 22 constraint kinds. The evaluator adds 76 production NodeKind forms. The route matrix has 26 × 17 = 442 intersections, each naming three methods, or 1,326 tool cells. There are 338 K/V/L, 78 KB/V*/L and 26 KT/V/L intersections. No blank cells. The counts are route assignments, including impossible and NOT DESIGNED cases in §8.3.
 
-These are design counts. Tool behavior, cost estimates, the compiler equivalence check for expanded Rust, native float bridges, scheduler completeness, witness reconstruction and kernel resource use remain unverified on the selected releases. Section 10 gives the deciding experiments. Neither a code sketch nor a fixture count establishes implementation coverage. In particular, the measured role and ring records remain outstanding.
+These are design counts. Tool behavior, cost estimates, the compiler equivalence check for expanded Rust, native float bridges, scheduler completeness, witness reconstruction and kernel resource use remain unverified on the selected releases. Section 10 gives the deciding experiments. The scratch checks establish only their stated fixtures. In particular, the measured role and ring records remain outstanding.

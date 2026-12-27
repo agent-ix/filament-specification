@@ -1053,9 +1053,10 @@ abstraction-decl   = 'abstraction', ident, 'using', ident, '{',
 abstraction-binding = object-binding | population-binding | frame-binding | relationship-binding ;
 object-binding     = 'type', type-name, 'to', rust-path,
                      [ 'identity', 'field', rust-field ],
+                     [ 'construct', rust-path, '(', binding-names, ')' ],
                      [ '{', field-binding, { field-binding }, '}' ], ';' ;
-field-binding      = member-name, 'to', rust-field,
-                     [ value-view ], ';' ;
+field-binding      = member-name, 'to', (rust-field | 'get', rust-path),
+                     [ 'via', rust-path ], [ value-view ], ';' ;
 population-binding = 'population', model-name, 'to', rust-path, ';' ;
 relationship-binding = 'relationship', model-name, 'to', rust-path, '{',
                        { relationship-endpoint-binding |
@@ -1066,7 +1067,13 @@ relationship-position-binding = ('source_position' | 'target_position'),
 frame-binding      = 'operation', operation-name, 'to', rust-path,
                      'receiver', rust-receiver,
                      '(', [ parameter-binding, { ',', parameter-binding } ],
-                     ')', [ 'result', value-view ], ';' ;
+                     ')', [ 'result', value-view ],
+                     [ 'cases', '{', outcome-binding, { outcome-binding }, '}' ],
+                     [ 'types', '(', rust-path, { ',', rust-path }, ')' ],
+                     [ 'effects', '(', [ binding-names ], ')' ],
+                     [ 'executor', rust-path ], ';' ;
+binding-names      = member-name, { ',', member-name } ;
+outcome-binding    = rust-path, 'as', member-name, ';' ;
 parameter-binding  = member-name, 'to', rust-name,
                      [ value-view ] ;
 value-view         = 'means', type-name,
