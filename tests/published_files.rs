@@ -164,7 +164,6 @@ fn published_o1_rollout_has_receiver_frames_without_removed_work_setting() {
             "declaration": "Reach",
             "initial": "snapshot.json",
             "policy": [],
-            "i2": {"work_units": 2000000},
         })
     );
 }
