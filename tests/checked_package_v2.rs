@@ -8373,6 +8373,78 @@ fn tc_427_abstraction_relation_bodies_are_fixed_depth_body_productions() {
     );
 }
 
+#[trace("FR-451-AC-13")]
+#[test]
+fn abstraction_binding_suffixes_are_closed_shapes() {
+    let schema = schema_for_def(&parsed_fixture(SCHEMA), "AbstractionRelationBody");
+    let node = json!({"package": "example", "path": ["scalar_type", "text"], "ordinal": 0});
+    let body = json!({
+        "term": "abstraction_relation",
+        "objects": [{
+            "type": node,
+            "rust_type": ["Store"],
+            "constructor": {"path": ["Store", "new"], "arguments": ["value"]},
+            "fields": [{
+                "name": "value",
+                "getter": ["Store", "value"],
+                "conversion": {"forward": ["to_model"], "inverse": ["from_model"]},
+                "view": {"type": node, "members": []}
+            }]
+        }],
+        "populations": [],
+        "frames": [{
+            "context": node,
+            "operation": "read",
+            "function": ["Store", "read"],
+            "receiver": "self",
+            "parameters": [],
+            "result_view": {"type": node, "members": []},
+            "outcomes": [{"path": ["Err", "Short"], "tag": "short"}, {"path": ["Ok"], "tag": "success"}],
+            "type_arguments": [["Value"]],
+            "effects": [],
+            "executor": ["run"]
+        }]
+    });
+    assert!(schema.is_valid(&body));
+
+    let mut unit_with_outcomes = body.clone();
+    unit_with_outcomes["frames"][0]["result_view"] = Value::Null;
+    assert!(!schema.is_valid(&unit_with_outcomes));
+
+    let mut both_selectors = body.clone();
+    both_selectors["objects"][0]["fields"][0]["rust_field"] = json!("value");
+    assert!(!schema.is_valid(&both_selectors));
+
+    let mut no_selector = body.clone();
+    no_selector["objects"][0]["fields"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("getter");
+    assert!(!schema.is_valid(&no_selector));
+
+    let mut one_way_conversion = body.clone();
+    one_way_conversion["objects"][0]["fields"][0]["conversion"]
+        .as_object_mut()
+        .unwrap()
+        .remove("inverse");
+    assert!(!schema.is_valid(&one_way_conversion));
+
+    let mut no_constructor_arguments = body.clone();
+    no_constructor_arguments["objects"][0]["constructor"]["arguments"] = json!([]);
+    assert!(!schema.is_valid(&no_constructor_arguments));
+
+    for suffix in ["outcomes", "type_arguments", "effects", "executor"] {
+        let mut null = body.clone();
+        null["frames"][0][suffix] = Value::Null;
+        assert!(!schema.is_valid(&null), "{suffix} is null");
+    }
+    for suffix in ["outcomes", "type_arguments", "executor"] {
+        let mut empty_list = body.clone();
+        empty_list["frames"][0][suffix] = json!([]);
+        assert!(!schema.is_valid(&empty_list), "{suffix} is empty");
+    }
+}
+
 /// A composite subterm standing inline where the grammar admits only a Leaf
 /// or a Group fails the V2 schema, and the same meaning with that subterm as
 /// its own referenced node passes it.

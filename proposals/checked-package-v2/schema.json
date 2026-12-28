@@ -1887,13 +1887,26 @@
           },
           "additionalProperties": false
         },
+        "constructor": {
+          "type": "object",
+          "required": ["path", "arguments"],
+          "properties": {
+            "path": {"$ref": "#/$defs/RustPath"},
+            "arguments": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {"$ref": "#/$defs/Identifier"}
+            }
+          },
+          "additionalProperties": false
+        },
         "fields": {
           "type": "array",
           "items": {
             "type": "object",
             "required": [
               "name",
-              "rust_field",
               "view"
             ],
             "properties": {
@@ -1903,10 +1916,24 @@
               "rust_field": {
                 "$ref": "#/$defs/RustField"
               },
+              "getter": {"$ref": "#/$defs/RustPath"},
+              "conversion": {
+                "type": "object",
+                "required": ["forward", "inverse"],
+                "properties": {
+                  "forward": {"$ref": "#/$defs/RustPath"},
+                  "inverse": {"$ref": "#/$defs/RustPath"}
+                },
+                "additionalProperties": false
+              },
               "view": {
                 "$ref": "#/$defs/ValueView"
               }
             },
+            "oneOf": [
+              {"required": ["rust_field"]},
+              {"required": ["getter"]}
+            ],
             "additionalProperties": false
           }
         }
@@ -2010,6 +2037,37 @@
             {"$ref": "#/$defs/ValueView"},
             {"type": "null"}
           ]
+        },
+        "outcomes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "required": ["path", "tag"],
+            "properties": {
+              "path": {"$ref": "#/$defs/RustPath"},
+              "tag": {"$ref": "#/$defs/Identifier"}
+            },
+            "additionalProperties": false
+          }
+        },
+        "type_arguments": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/RustPath"}
+        },
+        "effects": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/Identifier"}
+        },
+        "executor": {"$ref": "#/$defs/RustPath"}
+      },
+      "if": {"required": ["outcomes"]},
+      "then": {
+        "properties": {
+          "result_view": {"$ref": "#/$defs/ValueView"}
         }
       },
       "additionalProperties": false
