@@ -227,8 +227,11 @@ model transition system, and authority to validate and certify a result.
 FSL's `TemporalTrace` is the independent reference reading used for proof
 comparison and qualification; it is not the ordinary production evaluator.
 Qualification and every independent comparison SHALL use the selected profile
-and exact source/observation identities. A result produced by TL alone is not
-an FSL-certified result.
+and exact source/observation identities. The reference checker SHALL rebuild
+its formula and atom mapping from the authenticated FSL checked occurrence and
+observation bindings; it SHALL NOT consume the producer's atom map or monitor
+state as its oracle. A result produced by TL alone is not an FSL-certified
+result.
 
 The placement of property-monitor construction remains open: property
 automata may live in the independent TL libraries or in a separate AGPL FSL
@@ -403,7 +406,7 @@ observation, the matching failure and its replay disposition.
 | FR-838-AC-4 | A fixed-width Rust integer binding to an unbounded mathematical integer reports and proves only its representable range; no finite range is reported as an unbounded code proof. | Analysis |
 | FR-838-AC-5 | Initial invariant checks remain distinct from preservation; preservation covers every operation and outcome; state constraints are premises only for an explicitly admitted selected obligation; call replacement requires a proved contract and caller proof of its precondition. | Inspection |
 | FR-838-AC-6 | Bytes retain octet semantics and JSON retains recursive tagged JSON semantics; neither is silently converted to the other. | Inspection |
-| FR-838-AC-7 | Ordinary discrete temporal production uses the independent TL libraries for every applicable FSL request, with or without a requested TL artifact; FSL `TemporalTrace` remains an independent reference reading used for comparison and qualification, while FSL retains checked clause/observation authority and result certification. Property-monitor placement (TL library or separate AGPL FSL integration layer) is explicitly open and neither implementation is prematurely designated as the sole monitor source. The FSL model × property product, replay, and settlement owners remain stated; timestamped uncertain-window and dense-time profiles remain FSL-owned. | Inspection |
+| FR-838-AC-7 | Ordinary discrete temporal production uses the independent TL libraries for every applicable FSL request, with or without a requested TL artifact; FSL `TemporalTrace` remains an independent reference reading used for comparison and qualification, while FSL retains checked clause/observation authority and result certification. The reference checker reconstructs its formula and atom mapping from the authenticated FSL occurrence and observations and does not accept the producer's atom map or monitor state as its oracle. Qualification shows an outside TL consumer builds independently and the checker works with producer behavior unavailable; swapped atom mapping, forged classification, wrong package instance, and a broken automaton each fail in the intended comparison. Property-monitor placement (TL library or separate AGPL FSL integration layer) is explicitly open and neither implementation is prematurely designated as the sole monitor source. The FSL model × property product, replay, and settlement owners remain stated; timestamped uncertain-window and dense-time profiles remain FSL-owned. | Test |
 | FR-838-AC-8 | Timing uses `TimingObligation`, FR-252 clock binding and FR-255 interval semantics; logical time is not claimed to prove physical elapsed time or WCET without measured evidence. | Inspection |
 | FR-838-AC-9 | Both the protocol-role and refinement fixtures have source-bound measured run records naming bound functions, source snapshot, exact encodings, admitted input/transition counts, tool/version, result/replay outcome, elapsed seconds, and peak bytes. | Test |
 | FR-838-AC-10 | The 300-second and 16,000,000,000-byte proof-wide ceilings include descendants; typed refusal is limited to the four named conditions and receives no proof credit. | Inspection |
