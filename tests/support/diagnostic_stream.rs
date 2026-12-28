@@ -85,6 +85,9 @@ fn tc_431_diagnostic_stream_completion_owns_its_producer_and_cause() {
             stream.is_valid(good),
             "all four status/cardinality combinations"
         );
+        let mut zero_usage = good.clone();
+        zero_usage["usage"] = json!({"retained_bytes":"0"});
+        assert!(stream.is_valid(&zero_usage), "canonical zero usage is valid");
         for field in ["owner", "status", "warnings", "usage"] {
             let mut bad = good.clone();
             bad.as_object_mut().expect("stream").remove(field);
@@ -93,7 +96,7 @@ fn tc_431_diagnostic_stream_completion_owns_its_producer_and_cause() {
         for (field, value) in [
             ("status", json!("unknown")),
             ("owner", json!("fairness.strong-would-exclude")),
-            ("usage", json!({"retained_bytes":"0"})),
+            ("usage", json!({"retained_bytes":0})),
             ("warnings", Value::Null),
         ] {
             let mut bad = good.clone();
