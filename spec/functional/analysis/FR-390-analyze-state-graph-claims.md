@@ -115,6 +115,22 @@ An item with no instance carries none.
   node over that node's state alone, with the `over` parameter bound, so its
   truth at a node does not depend on the edge that reached it.
 
+## Commit of an explored prefix
+
+An implementation MAY prepare or inspect successors in batches, but the
+explored graph and every partial result SHALL have the same meaning as
+committing the canonical order defined by FR-181 one successor at a time.
+Initial roots retain FR-181's canonical root order. Within each breadth-first
+level, parents retain FIFO discovery order, and each parent's successors
+retain FR-181's canonical edge order.
+If a limit or cancellation prevents the next ordered successor from being
+committed, no later successor from that parent may be admitted or affect the
+explored counts, frontier, selected evidence, or settled result. Every
+committed partial expansion is therefore an exact prefix of that parent's
+ordered successors. Evidence paths and the first refuting node continue to
+use the same breadth-first discovery order, regardless of how successors were
+prepared or merged internally.
+
 ## Truth
 
 - **`E(P)`.** `E(P)` is the set of nodes from which some path of zero or more
@@ -198,6 +214,7 @@ A trace monitor evaluates no state-graph claim.
 | FR-390-AC-7 | Each claim, over all of its instances, is one requested item that requires `temporal-satisfaction` with its form recorded as an obligation form; a single candidate whose arm does not discharge the form settles it `unsupported` with `unsupported_projection`/`unsupported-requested-capability`; an `over` clause with two admitted keys (FR-361) yields one item and one record, and a clause with no admitted key yields one item, settled `no-instance` or `no-initial-state` by FR-391. | Test (TC-330) |
 | FR-390-AC-8 | The item's one record is the first confirmed refuted instance's in instance order, even after an earlier instance that is not `proved`; otherwise the first instance's that is not `proved`; otherwise a `proved` record with the certification FR-396 states and the basis, certificate, settlement method and evidence of the instance its steps choose. A refutation whose replay disagrees leaves its instance `replay-parity` and hides no confirmed refutation. | Test (TC-334) |
 | FR-390-AC-9 | An `over` item whose record is not `proved` carries `instance` naming the refuting or first non-`proved` binding, also when it carries no evidence, and that binding's label, cause, basis and any evidence are the record's, so nothing stated for that key is dropped. A `proved` item, an item with no instance and a clause with no `over` parameter carry no `instance`. | Test (TC-334) |
+| FR-390-AC-10 | For the same state-graph request, a sequential exploration and an implementation that commits prepared successors in batches produce identical canonical result documents, including explored counts, frontier, selected witness or counterexample, and replayed settlement. The cases include permuted and duplicate roots, a reverse diamond, duplicate transition/post-state pairs, equal keys, a zero budget, a cutoff before each successor position, and cancellation after each committed prefix. At every cutoff, no successor after the first uncommitted ordered successor changes the graph, result, or evidence. | Test |
 
 ## Dependencies
 
