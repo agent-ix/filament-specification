@@ -218,14 +218,37 @@ arms or implicit approximations.
 
 ### Temporal monitors, hyperproperties, and timing
 
-The independent native `TemporalTrace` evaluator is the semantic authority for temporal
-properties. The `fsl-eval::automaton` property-automaton construction is the
-monitor source; Kani checks bounded agreement against `TemporalTrace`. The
-`tl-mltl` adapter is a lowering/cross-evaluation adapter and is not normative
-monitor semantics. Hyperproperty model semantics, including product successors,
-property automata, and fairness, belong to FSL `fsl-eval`; exploration belongs
-to `fsl-analyze`; replay, settlement, and certificates belong to `fsl-replay`.
-Codegen translates checked claims and does not own hyperproperty semantics.
+For ordinary discrete temporal properties, the TL libraries own the ordinary
+evaluator, including a normal FSL check that did not request a TL artifact.
+TL's standalone consumer remains buildable without Filament packages, types,
+tools, or license obligations. FSL retains the
+checked clause and occurrence, the typed observations and their bindings, the
+model transition system, and authority to validate and certify a result.
+FSL's `TemporalTrace` is the independent reference reading used for proof
+comparison and qualification; it is not the ordinary production evaluator.
+Qualification and every independent comparison SHALL use the selected profile
+and exact source/observation identities. A result produced by TL alone is not
+an FSL-certified result.
+
+The placement of property-monitor construction remains open: property
+automata may live in the independent TL libraries or in a separate AGPL FSL
+integration layer. This placement decision SHALL preserve TL's independence
+and the FSL reference-reading path. It SHALL NOT restore a second ordinary
+production evaluator or make the reference path consume producer state. Until
+the placement is decided and its public boundary is specified, neither
+`fsl-eval::automaton` nor a TL automaton API is designated as the sole
+normative monitor source. The typed profile, formula, activation, capture,
+closure, fairness, pending-window, and resource meanings remain the existing
+FR-090..FR-258 contracts.
+
+Hyperproperty model semantics, including product successors and fairness,
+remain in FSL; exploration belongs to `fsl-analyze`; replay, settlement, and
+certificates belong to `fsl-replay`. The selected property-monitor boundary
+must supply the discrete property behavior to the FSL model × property
+product. Codegen translates checked
+claims and does not own hyperproperty semantics. Timestamped uncertain-window
+and rational dense-time profiles remain FSL-owned specialist semantics; this
+decision does not map them to discrete TL profiles.
 Code-bound temporal-trace, fairness, and state-graph checks have Kani bounded
 refutation only, never Kani `Proved`. The separate finite two-run and
 step-relation operation-contract route has the bounded exhaustive settlement
@@ -380,7 +403,7 @@ observation, the matching failure and its replay disposition.
 | FR-838-AC-4 | A fixed-width Rust integer binding to an unbounded mathematical integer reports and proves only its representable range; no finite range is reported as an unbounded code proof. | Analysis |
 | FR-838-AC-5 | Initial invariant checks remain distinct from preservation; preservation covers every operation and outcome; state constraints are premises only for an explicitly admitted selected obligation; call replacement requires a proved contract and caller proof of its precondition. | Inspection |
 | FR-838-AC-6 | Bytes retain octet semantics and JSON retains recursive tagged JSON semantics; neither is silently converted to the other. | Inspection |
-| FR-838-AC-7 | The monitor source is `fsl-eval::automaton`, temporal semantic authority is `TemporalTrace`, and `tl-mltl` is not named as normative monitor semantics; hyperproperty model ownership is assigned to FSL as stated. | Inspection |
+| FR-838-AC-7 | Ordinary discrete temporal production uses the independent TL libraries for every applicable FSL request, with or without a requested TL artifact; FSL `TemporalTrace` remains an independent reference reading used for comparison and qualification, while FSL retains checked clause/observation authority and result certification. Property-monitor placement (TL library or separate AGPL FSL integration layer) is explicitly open and neither implementation is prematurely designated as the sole monitor source. The FSL model × property product, replay, and settlement owners remain stated; timestamped uncertain-window and dense-time profiles remain FSL-owned. | Inspection |
 | FR-838-AC-8 | Timing uses `TimingObligation`, FR-252 clock binding and FR-255 interval semantics; logical time is not claimed to prove physical elapsed time or WCET without measured evidence. | Inspection |
 | FR-838-AC-9 | Both the protocol-role and refinement fixtures have source-bound measured run records naming bound functions, source snapshot, exact encodings, admitted input/transition counts, tool/version, result/replay outcome, elapsed seconds, and peak bytes. | Test |
 | FR-838-AC-10 | The 300-second and 16,000,000,000-byte proof-wide ceilings include descendants; typed refusal is limited to the four named conditions and receives no proof credit. | Inspection |
