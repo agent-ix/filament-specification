@@ -115,6 +115,26 @@ An item with no instance carries none.
   node over that node's state alone, with the `over` parameter bound, so its
   truth at a node does not depend on the edge that reached it.
 
+## Commit of an explored prefix
+
+An implementation MAY prepare or inspect successors in batches, but the
+explored graph and every partial result SHALL have the same meaning as
+committing the canonical order defined by FR-181 one successor at a time.
+Initial roots retain FR-181's canonical root order. Within each breadth-first
+level, parents retain FIFO discovery order, and each parent's successors
+retain FR-181's canonical edge order.
+Before admitting any candidate edge from a parent, the analyzer SHALL finish
+enumerating and keying that parent's candidate successors into FR-181 order.
+If a limit or cancellation stops that preparation, the analyzer SHALL retain
+none of that parent's candidate edges, as in the serial route, and SHALL leave
+the parent open. Once preparation is complete, edge admission SHALL follow the
+ordered candidates. If a limit or cancellation stops admission, the analyzer
+SHALL keep the already committed canonical edges, reject the first uncommitted
+edge and every later edge from that parent, and leave the parent open. Evidence
+paths and the first refuting node continue to use the same breadth-first
+discovery order, regardless of how successors were prepared or merged
+internally.
+
 ## Truth
 
 - **`E(P)`.** `E(P)` is the set of nodes from which some path of zero or more
@@ -198,6 +218,7 @@ A trace monitor evaluates no state-graph claim.
 | FR-390-AC-7 | Each claim, over all of its instances, is one requested item that requires `temporal-satisfaction` with its form recorded as an obligation form; a single candidate whose arm does not discharge the form settles it `unsupported` with `unsupported_projection`/`unsupported-requested-capability`; an `over` clause with two admitted keys (FR-361) yields one item and one record, and a clause with no admitted key yields one item, settled `no-instance` or `no-initial-state` by FR-391. | Test (TC-330) |
 | FR-390-AC-8 | The item's one record is the first confirmed refuted instance's in instance order, even after an earlier instance that is not `proved`; otherwise the first instance's that is not `proved`; otherwise a `proved` record with the certification FR-396 states and the basis, certificate, settlement method and evidence of the instance its steps choose. A refutation whose replay disagrees leaves its instance `replay-parity` and hides no confirmed refutation. | Test (TC-334) |
 | FR-390-AC-9 | An `over` item whose record is not `proved` carries `instance` naming the refuting or first non-`proved` binding, also when it carries no evidence, and that binding's label, cause, basis and any evidence are the record's, so nothing stated for that key is dropped. A `proved` item, an item with no instance and a clause with no `over` parameter carry no `instance`. | Test (TC-334) |
+| FR-390-AC-10 | For the same state-graph request, sequential and batched explorations agree at each existing output boundary: compare exploration-state frontier and node open/closed status separately; compare canonical result-document bytes without treating frontier as result content; compare GraphEvidence bytes at encoding, replay-result bytes at replay output, and certificate bytes at certificate encoding. Cases include permuted and duplicate roots, a reverse diamond, duplicate transition/post-state pairs, equal keys, a zero budget, a stop during candidate enumeration or keying, a cutoff before each ordered edge admission, and cancellation at each committed prefix. A preparation stop retains none of that parent's candidate edges; an admission stop retains its committed canonical prefix and rejects the first uncommitted edge and all later edges from that parent. No edge after the first uncommitted edge affects the committed graph or evidence. | Test |
 
 ## Dependencies
 
