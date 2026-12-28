@@ -24,6 +24,12 @@ const BACKEND_EXPORT_PACKAGE: &str = include_str!(
 const BACKEND_FIDELITY_PACKAGE: &str = include_str!(
     "../proposals/conformance-corpus-v1/fixtures/inputs/backend-fidelity/package.json"
 );
+const PROTOCOL_019_POSITIVE_PACKAGE: &str = include_str!(
+    "../proposals/conformance-corpus-v1/fixtures/inputs/V1-PROT-019-positive/package/handoff/checked-package.json"
+);
+const PROTOCOL_019_ADVERSE_PACKAGE: &str = include_str!(
+    "../proposals/conformance-corpus-v1/fixtures/inputs/V1-PROT-019-adverse/package/handoff/checked-package.json"
+);
 const V1_CAPABILITY_INVENTORY: &str = include_str!("../docs/v1-capability-inventory.md");
 
 /// A published file in index view: the replay request's embedded package
@@ -1441,11 +1447,13 @@ fn conformance_corpus_v1_fixture_is_admitted_and_invalid_shapes_are_refused() {
 
 #[test]
 #[trace("FR-322-AC-288")]
-fn backend_package_inputs_follow_the_checked_package_schema() {
+fn checked_package_corpus_inputs_follow_the_schema() {
     let validator = compile(&parsed(CHECKED_PACKAGE_SCHEMA));
     for (name, text) in [
         ("backend-export", BACKEND_EXPORT_PACKAGE),
         ("backend-fidelity", BACKEND_FIDELITY_PACKAGE),
+        ("V1-PROT-019-positive", PROTOCOL_019_POSITIVE_PACKAGE),
+        ("V1-PROT-019-adverse", PROTOCOL_019_ADVERSE_PACKAGE),
     ] {
         let authored: Value = serde_json::from_str(text).unwrap();
         assert_eq!(
@@ -1494,6 +1502,23 @@ fn backend_package_inputs_follow_the_checked_package_schema() {
         }]),
         "BACK-011 SlowEnough has an explicit empty population-domains group"
     );
+
+    for (name, text) in [
+        ("V1-PROT-019-positive", PROTOCOL_019_POSITIVE_PACKAGE),
+        ("V1-PROT-019-adverse", PROTOCOL_019_ADVERSE_PACKAGE),
+    ] {
+        let package: Value = serde_json::from_str(text).unwrap();
+        assert_eq!(
+            package["checked_term_data"]["clause_population_bounds"],
+            json!([]),
+            "{name} has no clause population bounds"
+        );
+        assert_eq!(
+            package["checked_term_data"]["clause_population_domains"],
+            json!([]),
+            "{name} has no clause population domains"
+        );
+    }
 }
 
 /// FR-336-AC-10: an object environment identity is the closed two-member
