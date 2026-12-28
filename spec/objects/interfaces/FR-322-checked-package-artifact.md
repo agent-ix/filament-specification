@@ -4402,8 +4402,10 @@ Conformance decides these positions:
   it as before. The slots are the element type node of a collection (the
   `inner_type` constraint of `filament.op.collection.contains`, the rest arguments
   of `filament.op.collection.sequence`, `set`, `bag` and `ordered_set` against the
-  element type node of the application's `result_type`), the payload type node
-  of an `Option`, a tuple position, a union member payload position (FR-440
+  element type node of the application's `result_type`), the key type node of a
+  map (the `inner_type` constraint of `filament.op.collection.contains` over a
+  map), the payload type node of an `Option`, a tuple position, a union member
+  payload position (FR-440
   "Union value") and a record field. The family checks (`uniform_rest`, the
   operand groups) are unchanged: a child and its ancestor both have family
   `record`.
@@ -4983,7 +4985,9 @@ the selected type starts at the empty path. Selecting a collection's
 element through `inner:0` or `result_inner` adds no `inner` segment;
 walking the collection type through `operand:0` does. `result_inner`
 walks only a `set`, `bag` or `ordered_set` result's element type and yields
-no leaves for a `sequence` result. Every text leaf carries its declared
+no leaves for a `sequence` result. For `filament.op.collection.contains`
+over a map, `inner:0` selects the type node named by the map's `key` binding
+and starts its walk at the empty path. Every text leaf carries its declared
 profile and selected text definition, including a leaf beneath a member
 that no operand value selects.
 
@@ -5072,10 +5076,10 @@ disagreement between them is a catalog defect, not a reader choice.
 
 A type node's **family** is read from the type the node resolves to through its
 `bounded_domain` base chain: `scalar_type` forms `boolean`, `integer`,
-`rational`, `decimal`, `float32`, `float64`, `text`, `string`, `uuid`, `timestamp` and `clock_reference` (FR-829) are their own family, a
+`rational`, `decimal`, `float32`, `float64`, `text`, `string`, `uuid`, `timestamp`, `clock_reference` (FR-829), `bytes` and `json_object` are their own family, a
 `unit` and a `carried_quantity` are `quantity`, an enum is `ordered_enum` when its body's `ordered` is
 true and `enum` otherwise; `composite_type` forms `option`, `record`,
-`tuple`, `union`, `sequence`, `set`, `bag`, `ordered_set` and `reference` are
+`tuple`, `union`, `sequence`, `set`, `bag`, `ordered_set`, `map` and `reference` are
 their own family; a `model`/`record_value_type` or `model`/`event_type`
 declaration is `record`, a `model`/`tuple_value_type` declaration is `tuple`, a
 `model`/`variant_type` declaration is `enum` (never `ordered_enum`) when none of
@@ -5103,16 +5107,27 @@ or `temporal`/`fairness` node has the family of its body's root application
 
 | Group | Families | Decision rule |
 | --- | --- | --- |
-| `any_value` | `boolean`, `integer`, `rational`, `decimal`, `float32`, `float64`, `text`, `string`, `uuid`, `timestamp`, `clock_reference`, `enum`, `ordered_enum`, `quantity`, `option`, `record`, `tuple`, `union`, `sequence`, `set`, `bag`, `ordered_set`, `reference`, `step_identity` | An operand position admits a term whose family is a member. |
+| `any_value` | `boolean`, `integer`, `rational`, `decimal`, `float32`, `float64`, `text`, `string`, `uuid`, `timestamp`, `clock_reference`, `bytes`, `json_object`, `enum`, `ordered_enum`, `quantity`, `option`, `record`, `tuple`, `union`, `sequence`, `set`, `bag`, `ordered_set`, `reference`, `step_identity` | An operand position admits a term whose family is a member. |
 | `any_term` | `any_value` plus `function`, `population`, `aggregate`, `binder`, `clause`, `temporal` ([FR-370](FR-370-checked-package-temporal-clause-body.md)) | Used only as the rest position of clause and call operations. |
 | `exact_numeric` | `integer`, `rational`, `decimal` | Exact numeric operands of conversions. |
 | `rational_promotable` | `integer`, `rational` | Operands promoted exactly by `n ↦ n/1` (FR-146, FR-149). |
 | `ieee_float` | `float32`, `float64` | IEEE operands; `negate` per width, and no `eq`, `ne` or ordering identity. |
 | `collection_kind` | `sequence`, `set`, `bag`, `ordered_set` | Collection operands and `element` members. |
+| `collection_or_map` | `sequence`, `set`, `bag`, `ordered_set`, `map` | Operand 0 of `filament.op.collection.size` and `filament.op.collection.contains`. |
 | `structural_kind` | `option`, `record`, `tuple`, `union`, `sequence`, `set`, `bag`, `ordered_set` | Structural comparison operands. |
 | `enum_kind` | `enum`, `ordered_enum` | Enum operands. |
 | `field_owner` | `record`, `object` | Operands of a `field` projection: a record value, or a dereferenced model object whose field the "Model-owned members" rule resolves. |
 | `place_owner` | `reference` | The owner operand of a clock-place read (the place form of `filament.op.option.present`, `filament.op.option.slots` and `filament.op.clock_reference.ref`): a `Reference<O>` term written directly, `O` the place's owner type or one conforming to it; an `object` term, such as the `inner:0` result of `filament.op.model.deref`, refuses `ill_typed`/`operator-ineligible` at the owner operand ([FR-829](FR-829-carry-a-clock-place-reference-as-a-place-id-term.md) "Owner terms"). |
+
+When operand 0 of `filament.op.collection.size` has family `map`, the
+`type_argument` member names the Integer-family result type derived by FR-144
+and FR-145. When operand 0 of `filament.op.collection.contains` has family
+`map`, the reader SHALL resolve its bounded-domain base chain and require
+operand 1 to have the original type node referenced by that map's `key`
+binding, including any bound on the key type. A probe of a different type
+node refuses `ill_typed`/`operator-ineligible` at
+`/semantic_graph/nodes/{n}/body/arguments/1`, before the leaf check. The result
+has family `boolean`.
 
 An operand position or rest names a family or group; a supplied argument fits
 exactly when its family is that family or a member of that group, the argument
@@ -8257,6 +8272,7 @@ budget, as the checked-package reader's budgeted-read requirement specifies.
 | FR-322-AC-685 | Removing an eligible carrier visit refuses at the applicable `body_locations` or `use_locations` array. A row naming the wrong reached carrier refuses at its `application` member. If two rows of one carrier name distinct expression occurrences and both carry rank zero, the later row `i` in canonical array order refuses at `/checked_term_data/body_locations/{i}/term_ordinal`. A gap refuses at the first nonconsecutive rank in owner and walk order. At typed selection, substituting another expression ordinal of the same carrier, another term ordinal of the same expression occurrence, or another owning body, root or visit refuses without issuing a target. | Test |
 | FR-322-AC-686 | An admitted dependency's callee uses one shared protocol carrier at two genuine expression occurrences. The checked call lends both visits from the exact callee body in that dependency instance, each with its own occurrence and term ordinal. Selecting either visit returns its local target. Swapping the two visit selections or substituting a different dependency instance with an equal carrier, function key or target key refuses the original selection. A carrier with a missing local target in its own graph still refuses at `/semantic_graph/nodes/{n}/body/target` under AC-66, even when another selected dependency carries the target key. | Test |
 | FR-322-AC-687 | The source-object identity join retains a query's `result` without an operation anchor when its body row records `no_body` or `operation_bodies` is absent. An unknown or non-type node in a data result, a type or presence that contradicts the exact same-operation signature, and explicit `null` for that operation when its signature has a return each refuse at the identity entry's `result` member, including when the body carrier is absent. A present result entry also refuses there when the same-operation signature confirms there is no return. | Test |
+| FR-322-AC-688 | Over a `Map<Text[0, 8; nfc], Text[0, 12; nfd]>[0, 2]`, the checked `size` application admits its Integer-family `type_argument` result and has no leaves. The checked `contains` application admits the original bounded key type as operand 1, has a Boolean result and has one `nfc` text leaf at the empty path. Substituting a probe of `Text[0, 12; nfc]` or a probe typed by the value node refuses `ill_typed`/`operator-ineligible` at `/body/arguments/1`. Removing the text leaf refuses `invalid_package`/`operation-law-missing` at `/body/operation/leaves`, and changing its mode value to `nfd` refuses `invalid_package`/`operation-mode-type-mismatch` at `/body/operation/leaves/0/mode/value`. A map in a `collection_kind` operand, such as operand 0 of `filament.op.collection.remove_one`, refuses `ill_typed`/`operator-ineligible` at that argument. | Test |
 
 
 ### FR-322-AC-683
