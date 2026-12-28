@@ -125,6 +125,16 @@ level, parents retain FIFO discovery order, and each parent's successors
 retain FR-181's canonical edge order.
 Before admitting any candidate edge from a parent, the analyzer SHALL finish
 enumerating and keying that parent's candidate successors into FR-181 order.
+The native candidate position identifies one logical relation evaluation;
+the canonical edge position identifies a distinct edge after ordering and
+coalescing. The analyzer SHALL preserve both identities and SHALL NOT use
+candidate enumeration order as a substitute for the other edge-order keys.
+The total edge order is FIFO parent ordinal, unsigned-lexicographic
+transition-identity bytes, post-state key bytes, then source-candidate
+occurrence in `CandidatePosV1` order. The occurrence is the final tie-break
+only after parent, transition, and post-key comparison. For equal transition
+identity/post-key pairs, coalescing retains the earliest candidate occurrence
+as origin provenance.
 This is a full-parent preparation barrier even when the implementation uses
 bounded candidate tiles: a tile boundary is not a parent boundary and admits
 no edge. Candidate-tile storage, staged output, merge workspace, and outstanding
@@ -136,6 +146,12 @@ not consume one retained descriptor each. A bounded implementation may
 suspend producers while the consumer frees bounded output space and may
 regenerate a tile from the same immutable packed parent, provided it still
 establishes the complete ordered parent run before admission.
+The byte bounds include pinned immutable parent bytes, variable keys,
+diagnostics, staged outputs, and continuation ownership in their respective
+candidate-tile, staged-output, and merge-workspace owners. The scheduler SHALL
+reserve one tile window, output slot, merge workspace, and descriptor for the
+earliest unfinished canonical parent/tile; later completed parents SHALL NOT
+fill those reserved resources or prevent its progress.
 Temporary backpressure while bounded space is occupied is not a preparation
 stop. A capacity stop applies only when the minimum tile, staged output slot,
 merge step, or parent/task descriptor cannot fit within its own bound.
@@ -247,7 +263,7 @@ A trace monitor evaluates no state-graph claim.
 | FR-390-AC-8 | The item's one record is the first confirmed refuted instance's in instance order, even after an earlier instance that is not `proved`; otherwise the first instance's that is not `proved`; otherwise a `proved` record with the certification FR-396 states and the basis, certificate, settlement method and evidence of the instance its steps choose. A refutation whose replay disagrees leaves its instance `replay-parity` and hides no confirmed refutation. | Test (TC-334) |
 | FR-390-AC-9 | An `over` item whose record is not `proved` carries `instance` naming the refuting or first non-`proved` binding, also when it carries no evidence, and that binding's label, cause, basis and any evidence are the record's, so nothing stated for that key is dropped. A `proved` item, an item with no instance and a clause with no `over` parameter carry no `instance`. | Test (TC-334) |
 | FR-390-AC-10 | For the same state-graph request, sequential and batched explorations agree at each existing output boundary: compare exploration-state frontier and node open/closed status separately; compare canonical result-document bytes without treating frontier as result content; compare GraphEvidence bytes at encoding, replay-result bytes at replay output, and certificate bytes at certificate encoding. Cases include permuted and duplicate roots, a reverse diamond, duplicate transition/post-state pairs, equal keys, a zero budget, a stop during candidate enumeration or keying, a cutoff before each ordered edge admission, and cancellation at each committed prefix. A preparation stop retains none of that parent's candidate edges or local findings, except a state finding already settled at its canonical node position; an admission stop retains its committed canonical prefix and rejects the first uncommitted edge and all later edges from that parent. No edge after the first uncommitted edge or from a later parent affects the committed graph or evidence. | Test |
-| FR-390-AC-11 | Vary one parent's fanout and the number of empty parents independently, including a single heavy parent, a reversed diamond, and cancellation within every candidate tile. Candidate tiles, staged output, merge workspace, and outstanding parent/task descriptors remain within their independent configured bounds and make progress when a tile can be processed. Across bounded and unbounded reference runs, logical charges and published events/findings/discoveries occur once; the complete parent barrier, exact first parents, frontier, open/closed status, result and evidence bytes, replay result, and certificate bytes agree. A preparation stop discards staged edges and parent-local findings but keeps an already settled state finding; an admission stop keeps exactly its canonical admitted prefix. | Test |
+| FR-390-AC-11 | Vary one parent's fanout and the number of empty parents independently, including a single heavy parent, a reversed diamond, and cancellation at matched canonical checkpoints within every candidate tile during both preparation and admission. Force later parents to physically complete first while their output slots are full; the reserved earliest unfinished canonical tile makes progress. Candidate tiles, staged output, merge workspace, and outstanding parent/task descriptors remain within independent bounds, including pinned parents, variable keys, diagnostics, and continuation ownership. Separate same-budget parity runs from subminimum-capacity cases. Across parity runs, logical charges and published events/findings/discoveries occur once; stop records, complete-parent barrier, exact first parents, frontier, open/closed status, result and evidence bytes, replay result, and certificate bytes agree. A preparation stop discards staged edges and parent-local findings but keeps an already settled state finding; an admission stop keeps exactly its canonical admitted prefix. | Test |
 
 ## Dependencies
 
