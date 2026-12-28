@@ -18,6 +18,12 @@ mod operand_slots;
 const SCHEMA: &str = include_str!("../proposals/conformance-corpus-v1/schema.json");
 const FIXTURE: &str = include_str!("../proposals/conformance-corpus-v1/fixtures/complete-v1.json");
 const CHECKED_PACKAGE_SCHEMA: &str = include_str!("../proposals/checked-package-v2/schema.json");
+const BACKEND_EXPORT_PACKAGE: &str = include_str!(
+    "../proposals/conformance-corpus-v1/fixtures/inputs/backend-export/package.json"
+);
+const BACKEND_FIDELITY_PACKAGE: &str = include_str!(
+    "../proposals/conformance-corpus-v1/fixtures/inputs/backend-fidelity/package.json"
+);
 const V1_CAPABILITY_INVENTORY: &str = include_str!("../docs/v1-capability-inventory.md");
 
 /// A published file in index view: the replay request's embedded package
@@ -1431,6 +1437,23 @@ fn conformance_corpus_v1_fixture_is_admitted_and_invalid_shapes_are_refused() {
             {"package": "fixture", "path": ["scalar_type", "text"], "ordinal": 0}, "x"],
         "ordinal": 0
     })));
+}
+
+#[test]
+#[trace("FR-336-AC-4")]
+fn backend_package_inputs_follow_the_checked_package_schema() {
+    let validator = compile(&parsed(CHECKED_PACKAGE_SCHEMA));
+    for (name, text) in [
+        ("backend-export", BACKEND_EXPORT_PACKAGE),
+        ("backend-fidelity", BACKEND_FIDELITY_PACKAGE),
+    ] {
+        let package = parsed(text);
+        let errors: Vec<String> = validator
+            .iter_errors(&package)
+            .map(|error| format!("{error} at {}", error.instance_path()))
+            .collect();
+        assert!(errors.is_empty(), "{name} package follows schema: {errors:#?}");
+    }
 }
 
 /// FR-336-AC-10: an object environment identity is the closed two-member
