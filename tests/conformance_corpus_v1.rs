@@ -1440,7 +1440,7 @@ fn conformance_corpus_v1_fixture_is_admitted_and_invalid_shapes_are_refused() {
 }
 
 #[test]
-#[trace("FR-336-AC-4")]
+#[trace("FR-322-AC-288", "FR-336-AC-4")]
 fn backend_package_inputs_follow_the_checked_package_schema() {
     let validator = compile(&parsed(CHECKED_PACKAGE_SCHEMA));
     for (name, text) in [
