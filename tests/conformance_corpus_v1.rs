@@ -1454,6 +1454,40 @@ fn backend_package_inputs_follow_the_checked_package_schema() {
             .collect();
         assert!(errors.is_empty(), "{name} package follows schema: {errors:#?}");
     }
+
+    let export = parsed(BACKEND_EXPORT_PACKAGE);
+    let export_claim = &export["claim_names"][0];
+    assert_eq!(
+        export["checked_term_data"]["clause_population_bounds"],
+        json!([{
+            "clause": export_claim["declaration"],
+            "occurrence": export_claim["occurrence"],
+            "bounds": []
+        }]),
+        "BACK-010 Low has an explicit empty population-bounds group"
+    );
+
+    let fidelity = parsed(BACKEND_FIDELITY_PACKAGE);
+    let fidelity_claim = &fidelity["temporal_clause_names"][0];
+    let occurrence = json!({"role": "claim", "ordinal": fidelity_claim["occurrence"]});
+    assert_eq!(
+        fidelity["checked_term_data"]["clause_population_bounds"],
+        json!([{
+            "clause": fidelity_claim["declaration"],
+            "occurrence": occurrence,
+            "bounds": []
+        }]),
+        "BACK-011 SlowEnough has an explicit empty population-bounds group"
+    );
+    assert_eq!(
+        fidelity["checked_term_data"]["clause_population_domains"],
+        json!([{
+            "clause": fidelity_claim["declaration"],
+            "occurrence": occurrence,
+            "domains": []
+        }]),
+        "BACK-011 SlowEnough has an explicit empty population-domains group"
+    );
 }
 
 /// FR-336-AC-10: an object environment identity is the closed two-member
