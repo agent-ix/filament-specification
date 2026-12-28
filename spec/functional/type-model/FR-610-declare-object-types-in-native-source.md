@@ -264,7 +264,8 @@ when the body carrier is absent. When that evidence cannot supply the fact,
 the proof selector SHALL return a typed missing-signature refusal retaining the
 selected proof occurrence, original declaring node, operation member identity
 and effective ordinal. The operation stays at that position in the census.
-The refusal requires no source recompilation.
+The selector SHALL return the refusal without requesting or executing source
+recompilation.
 Preconditions, postconditions and the query flag supply no result fact.
 
 ## Acceptance Criteria
@@ -283,7 +284,7 @@ Preconditions, postconditions and the query flag supply no result fact.
 | FR-610-AC-10 | A source operation without a result emits explicit `result: null`; data and clock results emit their checked member entries, including a result on an operation with effects and a query without a body or an anchor. A source type and its read-back package have the same effective operation census, including an inherited operation at its original declaring type and a locally redefined operation at its new declaration. The census retains a member whose FR-790 row records no body. | Test |
 | FR-610-AC-11 | Given a source operation whose older identity row omits `result` and lacks complete same-member checked signature evidence in the original admission, either value of the query flag yields the same typed missing-signature refusal for that operation. The operation keeps its census position. | Test |
 | FR-610-AC-12 | Given an older identity row omitting `result`, existing checked evidence for the exact operation supplies its complete signature, including result type and presence or confirmed absence of a return. With `operation_bodies` omitted, the signature and ordered effective census are identical to the complete-signature control and the body fact is unavailable. | Test |
-| FR-610-AC-13 | Given an older identity row omitting `result` for an inherited operation, with no complete same-member checked signature in the package and `operation_bodies` omitted, the proof selector returns the typed missing-signature refusal with the selected proof occurrence and the original declaring node, operation member identity and effective ordinal. The full effective operation census stays in order and the body fact remains unavailable. The same refusal is returned when the original source is available for recompilation. | Test |
+| FR-610-AC-13 | Given an older identity row omitting `result` for an inherited operation, with no complete same-member checked signature in the package and `operation_bodies` omitted, the proof selector returns the typed missing-signature refusal with the selected proof occurrence and the original declaring node, operation member identity and effective ordinal. The full effective operation census stays in order and the body fact remains unavailable. With the original source available, the test observes the same refusal and zero recompilation requests or executions, using a call count or a control that fails if recompilation is requested or executed. | Test |
 | FR-610-AC-14 | The proof selector rejects a supplied checked signature that names the same operation spelling under a different declaring node or `SourceOwner`, or in a different package instance. Selecting the original member from its own admitted package still yields the typed missing-signature refusal if its `result` is omitted and that package lacks complete same-member signature evidence. The member keeps its census position. | Test |
 
 ## Dependencies
