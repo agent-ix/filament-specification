@@ -8407,6 +8407,10 @@ fn abstraction_binding_suffixes_are_closed_shapes() {
     });
     assert!(schema.is_valid(&body));
 
+    let mut unit_with_outcomes = body.clone();
+    unit_with_outcomes["frames"][0]["result_view"] = Value::Null;
+    assert!(!schema.is_valid(&unit_with_outcomes));
+
     let mut both_selectors = body.clone();
     both_selectors["objects"][0]["fields"][0]["rust_field"] = json!("value");
     assert!(!schema.is_valid(&both_selectors));

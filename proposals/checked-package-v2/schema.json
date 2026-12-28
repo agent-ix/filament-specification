@@ -2064,6 +2064,12 @@
         },
         "executor": {"$ref": "#/$defs/RustPath"}
       },
+      "if": {"required": ["outcomes"]},
+      "then": {
+        "properties": {
+          "result_view": {"$ref": "#/$defs/ValueView"}
+        }
+      },
       "additionalProperties": false
     },
     "ExtensionFormBody": {
