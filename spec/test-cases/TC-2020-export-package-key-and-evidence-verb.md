@@ -53,7 +53,7 @@ adverse control, not evidence that two target artifacts are the same export.
 
 ## Expected Results
 
-- Step 1: `package` holds exactly `source_package`, `target_profile`, `generator` and `limits` with `export.output_bytes` 16777216, `export.nodes` 100000 and `export.work_units` 16777216; the first two are equal; the third differs.
+- Step 1: `package` holds exactly `source_package`, `target_profile`, `generator` and `limits` with `export.output_bytes` 16777216, `export.nodes` 100000 and `export.steps` 16777216; the first two are equal; the third differs.
 - Step 2: an outcome document with operation `export` and one item for `Bounded`.
 - Step 3: `invalid-request` naming `--evidence` and `--output`, exit 20, no file.
 - Step 4: each pair has equal compact descriptors but unequal complete keys;
