@@ -1447,6 +1447,12 @@ fn backend_package_inputs_follow_the_checked_package_schema() {
         ("backend-export", BACKEND_EXPORT_PACKAGE),
         ("backend-fidelity", BACKEND_FIDELITY_PACKAGE),
     ] {
+        let authored: Value = serde_json::from_str(text).unwrap();
+        assert_eq!(
+            jcs_canonicalize(&authored).unwrap(),
+            text.as_bytes(),
+            "{name} package is stored as canonical JSON"
+        );
         let package = parsed(text);
         let errors: Vec<String> = validator
             .iter_errors(&package)
@@ -1455,7 +1461,7 @@ fn backend_package_inputs_follow_the_checked_package_schema() {
         assert!(errors.is_empty(), "{name} package follows schema: {errors:#?}");
     }
 
-    let export = parsed(BACKEND_EXPORT_PACKAGE);
+    let export: Value = serde_json::from_str(BACKEND_EXPORT_PACKAGE).unwrap();
     let export_claim = &export["claim_names"][0];
     assert_eq!(
         export["checked_term_data"]["clause_population_bounds"],
@@ -1467,7 +1473,7 @@ fn backend_package_inputs_follow_the_checked_package_schema() {
         "BACK-010 Low has an explicit empty population-bounds group"
     );
 
-    let fidelity = parsed(BACKEND_FIDELITY_PACKAGE);
+    let fidelity: Value = serde_json::from_str(BACKEND_FIDELITY_PACKAGE).unwrap();
     let fidelity_claim = &fidelity["temporal_clause_names"][0];
     let occurrence = json!({"role": "claim", "ordinal": fidelity_claim["occurrence"]});
     assert_eq!(
