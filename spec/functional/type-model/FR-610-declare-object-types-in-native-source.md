@@ -246,17 +246,25 @@ places of FR-789, the operation-body coverage of FR-790) run then.
 When a proof needs the complete operation census of a source context, it
 uses the same FR-151 effective view as source checking, with the original
 declaring operation for each member and the effective view's operation order.
-The admitted `operations` entry and its FR-790 row still identify a declared
-operation with no body. An absent operation anchor does not remove that
-member from the census.
+The source-object identity row's `operations` entry identifies the declared
+member. The census retains the member with or without an operation anchor.
+When the package omits the optional
+[FR-790](../../objects/interfaces/FR-790-carry-operation-body-rows-of-source-declared-types.md)
+carrier, the body fact is unavailable and the operation stays in the census.
+An explicit `no_body` comes from an admitted body row.
 
 An older identity row can omit `result`. The reader SHALL distinguish that
-absence from explicit `null`. A proof which needs the complete signature
-SHALL use an existing checked signature or an authenticated source
-recompilation when it supplies the missing declaration fact. Otherwise the
-proof selection SHALL report the missing signature at that original
-operation. It SHALL neither shorten the census nor infer a result from a
-precondition, postcondition or query flag.
+absence from explicit `null`. When a proof needs the complete signature and
+the row omits `result`, the proof selector SHALL recover the missing fact
+from an existing checked signature of the same operation or an existing source
+recompilation authenticated to the original checked package and the original
+acquisition's source and selected dependency locks. The recovered signature
+must name the original declaring node, its `SourceOwner` and the original
+operation member in that package instance, including for inherited members.
+A complete or recovered signature is usable when the body carrier is absent.
+When neither route supplies the fact, the proof selector SHALL report missing
+signature evidence at that operation and retain its place in the census.
+Preconditions, postconditions and the query flag supply no result fact.
 
 ## Acceptance Criteria
 
@@ -272,7 +280,10 @@ precondition, postcondition or query flag.
 | FR-610-AC-8 | A source-declared operation's effects row carries `document` the unit's source identity, `declaring` the source node, `provenance.origin` `source_declaration_operation_frame` and `provenance.member` `Order::bump`; its authored precondition clause function `Qs` carries `declaration` `["Order", "size", "precondition", "Qs"]` and the `SourceOwner`. The identity rows of `Order`, `Sub` and `Shape` read back with their `abstract`, `supertypes`, `identity_fields`, `members` and `populations`; a row of a foreign authority, a row naming a frame node and a missing `Order` row each refuse. | Test (TC-1443) |
 | FR-610-AC-9 | The identity row of `object O { d: Clock; operation arm(x: Clock, k: Int[1, 3]) modifies self.d; }` lists `O::arm` with `parameters` the clock entry `x` then the data entry `k` (the `Int[1, 3]` type node) and `clock_parameters` `["x"]`; a row whose `clock_parameters` is `[]` beside the clock entry `x`, and one whose `parameters` omit `k`, each refuse. | Test (TC-2033) |
 | FR-610-AC-10 | A source operation without a result emits explicit `result: null`; data and clock results emit their checked member entries, including a result on an operation with effects and a query without a body or an anchor. A source type and its read-back package have the same effective operation census, including an inherited operation at its original declaring type and a locally redefined operation at its new declaration. The census retains a member whose FR-790 row records no body. | Test |
-| FR-610-AC-11 | An older row with absent `result` supplies the original complete signature when checked evidence or authenticated source recompilation recovers it. An absent result fact which neither source supplies yields missing signature evidence for the same member, regardless of its query flag. It never behaves like explicit `null` or drops an inherited member. | Test |
+| FR-610-AC-11 | Given a source operation whose older identity row omits `result` and for which neither recovery route supplies the original result fact, the selector reports missing signature evidence for that operation and retains its census position for either value of the query flag. | Test |
+| FR-610-AC-12 | Given an older identity row omitting `result`, existing checked evidence for the exact operation supplies its complete signature, including result type and presence or confirmed absence of a return. With `operation_bodies` omitted, the signature and ordered effective census are identical to the complete-signature control and the body fact is unavailable. | Test |
+| FR-610-AC-13 | Given an older identity row omitting `result` and no complete checked signature in the package, authenticated recompilation of the original acquisition recovers the signature of an inherited operation at its original declaring type. With `operation_bodies` omitted, the proof selector retains that signature and the full effective operation census and reports the body fact as unavailable. | Test |
+| FR-610-AC-14 | If the supplied checked signature or recompilation names the same operation spelling under a different declaring source owner or in a different package instance, the proof selector refuses that evidence for the original member. For an omitted `result` with only this evidence, the original member keeps its census position and reports missing signature evidence. | Test |
 
 ## Dependencies
 
