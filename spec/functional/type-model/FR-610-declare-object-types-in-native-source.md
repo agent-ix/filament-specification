@@ -256,14 +256,16 @@ An explicit `no_body` comes from an admitted body row.
 An older identity row can omit `result`. The reader SHALL distinguish that
 absence from explicit `null`. When a proof needs the complete signature and
 the row omits `result`, the proof selector SHALL recover the missing fact
-from an existing checked signature of the same operation or an existing source
-recompilation authenticated to the original checked package and the original
-acquisition's source and selected dependency locks. The recovered signature
-must name the original declaring node, its `SourceOwner` and the original
-operation member in that package instance, including for inherited members.
-A complete or recovered signature is usable when the body carrier is absent.
-When neither route supplies the fact, the proof selector SHALL report missing
-signature evidence at that operation and retain its place in the census.
+from complete checked signature evidence already held by the original admitted
+package. The evidence must join the original declaring node, its
+`SourceOwner`, and the exact operation member in that package instance,
+including for inherited members. A complete or recovered signature is usable
+when the body carrier is absent. When that evidence cannot supply the fact,
+the proof selector SHALL return a typed missing-signature refusal retaining the
+selected proof occurrence, original declaring node, operation member identity
+and effective ordinal. The operation stays at that position in the census.
+The selector SHALL return the refusal without requesting or executing source
+recompilation.
 Preconditions, postconditions and the query flag supply no result fact.
 
 ## Acceptance Criteria
@@ -280,10 +282,10 @@ Preconditions, postconditions and the query flag supply no result fact.
 | FR-610-AC-8 | A source-declared operation's effects row carries `document` the unit's source identity, `declaring` the source node, `provenance.origin` `source_declaration_operation_frame` and `provenance.member` `Order::bump`; its authored precondition clause function `Qs` carries `declaration` `["Order", "size", "precondition", "Qs"]` and the `SourceOwner`. The identity rows of `Order`, `Sub` and `Shape` read back with their `abstract`, `supertypes`, `identity_fields`, `members` and `populations`; a row of a foreign authority, a row naming a frame node and a missing `Order` row each refuse. | Test (TC-1443) |
 | FR-610-AC-9 | The identity row of `object O { d: Clock; operation arm(x: Clock, k: Int[1, 3]) modifies self.d; }` lists `O::arm` with `parameters` the clock entry `x` then the data entry `k` (the `Int[1, 3]` type node) and `clock_parameters` `["x"]`; a row whose `clock_parameters` is `[]` beside the clock entry `x`, and one whose `parameters` omit `k`, each refuse. | Test (TC-2033) |
 | FR-610-AC-10 | A source operation without a result emits explicit `result: null`; data and clock results emit their checked member entries, including a result on an operation with effects and a query without a body or an anchor. A source type and its read-back package have the same effective operation census, including an inherited operation at its original declaring type and a locally redefined operation at its new declaration. The census retains a member whose FR-790 row records no body. | Test |
-| FR-610-AC-11 | Given a source operation whose older identity row omits `result` and for which neither recovery route supplies the original result fact, the selector reports missing signature evidence for that operation and retains its census position for either value of the query flag. | Test |
+| FR-610-AC-11 | Given a source operation whose older identity row omits `result` and lacks complete same-member checked signature evidence in the original admission, either value of the query flag yields the same typed missing-signature refusal for that operation. The operation keeps its census position. | Test |
 | FR-610-AC-12 | Given an older identity row omitting `result`, existing checked evidence for the exact operation supplies its complete signature, including result type and presence or confirmed absence of a return. With `operation_bodies` omitted, the signature and ordered effective census are identical to the complete-signature control and the body fact is unavailable. | Test |
-| FR-610-AC-13 | Given an older identity row omitting `result` and no complete checked signature in the package, authenticated recompilation of the original acquisition recovers the signature of an inherited operation at its original declaring type. With `operation_bodies` omitted, the proof selector retains that signature and the full effective operation census and reports the body fact as unavailable. | Test |
-| FR-610-AC-14 | If the supplied checked signature or recompilation names the same operation spelling under a different declaring source owner or in a different package instance, the proof selector refuses that evidence for the original member. For an omitted `result` with only this evidence, the original member keeps its census position and reports missing signature evidence. | Test |
+| FR-610-AC-13 | Given an older identity row omitting `result` for an inherited operation, with no complete same-member checked signature in the package and `operation_bodies` omitted, the proof selector returns the typed missing-signature refusal with the selected proof occurrence and the original declaring node, operation member identity and effective ordinal. The full effective operation census stays in order and the body fact remains unavailable. With the original source available, the test observes the same refusal and zero recompilation requests or executions, using a call count or a control that fails if recompilation is requested or executed. | Test |
+| FR-610-AC-14 | The proof selector rejects a supplied checked signature that names the same operation spelling under a different declaring node or `SourceOwner`, or in a different package instance. Selecting the original member from its own admitted package still yields the typed missing-signature refusal if its `result` is omitted and that package lacks complete same-member signature evidence. The member keeps its census position. | Test |
 
 ## Dependencies
 
