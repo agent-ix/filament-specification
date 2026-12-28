@@ -172,7 +172,7 @@ marks.
 
 For a native EN-1 run, the event sink receives only candidate outcomes. A
 caller stop before a candidate or during edge admission travels through the
-typed coordinator-stop path with its canonical boundary and unchanged FR-286
+typed coordinator-stop path with its canonical boundary and unchanged FSL FR-286
 `StopRecord`, including null members. Publishing that authoritative stop
 enters quiescing: no new candidate evaluation may begin, and in-flight work
 publishes no later event, charge, finding, edge, or discovery.
