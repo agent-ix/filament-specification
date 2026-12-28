@@ -34,8 +34,8 @@ number in the fixed, locale-free grammar of `T`'s kind and return that number
 as a value of `T`. An exact target receives the exact number. A decimal target
 rounds only under a rounding mode its type declares. An IEEE target rounds once
 under its type's rounding mode. Text that is not a number in the grammar is
-undefined, with the undefined reason `malformed-number`. A number outside `T`
-is refused.
+undefined, with the undefined reason `malformed-number` and the reached
+scalar index. A number outside `T` is refused.
 
 ## Use case
 
@@ -74,7 +74,8 @@ One of these:
 
 - a completed value of `T`. For an IEEE target it is a bit pattern and its
   flag set. For a rounded decimal it carries a `DecimalLoss`;
-- an undefined outcome with the reason `malformed-number` and no value;
+- an undefined outcome with the reason `malformed-number`, its scalar index
+  and no value;
 - a refusal with no value (see "Value and outcomes");
 - `incomplete` at the first denied charge.
 
@@ -234,9 +235,14 @@ It SHALL then produce the result for `T`:
 - **Not a number.** A text that is not a number for `T`, the empty text
   included, SHALL be undefined with the undefined reason `malformed-number`
   (native-diagnostics "Undefined reasons"), located at the `convert`
-  application, and produce no value. The reason is the same for every target
-  kind and every way the text fails its production, so a reader learns that
-  the text was not a number without the outcome exposing the text. This follows FR-147,
+  application, and produce no value. It SHALL report the zero-based
+  Unicode scalar index of the first scalar at which the spelling cannot
+  continue in the target grammar. If no scalar has this property and the
+  spelling has no complete production at end of input, it SHALL report the
+  scalar count. The scanner indexes the retained normalized spelling for
+  `Text` and the original scalar sequence for `String`. It reports the
+  same reason for every target kind and does not expose the operand text.
+  This follows FR-147,
   where a zero divisor is undefined, and FR-148, where a NaN operand of an
   IEEE-to-rational conversion is undefined.
 
@@ -272,6 +278,7 @@ converted value.
 | FR-478-AC-10 | With `dimension Time; unit s : Time = 1; unit ms : Time = 1/1000 * s;`, `convert<Quantity<ms>>` gives `3 ms` for `3` and for `3 ms`, and `1/2 ms` for `0.5` and for `2/4 ms`. Each of `3 s`, `3ms`, `3  ms` (two spaces), `3 MS` and `ms` is undefined. Under the domain package `acme/rpc` imported as `M` with its own unit `ms`, `convert<Quantity<M::ms>>` of `3 ms` gives `3` of that unit, and of `3 M::ms` it is undefined. | Test (TC-964) |
 | FR-478-AC-11 | Over `s: String`, `convert<Integer>(s)` of `42` gives `42`, and `５` (U+FF15) is undefined because `String` is never normalized. Float and rational conversions preserve their target profiles and exact value rules. | Test (TC-964) |
 | FR-478-AC-12 | In source, `convert<Decimal>(t)` and `convert<Rational>(t)` over `t: Text[0, 64; unicode-scalars]` each refuse `invalid_syntax`/`unexpected-token` at the `>` after the type name, and `convert<Decimal[0, 1000; 0, 2]>(t)` refuses the same at its closing `]`. None of them reaches type checking or records a `filament.op.text.to_decimal` or `filament.op.text.to_rational` row. `convert<Decimal[0, 1000; 0, 2; exact]>(t)` in the same unit parses, checks and records `filament.op.text.to_decimal` with mode `rounding` `exact`. | Test (TC-964) |
+| FR-478-AC-13 | For `convert<Float64[nearest-even]>` on `Text[0, 8; nfkc]` containing `５e`, the scanner reaches end of the normalized spelling `5e` and reports `malformed-number` at scalar index 2. For the same operand spelling of type `String`, the initial fullwidth digit is rejected at scalar index 0. On `Text[0, 8; nfkc]` containing `５e!`, the scanner reports the offending scalar at index 2. Each outcome retains the reached `convert` application and has no numeric value or operand text. | Test (TC-964) |
 
 ## Dependencies
 
