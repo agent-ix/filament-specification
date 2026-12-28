@@ -17,7 +17,8 @@ target reads its own grammar exactly. The test checks:
 - the exact integer, retained decimal, reduced rational and unit quantity,
   and the IEEE bits and flags under the target's rounding mode;
 - decimal rounding only under a non-`exact` decimal mode;
-- undefined with the reason `malformed-number` for every text outside the grammar;
+- undefined with the reason `malformed-number` and the scanner scalar index
+  for every text outside the grammar;
 - each target's out-of-domain or strict-`exact` refusal;
 - the identity, laws and mode each operand and target select;
 - linking in a pure function with no obligation;
@@ -66,6 +67,7 @@ Time = 1/1000 * s;`. IEEE results are written as bits and a flag set.
 | TN-21 | domain package `acme/rpc` imported as `M` with its own unit `ms`: `convert<Quantity<M::ms>>` of `3 ms`; of `3 M::ms` | `3` of `ix://acme/rpc/unit/ms`; undefined with reason `malformed-number` |
 | TN-22 | `s: String`: `convert<Integer>(s)` of `42` and of U+FF15; `convert<Float64[nearest-even]>(s)` of `0.1`; `convert<Rational[-9, 9; 1, 9]>(s)` of `2/4` | `42`; undefined with reason `malformed-number`; `0x3fb999999999999a` `{inexact}`; `1/2`; each charges `text.input-bytes` and `text.decode-scalars` and no `text.normalize-*` point |
 | TN-23 | source over `t: Text[0, 64; unicode-scalars]`: `convert<Decimal>(t)`; `convert<Rational>(t)`; `convert<Decimal[0, 1000; 0, 2]>(t)`; `convert<Decimal[0, 1000; 0, 2; exact]>(t)` | `invalid_syntax`/`unexpected-token` at the `>` after `Decimal`; the same after `Rational`; the same at the closing `]`; none reaches type checking or records a `to_decimal` or `to_rational` row. The last parses, checks and records `filament.op.text.to_decimal` with mode `rounding` `exact` |
+| TN-24 | `convert<Float64[nearest-even]>` on NFKC Text `５e`, String `５e`, and NFKC Text `⑩e!` | `malformed-number` at the conversion application with required scalar indices 2, 0, and 3 respectively. The first input is four UTF-8 bytes and the normalized spelling ends at scalar count 2. The third normalizes to `10e!`, where `!` follows three scalars. Each outcome contains no numeric value or operand text. |
 
 ## Expected Results
 
