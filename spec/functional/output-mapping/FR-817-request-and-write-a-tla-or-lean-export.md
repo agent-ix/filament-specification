@@ -146,9 +146,14 @@ The export request is the `export` member of a `native-run/1` request:
   top-level export definition it writes, alongside `export.output_bytes`
   for the output bytes. The count includes generated helpers, structural
   definitions, and a separately emitted TLA+ `VARIABLES` statement as one
-  definition. A recursive group written as one block counts once. The module
-  or namespace header and footer, imports, comments and individual lines
-  inside a definition are outside this definition count.
+  definition. When a TLA+ export emits the conditional prelude for an
+  uninitialized object, its `CONSTANTS` declaration is one export definition,
+  each `ASSUME` declaration is one export definition, and its `VARIABLES`
+  declaration is one export definition. These statements are charged
+  separately even when the prelude is contiguous. A recursive group written
+  as one block counts once. The module or namespace header and footer,
+  imports, comments and individual lines inside a definition are outside this
+  definition count.
 - **Protocol subject inputs.** `protocols` (optional) is an array of
   protocol bindings, each exactly the protocol binding `{protocol, over,
   roles, capacities}` that FR-520's `subject.protocol` member carries, with
@@ -407,7 +412,7 @@ refuses or is incomplete yields that outcome and no settled evidence.
 | FR-817-AC-8 | The counter request with `obligations` `[]` refuses `invalid_runtime_input`/`invalid-value` at `/request/export/obligations`, exit `20`. Without the member, it refuses `missing-member` at the same pointer. Neither writes `target_text`. | Test (TC-2032) |
 | FR-817-AC-9 | `obligations` `["SlowEnough"]` over the `Braking` unit gives one record whose obligation is `SlowEnough`. `["CanInc", "Bounded", "Nope"]` over the counter gives three records in that order: `CanInc` and `Nope` are `refused` with `not-an-obligation{name}`, `Bounded` is `preserved`, and the request exits `21` under the default floor. | Test (TC-2032) |
 | FR-817-AC-10 | `SlowEnough` over `Braking` under the default floor with `limits` `{"export.output_bytes": 1}` refuses `below-fidelity-floor`, exit `21`. The counter's `Bounded` under the same limit stops `incomplete` naming `export.output_bytes`, exit `22`. `SlowEnough` with `{"export.nodes": 1}` stops `incomplete` naming `export.nodes`, exit `22`. | Test (TC-2032) |
-| FR-817-AC-11 | The counter export under `{"export.steps": 1}` stops `incomplete` with `records` `[]` and `cause` `limit-reached{limit: steps, value: 1, setting: export.steps}`, exit `22`. Under `{"export.nodes": 1, "export.steps": 1}` its `cause` is `limit-reached{limit: nodes, value: 1, setting: export.nodes}`. If the counter export classifies C distinct nodes and writes N export definitions, the step bound C + N assembles and C + N - 1 stops with the same typed step-limit cause naming the effective bound and with no package or target text. | Test (TC-2040) |
+| FR-817-AC-11 | The counter export under `{"export.steps": 1}` stops `incomplete` with `records` `[]` and `cause` `limit-reached{limit: steps, value: 1, setting: export.steps}`, exit `22`. Under `{"export.nodes": 1, "export.steps": 1}` its `cause` is `limit-reached{limit: nodes, value: 1, setting: export.nodes}`. If the counter export classifies C distinct nodes and writes N export definitions, the step bound C + N assembles and C + N - 1 stops with the same typed step-limit cause naming the effective bound and with no package or target text. For the TLA+ export of the counter's no-initial temporal clause, N counts the conditional prelude's `CONSTANTS` declaration, each `ASSUME` declaration and `VARIABLES` declaration separately, even though those statements are contiguous. | Test (TC-2040) |
 | FR-817-AC-12 | For two invariants over one state model, the least `export.nodes` under which the export of both is not `incomplete` is less than the sum of the least values for each alone, and at least the greater of them. | Test (TC-2040) |
 | FR-817-AC-13 | `SlowEnough` over `Braking` under `minimum_fidelity` `any` with `observer` `tlc` and `output` `{"file": "m.tla"}`, in an implementation with no TLC backend, settles `refused` with `unsupported_projection`/`unsupported-requested-capability` naming `tlc`, exit `21`, with no `target_text`, no `package` and no `m.tla`; the same request with `observer` `tlc` and `limits` `{"export.nodes": 1}` refuses the same way, exit `21`, not `incomplete`; without `observer` it assembles, exit `0`. | Test (TC-2040) |
 | FR-817-AC-14 | `SlowEnough` over `Braking` under `minimum_fidelity` `any` with `observer` `tlc`, where the implementation has no TLC backend, writes `status` `refused` and `refusal` with exactly `code` `unsupported_projection`, `cause` `unsupported-requested-capability`, `capability` `observer`, `observer` `tlc`, a non-empty `reason` and `details` `{"path": "/request/export/observer"}`, exit `21`; `SlowEnough` under the default floor writes `refusal` with exactly `code` `unsupported_projection`, `cause` `below-fidelity-floor` and `failing` the one failing record as `records` carries it, exit `21`; an `assembled` and an `incomplete` outcome have no `refusal` member. | Test (TC-2047) |

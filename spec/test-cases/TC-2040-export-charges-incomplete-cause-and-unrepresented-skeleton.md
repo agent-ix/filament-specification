@@ -27,6 +27,7 @@ Verify the `limit-reached` cause of an incomplete export, that shared closure no
 3. Export `SlowEnough` over `Braking` under `minimum_fidelity` `any`; read its record, text and `name_map`.
 4. Read every `target-unrepresentable` cause's `locus` from step 3.
 5. Export `SlowEnough` under `any` with `observer` `tlc` and an `output` file in an implementation with no TLC backend, then with `export.nodes` 1 added, then without `observer`.
+6. Export the counter's no-initial temporal clause to TLA+, so the conditional prelude is emitted. Count N export definitions in the target text, counting the `CONSTANTS` declaration, each `ASSUME` declaration and the `VARIABLES` declaration separately. Find the least `export.nodes` bound C that assembles, then repeat with `export.steps` C + N and C + N - 1, using different output paths that do not yet exist.
 
 ## Expected Results
 
@@ -42,3 +43,10 @@ Verify the `limit-reached` cause of an incomplete export, that shared closure no
 - Step 3: the record claims no region; the text holds an `Init` naming `Moving` and the jump to `Stopped`, each with a `name_map` entry; each closure node is named by a cause or a `name_map` entry.
 - Step 4: each `locus` is `null` or a region with `start < end`, and `null` exactly for a node with no source-map region.
 - Step 5: `refused`, `unsupported_projection`/`unsupported-requested-capability` naming `tlc`, exit 21, no text, package or file; the same with `export.nodes` 1, not `incomplete`; then `assembled`, exit 0.
+- Step 6: C + N steps assembles, exit 0, and the written file matches the
+  exact UTF-8 bytes of `target_text`. C + N - 1 steps stops `incomplete`
+  with `records` `[]` and a step-limit cause carrying C + N - 1, exit 22,
+  with no package or target text. Each statement in the contiguous
+  conditional prelude is counted as its own export definition. The failed
+  run's output path remains absent and, if reported, its
+  `output.bytes_written` is zero.
