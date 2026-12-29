@@ -18,13 +18,12 @@ relationships:
 
 ## Description
 
-When an exact probabilistic provider proves a bound, it SHALL emit a
-`ProbabilityCertificate` with exactly the members below, and the checker SHALL
-accept it, by re-enumerating the product and checking the stated conditions in
-exact rationals with no provider present, before the item settles `proved`.
-For the `stationary-survival/v1` profile below, the profile's independently
-checked recurrence and accounting replace product re-enumeration only as
-specified there; every other exact certificate retains this requirement.
+When an exact probabilistic provider requests certificate evidence, it SHALL
+emit a `ProbabilityCertificate` with exactly the members below. Where
+independent checking is requested, the checker SHALL validate the certificate
+as specified for its profile. The Stationary-survival exact profile below
+defaults to no certificate and no independent checker; its producer result
+settles without either. Other profiles retain their existing evidence rules.
 
 ## Properties
 
@@ -700,263 +699,81 @@ the initial verdict unchanged. No other profile is refused for a cycle.
 
 ### Stationary-survival exact
 
-FSL FR-741's required `stationary-survival/v1` route uses the versioned
-objective profile `filament.probability-objective/stationary-survival/v1`.
-This profile is admitted only for the fixed Even workload and the
-origin-event-position `always[0,n]` state predicate described by FSL FR-741.
-The top-level `ProbabilityCertificate` remains
-`{identity, objective, kind, values, ranking, policy, components, conditional}`;
-this profile adds no top-level member or alternate result envelope.
-
-The request has two independent FR-741 selectors. The string
-`options.exact_probability_route` selects execution (`product/v1` or
-`stationary-survival/v1`). The string
-`options.exact_probability_evidence` selects evidence (`expanded` or
-`stationary-survival/v1`). Omission defaults only the selector that is
-omitted: route omission means `product/v1`; evidence omission means
-`expanded`. The complete compatibility matrix is:
-
-| Execution selector | Evidence omitted | `expanded` | `stationary-survival/v1` |
-| --- | --- | --- | --- |
-| Omitted | Product, expanded | Product, expanded | Unsupported |
-| `product/v1` | Product, expanded | Product, expanded | Unsupported |
-| `stationary-survival/v1` | Stationary, expanded | Stationary, expanded | Stationary, compact |
-
-Only the final cell permits this compact profile. An explicit `expanded`
-preference always requires the legacy expanded certificate, including for
-stationary execution. An incompatible pair is refused as `unsupported` at
-the selected form before construction, with no alternative proof, numeric
-entry, or product retry. The selectors leave the aggregate `required` flag,
-claim identity, and independent verification obligation unchanged. FR-741's
-selector admission remains authoritative: a non-string selector value
-(including null) refuses the whole request at the request stage; for a
-well-typed string, a missing prerequisite or unknown spelling/version
-refuses only the affected item in route-then-evidence order. FR-412 defines
-no additional request field or override.
-
-For the compact form, `objective` SHALL contain exactly `profile`,
-`optimization`, `horizon`, and `recurrence`. `profile` SHALL be the exact
-version string above, `optimization` SHALL be `workload`, and `horizon` SHALL
-be the original nonnegative integer `n`. `recurrence` SHALL contain exactly
-`survival`, `squares`, `products`, and `accounting`. Each numeric entry in
-`survival`, `squares`, and `products` SHALL be an existing FR-412 wire
-`Rational` object: exactly `{numerator, denominator}`, with canonical integer
-strings and positive denominator, reduced to lowest terms. No numeric string,
-JSON number, or alternate rational encoding is admitted. `survival` SHALL be
-the reduced rational 9999999/10000000. `squares` SHALL be an array of the
-exact successive squares of `survival`, one `Rational` per entry, in
-increasing exponent order `2, 4, 8, ...` through the greatest power of two
-not exceeding `n`. `products` SHALL be an array of `Rational` accumulators,
-one after each set bit of `n` processed from least-significant to
-most-significant; the accumulator starts at rational 1, multiplies by
-`survival` for bit 0, and by the square for exponent `2^i` at bit `i>0`.
-For `n=0`, both arrays are empty and no arithmetic operation is performed.
-Object-member order is RFC 8785 canonical JSON order, independently of these
-semantic array orders; array order is significant and SHALL be exactly the
-order just specified. No other field, ordering, or omitted intermediate is
-admitted.
-
-`accounting` SHALL be exactly
-`{"profile":"filament.probability-accounting/stationary-survival-reference/v1"}`.
-This version names the reference ordered-accounting rule below; it is not a
-producer assertion of measured work or an allowance to skip a reference
-operation. `kind` SHALL be `exact`. `values` SHALL contain exactly one row:
-the complete FR-411 product key of the one initial state and the exact
-Rational `survival^n`. `ranking`, `policy`, `components`, and `conditional`
-SHALL be absent.
-
-The checker SHALL apply deterministic refusals before arithmetic. An unknown
-request selector spelling/version is the FR-741 item-local
-`invalid_runtime_input/invalid-value` at the full offending option path; a
-non-string selector is the FR-741 request-wide type refusal. A known but
-incompatible route/evidence pair or incompatible claim/source is refused as
-`unsupported` at the FR-741 selected form. An unknown `objective.profile` is
-also `unsupported` at that selected form. A missing, extra,
-duplicate, malformed, or incorrectly ordered objective, recurrence, or
-accounting member is `malformed` at its owning FR-331 certificate member
-(`objective` or `values` as appropriate); an unknown or incompatible
-recurrence accounting profile is `malformed` at `{member: "objective"}`. A
-wrong `kind` is `malformed` at `kind`. Missing,
-extra, duplicate, malformed, or noncanonical rational entries and arrays of
-the wrong length/order, or a well-formed horizon/optimization that differs
-from the admitted request is `malformed` at `objective`. A well-formed
-Rational in `survival`, `squares`, or `products` that has the right shape but
-the wrong source-derived or recurrence value is `inequality-fails` at the
-admitted initial product key. In `values`, an
-incomplete or malformed product key, or a structurally valid key that is not
-the sole initial key, is `malformed` at `values`. A structurally valid,
-complete initial key paired with a well-formed but false Rational is
-`inequality-fails` at that initial product key. These checks run before
-arithmetic when the refusal class is structural. The `inequality-fails`
-locus is always FR-331's complete probabilistic product-state locus
-`{product_key}`, never a certificate-member locus.
-
-For `n=0`, the independent checker SHALL establish only the admitted subject
-and claim identity and read the initial state's predicate. If it holds, the
-profile defines the reference endpoint as the exact rational 1 and accepts the
-single root row with value 1. It SHALL NOT inspect any action, draw,
-distribution, successor, failed-state closure, or recurrence operation.
-Unequal or malformed unused action distributions do not change this endpoint.
-The `n=0` executable event programs are initial-only controls, separately
-derived by producer and checker from their own owners. Each includes request
-and certificate/source admission, applicable owner-boundary cancellation
-polls, dispatch entry and its counter update, subject/claim identity, complete
-initial key admission, initial predicate evaluation, the exact-one result
-check, proof-row and result admission/publication checks, and the required
-final poll. It excludes outgoing transitions, actions, draws, distributions,
-successors, failed-state closure, recurrence arithmetic, full product
-construction, solver, topology, and terminal sweep. The accounting tests
-inject cancellation and owner denial immediately before and after every
-initial-only poll and operation, and compare the complete producer and
-checker observable prefixes, partial charges, typed stop and locus. An
-initial-only denial or cancellation is preserved; it is never bypassed by
-the constant result 1.
-
-For `n>0`, the checker SHALL independently recompile and re-admit the
-original source and claim. It SHALL reconstruct the complete finite source
-partition, prove all initial states are included (the admitted profile has
-one), and check the fixed Even workload, the two equally weighted action
-distributions, their matching draw identities and normalized masses, and the
-healthy and failed successors. For `n=1`, it SHALL not read an outgoing
-failed-state guard. For `n>=2`, it SHALL also prove failed-state closure:
-the failed state disables both actions without evaluating either
+FSL FR-741 may select `stationary-survival/v1` for the fixed Even workload and
+the origin-event-position `always[0,n]` predicate. The route computes the exact
+probability by the finite recurrence `survival^n`, where `survival` is
+`9999999/10000000`. For `n=0`, the route reads only the initial predicate: a
+true predicate yields probability 1, a false predicate yields probability 0,
+and an undefined predicate preserves its typed evaluation error. It does not
+inspect actions, draws, distributions, successors or failed-state closure at
+this horizon. For `n>0`, the source admission SHALL establish the complete
+finite source partition, the single initial state, the fixed Even workload,
+the two equally weighted action distributions, their matching draw identities
+and normalized masses, and the healthy and failed successors. At `n=1`, it
+does not inspect an outgoing failed-state guard. At `n>=2`, it SHALL establish
+that the failed state disables both actions without evaluating either
 postcondition. Every healthy draw SHALL return to the identical complete
-initial model state. If a quotient is ever used, the checker SHALL prove its
-equivalence relation over complete states and prove the class closed under
-every admitted draw with the same distributions; labels or matching first
-successors alone are insufficient. The checker SHALL rederive the
-origin-event-position monitor and terminal behavior, including FR-187's unit
-terminal stutter; after closure, the false-extension monitor remains
-rejecting.
+initial model state. The origin-event-position monitor and terminal behavior,
+including FR-187's unit terminal stutter, SHALL be admitted; after closure,
+the false-extension monitor remains rejecting. Source, predicate and model
+errors retain their existing typed error and refusal paths.
 
-For `n>0`, the checker SHALL derive `survival` from the admitted source,
-verify each square and each accumulator product exactly, and require the
-final accumulator to equal the single `values` row. It SHALL independently
-reconstruct the versioned reference-accounting trace from the admitted
-request, source, and canonical certificate bytes. The producer's accounting
-program and the checker's accounting program are distinct immutable programs,
-each generated from that actor's pinned reference enumeration and owner calls;
-producer events do not authorize skipping checker events. Each ordered leaf
-identifies the reference operation, ordinal and subposition, source locus,
-required incoming state, success-state transformation and exact failure-state
-transformation. The program includes every applicable dispatch entry and
-required cancellation poll; dispatch/candidate counters and their limit
-checks; range construction, selection and value advancement; source and
-monitor observations; allocation, reserve, resize, transfer and release by
-owner; proof-row publication or rejection; continuation boundaries; and
-successful and typed-failure exits. It preserves dispatches that occur
-before a candidate denial and any resulting counter distinction.
+For an initially true predicate and `n>0`, the exact probability is
+`(9999999/10000000)^n`; for an initially false predicate it is 0. The route
+reports the computed value and its claim verdict without requiring a
+`ProbabilityCertificate`, an independent checker run or evidence writing.
 
-For each independent owner and shared aggregate owner, each program SHALL
-account for cumulative use, final live-byte delta, maximum and minimum
-intermediate live-byte delta, and the ordered state transformation. Budget
-checks use the actual incoming live amount, including temporary reserve-then-
-release sequences, and reproduce the reference owner's saturation and
-overflow behavior. A compressed concatenation or repeated-template summary
-may skip a leaf only when the summary proves those values and ordered state
-transformations exactly. If a summarized subtree can fail, replay SHALL
-descend left-to-right; after each successful prefix it applies that prefix's
-state transformation and continues. At the failing leaf it SHALL invoke the
-original owner operation with the reconstructed operands and incoming state,
-so the precise partial charge, typed denial, source locus, and diagnostic are
-the reference result. The same rule applies to numeric operation sites whose
-limb lengths, GCD path, reservation size, or lifetime overlap depends on
-actual digits: execute them with their original funding hooks unless that
-specific reduction is proved.
+FR-741 owns three independent selections: the route selector, the evidence
+writing selector, and the supplied-evidence checking selector. Omitting the
+evidence selector means no certificate is written; omitting the checking
+selector means no checker runs. Selecting evidence writing alone writes the
+selected expanded or compact certificate and does not invoke a checker.
+Selecting checking alone validates supplied evidence and writes no certificate.
+A supplied certificate, when checking is explicitly requested, is checked for
+the admitted subject and canonical shape. Compact evidence is checked against
+the admitted stationary source, recurrence powers/products and root value;
+expanded evidence uses the existing expanded-product certificate checker and
+does not require compact recurrence members. The computed probability and
+claim verdict remain the same after checking.
 
-The producer event program SHALL preserve the ordinary builder's ordered
-visits (for `n>0`, `n+2` state and `9n` edge or admission visits), solver
-zero-time refinement (`12n+3`), topology (`10n+4`), values/mass/prefix
-(`9n+2`) charges, terminal sweep, and retained product-key, topology and
-reverse-value storage, plus its `n=0` initial-only control. In
-source/reference order it includes initial and layer admission, the two
-action distributions, each draw and zero term, normalized mass, terminal
-values, half-term and prefix arithmetic, stored results, topology, terminal
-sweep, comparison, arithmetic scratch and result-storage leases. Each Exact
-arithmetic site uses the admitted Exact semantics for normalization and
-cross-cancellation. The fixed-Even producer summary SHALL derive each
-stationary term as its normalized rational coefficient times `survival^k`,
-enumerate the finite changing-cancellation prefix, and derive the stabilized
-numerator/denominator forms and zero/equality/parity branches. Bit-length
-comparisons use exact capped powering. At each predicted first failure the
-program reconstructs exact preceding operands and runs the boundary operation
-normally. No logarithmic estimate or unchecked high-water estimate may
-authorize skipping work.
+The compact form is an FR-412 `ProbabilityCertificate` using the defined
+top-level member vocabulary `{identity, objective, kind, values, ranking,
+policy, components, conditional}`. It requires `identity`, `objective`, `kind`
+and `values`; it omits `ranking`, `policy`, `components` and `conditional`.
+`objective` contains exactly `profile`,
+`optimization`, `horizon` and `recurrence`; its profile is
+`filament.probability-objective/stationary-survival/v1`, optimization is
+`workload`, and horizon is the original nonnegative integer `n`. `recurrence`
+contains exactly `survival`, `squares` and `products`. Each rational is a
+canonical reduced FR-412 `Rational` object with integer-string numerator and
+positive integer-string denominator. `survival` is `9999999/10000000`;
+`values` contains exactly one row `{"state": <complete initial FR-411 product key>,
+"value": <exact probability Rational>}`. `kind` is `exact`; `ranking`, `policy`,
+`components` and `conditional` are absent. Object members use RFC 8785
+canonical JSON order.
 
-The S6a checker event program is derived separately and SHALL replay, in
-checker reference order, admission of the supplied value and each arithmetic
-operand, occurrence counts, zero-product skips, equality-dependent doubling
-or general addition, each prefix check and the final poll. It independently
-derives arithmetic operands and branches from admitted source, request and
-certificate bytes. It SHALL NOT charge or claim the producer's builder,
-topology, terminal-sweep, or retained-backward-vector visits as checker
-events. Each checker event retains its own owner, cumulative and live-byte
-accounting, mandatory polls, exact typed failure and diagnostic. The checker
-does not trust the producer trace to establish any of its own events.
+The compact form's `squares` lists successive powers of `survival` at
+exponents 2, 4, 8, and so on through the greatest power of two not exceeding
+`n`. `products` records the accumulator after each set bit of `n` from
+least-significant to most-significant, starting at 1. Both arrays are empty
+for `n=0`. Array order is significant and follows these rules exactly.
+`squares` lists exponents 2, 4, 8, and so on through the greatest power of two
+not exceeding `n`. `products` records the accumulator after each set bit from
+least-significant to most-significant, beginning at 1. Both arrays are empty
+for `n=0`. Rational objects use the canonical FR-412 representation. The
+compact evidence contains no accounting member.
 
-All mandatory dispatch and cancellation polls in each actor's own program
-SHALL remain at their original positions, with the same cancellation source
-and stop-at-dispatch behavior.
-Counter arithmetic may be batched only across a range whose individual
-dispatch checks and observable state are reproduced; no bulk charge may
-replace required repeated dispatches. If a callback, observer, or deadline
-can change between polls, polling cannot be elided. If a summary is absent,
-unproved, overflows, or cannot preserve funding, the producer and checker
-execute the reference event program in order. If an explicitly requested
-compact producer route completes the ordered work without a denial, it SHALL
-not publish a numeric result, ordinary verdict, or substitute proof.
+A malformed evidence object is refused as `malformed` at the owning FR-331
+member. A well-formed but false recurrence or root value is refused as
+`inequality-fails` at the complete initial product key. Unknown typed selector
+strings use the FR-741 item-local `invalid_runtime_input/invalid-value`
+refusal; non-string selectors use the FR-741 request-wide type refusal. A
+recognized but incompatible route or evidence selection is `unsupported` at
+the selected form. Value-size refusals and search-bound stops retain their
+existing classifications and locations.
 
-The independent S6a checker SHALL derive its own accounting program from the
-admitted request, source and checker implementation. It may compare a
-producer trace as evidence, but SHALL NOT trust a producer-supplied trace,
-counter, high-water value, or typed in-memory row as authority. The checker
-uses only canonical versioned bytes and admitted source to reconstruct the
-trace and its operands. The accounting version names the fixed-Even reference
-program and does not claim a measured or qualified summary. Any accounting
-change that would alter legacy resource outcomes requires a new opt-in
-version; this profile cannot relax existing legacy semantics.
-
-The adjacent-limit control SHALL use the NoFault horizon-1000 reference
-case: with a 23,254-bit rational bound, the root fits but the first surviving
-half-term requires 23,255 bits, so the fresh checker reproduces the original
-first denial at that half-term before accepting any root; with a 23,255-bit
-bound and sufficient other request budgets it proceeds past that site. It
-also checks the corresponding horizon-10 233/234-bit boundary, exact visit
-counts, storage high-water and release on acceptance or stop, and cancellation
-immediately before and after the first-denial site. The checker reads no
-producer counters, accounting claim, typed in-memory row, or acceptance token;
-it parses canonical versioned bytes in a fresh process and derives the trace.
-It SHALL not build the time product, run the ordinary solver, retry at
-interval precision, or publish an ordinary numeric result from ordered
-preservation work for a required compact route.
-
-Qualification evidence for this contract SHALL compare complete producer and
-checker operation traces at horizons 10, 100, 300 and 1000, plus the
-initial-only `n=0` control above. It SHALL include
-zero-product, equal-product/doubling, cross-cancellation, allocation and
-boundary controls, plus cancellation and denial injection at each checkpoint
-of small exhaustive traces, every template transition, and immediately below,
-at and above each owner threshold. For every run it SHALL compare the full
-observable prefix, owner-specific cumulative and live/high/low deltas,
-dispatch/candidate state, typed failure and diagnostic selection. An
-unreduced site SHALL execute explicitly. These are required qualification
-cases, not a claim that the profile or implementation has passed them.
-
-This exception is limited to the fixed Even recurrence. It does not certify a
-symbolic canonical decision, a general DTMC or MDP, a scheduler extremum, a
-reward objective, or a claim with a different workload, predicate, binding,
-draw identity, transition shape, or terminal rule. The profile is a
-reward-free probability claim and does not admit negative rewards: FR-185 and
-FR-187's existing `invalid_probabilistic_model`/`negative-reward` refusal,
-reward name and argument order, first undefined evaluation, and prior S3
-limit precedence remain in force, including for externally supplied checked
-packages. Unsupported forms
-retain their existing outcome. Route omission defaults to `product/v1`, and
-evidence omission defaults to `expanded`, independently. Thus omitting both
-retains product execution and expanded evidence; omitting only the evidence
-preference on a stationary route retains stationary execution with expanded
-evidence; and an explicit compact preference without explicit stationary
-execution is unsupported.
+Its performance qualification compares elapsed time and requires the
+stationary route to be no slower than the TLC comparison.
 
 ## Identity and comparison
 
@@ -1035,8 +852,8 @@ execution is unsupported.
 | FR-412-AC-46 | Over `SplitZero` (A not P, B P, D P; weight-0 actions A→{A: 1/2, B: 1/2}, B→A and a D self-loop; weight-1 actions B→D and D→A; zero-weight sub-components {A, B} with unweighted fraction 1/3 and {D} with 1), the `minimum` entry with weighted `value` 1, `zero_weight` `value` 1/3, bias (A 0, B 2/3, D 0) and witness policy (A: the branching action, B: to A) is accepted with component value 1/3, and `long_run_fraction holds(P) weighted by R >= 1/4` settles `proved`. `zero_weight` `value` 1/2 is rejected `inequality-fails` at a state of {A, B} for every bias. The `maximum` entry with `zero_weight` `value` 1, bias 0 at every zero-weight state and witness policy (D: self-loop) is accepted with component value 1. `>= 1/2` and `<= 3/4` settle `refuted`. | Test (TC-2115) |
 | FR-412-AC-47 | Over a component whose state S has only a weight-0 action leaving every zero-weight sub-component, and whose only zero-weight sub-component {Y} is entered only by an action of positive weight, the `zero_weight` bias and policy name Y alone and are accepted. A `zero_weight` bias row at S is rejected `malformed` at `{"member": "components"}`. Over a component with one zero-weight sub-component of unweighted fraction 1/2 and weighted optimum 1/3, a `maximum` weighted pair claiming `value` 9/10 with a policy that stays in weight-0 actions is rejected `inequality-fails` at the least state key of the component. | Test (TC-2115) |
 | FR-412-AC-48 | A reachable initial terminal state t satisfying P has only the implicit probability-one self-loop, with zero reward. Under both `minimum` and `maximum`, its long-run component with value 1, gain 0, bias t 0 and the single policy row (t: `["terminal-stutter"]`) is accepted. Under reward weighting its main entry is the same unweighted pair and has no `zero_weight`. Omitting t's row, using terminal stutter at a live state, or naming a transition identity at t is rejected `malformed` at `{"member": "policy"}`. The schema admits the exact terminal singleton choice and refuses the temporal terminal object, an empty or extended array, and a terminal action inside a randomized choice. Shape admission alone establishes neither terminal enabledness nor policy coverage nor the numerical value. | Test |
-| FR-412-AC-49 | For the fixed Even profile at horizons 0, 1, 2, 10 and 1000, the checker accepts only the exact closed `objective` and `recurrence` members, canonical FR-412 Rational objects, increasing-power `squares`, low-to-high-set-bit `products`, versioned `accounting`, and one complete initial product key with value 1 at n=0 or `(9999999/10000000)^n` otherwise. At n=0 it reads only the initial predicate and preserves initial-only admission, dispatch/poll, evidence/result checks and any denial or cancellation. At n=1 it checks matching action distributions and successors but no outgoing failed-state guard. At n>=2 it also proves failed-state closure and identical complete healthy successor identity for every draw. It replaces generic product enumeration, qualitative graph classification, per-state Bellman equations and ranking only for this verified profile; common identity, request, threshold and settlement checks remain. Structural mutations are `malformed` at their owning FR-331 member; unknown selector strings are item-local `invalid-value`, non-string selectors are request-wide type errors, known incompatible route/evidence pairs and unknown objective profiles are `unsupported`, and unknown/incompatible recurrence accounting profiles are `malformed` at `objective`. A valid but non-root key is `malformed` at `values`. A well-formed but false recurrence power or root Rational is `inequality-fails` at the admitted complete initial product key. A fresh S6a checker reconstructs accounting from admitted source, request and bytes, including the n=1000 23,254/23,255-bit and n=10 233/234-bit adjacent first-denial controls. | Test |
-| FR-412-AC-50 | At fixed-Even horizons 10, 100, 300 and 1000, independently generated producer and S6a checker programs preserve their own complete ordered operation traces, mandatory dispatch/cancellation polls, owner-specific and shared-owner cumulative use and live/high/low deltas, and exact typed denial/diagnostic by descending to the original boundary operation. Producer-only builder, topology, terminal-sweep and retained-backward-vector counts match their reference. Checker-only traces include supplied-value and operand admission, occurrence counts, zero-product skips, equality-dependent doubling or general addition, prefix checks and final polls; they do not charge the producer's builder or topology work. Controls cover zero and equal products, cross-cancellation, allocation, adjacent owner thresholds, each template transition, and cancellation at each small-trace checkpoint. The n=0 trace covers admission, dispatch/cancel polls, initial predicate/key, evidence/result checks, and a denial/cancellation at each such boundary; it excludes only outgoing/distribution/recurrence work. An input-dependent arithmetic site is run with original funding hooks unless its reduction is proved. Producer traces cannot authorize checker skips. A negative reward retains FR-185/FR-187 `invalid_probabilistic_model`/`negative-reward` refusal with existing argument order and prior S3 stop precedence; no recurrence certificate settles it. These cases define unqualified obligations and do not assert that any summary has passed. | Test |
+| FR-412-AC-49 | For the fixed Even stationary-survival profile at horizons 0, 1, 2, 10, 100 and 1000, the default native `computed` result carries the exact probability 1 when the initial predicate is true at n=0, 0 when it is false at n=0, and `(9999999/10000000)^n` when it is true for n>0; a false initial predicate at n>0 yields 0. Its verdict is the claim comparison against that value. An undefined initial predicate retains its typed evaluation error. For n=0 it reads no actions, draws, distributions or successors. For n=1 it validates fixed source/distribution/draw identity and healthy successor but does not read a failed-state outgoing guard. For n>=2 it also establishes failed-state closure and identical complete healthy successor identity for every draw, and admits the origin-event-position monitor and terminal behavior. Value-size refusals and search-bound stops preserve their established classification and location. | Test |
+| FR-412-AC-50 | Evidence selection alone writes the requested expanded or compact certificate and leaves independent checking off. Checking supplied evidence alone writes no certificate: compact evidence is checked against recurrence/root values; expanded evidence uses the existing expanded-product checker. With both selected, a valid certificate preserves the computed probability and verdict; malformed evidence is refused at its owning member and false compact recurrence/root values are refused at the complete initial product key. Under `require_certified`, an accepted check that the claim holds settles `proved` with the checked certificate, while an accepted check that the claim is false settles `refuted`; a refused check settles `inconclusive` with the existing certificate-rejected cause. A source mutation that changes a healthy draw's complete successor or violates failed-state closure is refused as an incompatible stationary profile even when supplied values are arithmetically correct. | Test |
 
 ### Conditional timed ratio qualification
 
