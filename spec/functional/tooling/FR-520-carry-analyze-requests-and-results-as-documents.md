@@ -489,6 +489,12 @@ remain available. A native provider may still perform validation essential
 to deciding the exact answer. The request's certification policy governs
 acceptance and never starts evidence construction on its own.
 
+The native source invariant route may prove its finite model by induction
+under FSL FR-951. That result uses the basis `{"type":"finite-induction"}`
+and reports `not-checked` and `uncertified`. It has no exploration
+statistics, certificate or replay. This basis is exclusive to the native
+result. The FR-331 provider envelope does not admit it.
+
 The analyze result is a `filament-outcome/1` document, so its schema is the
 one published for that format: `urn:filament:outcome:1` (JSON Schema draft
 2020-12), which the language implementation publishes with the outcome
@@ -612,6 +618,7 @@ is [FR-941](ix://agent-ix/filament-spec-language/FR-941).
 | FR-520-AC-25 | The shared native outcome preserves typed linked stops, their phase and evaluator locus where applicable, replay trust, generated member references and the optional generate bound site. The schema refuses extra fields on the closed arms and the reader refuses them on inapplicable routes or settlements. Text preserves the same checked names, scope and trust assumption. | Test |
 | FR-520-AC-26 | For the native FR-412 stationary-survival profile, a required `computed` item with verdict `proved` satisfies aggregate success when `require_certified` is false; verdict `refuted` does not. With `require_certified` true and checking omitted, the result is `inconclusive` with `proof-not-certified`. An accepted explicit check preserves the claim verdict: a holding value is `proved` with a checked `exact-value` certificate and `certified`, while a refuting value is `refuted` with its `computed` payload retaining the checked exact value and `refuted` verdict. A selected evidence refusal is `inconclusive` with `certificate-rejected`, distinct from the unchecked `proof-not-certified` disposition. Evidence writing alone leaves checking off, and checking supplied evidence alone writes no certificate. Other profiles keep the existing aggregate and certification behavior. | Test |
 | FR-520-AC-27 | The same native safety request reports its ordinary verdict and `checking: not-checked` without constructing proof evidence or starting its independent checker. With the opt-in it reports the completed check and its actual certification. A native counterexample is returned in either mode, and only a reproduced independent replay carries a replay receipt. An ill-typed option refuses before item dispatch. | Test |
+| FR-520-AC-28 | A source invariant established by native finite induction (FSL FR-951) settles `proved`, with the closed basis `{"type":"finite-induction"}`, `uncertified` and `checking: not-checked`. The item omits exploration counts, a certificate and replay. A provider submission cannot claim that basis. | Test |
 
 ## Dependencies
 
