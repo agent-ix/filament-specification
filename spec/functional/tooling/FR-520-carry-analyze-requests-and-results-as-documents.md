@@ -94,6 +94,7 @@ members:
 | `limits` | 0..1 | `{accounting, observation, normalization}`, each optional: `accounting` is any subset of the eight semantic value-limit settings (`integer_bits`, `decimal_digits`, `scale_expansion`, `text_input_bytes`, `text_scalars`, `normalized_scalars`, `unit_edges`, `value_occurrences`), each a JSON integer from 0 to 2^53 - 1, an omitted limit taking its finite published default (FR-461); `observation` and `normalization` are the observation and model-normalization limits FR-461 names, each with its published default. The `native-generate/1` request reuses these members and additionally admits its two operation-specific dotted setting names as direct members of this object, as specified by FR-834; those names are not members of a `native-analyze/1` request. |
 | `deadline_ms` | 0..1 | The run's deadline in milliseconds, a JSON integer from 0 to 2^53 - 1 (9007199254740991), the largest integer every JSON reader holds exactly. Absent means the route's finite monotonic default deadline; a caller may shorten it. An explicitly trusted local run may disable its default for a long offline job. |
 | `engine_set` | 0..1 | Analyze-only starting registry selector: `linked` selects the linked engines; `empty` starts with no linked engines. The external providers supplied by the caller register beside the selected starting set. Absent preserves the entry caller's starting registry, with `linked` as the public CLI default. The selector does not change provider limits and is not a shared prove or generate request member. A present null, non-string or unknown value refuses `invalid-request` naming `engine_set`, exit 20. |
+| `evidence` | 0..1 | The exact JSON string `checked` opts into independent verification and its evidence. Omission selects ordinary execution with no independent proof check or cross-check replay. Other supplied values refuse `invalid-request` naming `evidence`, exit 20, before item dispatch. External portable export remains a separate explicit action. This execution option is part of the effective request meaning. |
 | `invocation` | 0..1 | The caller-selected four-label invocation `DocumentRef` (FR-012) carried by any analyzer-generated function replay. When an item can produce a function-target replay, FSL FR-620 requires this member. It is provenance only: it does not supply or replace arguments, and FSL does not derive it from the package, source identity, request id, snapshot or transcript. |
 | `require_certified` | 0..1 | Boolean. When absent, the default is `true` if the selected program or checked package lock contains the `assurance_profile` selection for `filament.assurance.certified/v1` (FR-001, FR-322), and `false` otherwise. An explicit `true` or `false` overrides that default. When true, a proof whose `certification` would be `uncertified` or `trusted` settles `inconclusive`, `proof-not-certified{basis, certification}` (FR-331 "Certification", FSL FR-1052). Any other JSON value refuses the whole request `invalid-request`, exit `20`, naming `require_certified`. The member is part of the request identity. |
 
@@ -181,8 +182,9 @@ An analysis item has these members:
 - **Result items.** Each result item carries its request index, the declared
   claim name, the admitted FR-331 request item with every default explicit,
   its category, its FR-331 terminal record, the certificate identity and
-  checker verdict when there is one, the FR-331 counterexample and replay
-  target for a refuted record, its FR-331 accounting record, its exploration counts (states, transitions and
+  checker verdict when there is one, the FR-331 counterexample for a
+  refuted record, the replay target when independent replay reproduced it,
+  its FR-331 accounting record, its exploration counts (states, transitions and
   automaton states) for an item whose engine explores states, and the four
   outcome axes of FR-521 when the item has an activation scope. A
   `finite-replay` item also carries its FR-352 `disposition`, and a
@@ -479,6 +481,14 @@ replay evidence.
 
 ## Result schema
 
+The `checking` item member reports `checked` when independent verification
+completed, including when the check rejected, and `not-checked` otherwise.
+A proof that the ordinary native engine returns without a check is
+uncertified. The actual basis, scope, findings and concrete counterexample
+remain available. A native provider may still perform validation essential
+to deciding the exact answer. The request's certification policy governs
+acceptance and never starts evidence construction on its own.
+
 The analyze result is a `filament-outcome/1` document, so its schema is the
 one published for that format: `urn:filament:outcome:1` (JSON Schema draft
 2020-12), which the language implementation publishes with the outcome
@@ -577,7 +587,7 @@ is [FR-941](ix://agent-ix/filament-spec-language/FR-941).
 |----|----------|--------------|
 | FR-520-AC-1 | A `native-analyze/1` document with one item naming a holding temporal clause gives one result item whose `request` is a valid FR-331 request item with `request_index` 0 and explicit limits, whose record is `proved`, and whose `accounting` is a valid FR-331 accounting record. | Test (TC-1080) |
 | FR-520-AC-2 | An item carrying `request_index`, `extent` or `candidates` refuses the whole request with `invalid-request`, exit `20`. | Test (TC-1080) |
-| FR-520-AC-3 | A refuted item carries an FR-331 counterexample entry and a replay target, and every category and record label in the result is registered by FR-352. | Test (TC-1080) |
+| FR-520-AC-3 | A refuted item carries its concrete counterexample. An independently reproduced counterexample also carries its replay target. Every category and terminal record label in the result is registered by FR-352. | Test (TC-1080) |
 | FR-520-AC-4 | An item selecting partial-order reduction for a bounded MLTL claim settles `inconclusive` `reduction-not-preserving` while the request's other items settle as they do alone. | Test (TC-1080) |
 | FR-520-AC-5 | A `native-analyze/1` request whose program declares `a div 2` with no law header and carries `"integer_division": "floor"` compiles its program and settles its items; without the member it refuses the whole request `missing_declaration`/`missing-selection` at the `div` with no item settled; with `"integer_division": "ceiling"` it refuses `unknown_profile`/`unsupported-selection` before any source is read. | Test (TC-1654) |
 | FR-520-AC-6 | A request whose `subject` carries `protocol` `{"protocol": "SB", "over": O, "roles": {"w": B, "c": B}}` (`O` the `core` object reference, `B` a `model-binding`) and whose `memory` selects `SB::Both` as `tso` gives an item whose FR-331 request item carries `temporal.subject.protocol` with its `over` binding and the effective model; the binding with an unknown member refuses the whole request `invalid-request` naming it; the same claim with no `protocol` member is a model-subject item. | Test (TC-2005) |
@@ -601,6 +611,7 @@ is [FR-941](ix://agent-ix/filament-spec-language/FR-941).
 | FR-520-AC-24 | `native-analyze/1` refuses an item carrying the prove-only `state_constraint` member as `invalid-request`, exit `20`, naming `/items/<i>/state_constraint`; `native-prove/1` admission of that member is limited by FR-833-AC-33. | Test (TC-218 SC-08) |
 | FR-520-AC-25 | The shared native outcome preserves typed linked stops, their phase and evaluator locus where applicable, replay trust, generated member references and the optional generate bound site. The schema refuses extra fields on the closed arms and the reader refuses them on inapplicable routes or settlements. Text preserves the same checked names, scope and trust assumption. | Test |
 | FR-520-AC-26 | For the native FR-412 stationary-survival profile, a required `computed` item with verdict `proved` satisfies aggregate success when `require_certified` is false; verdict `refuted` does not. With `require_certified` true and checking omitted, the result is `inconclusive` with `proof-not-certified`. An accepted explicit check preserves the claim verdict: a holding value is `proved` with a checked `exact-value` certificate and `certified`, while a refuting value is `refuted` with its `computed` payload retaining the checked exact value and `refuted` verdict. A selected evidence refusal is `inconclusive` with `certificate-rejected`, distinct from the unchecked `proof-not-certified` disposition. Evidence writing alone leaves checking off, and checking supplied evidence alone writes no certificate. Other profiles keep the existing aggregate and certification behavior. | Test |
+| FR-520-AC-27 | The same native safety request reports its ordinary verdict and `checking: not-checked` without constructing proof evidence or starting its independent checker. With the opt-in it reports the completed check and its actual certification. A native counterexample is returned in either mode, and only a reproduced independent replay carries a replay receipt. An ill-typed option refuses before item dispatch. | Test |
 
 ## Dependencies
 

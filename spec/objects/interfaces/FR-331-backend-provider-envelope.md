@@ -228,7 +228,7 @@ checked, unchecked or taken on trust:
 | `certification` | Meaning | Proofs that carry it |
 | --- | --- | --- |
 | `certified` | The qualified core produced or checked the proof: a core checker accepted its certificate, or the core's own prove path produced it | an accepted certificate or recomputed evidence (`exhaustive` with its closure or component certificate, with or without a state constraint that reached no boundary state ([FR-385](../../functional/analysis/FR-385-report-reduced-verdicts.md)), `reduced` with copy-swap as its only reduction and its product-closure certificate ([FR-403](../../functional/analysis/FR-403-reduce-hyperproperty-state-spaces.md)), `bounded-complete` or `inductive` whose SMT certificate the core verified ([FR-354](../../functional/ir-proof/FR-354-record-proof-trust-basis.md)), `exact-value`, `value-bounds`, `zone-certified`, `closed-form`, `witnessed`); a `bounded-solver` or `inductive-solver` proof whose FR-652 certificate the reader accepted ([FR-652](../../functional/analysis/FR-652-check-hybrid-enclosure-and-witness-certificates.md)) |
-| `uncertified` | A first-party engine or solver outside the core proved it, and no core checker re-checked it | `reduced` with a `symmetry` or `partial-order` reduction, and `exhaustive` under a state constraint when the run produced no closure or component certificate ([FR-385](../../functional/analysis/FR-385-report-reduced-verdicts.md)); `bounded-solver` and `inductive-solver` ([FR-193](../../functional/analysis/FR-193-analyze-continuous-hybrid-models.md)) that carries no FR-652 certificate; an SMT proof whose certificate is absent or cannot be verified (FR-354); any proof whose method has no core certificate checker |
+| `uncertified` | A first-party engine or solver established a proof without independent core checker acceptance | ordinary native EN-5 `exact-value` or `value-bounds` without certificate members; `reduced` with a `symmetry` or `partial-order` reduction, and `exhaustive` under a state constraint when the run produced no closure or component certificate ([FR-385](../../functional/analysis/FR-385-report-reduced-verdicts.md)); `bounded-solver` and `inductive-solver` ([FR-193](../../functional/analysis/FR-193-analyze-continuous-hybrid-models.md)) that carries no FR-652 certificate; an SMT proof whose certificate is absent or cannot be verified (FR-354); any proof whose method has no core certificate checker |
 | `trusted` | A third-party plugin proved it, and the core runs no check of it | every plugin `proved` result that carries no certificate a core checker accepted ([FR-305](../../functional/tooling/FR-305-load-explicit-rust-plugins.md)) |
 
 Each value settles `proved` unless the request requires certified proofs
@@ -1073,10 +1073,11 @@ names, FR-462), `kind` and `result`, and:
   not by extending this closed provider cause;
 - `certificate` (FR-412 for `exact-value`, `value-bounds` and the vacuous
   conditional `exhaustive` exception below, FR-418 for
-  `zone-certified`; for `value-bounds` the claim side's certificate), `counterpart`
-  (for `value-bounds`, the other side's FR-412 certificate, required except
-  for a `lower` proof found on a partial product, which carries none and
-  whose basis says `exploration: "partial"`), `evidence` (FR-419 for `closed-form`, the FR-393 witness
+  `zone-certified`; for certified `value-bounds` the claim side's certificate),
+  `counterpart` (for certified `value-bounds`, the other side's FR-412
+  certificate, required except for a `lower` proof found on a partial
+  product, which carries none and whose basis says `exploration: "partial"`),
+  `evidence` (FR-419 for `closed-form`, the FR-393 witness
   arm for `well-definedness-unchecked`, and for a `proved` `witnessed` result
   of a single-existential `hyper` item the FR-393 `ItemEvidence` array of
   `witness` arms, one per instance, or the single FR-391 witness arm for any
@@ -1084,6 +1085,16 @@ names, FR-462), `kind` and `result`, and:
   `counterexample` (the position of the item's `counterexamples` entry, for
   `refuted`), and `task_search` (FR-419's replayable bounded-search frontier,
   on an incomplete task-automaton result only).
+
+The registered native EN-5 `probabilistic-satisfaction` route SHALL keep the
+same exact `exact-value` or `value-bounds` basis and scope when ordinary
+execution establishes a proof. With FR-520 evidence checking unselected,
+its record SHALL carry `uncertified` and omit both `certificate` and
+`counterpart`. A checked proof SHALL carry `certified` only after the
+independent checker accepts the required certificate and, for complete
+`value-bounds`, its counterpart. Provider answers still require their
+ordinary settlement validation. The FR-520 result's checking status is
+written on the containing item.
 
 #### Proof scope
 
@@ -1320,8 +1331,9 @@ certificate checker and makes its counterexample canonical assignments, so:
 - A **core-only basis** is a proof basis reserved for a registered first-party
   route: `bounded-proof` (the Kani check count, AD-016),
   `closed-form` (evidence the core recomputes, FR-419), `witnessed` (a witness
-  the core replayed, FR-391), and `exact-value`, `value-bounds` and
-  `zone-certified` (certificates a core checker accepted, FR-412, FR-418). A
+  the core replayed, FR-391), `exact-value` and `value-bounds` (native EN-5
+  results or proofs whose certificates a core checker accepted, FR-412),
+  and `zone-certified` (a certificate a core checker accepted, FR-418). A
   plugin's entry carries none.
 - A **core-only cause** is an inconclusive cause that only the core's own
   replay or Kani run settles: `replay-parity` (AD-016 arrow 7), `replay-refused`
@@ -1434,9 +1446,17 @@ The Certification table fixes one value from the entry's `basis` and
 `backend` for these proofs: `trusted` for a proof from a backend loaded as a
 plugin (FR-305); `uncertified` for a Kani `bounded-proof`, a linked `verus`, a `bounded-solver` or `inductive-solver` proof and a `reduced`
 proof with a `symmetry` or `partial-order` reduction; and `certified` for a
-proof with basis `exact-value`, `value-bounds`, `zone-certified`,
+proof with basis `zone-certified`,
 `closed-form`, `witnessed` or copy-swap-only `reduced` proof. That value is
-`expected`. An `exhaustive`, `bounded-complete` or `inductive` proof from a
+`expected`. For `exact-value` and `value-bounds`, the unselected checking
+policy on an admitted ordinary native EN-5 result gives `uncertified` and
+forbids `certificate` and `counterpart`. A checked settled proof requires
+`certified` and the requisite FR-412 certificate members. The reader SHALL
+check the admitted route and policy, refuse an unchecked entry that claims
+certification or carries either certificate member, and refuse a claimed
+certification without the required members and checker acceptance. An
+entry's backend label alone supplies no native authority. An `exhaustive`,
+`bounded-complete` or `inductive` proof from a
 first-party backend is `certified` or `uncertified` according to a
 certificate check that the entry does not show, so the
 reader admits either; it carries `trusted` only as a `certification-mismatch`
@@ -2126,7 +2146,7 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-11 | A temporal item over a model subject carries `subject`, `item_kind`, `fairness`, `max_depth` for a bounded search and `limits`, and its terminal record carries its proof basis or cause; two requests differing only in `subject`, `item_kind`, `fairness`, `max_depth` or one `limits` member have different request identities, and a result recorded for one is not reused for the other. | Test (TC-302) |
 | FR-331-AC-13 | A completed statistical item records `measured` with its decision and `StatisticalVerdict` and no truth or basis; no `measured` result is counted as `proved`. | Test (TC-358) |
 | FR-331-AC-14 | A `probabilistic-satisfaction` request item carries exactly one evidence kind with the settings and limits of that kind, and each limit it omits takes its published default. | Test (TC-353) |
-| FR-331-AC-15 | A `proved` result with proof basis `exact-value`, `value-bounds` or `zone-certified` carries its certificate, and one with `closed-form` its evidence; each is recorded only after the checker accepts it. | Test (TC-363, TC-371, TC-372) |
+| FR-331-AC-15 | The same native EN-5 proof has the same `exact-value` or `value-bounds` basis in ordinary and checked execution. The ordinary entry is `uncertified` and lacks `certificate` and `counterpart`; the checked proof is `certified` and carries its required certificate members after checker acceptance. The reader refuses an ordinary entry carrying a certificate or claiming `certified`, a checked certificate missing a required member, and an ordinary EN-5 proof shape from an inadmissible origin. `zone-certified` still requires an accepted certificate and `closed-form` accepted evidence. | Test (TC-363, TC-371, TC-372) |
 | FR-331-AC-16 | Each proof basis and cause of a probabilistic, timed or real-time result is emitted with exactly its spelling in the wire-spelling table, and a result carrying another spelling is refused `invalid_result`/`unknown-cause`. | Test (TC-358) |
 | FR-331-AC-17 | A state-graph item's `temporal` member carries `witness_samples` and `seed` and its `limits` carry `max_walk_steps`, each taking the provider's published default when the request sets none; two requests differing only in `seed`, `witness_samples` or `max_walk_steps` have different request identities; a hyper item's `limits` carry `max_witness_set` and `max_relation_tuples`. | Test (TC-336, TC-339) |
 | FR-331-AC-18 | A request's `package` is the unpadded base64url spelling of the RFC 8785 bytes of its checked package and decodes to exactly those bytes; a padded or standard-alphabet spelling, nonzero trailing bits, a length of 1 modulo 4, an absent `package`, and a `package` that is a JSON value each refuse before consumption. | Test (TC-431) |
@@ -2170,7 +2190,7 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-56 | The positive vectors `global-conformance-open-history-outcome` and `global-conformance-incomplete-closure-scope-outcome`, each a `global-conformance` entry settled `inconclusive` with that bare cause, are admitted; the adverse vectors `open-history-on-realizability` and `incomplete-closure-scope-on-local-projection` (the cause on another kind's entry) and `open-history-with-payload` (a payload member on the bare cause) are each refused by the schema. | Test (TC-431) |
 | FR-331-AC-57 | The schema admits a `bounded-solver` entry's `flowpipe` certificate whose second step is a jump step carrying `from` `{"dwell": 0, "transition": 0}` (vector `hybrid-certificate-outcome`), and refuses that `from` with an added member `mode` (`hybrid-certificate-jump-source-unknown-member`) and with `dwell` written `"0"` (`hybrid-certificate-jump-source-string-dwell`), each at or above the patched member. | Test (TC-431) |
 | FR-331-AC-58 | The schema admits an `incomplete` result entry whose `cause` is `{"type": "bounded-search-incomplete", "reason": "certificate-unchecked"}` with no `task_search` member, and refuses the same entry with `task_search` added; an entry whose `cause` is `{"type": "bounded-search-incomplete", "reason": "unresolved-dynamics"}` with no `task_search` is still refused, and one whose reason is `closed` is refused. | Test (TC-431) |
-| FR-331-AC-59 | A `proved` `value-bounds` result whose `certificate` is a `lower` certificate with `upper` `{"numerator": "1", "denominator": "1"}` and no `counterpart` fails the result schema; the same result with basis `exploration: "partial"` passes, and with a `counterpart` added beside `exploration: "partial"` fails. A basis with `upper` `"infinity"` passes only with `exploration: "partial"`, and a fully explored `value-bounds` result with both `certificate` and `counterpart` passes. | Test (TC-431) |
+| FR-331-AC-59 | A certified `value-bounds` result whose `certificate` is a `lower` certificate with `upper` `{"numerator": "1", "denominator": "1"}` and no `counterpart` fails the result schema; the same result with basis `exploration: "partial"` passes, and with a `counterpart` added beside `exploration: "partial"` fails. A basis with `upper` `"infinity"` passes only with `exploration: "partial"`. A fully explored certified `value-bounds` result with both certificate members passes. The expression of that same basis in an uncertified native `probabilistic-satisfaction` result passes only without either certificate member. | Test (TC-431) |
 | FR-331-AC-60 | The schema admits `exhaustive-vacuous-conditional-outcome`, a value-free `proved` `exhaustive` probabilistic-satisfaction result carrying an FR-412 certificate with `kind` `conditional`, `conditional` exactly `{"mode": "vacuous"}` and empty `values`; it also admits that result without `certificate`. Adding `ranking`, `policy` or `components`, even an empty array, or changing the result kind to `refinement` with that certificate is refused; the refinement result without a certificate is admitted. The adverse vector `exhaustive-with-nonvacuous-certificate`, whose replacement is an otherwise well-shaped `exact` certificate, is refused. A certificate with `ratio` or `optimum` mode, missing `conditional`, missing `mode`, an unknown mode or another conditional member is refused on `exhaustive`, as is `evidence` with or without the permitted certificate. The same certificate remains forbidden on `bounded-complete`, `inductive`, `reduced`, `witnessed` and `bounded-proof`. An `exact-value` basis without its `Rational` value, with a scalar zero or with a zero denominator is refused; an ordinary exact certificate with a valid `Rational` value is admitted. | Test (TC-431) |
 | FR-331-AC-74 | An `incomplete` outcome entry admits cause `{"type": "route-unavailable", "reason": "region-mdp"}`; the same cause with a missing or unknown `reason`, or an extra member, is refused by the schema. | Test |
 | FR-331-AC-75 | A temporal-satisfaction state search, an EN-1-routed operation-contract state-model invariant and a global-conformance search over its resolved protocol each admit either or both of `fingerprint` exactly `{bits: 64 or 128, seed: 64 lowercase hex}` and a positive `spill_memory_ceiling_bytes`. Those fields affect request identity. The global search admits both all-instance and explicitly bound selections. A missing protocol binding on that search, an unknown kind, a malformed or partial fingerprint, a zero ceiling or either option on a value-validity, ordinary operation-contract, recording, compensation-only or other non-search item is refused before dispatch. | Test (TC-431) |

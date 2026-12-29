@@ -1,6 +1,48 @@
 {
   "adverse": [
     {
+      "base": "ordinary-native-probability-outcome",
+      "name": "ordinary-exact-value-claims-certification-without-certificate",
+      "owner": "FR-331",
+      "patch": [{"op": "replace", "path": "/results/0/certification", "value": "certified"}]
+    },
+    {
+      "base": "ordinary-native-probability-outcome",
+      "name": "ordinary-value-bounds-on-another-backend",
+      "owner": "FR-331",
+      "patch": [{"op": "replace", "path": "/results/1/backend", "value": "plugin"}]
+    },
+    {
+      "base": "ordinary-native-probability-outcome",
+      "name": "ordinary-value-bounds-with-counterpart",
+      "owner": "FR-331",
+      "patch": [{
+        "op": "add",
+        "path": "/results/1/counterpart",
+        "value": {
+          "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+          "kind": "upper",
+          "objective": {"optimisation": "workload"},
+          "values": [{"state": "AQ", "value": {"denominator": "1", "numerator": "1"}}]
+        }
+      }]
+    },
+    {
+      "base": "ordinary-native-probability-outcome",
+      "name": "ordinary-exact-value-with-certificate",
+      "owner": "FR-331",
+      "patch": [{
+        "op": "add",
+        "path": "/results/0/certificate",
+        "value": {
+          "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+          "kind": "exact",
+          "objective": {"optimisation": "workload"},
+          "values": [{"state": "AQ", "value": {"denominator": "1", "numerator": "1"}}]
+        }
+      }]
+    },
+    {
       "base": "linked-smt-cross-check-tool-outcome",
       "name": "cross-check-tool-with-wrong-name",
       "owner": "FR-331",
@@ -7682,6 +7724,49 @@
   ],
   "package_fixture": "positive-all-families.json",
   "positive": [
+    {
+      "document": {
+        "accounting": [
+          {"request_index": 0, "settled_by": "result"},
+          {"request_index": 1, "settled_by": "result"}
+        ],
+        "artifacts": [],
+        "capability_vocabulary": "filament.capability-kind/v1",
+        "contract_version": "filament.backend-provider/v1",
+        "counterexamples": [],
+        "dispositions": [
+          {"disposition": "supported", "request_index": 0},
+          {"disposition": "supported", "request_index": 1}
+        ],
+        "results": [
+          {
+            "backend": "en-5",
+            "basis": {"reductions": [], "type": "exact-value", "value": {"denominator": "1", "numerator": "1"}},
+            "certification": "uncertified",
+            "kind": "probabilistic-satisfaction",
+            "request_index": 0,
+            "result": "proved"
+          },
+          {
+            "backend": "en-5",
+            "basis": {
+              "lower": {"denominator": "100", "numerator": "99"},
+              "method": {"precision_bits": 64, "type": "backward-induction"},
+              "reductions": [],
+              "type": "value-bounds",
+              "upper": {"denominator": "1", "numerator": "1"}
+            },
+            "certification": "uncertified",
+            "kind": "probabilistic-satisfaction",
+            "request_index": 1,
+            "result": "proved"
+          }
+        ]
+      },
+      "name": "ordinary-native-probability-outcome",
+      "owners": {"/results/0/basis": "FR-331", "/results/1/basis": "FR-331"},
+      "stage": "outcome"
+    },
     {
       "document": {
         "accounting": [

@@ -13,6 +13,8 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-485
     type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-520
+    type: depends_on
   - target: ix://agent-ix/filament-specification/FR-322
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-181
@@ -567,20 +569,23 @@ record is the `model_based_test` step's `result` (FR-824). "Result record"
 gives the record's members.
 
 - A retained counterexample SHALL be a shrunk failing case that native
-  replay reproduces; only then does the clause settle `refuted`. It
-  serializes by the clause kind: for a value clause or a pure Boolean
-  predicate, as FR-331 canonical assignments (`{"type": "assignments",
-  "values": [...]}`, one `{parameter, value}` per parameter in declaration
-  order, `parameter` its FR-322 `NodeId` and `value` its FR-181 typed
-  value); for a state clause or a temporal clause over a state model, as an
-  FR-364 `TemporalCounterexample` with the test-trace members below; for a
-  `postcondition`, `precondition` or `frame` clause of `o`, as an FR-485
-  contract counterexample with the obligation FR-485 gives the clause. No
-  other form, and no implementation's debug text, stands for a value. For a
-  model-based-test contract clause, `violated.node` is the selected clause's
-  FR-322 `NodeId`, and `violated.occurrence` is its claim occurrence
-  `{"role": "claim", "ordinal": 0}`; operation-parameter identifiers in
-  `arguments` follow the declaration-identity form FR-485 defines.
+  replay reproduces before settling `refuted`. This replay belongs to the
+  shrink guarantee. The ordinary record SHALL write the concrete case as
+  FR-331 canonical assignments for a value clause or pure Boolean predicate,
+  or as an FR-364 `TemporalCounterexample` with the test-trace members below
+  for a state, temporal or operation-contract clause. Assignments are
+  `{"type": "assignments", "values": [...]}`, one `{parameter, value}` per
+  parameter in declaration order, with its FR-322 `NodeId` and FR-181 typed
+  value. The original `clause` and `retained.disposition` identify the same
+  failing clause and disposition in both evidence modes.
+- For a `postcondition`, `precondition` or `frame` of `o`, a route that
+  admits the explicit FR-520 evidence selection may write the FR-485
+  contract counterexample with its obligation when that selection is made.
+  Its `violated.node` SHALL be the selected clause's FR-322 `NodeId` and
+  `violated.occurrence` its claim occurrence `{"role": "claim", "ordinal": 0}`.
+  Identifiers in `arguments` SHALL follow FR-485's declaration-identity form.
+  The ordinary route SHALL write the concrete test trace without that
+  optional contract execution detail.
 - A *test-trace counterexample* has `trace` `model`; `kind` `formula`, or
   the undefined-evaluation envelope when the failing case evaluated
   undefined; `initial_state` the index of the trace's initial state in the
@@ -669,7 +674,13 @@ names, presence and `null`.
   the `null` column allows it.
 - A reader SHALL refuse a record that lacks a member the table requires,
   carries a member the table makes absent or does not list, or has `null`
-  where the table does not allow it, naming the member.
+  where the table does not allow it, naming the member. For legacy
+  `native-model-based-test-result/1` records, the sole presence exception
+  is an absent `checking`. The reader SHALL admit that legacy form with its
+  original counterexample shape and make no claim of independent checking.
+  The reader SHALL refuse a present `checking` of `null` or any unlisted
+  value. New writers SHALL always emit `checking` in format version 1. A
+  reader released before this member was specified can refuse a new record.
 
 | Member | Presence | `null` | Value |
 | --- | --- | --- | --- |
@@ -677,6 +688,7 @@ names, presence and `null`.
 | `clause` | always | never | the clause's FR-322 `NodeId`, whose `package` is the package that declares the clause |
 | `profile` | always | never | the generator profile's FR-322 `DefinitionRef` ("Seeded draws") |
 | `result` | always | never | the FR-331 result value ("Result") |
+| `checking` | always when written, may be absent in a legacy record | never | `not-checked`. The native shrink guarantee establishes the observed test result and this result format carries no independent verification verdict. |
 | `cause` | by result | never | the FR-331 cause object ("Result") |
 | `diagnostic` | by result | never | the FR-272 diagnostic of an `unsupported` record ("Result") |
 | `counterexample` | by result: `refuted` | never | the retained counterexample, in its clause kind's form ("Result") |
@@ -726,6 +738,7 @@ satisfies the body. Its record, over a checked package `example` that declares t
   "clause": C,
   "profile": {"authority": "agent-ix", "identity": "filament.simulation.sampler/v1"},
   "result": "tested",
+  "checking": "not-checked",
   "cases": {
     "generated": 10, "passed": 8, "failed": 0, "discarded": 2,
     "discarded_by": {
@@ -895,7 +908,7 @@ failing clause is rejected and never retained.
 | FR-190-AC-20 | A value clause over `t: Text[0, 13; unicode-scalars]` (more than `2^256` members), a clause every case passes, seed 7 and `max_cases` 30 settles `tested` with `cases.generated` 30, every seeded case a member of length at most 13 that is `unrank(i)` for the index the profile's uniform choice drew; it is never `unsupported` `total-above-draw-range` and no draw is truncated to fewer members. Two runs with equal inputs give equal `t` values in every case. | Test (TC-1600) |
 | FR-190-AC-21 | Seeded draws use `filament.simulation.sampler/v1`'s draw function with the coordinates "Seeded draws" binds. Over the value clause `Square` with parameter `x: Integer`, seed 7 and `max_value_bits` 8, the first seeded case is case 5 (after the five partition cases), and its one draw value is `SHA-256` of `{"choice":"0","draw":"0","seed":"7","step":"0","trace":"5"}`, `870d79a5aa0eeb2e99ebcf1b9bfd2c96fb3776efa3f045d4bec328c7b676eb65`, which is below `511 · ⌊2^256 / 511⌋`, so it is accepted; its value modulo 511 is 116, and size index 116 is `x` = 53. Over the value clause with parameter `t: Text[0, 2; unicode-scalars]` and seed 7, the first seeded case is case 10 (after `empty`, `singleton`, `upper-endpoint`, `upper-refusal` and the six `normalization` partitions of witnesses 1, 2, 5, 6, 7 and 8), and its draw value is `SHA-256` of `{"choice":"0","draw":"0","seed":"7","step":"0","trace":"10"}`, `018f5797cdbae46b5c12df4e591c545d037f369afd8b6ac8ffdd46bda1bbb5dd`, accepted; its value modulo 1236687452161 is 968414557300, and `unrank(968414557300)` is U+D51A9 U+87AC9. Every computation uses integers only, and the same seed gives the same values on every platform. | Test (TC-1600) |
 | FR-190-AC-23 | The `Nonneg` run of "Result record" (`q: Int[0, 3]`, body `q >= 0`, seed 7, `max_cases` 10, over the package `example`) writes exactly the example record there, `package` `"example"` and `provenance.seed` `"7"` included. | Test (TC-1600) |
-| FR-190-AC-24 | A strict reader refuses the `Nonneg` record with `cases` removed, naming `cases`, and with `provenance.max_value_bits` removed, naming `provenance.max_value_bits`. | Test (TC-1600) |
+| FR-190-AC-24 | A strict reader refuses the `Nonneg` record with `cases` removed, naming `cases`, and with `provenance.max_value_bits` removed, naming `provenance.max_value_bits`. It admits the legacy record with only `checking` removed without asserting independent checking, and refuses `checking: null` or an unlisted value, naming `checking`. | Test (TC-1600) |
 | FR-190-AC-25 | A strict reader refuses the `Nonneg` record with an added `status`, `evidence`, `verdict` or `domain` member, each naming that member. | Test (TC-1600) |
 | FR-190-AC-26 | A strict reader refuses the `Nonneg` record with `"operations": null`, `"coverage": null`, `"cause": null` or `"limits": {"max_cases": 10, "max_trace_length": "8"}`, each naming the member that the table makes absent for a value clause or a `tested` record. | Test (TC-1600) |
 | FR-190-AC-27 | FR-190-AC-15's postcondition run, a clause over a state model, has `limits` `{"max_cases": 100, "max_trace_length": "8"}`, `provenance.value_bound_cuts` `{"count": 0, "first": null}`, an `operations` array and a `coverage` object. | Test (TC-1600) |
@@ -921,6 +934,7 @@ failing clause is rejected and never retained.
 | FR-190-AC-46 | FR-190-AC-17's model with `max_value_bits` 10 and `max_cases` 1 reports `big` `uncovered`, `reason` `not-generated`, with `enabled_at` `{"initial_state": 0, "prefix": [A, A, A]}`, `A` the FR-181 transition identity of `add` with argument `{"type": "integer", "value": "100"}`: three `add` of 100 is the only invocation prefix of length 3 that reaches `value >= 300`. | Test (TC-2004) |
 | FR-190-AC-48 | A direct request with a string `clause` resolves only a clause declared by the checked package; an exact FR-322 `NodeId` object selects a dependency clause or operation frame in the selected dependency closure. An object with an unknown identity, outside-closure package, or identity that is not an eligible clause or operation frame refuses `invalid_runtime_input`/`invalid-value` naming `clause`; an absent `clause` refuses `invalid_runtime_input`/`missing-member` naming `clause`. | Test |
 | FR-190-AC-49 | Exercise each quantity-domain case through both a direct request and an equivalent bounded plan step. For the unit `u` whose `min` and `max` constraints are `1` and `3`, and a generated member `q` typed by `u` (an unbounded exact rational carrier with distinct unit bounds), with quantity root `{node: Q, path: [0]}` where `Q` is the clause's FR-322 `NodeId`, both omission and a valid `max_value_bits` of `8` produce the same preparation refusal `unsupported_construct`/`expression-form`, with a typed diagnostic carrying `Q` and `[0]`, before a case; no FR-190 record, cases or provenance is returned. A `max_value_bits` of another JSON kind or outside 1 to 64 refuses `wrong-value-kind` or `invalid-value` before sizeability. The same precedence and no-record outcome apply when the unsizeable class S root is an operation result (with its model `NodeId` and operation-result path); `String` is not exempt. The equivalent plan step settles `unsupported` with the package refusal carrying the same diagnostic and root identity, with no tester record. A plan with that unsupported step and a separate supported `Integer` step, and a valid bound of `8`, keeps the unsupported step's typed refusal and has the Integer step consume the bound. Test a missing bound on a separate Integer-only step, which refuses `invalid_runtime_input`/`missing-member` naming `max_value_bits` and the Integer root; no mixed-plan missing-bound step outcome is inferred. With no unsupported root and no supported consumer, a valid supplied bound is `unknown-member`. A unit `p` with equal `min` and `max` `2` is class D; with the unit-correct passing clause `q = 2 p`, the exact generated quantity magnitude is `2 p` and the request settles `tested` without a bound. `Quantity<m, Int[1, 3]>` over the finite `Int` carrier is a finite `Quantity<U,C>` with exact magnitudes `{1 m, 2 m, 3 m}`; under a passing `true` clause, verify the domain contains exactly those three magnitudes and the lower- and upper-endpoint partitions have values `1 m` and `3 m`, without a bound. A quantity value supplied in an admitted initial-state snapshot is not generated and requires no bound. In a successful result record used to prove bound isolation, a single-valued quantity and an unbounded Integer with `max_value_bits` `8` have exactly the Integer in `provenance.size_bounded`. | Test (TC-1600; TC-2046) |
+| FR-190-AC-50 | A native refutation of an admitted precondition, postcondition or frame carries the concrete shrunk test trace, the exact clause and its failing disposition. Where the route admits explicitly selected FR-485 detail, it keeps that clause and disposition in the detailed result. A refuted record without a concrete counterexample is refused in either mode. | Test |
 
 ## Dependencies
 

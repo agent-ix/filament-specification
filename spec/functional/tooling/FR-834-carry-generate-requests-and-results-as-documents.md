@@ -81,6 +81,8 @@ The tool SHALL admit exactly the request members in
 defaults, path resolution, identity rules and refusals, plus the generate-only
 `kani` member defined below, subject to these generate-specific restrictions:
 
+- FR-520's execution-only independent evidence selection is outside the
+  generate request.
 - Exactly one of `program` and `package` is required. Both or neither
   refuses the whole request `invalid-request`, exit `20`, naming both
   members. `program` selects source to check and package in this invocation;
