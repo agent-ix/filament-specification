@@ -163,7 +163,7 @@ capacity stop before retention.
 Successor preparation and ordered edge admission SHALL NOT require spill files
 to obey their candidate-tile, staged-output, merge-workspace, or parent/task
 descriptor bounds or to preserve their canonical prefix. This does not replace
-[FSL FR-126-AC-34](https://github.com/agent-ix/filament-spec-language/blob/main/spec/functional/FR-126-check-a-finite-model.md)'s caller-selected spill route for frontier and seen-set storage.
+[FSL FR-126-AC-34](https://github.com/agent-ix/filament-spec-language/blob/main/spec/functional/FR-126-check-a-temporal-clause-over-every-behaviour-of-a-model.md)'s caller-selected spill route for frontier and seen-set storage.
 The analyzer SHALL make progress with bounded resident tiles and backpressure
 while those resources are available; if the next required minimum resource
 cannot fit, it uses the existing typed stop and preserves the preparation or
