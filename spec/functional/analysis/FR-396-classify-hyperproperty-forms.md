@@ -110,15 +110,16 @@ A `hyper` item has one result over the instances FR-395 gives its clause.
 - **Independence.** The analyzer SHALL decide each instance from its own
   findings. It SHALL NOT rank findings of different instances by joint
   position, kind or discovery order.
-- **Replay first.** An instance is `refuted` only when replay confirms its
-  refutation. An instance whose refutation does not replay takes the result
-  its replay settles (`replay-parity`, `replay-refused` or a stopped
-  replay), and it SHALL NOT replace or hide a confirmed refutation of another
-  instance, earlier or later in the order. The item SHALL NOT settle
-  `replay-parity` or `replay-refused` when any instance's refutation is
-  confirmed. An engine that returns one outcome over all instances replays
-  only the refutation it returns, so when that replay disagrees the item has
-  no confirmed refutation and settles `replay-parity`.
+- **Selected checking.** Ordinary settlement uses each instance's semantic
+  findings and does not require replay or emitted evidence. When independent
+  checking is explicitly selected, a refutation whose check fails takes that
+  check's typed result (`replay-parity`, `replay-refused` or a stopped check)
+  and SHALL NOT replace or hide a confirmed refutation of another instance,
+  earlier or later in the order. The item SHALL NOT settle
+  `replay-parity` or `replay-refused` when any instance's selected check
+  confirms its refutation. An engine that returns one outcome over all
+  instances checks only the refutation it returns, so when that check
+  disagrees the item has no confirmed refutation and settles `replay-parity`.
 - **Refuted.** The item is `refuted` exactly when some instance is refuted,
   even when an instance earlier in the order is not proved. Its refuting
   evidence (a counterexample or graph evidence), basis, cause and settlement
@@ -130,15 +131,16 @@ A `hyper` item has one result over the instances FR-395 gives its clause.
   item's result is that of the first instance in the order that is not proved,
   with its label, basis, cause and evidence.
 - **Proved.** The item is `proved` only when every instance is `proved` and
-  every certificate an instance carries was checked. It carries every
-  instance's evidence in instance order, each with that instance's own
-  certification and basis; for an HP-5 clause that is one `witness` arm
-  (FR-393) per instance, and the item's `evidence` member is the FR-393
-  `ItemEvidence` array of those arms, one for each instance in the FR-361
-  instance order, each naming its own instance. A refuted item carries exactly
-  one `GraphEvidence` value as its `counterexample`, that of its first refuted instance, and a not-proved item
-  exactly one, that of its first instance that is not proved; neither carries
-  the array.
+  every independently selected check accepts. Evidence is emitted only when
+  its writing option is selected. When emitted, it contains every instance's
+  evidence in instance order, each with that instance's own certification and
+  basis; for an HP-5 clause that is one `witness` arm (FR-393) per instance,
+  and the item's `evidence` member is the FR-393 `ItemEvidence` array of those
+  arms, one for each instance in the FR-361 instance order, each naming its
+  own instance. A refuted item carries exactly one `GraphEvidence` value as
+  its `counterexample`, and a not-proved item carries exactly one, only when
+  evidence writing is selected; each is from the first instance selected by
+  the corresponding outcome rule.
 - **Limits and cancellation.** `max_states`, `max_transitions`, the work
   meter, the time budget and cancellation are the item's, shared by all its
   instances: a later instance is decided with what remains of them.
@@ -199,27 +201,31 @@ body.
   of the subject and the bounded monitor for the body from each initial state.
   For this profile the following rules replace the lasso, cycle and fairness
   conditions below. A witness is a closed finite execution accepted by the
-  monitor, replayed without a loop. One witness per initial state and a
-  completed, well-defined exploration settle `proved`, `decisive-witness`.
-  Exhaustion from an initial state with no such witness gives a trap naming
-  that state. Replay repeats that finite search and a confirmed trap settles
-  `refuted`, `closed-scope`. The same checks for undefined evaluation, open
-  exploration, limits and cancellation apply.
+  monitor. One witness per initial state and a completed, well-defined
+  exploration settle `proved`, `decisive-witness`. Exhaustion from an initial
+  state with no such witness gives a trap naming that state. When independent
+  checking is selected, FR-394 checks emitted evidence; otherwise settlement
+  uses the exploration result. The same semantic rules for undefined
+  evaluation, open exploration, limits and cancellation apply.
 - **Infinite-trace verdicts.** The rows of [FR-391](FR-391-settle-state-graph-claims.md)
   apply, read over the product of the subject with the body's automaton and
   the clause's fairness, including FR-391's rule that well-definedness is
   global. **Witnessed:** every initial state has a witness, a fair lasso on
-  which the body is true, each replays, and the exploration of the product
+  which the body is true, and the exploration of the product
   completed with no open node and no undefined evaluation of the body:
   `proved`, `decisive-witness`, with each source `sampled`, `explored` or
-  `unrolled`. **Witness found, well-definedness unchecked:** every initial
+  `unrolled`. When evidence writing is selected, the result carries each
+  witness; selected checking follows FR-394. **Witness found,
+  well-definedness unchecked:** every initial
   state has a witness and the exploration ends with open nodes, or a limit
   stops it, before refuting evidence is found: `inconclusive`, cause
-  `well-definedness-unchecked`, with the witnesses. **Trap:** an initial state
-  whose part of the product is closed and holds no fair accepting cycle:
-  `refuted`, `closed-scope`. **Undefined:** the body evaluates undefined at a
-  reachable position: `refuted`, cause `undefined-evaluation`, with the
-  `undefined` arm. Refuting evidence is ordered as FR-391 orders it.
+  `well-definedness-unchecked`, with the witnesses when evidence writing is
+  selected. **Trap:** an initial state whose part of the product is closed
+  and holds no fair accepting cycle: `refuted`, `closed-scope`; it carries the
+  trap when evidence writing is selected. **Undefined:** the body evaluates undefined at a
+  reachable position: `refuted`, cause `undefined-evaluation`; when evidence
+  writing is selected, it carries the `undefined` arm. Refuting evidence is
+  ordered as FR-391 orders it.
   **Otherwise** the "No decisive evidence" row of FR-391. Witness sampling
   ([FR-392](FR-392-sample-possible-witnesses.md)) runs first: a sampled walk
   that revisits a state gives a candidate lasso. The verdict does not depend
@@ -231,12 +237,12 @@ body.
   its model state has a value; it stays open for a witness. An undefined
   contract conjunction is never read as a disabled step, so such a state does
   not close a part.
-- **Infinite-trace evidence.** Each arm names the instance it is for. A witness is the
-  `witness` arm of
+- **Infinite-trace evidence.** When evidence writing is selected, each arm
+  names the instance it is for. A witness is the `witness` arm of
   [FR-393](../../objects/interfaces/FR-393-state-graph-evidence.md) with one
   model lasso per initial state and its `loop_entry`. A trap is the `trap` arm
-  naming the initial state with an empty stem. Each replays by the
-  single-existential rows of
+  naming the initial state with an empty stem. When independent checking is
+  selected, each is checked by the single-existential rows of
   [FR-394](FR-394-replay-state-graph-evidence.md).
 - **Basis.** An exhaustive refutation of a possibility claim carries no trace,
   because it shows that no trace exists. Its basis is `closed-scope`, since
@@ -250,18 +256,18 @@ body.
 | FR-396-AC-1 | Each clause of the classification vectors is assigned exactly its listed form, and the form is recorded beside its item as an obligation form. | Test (TC-342) |
 | FR-396-AC-2 | An `exists` before a `forall`, a `∀∃` clause with a liveness body, a `∀∃` clause whose existential variable has a fairness constraint, and `align skip` with an existential variable each settle `unsupported` with `unsupported_projection`/`unsupported-requested-capability`, and no engine runs. | Test (TC-342) |
 | FR-396-AC-3 | Every hyper item and every relation model claim requires `temporal-satisfaction`; a single candidate whose arm does not discharge the form settles `unsupported`. | Test (TC-342) |
-| FR-396-AC-4 | Under infinite-trace an HP-5 claim with a fair lasso witness from every initial state and a completed product exploration with no undefined evaluation settles `proved`, `decisive-witness`, and the witness replays by FR-394. Under the same profile an HP-5 claim whose initial state's closed product part holds no fair accepting cycle settles `refuted`, `closed-scope`, and the trap replays by re-exploration. | Test |
+| FR-396-AC-4 | Under infinite-trace an HP-5 claim with a fair lasso witness from every initial state and a completed product exploration with no undefined evaluation settles `proved`, `decisive-witness`; with evidence writing selected it emits the witness. Under the same profile an HP-5 claim whose initial state's closed product part holds no fair accepting cycle settles `refuted`, `closed-scope`; with evidence writing selected it emits the trap. Independent checking is required only when selected. | Test |
 | FR-396-AC-5 | A `match` block on an HP-5 clause refuses as `unsupported_construct`/`expression-form`. Only the infinite-trace profile admits a fairness set on it. | Test |
 | FR-396-AC-6 | An HP-5 claim with a witness for every initial state whose product exploration a limit stops before refuting evidence is found settles `inconclusive`, cause `well-definedness-unchecked`; one whose body evaluates undefined at a reachable position settles `refuted`, cause `undefined-evaluation`, also when a witness exists. | Test (TC-342) |
-| FR-396-AC-7 | A `hyper` clause with several instances is one requested item with one result. It is `refuted` when any instance is refuted, even after an instance that is not proved, and takes its refuting evidence (counterexample or graph evidence), basis and cause from the first refuted instance in the instance order, the first declared parameter varying slowest; with none refuted it takes the result of the first instance that is not proved; it is `proved` only when every instance is. | Test (TC-342) |
-| FR-396-AC-8 | A `proved` item over several instances takes its `certification` by FR-492's rule over its instances, and its proof basis, FR-243 basis, certificate and settlement method from one instance chosen by the five steps of "Certification and basis of a proved item"; it carries every instance's evidence in instance order, for HP-5 its `evidence` member as the FR-393 `ItemEvidence` array of one `witness` arm per instance, each naming its instance (FR-396-AC-12). | Test (TC-342) |
-| FR-396-AC-9 | An instance is refuted only once its refutation replays. A refutation that does not replay never replaces or hides a confirmed refutation of another instance; the item settles `replay-parity` or `replay-refused` only when no instance's refutation is confirmed; and an engine returning one outcome over all instances whose refutation fails replay settles `replay-parity`. | Test (TC-342) |
+| FR-396-AC-7 | A `hyper` clause with several instances is one requested item with one result. It is `refuted` when any instance is refuted, even after an instance that is not proved, and takes its basis and cause from the first refuted instance in the instance order, the first declared parameter varying slowest; with evidence writing selected it also takes that instance's refuting evidence. With none refuted it takes the result of the first instance that is not proved; it is `proved` only when every instance is. | Test (TC-342) |
+| FR-396-AC-8 | A `proved` item over several instances takes its `certification` by FR-492's rule over its instances, and its proof basis, FR-243 basis, certificate and settlement method from one instance chosen by the five steps of "Certification and basis of a proved item"; with evidence writing selected it carries every instance's evidence in instance order, for HP-5 its `evidence` member as the FR-393 `ItemEvidence` array of one `witness` arm per instance, each naming its instance (FR-396-AC-12). | Test (TC-342) |
+| FR-396-AC-9 | Without selected independent checking, each instance settles from its semantic findings. With checking selected, an instance whose refutation check fails never replaces or hides a confirmed refutation of another instance; the item settles `replay-parity` or `replay-refused` only when no instance's selected check confirms a refutation; and an engine returning one outcome over all instances whose selected check fails settles `replay-parity`. | Test (TC-342) |
 | FR-396-AC-10 | `max_states`, `max_transitions`, the work meter, the time budget and cancellation are shared by the item's instances, while `max_depth` is each instance's own horizon; an undecided, bounded or stopped instance does not hide a later refuted one that can be decided with what remains; and a run cancelled before it refutes an instance settles `cancelled`, or `well-definedness-unchecked` when every initial state of every instance already has a witness. | Test (TC-342) |
-| FR-396-AC-11 | A product state with no run of the body's automaton that a limit or the maximum depth left unexpanded does not keep a part from being a trap when every contract conjunction of its model state has a value, and the trap replays; with a contract conjunction undefined there the item does not settle `closed-scope`. | Test (TC-342) |
-| FR-396-AC-12 | A `proved` HP-5 item whose clause has instances `p` then `q`, both proved, carries `evidence` as an array of two `witness` arms in that order, the first naming `v = p` and the second `v = q`, and one terminal record. | Test (TC-342) |
-| FR-396-AC-13 | An HP-5 item whose instance `p` is proved and whose instance `q` is refuted settles `refuted` with exactly one `counterexample`, the `trap` arm naming `v = q`, and no `evidence` array; with both instances refuted its one `counterexample` is the `trap` arm naming `v = p`. | Test (TC-342) |
+| FR-396-AC-11 | A product state with no run of the body's automaton that a limit or the maximum depth left unexpanded does not keep a part from being a trap when every contract conjunction of its model state has a value; with a contract conjunction undefined there the item does not settle `closed-scope`. When independent checking is selected, the emitted trap is checked by FR-394. | Test (TC-342) |
+| FR-396-AC-12 | A `proved` HP-5 item whose clause has instances `p` then `q`, both proved, and whose evidence-writing option is selected carries `evidence` as an array of two `witness` arms in that order, the first naming `v = p` and the second `v = q`, and one terminal record. With evidence writing omitted it carries no `evidence` array. | Test (TC-342) |
+| FR-396-AC-13 | An HP-5 item whose instance `p` is proved and whose instance `q` is refuted settles `refuted`; with evidence writing selected it carries exactly one `counterexample`, the `trap` arm naming `v = q`, and no `evidence` array. With both instances refuted its one emitted `counterexample` is the `trap` arm naming `v = p`. | Test (TC-342) |
 | FR-396-AC-14 | An HP-5 clause with zero instances settles `inconclusive`, `no-instance`, never `proved`, and carries no `evidence` array. | Test (TC-342) |
-| FR-396-AC-15 | Under event-position false-extension a lone `exists` without projection and with an `eventually[0,2]` body classifies as HP-5 with bounded extent. From one initial state a replayed three-position witness and a completed well-defined search prove it. An exhausted search with no witness refutes it by a replayed trap at that state. Neither case requires a lasso. | Test |
+| FR-396-AC-15 | Under event-position false-extension a lone `exists` without projection and with an `eventually[0,2]` body classifies as HP-5 with bounded extent. From one initial state a three-position witness and a completed well-defined search prove it. An exhausted search with no witness refutes it by a trap at that state. Evidence writing and independent checking are required only when selected. Neither case requires a lasso. | Test |
 
 ## Dependencies
 

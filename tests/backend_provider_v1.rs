@@ -1055,8 +1055,9 @@ fn tc_431_adverse_vectors_are_refused() {
 }
 
 /// BP-106 binds exact-probability outcomes to the request options that govern
-/// evidence writing and checking. These shapes are schema-valid by design;
-/// the linked strict reader owns the request/result decision.
+/// evidence writing and checking. It builds the strict-reader cases described
+/// by the vectors, validates their schema and request/result bindings, and
+/// checks the certificate's full-key/ranking wire joins.
 #[trace("TC-431", "FR-331-AC-15")]
 #[test]
 fn tc_431_exact_value_reader_bindings_are_request_aware() {
@@ -1072,9 +1073,14 @@ fn tc_431_exact_value_reader_bindings_are_request_aware() {
             assert!(ids.insert(id.to_owned()), "{id} is unique");
             assert_eq!(request_item["kind"], "probabilistic-satisfaction");
             assert_eq!(request_item["probabilistic"]["evidence"], "exact");
+            let options = &request_item["options"];
             assert_eq!(
-                request_item["options"]["exact_probability_route"],
-                "product/v1"
+                options
+                    .get("exact_probability_route")
+                    .and_then(Value::as_str)
+                    .unwrap_or("product/v1"),
+                "product/v1",
+                "{id}: route omission uses the product default"
             );
 
             let base = positive(vector["base"].as_str().expect("reader base"));
@@ -1094,34 +1100,89 @@ fn tc_431_exact_value_reader_bindings_are_request_aware() {
                 .expect("result joins to request index");
             assert_eq!(result["basis"]["type"], "exact-value", "{id}");
             assert_eq!(vector["expected"]["stage"], "reader", "{id}");
-            let selected = request_item["options"]
-                .get("exact_probability_evidence")
-                .is_some();
+            let writes = options.get("exact_probability_evidence").is_some();
+            let checks = options.get("exact_probability_check").is_some();
+            assert_eq!(
+                vector["context"].get("check_input").is_some(),
+                checks && !writes,
+                "{id}: check-only requests supply their independent certificate input"
+            );
+            if let Some(check_input) = vector["context"].get("check_input") {
+                let valid_certificate = definition("ProbabilityCertificate").is_valid(check_input);
+                if section == "reader_admissions" {
+                    assert!(
+                        valid_certificate,
+                        "{id}: supplied checker input has a valid certificate wire shape"
+                    );
+                    assert_eq!(check_input["values"][0]["state"], check_input["ranking"][0]["state"]);
+                } else {
+                    assert!(
+                        !valid_certificate,
+                        "{id}: malformed supplied checker input is refused"
+                    );
+                    assert_eq!(
+                        vector["expected"]["cause"],
+                        "malformed-check-input",
+                        "{id}: malformed check input has a typed refusal"
+                    );
+                }
+            }
             if section == "reader_admissions" {
                 assert_eq!(
+                    vector["expected"]["certification"],
                     result["certification"],
-                    if selected { "certified" } else { "uncertified" },
-                    "{id}: request selection determines the admitted certification"
+                    "{id}: fixture expects this certification"
+                );
+                assert_eq!(
+                    result["certification"],
+                    if checks { "certified" } else { "uncertified" },
+                    "{id}: only check selection determines certification"
                 );
                 assert_eq!(
                     result.get("certificate").is_some(),
-                    selected,
-                    "{id}: evidence presence follows the request"
+                    writes,
+                    "{id}: only evidence selection determines certificate output"
                 );
+                if let Some(certificate) = result.get("certificate") {
+                    assert_eq!(
+                        vector["expected"]["certificate"],
+                        if checks { "accepted" } else { "present-unchecked" },
+                        "{id}: expected certificate state follows check selection"
+                    );
+                    let key = certificate["values"][0]["state"]
+                        .as_str()
+                        .expect("complete encoded product key");
+                    assert!(key.len() > 32, "{id}: state is a complete product key");
+                    assert_eq!(
+                        certificate["ranking"][0]["state"], key,
+                        "{id}: ranking uses the same complete product key"
+                    );
+                }
+                if checks {
+                    assert_eq!(
+                        vector["expected"]["check"],
+                        if writes { "accepted" } else { "accepted-not-emitted" },
+                        "{id}: selected check result is request-bound"
+                    );
+                }
             } else {
                 assert!(
-                    (selected && result.get("certificate").is_none())
-                        || (!selected && result.get("certificate").is_some()),
+                    (writes && result.get("certificate").is_none())
+                        || (!writes && result.get("certificate").is_some()),
                     "{id}: reader refusal is a request/result mismatch"
                 );
                 assert_eq!(vector["expected"]["code"], "invalid_result", "{id}");
+                assert!(vector["expected"].get("pointer").is_some(), "{id}: refusal pointer is specific");
             }
         }
     }
     assert!(ids.contains("FR331-A1-default-exact-value-without-evidence"));
+    assert!(ids.contains("FR331-A3-check-only-exact-value"));
+    assert!(ids.contains("FR331-A4-write-only-exact-value"));
     assert!(ids.contains("FR331-A2-selected-expanded-exact-value"));
     assert!(ids.contains("FR331-R33-selected-evidence-without-certificate"));
     assert!(ids.contains("FR331-R34-unrequested-exact-evidence"));
+    assert!(ids.contains("FR331-R35-selected-check-malformed-certificate"));
 }
 
 /// Physical admission failures keep the top-level Physical class and a

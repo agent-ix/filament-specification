@@ -23857,7 +23857,81 @@
         "request_index": 0,
         "request_item": {
           "kind": "probabilistic-satisfaction",
-          "options": {"exact_probability_route": "product/v1"},
+          "options": {
+            "exact_probability_route": "product/v1",
+            "exact_probability_check": "expanded"
+          },
+          "probabilistic": {"evidence": "exact"}
+        },
+        "check_input": {
+          "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+          "kind": "exact",
+          "objective": {"optimisation": "workload"},
+          "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsIm9uIG9yaWdpbiIsbnVsbCxudWxsLFtdLFtdLG51bGwsbnVsbF0", "value": {"denominator": "1", "numerator": "1"}}],
+          "ranking": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsIm9uIG9yaWdpbiIsbnVsbCxudWxsLFtdLFtdLG51bGwsbnVsbF0", "rank": 1}]
+        }
+      },
+      "expected": {
+        "basis": "exact-value",
+        "certification": "certified",
+        "certificate": "absent",
+        "check": "accepted-not-emitted",
+        "stage": "reader"
+      },
+      "id": "FR331-A3-check-only-exact-value",
+      "mutation": [
+        {"op": "replace", "path": "/results/0/certification", "value": "certified"}
+      ]
+    },
+    {
+      "ac": ["FR-331-AC-15"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {
+            "exact_probability_route": "product/v1",
+            "exact_probability_evidence": "expanded"
+          },
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "basis": "exact-value",
+        "certification": "uncertified",
+        "certificate": "present-unchecked",
+        "stage": "reader"
+      },
+      "id": "FR331-A4-write-only-exact-value",
+      "mutation": [
+        {
+          "op": "add",
+          "path": "/results/0/certificate",
+          "value": {
+            "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+            "kind": "exact",
+            "objective": {"optimisation": "workload"},
+            "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsIm9uIG9yaWdpbiIsbnVsbCxudWxsLFtdLFtdLG51bGwsbnVsbF0", "value": {"denominator": "1", "numerator": "1"}}],
+            "ranking": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsIm9uIG9yaWdpbiIsbnVsbCxudWxsLFtdLFtdLG51bGwsbnVsbF0", "rank": 1}]
+          }
+        }
+      ]
+    },
+    {
+      "ac": ["FR-331-AC-15"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {},
           "probabilistic": {"evidence": "exact"}
         }
       },
@@ -23882,7 +23956,8 @@
           "kind": "probabilistic-satisfaction",
           "options": {
             "exact_probability_route": "product/v1",
-            "exact_probability_evidence": "expanded"
+            "exact_probability_evidence": "expanded",
+            "exact_probability_check": "expanded"
           },
           "probabilistic": {"evidence": "exact"}
         }
@@ -23891,6 +23966,7 @@
         "basis": "exact-value",
         "certification": "certified",
         "certificate": "accepted",
+        "check": "accepted",
         "stage": "reader"
       },
       "id": "FR331-A2-selected-expanded-exact-value",
@@ -23903,13 +23979,47 @@
             "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
             "kind": "exact",
             "objective": {"optimisation": "workload"},
-            "values": [{"state": "AQ", "value": {"denominator": "1", "numerator": "1"}}]
+            "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsIm9uIG9yaWdpbiIsbnVsbCxudWxsLFtdLFtdLG51bGwsbnVsbF0", "value": {"denominator": "1", "numerator": "1"}}],
+            "ranking": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsIm9uIG9yaWdpbiIsbnVsbCxudWxsLFtdLFtdLG51bGwsbnVsbF0", "rank": 1}]
           }
         }
       ]
     }
   ],
   "reader_refusals": [
+    {
+      "ac": ["FR-331-AC-15", "FR-412-AC-49"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {
+            "exact_probability_route": "product/v1",
+            "exact_probability_check": "expanded"
+          },
+          "probabilistic": {"evidence": "exact"}
+        },
+        "check_input": {
+          "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+          "kind": "exact",
+          "objective": {"optimisation": "workload"},
+          "values": [{"state": "AQ", "value": {"denominator": "1", "numerator": "1"}}],
+          "unexpected": true
+        }
+      },
+      "expected": {
+        "cause": "malformed-check-input",
+        "code": "invalid_result",
+        "pointer": "/results/0/certificate",
+        "stage": "reader"
+      },
+      "id": "FR331-R35-selected-check-malformed-certificate",
+      "mutation": []
+    },
     {
       "ac": ["FR-331-AC-15"],
       "base": "ordinary-native-probability-outcome",
@@ -23966,7 +24076,8 @@
             "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
             "kind": "exact",
             "objective": {"optimisation": "workload"},
-            "values": [{"state": "AQ", "value": {"denominator": "1", "numerator": "1"}}]
+          "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsIm9uIG9yaWdpbiIsbnVsbCxudWxsLFtdLFtdLG51bGwsbnVsbF0", "value": {"denominator": "1", "numerator": "1"}}],
+          "ranking": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsIm9uIG9yaWdpbiIsbnVsbCxudWxsLFtdLFtdLG51bGwsbnVsbF0", "rank": 1}]
           }
         }
       ]
