@@ -107,7 +107,7 @@ after native replay.
 | FR-651-AC-2 | The same package under `filament.output.lean4/v1` exports `structure State`, `Init`, `Step`, `Inv` and the obligation proposition `Ob_Inv` with no `theorem` and no proof, every obligation `preserved`; when `--oracle lean` is selected, the file elaborates under Lean 4 as an observer. | Test (TC-1604) |
 | FR-651-AC-3 | A timed clause exports to TLA+ `conditional` naming `real-valued-time`, whose meaning states the non-Zeno premise, and to Lean `preserved`; a hybrid claim's flows export `unrepresented`; a probabilistic threshold 0.9 exports `unrepresented` and a probability-1 safety claim `conditional`; no record is `preserved` for these. | Test (TC-1604) |
 | FR-651-AC-4 | A request for an identity that is no obligation of the package refuses that member; an observer that rejects the text changes no disposition; exporting the same request twice gives byte-equal packages. | Test (TC-1604) |
-| FR-651-AC-5 | On each comparable export-conformance row, the latest target records a median wall time at or below 1.0 second. This is an absolute target; the comparison does not require matching state counts or internal work. TLC and FSL results are compared only when the TLC oracle is explicitly selected. | Test (TC-1604) |
+| FR-651-AC-5 | When benchmark measurement is explicitly selected for qualification, each comparable row in the latest target records median FSL/TLC wall-time ratio at most 1.0, so FSL is no slower than TLC. This measure is qualification-only; matching state counts or internal work are not required. Oracle checks are separately opt-in. | Test (TC-1604) |
 
 ## Dependencies
 

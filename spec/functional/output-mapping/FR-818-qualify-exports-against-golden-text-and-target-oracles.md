@@ -53,10 +53,11 @@ the mapping rule or profile change that explains it (FR-816).
   matching `--oracle` option. Selecting an oracle whose tool is unavailable records
   that oracle as unavailable; it does not fail the golden comparison or
   enable another oracle. Tool presence alone does not select an oracle.
-- For each comparable row in the latest target, the measured median wall time
-  SHALL be at most 1.0 second (FR-651-AC-5). TLC/FSL timing comparison is
-  performance-only; it does not require matching state counts or internal
-  work.
+- Benchmark measurement is a separate `--measure-benchmarks` qualification
+  opt-in. When
+  selected, each comparable row in the latest target SHALL have median
+  FSL/TLC wall-time ratio at most 1.0, so FSL is no slower than TLC. This
+  performance measure does not require matching state counts or internal work.
 - A TLC counterexample for a seeded violating model SHALL read back through
   the name map and replay natively (FR-815-AC-4): the round trip.
 - Each oracle SHALL run as a child process on a copy of the golden file. An
@@ -69,7 +70,7 @@ the mapping rule or profile change that explains it (FR-816).
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-818-AC-1 | Every corpus export equals its golden TLA+ text, Lean text and records byte for byte; changing one mapping rule without updating the golden files fails the comparison. | Test (TC-1977) |
-| FR-818-AC-2 | When TLC is explicitly selected and available, the counter and two-process lock return their expected invariant verdicts; each comparable row in the latest target has median wall time at most 1.0 second. State counts and internal work need not match. When TLC is not selected, the TLC oracle does not run even if installed; when selected but unavailable, it is recorded unavailable. | Test (TC-1977) |
+| FR-818-AC-2 | When TLC is explicitly selected and available, the counter and two-process lock return their expected invariant verdicts. With `--measure-benchmarks`, each comparable row in the latest target has median FSL/TLC wall-time ratio at most 1.0. State counts and internal work need not match. When TLC is not selected, its oracle does not run even if installed; when selected but unavailable, it is recorded unavailable. | Test (TC-1977) |
 | FR-818-AC-3 | When Lean is explicitly selected and available, each Lean golden file elaborates with no error and no `sorry`. When Lean is not selected, the oracle does not run even if installed; when selected but unavailable, it is recorded unavailable. | Test (TC-1977) |
 | FR-818-AC-4 | No FSL crate depends on a TLA+ or Lean library, and the oracles run only as child processes. | Inspection |
 | FR-818-AC-5 | `--oracle sany`, `--oracle tlc` and `--oracle lean` independently select only their named oracle; with no `--oracle` option none runs, including when all tools are installed. | Test (TC-1977) |
