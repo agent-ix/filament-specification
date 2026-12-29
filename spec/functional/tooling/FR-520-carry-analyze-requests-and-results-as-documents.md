@@ -97,6 +97,22 @@ members:
 | `invocation` | 0..1 | The caller-selected four-label invocation `DocumentRef` (FR-012) carried by any analyzer-generated function replay. When an item can produce a function-target replay, FSL FR-620 requires this member. It is provenance only: it does not supply or replace arguments, and FSL does not derive it from the package, source identity, request id, snapshot or transcript. |
 | `require_certified` | 0..1 | Boolean. When absent, the default is `true` if the selected program or checked package lock contains the `assurance_profile` selection for `filament.assurance.certified/v1` (FR-001, FR-322), and `false` otherwise. An explicit `true` or `false` overrides that default. When true, a proof whose `certification` would be `uncertified` or `trusted` settles `inconclusive`, `proof-not-certified{basis, certification}` (FR-331 "Certification", FSL FR-1052). Any other JSON value refuses the whole request `invalid-request`, exit `20`, naming `require_certified`. The member is part of the request identity. |
 
+For the FR-412 stationary-survival native probability profile, `computed` is
+not a certified proof. If `require_certified` is false, a required item whose
+`computed.verdict` is `proved` satisfies aggregate success; a `refuted` verdict
+does not. If `require_certified` is true and checking was omitted, a `computed` result settles
+`inconclusive` with `proof-not-certified` carrying the `stationary-exact-value`
+basis and `uncertified` certification on the native probabilistic
+`probabilistic-satisfaction` item. An explicitly selected successful check
+of supplied evidence preserves the checked claim verdict: a holding value
+settles `proved` with the checked `exact-value` certificate and `certified`,
+while a refuting value settles `refuted` with its `computed` payload retaining
+the checked exact value and `refuted` verdict. A
+selected check that rejects evidence settles `inconclusive` with the existing
+`certificate-rejected` cause. Checking supplied evidence does not request
+evidence writing, and evidence writing alone does not request checking. Other
+profiles retain the existing aggregate and certification rules.
+
 An analysis item has these members:
 
 | Member | Multiplicity | Meaning |
@@ -584,6 +600,7 @@ is [FR-941](ix://agent-ix/filament-spec-language/FR-941).
 | FR-520-AC-23 | Source and admitted-package on-each recording items retain selected authority and per-observation opaque keys bound to genuine original-prefix activation occurrences/lifetimes in request echo and canonical meaning. Equal trigger records and reused native ordinals do not merge lifetimes; authority/key/selector mutations prevent reuse of earlier results. Missing selection or native authority retains known rows on incomplete-input, while contradictory selected identity/lifetime evidence refuses at its exact member and wrong-route placement refuses invalid-request. No identity is derived from recording, population, payload, index or ordinal. This relationship carrier does not cover workflow Activate as a raw fact: summaries remain unavailable pending genuine workflow-start evidence under unchanged bidirectional coverage. | Test |
 | FR-520-AC-24 | `native-analyze/1` refuses an item carrying the prove-only `state_constraint` member as `invalid-request`, exit `20`, naming `/items/<i>/state_constraint`; `native-prove/1` admission of that member is limited by FR-833-AC-33. | Test (TC-218 SC-08) |
 | FR-520-AC-25 | The shared native outcome preserves typed linked stops, their phase and evaluator locus where applicable, replay trust, generated member references and the optional generate bound site. The schema refuses extra fields on the closed arms and the reader refuses them on inapplicable routes or settlements. Text preserves the same checked names, scope and trust assumption. | Test |
+| FR-520-AC-26 | For the native FR-412 stationary-survival profile, a required `computed` item with verdict `proved` satisfies aggregate success when `require_certified` is false; verdict `refuted` does not. With `require_certified` true and checking omitted, the result is `inconclusive` with `proof-not-certified`. An accepted explicit check preserves the claim verdict: a holding value is `proved` with a checked `exact-value` certificate and `certified`, while a refuting value is `refuted` with its `computed` payload retaining the checked exact value and `refuted` verdict. A selected evidence refusal is `inconclusive` with `certificate-rejected`, distinct from the unchecked `proof-not-certified` disposition. Evidence writing alone leaves checking off, and checking supplied evidence alone writes no certificate. Other profiles keep the existing aggregate and certification behavior. | Test |
 
 ## Dependencies
 

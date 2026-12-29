@@ -1318,6 +1318,7 @@
         {"properties": {"type": {"enum": ["bounded-complete", "inductive"]}, "depth": {"$ref": "#/$defs/Count"}}, "required": ["type", "depth"], "additionalProperties": false},
         {"properties": {"type": {"const": "reduced"}, "reductions": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/AppliedReduction"}}}, "required": ["type", "reductions"], "additionalProperties": false},
         {"properties": {"type": {"const": "exact-value"}, "value": {"$ref": "#/$defs/Rational"}, "reductions": {"$ref": "#/$defs/ReductionNames"}}, "required": ["type", "value", "reductions"], "additionalProperties": false},
+        {"description": "FR-331/FR-412: unchecked native stationary-survival value, permitted only inside proof-not-certified.", "properties": {"type": {"const": "stationary-exact-value"}, "value": {"$ref": "#/$defs/Rational"}}, "required": ["type", "value"], "additionalProperties": false},
         {"description": "FR-411, FR-412: value-bounds. exploration partial marks a lower proof found on a partial product (FR-411 Evidence on a partial product), which has no counterpart and reports as upper the base's least upper bound: 1 for a probability or a mean of a fraction, 1 - q for a shifted quantile reward, infinity (FR-418's spelling) for an expected reward.", "properties": {"type": {"const": "value-bounds"}, "lower": {"$ref": "#/$defs/Rational"}, "upper": {"oneOf": [{"$ref": "#/$defs/Rational"}, {"const": "infinity"}]}, "exploration": {"const": "partial"}, "method": {"type": "object", "required": ["type", "precision_bits"], "oneOf": [
           {"properties": {"type": {"const": "backward-induction"}, "precision_bits": {"$ref": "#/$defs/PositiveCount"}}, "additionalProperties": false},
           {"properties": {"type": {"const": "interval-iteration"}, "precision_bits": {"$ref": "#/$defs/PositiveCount"}, "sweeps": {"$ref": "#/$defs/Count"}}, "required": ["sweeps"], "additionalProperties": false}
@@ -1508,7 +1509,19 @@
         {"description": "FR-331: stable, platform-neutral spill-store failure; segment is the zero-based spill segment when the failed operation names one. No path or platform error text is carried.", "properties": {"type": {"const": "spill-storage-failed"}, "store": {"enum": ["frontier", "seen-set"]}, "operation": {"enum": ["create", "read", "write", "flush", "verify", "close", "remove"]}, "category": {"enum": ["permission-denied", "no-space", "invalid-data", "other"]}, "segment": {"$ref": "#/$defs/U64String"}}, "required": ["type", "store", "operation", "category"], "additionalProperties": false}
       ]
     },
-    "ResultValue": {"description": "FR-331: the closed result vocabulary.", "enum": ["proved", "refuted", "tested", "measured", "inconclusive", "unsupported", "declined", "incomplete", "failed"]},
+    "ResultValue": {"description": "FR-331: the closed result vocabulary.", "enum": ["proved", "refuted", "computed", "tested", "measured", "inconclusive", "unsupported", "declined", "incomplete", "failed"]},
+
+    "ComputedProbability": {
+      "description": "FR-331/FR-412: native stationary-survival exact probability value and verdict without proof certification.",
+      "type": "object",
+      "required": ["value", "verdict", "findings"],
+      "properties": {
+        "value": {"$ref": "#/$defs/Rational"},
+        "verdict": {"enum": ["proved", "refuted"]},
+        "findings": {"type": "array", "items": {"$ref": "#/$defs/DiagnosticCause"}}
+      },
+      "additionalProperties": false
+    },
 
     "MeasuredDecision": {
       "description": "FR-409 decision with its cause.",
@@ -2070,6 +2083,7 @@
         "backend": {"description": "FR-462: the backend identity the manifest names.", "$ref": "#/$defs/BackendId"},
         "kind": {"$ref": "#/$defs/Kind"},
         "result": {"$ref": "#/$defs/ResultValue"},
+        "computed": {"$ref": "#/$defs/ComputedProbability"},
         "basis": {"$ref": "#/$defs/ProofBasis"},
         "scope": {"$ref": "#/$defs/ProofScope"},
         "certification": {"description": "FR-331 Certification: who stands behind a proved result.", "enum": ["certified", "uncertified", "trusted"]},
@@ -2087,6 +2101,9 @@
       },
       "allOf": [
         {"if": {"properties": {"result": {"const": "proved"}}}, "then": {"required": ["basis", "certification"], "properties": {"cause": false, "diagnostic": false, "verdict": false, "counterexample": false, "task_search": false}}, "else": {"properties": {"basis": false, "certification": false, "cross_check": false}}},
+        {"description": "FR-331: computed probability payload is native-only; a checked refutation may retain it without becoming a proof.", "if": {"properties": {"result": {"const": "computed"}}, "required": ["result"]}, "then": {"required": ["computed"], "properties": {"kind": {"const": "probabilistic-satisfaction"}, "basis": false, "certification": false, "certificate": false, "counterpart": false, "evidence": false, "cause": false, "counterexample": false}}, "else": {"if": {"properties": {"result": {"const": "refuted"}}, "required": ["result", "computed"]}, "then": {"properties": {"kind": {"const": "probabilistic-satisfaction"}, "basis": false, "certification": false, "certificate": false, "counterpart": false, "evidence": false, "cause": false, "counterexample": false}}, "else": {"properties": {"computed": false}}}},
+        {"description": "FR-331: stationary-exact-value is allowed only in an uncertified native probabilistic-satisfaction proof-not-certified cause.", "if": {"required": ["cause"], "properties": {"cause": {"required": ["basis"], "properties": {"basis": {"properties": {"type": {"const": "stationary-exact-value"}}}}}}}, "then": {"required": ["kind", "result", "cause"], "properties": {"kind": {"const": "probabilistic-satisfaction"}, "result": {"const": "inconclusive"}, "cause": {"required": ["type", "basis", "certification"], "properties": {"type": {"const": "proof-not-certified"}, "certification": {"const": "uncertified"}}}}}},
+        {"description": "FR-331: stationary-exact-value cannot be a direct proof basis.", "if": {"required": ["basis"], "properties": {"basis": {"properties": {"type": {"const": "stationary-exact-value"}}}}}, "then": {"properties": {"basis": false}}},
         {"if": {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"const": "unwind"}}}}}, "then": {"properties": {"backend": {"const": "kani"}, "kind": {"enum": ["operation-contract", "value-validity"]}, "result": {"const": "inconclusive"}}}},
         {"if": {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"const": "evaluation-stopped"}}}}}, "then": {"properties": {"kind": {"const": "operation-contract"}, "result": {"const": "inconclusive"}}}},
         {"description": "FR-331: only a Kani or Verus proof carries scope, which the certified-proof guard preserves.", "if": {"anyOf": [{"required": ["basis"], "properties": {"basis": {"properties": {"type": {"enum": ["bounded-proof", "verus"]}}}}}, {"required": ["cause"], "properties": {"cause": {"required": ["basis"], "properties": {"type": {"const": "proof-not-certified"}, "basis": {"properties": {"type": {"enum": ["bounded-proof", "verus"]}}}}}}}]}, "then": {"required": ["scope"]}, "else": {"properties": {"scope": false}}},
@@ -2118,7 +2135,16 @@
         {"if": {"properties": {"basis": {"properties": {"type": {"enum": ["bounded-solver", "inductive-solver"]}}}}, "required": ["basis"]}, "then": {"properties": {"certification": {"enum": ["uncertified", "trusted"]}}}},
         {"if": {"properties": {"basis": {"properties": {"type": {"const": "reduced"}, "reductions": {"contains": {"properties": {"reduction": {"enum": ["symmetry", "partial-order"]}}, "required": ["reduction"]}}}, "required": ["type", "reductions"]}}, "required": ["basis"]}, "then": {"properties": {"certification": {"enum": ["uncertified", "trusted"]}}}},
         {"description": "FR-390: a proved result names no claim instance.", "if": {"properties": {"result": {"const": "proved"}}, "required": ["result"]}, "then": {"properties": {"instance": false}}},
-        {"if": {"properties": {"result": {"const": "refuted"}}}, "then": {"required": ["counterexample"], "properties": {"cause": {"$ref": "#/$defs/UndefinedEvaluation"}, "diagnostic": false, "verdict": false, "evidence": false}}},
+        {
+          "description": "FR-331: ordinary refutations require a counterexample; a checked native stationary probability refutation instead carries only a computed payload whose verdict is refuted.",
+          "if": {"required": ["result"], "properties": {"result": {"const": "refuted"}}},
+          "then": {
+            "oneOf": [
+              {"required": ["counterexample"], "properties": {"computed": false, "cause": {"$ref": "#/$defs/UndefinedEvaluation"}, "diagnostic": false, "verdict": false, "evidence": false}},
+              {"required": ["kind", "computed"], "properties": {"kind": {"const": "probabilistic-satisfaction"}, "computed": {"properties": {"verdict": {"const": "refuted"}}}, "counterexample": false, "cause": false, "diagnostic": false, "verdict": false, "evidence": false}}
+            ]
+          }
+        },
         {"if": {"properties": {"result": {"const": "tested"}}}, "then": {"properties": {"cause": false, "diagnostic": false, "verdict": false, "counterexample": false, "evidence": false}}},
         {"if": {"properties": {"result": {"const": "measured"}}}, "then": {"required": ["verdict"], "properties": {"cause": false, "diagnostic": false, "counterexample": false, "evidence": false}}, "else": {"properties": {"verdict": false}}},
         {"if": {"properties": {"result": {"const": "inconclusive"}}}, "then": {"required": ["cause"], "properties": {"cause": {"$ref": "#/$defs/InconclusiveCause"}, "diagnostic": false, "counterexample": false}}},
