@@ -766,22 +766,30 @@ Rational `survival^n`. `ranking`, `policy`, `components`, and `conditional`
 SHALL be absent.
 
 The checker SHALL apply deterministic refusals before arithmetic. An unknown
-profile, route/preference mismatch, or incompatible claim/source is refused
-as `unsupported` at the FR-741 selected form. An unknown, missing, extra,
+request selector spelling/version is the FR-741 item-local
+`invalid_runtime_input/invalid-value` at the full offending option path; a
+non-string selector is the FR-741 request-wide type refusal. A known but
+incompatible route/evidence pair or incompatible claim/source is refused as
+`unsupported` at the FR-741 selected form. An unknown `objective.profile` is
+also `unsupported` at that selected form. A missing, extra,
 duplicate, malformed, or incorrectly ordered objective, recurrence, or
-accounting member is `malformed` at its owning member (`objective` or
-`values` as appropriate); a wrong `kind` is `malformed` at `kind`. Missing,
+accounting member is `malformed` at its owning FR-331 certificate member
+(`objective` or `values` as appropriate); an unknown or incompatible
+recurrence accounting profile is `malformed` at `{member: "objective"}`. A
+wrong `kind` is `malformed` at `kind`. Missing,
 extra, duplicate, malformed, or noncanonical rational entries and arrays of
 the wrong length/order, or a well-formed horizon/optimization that differs
 from the admitted request is `malformed` at `objective`. A well-formed
 Rational in `survival`, `squares`, or `products` that has the right shape but
-the wrong source-derived or recurrence value is `inequality-fails` at
-`objective`. In `values`, an
+the wrong source-derived or recurrence value is `inequality-fails` at the
+admitted initial product key. In `values`, an
 incomplete or malformed product key, or a structurally valid key that is not
 the sole initial key, is `malformed` at `values`. A structurally valid,
 complete initial key paired with a well-formed but false Rational is
-`inequality-fails` at that initial key. These checks run before arithmetic
-when the refusal class is structural.
+`inequality-fails` at that initial product key. These checks run before
+arithmetic when the refusal class is structural. The `inequality-fails`
+locus is always FR-331's complete probabilistic product-state locus
+`{product_key}`, never a certificate-member locus.
 
 For `n=0`, the independent checker SHALL establish only the admitted subject
 and claim identity and read the initial state's predicate. If it holds, the
@@ -789,6 +797,20 @@ profile defines the reference endpoint as the exact rational 1 and accepts the
 single root row with value 1. It SHALL NOT inspect any action, draw,
 distribution, successor, failed-state closure, or recurrence operation.
 Unequal or malformed unused action distributions do not change this endpoint.
+The `n=0` executable event programs are initial-only controls, separately
+derived by producer and checker from their own owners. Each includes request
+and certificate/source admission, applicable owner-boundary cancellation
+polls, dispatch entry and its counter update, subject/claim identity, complete
+initial key admission, initial predicate evaluation, the exact-one result
+check, proof-row and result admission/publication checks, and the required
+final poll. It excludes outgoing transitions, actions, draws, distributions,
+successors, failed-state closure, recurrence arithmetic, full product
+construction, solver, topology, and terminal sweep. The accounting tests
+inject cancellation and owner denial immediately before and after every
+initial-only poll and operation, and compare the complete producer and
+checker observable prefixes, partial charges, typed stop and locus. An
+initial-only denial or cancellation is preserved; it is never bypassed by
+the constant result 1.
 
 For `n>0`, the checker SHALL independently recompile and re-admit the
 original source and claim. It SHALL reconstruct the complete finite source
@@ -842,26 +864,39 @@ limb lengths, GCD path, reservation size, or lifetime overlap depends on
 actual digits: execute them with their original funding hooks unless that
 specific reduction is proved.
 
-The reference event program SHALL preserve the ordinary builder's ordered
+The producer event program SHALL preserve the ordinary builder's ordered
 visits (for `n>0`, `n+2` state and `9n` edge or admission visits), solver
-zero-time refinement (`12n+3`), topology (`10n+4`), and values/mass/prefix
-(`9n+2`) charges, plus the profile's initial-only case. In source/reference
-order it includes initial and layer admission, the two action distributions,
-each draw and zero term, normalized mass, terminal values, half-term and
-prefix arithmetic, stored results, topology, terminal sweep, comparison,
-and all retained product-key, topology, reverse-value, arithmetic scratch
-and result storage leases. Each Exact arithmetic site uses the admitted
-Exact semantics for normalization and cross-cancellation. The fixed-Even
-summary SHALL derive each stationary term as its normalized rational
-coefficient times `survival^k`, enumerate the finite changing-cancellation
-prefix, and derive the stabilized numerator/denominator forms and
-zero/equality/parity branches. Bit-length comparisons use exact capped
-powering. At each predicted first failure the program reconstructs exact
-preceding operands and runs the boundary operation normally. No logarithmic
-estimate or unchecked high-water estimate may authorize skipping work.
+zero-time refinement (`12n+3`), topology (`10n+4`), values/mass/prefix
+(`9n+2`) charges, terminal sweep, and retained product-key, topology and
+reverse-value storage, plus its `n=0` initial-only control. In
+source/reference order it includes initial and layer admission, the two
+action distributions, each draw and zero term, normalized mass, terminal
+values, half-term and prefix arithmetic, stored results, topology, terminal
+sweep, comparison, arithmetic scratch and result-storage leases. Each Exact
+arithmetic site uses the admitted Exact semantics for normalization and
+cross-cancellation. The fixed-Even producer summary SHALL derive each
+stationary term as its normalized rational coefficient times `survival^k`,
+enumerate the finite changing-cancellation prefix, and derive the stabilized
+numerator/denominator forms and zero/equality/parity branches. Bit-length
+comparisons use exact capped powering. At each predicted first failure the
+program reconstructs exact preceding operands and runs the boundary operation
+normally. No logarithmic estimate or unchecked high-water estimate may
+authorize skipping work.
 
-All mandatory dispatch and cancellation polls SHALL remain at their original
-positions, with the same cancellation source and stop-at-dispatch behavior.
+The S6a checker event program is derived separately and SHALL replay, in
+checker reference order, admission of the supplied value and each arithmetic
+operand, occurrence counts, zero-product skips, equality-dependent doubling
+or general addition, each prefix check and the final poll. It independently
+derives arithmetic operands and branches from admitted source, request and
+certificate bytes. It SHALL NOT charge or claim the producer's builder,
+topology, terminal-sweep, or retained-backward-vector visits as checker
+events. Each checker event retains its own owner, cumulative and live-byte
+accounting, mandatory polls, exact typed failure and diagnostic. The checker
+does not trust the producer trace to establish any of its own events.
+
+All mandatory dispatch and cancellation polls in each actor's own program
+SHALL remain at their original positions, with the same cancellation source
+and stop-at-dispatch behavior.
 Counter arithmetic may be batched only across a range whose individual
 dispatch checks and observable state are reproduced; no bulk charge may
 replace required repeated dispatches. If a callback, observer, or deadline
@@ -896,7 +931,8 @@ interval precision, or publish an ordinary numeric result from ordered
 preservation work for a required compact route.
 
 Qualification evidence for this contract SHALL compare complete producer and
-checker operation traces at horizons 10, 100, 300 and 1000. It SHALL include
+checker operation traces at horizons 10, 100, 300 and 1000, plus the
+initial-only `n=0` control above. It SHALL include
 zero-product, equal-product/doubling, cross-cancellation, allocation and
 boundary controls, plus cancellation and denial injection at each checkpoint
 of small exhaustive traces, every template transition, and immediately below,
@@ -999,8 +1035,8 @@ execution is unsupported.
 | FR-412-AC-46 | Over `SplitZero` (A not P, B P, D P; weight-0 actions A→{A: 1/2, B: 1/2}, B→A and a D self-loop; weight-1 actions B→D and D→A; zero-weight sub-components {A, B} with unweighted fraction 1/3 and {D} with 1), the `minimum` entry with weighted `value` 1, `zero_weight` `value` 1/3, bias (A 0, B 2/3, D 0) and witness policy (A: the branching action, B: to A) is accepted with component value 1/3, and `long_run_fraction holds(P) weighted by R >= 1/4` settles `proved`. `zero_weight` `value` 1/2 is rejected `inequality-fails` at a state of {A, B} for every bias. The `maximum` entry with `zero_weight` `value` 1, bias 0 at every zero-weight state and witness policy (D: self-loop) is accepted with component value 1. `>= 1/2` and `<= 3/4` settle `refuted`. | Test (TC-2115) |
 | FR-412-AC-47 | Over a component whose state S has only a weight-0 action leaving every zero-weight sub-component, and whose only zero-weight sub-component {Y} is entered only by an action of positive weight, the `zero_weight` bias and policy name Y alone and are accepted. A `zero_weight` bias row at S is rejected `malformed` at `{"member": "components"}`. Over a component with one zero-weight sub-component of unweighted fraction 1/2 and weighted optimum 1/3, a `maximum` weighted pair claiming `value` 9/10 with a policy that stays in weight-0 actions is rejected `inequality-fails` at the least state key of the component. | Test (TC-2115) |
 | FR-412-AC-48 | A reachable initial terminal state t satisfying P has only the implicit probability-one self-loop, with zero reward. Under both `minimum` and `maximum`, its long-run component with value 1, gain 0, bias t 0 and the single policy row (t: `["terminal-stutter"]`) is accepted. Under reward weighting its main entry is the same unweighted pair and has no `zero_weight`. Omitting t's row, using terminal stutter at a live state, or naming a transition identity at t is rejected `malformed` at `{"member": "policy"}`. The schema admits the exact terminal singleton choice and refuses the temporal terminal object, an empty or extended array, and a terminal action inside a randomized choice. Shape admission alone establishes neither terminal enabledness nor policy coverage nor the numerical value. | Test |
-| FR-412-AC-49 | For the fixed Even profile at horizons 0, 1, 2, 10 and 1000, the checker accepts only the exact closed `objective` and `recurrence` members, canonical FR-412 Rational objects, increasing-power `squares`, low-to-high-set-bit `products`, versioned `accounting`, and one complete initial product key with value 1 at n=0 or `(9999999/10000000)^n` otherwise. At n=0 it reads only the initial predicate. At n=1 it checks matching action distributions and successors but no outgoing failed-state guard. At n>=2 it also proves failed-state closure and identical complete healthy successor identity for every draw. It replaces generic product enumeration, qualitative graph classification, per-state Bellman equations and ranking only for this verified profile; common identity, request, threshold and settlement checks remain. Structural/profile mutations are `malformed` at their owning member, a valid but non-root key is `malformed` at `values`, and a valid wrong root Rational is `inequality-fails` at the root key. A fresh checker reconstructs the versioned ordered accounting from admitted source, request and bytes, including the n=1000 23,254/23,255-bit and n=10 233/234-bit adjacent first-denial controls, visit counts, storage lifetime and cancellation boundaries. Explicit expanded preference and omitted/default preference retain expanded evidence. | Test |
-| FR-412-AC-50 | For fixed-Even requests at horizons 10, 100, 300 and 1000, independently generated producer and S6a checker reference programs preserve complete ordered operation traces, mandatory dispatch/cancellation polls, per-owner and shared-owner cumulative use and live/high/low deltas, and exact typed denial/diagnostic by descending to the original boundary operation. Controls cover zero and equal products, cross-cancellation, allocation, adjacent owner thresholds, each template transition, and cancellation at each small-trace checkpoint. An input-dependent arithmetic site is run with original funding hooks unless its reduction is proved. Producer traces cannot authorize checker skips. A negative reward retains FR-185/FR-187 `invalid_probabilistic_model`/`negative-reward` refusal with existing argument order and prior S3 stop precedence; no recurrence certificate settles it. These cases define unqualified obligations and do not assert that any summary has passed. | Test |
+| FR-412-AC-49 | For the fixed Even profile at horizons 0, 1, 2, 10 and 1000, the checker accepts only the exact closed `objective` and `recurrence` members, canonical FR-412 Rational objects, increasing-power `squares`, low-to-high-set-bit `products`, versioned `accounting`, and one complete initial product key with value 1 at n=0 or `(9999999/10000000)^n` otherwise. At n=0 it reads only the initial predicate and preserves initial-only admission, dispatch/poll, evidence/result checks and any denial or cancellation. At n=1 it checks matching action distributions and successors but no outgoing failed-state guard. At n>=2 it also proves failed-state closure and identical complete healthy successor identity for every draw. It replaces generic product enumeration, qualitative graph classification, per-state Bellman equations and ranking only for this verified profile; common identity, request, threshold and settlement checks remain. Structural mutations are `malformed` at their owning FR-331 member; unknown selector strings are item-local `invalid-value`, non-string selectors are request-wide type errors, known incompatible route/evidence pairs and unknown objective profiles are `unsupported`, and unknown/incompatible recurrence accounting profiles are `malformed` at `objective`. A valid but non-root key is `malformed` at `values`. A well-formed but false recurrence power or root Rational is `inequality-fails` at the admitted complete initial product key. A fresh S6a checker reconstructs accounting from admitted source, request and bytes, including the n=1000 23,254/23,255-bit and n=10 233/234-bit adjacent first-denial controls. | Test |
+| FR-412-AC-50 | At fixed-Even horizons 10, 100, 300 and 1000, independently generated producer and S6a checker programs preserve their own complete ordered operation traces, mandatory dispatch/cancellation polls, owner-specific and shared-owner cumulative use and live/high/low deltas, and exact typed denial/diagnostic by descending to the original boundary operation. Producer-only builder, topology, terminal-sweep and retained-backward-vector counts match their reference. Checker-only traces include supplied-value and operand admission, occurrence counts, zero-product skips, equality-dependent doubling or general addition, prefix checks and final polls; they do not charge the producer's builder or topology work. Controls cover zero and equal products, cross-cancellation, allocation, adjacent owner thresholds, each template transition, and cancellation at each small-trace checkpoint. The n=0 trace covers admission, dispatch/cancel polls, initial predicate/key, evidence/result checks, and a denial/cancellation at each such boundary; it excludes only outgoing/distribution/recurrence work. An input-dependent arithmetic site is run with original funding hooks unless its reduction is proved. Producer traces cannot authorize checker skips. A negative reward retains FR-185/FR-187 `invalid_probabilistic_model`/`negative-reward` refusal with existing argument order and prior S3 stop precedence; no recurrence certificate settles it. These cases define unqualified obligations and do not assert that any summary has passed. | Test |
 
 ### Conditional timed ratio qualification
 
