@@ -1054,6 +1054,76 @@ fn tc_431_adverse_vectors_are_refused() {
     }
 }
 
+/// BP-106 binds exact-probability outcomes to the request options that govern
+/// evidence writing and checking. These shapes are schema-valid by design;
+/// the linked strict reader owns the request/result decision.
+#[trace("TC-431", "FR-331-AC-15")]
+#[test]
+fn tc_431_exact_value_reader_bindings_are_request_aware() {
+    let whole = validator();
+    let vectors = parsed(VECTORS);
+    let mut ids = BTreeSet::new();
+    for section in ["reader_admissions", "reader_refusals"] {
+        for vector in vectors[section].as_array().expect("reader vector table") {
+            let Some(request_item) = vector["context"].get("request_item") else {
+                continue;
+            };
+            let id = vector["id"].as_str().expect("reader vector id");
+            assert!(ids.insert(id.to_owned()), "{id} is unique");
+            assert_eq!(request_item["kind"], "probabilistic-satisfaction");
+            assert_eq!(request_item["probabilistic"]["evidence"], "exact");
+            assert_eq!(
+                request_item["options"]["exact_probability_route"],
+                "product/v1"
+            );
+
+            let base = positive(vector["base"].as_str().expect("reader base"));
+            let mut document = composed(&base);
+            for patch in vector["mutation"].as_array().expect("reader mutations") {
+                assert_eq!(apply(&mut document, patch), Ok(()), "{id}: patch applies");
+            }
+            assert!(whole.is_valid(&document), "{id}: reader case is schema-valid");
+            let request_index = vector["context"]["request_index"]
+                .as_u64()
+                .expect("request index");
+            let result = document["results"]
+                .as_array()
+                .expect("result entries")
+                .iter()
+                .find(|result| result["request_index"] == request_index)
+                .expect("result joins to request index");
+            assert_eq!(result["basis"]["type"], "exact-value", "{id}");
+            assert_eq!(vector["expected"]["stage"], "reader", "{id}");
+            let selected = request_item["options"]
+                .get("exact_probability_evidence")
+                .is_some();
+            if section == "reader_admissions" {
+                assert_eq!(
+                    result["certification"],
+                    if selected { "certified" } else { "uncertified" },
+                    "{id}: request selection determines the admitted certification"
+                );
+                assert_eq!(
+                    result.get("certificate").is_some(),
+                    selected,
+                    "{id}: evidence presence follows the request"
+                );
+            } else {
+                assert!(
+                    (selected && result.get("certificate").is_none())
+                        || (!selected && result.get("certificate").is_some()),
+                    "{id}: reader refusal is a request/result mismatch"
+                );
+                assert_eq!(vector["expected"]["code"], "invalid_result", "{id}");
+            }
+        }
+    }
+    assert!(ids.contains("FR331-A1-default-exact-value-without-evidence"));
+    assert!(ids.contains("FR331-A2-selected-expanded-exact-value"));
+    assert!(ids.contains("FR331-R33-selected-evidence-without-certificate"));
+    assert!(ids.contains("FR331-R34-unrequested-exact-evidence"));
+}
+
 /// Physical admission failures keep the top-level Physical class and a
 /// nested workspace/storage payload, separate from semantic value stops.
 #[trace("TC-431", "FR-331-AC-80", "FR-272-AC-16")]

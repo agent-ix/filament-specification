@@ -39,9 +39,12 @@ admission evidence.
   `failed` (`tool-failure`, `tool-unavailable` after a passing probe, and
   `runtime_invariant` for an IR mapping invariant break).
   Temporal, state-graph, hyperproperty and probabilistic vectors follow.
-  Its `reader_refusals` section records semantic reader cases that are
-  intentionally schema-valid; the FR-413 randomized-scheduler rows qualify
-  the exact probability-sum and distinct-choice checks owned by replay.
+  Its `reader_admissions` and `reader_refusals` sections bind a wire outcome to
+  the explicit request item and select live or saved-reader cases. They record
+  semantic reader cases that are intentionally schema-valid, including
+  default-off and explicitly selected probability evidence. The FR-413
+  randomized-scheduler rows qualify the exact probability-sum and
+  distinct-choice checks owned by replay.
 - `refinement-failure-vectors.json` holds the wire cases of the FR-379
   `RefinementFailure` definition (the seven model kinds and the protocol
   relation kinds `RefusalNotPermitted` and `TerminalSuccessMismatch`) and the

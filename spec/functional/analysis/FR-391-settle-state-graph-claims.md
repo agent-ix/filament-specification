@@ -34,8 +34,11 @@ relationships:
 ## Description
 
 When an exploration of a model subject ends for a state-graph item, the
-analyzer SHALL settle the item only from replayed evidence that no unexplored
-part of the graph can change, and name its settlement method in the result.
+analyzer SHALL settle the item from its explored graph and the decisive
+semantic evidence that no unexplored part of the graph can change, and name
+its settlement method in the result. Independent checking and public evidence
+output are disabled unless the request explicitly selects them. An ordinary
+result does not wait for evidence replay.
 
 ## Inputs
 
@@ -45,8 +48,9 @@ selected reductions.
 
 ## Outputs
 
-One FR-360 label with one FR-243 basis per item, its settlement method, and
-its evidence ([FR-393](../../objects/interfaces/FR-393-state-graph-evidence.md)).
+One FR-360 label with one FR-243 basis per item and its settlement method.
+When evidence output is explicitly selected, the result also carries the
+FR-393 evidence for its decisive witness or refutation.
 
 The rules below settle one claim instance; FR-390 "Instances and the item's
 result" combines the instances into the item's one record.
@@ -76,8 +80,10 @@ are exactly its FR-181 successors.
 
 ## Verdicts
 
-Each evidence row settles only after its evidence replays
-([FR-394](FR-394-replay-state-graph-evidence.md)).
+The rows describe semantic settlement by the exploration. When independent
+checking is explicitly selected, FR-394 checks the emitted evidence before a
+result is labeled `certified`; rejection retains its typed checked rejection
+outcome. Checking does not gate the ordinary semantic result.
 
 | Row | Condition | FR-360 label | FR-243 basis | Evidence |
 | --- | --- | --- | --- | --- |
@@ -117,13 +123,13 @@ evaluation refutes every state-graph item over the subject whose exploration
 reaches that node. A terminal state is handled by FR-366's combined
 classification, not by treating each `terminal when` value as an independent
 subject expression. Only a combined `undefined` classification is refuting
-evidence; its `Undefined` evidence arm names the declaration selected by
-FR-366's reporting order. The evidence for an undefined claim predicate,
-guard or state constraint is the `undefined` arm of
-[FR-393](../../objects/interfaces/FR-393-state-graph-evidence.md), which
+evidence; when evidence output is selected, its `Undefined` arm names the
+declaration selected by FR-366's reporting order. The optional evidence for
+an undefined claim predicate, guard or state constraint is the `undefined` arm
+of [FR-393](../../objects/interfaces/FR-393-state-graph-evidence.md), which
 carries that `undefined-evaluation` value, with the canonical breadth-first
-path to the node as its stem; [FR-394](FR-394-replay-state-graph-evidence.md)
-replays it to the carried value.
+path to the node as its stem. FR-394 checks this evidence only when independent
+checking is selected.
 
 **Well-definedness is global.** A `proved` result asserts that the claim is
 well-defined at every reachable node. The analyzer SHALL settle a state-graph
@@ -188,12 +194,15 @@ requested search with no counterexample settles `inconclusive` with
 `fingerprint-collision-bound{bits, seed, key_inputs}` even if the exact-key
 result would be `proved`. The cause has no proof basis, certification or
 certificate. A found witness or counterexample still follows the ordinary
-evidence and replay rules above. FR-392's sampled walks only add possible
+semantic result rules above. If checking was explicitly selected, the emitted
+evidence is checked by FR-394. FR-392's sampled walks only add possible
 witnesses; they do not settle this item or bypass the same explored search.
 
-**Replay disagreement.** Evidence that fails its replay check settles the item
-`inconclusive` with `replay-parity`. No `proved` from a witness and no
-`refuted` reaches an item before replay reproduces its evidence.
+**Selected check disagreement.** When independent checking was explicitly
+selected, evidence that fails its FR-394 check settles the item
+`inconclusive` with `replay-parity`. The selected check cannot certify a
+result whose evidence it rejects. With checking omitted, settlement uses the
+exploration result and does not replay evidence.
 
 FR-360's five labels and their FR-241, FR-242 and FR-243 combinations apply to
 state-graph results unchanged.
@@ -258,7 +267,7 @@ is concrete and carries no canonical state or permutation, so a witnessed
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-391-AC-1 | A `possible` item whose every initial state has a replayed witness settles `proved`, `decisive-witness`, only after an exploration with no open node found no undefined evaluation of its predicates or of the subject's guards, `terminal when` predicate or state constraints. | Test (TC-331, TC-336) |
+| FR-391-AC-1 | A `possible` item whose every initial state has a witness from the exploration settles `proved`, `decisive-witness`, only after an exploration with no open node found no undefined evaluation of its predicates or of the subject's guards, `terminal when` predicate or state constraints. If independent checking is selected, rejected evidence does not become certified. | Test (TC-331, TC-336) |
 | FR-391-AC-2 | A reachable trap where the form requires reaching the target settles `refuted`, `closed-scope`, also when the run reached its maximum depth elsewhere. | Test (TC-331, TC-332, TC-334) |
 | FR-391-AC-3 | A known node where `X` holds that counts 2 settles `unique path` `refuted`, `decisive-counterexample`, with a path pair. | Test (TC-333) |
 | FR-391-AC-4 | `always possible` and `unique path` settle `proved`, `closed-scope`, only from a completed exploration with no open node. | Test (TC-332, TC-333, TC-334) |
@@ -267,14 +276,14 @@ is concrete and carries no canonical state or permutation, so a witnessed
 | FR-391-AC-7 | Each state-graph result label matches exactly one FR-360 member with its exact FR-241, FR-242 and FR-243 combination. | Test (TC-334) |
 | FR-391-AC-8 | Each form admits symmetry, partial-order reduction and a state constraint exactly as its reductions row reads; a reduction it does not admit settles `inconclusive` with `reduction-not-preserving` before expansion. | Test (TC-334) |
 | FR-391-AC-9 | Two runs with the same subject, claim, limits and seed return the same result and the same evidence. | Test (TC-336) |
-| FR-391-AC-10 | A predicate of a `possible`, `always possible` or `unique path` claim that evaluates undefined at an explored node settles `refuted`, `decisive-counterexample`, cause `undefined-evaluation` naming the predicate, the node's state key, the expression's locus and the catalogued reason, with an `undefined` arm that carries that value and replays to it, also when a witness exists. | Test (TC-349) |
+| FR-391-AC-10 | A predicate of a `possible`, `always possible` or `unique path` claim that evaluates undefined at an explored node settles `refuted`, `decisive-counterexample`, cause `undefined-evaluation` naming the predicate, the node's state key, the expression's locus and the catalogued reason, also when a witness exists. If evidence and independent checking are selected, the `undefined` arm carries that value and FR-394 checks it; a rejected selected check retains `replay-parity`. | Test (TC-349) |
 | FR-391-AC-11 | When an exploration finds a trap node, a node that counts 2 and a node with an undefined predicate, the item settles from the one first in FR-181 discovery order: a trap discovered before the undefined node settles `refuted`, `closed-scope`, and an undefined node discovered first settles `refuted` with cause `undefined-evaluation`. | Test (TC-349) |
 | FR-391-AC-12 | A `possible` item with a sampled witness for every initial state and an undefined predicate at a reachable node off every walk settles `refuted` with cause `undefined-evaluation`, the same verdict as with `witness_samples` 0. | Test (TC-336, TC-349) |
 | FR-391-AC-13 | A `possible` item with a witness for every initial state whose exploration a limit stops, or ends with open nodes (including an unknown terminal classification under FR-366), before refuting evidence is found settles `inconclusive` with cause `well-definedness-unchecked`, carrying the witnesses and stating that well-definedness was not checked; never `proved`. | Test (TC-297, TC-334, TC-336) |
 | FR-391-AC-14 | A guard or state constraint of the subject that evaluates undefined at an explored node settles every `possible`, `always possible` and `unique path` item over the subject `refuted`, `decisive-counterexample`, cause `undefined-evaluation`, whose `where` carries the node's state key and the expression's locus, plus the FR-181 transition identity for a guard, also when a witness exists for every initial state; an undefined guard is not read as a disabled transition. | Test (TC-349) |
 | FR-391-AC-15 | On the selected model and terminal declarations of the intended case in FR-366-AC-12, a `possible true` state-graph item whose exploration completes settles `proved`, `decisive-witness`; the `Done` declaration evaluates undefined at the terminal state and `Stop` evaluates true, so FR-366 classifies that state `intended` and the state-graph result has no `Undefined` evidence arm ([TC-297](../../test-cases/TC-297-deadlock-freedom-vectors.md), step 11). | Test |
 | FR-391-AC-16 | On the terminal state of FR-366-AC-12, `Done`'s predicate is undefined and a second declaration's predicate evaluation is refused, hence `unknown` by FR-366. For a `possible` item whose predicate is false at every state of this unit, with no decisive refuting evidence, the unknown terminal remains open and the item settles `inconclusive` with cause `undecided-successor`. FR-366 terminal-row order determines which unknown classification applies; the state-graph result exposes only its `inconclusive` result and `undecided-successor` cause, without requiring a declaration name ([TC-297](../../test-cases/TC-297-deadlock-freedom-vectors.md), step 12). | Test |
-| FR-391-AC-17 | On the selected model and terminal state at `l = 1` in FR-366-AC-12, when both aliases' `terminal when` predicates are `q(1 - self.l) = 0`, both evaluate undefined; with no other decisive refuting evidence in the explored graph, FR-366 classifies the state `undefined` and a `possible` item whose predicate is false at every state settles `refuted`, `decisive-counterexample`, cause `undefined-evaluation`, with its `Undefined` evidence arm naming the first declaration in FR-366 terminal-row order and replaying to that value ([TC-297](../../test-cases/TC-297-deadlock-freedom-vectors.md), step 14). | Test |
+| FR-391-AC-17 | On the selected model and terminal state at `l = 1` in FR-366-AC-12, when both aliases' `terminal when` predicates are `q(1 - self.l) = 0`, both evaluate undefined; with no other decisive refuting evidence in the explored graph, FR-366 classifies the state `undefined` and a `possible` item whose predicate is false at every state settles `refuted`, `decisive-counterexample`, cause `undefined-evaluation`. When evidence output and independent checking are selected, its `Undefined` evidence arm names the first declaration in FR-366 terminal-row order and is checked by FR-394 ([TC-297](../../test-cases/TC-297-deadlock-freedom-vectors.md), step 14). | Test |
 
 ## Dependencies
 
@@ -285,7 +294,7 @@ is concrete and carries no canonical state or permutation, so a witnessed
   labels and bases.
 - [FR-331](../../objects/interfaces/FR-331-backend-provider-envelope.md)
   carries the terminal record.
-- [FR-394](FR-394-replay-state-graph-evidence.md) replays the evidence.
+- [FR-394](FR-394-replay-state-graph-evidence.md) checks state-graph evidence when independent checking is explicitly selected.
 - [FR-363](../temporal/FR-363-settle-every-behaviour-temporal-verdicts.md)
   owns the model-subject verdict map, its inconclusive causes and the
   undefined-evaluation rule.

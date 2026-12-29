@@ -7750,13 +7750,25 @@
           {
             "backend": "en-5",
             "basis": {
+              "exploration": "partial",
               "lower": {"denominator": "100", "numerator": "99"},
               "method": {"precision_bits": 64, "type": "backward-induction"},
               "reductions": [],
               "type": "value-bounds",
               "upper": {"denominator": "1", "numerator": "1"}
             },
-            "certification": "uncertified",
+            "certificate": {
+              "identity": {
+                "model": "example",
+                "node_id": {"ordinal": 0, "package": "example", "path": ["Example", "Safety"]},
+                "ordinal": 0
+              },
+              "kind": "lower",
+              "objective": {"optimisation": "workload"},
+              "ranking": [{"rank": 1, "state": "AQ"}],
+              "values": [{"state": "AQ", "value": {"denominator": "100", "numerator": "99"}}]
+            },
+            "certification": "certified",
             "kind": "probabilistic-satisfaction",
             "request_index": 1,
             "result": "proved"
@@ -7764,7 +7776,12 @@
         ]
       },
       "name": "ordinary-native-probability-outcome",
-      "owners": {"/results/0/basis": "FR-331", "/results/1/basis": "FR-331"},
+      "owners": {
+        "/results/0/basis": "FR-331",
+        "/results/1/basis": "FR-331",
+        "/results/1/certificate": "FR-331",
+        "/results/1/certification": "FR-331"
+      },
       "stage": "outcome"
     },
     {
@@ -23829,7 +23846,131 @@
       "stage": "outcome"
     }
   ],
+  "reader_admissions": [
+    {
+      "ac": ["FR-331-AC-15"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {"exact_probability_route": "product/v1"},
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "basis": "exact-value",
+        "certification": "uncertified",
+        "certificate": "absent",
+        "stage": "reader"
+      },
+      "id": "FR331-A1-default-exact-value-without-evidence",
+      "mutation": []
+    },
+    {
+      "ac": ["FR-331-AC-15"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {
+            "exact_probability_route": "product/v1",
+            "exact_probability_evidence": "expanded"
+          },
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "basis": "exact-value",
+        "certification": "certified",
+        "certificate": "accepted",
+        "stage": "reader"
+      },
+      "id": "FR331-A2-selected-expanded-exact-value",
+      "mutation": [
+        {"op": "replace", "path": "/results/0/certification", "value": "certified"},
+        {
+          "op": "add",
+          "path": "/results/0/certificate",
+          "value": {
+            "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+            "kind": "exact",
+            "objective": {"optimisation": "workload"},
+            "values": [{"state": "AQ", "value": {"denominator": "1", "numerator": "1"}}]
+          }
+        }
+      ]
+    }
+  ],
   "reader_refusals": [
+    {
+      "ac": ["FR-331-AC-15"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {
+            "exact_probability_route": "product/v1",
+            "exact_probability_evidence": "expanded"
+          },
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "cause": "missing-member",
+        "code": "invalid_result",
+        "pointer": "/results/0/certificate",
+        "stage": "reader"
+      },
+      "id": "FR331-R33-selected-evidence-without-certificate",
+      "mutation": []
+    },
+    {
+      "ac": ["FR-331-AC-15"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {"exact_probability_route": "product/v1"},
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "cause": "invalid-value",
+        "code": "invalid_result",
+        "pointer": "/results/0/certificate",
+        "stage": "reader"
+      },
+      "id": "FR331-R34-unrequested-exact-evidence",
+      "mutation": [
+        {"op": "replace", "path": "/results/0/certification", "value": "certified"},
+        {
+          "op": "add",
+          "path": "/results/0/certificate",
+          "value": {
+            "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+            "kind": "exact",
+            "objective": {"optimisation": "workload"},
+            "values": [{"state": "AQ", "value": {"denominator": "1", "numerator": "1"}}]
+          }
+        }
+      ]
+    },
     {
       "ac": [
         "FR-331-AC-104"
