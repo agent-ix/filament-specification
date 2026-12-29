@@ -1050,8 +1050,14 @@ names, FR-462), `kind` and `result`, and:
   FR-412 `Rational`), `verdict` (the claim's native probability verdict) and
   `findings` (the ordered native findings for the item). It carries no `basis`,
   `certification`, `certificate` or counterexample. The item result is labelled
-  `computed` whether evidence is omitted or explicitly requested; requested
-  evidence or checking does not change the computed value or verdict.
+  `computed` by default. When certification is required and no selected check
+  accepts supplied evidence, the result is `inconclusive` with
+  `proof-not-certified`; its cause carries a `stationary-exact-value` basis
+  containing the computed Rational and `uncertified` certification. This basis
+  is permitted only inside that cause and is not a direct proof basis. An
+  accepted check that the claim holds may yield `proved` with the ordinary
+  checked `exact-value` basis and certificate; an accepted checked refutation
+  remains `refuted` and retains the checked value in `computed`.
 - `cause` — the closed cause as an object of the same form. The
   undefined-evaluation cause is FR-364's envelope
   `{"type": "undefined-evaluation", "where": …, "cause": <reason>}`; its
@@ -2207,7 +2213,7 @@ original temporal subjects and settings unchanged.
 | FR-331-AC-103 | A missing, unlisted, changing or failed optional Z3 probe permits cvc5 settlement and emits the FR-349 absent-cross-check warning. Z3 loss after both probes pass is an inconclusive cross-check and follows the FR-349 table. During a probe or query of either solver, caller cancellation or a caller frontend deadline settles `incomplete` with `cancelled{source}`. A backend wall-clock expiry or enforced `deadline_ms` overrun without caller cancellation settles `incomplete` with `timed-out`. | Test (TC-266) |
 | FR-331-AC-104 | A linked SMT item records cvc5 in `accounting.tool` after primary launch. Its authenticated Z3 query records `accounting.cross_check_tool` after validated launch, including disagreement or caller interruption after start. Alternate accounting is independent of primary launch. The producer omits the alternate member for absent configuration, failed probe admission or a query that never starts. The closed `ToolRecord` requires `name` `z3` and refuses malformed or extra fields, including a verdict. Live admission refuses a different item or attempt and probe-only or prelaunch evidence. A saved record retains the checked-shape identity as an observation only after fresh first-party linked SMT route admission, without a separate launch receipt. It also admits old omission. Both readers refuse a process origin even with backend label `smt`. | Test |
 | FR-331-AC-105 | Validate both settlement arms as ProofAccountingRecord. Require the full policy on pre-launch dispositions without tool or result, stopped runs and non-Verus items. Reject missing reports, changed pins or digests, reordered or duplicate uses and missing receipts. Verify replay trust independently. | Test |
-| FR-331-AC-106 | The native stationary-survival exact probability result admits `result: computed` with exactly `value` (canonical FR-412 `Rational`), `verdict` and ordered `findings`; it carries no proof `basis`, `certification`, `certificate` or counterexample. Missing, extra or wrong-kind payload members are refused. A process-provider result with `computed`, and a native result using another kind/profile with `computed`, are refused by the native-origin guard. Explicit evidence/check requests may add their specified artifacts but cannot change the computed value or verdict. | Test |
+| FR-331-AC-106 | The native stationary-survival exact probability result admits `result: computed` with exactly `value` (canonical FR-412 `Rational`), `verdict` and ordered `findings`; it carries no proof `basis`, `certification`, `certificate` or counterexample. Missing, extra or wrong-kind payload members are refused. A process-provider result with `computed`, and a native result using another kind/profile with `computed`, are refused by the native-origin guard. With certification required and no accepted check, the item is `inconclusive` and the `proof-not-certified` cause uses `stationary-exact-value` plus `uncertified`; this cause basis is not accepted as a direct proof. A checked holding result is `proved` with the ordinary `exact-value` basis and certificate; a checked refutation remains `refuted` and retains its checked value in `computed`. | Test |
 
 ## Dependencies
 
