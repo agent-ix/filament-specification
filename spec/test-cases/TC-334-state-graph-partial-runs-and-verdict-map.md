@@ -19,7 +19,7 @@ Check which evidence settles a state-graph item on a partial exploration, the ve
 
 ## Test Procedure
 
-Run each vector through the real local Rust boundary with the explicit-state engine under the stated limits, replay any evidence, and record the label, its FR-241, FR-242 and FR-243 values, the cause and the settlement method. Each refutation and each witnessed proof is checked by replaying its evidence, never by comparing it with one expected evidence value; the verdict, basis, settlement method and cause are compared exactly.
+Run each vector through the real local Rust boundary with the explicit-state engine under the stated limits, and record the label, its FR-241, FR-242 and FR-243 values, the cause and the settlement method. The default request writes no optional proof evidence and runs no independent checker. Run a separate request that explicitly selects evidence output and checking to verify emitted proof evidence by replay; compare the verdict, basis, settlement method and cause exactly.
 
 ## Vectors
 
@@ -38,6 +38,7 @@ Run each vector through the real local Rust boundary with the explicit-state eng
 | PR-12 | PR-02 with the caller cancelling the run before exploration completes | `incomplete`, cause `cancelled`; FR-360 `failed`, execution `resource-incomplete`, basis `unavailable` |
 | PR-13 | a `possible` claim `over (c: Config::ConfigVersion)` on a subject whose universe is empty | `inconclusive`, `no-instance`, before expansion |
 | PR-14 | an `always possible` claim over two admitted keys `p` then `q`, with injected per-instance results: (a) `p` `inconclusive` `bound-reached`, `q` `refuted`; (b) `p` `proved`, `q` `inconclusive` `bound-reached`; (c) `p` `inconclusive` `undecided-successor`, `q` `incomplete`; (d) `p`'s refutation failing replay, `q`'s refutation replaying; (e) `p`'s refutation failing replay, `q` `proved`; (f) both `proved`, `p` `exhaustive` `certified`, `q` `exhaustive` `uncertified` | one item and one record each: (a) `refuted` with `q`'s counterexample, `instance` `q`; (b) `q`'s record, `instance` `q`; (c) `p`'s record, `instance` `p`; (d) `refuted`, `instance` `q`; (e) `inconclusive` `replay-parity`, `instance` `p`; (f) `proved` `uncertified` with `q`'s basis, no `instance` (FR-390-AC-8, FR-390-AC-9) |
+| PR-15 | a fully explored `possible` claim whose proof basis has optional certificate/evidence, first with default request options, then with explicit proof-evidence and independent-check selection | both requests preserve `proved` and the same basis; the default emits no optional certificate/evidence and does not run the checker, while the selected request emits evidence and records the accepted check; a rejected selected check is not labeled `certified` (FR-390-AC-8) |
 | PR-11 | every result of PR-01 to PR-10, PR-12 and PR-13 | each label carries exactly the FR-241, FR-242 and FR-243 combination FR-360 names |
 
 ## Expected Results
