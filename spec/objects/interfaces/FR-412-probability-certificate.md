@@ -733,17 +733,19 @@ A supplied certificate, when checking is explicitly requested, is checked for
 the admitted subject, canonical shape, source-derived recurrence values and
 root value. Checker output does not alter the computed result.
 
-The compact form is a `ProbabilityCertificate` with exactly the top-level
-members `{identity, objective, kind, values, ranking, policy, components,
-conditional}` as defined by FR-331. `objective` contains exactly `profile`,
+The compact form is an FR-412 `ProbabilityCertificate` using the defined
+top-level member vocabulary `{identity, objective, kind, values, ranking,
+policy, components, conditional}`. It requires `identity`, `objective`, `kind`
+and `values`; it omits `ranking`, `policy`, `components` and `conditional`.
+`objective` contains exactly `profile`,
 `optimization`, `horizon` and `recurrence`; its profile is
 `filament.probability-objective/stationary-survival/v1`, optimization is
 `workload`, and horizon is the original nonnegative integer `n`. `recurrence`
 contains exactly `survival`, `squares` and `products`. Each rational is a
 canonical reduced FR-412 `Rational` object with integer-string numerator and
 positive integer-string denominator. `survival` is `9999999/10000000`;
-`values` contains exactly one row with the complete initial FR-411 product key
-and the exact computed probability. `kind` is `exact`; `ranking`, `policy`,
+`values` contains exactly one row `{"state": <complete initial FR-411 product key>,
+"value": <exact probability Rational>}`. `kind` is `exact`; `ranking`, `policy`,
 `components` and `conditional` are absent. Object members use RFC 8785
 canonical JSON order.
 
