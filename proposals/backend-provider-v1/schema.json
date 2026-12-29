@@ -1508,7 +1508,19 @@
         {"description": "FR-331: stable, platform-neutral spill-store failure; segment is the zero-based spill segment when the failed operation names one. No path or platform error text is carried.", "properties": {"type": {"const": "spill-storage-failed"}, "store": {"enum": ["frontier", "seen-set"]}, "operation": {"enum": ["create", "read", "write", "flush", "verify", "close", "remove"]}, "category": {"enum": ["permission-denied", "no-space", "invalid-data", "other"]}, "segment": {"$ref": "#/$defs/U64String"}}, "required": ["type", "store", "operation", "category"], "additionalProperties": false}
       ]
     },
-    "ResultValue": {"description": "FR-331: the closed result vocabulary.", "enum": ["proved", "refuted", "tested", "measured", "inconclusive", "unsupported", "declined", "incomplete", "failed"]},
+    "ResultValue": {"description": "FR-331: the closed result vocabulary.", "enum": ["proved", "refuted", "computed", "tested", "measured", "inconclusive", "unsupported", "declined", "incomplete", "failed"]},
+
+    "ComputedProbability": {
+      "description": "FR-331/FR-412: native stationary-survival exact probability value and verdict without proof certification.",
+      "type": "object",
+      "required": ["value", "verdict", "findings"],
+      "properties": {
+        "value": {"$ref": "#/$defs/Rational"},
+        "verdict": {"enum": ["proved", "refuted"]},
+        "findings": {"type": "array", "items": {"$ref": "#/$defs/DiagnosticCause"}}
+      },
+      "additionalProperties": false
+    },
 
     "MeasuredDecision": {
       "description": "FR-409 decision with its cause.",
@@ -2070,6 +2082,7 @@
         "backend": {"description": "FR-462: the backend identity the manifest names.", "$ref": "#/$defs/BackendId"},
         "kind": {"$ref": "#/$defs/Kind"},
         "result": {"$ref": "#/$defs/ResultValue"},
+        "computed": {"$ref": "#/$defs/ComputedProbability"},
         "basis": {"$ref": "#/$defs/ProofBasis"},
         "scope": {"$ref": "#/$defs/ProofScope"},
         "certification": {"description": "FR-331 Certification: who stands behind a proved result.", "enum": ["certified", "uncertified", "trusted"]},
@@ -2087,6 +2100,7 @@
       },
       "allOf": [
         {"if": {"properties": {"result": {"const": "proved"}}}, "then": {"required": ["basis", "certification"], "properties": {"cause": false, "diagnostic": false, "verdict": false, "counterexample": false, "task_search": false}}, "else": {"properties": {"basis": false, "certification": false, "cross_check": false}}},
+        {"description": "FR-331: computed probability payload is native-only and carries no proof or certificate payload.", "if": {"properties": {"result": {"const": "computed"}}, "required": ["result"]}, "then": {"required": ["computed"], "properties": {"kind": {"const": "probabilistic-satisfaction"}, "basis": false, "certification": false, "certificate": false, "counterpart": false, "evidence": false, "cause": false, "counterexample": false}}, "else": {"properties": {"computed": false}}},
         {"if": {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"const": "unwind"}}}}}, "then": {"properties": {"backend": {"const": "kani"}, "kind": {"enum": ["operation-contract", "value-validity"]}, "result": {"const": "inconclusive"}}}},
         {"if": {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"const": "evaluation-stopped"}}}}}, "then": {"properties": {"kind": {"const": "operation-contract"}, "result": {"const": "inconclusive"}}}},
         {"description": "FR-331: only a Kani or Verus proof carries scope, which the certified-proof guard preserves.", "if": {"anyOf": [{"required": ["basis"], "properties": {"basis": {"properties": {"type": {"enum": ["bounded-proof", "verus"]}}}}}, {"required": ["cause"], "properties": {"cause": {"required": ["basis"], "properties": {"type": {"const": "proof-not-certified"}, "basis": {"properties": {"type": {"enum": ["bounded-proof", "verus"]}}}}}}}]}, "then": {"required": ["scope"]}, "else": {"properties": {"scope": false}}},

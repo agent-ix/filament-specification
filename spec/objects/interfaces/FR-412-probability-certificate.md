@@ -723,18 +723,35 @@ For an initially true predicate and `n>0`, the exact probability is
 reports the computed value and its claim verdict without requiring a
 `ProbabilityCertificate`, an independent checker run or evidence writing.
 
-Independent checking and evidence writing are opt-in. If the request explicitly
-selects evidence, the producer may write either the expanded certificate or the
-compact stationary recurrence certificate. An omitted evidence selector means
-no evidence and no independent checker. A supplied certificate, when checking
-is explicitly requested, is checked for the admitted subject, canonical shape,
-source-derived recurrence values and root value. Checker output does not alter
-the default producer result.
+FR-741 owns three independent selections: the route selector, the evidence
+writing selector, and the supplied-evidence checking selector. Omitting the
+evidence selector means no certificate is written; omitting the checking
+selector means no checker runs. Selecting evidence writing alone writes the
+selected expanded or compact certificate and does not invoke a checker.
+Selecting checking alone validates supplied evidence and writes no certificate.
+A supplied certificate, when checking is explicitly requested, is checked for
+the admitted subject, canonical shape, source-derived recurrence values and
+root value. Checker output does not alter the computed result.
 
-The compact recurrence evidence contains the stationary-survival profile,
-`optimization: workload`, the original horizon `n`, the reduced rational
-`survival`, successive powers in `squares`, the accumulated set-bit products
-in `products`, and one `values` row for the complete initial product key.
+The compact form is a `ProbabilityCertificate` with exactly the top-level
+members `{identity, objective, kind, values, ranking, policy, components,
+conditional}` as defined by FR-331. `objective` contains exactly `profile`,
+`optimization`, `horizon` and `recurrence`; its profile is
+`filament.probability-objective/stationary-survival/v1`, optimization is
+`workload`, and horizon is the original nonnegative integer `n`. `recurrence`
+contains exactly `survival`, `squares` and `products`. Each rational is a
+canonical reduced FR-412 `Rational` object with integer-string numerator and
+positive integer-string denominator. `survival` is `9999999/10000000`;
+`values` contains exactly one row with the complete initial FR-411 product key
+and the exact computed probability. `kind` is `exact`; `ranking`, `policy`,
+`components` and `conditional` are absent. Object members use RFC 8785
+canonical JSON order.
+
+The compact form's `squares` lists successive powers of `survival` at
+exponents 2, 4, 8, and so on through the greatest power of two not exceeding
+`n`. `products` records the accumulator after each set bit of `n` from
+least-significant to most-significant, starting at 1. Both arrays are empty
+for `n=0`. Array order is significant and follows these rules exactly.
 `squares` lists exponents 2, 4, 8, and so on through the greatest power of two
 not exceeding `n`. `products` records the accumulator after each set bit from
 least-significant to most-significant, beginning at 1. Both arrays are empty

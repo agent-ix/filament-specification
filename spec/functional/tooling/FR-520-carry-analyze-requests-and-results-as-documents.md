@@ -97,6 +97,17 @@ members:
 | `invocation` | 0..1 | The caller-selected four-label invocation `DocumentRef` (FR-012) carried by any analyzer-generated function replay. When an item can produce a function-target replay, FSL FR-620 requires this member. It is provenance only: it does not supply or replace arguments, and FSL does not derive it from the package, source identity, request id, snapshot or transcript. |
 | `require_certified` | 0..1 | Boolean. When absent, the default is `true` if the selected program or checked package lock contains the `assurance_profile` selection for `filament.assurance.certified/v1` (FR-001, FR-322), and `false` otherwise. An explicit `true` or `false` overrides that default. When true, a proof whose `certification` would be `uncertified` or `trusted` settles `inconclusive`, `proof-not-certified{basis, certification}` (FR-331 "Certification", FSL FR-1052). Any other JSON value refuses the whole request `invalid-request`, exit `20`, naming `require_certified`. The member is part of the request identity. |
 
+For the FR-412 stationary-survival native probability profile, `computed` is
+not a certified proof. If `require_certified` is false, a required item whose
+`computed.verdict` is `proved` satisfies aggregate success; a `refuted` verdict
+does not. If `require_certified` is true, an unchecked `computed` result settles
+`inconclusive` with `proof-not-certified` carrying the stationary exact-value
+basis and `uncertified` certification. An explicitly selected successful check
+of supplied evidence may instead settle `proved` with `certified`; checking
+supplied evidence does not request evidence writing, and evidence writing alone
+does not request checking. Other profiles retain the existing aggregate and
+certification rules.
+
 An analysis item has these members:
 
 | Member | Multiplicity | Meaning |
