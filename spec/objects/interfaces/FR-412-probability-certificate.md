@@ -702,10 +702,26 @@ the initial verdict unchanged. No other profile is refused for a cycle.
 FSL FR-741 may select `stationary-survival/v1` for the fixed Even workload and
 the origin-event-position `always[0,n]` predicate. The route computes the exact
 probability by the finite recurrence `survival^n`, where `survival` is
-`9999999/10000000`. For `n=0`, the result is exactly 1 and only the initial
-predicate is read. The route reports the resulting value and verdict without
-requiring a `ProbabilityCertificate`, an independent checker run or evidence
-writing.
+`9999999/10000000`. For `n=0`, the route reads only the initial predicate: a
+true predicate yields probability 1, a false predicate yields probability 0,
+and an undefined predicate preserves its typed evaluation error. It does not
+inspect actions, draws, distributions, successors or failed-state closure at
+this horizon. For `n>0`, the source admission SHALL establish the complete
+finite source partition, the single initial state, the fixed Even workload,
+the two equally weighted action distributions, their matching draw identities
+and normalized masses, and the healthy and failed successors. At `n=1`, it
+does not inspect an outgoing failed-state guard. At `n>=2`, it SHALL establish
+that the failed state disables both actions without evaluating either
+postcondition. Every healthy draw SHALL return to the identical complete
+initial model state. The origin-event-position monitor and terminal behavior,
+including FR-187's unit terminal stutter, SHALL be admitted; after closure,
+the false-extension monitor remains rejecting. Source, predicate and model
+errors retain their existing typed error and refusal paths.
+
+For an initially true predicate and `n>0`, the exact probability is
+`(9999999/10000000)^n`; for an initially false predicate it is 0. The route
+reports the computed value and its claim verdict without requiring a
+`ProbabilityCertificate`, an independent checker run or evidence writing.
 
 Independent checking and evidence writing are opt-in. If the request explicitly
 selects evidence, the producer may write either the expanded certificate or the
@@ -734,11 +750,8 @@ recognized but incompatible route or evidence selection is `unsupported` at
 the selected form. Value-size refusals and search-bound stops retain their
 existing classifications and locations.
 
-This profile does not require a second route, operation accounting, event
-programs, prefix trees, skipped-event accounting, dispatch or poll parity,
-matching stop positions, adjacent-limit parity or first-denial parity. Its
-performance qualification compares elapsed time and requires the stationary
-route to be no slower than the TLC comparison.
+Its performance qualification compares elapsed time and requires the
+stationary route to be no slower than the TLC comparison.
 
 ## Identity and comparison
 
@@ -817,8 +830,8 @@ route to be no slower than the TLC comparison.
 | FR-412-AC-46 | Over `SplitZero` (A not P, B P, D P; weight-0 actions A→{A: 1/2, B: 1/2}, B→A and a D self-loop; weight-1 actions B→D and D→A; zero-weight sub-components {A, B} with unweighted fraction 1/3 and {D} with 1), the `minimum` entry with weighted `value` 1, `zero_weight` `value` 1/3, bias (A 0, B 2/3, D 0) and witness policy (A: the branching action, B: to A) is accepted with component value 1/3, and `long_run_fraction holds(P) weighted by R >= 1/4` settles `proved`. `zero_weight` `value` 1/2 is rejected `inequality-fails` at a state of {A, B} for every bias. The `maximum` entry with `zero_weight` `value` 1, bias 0 at every zero-weight state and witness policy (D: self-loop) is accepted with component value 1. `>= 1/2` and `<= 3/4` settle `refuted`. | Test (TC-2115) |
 | FR-412-AC-47 | Over a component whose state S has only a weight-0 action leaving every zero-weight sub-component, and whose only zero-weight sub-component {Y} is entered only by an action of positive weight, the `zero_weight` bias and policy name Y alone and are accepted. A `zero_weight` bias row at S is rejected `malformed` at `{"member": "components"}`. Over a component with one zero-weight sub-component of unweighted fraction 1/2 and weighted optimum 1/3, a `maximum` weighted pair claiming `value` 9/10 with a policy that stays in weight-0 actions is rejected `inequality-fails` at the least state key of the component. | Test (TC-2115) |
 | FR-412-AC-48 | A reachable initial terminal state t satisfying P has only the implicit probability-one self-loop, with zero reward. Under both `minimum` and `maximum`, its long-run component with value 1, gain 0, bias t 0 and the single policy row (t: `["terminal-stutter"]`) is accepted. Under reward weighting its main entry is the same unweighted pair and has no `zero_weight`. Omitting t's row, using terminal stutter at a live state, or naming a transition identity at t is rejected `malformed` at `{"member": "policy"}`. The schema admits the exact terminal singleton choice and refuses the temporal terminal object, an empty or extended array, and a terminal action inside a randomized choice. Shape admission alone establishes neither terminal enabledness nor policy coverage nor the numerical value. | Test |
-| FR-412-AC-49 | For the fixed Even stationary-survival profile at horizons 0, 1, 2, 10, 100 and 1000, the default producer result is the exact probability 1 at n=0 and `(9999999/10000000)^n` otherwise, with the corresponding settled verdict and canonical result order. It reads only the initial predicate at n=0. Value-size refusals and search-bound stops preserve their established classification and location. | Test |
-| FR-412-AC-50 | With no evidence selector, the stationary-survival route writes no certificate and does not invoke an independent checker; it still settles the computed value and verdict. With explicit expanded or stationary-survival evidence selection, the corresponding certificate is written and, only when checking is explicitly requested, accepted for correct recurrence/root values or refused for malformed or false values at the specified locus. | Test |
+| FR-412-AC-49 | For the fixed Even stationary-survival profile at horizons 0, 1, 2, 10, 100 and 1000, the default native `computed` result carries the exact probability 1 when the initial predicate is true at n=0, 0 when it is false at n=0, and `(9999999/10000000)^n` when it is true for n>0; a false initial predicate at n>0 yields 0. Its verdict is the claim comparison against that value. An undefined initial predicate retains its typed evaluation error. For n=0 it reads no actions, draws, distributions or successors. For n=1 it validates fixed source/distribution/draw identity and healthy successor but does not read a failed-state outgoing guard. For n>=2 it also establishes failed-state closure and identical complete healthy successor identity for every draw, and admits the origin-event-position monitor and terminal behavior. Value-size refusals and search-bound stops preserve their established classification and location. | Test |
+| FR-412-AC-50 | Evidence selection alone writes the requested expanded or compact certificate and leaves independent checking off. Checking supplied evidence alone validates that input and writes no certificate. With both explicitly selected, valid evidence is accepted, malformed evidence is refused at its owning member and false recurrence/root values are refused at the complete initial product key. In all cases, checking and evidence do not change the native computed value or verdict. A source mutation that changes a healthy draw's complete successor or violates failed-state closure is refused as an incompatible stationary profile even when the supplied recurrence and root rationals are arithmetically correct. | Test |
 
 ### Conditional timed ratio qualification
 
