@@ -247,8 +247,9 @@ outcomes under FR-300.
   is unavailable. A process provider requires emitted package bytes;
   FR-300-AC-6's no-emission case settles that item `unsupported`, naming its
   kind, backend and unavailable emission, with no request frame written.
-  Generation alone never establishes a proof; counterexamples are replayed
-  before a `refuted` settlement as FR-331 requires.
+  Generation alone never establishes a proof. FR-520's independent evidence
+  selection governs native checking and cross-check replay. Validation
+  needed to establish a provider's exact result remains part of settlement.
 - **Induction counterexamples.** For source and checked-package requests,
   `prove` SHALL preserve the selected property claim locus, backend and
   original request index through the same FR-347 replay as `analyze`.
@@ -272,8 +273,9 @@ outcomes under FR-300.
   Configuration and transport limits are not new request members.
 - **Certification.** `require_certified` uses FR-520's boolean, lock-derived
   default and proof guard unchanged. `--require-certified` sets it `true`;
-  absence preserves the document. A certificate is checked by the existing
-  core checker; a provider's label cannot establish certification. An
+  absence preserves the document. An explicit FR-520 opt-in sends proof
+  evidence to the existing core checker. A provider's label cannot
+  establish certification. An
   uncertified or trusted proof under the requirement settles `inconclusive`
   with `proof-not-certified{basis, certification}`, exit `22`.
 - **Aggregation.** `required` and the root aggregate keep FR-520's meaning.

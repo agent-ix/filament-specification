@@ -677,6 +677,7 @@ names, presence and `null`.
 | `clause` | always | never | the clause's FR-322 `NodeId`, whose `package` is the package that declares the clause |
 | `profile` | always | never | the generator profile's FR-322 `DefinitionRef` ("Seeded draws") |
 | `result` | always | never | the FR-331 result value ("Result") |
+| `checking` | always | never | `not-checked` for the native test engine, whose concrete case is the observed finding |
 | `cause` | by result | never | the FR-331 cause object ("Result") |
 | `diagnostic` | by result | never | the FR-272 diagnostic of an `unsupported` record ("Result") |
 | `counterexample` | by result: `refuted` | never | the retained counterexample, in its clause kind's form ("Result") |
@@ -726,6 +727,7 @@ satisfies the body. Its record, over a checked package `example` that declares t
   "clause": C,
   "profile": {"authority": "agent-ix", "identity": "filament.simulation.sampler/v1"},
   "result": "tested",
+  "checking": "not-checked",
   "cases": {
     "generated": 10, "passed": 8, "failed": 0, "discarded": 2,
     "discarded_by": {
