@@ -18,11 +18,12 @@ relationships:
 
 ## Description
 
-When an exact probabilistic provider is explicitly asked to write evidence, it
-may emit a `ProbabilityCertificate` with exactly the members below. Evidence
-writing and independent checking are disabled by default. When independent
-checking is explicitly enabled, the checker validates the certificate against
-the source and request before that evidence can support `proved`. The
+An exact probabilistic request may select certificate evidence with the item
+options below. With no evidence selector, certificate writing and independent
+checking are disabled; an exact result may be admitted without a certificate.
+When either supported evidence selector is explicit, the provider writes the
+selected certificate and the independent checker validates it against the
+source and request before it can support `proved`. The
 `stationary-survival/v1` profile below is opt-in and verifies recurrence values
 from the selected request and source.
 
@@ -708,13 +709,13 @@ The top-level `ProbabilityCertificate` remains
 `{identity, objective, kind, values, ranking, policy, components, conditional}`;
 this profile adds no top-level member or alternate result envelope.
 
-The request has two independent FR-741 selectors. The string
+The exact probabilistic item has two option selectors. The string
 `options.exact_probability_route` selects execution (`product/v1` or
-`stationary-survival/v1`). The string
-`options.exact_probability_evidence` selects evidence (`expanded` or
-`stationary-survival/v1`). Route omission means `product/v1`; evidence writing
-and independent checking are off unless explicitly requested. The complete
-compatibility matrix is:
+`stationary-survival/v1`); omission selects `product/v1`. The string
+`options.exact_probability_evidence` selects certificate evidence (`expanded`
+or `stationary-survival/v1`); omission means no certificate is written and no
+independent check runs. Either explicit evidence value opts into both writing
+and independent checking. The complete compatibility matrix is:
 
 | Execution selector | Evidence omitted | `expanded` | `stationary-survival/v1` |
 | --- | --- | --- | --- |
@@ -723,16 +724,15 @@ compatibility matrix is:
 | `stationary-survival/v1` | Stationary, no evidence | Stationary, expanded | Stationary, compact |
 
 Only the final cell permits this compact profile. An explicit `expanded`
-preference always requires the legacy expanded certificate, including for
+selection writes and checks the legacy expanded certificate, including for
 stationary execution. An incompatible pair is refused as `unsupported` at
 the selected form before construction, with no alternative proof, numeric
 entry, or product retry. The selectors leave the aggregate `required` flag and
-claim identity unchanged. FR-741's
-selector admission remains authoritative: a non-string selector value
-(including null) refuses the whole request at the request stage; for a
-well-typed string, a missing prerequisite or unknown spelling/version
-refuses only the affected item in route-then-evidence order. FR-412 defines
-no additional request field or override.
+claim identity unchanged. A non-string selector value (including null)
+refuses the request at the request stage; for a well-typed string, an unknown
+spelling/version refuses only the affected item in route-then-evidence order.
+A known evidence selection whose prerequisites are absent is `unsupported` at
+the selected form.
 
 For the compact form, `objective` SHALL contain exactly `profile`,
 `optimization`, `horizon`, and `recurrence`. `profile` SHALL be the exact

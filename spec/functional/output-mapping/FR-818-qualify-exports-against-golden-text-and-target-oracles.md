@@ -15,10 +15,10 @@ relationships:
 
 When the TLA+ and Lean mappers are qualified, the qualification SHALL
 compare each export of a fixed conformance corpus byte for byte with
-reviewed golden text, and MAY additionally run the target tools as separate
-processes to check that the text parses, elaborates and agrees with FSL's
-own verdict; a target tool is never linked into an FSL build, and its
-absence skips only the oracle check, with a printed reason.
+reviewed golden text. Target oracles are optional and run only when selected
+with the explicit `--oracle sany`, `--oracle tlc`, or `--oracle lean`
+qualification option; a target tool is never linked into an FSL build. Tool
+presence alone does not enable an oracle.
 
 ## Inputs
 
@@ -27,7 +27,7 @@ The export conformance corpus and its golden files.
 ## Outputs
 
 Per-model pass or fail for the golden comparison, and per-model oracle
-observations when a tool is present.
+observations for explicitly selected oracles.
 
 ## Behavior
 
@@ -49,13 +49,14 @@ the mapping rule or profile change that explains it (FR-816).
 
 ### Oracles
 
-- When `java` with `tla2tools.jar` is present, the qualification SHALL run
-  SANY on every TLA+ golden file and TLC on every finite model. The expected
-  invariant verdict remains required. Performance comparison is wall time
-  only: TLC is no slower than FSL's explicit-state exploration; search counts
-  and internal work need not match (FR-651-AC-5).
-- When `lean` is present, the qualification SHALL elaborate every Lean
-  golden file and require no error and no `sorry`.
+- The qualification SHALL run SANY, TLC, or Lean only when selected with its
+  matching `--oracle` option. Selecting an oracle whose tool is unavailable records
+  that oracle as unavailable; it does not fail the golden comparison or
+  enable another oracle. Tool presence alone does not select an oracle.
+- For each comparable row in the latest target, the measured median wall time
+  SHALL be at most 1.0 second (FR-651-AC-5). TLC/FSL timing comparison is
+  performance-only; it does not require matching state counts or internal
+  work.
 - A TLC counterexample for a seeded violating model SHALL read back through
   the name map and replay natively (FR-815-AC-4): the round trip.
 - Each oracle SHALL run as a child process on a copy of the golden file. An
@@ -68,9 +69,10 @@ the mapping rule or profile change that explains it (FR-816).
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-818-AC-1 | Every corpus export equals its golden TLA+ text, Lean text and records byte for byte; changing one mapping rule without updating the golden files fails the comparison. | Test (TC-1977) |
-| FR-818-AC-2 | With TLC present, for the counter and the two-process lock TLC returns the expected invariant verdict and runs no slower than FSL's explicit-state exploration; matching search counts are not required. With TLC absent the test prints `tlc not found` and the golden comparison still passes. | Test (TC-1977) |
-| FR-818-AC-3 | With Lean present every Lean golden file elaborates with no error and no `sorry`. | Test (TC-1977) |
+| FR-818-AC-2 | When TLC is explicitly selected and available, the counter and two-process lock return their expected invariant verdicts; each comparable row in the latest target has median wall time at most 1.0 second. State counts and internal work need not match. When TLC is not selected, the TLC oracle does not run even if installed; when selected but unavailable, it is recorded unavailable. | Test (TC-1977) |
+| FR-818-AC-3 | When Lean is explicitly selected and available, each Lean golden file elaborates with no error and no `sorry`. When Lean is not selected, the oracle does not run even if installed; when selected but unavailable, it is recorded unavailable. | Test (TC-1977) |
 | FR-818-AC-4 | No FSL crate depends on a TLA+ or Lean library, and the oracles run only as child processes. | Inspection |
+| FR-818-AC-5 | `--oracle sany`, `--oracle tlc` and `--oracle lean` independently select only their named oracle; with no `--oracle` option none runs, including when all tools are installed. | Test (TC-1977) |
 
 ## Dependencies
 

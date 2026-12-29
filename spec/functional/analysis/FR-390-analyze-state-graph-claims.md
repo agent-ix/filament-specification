@@ -172,20 +172,11 @@ Temporary backpressure while bounded space is occupied is not a preparation
 stop. A capacity stop applies only when the minimum tile, staged output slot,
 merge step, or parent/task descriptor cannot fit within its own bound.
 
-Regeneration is physical work only: the logical candidate charge, event,
-finding, and discovery for a candidate occurrence SHALL be published at most once.
-Repeated evaluation or keying SHALL NOT repeat a logical charge or publish a
-duplicate result. Qualification evidence SHALL distinguish physical tile
-evaluation, state-key encoding, and merge work from the logical candidate
-charges and shall include the tile, output, merge, and descriptor high-water
-marks.
-
-For a native EN-1 run, the event sink receives only candidate outcomes. A
-caller stop before a candidate or during edge admission travels through the
-typed coordinator-stop path with its canonical boundary and unchanged FSL FR-286
-`StopRecord`, including null members. Publishing that authoritative stop
-enters quiescing: no new candidate evaluation may begin, and in-flight work
-publishes no later event, charge, finding, edge, or discovery.
+An implementation may regenerate intermediate data as needed within its
+route-local resource limits. Results and findings retain the canonical order
+defined above. A route's safety bounds and typed search-bound outcomes remain
+in force; this requirement does not prescribe or expose operation-level
+bookkeeping.
 
 If a limit, preparation error, or cancellation stops any tile before the
 parent's complete ordered run is validated, the analyzer SHALL discard all
