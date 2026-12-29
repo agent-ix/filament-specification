@@ -708,22 +708,31 @@ The top-level `ProbabilityCertificate` remains
 `{identity, objective, kind, values, ranking, policy, components, conditional}`;
 this profile adds no top-level member or alternate result envelope.
 
-The request has two independent selectors under FR-741. `options.exact_probability_route`
-selects execution (`product/v1` or `stationary-survival/v1`); FR-741's
-versioned exact-evidence preference selects the requested proof form
-(`expanded` or `stationary-survival/v1`). Omission of either selector retains
-its FR-741 default. The compact profile is eligible only when the route is
-`stationary-survival/v1` and the evidence preference explicitly requests
-`stationary-survival/v1`. An explicit `expanded` preference always uses the
-expanded certificate, including on an otherwise eligible stationary route;
-the stationary execution route SHALL preserve its required semantics and
-SHALL not silently substitute compact evidence. `product/v1` with omitted or
-explicit `expanded` preference retains the expanded behavior. A compact
-preference with `product/v1`, a missing stationary route, or any incompatible
-claim/source is refused at the selected FR-741 form as `unsupported`, with no
-fallback proof. FR-741 owns the concrete preference member and its admission
-diagnostics; FR-412 does not define a second request field. The new preference
-and proof form do not alter the default or legacy expanded request.
+The request has two independent FR-741 selectors. The string
+`options.exact_probability_route` selects execution (`product/v1` or
+`stationary-survival/v1`). The string
+`options.exact_probability_evidence` selects evidence (`expanded` or
+`stationary-survival/v1`). Omission defaults only the selector that is
+omitted: route omission means `product/v1`; evidence omission means
+`expanded`. The complete compatibility matrix is:
+
+| Execution selector | Evidence omitted | `expanded` | `stationary-survival/v1` |
+| --- | --- | --- | --- |
+| Omitted | Product, expanded | Product, expanded | Unsupported |
+| `product/v1` | Product, expanded | Product, expanded | Unsupported |
+| `stationary-survival/v1` | Stationary, expanded | Stationary, expanded | Stationary, compact |
+
+Only the final cell permits this compact profile. An explicit `expanded`
+preference always requires the legacy expanded certificate, including for
+stationary execution. An incompatible pair is refused as `unsupported` at
+the selected form before construction, with no alternative proof, numeric
+entry, or product retry. The selectors leave the aggregate `required` flag,
+claim identity, and independent verification obligation unchanged. FR-741's
+selector admission remains authoritative: a non-string selector value
+(including null) refuses the whole request at the request stage; for a
+well-typed string, a missing prerequisite or unknown spelling/version
+refuses only the affected item in route-then-evidence order. FR-412 defines
+no additional request field or override.
 
 For the compact form, `objective` SHALL contain exactly `profile`,
 `optimization`, `horizon`, and `recurrence`. `profile` SHALL be the exact
@@ -838,8 +847,12 @@ This exception is limited to the fixed Even recurrence. It does not certify a
 symbolic canonical decision, a general DTMC or MDP, a scheduler extremum, a
 mixed-sign reward objective, or a claim with a different workload, predicate,
 binding, draw identity, transition shape, or terminal rule. Unsupported forms
-retain their existing outcome. Omission of the FR-741 route or evidence
-preference retains the existing expanded product and certificate behavior.
+retain their existing outcome. Route omission defaults to `product/v1`, and
+evidence omission defaults to `expanded`, independently. Thus omitting both
+retains product execution and expanded evidence; omitting only the evidence
+preference on a stationary route retains stationary execution with expanded
+evidence; and an explicit compact preference without explicit stationary
+execution is unsupported.
 
 ## Identity and comparison
 
