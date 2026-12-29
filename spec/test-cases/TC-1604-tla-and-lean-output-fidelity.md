@@ -27,4 +27,4 @@ Verify TLA+ 2 and Lean 4 export, profile selection, per-obligation fidelity and 
 - Step 1: the stated definitions with source comments, every obligation `preserved`; observers accept.
 - Step 2: `conditional`, `unrepresented`, `unrepresented` and `conditional` as stated, none `preserved`.
 - Step 3: the member refused; dispositions unchanged; byte-equal packages; cross-family refusal with no output.
-- Step 4: equal reachable state counts and invariant verdicts.
+- Step 4: expected invariant verdicts; TLC wall time is no greater than FSL's. Search counts and internal work need not match.

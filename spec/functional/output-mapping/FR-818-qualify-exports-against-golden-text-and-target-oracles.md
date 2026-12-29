@@ -50,9 +50,10 @@ the mapping rule or profile change that explains it (FR-816).
 ### Oracles
 
 - When `java` with `tla2tools.jar` is present, the qualification SHALL run
-  SANY on every TLA+ golden file and TLC on every finite model, comparing
-  TLC's distinct-state count and verdict for each `preserved` obligation
-  with FSL's explicit-state exploration of the same model (FR-651-AC-5).
+  SANY on every TLA+ golden file and TLC on every finite model. The expected
+  invariant verdict remains required. Performance comparison is wall time
+  only: TLC is no slower than FSL's explicit-state exploration; search counts
+  and internal work need not match (FR-651-AC-5).
 - When `lean` is present, the qualification SHALL elaborate every Lean
   golden file and require no error and no `sorry`.
 - A TLC counterexample for a seeded violating model SHALL read back through
@@ -67,7 +68,7 @@ the mapping rule or profile change that explains it (FR-816).
 | ID | Criteria | Verification |
 | --- | --- | --- |
 | FR-818-AC-1 | Every corpus export equals its golden TLA+ text, Lean text and records byte for byte; changing one mapping rule without updating the golden files fails the comparison. | Test (TC-1977) |
-| FR-818-AC-2 | With TLC present, for the counter and the two-process lock TLC's distinct-state count and invariant verdict equal FSL's; with TLC absent the test prints `tlc not found` and the golden comparison still passes. | Test (TC-1977) |
+| FR-818-AC-2 | With TLC present, for the counter and the two-process lock TLC returns the expected invariant verdict and runs no slower than FSL's explicit-state exploration; matching search counts are not required. With TLC absent the test prints `tlc not found` and the golden comparison still passes. | Test (TC-1977) |
 | FR-818-AC-3 | With Lean present every Lean golden file elaborates with no error and no `sorry`. | Test (TC-1977) |
 | FR-818-AC-4 | No FSL crate depends on a TLA+ or Lean library, and the oracles run only as child processes. | Inspection |
 

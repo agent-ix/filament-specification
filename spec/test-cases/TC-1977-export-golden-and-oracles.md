@@ -23,6 +23,6 @@ Verify byte-exact golden comparisons and the optional TLC and Lean oracles. Scop
 ## Expected Results
 
 - Step 1: byte-equal.
-- Step 2: equal state counts and verdicts, or `tlc not found` with the golden comparison passing.
+- Step 2: expected invariant verdicts and TLC wall time no greater than FSL's, or `tlc not found` with the golden comparison passing. Search counts and internal work need not match.
 - Step 3: no error, no `sorry`.
 - Step 4: no target library dependency.

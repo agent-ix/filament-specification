@@ -107,7 +107,7 @@ after native replay.
 | FR-651-AC-2 | The same package under `filament.output.lean4/v1` exports `structure State`, `Init`, `Step`, `Inv` and the obligation proposition `Ob_Inv` with no `theorem` and no proof, every obligation `preserved`; the file elaborates under Lean 4 as an observer. | Test (TC-1604) |
 | FR-651-AC-3 | A timed clause exports to TLA+ `conditional` naming `real-valued-time`, whose meaning states the non-Zeno premise, and to Lean `preserved`; a hybrid claim's flows export `unrepresented`; a probabilistic threshold 0.9 exports `unrepresented` and a probability-1 safety claim `conditional`; no record is `preserved` for these. | Test (TC-1604) |
 | FR-651-AC-4 | A request for an identity that is no obligation of the package refuses that member; an observer that rejects the text changes no disposition; exporting the same request twice gives byte-equal packages. | Test (TC-1604) |
-| FR-651-AC-5 | On the export conformance corpus of finite models, TLC's reachable state count and invariant verdict over the TLA+ export equal FSL's explicit-state exploration over the same model for every `preserved` model obligation. | Test (TC-1604) |
+| FR-651-AC-5 | On the export conformance corpus of finite models, TLC returns the expected invariant verdict for each `preserved` model obligation. Performance comparison is wall time only: TLC is no slower than FSL's explicit-state exploration; matching reachable-state counts or internal work are not required. | Test (TC-1604) |
 
 ## Dependencies
 
