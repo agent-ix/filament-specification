@@ -103,7 +103,7 @@ not a certified proof. If `require_certified` is false, a required item whose
 does not. If `require_certified` is true and checking was omitted, a `computed` result settles
 `inconclusive` with `proof-not-certified` carrying the `stationary-exact-value`
 basis and `uncertified` certification on the native probabilistic
-`value-validity` item. An explicitly selected successful check
+`probabilistic-satisfaction` item. An explicitly selected successful check
 of supplied evidence preserves the checked claim verdict: a holding value
 settles `proved` with the checked `exact-value` certificate and `certified`,
 while a refuting value settles `refuted` with its `computed` payload retaining
