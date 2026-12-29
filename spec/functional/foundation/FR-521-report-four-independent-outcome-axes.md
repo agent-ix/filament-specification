@@ -38,9 +38,10 @@ A temporal outcome's four derived values.
 - `truth`: the string `true`, `false` or `pending`, or `null`.
 - `settlement`: `closed-scope`, `decisive-witness`,
   `decisive-counterexample`, `unsettled`, `unavailable` or `null`.
-  An ordinary native analysis may also report `engine-finding` with
-  `active`, `completed`, `false` when the engine found a concrete violation
-  and no independent replay was performed.
+  An ordinary native temporal analysis may also report the FR-243
+  `engine-finding` basis with `active`, `completed`, `false` and
+  `checking: not-checked`. The item carries its original concrete
+  counterexample and has no independent replay receipt.
 - The category and its exit status are unchanged by the axes; one input
   that decides one axis changes only that axis.
 - A function run outcome and a non-temporal analyze item (value validity,

@@ -10,6 +10,8 @@ relationships:
     type: specifies
   - target: ix://agent-ix/filament-specification/FR-115
     type: specifies
+  - target: ix://agent-ix/filament-specification/FR-521
+    type: specifies
 ---
 # FR-243: Settlement basis vocabulary
 
@@ -24,6 +26,7 @@ When a truth result is retained, the result producer SHALL carry exactly one set
 | closed_scope | Wire spelling `closed-scope`. The decision scope is complete and closed, authorizing the selected closed-boundary rule (FR-094). Valid with truth `satisfied` or `violated`; closure of the decision scope does not imply closure of the surrounding execution (FR-061, FR-091). |
 | decisive_witness | Wire spelling `decisive-witness`. An open decision scope settled `satisfied` because the selected profile proves the retained witness preserves that truth under every admitted continuation (FR-061, FR-091, FR-094). |
 | decisive_counterexample | Wire spelling `decisive-counterexample`. An open decision scope settled `violated` because the selected profile proves the retained counterexample preserves that truth under every admitted continuation (FR-061, FR-091, FR-094). A violation decided from a fixed declaration, such as a composition's interface mismatch ([FR-492](../interfaces/FR-492-planner-settlement-request.md) "Interface mismatch"), uses it too: no continuation changes a declaration, so the retained mismatch preserves `violated` under every admitted continuation. |
+| engine_finding | Wire spelling `engine-finding`. The ordinary native temporal analysis completed with a concrete violation, returned the engine's original counterexample and did not independently replay it. At the FR-521 result boundary the other axes are `active`, `completed` and `false`, `checking` is `not-checked`, and the result has no independent replay receipt. |
 | `unsettled` | Assessment execution is `completed`, decision-scope progress is open and admitted continuations do not yet preserve one Boolean truth; the truth is `pending` (FR-061, FR-094). |
 | `unavailable` | The basis is unavailable: assessment execution is `refused`, `unsupported`, `resource-incomplete` or `failed`, or a required decision-support fact is missing (FR-061, FR-094-AC-7, FR-115). |
 
@@ -47,7 +50,14 @@ When a truth result is retained, the result producer SHALL carry exactly one set
 
 ## Boundary correspondence
 
-This five-member vocabulary is authoritative at the canonical result boundary.
+The five labels other than `engine-finding` remain the closed vocabulary of
+FR-061 and FR-115 protocol and observation results. `engine-finding` is
+admitted only for an ordinary native analysis result with temporal axes at
+the FR-521 output boundary. Its reader requires the `refuted` result, the
+concrete counterexample and the axes and checking status in the table. An
+external provider entry, a lower temporal evaluator result, a replay
+receipt or a proof-transfer premise cannot use it as a basis.
+
 FR-091 and FR-092 emit a settlement basis only with a completed temporal truth.
 Their incomplete or refused evaluator outcomes carry no truth or basis fact at
 that lower boundary; the FR-061 adapter represents the absent pair as truth
@@ -62,6 +72,7 @@ the supplied `unavailable` value.
 | FR-243-AC-2 | Exactly one basis accompanies every truth result, with its exact supporting fact and progress identities. | Analysis |
 | FR-243-AC-3 | An absent basis compares only to absence and is never defaulted to `unavailable` or `unsettled`. | Analysis |
 | FR-243-AC-4 | `closed-scope` on a decision scope is not read as closure of the surrounding execution. | Analysis |
+| FR-243-AC-5 | A native FR-521 `refuted` temporal output admits `engine-finding` only with `active`, `completed`, `false`, `checking: not-checked` and its concrete counterexample, without a replay receipt. The reader refuses that spelling on a provider entry, an FR-061 or FR-115 result, or an output with a missing counterexample or incompatible axes or checking status. | Test |
 
 ## Dependencies
 
@@ -74,9 +85,11 @@ the supplied `unavailable` value.
   restates the vocabulary at the observation-result boundary.
 - [FR-200](../foundation/FR-200-filament-assessment-domain.md) supplies the identity
   discipline.
+- [FR-521](../../functional/foundation/FR-521-report-four-independent-outcome-axes.md)
+  owns the native output axes and their wire spellings.
 
 ## Status
 
-Accepted FS02 vocabulary ruling. The five labels above are the complete
-canonical-result vocabulary; lower evaluator outcome absence is adapted as
-specified under **Boundary correspondence** and is never defaulted silently.
+Accepted FS02 vocabulary ruling with the FR-521 native output extension.
+Lower evaluator outcome absence is adapted as specified under **Boundary
+correspondence** and is never defaulted silently.
