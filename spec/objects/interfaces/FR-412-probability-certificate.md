@@ -58,11 +58,11 @@ components, conditional}`:
 | Member | Content |
 | --- | --- |
 | `identity` | The item's obligation identity, the structural `{node_id, model, ordinal}` of FR-418-AC-9, that binds the proof to the exact subject and claim it proves. `node_id` is the canonical structural `NodeId` of FR-201, including recursively nested structural node keys in `path`; the backend-provider-v1 schema defines this as `CertificateNodeId`/`CertificatePathSegment`. This is certificate identity JSON, not a checked-package-v2 wire `NodeId`: checked-package-v2's `PathSegment` remains exactly string, `NodeIndex` or `OperandSlot`, and the checked-package reader reconstructs the canonical structural key from those graph references. |
-| `objective` | The target or decided states, the reward, the optimisation, and the claim's fairness set when it states one. The optimisation is `minimum` or `maximum` over every scheduler. Under a workload, it is `workload` when the checker's product has exactly one choice at every state; otherwise it is `workload-minimum` for a `>=` bound and `workload-maximum` for a `<=` bound. The residual choices are the scheduler's free-delay and time-passing choices (a unit delay against the idle delay), so the bound is decided on the corresponding extremum of the choices the workload leaves to the scheduler. Exception: for an `expected-elapsed` form whose least expected time is `+infinity`, `optimization` is `minimum` under every scheduler and `workload` under a workload, regardless of residual choices; `values` and `ranking` are empty and the checker rederives the infinity. |
+| `objective` | The target or decided states, the reward, the optimisation, and the claim's fairness set when it states one. The optimisation is `minimum` or `maximum` over every scheduler. Under a workload, it is `workload` when the checker's product has exactly one choice at every state; otherwise it is `workload-minimum` for a `>=` bound and `workload-maximum` for a `<=` bound. The residual choices are the scheduler's free-delay and time-passing choices (a unit delay against the idle delay), so the bound is decided on the corresponding extremum of the choices the workload leaves to the scheduler. Exception: for an `expected-elapsed` form whose least expected time is `+infinity`, `optimization` is `minimum` under every scheduler and `workload` under a workload, regardless of residual choices; `values` and `ranking` are empty and the checker rederives the infinity. The Stationary-survival exact profile has the exact objective members specified below. |
 | `kind` | `lower`, `upper`, `exact`, `long-run` or `conditional`. |
 | `values` | One value per product state the certificate names, keyed by product state key (FR-411). A finite value is an exact rational object (a dyadic value is an exact rational). An expected-reward `exact` proof profile also admits the exact marker `{"positive_infinity": true}` for a state whose exact expected reward is `+infinity`; no other profile or certificate kind admits that marker. |
-| `ranking` | For `lower` and `exact`, and for `upper` under a fairness set with the optimisation `minimum`: one natural number per named state. A `lower` certificate under a fairness set with the optimisation `minimum` carries none ("Fair minimum"). For an expected reward, `exact` and `upper` carry it and `lower` carries none ("Expected reward"). For `long-run` under a fairness set with the optimisation `minimum` or `maximum` (never under `workload`), and for a long-run bound certificate (`lower` or `upper` carrying `components`), it is the progress ranking of "Long-run certificate wire shape and witnesses": rank 0 at the states of the `components` components, a positive rank at every other undecided state. |
-| `policy` | In the fair-minimum (FSL FR-1041), value-bounds (FSL FR-1042) and finite-horizon measure (FSL FR-1043) checker profiles: optional per-state hints, checked by Policy hints below. In FSL FR-201's closed `filament.probability-objective/reachability/v1` exact document profile: absent, by Reachability exact below; it is not an optional hint there. Outside those four profiles, for `kind` `exact` under minimum or maximum objectives including workload variants and an `optimum` certificate's `post` part: required, with exactly one current action choice per checked undecided state. For the `reset` part of an `optimum` certificate: required, with one choice per waiting state: a transition identity, `{"type": "reset"}`, or with a fairness set a randomized choice over them. |
+| `ranking` | For `lower` and `exact` except the Stationary-survival exact profile, and for `upper` under a fairness set with the optimisation `minimum`: one natural number per named state. A `lower` certificate under a fairness set with the optimisation `minimum` carries none ("Fair minimum"). For an expected reward, `exact` and `upper` carry it and `lower` carries none ("Expected reward"). For `long-run` under a fairness set with the optimisation `minimum` or `maximum` (never under `workload`), and for a long-run bound certificate (`lower` or `upper` carrying `components`), it is the progress ranking of "Long-run certificate wire shape and witnesses": rank 0 at the states of the `components` components, a positive rank at every other undecided state. |
+| `policy` | In the fair-minimum (FSL FR-1041), value-bounds (FSL FR-1042) and finite-horizon measure (FSL FR-1043) checker profiles: optional per-state hints, checked by Policy hints below. In FSL FR-201's closed `filament.probability-objective/reachability/v1` exact document profile and the Stationary-survival exact profile: absent, by the corresponding profile rules below; it is not an optional hint there. Outside those five profiles, for `kind` `exact` under minimum or maximum objectives including workload variants and an `optimum` certificate's `post` part: required, with exactly one current action choice per checked undecided state. For the `reset` part of an `optimum` certificate: required, with one choice per waiting state: a transition identity, `{"type": "reset"}`, or with a fairness set a randomized choice over them. |
 | `components` | For `long-run` and for a long-run bound certificate: per component, its pair's value (`ρ_C` except that a mixed weighted component carries `ρ_+`), a gain–bias pair and, under `minimum` or `maximum`, its `policy` rows (FR-412 "Long-run certificate wire shape and witnesses"). A mixed weighted component (FR-412 "Weighted long-run under every scheduler") also carries `zero_weight`. One entry per maximal end component (under a fairness set, per maximal fair end component) of the every-action graph the checker rebuilds, reachable from an initial state, whether or not the optimising scheduler enters it: a missing or an extra entry is rejected `malformed` at `{"member": "components"}`. |
 | `conditional` | For `conditional`, the certificate of a conditioned reading (FR-407 "Conditioned values"): `{mode: "ratio", numerator, denominator}`, `{mode: "optimum", post, reset}` or `{mode: "vacuous"}`, each part an `exact` certificate of this form. |
 
@@ -144,7 +144,8 @@ their exact member sets and gain conventions unchanged.
 `check_probability_certificate` recompiles the package, re-admits the subject
 and re-enumerates the product through the native transition relation and the
 monitor: every reachable product state for an `upper`, `exact` or `long-run`
-certificate; the named states and their successors for a `lower` one. It
+certificate except the Stationary-survival exact profile below; the named
+states and their successors for a `lower` one. It
 recomputes the decided states, the `Prob0` and `Prob1` sets, the components
 and, with a fairness set, the maximal fair end components (FR-411) by its own
 graph code, and checks the conditions
@@ -237,8 +238,9 @@ accept a proof-side certificate as a refutation without FR-413's comparison.
   remain quantified over all actions. Fair-minimum `exact` retains its
   existential tight-action and rank-progress rule below, including AC-13's
   certificates without policy rows.
-  Outside these three profiles and the Reachability exact profile below,
-  whose `policy` is strictly absent rather than a hint, for `kind` `exact` under
+  Outside these three profiles, the Reachability exact profile below and the
+  Stationary-survival exact profile below, whose `policy` is strictly absent
+  rather than a hint, for `kind` `exact` under
   `minimum`, `maximum`, `workload-minimum` or `workload-maximum`, including
   the `optimum` conditional certificate's exact `post` part, the checker
   SHALL require `policy` and exactly one current action choice for each
@@ -687,19 +689,84 @@ profile over a cyclic graph is rejected `inconclusive`, `certificate-rejected`
 with rule `malformed` at `{"member": "ranking"}`, and that rejection leaves
 the initial verdict unchanged. No other profile is refused for a cycle.
 
+### Stationary-survival exact
+
+FSL FR-741's required `stationary-survival/v1` route uses the versioned
+objective profile `filament.probability-objective/stationary-survival/v1`.
+This profile is admitted only for the fixed Even workload and the
+origin-event-position `always[0,n]` state predicate described by FSL FR-741.
+The top-level `ProbabilityCertificate` remains
+`{identity, objective, kind, values, ranking, policy, components, conditional}`;
+this profile adds no top-level member or alternate result envelope.
+
+For this profile, `objective` SHALL contain exactly `profile`,
+`optimization`, `horizon`, and `recurrence`. `profile` SHALL be the exact
+version string above, `optimization` SHALL be `workload`, and `horizon` SHALL
+be the original nonnegative integer `n`. `recurrence` SHALL contain exactly
+`survival`, `squares`, and `products`. `survival` SHALL be the reduced exact
+rational `9999999/10000000`. `squares` SHALL contain the exact
+successive squares of `survival` in increasing exponent order, starting at
+exponent 2 and ending at the greatest power of two not exceeding `n`.
+`products` SHALL contain the accumulator after each set bit of `n`, processed
+from the least significant bit upward; the accumulator starts at 1, uses
+`survival` for bit 0, and uses the square for exponent `2^i` at bit `i>0`.
+For `n=0`, both arrays are empty. No other algorithm, ordering, or omitted
+intermediate is admitted.
+
+`kind` SHALL be `exact`. `values` SHALL contain exactly one row: the complete
+FR-411 product key of the one initial state and the exact rational `survival^n`.
+`ranking`, `policy`, `components`, and `conditional` SHALL be absent. The
+checker SHALL reject a missing, duplicate, extra, reordered, or incompatible
+member as `malformed` at the owning member before checking arithmetic.
+
+The independent checker SHALL recompile and re-admit the original source and
+claim. It SHALL reconstruct the complete finite source partition and check
+initial inclusion, the fixed Even workload, the two equally weighted action
+distributions, their matching draw identities and normalized masses, the
+healthy and failed successors, and closure of the failed state. It SHALL
+rederive the event-position monitor and its terminal behavior, including the
+unit terminal stutter required by FSL FR-187. At `n=0` it checks only the root
+predicate; at `n=1` it additionally checks the two distributions and does not
+read an outgoing failed-state guard; at `n>=2` it also proves the failed-state
+closure. The failed state disables both actions without evaluating either
+postcondition, and the origin-event-position false-extension monitor remains
+rejecting after closure.
+
+The checker SHALL independently derive the recurrence base from the admitted
+source, verify each canonical square and accumulator product exactly, and
+require the final accumulator (or 1 at `n=0`) to equal the single `values`
+row. It SHALL check all source and arithmetic work under the original item
+owner's logical-visit, rational-width, cancellation, and peak-live-storage
+limits, preserving the first ordered denial. A supplied power or successful
+arithmetic check does not establish that the skipped product work fits those
+limits: the checker SHALL independently verify the profile's exact ordered
+operation and live-lease accounting before accepting it. It SHALL not build
+the time product, run the ordinary solver, retry at interval precision, or
+accept a provider's typed in-memory rows in place of independently parsed
+versioned certificate bytes.
+
+This exception is limited to the fixed Even recurrence. It does not certify a
+symbolic canonical decision, a general DTMC or MDP, a scheduler extremum, a
+mixed-sign reward objective, or a claim with a different workload, predicate,
+binding, draw identity, transition shape, or terminal rule. Unsupported forms
+retain their existing outcome. Omission of the explicit FR-741 route retains
+the existing expanded product and certificate behavior; this exception never
+changes the default or admits an expanded request as stationary-survival.
+
 ## Identity and comparison
 
 - **Identity kind** — *value*, compared componentwise.
 - **Key** — every member above.
 - **Absence** — a `lower` or `exact` certificate without `ranking` (except a
-  fair-minimum or expected-reward `lower`), a fair-minimum or expected-reward
-  `upper` without `ranking`, an `exact` certificate outside the three
-  Policy hints profiles and the Reachability exact profile under `minimum`,
+  fair-minimum or expected-reward `lower`, or the Stationary-survival exact
+  profile), a fair-minimum or expected-reward `upper` without `ranking`, an
+  `exact` certificate outside the three Policy hints profiles, the
+  Reachability exact profile and the Stationary-survival exact profile under `minimum`,
   `maximum`, `workload-minimum` or `workload-maximum` (including an
   `optimum` certificate's `post` part) without `policy` or without exactly
   one current action choice at each checked undecided state, a
-  Reachability exact profile document that carries `policy`, even an empty
-  one, or a `long-run` certificate without
+  Reachability exact or Stationary-survival exact profile document that
+  carries `policy`, even an empty one, or a `long-run` certificate without
   `components`, a `conditional` certificate without `conditional`, with a
   `mode` other than `ratio`, `optimum` and `vacuous`, with a `ratio` under
   an objective other than `workload`, without a part its mode requires
@@ -763,6 +830,7 @@ the initial verdict unchanged. No other profile is refused for a cycle.
 | FR-412-AC-46 | Over `SplitZero` (A not P, B P, D P; weight-0 actions A→{A: 1/2, B: 1/2}, B→A and a D self-loop; weight-1 actions B→D and D→A; zero-weight sub-components {A, B} with unweighted fraction 1/3 and {D} with 1), the `minimum` entry with weighted `value` 1, `zero_weight` `value` 1/3, bias (A 0, B 2/3, D 0) and witness policy (A: the branching action, B: to A) is accepted with component value 1/3, and `long_run_fraction holds(P) weighted by R >= 1/4` settles `proved`. `zero_weight` `value` 1/2 is rejected `inequality-fails` at a state of {A, B} for every bias. The `maximum` entry with `zero_weight` `value` 1, bias 0 at every zero-weight state and witness policy (D: self-loop) is accepted with component value 1. `>= 1/2` and `<= 3/4` settle `refuted`. | Test (TC-2115) |
 | FR-412-AC-47 | Over a component whose state S has only a weight-0 action leaving every zero-weight sub-component, and whose only zero-weight sub-component {Y} is entered only by an action of positive weight, the `zero_weight` bias and policy name Y alone and are accepted. A `zero_weight` bias row at S is rejected `malformed` at `{"member": "components"}`. Over a component with one zero-weight sub-component of unweighted fraction 1/2 and weighted optimum 1/3, a `maximum` weighted pair claiming `value` 9/10 with a policy that stays in weight-0 actions is rejected `inequality-fails` at the least state key of the component. | Test (TC-2115) |
 | FR-412-AC-48 | A reachable initial terminal state t satisfying P has only the implicit probability-one self-loop, with zero reward. Under both `minimum` and `maximum`, its long-run component with value 1, gain 0, bias t 0 and the single policy row (t: `["terminal-stutter"]`) is accepted. Under reward weighting its main entry is the same unweighted pair and has no `zero_weight`. Omitting t's row, using terminal stutter at a live state, or naming a transition identity at t is rejected `malformed` at `{"member": "policy"}`. The schema admits the exact terminal singleton choice and refuses the temporal terminal object, an empty or extended array, and a terminal action inside a randomized choice. Shape admission alone establishes neither terminal enabledness nor policy coverage nor the numerical value. | Test |
+| FR-412-AC-49 | For FSL FR-741's explicitly required fixed Even `stationary-survival/v1` route, the checker accepts the `filament.probability-objective/stationary-survival/v1` certificate for horizons 0, 1, 2, 10 and 1000 only when `objective` has the exact recurrence profile and canonical binary-power arrays, `values` has only the complete initial product key at exactly `(9999999/10000000)^n`, and the independently rebuilt source proves initial inclusion, matching two-action distributions, healthy/failed partition and the horizon-appropriate failed-state closure. It verifies the recurrence certificate and original owner accounting without building a time product, invoking the ordinary solver or retrying interval precision. A missing, duplicate, extra, reordered or altered objective/recurrence member, power step, value, or product key is rejected `malformed` at the owning member or `inequality-fails` at the initial key; an incompatible source or claim is unsupported under FR-741. The expanded `product/v1` behavior remains unchanged when the option is absent. | Test |
 
 ### Conditional timed ratio qualification
 
@@ -780,6 +848,8 @@ obligations; transport shape tests cannot discharge them.
   identity of the obligation.
 - [FR-331](FR-331-backend-provider-envelope.md) carries the certificate in
   the result.
+- [FSL FR-741](ix://agent-ix/filament-spec-language/FR-741) selects the
+  stationary-survival route whose certificate this profile defines.
 
 ## References
 
