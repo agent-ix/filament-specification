@@ -7,6 +7,27 @@
       "patch": [{"op": "replace", "path": "/results/0/certification", "value": "certified"}]
     },
     {
+      "base": "probabilistic-outcome",
+      "name": "value-bounds-certified-without-document-or-accepted-receipt",
+      "owner": "FR-331",
+      "patch": [{"op": "remove", "path": "/results/1/certificate"}]
+    },
+    {
+      "base": "ordinary-native-probability-outcome",
+      "name": "ordinary-exact-value-with-counterpart",
+      "owner": "FR-331",
+      "patch": [{
+        "op": "add",
+        "path": "/results/0/counterpart",
+        "value": {
+          "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+          "kind": "exact",
+          "objective": {"optimisation": "workload"},
+          "values": [{"state": "AQ", "value": {"denominator": "1", "numerator": "1"}}]
+        }
+      }]
+    },
+    {
       "base": "ordinary-native-probability-outcome",
       "name": "ordinary-value-bounds-with-counterpart",
       "owner": "FR-331",
@@ -23910,6 +23931,7 @@
           "kind": "probabilistic-satisfaction",
           "options": {"exact_probability_check": "expanded"},
           "probabilistic": {
+            "evidence": "exact",
             "certificate": {
               "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
               "kind": "lower",

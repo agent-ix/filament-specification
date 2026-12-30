@@ -1034,6 +1034,18 @@ fn tc_431_adverse_vectors_are_refused() {
             Ok(()),
             "{name}: authored patch applies"
         );
+        if name == "ordinary-exact-value-with-counterpart" {
+            assert!(
+                definition("ProbabilityCertificate")
+                    .is_valid(&document["results"][0]["counterpart"]),
+                "{name}: counterpart is otherwise a valid probability certificate"
+            );
+        }
+        if name == "value-bounds-certified-without-document-or-accepted-receipt" {
+            assert_eq!(document["results"][1]["basis"]["type"], "value-bounds");
+            assert_eq!(document["results"][1]["certification"], "certified");
+            assert!(document["results"][1].get("certificate_check").is_none());
+        }
         if name == "value-bounds-with-zone-certificate" {
             assert!(
                 definition("ZoneCertificate").is_valid(&document["results"][1]["certificate"]),
@@ -1078,12 +1090,10 @@ fn tc_431_probability_reader_bindings_are_request_aware() {
             let id = vector["id"].as_str().expect("reader vector id");
             assert!(ids.insert(id.to_owned()), "{id} is unique");
             assert_eq!(request_item["kind"], "probabilistic-satisfaction");
-            if let Some(evidence) = request_item["probabilistic"].get("evidence") {
-                assert_eq!(
-                    evidence, "exact",
-                    "{id}: supplied evidence selector is exact"
-                );
-            }
+            assert_eq!(
+                request_item["probabilistic"]["evidence"], "exact",
+                "{id}: evidence kind is present and exact"
+            );
             let options = &request_item["options"];
             let route = options
                 .get("exact_probability_route")
@@ -1139,6 +1149,14 @@ fn tc_431_probability_reader_bindings_are_request_aware() {
             assert_eq!(vector["expected"]["stage"], "reader", "{id}");
             let writes = options.get("exact_probability_evidence").is_some();
             let checks = options.get("exact_probability_check").is_some();
+            if id == "FR331-A8-check-only-value-bounds-without-output-documents" {
+                assert!(!writes, "{id}: evidence kind does not select output writing");
+                assert_eq!(options["exact_probability_check"], "expanded");
+                assert_eq!(
+                    request_item["probabilistic"]["certificate"]["kind"],
+                    "lower"
+                );
+            }
             let selectors_match = |candidate: &Value| {
                 candidate.get("certificate").is_some() == writes
                     && candidate.get("certificate_check").is_some() == checks
@@ -1263,6 +1281,9 @@ fn tc_431_probability_reader_bindings_are_request_aware() {
                     "{id}: admitted proof result matches selectors"
                 );
                 assert_eq!(result["basis"]["type"], expected_basis, "{id}");
+                if id == "FR331-A8-check-only-value-bounds-without-output-documents" {
+                    assert_eq!(result["basis"]["exploration"], "partial");
+                }
                 assert_eq!(
                     result.get("certificate").is_some(),
                     writes,
