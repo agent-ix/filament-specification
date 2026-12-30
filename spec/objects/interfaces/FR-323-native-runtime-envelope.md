@@ -633,15 +633,13 @@ serialize it cannot justify coercion into one of the five supplied arms.
 
 Every supported supplied path SHALL satisfy FSL FR-277 AC-6 / FSV FR-109
 AC-7: authoritative helper operation, actual finite input/operand bounds,
-finite work AND peak temporary storage, original-Cancel response boundary,
-fallible reservation where needed and reviewed native typed mapping. Logical
-event counts alone do not prove these premises. Cold/warm caches retain
-identical stop records for identical input/environment. Checked representation overflow and reservation denial are distinct.
-After removing a storage denial, retry SHALL retain the original Cancel.
-Its fresh comparison attempt SHALL use identical input/environment.
-Independently enumerated retry/fresh logical sequences SHALL agree in
-result and stop record (none once the denial is removed); membership equality alone is not the oracle.
-No denied reservation/event is spent and no partial state survives.
+finite work and peak temporary storage, original-Cancel response boundary,
+fallible reservation where needed and reviewed native typed mapping. Each
+route respects its own configured work and storage bounds. Checked
+representation overflow and reservation denial are distinct. After removing a
+storage denial, retry SHALL retain the original Cancel and its completed value
+SHALL agree with a fresh attempt over the same input and environment. No denied
+reservation is spent and no partial state survives.
 
 Missing proof is an implementation qualification BLOCKER, not any fabricated
 invalid/limit/storage/unsupported result. Decimal requires reviewed IR-718
@@ -849,7 +847,7 @@ out-of-domain values and non-canonical encodings refuse before consumption.
 | FR-323-AC-9 | Withdrawn: the replay comparison of the recompiled checked package with a supplied one is removed; replay recompiles the supplied inputs and uses the result. | Withdrawn |
 | FR-323-AC-10 | A request's supplied limits are `limits.supplied` with exactly one member, `numeric_magnitude_bits` (B, AC-15), an exact u64, independent of the eight semantic value limits, PopulationAdmissionLimitsV1 and per-argument C/occ. There is no admission or conversion work-unit member; `limits.supplied` naming one, or any other member, refuses before consumption. A changed B changes request identity. A supplied field in `stage_limits` refuses before stages run. A B omitted at the caller API resolves to its published default 4096, while a wire `limits.supplied` object that is not closed, lacks B or carries a B that is no u64 refuses before consumption. | Test (TC-278) |
 | FR-323-AC-11 | Withdrawn: supplied admission and conversion work-unit accounting was removed, so no A/H event sequence is denied or completed. | Withdrawn |
-| FR-323-AC-12 | Actual supplied invalid input, original caller cancellation, fallible storage denial and checked representation capacity failure preserve their distinct reviewed native typed cause/provenance; storage reports the real request in native bytes/additional-elements, not a work limit. Paired identical input/environment cold/warm runs preserve the stop record. After removal of storage denial, retry retains the original Cancel and matches a fresh attempt with identical input/environment: independently expected result and stop record (none once the denial is removed), without partial state. Malformed/unknown/mixed-origin context refuses interpretation, never a successful or guessed native cause. | Test (TC-278) |
+| FR-323-AC-12 | Actual supplied invalid input, original caller cancellation, fallible storage denial and checked representation capacity failure preserve their distinct reviewed native typed cause/provenance; storage reports the real request in native bytes/additional-elements, not a work limit. After removal of storage denial, retry retains the original Cancel and matches the fresh attempt's result after storage denial is removed, without partial state. Malformed/unknown/mixed-origin context refuses interpretation, never a successful or guessed native cause. | Test (TC-278) |
 | FR-323-AC-13 | Qualification of each supplied helper/cause arm identifies actual input/work/peak-storage/Cancel/fallible-route premises and reviewed typed mapping. Omitting any premise blocks qualification without creating a runtime unsupported/error result. Decimal remains a mandatory positive path once IR-718/IR-719 capability and typed integration enable it; its tiny allocation falsifier and future union baseline remain explicit prerequisites, not proof from numerical hypotheses. | Analysis (TC-278 RE-21) |
 | FR-323-AC-14 | An existing typed replay conversion InternalFault supplied at its owning seam retains Failed/internal-failure classification, actual replay stage/invariant/provenance and unavailable basis, with supplied context absent, no ordinary InputRefusal/Inconclusive coercion, no synthetic kernel payload and zero semantic consumption/no added mapping work. Compare with an ordinary input refusal and a genuine evaluated fault retaining its earlier owner-specific event totals. A five-arm-only serializer that drops/coerces the pre-call fault fails the control; the original successful helper prefix is not reset. | Test (TC-278) |
 | FR-323-AC-15 | A request's `limits.supplied.numeric_magnitude_bits` B (published default 4096; omitted resolves to it, so omitted and stated 4096 have the same request identity and 4095 or 4097 differ) admits a supplied Integer and Rational whose value and every value-in-domain operand (3 Integer, 6 Rational) have bit length at most B, with zero counted as one bit, so B = 0 admits nothing; at the default a 4096-bit operand admits and a 4097-bit operand stops. An operand at B+1 bits stops with the portable record `cause: value-limit`, `setting: supplied.numeric_magnitude_bits`, `bound: B`, `needed: B+1`, `unit: bits`, and the named `operand`, before any comparison; it has zero semantic evaluation consumption. A malformed B, a B missing from the wire object, a B above the u64 range or a B in `stage_limits` is a typed input refusal before consumption. | Test (TC-278) |

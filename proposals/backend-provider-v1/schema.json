@@ -802,6 +802,7 @@
       "type": "object",
       "properties": {
         "evidence": {"type": "string"},
+        "certificate": {"description": "FR-331/FR-412: optional supplied exact certificate consumed only by an explicitly selected exact_probability_check; never an emitted outcome certificate.", "$ref": "#/$defs/ProbabilityCertificate"},
         "method": {"$ref": "#/$defs/StatisticalMethod"},
         "seed": {"$ref": "#/$defs/Decimal"},
         "max_witnesses": {"$ref": "#/$defs/Count"},
@@ -1435,6 +1436,22 @@
         {"description": "FR-418: the stated non_zeno differs from the one the checker recomputes, or is absent where required or present where not.", "properties": {"type": {"const": "certificate-rejected"}, "rule": {"const": "non-zeno-mismatch"}, "at": {"type": "object", "required": ["member"], "properties": {"member": {"const": "non_zeno"}}, "additionalProperties": false}}, "additionalProperties": false},
         {"description": "FR-652, FSL FR-751: a rejected hybrid proof certificate, at the RFC 6901 pointer into it; work-limit settles incomplete and a validated-witness rejection is never a result cause.", "properties": {"type": {"const": "certificate-rejected"}, "rule": {"enum": ["box-shape", "a", "b", "c", "d", "initial", "picard", "successor", "jump", "coverage", "claim"]}, "at": {"type": "string", "pattern": "^/certificate(/([^~/]|~[01])*)*$"}}, "additionalProperties": false}
       ]
+    },
+    "CertificateCheck": {
+      "description": "FR-331, FR-412: result of an explicitly selected probability-certificate check. The input certificate is supplied on the request; this record does not emit it.",
+      "type": "object",
+      "required": ["identity", "checker", "result"],
+      "properties": {
+        "identity": {"$ref": "#/$defs/CertificateIdentity"},
+        "checker": {"enum": ["expanded", "stationary-survival/v1"]},
+        "result": {"enum": ["accepted", "rejected"]},
+        "rejection": {"$ref": "#/$defs/CertificateRejected"}
+      },
+      "allOf": [
+        {"if": {"properties": {"result": {"const": "accepted"}}, "required": ["result"]}, "then": {"properties": {"rejection": false}}},
+        {"if": {"properties": {"result": {"const": "rejected"}}, "required": ["result"]}, "then": {"required": ["rejection"]}}
+      ],
+      "additionalProperties": false
     },
     "InconclusiveCause": {
       "description": "Closed inconclusive causes: FR-331 table (refuted-ignoring-constraints included), FR-174 and FR-175 protocol-analysis causes, FR-363, FR-385, FR-399, FR-401, FR-379, FR-380, FR-468, FR-428, FR-439, AD-016 (kani_vacuous_proof), FSL FR-1052 (proof-not-certified).",
@@ -2091,6 +2108,7 @@
         "cause": {"type": "object", "required": ["type"]},
         "diagnostic": {"$ref": "#/$defs/DiagnosticCause"},
         "certificate": {"oneOf": [{"$ref": "#/$defs/ProbabilityCertificate"}, {"$ref": "#/$defs/ZoneCertificate"}, {"$ref": "#/$defs/HybridCertificate"}]},
+        "certificate_check": {"description": "FR-331/FR-412: accepted or typed rejection for a supplied certificate selected by exact_probability_check; independent of emitted certificate.", "$ref": "#/$defs/CertificateCheck"},
         "counterpart": {"description": "FR-411, FR-412: the other side's certificate of a value-bounds proof, checked by its own conditions and no threshold; certificate is the claim side's.", "$ref": "#/$defs/ProbabilityCertificate"},
         "evidence": {"description": "FR-419 recomputable closed-form evidence (its owner's shape) under basis closed-form, or the FR-393 witness arm under cause well-definedness-unchecked, or on a proved witnessed result the FR-393 ItemEvidence array of a single-existential hyper item or the single FR-391 witness arm of any other witnessed result; absent otherwise."},
         "task_search": {"description": "FR-331/FR-419: replayable stopped-search frontier; permitted only on an incomplete task-automaton result and never proof evidence.", "$ref": "#/$defs/TaskSearchEvidence"},
@@ -2124,8 +2142,39 @@
         {"description": "FR-331, FR-349: cross_check belongs to an SMT proof (basis bounded-complete or inductive), never to a trusted plugin proof.", "if": {"required": ["certification"], "properties": {"certification": {"const": "trusted"}}}, "then": {"properties": {"cross_check": false}}},
         {"if": {"required": ["basis"], "properties": {"basis": {"properties": {"type": {"not": {"enum": ["bounded-complete", "inductive"]}}}, "required": ["type"]}}}, "then": {"properties": {"cross_check": false}}},
         {"description": "FR-349: a disagreeing cross-check over an uncertified proof settles inconclusive, so an uncertified proof carries verdict proved only.", "if": {"required": ["certification"], "properties": {"certification": {"const": "uncertified"}}}, "then": {"properties": {"cross_check": {"properties": {"verdict": {"const": "proved"}}}}}},
-        {"description": "FR-331: the ordinary EN-5 result keeps its exact basis without independent evidence. The reader verifies the admitted native route and its checking policy.", "if": {"required": ["basis"], "properties": {"basis": {"properties": {"type": {"enum": ["exact-value", "value-bounds"]}}}}}, "then": {"oneOf": [{"properties": {"certification": {"const": "certified"}, "certificate": {"$ref": "#/$defs/ProbabilityCertificate"}}, "required": ["certification", "certificate"]}, {"properties": {"backend": {"const": "en-5"}, "kind": {"const": "probabilistic-satisfaction"}, "certification": {"const": "uncertified"}, "certificate": false, "counterpart": false}, "required": ["certification"]}]}},
-        {"description": "FR-411, FR-412: a certified value-bounds proof carries the other side's certificate except for a lower proof on a partial product.", "if": {"required": ["basis", "certification"], "properties": {"certification": {"const": "certified"}, "basis": {"required": ["type"], "properties": {"type": {"const": "value-bounds"}}}}}, "then": {"if": {"properties": {"basis": {"required": ["exploration"]}}}, "then": {"properties": {"certificate": {"required": ["kind"], "properties": {"kind": {"const": "lower"}}}, "counterpart": false}}, "else": {"required": ["counterpart"]}}, "else": {"properties": {"counterpart": false}}},
+        {"description": "FR-331/FR-412: exact-value emitted certificates use the FR-412 shape; supplied checker input is separately bound by the request and certificate_check.", "if": {"properties": {"basis": {"properties": {"type": {"const": "exact-value"}}}}, "required": ["basis"]}, "then": {"properties": {"certificate": {"$ref": "#/$defs/ProbabilityCertificate"}, "certificate_check": {"$ref": "#/$defs/CertificateCheck"}}}},
+        {"description": "FR-331/FR-412: a selected accepted exact-value check certifies independently of whether the supplied certificate is emitted.", "if": {"properties": {"basis": {"properties": {"type": {"const": "exact-value"}}}, "certificate_check": {"properties": {"result": {"const": "accepted"}}}}, "required": ["basis", "certificate_check"]}, "then": {"required": ["certification"], "properties": {"certification": {"const": "certified"}}}},
+        {"description": "FR-331/FR-412: a rejected selected probability-certificate check settles inconclusive, not a proved uncertified result.", "if": {"required": ["certificate_check"], "properties": {"certificate_check": {"required": ["result"], "properties": {"result": {"const": "rejected"}}}}}, "then": {"required": ["kind", "result", "cause"], "properties": {"kind": {"const": "probabilistic-satisfaction"}, "result": {"const": "inconclusive"}, "cause": {"required": ["type"], "properties": {"type": {"const": "certificate-rejected"}}}, "certification": false}}},
+        {"description": "FR-331/FR-412: certified exact-value results require an accepted selected-check receipt.", "if": {"required": ["basis", "certification"], "properties": {"basis": {"properties": {"type": {"const": "exact-value"}}}, "certification": {"const": "certified"}}}, "then": {"required": ["certificate_check"], "properties": {"certificate_check": {"properties": {"result": {"const": "accepted"}}}}}},
+        {
+          "description": "FR-331/FR-412: accepted certificate checks belong to exact probabilistic outcomes, including a computed refutation, never operation contracts.",
+          "if": {"required": ["certificate_check"], "properties": {"certificate_check": {"properties": {"result": {"const": "accepted"}}}}},
+          "then": {"required": ["kind"], "properties": {"kind": {"const": "probabilistic-satisfaction"}}, "anyOf": [{"required": ["basis"], "properties": {"basis": {"required": ["type"], "properties": {"type": {"enum": ["exact-value", "value-bounds"]}}}}}, {"required": ["result", "computed"], "properties": {"result": {"const": "refuted"}, "computed": {"required": ["verdict"], "properties": {"verdict": {"const": "refuted"}}}}}]}
+        },
+        {
+          "description": "FR-331/FR-412: a rejected selected probability-certificate check is an inconclusive certificate-rejected result, never an operation-contract receipt.",
+          "if": {"required": ["certificate_check"], "properties": {"certificate_check": {"properties": {"result": {"const": "rejected"}}}}},
+          "then": {"required": ["kind", "result", "cause"], "properties": {"kind": {"const": "probabilistic-satisfaction"}, "result": {"const": "inconclusive"}, "cause": {"properties": {"type": {"const": "certificate-rejected"}}, "required": ["type"]}}}
+        },
+        {
+          "description": "FR-331/FR-412: a present value-bounds certificate is always a ProbabilityCertificate; a complete interval requires its lower/upper pair, and a partial interval permits only its lower document. The result may omit output documents independently of checking.",
+          "if": {"required": ["basis"], "properties": {"basis": {"required": ["type"], "properties": {"type": {"const": "value-bounds"}}}}},
+          "then": {
+            "if": {"required": ["certificate"]},
+            "then": {
+              "properties": {"certificate": {"$ref": "#/$defs/ProbabilityCertificate"}},
+              "allOf": [
+                {"if": {"properties": {"basis": {"required": ["exploration"]}}}, "then": {"properties": {"certificate": {"required": ["kind"], "properties": {"kind": {"const": "lower"}}}, "counterpart": false}}},
+                {"if": {"properties": {"basis": {"not": {"required": ["exploration"]}}}}, "then": {"required": ["counterpart"], "properties": {"certificate": {"properties": {"kind": {"enum": ["lower", "upper"]}}}, "counterpart": {"$ref": "#/$defs/ProbabilityCertificate"}}, "allOf": [{"if": {"properties": {"certificate": {"properties": {"kind": {"const": "lower"}}}}}, "then": {"properties": {"counterpart": {"properties": {"kind": {"const": "upper"}}}}}}, {"if": {"properties": {"certificate": {"properties": {"kind": {"const": "upper"}}}}}, "then": {"properties": {"counterpart": {"properties": {"kind": {"const": "lower"}}}}}}]}}
+              ]
+            },
+            "else": {"properties": {"counterpart": false}}
+          }
+        },
+        {"description": "FR-331/FR-412: an accepted selected value-bounds check can certify a partial lower interval without output documents; a complete certified interval requires its emitted lower/upper pair until request-side pair checking is specified.", "if": {"required": ["basis", "certificate_check"], "properties": {"basis": {"required": ["type"], "properties": {"type": {"const": "value-bounds"}}}, "certificate_check": {"required": ["result"], "properties": {"result": {"const": "accepted"}}}}}, "then": {"required": ["result", "certification"], "properties": {"result": {"const": "proved"}, "certification": {"const": "certified"}}}},
+        {"description": "FR-331/FR-412: a partial lower interval cannot carry an upper counterpart.", "if": {"required": ["basis", "counterpart"], "properties": {"basis": {"required": ["type", "exploration"], "properties": {"type": {"const": "value-bounds"}, "exploration": {"const": "partial"}}}}}, "then": {"properties": {"counterpart": false}}},
+        {"description": "FR-331/FR-412: a certified partial value-bounds result has either its lower certificate or an accepted interval receipt; a complete certified interval carries its typed lower/upper pair until request-side pair checking is specified.", "if": {"required": ["basis", "certification"], "properties": {"basis": {"required": ["type"], "properties": {"type": {"const": "value-bounds"}}}, "certification": {"const": "certified"}}}, "then": {"if": {"properties": {"basis": {"required": ["exploration"]}}}, "then": {"anyOf": [{"required": ["certificate"]}, {"required": ["certificate_check"], "properties": {"certificate_check": {"required": ["result"], "properties": {"result": {"const": "accepted"}}}}}]}, "else": {"required": ["certificate", "counterpart"]}}},
+        {"description": "FR-331/FR-412: counterpart is reserved for the second certificate of a value-bounds basis.", "if": {"required": ["counterpart"], "not": {"required": ["basis"], "properties": {"basis": {"required": ["type"], "properties": {"type": {"const": "value-bounds"}}}}}}, "then": {"properties": {"counterpart": false}}},
         {"if": {"properties": {"basis": {"properties": {"type": {"const": "zone-certified"}}}}, "required": ["basis"]}, "then": {"required": ["certificate"], "properties": {"certificate": {"$ref": "#/$defs/ZoneCertificate"}}}},
         {"if": {"properties": {"basis": {"properties": {"type": {"const": "closed-form"}}}}, "required": ["basis"]}, "then": {"required": ["evidence"]}},
         {"description": "FR-331: exhaustive is value-free; only a probabilistic result may carry an FR-412 conditional/vacuous certificate, independently checked for unreachable activation. Numerical or strategy payload and evidence remain absent.", "if": {"properties": {"basis": {"properties": {"type": {"const": "exhaustive"}}}}, "required": ["basis"]}, "then": {"dependentSchemas": {"certificate": {"properties": {"kind": {"const": "probabilistic-satisfaction"}}}}, "properties": {"certificate": {"allOf": [{"$ref": "#/$defs/ProbabilityCertificate"}, {"required": ["kind", "conditional"], "properties": {"kind": {"const": "conditional"}, "values": {"maxItems": 0}, "ranking": false, "policy": false, "components": false, "conditional": {"required": ["mode"], "properties": {"mode": {"const": "vacuous"}}}}}]}, "evidence": false}}},
@@ -2148,7 +2197,7 @@
         {"if": {"properties": {"result": {"const": "tested"}}}, "then": {"properties": {"cause": false, "diagnostic": false, "verdict": false, "counterexample": false, "evidence": false}}},
         {"if": {"properties": {"result": {"const": "measured"}}}, "then": {"required": ["verdict"], "properties": {"cause": false, "diagnostic": false, "counterexample": false, "evidence": false}}, "else": {"properties": {"verdict": false}}},
         {"if": {"properties": {"result": {"const": "inconclusive"}}}, "then": {"required": ["cause"], "properties": {"cause": {"$ref": "#/$defs/InconclusiveCause"}, "diagnostic": false, "counterexample": false}}},
-        {"if": {"required": ["result", "cause"], "properties": {"result": {"const": "inconclusive"}, "cause": {"properties": {"type": {"const": "well-definedness-unchecked"}}, "required": ["type"]}}}, "then": {"required": ["evidence"], "properties": {"evidence": {"allOf": [{"$ref": "#/$defs/GraphEvidence"}, {"properties": {"arm": {"const": "witness"}}, "required": ["arm"]}]}}}, "else": {"if": {"properties": {"result": {"const": "inconclusive"}}, "required": ["result"]}, "then": {"properties": {"evidence": false}}}},
+        {"if": {"required": ["result", "cause"], "properties": {"result": {"const": "inconclusive"}, "cause": {"properties": {"type": {"const": "well-definedness-unchecked"}}, "required": ["type"]}}}, "then": {"properties": {"evidence": {"allOf": [{"$ref": "#/$defs/GraphEvidence"}, {"properties": {"arm": {"const": "witness"}}, "required": ["arm"]}]}}}, "else": {"if": {"properties": {"result": {"const": "inconclusive"}}, "required": ["result"]}, "then": {"properties": {"evidence": false}}}},
         {"description": "FR-331, FR-174: a local-projection item's inconclusive cause is bound-reached or replay-disagreed.", "if": {"required": ["kind", "result"], "properties": {"kind": {"const": "local-projection"}, "result": {"const": "inconclusive"}}}, "then": {"properties": {"cause": {"properties": {"type": {"enum": ["bound-reached", "replay-disagreed"]}}}}}},
         {"description": "FR-331, FR-175: a realizability item's inconclusive cause is bound-reached or one of the six protocol-analysis causes.", "if": {"required": ["kind", "result"], "properties": {"kind": {"const": "realizability"}, "result": {"const": "inconclusive"}}}, "then": {"properties": {"cause": {"properties": {"type": {"enum": ["bound-reached", "premise-not-stated", "replay-disagreed", "unforced-refutation", "strategy-replay-failed", "cut-count", "undecided-evaluation"]}}}}}},
         {"description": "FR-331: replay-disagreed belongs to a local-projection or realizability entry only.", "if": {"required": ["cause"], "properties": {"cause": {"properties": {"type": {"const": "replay-disagreed"}}, "required": ["type"]}}}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["local-projection", "realizability"]}}}},

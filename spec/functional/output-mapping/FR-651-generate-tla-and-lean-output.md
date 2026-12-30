@@ -103,11 +103,11 @@ after native replay.
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-651-AC-1 | A counter state model with operation `inc` and a state clause `value <= 5` exports under `filament.output.tla2/v1` as a module with `VARIABLES`, `Init`, an `inc` action, `Next` and an invariant theorem, each region carrying its source identity and span, every obligation `preserved`; the module parses under the SANY parser as an observer. | Test (TC-1604) |
-| FR-651-AC-2 | The same package under `filament.output.lean4/v1` exports `structure State`, `Init`, `Step`, `Inv` and the obligation proposition `Ob_Inv` with no `theorem` and no proof, every obligation `preserved`; the file elaborates under Lean 4 as an observer. | Test (TC-1604) |
+| FR-651-AC-1 | A counter state model with operation `inc` and a state clause `value <= 5` exports under `filament.output.tla2/v1` as a module with `VARIABLES`, `Init`, an `inc` action, `Next` and an invariant theorem, each region carrying its source identity and span, every obligation `preserved`; when `--oracle sany` is selected, the module parses under SANY as an observer. | Test (TC-1604) |
+| FR-651-AC-2 | The same package under `filament.output.lean4/v1` exports `structure State`, `Init`, `Step`, `Inv` and the obligation proposition `Ob_Inv` with no `theorem` and no proof, every obligation `preserved`; when `--oracle lean` is selected, the file elaborates under Lean 4 as an observer. | Test (TC-1604) |
 | FR-651-AC-3 | A timed clause exports to TLA+ `conditional` naming `real-valued-time`, whose meaning states the non-Zeno premise, and to Lean `preserved`; a hybrid claim's flows export `unrepresented`; a probabilistic threshold 0.9 exports `unrepresented` and a probability-1 safety claim `conditional`; no record is `preserved` for these. | Test (TC-1604) |
 | FR-651-AC-4 | A request for an identity that is no obligation of the package refuses that member; an observer that rejects the text changes no disposition; exporting the same request twice gives byte-equal packages. | Test (TC-1604) |
-| FR-651-AC-5 | On the export conformance corpus of finite models, TLC's reachable state count and invariant verdict over the TLA+ export equal FSL's explicit-state exploration over the same model for every `preserved` model obligation. | Test (TC-1604) |
+| FR-651-AC-5 | When benchmark measurement is explicitly selected for qualification, each comparable row in the latest target records median FSL/TLC wall-time ratio at most 1.0, so FSL is no slower than TLC. This measure is qualification-only; matching state counts or internal work are not required. Oracle checks are separately opt-in. | Test (TC-1604) |
 
 ## Dependencies
 

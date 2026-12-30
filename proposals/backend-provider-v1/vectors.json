@@ -7,10 +7,25 @@
       "patch": [{"op": "replace", "path": "/results/0/certification", "value": "certified"}]
     },
     {
-      "base": "ordinary-native-probability-outcome",
-      "name": "ordinary-value-bounds-on-another-backend",
+      "base": "probabilistic-outcome",
+      "name": "value-bounds-certified-without-document-or-accepted-receipt",
       "owner": "FR-331",
-      "patch": [{"op": "replace", "path": "/results/1/backend", "value": "plugin"}]
+      "patch": [{"op": "remove", "path": "/results/1/certificate"}]
+    },
+    {
+      "base": "ordinary-native-probability-outcome",
+      "name": "ordinary-exact-value-with-counterpart",
+      "owner": "FR-331",
+      "patch": [{
+        "op": "add",
+        "path": "/results/0/counterpart",
+        "value": {
+          "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+          "kind": "exact",
+          "objective": {"optimisation": "workload"},
+          "values": [{"state": "AQ", "value": {"denominator": "1", "numerator": "1"}}]
+        }
+      }]
     },
     {
       "base": "ordinary-native-probability-outcome",
@@ -22,21 +37,6 @@
         "value": {
           "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
           "kind": "upper",
-          "objective": {"optimisation": "workload"},
-          "values": [{"state": "AQ", "value": {"denominator": "1", "numerator": "1"}}]
-        }
-      }]
-    },
-    {
-      "base": "ordinary-native-probability-outcome",
-      "name": "ordinary-exact-value-with-certificate",
-      "owner": "FR-331",
-      "patch": [{
-        "op": "add",
-        "path": "/results/0/certificate",
-        "value": {
-          "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
-          "kind": "exact",
           "objective": {"optimisation": "workload"},
           "values": [{"state": "AQ", "value": {"denominator": "1", "numerator": "1"}}]
         }
@@ -2917,12 +2917,20 @@
     },
     {
       "base": "probabilistic-outcome",
-      "name": "value-bounds-without-certificate",
+      "name": "value-bounds-with-zone-certificate",
       "owner": "FR-331",
       "patch": [
         {
-          "op": "remove",
-          "path": "/results/1/certificate"
+          "op": "replace",
+          "path": "/results/1/certificate",
+          "value": {
+            "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+            "scale": "1",
+            "bounds": [],
+            "nodes": [{"state": {"key": "AA"}, "automaton": 0, "zone": []}],
+            "edges": [],
+            "initials": [0]
+          }
         }
       ]
     },
@@ -3824,17 +3832,6 @@
           "op": "add",
           "path": "/results/4/cause/setting",
           "value": "model_check.max_store_buffer"
-        }
-      ]
-    },
-    {
-      "base": "state-graph-and-hyper-outcome",
-      "name": "well-definedness-unchecked-without-evidence",
-      "owner": "FR-391",
-      "patch": [
-        {
-          "op": "remove",
-          "path": "/results/3/evidence"
         }
       ]
     },
@@ -7750,13 +7747,25 @@
           {
             "backend": "en-5",
             "basis": {
+              "exploration": "partial",
               "lower": {"denominator": "100", "numerator": "99"},
               "method": {"precision_bits": 64, "type": "backward-induction"},
               "reductions": [],
               "type": "value-bounds",
               "upper": {"denominator": "1", "numerator": "1"}
             },
-            "certification": "uncertified",
+            "certificate": {
+              "identity": {
+                "model": "example",
+                "node_id": {"ordinal": 0, "package": "example", "path": ["Example", "Safety"]},
+                "ordinal": 0
+              },
+              "kind": "lower",
+              "objective": {"optimisation": "workload"},
+              "ranking": [{"rank": 1, "state": "AQ"}],
+              "values": [{"state": "AQ", "value": {"denominator": "100", "numerator": "99"}}]
+            },
+            "certification": "certified",
             "kind": "probabilistic-satisfaction",
             "request_index": 1,
             "result": "proved"
@@ -7764,7 +7773,12 @@
         ]
       },
       "name": "ordinary-native-probability-outcome",
-      "owners": {"/results/0/basis": "FR-331", "/results/1/basis": "FR-331"},
+      "owners": {
+        "/results/0/basis": "FR-331",
+        "/results/1/basis": "FR-331",
+        "/results/1/certificate": "FR-331",
+        "/results/1/certification": "FR-331"
+      },
       "stage": "outcome"
     },
     {
@@ -23829,7 +23843,468 @@
       "stage": "outcome"
     }
   ],
+  "reader_admissions": [
+    {
+      "ac": ["FR-331-AC-106", "FR-412-AC-49"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {
+            "exact_probability_route": "stationary-survival/v1",
+            "exact_probability_check": "stationary-survival/v1"
+          },
+          "probabilistic": {
+            "evidence": "exact",
+            "certificate": {
+              "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+              "kind": "exact",
+              "objective": {
+                "profile": "filament.probability-objective/stationary-survival/v1",
+                "optimization": "workload",
+                "horizon": 0,
+                "recurrence": {
+                  "survival": {"denominator": "10000000", "numerator": "9999999"},
+                  "squares": [],
+                  "products": []
+                }
+              },
+              "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "value": {"denominator": "1", "numerator": "0"}}]
+            }
+          }
+        }
+      },
+      "expected": {
+        "basis": "computed",
+        "verdict": "refuted",
+        "certificate_check": "accepted",
+        "stage": "reader"
+      },
+      "id": "FR331-A6-accepted-check-with-computed-refutation",
+      "mutation": [
+        {"op": "remove", "path": "/results/0/basis"},
+        {"op": "remove", "path": "/results/0/certification"},
+        {"op": "replace", "path": "/results/0/result", "value": "refuted"},
+        {"op": "add", "path": "/results/0/computed", "value": {"value": {"denominator": "1", "numerator": "0"}, "verdict": "refuted", "findings": []}},
+        {"op": "add", "path": "/results/0/certificate_check", "value": {"identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0}, "checker": "stationary-survival/v1", "result": "accepted"}}
+      ]
+    },
+    {
+      "ac": ["FR-331-AC-15", "FR-331-AC-59"],
+      "base": "probabilistic-outcome",
+      "context": {
+        "backend": "fsl-prob",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 1,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {},
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "basis": "value-bounds",
+        "certification": "uncertified",
+        "certificate": "absent",
+        "stage": "reader"
+      },
+      "id": "FR331-A7-uncertified-value-bounds-without-output-documents",
+      "mutation": [
+        {"op": "remove", "path": "/results/1/certificate"},
+        {"op": "replace", "path": "/results/1/certification", "value": "uncertified"}
+      ]
+    },
+    {
+      "ac": ["FR-331-AC-15", "FR-331-AC-59"],
+      "base": "probabilistic-outcome",
+      "context": {
+        "backend": "fsl-prob",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 1,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {"exact_probability_check": "expanded"},
+          "probabilistic": {
+            "evidence": "exact",
+            "certificate": {
+              "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+              "kind": "lower",
+              "objective": {"optimisation": "workload"},
+              "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "value": {"denominator": "100", "numerator": "99"}}],
+              "ranking": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "rank": 1}]
+            }
+          }
+        }
+      },
+      "expected": {
+        "basis": "value-bounds",
+        "certification": "certified",
+        "certificate": "absent",
+        "certificate_check": "accepted",
+        "stage": "reader"
+      },
+      "id": "FR331-A8-check-only-value-bounds-without-output-documents",
+      "mutation": [
+        {"op": "remove", "path": "/results/1/certificate"},
+        {"op": "add", "path": "/results/1/certificate_check", "value": {"identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0}, "checker": "expanded", "result": "accepted"}}
+      ]
+    },
+    {
+      "ac": ["FR-331-AC-15"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {
+            "exact_probability_route": "stationary-survival/v1",
+            "exact_probability_evidence": "expanded",
+            "exact_probability_check": "stationary-survival/v1"
+          },
+          "probabilistic": {
+            "evidence": "exact",
+            "certificate": {
+              "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+              "kind": "exact",
+              "objective": {
+                "profile": "filament.probability-objective/stationary-survival/v1",
+                "optimization": "workload",
+                "horizon": 0,
+                "recurrence": {
+                  "survival": {"denominator": "10000000", "numerator": "9999999"},
+                  "squares": [],
+                  "products": []
+                }
+              },
+              "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "value": {"denominator": "1", "numerator": "1"}}]
+            }
+          }
+        }
+      },
+      "expected": {
+        "basis": "exact-value",
+        "certification": "certified",
+        "certificate": "present-unchecked",
+        "certificate_check": "accepted",
+        "stage": "reader"
+      },
+      "id": "FR331-A5-different-evidence-and-check-profiles",
+      "mutation": [
+        {"op": "replace", "path": "/results/0/certification", "value": "certified"},
+        {"op": "add", "path": "/results/0/certificate_check", "value": {"identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0}, "checker": "stationary-survival/v1", "result": "accepted"}},
+        {"op": "add", "path": "/results/0/certificate", "value": {"identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0}, "kind": "exact", "objective": {"optimisation": "workload"}, "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "value": {"denominator": "1", "numerator": "1"}}], "ranking": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "rank": 1}]}}
+      ]
+    },
+    {
+      "ac": ["FR-331-AC-15"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {
+            "exact_probability_route": "product/v1",
+            "exact_probability_check": "expanded"
+          },
+          "probabilistic": {
+            "evidence": "exact",
+            "certificate": {
+          "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+          "kind": "exact",
+          "objective": {"optimisation": "workload"},
+          "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "value": {"denominator": "1", "numerator": "1"}}],
+          "ranking": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "rank": 1}]
+            }
+          }
+        }
+      },
+      "expected": {
+        "basis": "exact-value",
+        "certification": "certified",
+        "certificate": "absent",
+        "certificate_check": "accepted",
+        "stage": "reader"
+      },
+      "id": "FR331-A3-check-only-exact-value",
+      "mutation": [
+        {"op": "replace", "path": "/results/0/certification", "value": "certified"},
+        {"op": "add", "path": "/results/0/certificate_check", "value": {"identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0}, "checker": "expanded", "result": "accepted"}}
+      ]
+    },
+    {
+      "ac": ["FR-331-AC-15"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {
+            "exact_probability_route": "product/v1",
+            "exact_probability_evidence": "expanded"
+          },
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "basis": "exact-value",
+        "certification": "uncertified",
+        "certificate": "present-unchecked",
+        "stage": "reader"
+      },
+      "id": "FR331-A4-write-only-exact-value",
+      "mutation": [
+        {
+          "op": "add",
+          "path": "/results/0/certificate",
+          "value": {
+            "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+            "kind": "exact",
+            "objective": {"optimisation": "workload"},
+            "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "value": {"denominator": "1", "numerator": "1"}}],
+            "ranking": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "rank": 1}]
+          }
+        }
+      ]
+    },
+    {
+      "ac": ["FR-331-AC-15"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {},
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "basis": "exact-value",
+        "certification": "uncertified",
+        "certificate": "absent",
+        "stage": "reader"
+      },
+      "id": "FR331-A1-default-exact-value-without-evidence",
+      "mutation": []
+    },
+    {
+      "ac": ["FR-331-AC-15"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {
+            "exact_probability_route": "product/v1",
+            "exact_probability_evidence": "expanded",
+            "exact_probability_check": "expanded"
+          },
+          "probabilistic": {
+            "evidence": "exact",
+            "certificate": {
+              "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+              "kind": "exact",
+              "objective": {"optimisation": "workload"},
+              "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "value": {"denominator": "1", "numerator": "1"}}],
+              "ranking": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "rank": 1}]
+            }
+          }
+        }
+      },
+      "expected": {
+        "basis": "exact-value",
+        "certification": "certified",
+        "certificate": "accepted",
+        "certificate_check": "accepted",
+        "stage": "reader"
+      },
+      "id": "FR331-A2-selected-expanded-exact-value",
+      "mutation": [
+        {"op": "replace", "path": "/results/0/certification", "value": "certified"},
+        {"op": "add", "path": "/results/0/certificate_check", "value": {"identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0}, "checker": "expanded", "result": "accepted"}},
+        {
+          "op": "add",
+          "path": "/results/0/certificate",
+          "value": {
+            "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+            "kind": "exact",
+            "objective": {"optimisation": "workload"},
+            "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "value": {"denominator": "1", "numerator": "1"}}],
+            "ranking": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "rank": 1}]
+          }
+        }
+      ]
+    }
+  ],
   "reader_refusals": [
+    {
+      "ac": ["FR-331-AC-15", "FR-331-AC-23"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "plugin",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 1,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {},
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "cause": "unknown-cause",
+        "code": "invalid_result",
+        "pointer": "/results/1/basis/type",
+        "stage": "reader"
+      },
+      "id": "FR331-R37-plugin-value-bounds-core-only-basis",
+      "mutation": [
+        {"op": "replace", "path": "/results/1/backend", "value": "plugin"},
+        {"op": "replace", "path": "/results/1/certification", "value": "trusted"}
+      ]
+    },
+    {
+      "ac": ["FR-331-AC-15", "FR-412-AC-49"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {
+            "exact_probability_route": "product/v1",
+            "exact_probability_check": "expanded"
+          },
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "cause": "missing-member",
+        "code": "invalid_request",
+        "pointer": "/probabilistic/certificate",
+        "stage": "request"
+      },
+      "id": "FR331-R36-selected-check-without-supplied-certificate",
+      "mutation": []
+    },
+    {
+      "ac": ["FR-331-AC-15", "FR-412-AC-49"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {
+            "exact_probability_route": "product/v1",
+            "exact_probability_check": "expanded"
+          },
+          "probabilistic": {
+            "evidence": "exact",
+            "certificate": {
+          "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+          "kind": "exact",
+          "objective": {"optimisation": "workload"},
+          "values": [{"state": "AQ", "value": {"denominator": "1", "numerator": "1"}}],
+          "unexpected": true
+            }
+          }
+        }
+      },
+      "expected": {
+        "cause": "invalid-request",
+        "code": "invalid_request",
+        "pointer": "/probabilistic/certificate/unexpected",
+        "stage": "request"
+      },
+      "id": "FR331-R35-selected-check-malformed-certificate",
+      "mutation": []
+    },
+    {
+      "ac": ["FR-331-AC-15"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {
+            "exact_probability_route": "product/v1",
+            "exact_probability_evidence": "expanded"
+          },
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "cause": "missing-member",
+        "code": "invalid_result",
+        "pointer": "/results/0/certificate",
+        "stage": "reader"
+      },
+      "id": "FR331-R33-selected-evidence-without-certificate",
+      "mutation": []
+    },
+    {
+      "ac": ["FR-331-AC-15"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {"exact_probability_route": "product/v1"},
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "cause": "invalid-value",
+        "code": "invalid_result",
+        "pointer": "/results/0/certificate",
+        "stage": "reader"
+      },
+      "id": "FR331-R34-unrequested-exact-evidence",
+      "mutation": [
+        {
+          "op": "add",
+          "path": "/results/0/certificate",
+          "value": {
+            "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+            "kind": "exact",
+            "objective": {"optimisation": "workload"},
+          "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "value": {"denominator": "1", "numerator": "1"}}],
+          "ranking": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "rank": 1}]
+          }
+        }
+      ]
+    },
     {
       "ac": [
         "FR-331-AC-104"

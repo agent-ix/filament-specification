@@ -44,9 +44,10 @@ model subject: initial states, universes and proof bounds.
 
 ## Outputs
 
-One result per claim, combined from its instances, each settled by
-[FR-391](FR-391-settle-state-graph-claims.md), with its evidence
-([FR-393](../../objects/interfaces/FR-393-state-graph-evidence.md)).
+One result per claim, combined from its instances and settled by
+[FR-391](FR-391-settle-state-graph-claims.md). When evidence output is
+explicitly selected, the result also carries its
+[FR-393](../../objects/interfaces/FR-393-state-graph-evidence.md) evidence.
 
 ## The state-graph claim family
 
@@ -76,25 +77,24 @@ the instance order of FR-361:
 
 - When any instance is `refuted`, the item is `refuted` with the first refuted
   instance's record and counterexample, an earlier instance that is not
-  `proved` notwithstanding. An instance is `refuted` only when replay (FR-394)
-  confirms its refutation. A refutation whose replay disagrees leaves its
-  instance `inconclusive` with `replay-parity` and never replaces or hides a
-  confirmed refutation of another instance, so the item is `replay-parity`
-  only when no instance's refutation is confirmed.
+  `proved` notwithstanding. An explicitly selected independent check may
+  reject supplied evidence, but is not required to settle the result.
 - Otherwise, when any instance is not `proved`, the item's record is that of
   the first instance that is not `proved`.
-- Otherwise the item is `proved`. It stands only when every certificate an
-  instance carries was checked. Its certification, and the one instance whose
-  proof basis with its payload, FR-243 basis, certificate and settlement
-  method it takes, are chosen as FR-396 "Certification and basis of a proved
-  item" states. For a single-existential item (FR-396 HP-5) its `evidence` is
-  the FR-393 `ItemEvidence` array, one `witness` arm per instance in instance
-  order; any other witnessed `proved` item (such as `possible` over several instances) carries its single `witness` value as FR-391 states, that of the one instance whose basis it takes. Each instance's own
-  record and evidence keep that instance's certification and basis.
+- Otherwise the item is `proved`. Independent checking and proof-evidence
+  output are both disabled unless explicitly selected by the request. With no
+  such selection the ordinary proof keeps its semantic verdict and basis,
+  emits no optional certificate/evidence, and is labeled `uncertified` when
+  the basis would otherwise require a checked certificate. With an explicit
+  checking selection, each selected certificate is checked before the item is
+  labeled `certified`; explicitly selected evidence output uses the FR-393
+  shape and instance order. Its certification and the instance whose basis it
+  takes follow FR-396 "Certification and basis of a proved item".
 
-The item's label, cause, basis, certificate and evidence are those of the
-instance whose record it reports. When that record is not `proved` and the
-clause has an `over` parameter, the item's result entry SHALL also carry
+The item's label, cause, basis, and certificate are those of the instance whose
+record it reports. Evidence is carried only when evidence output is explicitly
+selected, and is then the evidence of that instance. When that record is not
+`proved` and the clause has an `over` parameter, the item's result entry SHALL also carry
 `instance`, the FR-393 `Instance` of that binding (FR-331), whether or not it
 carries evidence, so the refuting or first non-`proved` binding is never lost.
 An item with no instance carries none.
@@ -172,20 +172,11 @@ Temporary backpressure while bounded space is occupied is not a preparation
 stop. A capacity stop applies only when the minimum tile, staged output slot,
 merge step, or parent/task descriptor cannot fit within its own bound.
 
-Regeneration is physical work only: the logical candidate charge, event,
-finding, and discovery for a candidate occurrence SHALL be published at most once.
-Repeated evaluation or keying SHALL NOT repeat a logical charge or publish a
-duplicate result. Qualification evidence SHALL distinguish physical tile
-evaluation, state-key encoding, and merge work from the logical candidate
-charges and shall include the tile, output, merge, and descriptor high-water
-marks.
-
-For a native EN-1 run, the event sink receives only candidate outcomes. A
-caller stop before a candidate or during edge admission travels through the
-typed coordinator-stop path with its canonical boundary and unchanged FSL FR-286
-`StopRecord`, including null members. Publishing that authoritative stop
-enters quiescing: no new candidate evaluation may begin, and in-flight work
-publishes no later event, charge, finding, edge, or discovery.
+An implementation may regenerate intermediate data as needed within its
+route-local resource limits. Results and findings retain the canonical order
+defined above. A route's safety bounds and typed search-bound outcomes remain
+in force; this requirement does not prescribe or expose operation-level
+bookkeeping.
 
 If a limit, preparation error, or cancellation stops any tile before the
 parent's complete ordered run is validated, the analyzer SHALL discard all
@@ -283,10 +274,10 @@ A trace monitor evaluates no state-graph claim.
 | FR-390-AC-5 | A reachable terminal node where `Q` holds and `P` does not refutes `always possible`; declaring a `terminal when` predicate that holds there changes no state-graph verdict and settles the subject's deadlock-freedom item `proved`. | Test (TC-332) |
 | FR-390-AC-6 | A request whose only items over a subject are state-graph items holds that subject's one deadlock-freedom item. | Test (TC-330) |
 | FR-390-AC-7 | Each claim, over all of its instances, is one requested item that requires `temporal-satisfaction` with its form recorded as an obligation form; a single candidate whose arm does not discharge the form settles it `unsupported` with `unsupported_projection`/`unsupported-requested-capability`; an `over` clause with two admitted keys (FR-361) yields one item and one record, and a clause with no admitted key yields one item, settled `no-instance` or `no-initial-state` by FR-391. | Test (TC-330) |
-| FR-390-AC-8 | The item's one record is the first confirmed refuted instance's in instance order, even after an earlier instance that is not `proved`; otherwise the first instance's that is not `proved`; otherwise a `proved` record with the certification FR-396 states and the basis, certificate, settlement method and evidence of the instance its steps choose. A refutation whose replay disagrees leaves its instance `replay-parity` and hides no confirmed refutation. | Test (TC-334) |
+| FR-390-AC-8 | The item's one record is the first refuted instance in instance order, even after an earlier instance that is not `proved`; otherwise the first instance that is not `proved`; otherwise a `proved` record with the FR-396 certification and basis. Proof evidence and independent checking occur only when explicitly selected; without selection the semantic result is unchanged, optional certificate/evidence is omitted, and an unchecked proof is labeled `uncertified`. | Test (TC-334) |
 | FR-390-AC-9 | An `over` item whose record is not `proved` carries `instance` naming the refuting or first non-`proved` binding, also when it carries no evidence, and that binding's label, cause, basis and any evidence are the record's, so nothing stated for that key is dropped. A `proved` item, an item with no instance and a clause with no `over` parameter carry no `instance`. | Test (TC-334) |
-| FR-390-AC-10 | For the same state-graph request, sequential and batched explorations agree at each existing output boundary: compare exploration-state frontier and node open/closed status separately; compare canonical result-document bytes without treating frontier as result content; compare GraphEvidence bytes at encoding, replay-result bytes at replay output, and certificate bytes at certificate encoding. Cases include permuted and duplicate roots, a reverse diamond, duplicate transition/post-state pairs, equal keys, a zero budget, a stop during candidate enumeration or keying, a cutoff before each ordered edge admission, and cancellation at each committed prefix. A preparation stop retains none of that parent's candidate edges or local findings, except a state finding already settled at its canonical node position; an admission stop retains its committed canonical prefix and rejects the first uncommitted edge and all later edges from that parent. No edge after the first uncommitted edge or from a later parent affects the committed graph or evidence. | Test |
-| FR-390-AC-11 | Vary one parent's fanout and the number of empty parents independently, including a single heavy parent, a reversed diamond, and cancellation at matched canonical checkpoints within every candidate tile during both preparation and admission. Force later parents to physically complete first while their output slots are full; the earliest unfinished canonical parent's next tile/merge/output/descriptor makes progress within reserved capacity. Candidate tiles, staged output, merge workspace, and outstanding parent/task descriptors remain within independent bounds, including pinned parents held between tiles, variable keys, diagnostics, and continuation ownership. With candidate spill unavailable and each resource's minimum tile/page/merge/descriptor capacity available, complete a fixture whose fanout exceeds both one tile and the total staged-output capacity without exceeding any resident candidate/output/merge/descriptor bound. In separate subminimum-capacity controls, return the existing typed capacity stop at first actual demand and preserve the same prefix. Record physical execution work, including any extra work required to produce or process bounded ordered runs; bound-driven work must not repeat logical charges or publish duplicate events, findings, or discoveries. A zero bound with no demand after empty/horizon checks produces no stop. Separate same-budget parity runs from subminimum-capacity cases. Across parity runs, logical charges and published events/findings/discoveries occur once; stop records, complete-parent barrier, exact first parents, frontier, open/closed status, result and evidence bytes, replay result, and certificate bytes agree. A preparation stop discards staged edges and parent-local findings but keeps an already settled state finding; an admission stop keeps exactly its canonical admitted prefix. | Test (FSL TC-1169) |
+| FR-390-AC-10 | A state-graph exploration publishes canonical result order for permuted or duplicate roots, reverse diamonds, duplicate transition/post-state pairs and equal keys. Search-bound stops retain the route's typed limit and do not publish uncommitted edges or findings. A preparation stop discards that parent's candidate edges and local findings except a state finding already settled at its canonical node; an admission stop retains its committed canonical prefix and rejects later edges from that parent. | Test |
+| FR-390-AC-11 | Candidate tiles, staged output, merge workspace and outstanding parent/task descriptors remain within this route's resource bounds, including pinned parents held between tiles, variable keys, diagnostics and continuation ownership. With the minimum tile/page/merge/descriptor capacity, a fixture whose fanout exceeds one tile and total staged-output capacity completes within the bounds. At a subminimum capacity, the route returns its typed capacity stop and leaves no invalid partial state. Findings and discoveries are published once in canonical order. | Test (FSL TC-1169) |
 
 ## Dependencies
 

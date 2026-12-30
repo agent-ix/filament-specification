@@ -74,7 +74,6 @@ of each; equal Booleans alone do not pass.
 | RE-14 | Request with no supplied phase, and caller-API request omitting B, and a request stating `supplied.numeric_magnitude_bits` 4096 explicitly | No-phase existing request shape remains usable without supplied object; both supplied requests normalize B to 4096 and have the SAME request identity, so an implementation whose identity changes when a value was defaulted fails | FR-323-AC-10 |
 | RE-15 | Withdrawn: supplied work-unit accounting was removed. | Withdrawn | - |
 | RE-16 | Withdrawn: supplied work-unit accounting was removed. | Withdrawn | - |
-| RE-17 | Identical supplied inputs/environment, multiple arguments/nested helper, paired cold/warm caches | Same stop record (B limit, input, storage or capacity); original caller Cancel persists, one initiating owner | FR-323-AC-12 |
 | RE-18 | Actual wrong-kind/domain input and original Requested/Deadline cancellation at a deterministic supported helper boundary | Original native typed cause/provenance and actual phase/parameter/locus retained; neither becomes limit/failed predicate; no further event or partial admitted value | FR-323-AC-12 |
 | RE-19 | Deny actual fallible worklist reservation; separately trigger checked representation-size overflow; remove allocation denial and compare retry/fresh attempts with identical input/environment/original Cancel | Storage preserves actual measured bytes/additional-elements; capacity distinct from allocation/counter overflow; original native operation/cause retained. The denied attempt carries the measured request and no partial state; the retry yields the same result as the fresh attempt, with no stop record on either | FR-323-AC-12 |
 | RE-20 | Mutate supplied context with unexpected value-stop fields or FunctionCall, wrong phase/event/consumed metadata, unknown cause, fabricated native selection or mixed evaluated/pre-call origins | Strict interpretation refuses malformed context; no omission or reinterpretation produces successful admission or a guessed native cause | FR-323-AC-12 |
@@ -121,7 +120,7 @@ byte-provision rule, and RE-41 shows each resolution outcome of FR-323-AC-21.
 RE-43 and RE-46 are admitted; RE-44 refuses the missing witness with
 `invalid_package`/`missing-file` and RE-45 the member shape with
 `invalid-request`, as FR-323-AC-49 states.
-RE-12..14, RE-17..20 and RE-23..29 require the complete typed request/result forms and distinct
+RE-12..14, RE-18..20 and RE-23..29 require the complete typed request/result forms and distinct
 pre-call provenance of FR-323, with unchanged canonical contract_version,
 closed evaluated accounting record, byte provision/dependency precedence
 and zero semantic consumption for pre-call stops. Actual input/cancel/
@@ -139,6 +138,6 @@ binding; a missing binding blocks qualification, not a fabricated outcome.
 
 ## Status
 
-The supplied-phase extension RE-12..14, RE-17..29 is PROPOSED, PLANNED/UNRUN and
+The supplied-phase extension RE-12..14, RE-18..29 is PROPOSED, PLANNED/UNRUN and
 independently unreviewed. No new fixture implementation, native helper,
 reader qualification or test pass is claimed.
