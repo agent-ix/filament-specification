@@ -23,6 +23,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-366
     type: references
+  - target: ix://agent-ix/filament-spec-language/FR-338
+    type: traces_to
 ---
 
 # FR-363: Settle a temporal claim over every behaviour of a model
@@ -201,6 +203,36 @@ could create, is an excluded key of the item
 ([FR-361](FR-361-read-model-behaviours-as-temporal-traces.md)), and the verdict
 states nothing about the object an operation creates under it.
 
+### Independent checking of a supplied native closure
+
+For the FR-520 supplied-closure route, the S6a checker SHALL take custody
+of the native-closure arm of the versioned compact certificate envelope.
+The envelope's format defines the carried rows and their encoding. The
+checker SHALL independently reconstruct the original checked source,
+selected declarations, subject, roots, bindings, effective limits and
+property translation. It SHALL resolve each supplied key in its own
+model and automaton context. Producer ranks, layouts, caches, generated
+code, retained execution state and verdicts supply no checking authority.
+
+The checker SHALL apply FSL FR-338 to the reconstructed product. It SHALL
+admit the complete initial product, verify membership of its roots,
+evaluate the property at each reached product state and independently
+expand each applicable successor. It SHALL verify closure over those
+successors, including terminal stuttering and applicable fairness and
+non-progress obligations. An omitted edge or a supplied claim value
+cannot discharge a successor or property obligation.
+
+The checker SHALL charge carried rows before membership deduplication,
+admit decoded storage before allocating it and apply traversal and
+evaluation limits during recomputation. Intake, decoded storage and
+checker work retain their own effective allowances. The selected
+checker SHALL finish every applicable obligation before accepting. A
+rejected closure retains the FR-338 rejection rule and exact locus. A
+bound, deadline or cancellation retains its typed stop. Either outcome
+withholds certification and gives no authority to publish a refutation
+from the offered artifact. Only checker acceptance can settle this
+supplied proof as `proved`, `exhaustive` and `certified`.
+
 ### Undecided k-induction runs
 
 A k-induction run that ends without a decision at depth `k` SHALL settle by
@@ -257,6 +289,7 @@ step counterexample to it settles `induction-not-closed{depth: 1}`.
 | FR-363-AC-10 | A k-induction run whose step case at depth 2 has a counterexample to induction, one whose solver returns `unknown` on the base query at depth 2, one on the step query, one on the search query, and one whose solver stops for a resource internal to it that no request limit names each settle `inconclusive`, basis `unsettled`, cause `induction-not-closed{depth: 2}`; a run stopped by the request's named time budget settles `incomplete`, `limit-reached` naming that limit; a run that overruns the request's `deadline_ms` settles `incomplete`, `timed-out`; a run cancelled by the caller, and one ended by the caller's own deadline, settle `incomplete`, `cancelled{source}` with `source` `requested` and `deadline`; none of these three stops is ever `induction-not-closed`, and a run where the solver answers `unknown` and the caller's deadline also ends it settles `cancelled{source: deadline}`. | Test (TC-294) |
 | FR-363-AC-12 | A temporal state-key search in fingerprint mode that completes the requested search without a counterexample settles `inconclusive`, cause `fingerprint-collision-bound` with the selected `bits`, exact `seed` and `key_inputs`, and no basis, certification or certificate; the same run with a replayed counterexample settles ordinary `refuted`; exact-key mode retains its existing `proved` outcome. | Test (TC-431) |
 | FR-363-AC-11 | A k-induction run at depth 2 whose solver stops a base query at `temporal.limits.max_solver_steps` 1000 settles `incomplete`, `limit-reached{limit: max_solver_steps, value: 1000, setting: smt.max_solver_steps}`; one stopped at `max_solver_time` 5 settles `incomplete`, `limit-reached{limit: max_solver_time, value: 5, setting: smt.max_solver_time}`, never `timed-out`; neither is ever `induction-not-closed`. The same step-budget stop with the caller's deadline also ending the run settles `cancelled{source: deadline}`, and with the backend's own wall clock also expiring `timed-out` (rules 1 and 2 first). A run whose request carries `smt_encoding` `{max_constants: 7}` and whose encoder stops at that limit settles `incomplete`, `limit-reached{limit: max_constants, value: 7, setting: smt_encoding.max_constants}`. | Test (TC-294) |
+| FR-363-AC-13 | With producer execution unavailable, a complete native closure for the original finite safety subject is accepted. Removing an initial row or reached successor, forging a product key, or changing the checked property to admit a bad state is rejected at the applicable FR-338 rule and locus. Terminal stutter and an applicable non-progress control agree with the original checked rules. Carried duplicate occurrences cannot hide a row limit. A checker storage or traversal stop, deadline or cancellation preserves its typed incomplete result. None of the adverse cases emits a certified proof. | Test |
 
 ## Dependencies
 
