@@ -410,6 +410,7 @@
         "dynamics": {"description": "FR-193 Routing a hybrid item, FR-290: the dynamics a temporal-satisfaction backend decides, discrete for items with no hybrid-dynamics requirement and hybrid for items carrying it; absent means discrete only.", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["discrete", "hybrid"]}}
       },
       "allOf": [
+        {"description": "FR-331 and FSL FR-741: exact_probability_route is a native request selector, not a published provider default in the manifest.", "properties": {"options": {"not": {"required": ["exact_probability_route"]}}}},
         {"if": {"required": ["advertises"], "properties": {"advertises": {"contains": {"properties": {"kind": {"const": "probabilistic-satisfaction"}}}}}}, "then": {"required": ["evidence_kinds"]}, "else": {"not": {"required": ["evidence_kinds"]}}},
         {"if": {"required": ["advertises"], "properties": {"advertises": {"contains": {"properties": {"kind": {"const": "temporal-satisfaction"}}}}}}, "then": {"required": ["fairness_kinds"]}, "else": {"not": {"required": ["fairness_kinds"]}}},
         {"if": {"required": ["advertises"], "properties": {"advertises": {"contains": {"properties": {"kind": {"const": "temporal-satisfaction"}}}}}}, "else": {"not": {"required": ["memory_models"]}}},
@@ -466,6 +467,7 @@
       "allOf": [
         {"description": "FR-491, FR-331: only composition may add the exact domain-free root extent; generic domainful extents remain shape-admitted. Readers verify declaration ownership independently.", "if": {"required": ["kind"], "properties": {"kind": {"const": "composition"}}}, "then": {"properties": {"extent": {"anyOf": [{"$ref": "#/$defs/Extent"}, {"$ref": "#/$defs/CompositionRootExtent"}]}}}, "else": {"properties": {"extent": {"$ref": "#/$defs/Extent"}}}},
         {"description": "FR-331/FR-196: state_constraint belongs to a linked-Kani bound-code operation-contract invariant item and limits preservation only; the reader verifies claim form, route and checked binding.", "if": {"required": ["state_constraint"]}, "then": {"required": ["kind"], "properties": {"kind": {"const": "operation-contract"}}}},
+        {"description": "FR-331 and FSL FR-741: exact_probability_route is consumed by native-analyze/1 and is not an FR-331 provider request option for any item kind.", "properties": {"options": {"not": {"required": ["exact_probability_route"]}}}},
         {"description": "FR-331 Items: assessed_root belongs to a local-projection or realizability item only.", "if": {"required": ["assessed_root"]}, "then": {"required": ["kind"], "properties": {"kind": {"enum": ["local-projection", "realizability"]}}}},
         {"description": "FR-491: premises belongs to a composition item only.", "if": {"required": ["premises"]}, "then": {"required": ["kind"], "properties": {"kind": {"const": "composition"}}}},
         {"description": "FR-491: assumptions requires premises; the premises rule above confines both to a composition item.", "if": {"required": ["assumptions"]}, "then": {"required": ["premises"]}},
