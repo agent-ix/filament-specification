@@ -49,9 +49,11 @@ mod tests {
     #[test]
     fn seeded_permutation_and_model_are_stable() {
         let source = generated_model();
+        let checked_in = include_bytes!("models/seeded-sparse-1000.prism");
         assert!(source.starts_with(
             "dtmc\nmodule SeededSparse\n  state : [0..1001] init 891;\n"
         ));
+        assert_eq!(source.as_bytes(), checked_in);
         assert_eq!(source.lines().count(), 1_005);
         assert_eq!(source.matches(" -> 9/10:").count(), TRANSIENTS);
         assert_eq!(source.matches(" + 1/10:").count(), TRANSIENTS);

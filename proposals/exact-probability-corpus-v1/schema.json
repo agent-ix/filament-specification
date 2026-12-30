@@ -63,11 +63,22 @@
     },
     "Row": {
       "type": "object",
-      "required": ["id", "model", "property_file", "property", "distribution", "scheduler", "horizon", "rewards", "oracle", "runs"],
+      "required": ["id", "model", "property_file", "source", "property", "distribution", "scheduler", "horizon", "rewards", "oracle", "runs"],
       "properties": {
         "id": {"$ref": "#/$defs/Nonempty"},
         "model": {"$ref": "#/$defs/ModelPath"},
         "property_file": {"$ref": "#/$defs/ModelPath"},
+        "source": {
+          "type": "object",
+          "required": ["repository", "path", "test", "fixture"],
+          "properties": {
+            "repository": {"$ref": "#/$defs/Nonempty"},
+            "path": {"$ref": "#/$defs/Nonempty"},
+            "test": {"$ref": "#/$defs/Nonempty"},
+            "fixture": {"$ref": "#/$defs/Nonempty"}
+          },
+          "additionalProperties": false
+        },
         "property": {"$ref": "#/$defs/Nonempty"},
         "distribution": {"$ref": "#/$defs/Nonempty"},
         "scheduler": {"$ref": "#/$defs/Nonempty"},

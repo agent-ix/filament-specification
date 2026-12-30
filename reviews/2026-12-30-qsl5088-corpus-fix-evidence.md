@@ -3,7 +3,7 @@ id: SR-832
 title: "Evidence fix review of exact probability corpus formatting"
 type: SpecReview
 analysis: evidence
-scope: "FR-825-CON-3, IT-079-SC-02"
+scope: "FR-840-CON-3, IT-080-SC-02"
 review_set: subset
 ---
 # Evidence fix review of exact probability corpus formatting
@@ -23,4 +23,4 @@ Reviewed whether the integration criterion can establish the canonical byte outp
 
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
-| FND-001 | low | No issues found in the evidence fix review. | FR-825-CON-3, IT-079-SC-02 |
+| FND-001 | low | No issues found in the evidence fix review. | FR-840-CON-3, IT-080-SC-02 |

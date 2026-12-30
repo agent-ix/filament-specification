@@ -3,7 +3,7 @@ id: SR-827
 title: "Integrity review of exact probability corpus requirements"
 type: SpecReview
 analysis: integrity
-scope: "FR-825, IT-079, exact-probability-corpus-v1"
+scope: "FR-840, IT-080, exact-probability-corpus-v1"
 review_set: all
 ---
 # Integrity review of exact probability corpus requirements
@@ -23,4 +23,4 @@ Reviewed whether row identity, model/property inputs, exact rational expectation
 
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
-| FND-001 | low | No issues found in the integrity analysis. | FR-825, IT-079, proposals/exact-probability-corpus-v1 |
+| FND-001 | low | No issues found in the integrity analysis. | FR-840, IT-080, proposals/exact-probability-corpus-v1 |

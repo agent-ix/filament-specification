@@ -3,14 +3,14 @@ id: SR-828
 title: "Dependency review of exact probability corpus requirements"
 type: SpecReview
 analysis: dependency
-scope: "FR-825, IT-079, FR-809, exact-probability-corpus-v1"
+scope: "FR-840, IT-080, FR-809, exact-probability-corpus-v1"
 review_set: all
 ---
 # Dependency review of exact probability corpus requirements
 
 ## Summary
 
-Reviewed the explicit dependency from FR-825 to FR-809, ADR-028 §16a's comparison rows, and the integration test's use of the corpus contract. The proposal owns input and result evidence only; it does not redefine probabilistic semantics or add a product route.
+Reviewed the explicit dependency from FR-840 to FR-809, ADR-028 §16a's comparison rows, and the integration test's use of the corpus contract. The proposal owns input and result evidence only; it does not redefine probabilistic semantics or add a product route.
 
 ### Review selection
 
@@ -23,4 +23,4 @@ Reviewed the explicit dependency from FR-825 to FR-809, ADR-028 §16a's comparis
 
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
-| FND-001 | low | No issues found in the dependency analysis. | FR-825, IT-079, FR-809, ADR-028 §16a |
+| FND-001 | low | No issues found in the dependency analysis. | FR-840, IT-080, FR-809, ADR-028 §16a |

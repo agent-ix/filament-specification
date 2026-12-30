@@ -52,9 +52,117 @@ fn result_path(root: &Path, name: &str) -> PathBuf {
     root.join("results").join(name)
 }
 
+fn manifest_row<'a>(manifest: &'a str, id: &str) -> &'a str {
+    let marker = format!("\"id\": \"{id}\"");
+    let start = manifest.find(&marker).expect("manifest row is present");
+    let end = manifest[start..]
+        .find("\n    }")
+        .map(|offset| start + offset)
+        .expect("manifest row is closed");
+    &manifest[start..end]
+}
+
+fn field_values<'a>(row: &'a str, field: &str) -> Vec<&'a str> {
+    let marker = format!("\"{field}\": \"");
+    let mut rest = row;
+    let mut values = Vec::new();
+    while let Some(start) = rest.find(&marker) {
+        let value_start = start + marker.len();
+        let end = rest[value_start..]
+            .find('"')
+            .map(|offset| value_start + offset)
+            .expect("manifest string is closed");
+        values.push(&rest[value_start..end]);
+        rest = &rest[end + 1..];
+    }
+    values
+}
+
+fn assert_manifest_row(
+    manifest: &str,
+    id: &str,
+    model: &str,
+    property_file: &str,
+    source: &str,
+    oracle: &str,
+    outputs: [&str; 2],
+) {
+    let row = manifest_row(manifest, id);
+    assert_eq!(field_values(row, "model"), [model]);
+    assert_eq!(field_values(row, "property_file"), [property_file]);
+    assert!(row.contains(oracle), "wrong rational oracle for {id}");
+    assert!(row.contains(source), "wrong source reference for {id}");
+    let mut actual_outputs = field_values(row, "output_file");
+    let mut expected_outputs = outputs.to_vec();
+    actual_outputs.sort_unstable();
+    expected_outputs.sort_unstable();
+    assert_eq!(actual_outputs, expected_outputs, "wrong run files for {id}");
+}
+
 #[test]
 fn every_manifest_model_and_property_input_is_retained() {
     let root = Path::new("proposals/exact-probability-corpus-v1");
+    let manifest = fs::read_to_string(root.join("manifest.json")).expect("read corpus manifest");
+    assert_manifest_row(
+        &manifest,
+        "deliver-min",
+        "models/deliver.prism",
+        "models/deliver-min.props",
+        "\"source\": {\"repository\": \"agent-ix/fsl\", \"path\": \"fsl-command/tests/it/cli_contract/analyze.rs\", \"test\": \"exact_probability_deliver_scheduler_extrema_match_the_field\", \"fixture\": \"deliver_scheduler_bounds_case; minimum scheduler choice\"}",
+        "\"numerator\": \"24\", \"denominator\": \"25\"",
+        [
+            "results/deliver-min-storm-2.0.0.log",
+            "results/deliver-min-prism-4.12.log",
+        ],
+    );
+    assert_manifest_row(
+        &manifest,
+        "deliver-max",
+        "models/deliver.prism",
+        "models/deliver-max.props",
+        "\"source\": {\"repository\": \"agent-ix/fsl\", \"path\": \"fsl-command/tests/it/cli_contract/analyze.rs\", \"test\": \"exact_probability_deliver_scheduler_extrema_match_the_field\", \"fixture\": \"deliver_scheduler_bounds_case; maximum scheduler choice\"}",
+        "\"numerator\": \"99\", \"denominator\": \"100\"",
+        [
+            "results/deliver-max-storm-2.0.0.log",
+            "results/deliver-max-prism-4.12.log",
+        ],
+    );
+    assert_manifest_row(
+        &manifest,
+        "deliver-even",
+        "models/deliver-even.prism",
+        "models/deliver-even.props",
+        "\"source\": {\"repository\": \"agent-ix/fsl\", \"path\": \"fsl-command/tests/it/cli_contract/analyze.rs\", \"test\": \"exact_probability_observer_reports_subphases_without_changing_the_outcome\", \"fixture\": \"finite_probability_case\"}",
+        "\"numerator\": \"391\", \"denominator\": \"400\"",
+        [
+            "results/deliver-even-storm-2.0.0.log",
+            "results/deliver-even-prism-4.12.log",
+        ],
+    );
+    assert_manifest_row(
+        &manifest,
+        "nofault-1000",
+        "models/nofault-1000.prism",
+        "models/nofault-1000.props",
+        "\"source\": {\"repository\": \"agent-ix/fsl\", \"path\": \"fsl-command/tests/it/cli_contract/analyze.rs\", \"test\": \"exact_probability_observer_profiles_nofault_size_ladder\", \"fixture\": \"no_fault_probability_case(1000)\"}",
+        "\"expression\": \"(9999999/10000000)^1000\"",
+        [
+            "results/nofault-1000-storm-2.0.0.log",
+            "results/nofault-1000-prism-4.12.log",
+        ],
+    );
+    assert_manifest_row(
+        &manifest,
+        "seeded-sparse-1000",
+        "models/seeded-sparse-1000.prism",
+        "models/seeded-sparse-1000.props",
+        "\"source\": {\"repository\": \"agent-ix/filament-specification\", \"path\": \"proposals/exact-probability-corpus-v1/generate_sparse.rs\", \"test\": \"seeded_permutation_and_model_are_stable\", \"fixture\": \"generated_model with the manifest seed\"}",
+        "\"expression\": \"(9/10)^1000\"",
+        [
+            "results/seeded-sparse-1000-storm-2.0.0.log",
+            "results/seeded-sparse-1000-prism-4.12.log",
+        ],
+    );
     for name in [
         "models/deliver.prism",
         "models/deliver-even.prism",

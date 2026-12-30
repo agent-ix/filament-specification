@@ -3,7 +3,7 @@ id: SR-829
 title: "Scope-boundary review of exact probability corpus requirements"
 type: SpecReview
 analysis: scope-boundary
-scope: "FR-825, IT-079, exact-probability-corpus-v1"
+scope: "FR-840, IT-080, exact-probability-corpus-v1"
 review_set: all
 ---
 # Scope-boundary review of exact probability corpus requirements
@@ -23,4 +23,4 @@ Reviewed the corpus boundary against engine implementation, external tool behavi
 
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
-| FND-001 | low | No issues found in the scope-boundary analysis. | FR-825, IT-079, proposals/exact-probability-corpus-v1 |
+| FND-001 | low | No issues found in the scope-boundary analysis. | FR-840, IT-080, proposals/exact-probability-corpus-v1 |
