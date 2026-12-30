@@ -66,6 +66,7 @@ fn assert_tool_run(
     version: &str,
     tolerance: &str,
     command: &str,
+    reported_result: &str,
     output_file: &str,
 ) {
     let run = row["runs"]
@@ -78,6 +79,7 @@ fn assert_tool_run(
     assert_eq!(run["version"], version);
     assert_eq!(run["configured_tolerance"], tolerance);
     assert_eq!(run["command"], command);
+    assert_eq!(run["reported_result"], reported_result);
     assert_eq!(run["output_file"], output_file);
 }
 
@@ -113,6 +115,14 @@ fn assert_manifest_row(
         "2.0.0",
         "exact rationals; --precision 1e-6; --tolerance 1e-9",
         storm_command,
+        match id {
+            "deliver-min" => "24/25 (exact)",
+            "deliver-max" => "99/100 (exact)",
+            "deliver-even" => "391/400 (exact)",
+            "nofault-1000" => "(9999999/10000000)^1000 (exact)",
+            "seeded-sparse-1000" => "(9/10)^1000 (exact)",
+            _ => panic!("unexpected corpus row {id}"),
+        },
         &storm_output,
     );
     assert_tool_run(
@@ -121,6 +131,14 @@ fn assert_manifest_row(
         "4.12",
         "exact mode; -epsilon 1e-6",
         prism_command,
+        match id {
+            "deliver-min" => "24/25 (exact)",
+            "deliver-max" => "99/100 (exact)",
+            "deliver-even" => "391/400 (exact)",
+            "nofault-1000" => "(9999999/10000000)^1000 (exact)",
+            "seeded-sparse-1000" => "(9/10)^1000 (exact)",
+            _ => panic!("unexpected corpus row {id}"),
+        },
         &prism_output,
     );
 }
@@ -141,6 +159,29 @@ fn every_manifest_model_and_property_input_is_retained() {
     validator
         .validate(&manifest)
         .expect("manifest satisfies the corpus schema");
+    let mut valid_censored = manifest.clone();
+    let censored_run = &mut valid_censored["rows"][0]["runs"][0];
+    censored_run["status"] = serde_json::json!("censored");
+    censored_run["censor_reason"] = serde_json::json!("Storm unavailable on this test host");
+    for field in [
+        "version",
+        "configured_tolerance",
+        "command",
+        "reported_result",
+        "output_file",
+    ] {
+        censored_run.as_object_mut().unwrap().remove(field);
+    }
+    validator
+        .validate(&valid_censored)
+        .expect("a tool-specific censored run is valid");
+    let mut censored_with_output = valid_censored.clone();
+    censored_with_output["rows"][0]["runs"][0]["output_file"] =
+        serde_json::json!("results/deliver-min-storm-2.0.0.log");
+    assert!(
+        validator.validate(&censored_with_output).is_err(),
+        "a censored run cannot retain result fields"
+    );
     let mut referenced = Vec::new();
     for row in manifest["rows"].as_array().expect("rows are an array") {
         referenced.push(row["model"].as_str().expect("model path is a string"));
@@ -293,8 +334,34 @@ fn check_row(root: &Path, row: &Value, numerator: &str, denominator: &str) {
         let path = root.join(
             run["output_file"]
                 .as_str()
-                .expect("recorded output path is a string"),
+                .expect("recorded path is a string"),
         );
+        let contents = fs::read_to_string(&path).expect("read retained tool output");
+        if tool == "storm" {
+            assert_eq!(contents.lines().next(), Some("Storm 2.0.0"));
+        } else {
+            assert!(contents.lines().any(|line| line == "Version: 4.12"));
+        }
+        let command = run["command"].as_str().expect("run command is a string");
+        let expanded_command =
+            command.replace("models/", "proposals/exact-probability-corpus-v1/models/");
+        let expected_arguments = if tool == "storm" {
+            expanded_command
+                .strip_prefix("storm ")
+                .expect("Storm command starts with its executable")
+        } else {
+            expanded_command.as_str()
+        };
+        let prefix = if tool == "storm" {
+            "Command line arguments: "
+        } else {
+            "Command line: "
+        };
+        let recorded_arguments = contents
+            .lines()
+            .find_map(|line| line.strip_prefix(prefix))
+            .expect("raw output records the command line");
+        assert_eq!(recorded_arguments, expected_arguments);
         assert_eq!(parse_reported_result(&path), expected, "{}", path.display());
     }
 }
