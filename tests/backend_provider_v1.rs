@@ -1072,10 +1072,10 @@ fn tc_431_adverse_vectors_are_refused() {
     }
 }
 
-/// BP-106 binds exact-probability outcomes to the request options that govern
-/// evidence writing and checking. It builds the strict-reader cases described
-/// by the vectors, validates their schema and request/result bindings, and
-/// checks the certificate's full-key/ranking wire joins.
+/// BP-106 binds exact-probability outcomes to native route selection and
+/// provider options for evidence writing and checking. It validates that the
+/// route is consumed before provider request construction, then checks the
+/// reader result and certificate's full-key/ranking wire joins.
 #[trace("TC-431", "FR-331-AC-15")]
 #[test]
 fn tc_431_probability_reader_bindings_are_request_aware() {
@@ -1095,14 +1095,29 @@ fn tc_431_probability_reader_bindings_are_request_aware() {
                 "{id}: evidence kind is present and exact"
             );
             let options = &request_item["options"];
-            let route = options
-                .get("exact_probability_route")
+            assert!(
+                options.get("exact_probability_route").is_none(),
+                "{id}: native route selector is absent from provider options"
+            );
+            let route = vector["context"]
+                .get("native_request")
+                .and_then(|request| request["options"].get("exact_probability_route"))
                 .and_then(Value::as_str)
                 .unwrap_or("product/v1");
             assert!(
                 matches!(route, "product/v1" | "stationary-survival/v1"),
-                "{id}: route selector is admitted"
+                "{id}: native route selector is admitted"
             );
+            for selector in ["exact_probability_evidence", "exact_probability_check"] {
+                if options.get(selector).and_then(Value::as_str)
+                    == Some("stationary-survival/v1")
+                {
+                    assert_eq!(
+                        route, "stationary-survival/v1",
+                        "{id}: stationary certificate form requires the native stationary route"
+                    );
+                }
+            }
 
             if vector["expected"]["stage"] == "request" {
                 let expected_pointer = vector["expected"]["pointer"]

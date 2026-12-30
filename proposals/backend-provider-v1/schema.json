@@ -410,6 +410,7 @@
         "dynamics": {"description": "FR-193 Routing a hybrid item, FR-290: the dynamics a temporal-satisfaction backend decides, discrete for items with no hybrid-dynamics requirement and hybrid for items carrying it; absent means discrete only.", "type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["discrete", "hybrid"]}}
       },
       "allOf": [
+        {"description": "FR-331 and FSL FR-741: exact_probability_route is a native request selector, not a published provider default in the manifest.", "properties": {"options": {"not": {"required": ["exact_probability_route"]}}}},
         {"if": {"required": ["advertises"], "properties": {"advertises": {"contains": {"properties": {"kind": {"const": "probabilistic-satisfaction"}}}}}}, "then": {"required": ["evidence_kinds"]}, "else": {"not": {"required": ["evidence_kinds"]}}},
         {"if": {"required": ["advertises"], "properties": {"advertises": {"contains": {"properties": {"kind": {"const": "temporal-satisfaction"}}}}}}, "then": {"required": ["fairness_kinds"]}, "else": {"not": {"required": ["fairness_kinds"]}}},
         {"if": {"required": ["advertises"], "properties": {"advertises": {"contains": {"properties": {"kind": {"const": "temporal-satisfaction"}}}}}}, "else": {"not": {"required": ["memory_models"]}}},

@@ -1,6 +1,18 @@
 {
   "adverse": [
     {
+      "base": "probabilistic-request",
+      "name": "native-exact-route-leaked-to-provider-request",
+      "owner": "FR-331",
+      "patch": [{"op": "add", "path": "/request/items/1/options", "value": {"exact_probability_route": "stationary-survival/v1"}}]
+    },
+    {
+      "base": "probabilistic-request",
+      "name": "native-exact-route-leaked-to-provider-manifest",
+      "owner": "FR-331",
+      "patch": [{"op": "add", "path": "/manifest/0/options", "value": {"exact_probability_route": "stationary-survival/v1"}}]
+    },
+    {
       "base": "ordinary-native-probability-outcome",
       "name": "ordinary-exact-value-claims-certification-without-certificate",
       "owner": "FR-331",
@@ -23852,6 +23864,7 @@
         "kind": "probabilistic-satisfaction",
         "reader": "live",
         "request_index": 0,
+        "native_request": {"options": {"exact_probability_route": "stationary-survival/v1"}},
         "request_item": {
           "kind": "probabilistic-satisfaction",
           "options": {
@@ -23962,6 +23975,7 @@
         "kind": "probabilistic-satisfaction",
         "reader": "live",
         "request_index": 0,
+        "native_request": {"options": {"exact_probability_route": "stationary-survival/v1"}},
         "request_item": {
           "kind": "probabilistic-satisfaction",
           "options": {
