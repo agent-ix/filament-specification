@@ -146,8 +146,9 @@ another declaration evaluates undefined. An `unknown` classification prevents
 witness or decisive refuting evidence settles the item, that open terminal
 yields `inconclusive` with cause `undecided-successor`. If every initial state
 has a witness while the unknown terminal remains open, FR-391-AC-13 instead
-settles `inconclusive` with cause `well-definedness-unchecked` and carries the
-witnesses. If decisive refuting evidence exists anywhere in the explored graph,
+settles `inconclusive` with cause `well-definedness-unchecked`. When evidence
+writing is selected, the result also carries those witnesses. If decisive
+refuting evidence exists anywhere in the explored graph,
 that evidence takes precedence over the unknown classification, and refuting
 evidence is selected by the ordering rule above. An `undefined`
 classification contributes the `undefined-evaluation` refutation defined

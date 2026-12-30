@@ -44,9 +44,10 @@ model subject: initial states, universes and proof bounds.
 
 ## Outputs
 
-One result per claim, combined from its instances, each settled by
-[FR-391](FR-391-settle-state-graph-claims.md), with its evidence
-([FR-393](../../objects/interfaces/FR-393-state-graph-evidence.md)).
+One result per claim, combined from its instances and settled by
+[FR-391](FR-391-settle-state-graph-claims.md). When evidence output is
+explicitly selected, the result also carries its
+[FR-393](../../objects/interfaces/FR-393-state-graph-evidence.md) evidence.
 
 ## The state-graph claim family
 
@@ -90,9 +91,10 @@ the instance order of FR-361:
   shape and instance order. Its certification and the instance whose basis it
   takes follow FR-396 "Certification and basis of a proved item".
 
-The item's label, cause, basis, certificate and evidence are those of the
-instance whose record it reports. When that record is not `proved` and the
-clause has an `over` parameter, the item's result entry SHALL also carry
+The item's label, cause, basis, and certificate are those of the instance whose
+record it reports. Evidence is carried only when evidence output is explicitly
+selected, and is then the evidence of that instance. When that record is not
+`proved` and the clause has an `over` parameter, the item's result entry SHALL also carry
 `instance`, the FR-393 `Instance` of that binding (FR-331), whether or not it
 carries evidence, so the refuting or first non-`proved` binding is never lost.
 An item with no instance carries none.

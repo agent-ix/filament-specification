@@ -25,9 +25,11 @@ the provider writes no optional certificate and runs no independent check; an
 exact result may be admitted without a certificate. Selecting evidence writes
 the requested form without selecting a check. Selecting a check validates the
 requested form without selecting output writing. A successful selected check
-may support `proved` whether or not its checked certificate is emitted. The
-`stationary-survival/v1` profile below is opt-in and verifies recurrence values
-from the selected request and source.
+may support `proved` whether or not its checked certificate is emitted. When
+an exact checked value is on the claim's refuting side, its accepted receipt
+may accompany the `refuted` result without turning that result into a proof.
+The `stationary-survival/v1` profile below is opt-in and verifies recurrence
+values from the selected request and source.
 
 ## Properties
 
@@ -720,9 +722,11 @@ written. The string `options.exact_probability_check` selects only independent
 checking of supplied evidence in the selected form (`expanded` or
 `stationary-survival/v1`); omission means no independent check runs. The check
 consumes the optional request input `probabilistic.certificate` and records
-`certificate_check` in the result with the input identity, selected checker,
-and either `accepted` or its typed rejection. It does not emit the supplied
-certificate. Selecting one option does not select either of the others.
+`certificate_check` in the result with that supplied certificate's identity,
+the selected checker, and either `accepted` or its typed rejection. It does
+not emit the supplied certificate. A separately written `certificate` has its
+own identity and does not stand in for the checked input. Selecting one option
+does not select either of the others.
 The route and the independently selected write and check forms are compatible
 as follows:
 
@@ -747,8 +751,11 @@ numeric entry, or product retry. The selectors leave the aggregate `required`
 flag and claim identity unchanged. A non-string selector value (including
 null) refuses the request at the request stage; for a well-typed string, an
 unknown spelling/version refuses only the affected item in route, evidence,
-then check order. A selected check whose prerequisites are absent is
-`unsupported` at the selected form.
+then check order. A selected check with no supplied
+`probabilistic.certificate` is `invalid-request` at that missing request
+member, as FSL FR-620 requires. A selected checker form that is incompatible
+with the route or has unavailable checker prerequisites remains `unsupported`
+at the selected form.
 
 For the compact form, `objective` SHALL contain exactly `profile`,
 `optimization`, `horizon`, and `recurrence`. `profile` SHALL be the exact
@@ -866,10 +873,13 @@ origin-event-position monitor and terminal behavior, including FR-187's unit
 terminal stutter; after closure, the false-extension monitor remains
 rejecting.
 
-For `n>0`, the checker SHALL derive `survival` from the admitted source,
-verify each square and each accumulator product exactly, and require the
-final accumulator to equal the single `values` row. The checker may choose its
-own implementation and cancellation approach. Route-local limits remain in
+For `n>0`, the checker SHALL derive `survival` from the admitted source and
+verify each square and each accumulator product exactly. If the initial
+predicate is true, it SHALL require the final accumulator to equal the single
+`values` row. If the initial predicate is false, the exact endpoint is zero
+and the checker SHALL require that zero in the row without requiring the
+positive survival accumulator to equal it. The checker may choose its own
+implementation and cancellation approach. Route-local limits remain in
 force.
 
 This exception is limited to the fixed Even recurrence. It does not certify a

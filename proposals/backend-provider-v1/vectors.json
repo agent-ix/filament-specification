@@ -28,21 +28,6 @@
       }]
     },
     {
-      "base": "ordinary-native-probability-outcome",
-      "name": "ordinary-exact-value-with-certificate",
-      "owner": "FR-331",
-      "patch": [{
-        "op": "add",
-        "path": "/results/0/certificate",
-        "value": {
-          "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
-          "kind": "exact",
-          "objective": {"optimisation": "workload"},
-          "values": [{"state": "AQ", "value": {"denominator": "1", "numerator": "1"}}]
-        }
-      }]
-    },
-    {
       "base": "linked-smt-cross-check-tool-outcome",
       "name": "cross-check-tool-with-wrong-name",
       "owner": "FR-331",
@@ -23848,6 +23833,55 @@
   ],
   "reader_admissions": [
     {
+      "ac": ["FR-331-AC-106", "FR-412-AC-49"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {
+            "exact_probability_route": "stationary-survival/v1",
+            "exact_probability_check": "stationary-survival/v1"
+          },
+          "probabilistic": {
+            "evidence": "exact",
+            "certificate": {
+              "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+              "kind": "exact",
+              "objective": {
+                "profile": "filament.probability-objective/stationary-survival/v1",
+                "optimization": "workload",
+                "horizon": 0,
+                "recurrence": {
+                  "survival": {"denominator": "10000000", "numerator": "9999999"},
+                  "squares": [],
+                  "products": []
+                }
+              },
+              "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "value": {"denominator": "1", "numerator": "0"}}]
+            }
+          }
+        }
+      },
+      "expected": {
+        "basis": "computed",
+        "verdict": "refuted",
+        "certificate_check": "accepted",
+        "stage": "reader"
+      },
+      "id": "FR331-A6-accepted-check-with-computed-refutation",
+      "mutation": [
+        {"op": "remove", "path": "/results/0/basis"},
+        {"op": "remove", "path": "/results/0/certification"},
+        {"op": "replace", "path": "/results/0/result", "value": "refuted"},
+        {"op": "add", "path": "/results/0/computed", "value": {"value": {"denominator": "0", "numerator": "0"}, "verdict": "refuted", "findings": []}},
+        {"op": "add", "path": "/results/0/certificate_check", "value": {"identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0}, "checker": "stationary-survival/v1", "result": "accepted"}}
+      ]
+    },
+    {
       "ac": ["FR-331-AC-15"],
       "base": "ordinary-native-probability-outcome",
       "context": {
@@ -24049,6 +24083,32 @@
     }
   ],
   "reader_refusals": [
+    {
+      "ac": ["FR-331-AC-15", "FR-412-AC-49"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "en-5",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 0,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {
+            "exact_probability_route": "product/v1",
+            "exact_probability_check": "expanded"
+          },
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "cause": "missing-member",
+        "code": "invalid_request",
+        "pointer": "/probabilistic/certificate",
+        "stage": "request"
+      },
+      "id": "FR331-R36-selected-check-without-supplied-certificate",
+      "mutation": []
+    },
     {
       "ac": ["FR-331-AC-15", "FR-412-AC-49"],
       "base": "ordinary-native-probability-outcome",
