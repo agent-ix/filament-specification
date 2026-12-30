@@ -3,7 +3,7 @@ id: SR-830
 title: "Base fix review of exact probability corpus formatting"
 type: SpecReview
 analysis: base
-scope: "FR-840-CON-3, IT-080-SC-02"
+scope: "FR-842-CON-3, IT-080-SC-02"
 review_set: subset
 ---
 # Base fix review of exact probability corpus formatting
@@ -23,4 +23,4 @@ Reviewed the fix diff defining canonical generated model and property bytes. The
 
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
-| FND-001 | low | No issues found in the base fix review. | FR-840-CON-3, IT-080-SC-02 |
+| FND-001 | low | No issues found in the base fix review. | FR-842-CON-3, IT-080-SC-02 |

@@ -3,7 +3,7 @@ id: SR-834
 title: "Risk and complexity review of exact probability corpus requirements"
 type: SpecReview
 analysis: risk-complexity
-scope: "FR-840, IT-080, exact-probability-corpus-v1"
+scope: "FR-842, IT-080, exact-probability-corpus-v1"
 review_set: all
 ---
 # Risk and complexity review of exact probability corpus requirements
@@ -27,4 +27,4 @@ in each run record and does not silently change the oracle or the result.
 
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
-| FND-001 | low | The fixed horizons and explicit tool configuration bound the comparison inputs; the largest exact result is retained as a text log and checked without floating-point conversion. | FR-840-CON-1 to CON-3, IT-080-SC-02 to SC-04 |
+| FND-001 | low | The fixed horizons and explicit tool configuration bound the comparison inputs; the largest exact result is retained as a text log and checked without floating-point conversion. | FR-842-CON-1 to CON-3, IT-080-SC-02 to SC-04 |

@@ -70,9 +70,10 @@
         "property_file": {"$ref": "#/$defs/ModelPath"},
         "source": {
           "type": "object",
-          "required": ["repository", "path", "test", "fixture"],
+          "required": ["repository", "revision", "path", "test", "fixture"],
           "properties": {
             "repository": {"$ref": "#/$defs/Nonempty"},
+            "revision": {"type": "string", "pattern": "^(corpus-v1|[0-9a-f]{40})$"},
             "path": {"$ref": "#/$defs/Nonempty"},
             "test": {"$ref": "#/$defs/Nonempty"},
             "fixture": {"$ref": "#/$defs/Nonempty"}

@@ -3,14 +3,14 @@ id: SR-825
 title: "Base review of exact probability corpus requirements"
 type: SpecReview
 analysis: base
-scope: "FR-840, IT-080, exact-probability-corpus-v1"
+scope: "FR-842, IT-080, exact-probability-corpus-v1"
 review_set: all
 ---
 # Base review of exact probability corpus requirements
 
 ## Summary
 
-Reviewed FR-840 and IT-080 against the base checklist, FR-809, and the exact-probability-corpus-v1 schema, manifest, generator, inputs, and retained results. The fixed row set, exact-oracle forms, command provenance, tolerance/version fields, and seeded-control bytes are closed and linked.
+Reviewed FR-842 and IT-080 against the base checklist, FR-809, and the exact-probability-corpus-v1 schema, manifest, generator, inputs, and retained results. The fixed row set, exact-oracle forms, command provenance, tolerance/version fields, and seeded-control bytes are closed and linked.
 
 ### Review selection
 
@@ -23,4 +23,4 @@ Reviewed FR-840 and IT-080 against the base checklist, FR-809, and the exact-pro
 
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
-| FND-001 | low | No issues found in the base checklist. | FR-840, IT-080, proposals/exact-probability-corpus-v1 |
+| FND-001 | low | No issues found in the base checklist. | FR-842, IT-080, proposals/exact-probability-corpus-v1 |

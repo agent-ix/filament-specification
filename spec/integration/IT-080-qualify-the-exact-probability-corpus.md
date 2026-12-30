@@ -3,7 +3,7 @@ id: IT-080
 title: "Qualify the exact probability corpus"
 type: IT
 relationships:
-  - target: "ix://agent-ix/filament-specification/FR-840"
+  - target: "ix://agent-ix/filament-specification/FR-842"
     type: "verifies"
 ---
 # IT-080: Qualify the exact probability corpus

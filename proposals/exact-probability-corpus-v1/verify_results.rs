@@ -1,5 +1,8 @@
+use ix_trace_rs::trace;
+use serde_json::Value;
+use sha2::{Digest, Sha256};
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 #[derive(Debug, PartialEq, Eq)]
 struct Rational {
@@ -48,158 +51,276 @@ fn power(value: u32, exponent: usize) -> String {
     output
 }
 
-fn result_path(root: &Path, name: &str) -> PathBuf {
-    root.join("results").join(name)
+fn manifest_row<'a>(manifest: &'a Value, id: &str) -> &'a Value {
+    manifest["rows"]
+        .as_array()
+        .expect("manifest rows are an array")
+        .iter()
+        .find(|row| row["id"] == id)
+        .expect("manifest row is present")
 }
 
-fn manifest_row<'a>(manifest: &'a str, id: &str) -> &'a str {
-    let marker = format!("\"id\": \"{id}\"");
-    let start = manifest.find(&marker).expect("manifest row is present");
-    let end = manifest[start..]
-        .find("\n    }")
-        .map(|offset| start + offset)
-        .expect("manifest row is closed");
-    &manifest[start..end]
-}
-
-fn field_values<'a>(row: &'a str, field: &str) -> Vec<&'a str> {
-    let marker = format!("\"{field}\": \"");
-    let mut rest = row;
-    let mut values = Vec::new();
-    while let Some(start) = rest.find(&marker) {
-        let value_start = start + marker.len();
-        let end = rest[value_start..]
-            .find('"')
-            .map(|offset| value_start + offset)
-            .expect("manifest string is closed");
-        values.push(&rest[value_start..end]);
-        rest = &rest[end + 1..];
-    }
-    values
+fn assert_tool_run(
+    row: &Value,
+    tool: &str,
+    version: &str,
+    tolerance: &str,
+    command: &str,
+    output_file: &str,
+) {
+    let run = row["runs"]
+        .as_array()
+        .expect("run records are an array")
+        .iter()
+        .find(|run| run["tool"] == tool)
+        .expect("tool run is present");
+    assert_eq!(run["status"], "recorded");
+    assert_eq!(run["version"], version);
+    assert_eq!(run["configured_tolerance"], tolerance);
+    assert_eq!(run["command"], command);
+    assert_eq!(run["output_file"], output_file);
 }
 
 fn assert_manifest_row(
-    manifest: &str,
+    manifest: &Value,
     id: &str,
     model: &str,
     property_file: &str,
-    source: &str,
-    oracle: &str,
-    outputs: [&str; 2],
+    source: [&str; 5],
+    oracle: Value,
+    storm_command: &str,
+    prism_command: &str,
 ) {
     let row = manifest_row(manifest, id);
-    assert_eq!(field_values(row, "model"), [model]);
-    assert_eq!(field_values(row, "property_file"), [property_file]);
-    assert!(row.contains(oracle), "wrong rational oracle for {id}");
-    assert!(row.contains(source), "wrong source reference for {id}");
-    let mut actual_outputs = field_values(row, "output_file");
-    let mut expected_outputs = outputs.to_vec();
-    actual_outputs.sort_unstable();
-    expected_outputs.sort_unstable();
-    assert_eq!(actual_outputs, expected_outputs, "wrong run files for {id}");
+    assert_eq!(row["model"], model);
+    assert_eq!(row["property_file"], property_file);
+    assert_eq!(
+        row["source"],
+        serde_json::json!({
+            "repository": source[0],
+            "revision": source[1],
+            "path": source[2],
+            "test": source[3],
+            "fixture": source[4],
+        })
+    );
+    assert_eq!(row["oracle"], oracle);
+    let storm_output = format!("results/{id}-storm-2.0.0.log");
+    let prism_output = format!("results/{id}-prism-4.12.log");
+    assert_tool_run(
+        row,
+        "storm",
+        "2.0.0",
+        "exact rationals; --precision 1e-6; --tolerance 1e-9",
+        storm_command,
+        &storm_output,
+    );
+    assert_tool_run(
+        row,
+        "prism",
+        "4.12",
+        "exact mode; -epsilon 1e-6",
+        prism_command,
+        &prism_output,
+    );
 }
 
 #[test]
+#[trace("FR-842-AC-5")]
 fn every_manifest_model_and_property_input_is_retained() {
-    let root = Path::new("proposals/exact-probability-corpus-v1");
-    let manifest = fs::read_to_string(root.join("manifest.json")).expect("read corpus manifest");
+    let repository = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let root = repository.join("proposals/exact-probability-corpus-v1");
+    let schema: Value =
+        serde_json::from_slice(&fs::read(root.join("schema.json")).expect("read corpus schema"))
+            .expect("corpus schema is JSON");
+    let manifest: Value = serde_json::from_slice(
+        &fs::read(root.join("manifest.json")).expect("read corpus manifest"),
+    )
+    .expect("corpus manifest is JSON");
+    let validator = jsonschema::validator_for(&schema).expect("corpus schema is valid");
+    validator
+        .validate(&manifest)
+        .expect("manifest satisfies the corpus schema");
+    let mut referenced = Vec::new();
+    for row in manifest["rows"].as_array().expect("rows are an array") {
+        referenced.push(row["model"].as_str().expect("model path is a string"));
+        referenced.push(
+            row["property_file"]
+                .as_str()
+                .expect("property path is a string"),
+        );
+        for run in row["runs"].as_array().expect("runs are an array") {
+            if run["status"] == "recorded" {
+                referenced.push(
+                    run["output_file"]
+                        .as_str()
+                        .expect("recorded result path is a string"),
+                );
+            }
+        }
+    }
+    for relative in referenced {
+        let relative_path = Path::new(relative);
+        assert!(
+            relative_path
+                .components()
+                .all(|part| matches!(part, std::path::Component::Normal(_))),
+            "unsafe corpus path {relative}"
+        );
+        assert!(root.join(relative_path).is_file(), "missing {relative}");
+    }
+
+    let checksums = fs::read_to_string(root.join("SHA256SUMS")).expect("read corpus digests");
+    let mut checksum_paths = Vec::new();
+    for line in checksums.lines() {
+        let (expected, relative) = line.split_once("  ").expect("checksum row has two fields");
+        let relative_path = Path::new(relative);
+        assert!(
+            relative_path
+                .components()
+                .all(|part| matches!(part, std::path::Component::Normal(_))),
+            "unsafe checksum path {relative}"
+        );
+        checksum_paths.push(relative);
+        let actual = Sha256::digest(
+            fs::read(repository.join(relative_path)).expect("read checksummed corpus file"),
+        );
+        assert_eq!(
+            format!("{actual:x}"),
+            expected,
+            "digest mismatch for {relative}"
+        );
+    }
+    assert!(
+        checksum_paths
+            .contains(&"proposals/exact-probability-corpus-v1/models/seeded-sparse-1000.prism")
+    );
+
     assert_manifest_row(
         &manifest,
         "deliver-min",
         "models/deliver.prism",
         "models/deliver-min.props",
-        "\"source\": {\"repository\": \"agent-ix/fsl\", \"path\": \"fsl-command/tests/it/cli_contract/analyze.rs\", \"test\": \"exact_probability_deliver_scheduler_extrema_match_the_field\", \"fixture\": \"deliver_scheduler_bounds_case; minimum scheduler choice\"}",
-        "\"numerator\": \"24\", \"denominator\": \"25\"",
         [
-            "results/deliver-min-storm-2.0.0.log",
-            "results/deliver-min-prism-4.12.log",
+            "agent-ix/filament-spec-language",
+            "d599d92706c49899352670164e1f07b1d8895c9b",
+            "fsl-command/tests/it/cli_contract/analyze.rs",
+            "exact_probability_deliver_scheduler_extrema_match_the_field",
+            "deliver_scheduler_bounds_case; minimum scheduler choice",
         ],
+        serde_json::json!({"rational": {"numerator": "24", "denominator": "25"}}),
+        "storm --prism models/deliver.prism --prop 'Pmin=? [ F \"delivered\" ]' --exact rationals --precision 1e-6 --tolerance 1e-9",
+        "prism models/deliver.prism models/deliver-min.props -exact -epsilon 1e-6",
     );
     assert_manifest_row(
         &manifest,
         "deliver-max",
         "models/deliver.prism",
         "models/deliver-max.props",
-        "\"source\": {\"repository\": \"agent-ix/fsl\", \"path\": \"fsl-command/tests/it/cli_contract/analyze.rs\", \"test\": \"exact_probability_deliver_scheduler_extrema_match_the_field\", \"fixture\": \"deliver_scheduler_bounds_case; maximum scheduler choice\"}",
-        "\"numerator\": \"99\", \"denominator\": \"100\"",
         [
-            "results/deliver-max-storm-2.0.0.log",
-            "results/deliver-max-prism-4.12.log",
+            "agent-ix/filament-spec-language",
+            "d599d92706c49899352670164e1f07b1d8895c9b",
+            "fsl-command/tests/it/cli_contract/analyze.rs",
+            "exact_probability_deliver_scheduler_extrema_match_the_field",
+            "deliver_scheduler_bounds_case; maximum scheduler choice",
         ],
+        serde_json::json!({"rational": {"numerator": "99", "denominator": "100"}}),
+        "storm --prism models/deliver.prism --prop 'Pmax=? [ F \"delivered\" ]' --exact rationals --precision 1e-6 --tolerance 1e-9",
+        "prism models/deliver.prism models/deliver-max.props -exact -epsilon 1e-6",
     );
     assert_manifest_row(
         &manifest,
         "deliver-even",
         "models/deliver-even.prism",
         "models/deliver-even.props",
-        "\"source\": {\"repository\": \"agent-ix/fsl\", \"path\": \"fsl-command/tests/it/cli_contract/analyze.rs\", \"test\": \"exact_probability_observer_reports_subphases_without_changing_the_outcome\", \"fixture\": \"finite_probability_case\"}",
-        "\"numerator\": \"391\", \"denominator\": \"400\"",
         [
-            "results/deliver-even-storm-2.0.0.log",
-            "results/deliver-even-prism-4.12.log",
+            "agent-ix/filament-spec-language",
+            "d599d92706c49899352670164e1f07b1d8895c9b",
+            "fsl-command/tests/it/cli_contract/analyze.rs",
+            "exact_probability_observer_reports_subphases_without_changing_the_outcome",
+            "finite_probability_case",
         ],
+        serde_json::json!({"rational": {"numerator": "391", "denominator": "400"}}),
+        "storm --prism models/deliver-even.prism --prop 'P=? [ F \"delivered\" ]' --exact rationals --precision 1e-6 --tolerance 1e-9",
+        "prism models/deliver-even.prism models/deliver-even.props -exact -epsilon 1e-6",
     );
     assert_manifest_row(
         &manifest,
         "nofault-1000",
         "models/nofault-1000.prism",
         "models/nofault-1000.props",
-        "\"source\": {\"repository\": \"agent-ix/fsl\", \"path\": \"fsl-command/tests/it/cli_contract/analyze.rs\", \"test\": \"exact_probability_observer_profiles_nofault_size_ladder\", \"fixture\": \"no_fault_probability_case(1000)\"}",
-        "\"expression\": \"(9999999/10000000)^1000\"",
         [
-            "results/nofault-1000-storm-2.0.0.log",
-            "results/nofault-1000-prism-4.12.log",
+            "agent-ix/filament-spec-language",
+            "d599d92706c49899352670164e1f07b1d8895c9b",
+            "fsl-command/tests/it/cli_contract/analyze.rs",
+            "exact_probability_observer_profiles_nofault_size_ladder",
+            "no_fault_probability_case(1000)",
         ],
+        serde_json::json!({"expression": "(9999999/10000000)^1000", "definition": "The product of the exact per-tick survival rational over exactly 1,000 independent transitions."}),
+        "storm --prism models/nofault-1000.prism --prop 'P=? [ G \"healthy\" ]' --exact rationals --precision 1e-6 --tolerance 1e-9",
+        "prism models/nofault-1000.prism models/nofault-1000.props -exact -epsilon 1e-6",
     );
     assert_manifest_row(
         &manifest,
         "seeded-sparse-1000",
         "models/seeded-sparse-1000.prism",
         "models/seeded-sparse-1000.props",
-        "\"source\": {\"repository\": \"agent-ix/filament-specification\", \"path\": \"proposals/exact-probability-corpus-v1/generate_sparse.rs\", \"test\": \"seeded_permutation_and_model_are_stable\", \"fixture\": \"generated_model with the manifest seed\"}",
-        "\"expression\": \"(9/10)^1000\"",
         [
-            "results/seeded-sparse-1000-storm-2.0.0.log",
-            "results/seeded-sparse-1000-prism-4.12.log",
+            "agent-ix/filament-specification",
+            "corpus-v1",
+            "proposals/exact-probability-corpus-v1/generate_sparse.rs",
+            "seeded_permutation_and_model_are_stable",
+            "generated_model with the manifest seed",
         ],
+        serde_json::json!({"expression": "(9/10)^1000", "definition": "The product of the exact advance probability on the unique route through the 1,000 transient states."}),
+        "storm --prism models/seeded-sparse-1000.prism --prop 'P=? [ F \"target\" ]' --exact rationals --precision 1e-6 --tolerance 1e-9",
+        "prism models/seeded-sparse-1000.prism models/seeded-sparse-1000.props -exact -epsilon 1e-6",
     );
-    for name in [
-        "models/deliver.prism",
-        "models/deliver-even.prism",
-        "models/nofault-1000.prism",
-        "models/seeded-sparse-1000.prism",
-        "models/deliver-min.props",
-        "models/deliver-max.props",
-        "models/deliver-even.props",
-        "models/nofault-1000.props",
-        "models/seeded-sparse-1000.props",
-    ] {
-        assert!(root.join(name).is_file(), "missing corpus input {name}");
-    }
 }
 
-fn check_pair(root: &Path, stem: &str, numerator: &str, denominator: &str) {
+fn check_row(root: &Path, row: &Value, numerator: &str, denominator: &str) {
     let expected = Rational {
         numerator: numerator.to_owned(),
         denominator: denominator.to_owned(),
     };
-    for suffix in ["storm-2.0.0.log", "prism-4.12.log"] {
-        let path = result_path(root, &format!("{stem}-{suffix}"));
+    for tool in ["storm", "prism"] {
+        let run = row["runs"]
+            .as_array()
+            .expect("run records are an array")
+            .iter()
+            .find(|run| run["tool"] == tool && run["status"] == "recorded")
+            .expect("recorded tool output exists");
+        let path = root.join(
+            run["output_file"]
+                .as_str()
+                .expect("recorded output path is a string"),
+        );
         assert_eq!(parse_reported_result(&path), expected, "{}", path.display());
     }
 }
 
 #[test]
+#[trace("FR-842-AC-4")]
 fn exact_tool_results_match_every_rational_oracle() {
-    let root = Path::new("proposals/exact-probability-corpus-v1");
-    check_pair(root, "deliver-min", "24", "25");
-    check_pair(root, "deliver-max", "99", "100");
-    check_pair(root, "deliver-even", "391", "400");
-    check_pair(
-        root,
-        "nofault-1000",
+    let repository = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let root = repository.join("proposals/exact-probability-corpus-v1");
+    let manifest: Value = serde_json::from_slice(
+        &fs::read(root.join("manifest.json")).expect("read corpus manifest"),
+    )
+    .expect("corpus manifest is JSON");
+    check_row(&root, manifest_row(&manifest, "deliver-min"), "24", "25");
+    check_row(&root, manifest_row(&manifest, "deliver-max"), "99", "100");
+    check_row(&root, manifest_row(&manifest, "deliver-even"), "391", "400");
+    check_row(
+        &root,
+        manifest_row(&manifest, "nofault-1000"),
         &power(9_999_999, 1_000),
         &power(10_000_000, 1_000),
     );
-    check_pair(root, "seeded-sparse-1000", &power(9, 1_000), &power(10, 1_000));
+    check_row(
+        &root,
+        manifest_row(&manifest, "seeded-sparse-1000"),
+        &power(9, 1_000),
+        &power(10, 1_000),
+    );
 }

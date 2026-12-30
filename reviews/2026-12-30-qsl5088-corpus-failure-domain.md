@@ -3,7 +3,7 @@ id: SR-826
 title: "Failure-domain review of exact probability corpus requirements"
 type: SpecReview
 analysis: failure-domain
-scope: "FR-840, IT-080, exact-probability-corpus-v1"
+scope: "FR-842, IT-080, exact-probability-corpus-v1"
 review_set: all
 ---
 # Failure-domain review of exact probability corpus requirements
@@ -23,4 +23,4 @@ Reviewed failures around missing executables, malformed or absent model inputs, 
 
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
-| FND-001 | low | No issues found in the failure-domain analysis. | FR-840, IT-080, proposals/exact-probability-corpus-v1 |
+| FND-001 | low | No issues found in the failure-domain analysis. | FR-842, IT-080, proposals/exact-probability-corpus-v1 |

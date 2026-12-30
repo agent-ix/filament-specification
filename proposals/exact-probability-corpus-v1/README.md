@@ -13,15 +13,18 @@ are retained beside the manifest.
 ## Source workload references
 
 The Deliver minimum and maximum rows correspond to
-`agent-ix/fsl:fsl-command/tests/it/cli_contract/analyze.rs`, test
+`agent-ix/filament-spec-language` at revision
+`d599d92706c49899352670164e1f07b1d8895c9b`, file
+`fsl-command/tests/it/cli_contract/analyze.rs`, test
 `exact_probability_deliver_scheduler_extrema_match_the_field`, fixture
 `deliver_scheduler_bounds_case` with the respective scheduler choice. The
-DeliverEven row corresponds to test
+DeliverEven row corresponds to the same repository revision and test
 `exact_probability_observer_reports_subphases_without_changing_the_outcome`,
-fixture `finite_probability_case`. The NoFault-1000 row corresponds to test
+fixture `finite_probability_case`. The NoFault-1000 row corresponds to the
+same repository revision and test
 `exact_probability_observer_profiles_nofault_size_ladder`, fixture
 `no_fault_probability_case(1000)`. The seeded sparse control is authored by
-this corpus and is checked by `generate_sparse.rs` test
+this corpus v1 and is checked by `generate_sparse.rs` test
 `seeded_permutation_and_model_are_stable`.
 
 ## Seeded sparse control
@@ -29,7 +32,7 @@ this corpus and is checked by `generate_sparse.rs` test
 Compile `generate_sparse.rs` with Rust and retain its stdout as
 `models/seeded-sparse-1000.prism`. The generator initializes xorshift64* with
 `0x4d595df4d0f33173`, applies the xorshift sequence and wrapping multiplier
-specified in FR-840, and uses Fisher-Yates modulo selection from index 999 down
+specified in FR-842, and uses Fisher-Yates modulo selection from index 999 down
 to 1. It prints ASCII with LF endings and no trailing spaces. The permutation
 is the transient state-label order; target is 1000 and failure is 1001. The
 generated model has 1,002 states, 2,000 probabilistic edges, and exact target
@@ -53,8 +56,6 @@ outputs.
 To verify the seeded model and output records from the FSpec repository root:
 
 ```text
-rustc --edition=2021 --test proposals/exact-probability-corpus-v1/generate_sparse.rs -o /tmp/exact-probability-sparse-test
-/tmp/exact-probability-sparse-test
-rustc --edition=2021 --test proposals/exact-probability-corpus-v1/verify_results.rs -o /tmp/exact-probability-results-test
-/tmp/exact-probability-results-test
+cargo test --test qsl5088_sparse_generator -j 4 -- --test-threads=4
+cargo test --test qsl5088_corpus_results -j 4 -- --test-threads=4
 ```

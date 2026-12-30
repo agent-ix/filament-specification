@@ -3,7 +3,7 @@ id: SR-835
 title: "EARS and conformance review of exact probability corpus requirements"
 type: SpecReview
 analysis: ears-conformance
-scope: "FR-840, IT-080, exact-probability-corpus-v1"
+scope: "FR-842, IT-080, exact-probability-corpus-v1"
 review_set: all
 ---
 # EARS and conformance review of exact probability corpus requirements
@@ -26,4 +26,4 @@ oracles, tool configuration, and censored-run outcomes with observable tests.
 
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
-| FND-001 | low | The requirement and integration procedure use specific actors and falsifiable row-by-row outcomes; Quire reports both documents grammar-clean. | FR-840, IT-080 |
+| FND-001 | low | The requirement and integration procedure use specific actors and falsifiable row-by-row outcomes; Quire reports both documents grammar-clean. | FR-842, IT-080 |

@@ -3,7 +3,7 @@ id: SR-833
 title: "Evidence review of exact probability corpus requirements"
 type: SpecReview
 analysis: evidence
-scope: "FR-840, IT-080, exact-probability-corpus-v1"
+scope: "FR-842, IT-080, exact-probability-corpus-v1"
 review_set: all
 ---
 # Evidence review of exact probability corpus requirements
@@ -27,4 +27,4 @@ row oracles. No timing result is used to establish exact parity.
 
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
-| FND-001 | low | The named criteria are observable and the retained logs contain exact results for both configured tools. | FR-840-AC-1 to AC-5, IT-080-SC-01 to SC-06 |
+| FND-001 | low | The named criteria are observable and the retained logs contain exact results for both configured tools. | FR-842-AC-1 to AC-5, IT-080-SC-01 to SC-06 |

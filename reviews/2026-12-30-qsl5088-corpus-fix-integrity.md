@@ -3,7 +3,7 @@ id: SR-831
 title: "Integrity fix review of exact probability corpus formatting"
 type: SpecReview
 analysis: integrity
-scope: "FR-840-CON-3, IT-080-SC-02"
+scope: "FR-842-CON-3, IT-080-SC-02"
 review_set: subset
 ---
 # Integrity fix review of exact probability corpus formatting
@@ -23,4 +23,4 @@ Reviewed that the model source and property are preserved as canonical bytes and
 
 | ID | Severity | Summary | Refs |
 | --- | --- | --- | --- |
-| FND-001 | low | No issues found in the integrity fix review. | FR-840-CON-3, IT-080-SC-02 |
+| FND-001 | low | No issues found in the integrity fix review. | FR-842-CON-3, IT-080-SC-02 |
