@@ -219,7 +219,8 @@ its FR-331 terminal record:
   `unrolled` with the unrolling depth;
 - an exhaustive `proved` names exhaustive exploration, or reduced exploration
   with its reductions;
-- a `refuted` names exploration and carries its evidence;
+- a `refuted` names exploration and carries its evidence when evidence writing
+  is selected;
 - an `inconclusive` or `failed` result names the limits and the search
   horizon the run used; a `well-definedness-unchecked` result also states that
   the claim's well-definedness was not checked.

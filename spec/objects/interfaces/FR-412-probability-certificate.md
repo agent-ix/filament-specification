@@ -718,8 +718,11 @@ string `options.exact_probability_route` selects execution (`product/v1` or
 (`expanded` or `stationary-survival/v1`); omission means no certificate is
 written. The string `options.exact_probability_check` selects only independent
 checking of supplied evidence in the selected form (`expanded` or
-`stationary-survival/v1`); omission means no independent check runs. Selecting
-one does not select either of the others.
+`stationary-survival/v1`); omission means no independent check runs. The check
+consumes the optional request input `probabilistic.certificate` and records
+`certificate_check` in the result with the input identity, selected checker,
+and either `accepted` or its typed rejection. It does not emit the supplied
+certificate. Selecting one option does not select either of the others.
 The route and the independently selected write and check forms are compatible
 as follows:
 
@@ -734,9 +737,11 @@ stationary-survival selection. An
 explicit `expanded` write produces the legacy expanded certificate; an
 explicit `expanded` check independently checks that form. Either may be
 selected without the other. For example, selecting a check with evidence
-writing omitted runs the checker on supplied evidence but emits no certificate;
-selecting evidence writing with checking omitted emits
-the certificate without running the checker. An incompatible selected form
+writing omitted checks the supplied `probabilistic.certificate` and emits no
+certificate; selecting evidence writing with checking omitted emits the
+certificate without running the checker. The evidence selector and check
+selector may name different supported forms; the emitted `certificate` uses
+the evidence form and `certificate_check.checker` names the checked form. An incompatible selected form
 is refused as `unsupported` before construction, with no alternative proof,
 numeric entry, or product retry. The selectors leave the aggregate `required`
 flag and claim identity unchanged. A non-string selector value (including
@@ -769,8 +774,41 @@ admitted.
 
 `kind` SHALL be `exact`. `values` SHALL contain exactly one row:
 the complete FR-411 product key of the one initial state and the exact
-Rational `survival^n`. `ranking`, `policy`, `components`, and `conditional`
-SHALL be absent.
+Rational `survival^n` when the initial predicate holds, and 0 when the
+initial predicate is false at `n=0`. `ranking`, `policy`, `components`, and
+`conditional` SHALL be absent.
+
+#### Native route admission and value
+
+The native producer SHALL apply stationary-survival route admission whether
+or not evidence writing or checking is selected. It SHALL admit only the fixed
+Even workload and the origin-event-position `always[0,n]` predicate from
+FR-741. An unsupported source, workload, predicate, binding, draw identity,
+transition shape or terminal rule settles `unsupported` at the selected form;
+it SHALL NOT fall through to the product route. Unknown selector values retain
+FR-741's typed request/item refusals, and an incompatible selected evidence
+or check profile settles `unsupported`.
+
+For an admitted source with `n=0`, the producer reads the initial predicate
+only. A true predicate yields exact probability 1; a false predicate yields
+exact probability 0. It reads no action, draw, distribution, successor or
+failed-state guard. The compact certificate's `values` row carries the same
+endpoint.
+
+For `n>0`, the producer SHALL establish the complete finite source partition,
+prove that the admitted initial state is the sole initial state, and verify
+the fixed workload's two equally weighted action distributions, their
+matching draw identities and normalized masses, and each healthy and failed
+successor. At `n=1` it SHALL not read an outgoing failed-state guard. At
+`n>=2` it SHALL establish failed-state closure without evaluating either
+postcondition. Every healthy draw SHALL return to the identical complete
+initial model state. It SHALL derive the exact survival recurrence and emit
+the exact endpoint. A reachable undefined predicate settles `refuted` with
+the existing typed `undefined-evaluation` result; a negative reward retains
+FR-185/FR-187's `invalid_probabilistic_model`/`negative-reward` refusal.
+Selected route limits and cancellation retain their existing typed outcomes.
+These producer obligations apply with all three selectors omitted, with only
+evidence writing selected, and with only checking selected.
 
 When explicitly selected, the checker SHALL apply deterministic refusals before arithmetic. An unknown
 request selector spelling/version is the FR-741 item-local
@@ -799,8 +837,9 @@ locus is always FR-331's complete probabilistic product-state locus
 
 For `n=0`, the independent checker SHALL establish only the admitted subject
 and claim identity and read the initial state's predicate. If it holds, the
-profile defines the reference endpoint as the exact rational 1 and accepts the
-single root row with value 1. It SHALL NOT inspect any action, draw,
+profile defines the reference endpoint as exact rational 1 and accepts the
+single root row with value 1. If it is false, the endpoint is exact rational 0
+and the checker accepts that single root row with value 0. It SHALL NOT inspect any action, draw,
 distribution, successor, failed-state closure, or recurrence operation.
 Unequal or malformed unused action distributions do not change this endpoint.
 The selected route remains responsible for its own cancellation and resource
