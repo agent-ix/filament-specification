@@ -164,9 +164,10 @@ witness, whether sampled ([FR-392](FR-392-sample-possible-witnesses.md)) or
 explored, finds the path that makes `possible` true; it does not by itself
 settle the item. When every initial state has a witness and the exploration
 ends with open nodes, or a limit stops it, before it finds refuting evidence,
-the item settles `inconclusive` with cause `well-definedness-unchecked`, and the
-result carries the witnesses and states that well-definedness was not
-checked. The verdict therefore does not depend on `witness_samples`.
+the item settles `inconclusive` with cause `well-definedness-unchecked`, and
+states that well-definedness was not checked. The witnesses are carried only
+when evidence writing is selected. The verdict therefore does not depend on
+`witness_samples`.
 
 A trap found before a run stops settles the item, as does a known node that
 counts 2, when no refuting evidence precedes it in discovery order.

@@ -23,6 +23,10 @@ Classify clauses into HP-1 to HP-6, settle HP-4 unsupported without running an e
 
 Admit each vector through the real local Rust boundary and record its form, its requested items and kinds, and its result. Replay/check witness and trap evidence only when explicitly selected. The vault subject: model `V` with object type `Vault`, fields `h: Int[0, 1]` (secret) and `l: Int[0, 1]` (public output), population `vaults` with universe `{v}`, one operation `step(i: Int[0, 1])` with frame `modifies [l]` and no precondition, and initial snapshots `(h, l) = (0, 0)` and `(1, 0)`. The leaky model's post clause is `self.l = (i + self.h) mod 2`; the secure model's is `self.l = i`.
 
+Any vector wording that says evidence "replays" identifies a check only when
+the vector explicitly selects that check; replay is not a settlement
+prerequisite for the ordinary result.
+
 The counter subject: model `M` with object type `Counter`, field `value: Int[0, 5]`, one population with universe `[p, q]` unless a vector states another, one operation `inc` that raises its receiver's `value` by 1 and is enabled while it is below 3, and one initial state holding both counters. A vector marked "injected" hands the stated per-instance outcomes of a clause with instances `p` then `q` to the item's settlement in place of an engine run.
 
 ## Vectors
