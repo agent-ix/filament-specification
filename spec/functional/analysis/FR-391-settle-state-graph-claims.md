@@ -92,7 +92,7 @@ outcome. Checking does not gate the ordinary semantic result.
 | Path pair | `unique path`: a known node where `X` holds counts 2 | `refuted` | `decisive-counterexample` | `PathPair` |
 | Undefined | a predicate of the claim (`P`, `Q`, `X` or `Y`), a guard or a state constraint evaluates undefined at an explored node, or a reachable terminal state has FR-366 classification `undefined` | `refuted` | `decisive-counterexample` | `Undefined` |
 | Exhaustive | `always possible` or `unique path`: exploration completed with no open node, no undefined evaluation of a predicate of the claim, guard or state constraint, and no reachable terminal state classified `unknown` or `undefined` by FR-366; every reachable node where `Q` holds is in `E(P)`, or every reachable node where `X` holds counts exactly 1 | `proved` | `closed-scope` | none |
-| Witness found, well-definedness unchecked | `possible`: every initial state has a witness, and exploration ended with open nodes or a limit stopped it before any refuting evidence was found | `inconclusive` | `unsettled` | cause `well-definedness-unchecked`; when evidence writing is selected, include the witnesses |
+| Witness found, well-definedness unchecked | `possible`: every initial state has a witness, and exploration ended with open nodes or a limit stopped it before any refuting evidence was found | `inconclusive` | `unsettled` | cause `well-definedness-unchecked`; optional witnesses when evidence writing is selected |
 | No decisive evidence | none of the rows above | by the [FR-363](../temporal/FR-363-settle-every-behaviour-temporal-verdicts.md) verdict map | | none |
 
 **Refuting evidence is ordered.** A trap node, a known node that counts 2, a

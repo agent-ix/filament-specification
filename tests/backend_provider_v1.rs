@@ -1125,6 +1125,17 @@ fn tc_431_exact_value_reader_bindings_are_request_aware() {
                     .as_str()
                     .expect("supplied certificate product key");
                 assert!(key.len() > 32, "{id}: supplied certificate uses a complete product key");
+                let key_bytes = decode(key).expect("product key is base64url");
+                let key_value: Value = serde_json::from_slice(&key_bytes)
+                    .expect("product key contains canonical JSON");
+                assert_eq!(
+                    key_value[4][0], "filament.simulation.state-key/v1",
+                    "{id}: state has the owner state-key envelope"
+                );
+                assert_eq!(
+                    key_value[4][1]["type"], "simulation-state",
+                    "{id}: model body has the native model_form tag"
+                );
                 if check_input.get("ranking").is_some() {
                     assert_eq!(key, check_input["ranking"][0]["state"]);
                 } else {

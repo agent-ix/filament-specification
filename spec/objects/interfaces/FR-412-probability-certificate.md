@@ -775,7 +775,7 @@ admitted.
 `kind` SHALL be `exact`. `values` SHALL contain exactly one row:
 the complete FR-411 product key of the one initial state and the exact
 Rational `survival^n` when the initial predicate holds, and 0 when the
-initial predicate is false at `n=0`. `ranking`, `policy`, `components`, and
+initial predicate is false at any horizon, including `n=0`. `ranking`, `policy`, `components`, and
 `conditional` SHALL be absent.
 
 #### Native route admission and value

@@ -2145,7 +2145,34 @@
         {"description": "FR-331/FR-412: exact-value emitted certificates use the FR-412 shape; supplied checker input is separately bound by the request and certificate_check.", "if": {"properties": {"basis": {"properties": {"type": {"const": "exact-value"}}}}, "required": ["basis"]}, "then": {"properties": {"certificate": {"$ref": "#/$defs/ProbabilityCertificate"}, "certificate_check": {"$ref": "#/$defs/CertificateCheck"}}}},
         {"description": "FR-331/FR-412: a selected accepted exact-value check certifies independently of whether the supplied certificate is emitted.", "if": {"properties": {"basis": {"properties": {"type": {"const": "exact-value"}}}, "certificate_check": {"properties": {"result": {"const": "accepted"}}}}, "required": ["basis", "certificate_check"]}, "then": {"required": ["certification"], "properties": {"certification": {"const": "certified"}}}},
         {"description": "FR-331/FR-412: exact-value without an accepted selected check remains uncertified, even when its certificate is emitted.", "if": {"properties": {"basis": {"properties": {"type": {"const": "exact-value"}}}, "certificate_check": {"properties": {"result": {"const": "rejected"}}}}, "required": ["basis"], "not": {"properties": {"certificate_check": {"properties": {"result": {"const": "accepted"}}}}}}, "then": {"required": ["certification"], "properties": {"certification": {"const": "uncertified"}}}},
-        {"description": "FR-331/FR-412: certificate_check belongs only to an exact-value probability result.", "if": {"required": ["certificate_check"]}, "then": {"required": ["basis"], "properties": {"basis": {"properties": {"type": {"const": "exact-value"}}, "required": ["type"]}}}},
+        {"description": "FR-331/FR-412: certified exact-value results require an accepted selected-check receipt.", "if": {"required": ["basis", "certification"], "properties": {"basis": {"properties": {"type": {"const": "exact-value"}}}, "certification": {"const": "certified"}}}, "then": {"required": ["certificate_check"], "properties": {"certificate_check": {"properties": {"result": {"const": "accepted"}}}}}},
+        {
+          "description": "FR-331/FR-412: certificate_check belongs to exact-value results and stationary-exact-value refusals.",
+          "if": {"required": ["certificate_check"]},
+          "then": {
+            "anyOf": [
+              {"required": ["basis"], "properties": {"basis": {"required": ["type"], "properties": {"type": {"const": "exact-value"}}}}},
+              {"required": ["result", "cause"], "properties": {"result": {"const": "inconclusive"}, "cause": {"required": ["type", "basis"], "properties": {"type": {"const": "proof-not-certified"}, "basis": {"properties": {"type": {"const": "stationary-exact-value"}}}}}}}
+            ]
+          }
+        },
+        {
+          "description": "FR-331/FR-412: stationary-exact-value refusal carries the typed rejected check receipt.",
+          "if": {
+            "required": ["result", "cause"],
+            "properties": {
+              "result": {"const": "inconclusive"},
+              "cause": {
+                "required": ["type", "basis"],
+                "properties": {
+                  "type": {"const": "proof-not-certified"},
+                  "basis": {"properties": {"type": {"const": "stationary-exact-value"}}}
+                }
+              }
+            }
+          },
+          "then": {"required": ["certificate_check"], "properties": {"certificate_check": {"properties": {"result": {"const": "rejected"}}}}}
+        },
         {"description": "FR-331/FR-412: value-bounds always carries its typed ProbabilityCertificate, including partial lower bounds. A counterpart belongs only to a non-partial value-bounds proof, and a lower proof on a partial product carries no counterpart.", "if": {"required": ["basis"], "properties": {"basis": {"required": ["type"], "properties": {"type": {"const": "value-bounds"}}}}}, "then": {"required": ["certificate"], "properties": {"certificate": {"$ref": "#/$defs/ProbabilityCertificate"}}, "if": {"properties": {"basis": {"required": ["exploration"]}}}, "then": {"properties": {"certificate": {"required": ["kind"], "properties": {"kind": {"const": "lower"}}}, "counterpart": false}}, "else": {"required": ["counterpart"]}}, "else": {"properties": {"counterpart": false}}},
         {"if": {"properties": {"basis": {"properties": {"type": {"const": "zone-certified"}}}}, "required": ["basis"]}, "then": {"required": ["certificate"], "properties": {"certificate": {"$ref": "#/$defs/ZoneCertificate"}}}},
         {"if": {"properties": {"basis": {"properties": {"type": {"const": "closed-form"}}}}, "required": ["basis"]}, "then": {"required": ["evidence"]}},
