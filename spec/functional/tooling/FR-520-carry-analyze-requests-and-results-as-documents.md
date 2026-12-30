@@ -558,6 +558,15 @@ statistics, a certificate or replay. Selecting `evidence: checked` uses
 FR-951's checked route. The FR-331 provider envelope does not admit the
 finite-induction basis.
 
+An Analyze request for an FR-363 parameterized safety proof SHALL identify
+the original checked source, target claim, strengthening invariant and
+universal population binding. It SHALL explicitly select independent
+checking to request certification. The result SHALL retain the checked
+parameterized scope and the acceptance event when the checker accepts the
+derivation. It SHALL distinguish that scope from an inductive result over
+one fixed population, even when both use the same target assertion. It
+SHALL omit exploration counts for a derivation that explores no states.
+
 The analyze result is a `filament-outcome/1` document, so its schema is the
 one published for that format: `urn:filament:outcome:1` (JSON Schema draft
 2020-12), which the language implementation publishes with the outcome
@@ -684,6 +693,7 @@ is [FR-941](ix://agent-ix/filament-spec-language/FR-941).
 | FR-520-AC-28 | An ordinary source invariant established by native finite induction (FSL FR-951) reports `checking: not-checked`. When the effective policy allows uncertified proofs, it settles `proved` with the closed `finite-induction` basis and `uncertified`. If certification is required, it settles `inconclusive` with `proof-not-certified` carrying that basis and certification. Both omit exploration counts, a certificate and replay. An explicit check uses FR-951's checked route. A provider submission cannot claim the finite-induction basis. | Test |
 | FR-520-AC-29 | The ordinary Analyze entry with its producer disabled accepts a valid bound compact native closure through `native-analyze-closure/1` and writes a certified exhaustive proof with the checked artifact identity and checker acceptance event. Changing only the artifact path preserves the original request binding. Changing the selected source, initial state, claim or effective original limit refuses a stale binding before checker traversal. A malformed wrapper, unsupported version or wrong certificate family refuses before proof checking. A `native-analyze/1` request carrying `closure` refuses. | Test |
 | FR-520-AC-30 | With producer execution disabled, deleting a required row from an admitted closure yields `inconclusive` with the existing rejection rule and locus. Bound, deadline and cancellation controls give typed incomplete outcomes. None starts an engine search, emits an accepted-check receipt, publishes a proof artifact or reports producer exploration statistics. | Test |
+| FR-520-AC-31 | The linked Analyze product reports the accepted universal mutex proof with its original source and claim, universal population scope and checker acceptance event, with no exploration counts. The fixed-population result for the same assertion has its fixed scope. An invalid parameterized derivation or a request that omits independent checking yields no checked proof receipt. | Test |
 
 ## Dependencies
 
