@@ -59,15 +59,14 @@ relationships:
 ## Description
 
 When a tool decides claims over every behaviour of a subject from a file, the
-tool SHALL read an ordinary request as a `native-analyze/1` document or an
-explicit supplied native closure request as a `native-analyze-closure/1`
-document. The tool SHALL write the result as one `filament-outcome/1`
-document with `operation` `analyze`.
+tool SHALL read the request as a `native-analyze/1` document. The tool SHALL
+write the result as one `filament-outcome/1` document with `operation`
+`analyze`. Any conforming tool then reads the same request and writes a result
+another tool can read.
 
 ## Inputs
 
-A `native-analyze/1` document `{"format": "native-analyze/1", "request": {...}}`
-or the supplied native closure request defined below.
+A `native-analyze/1` document `{"format": "native-analyze/1", "request": {...}}`.
 
 ## Outputs
 
@@ -132,41 +131,6 @@ An analysis item has these members:
 | `execution_instance` | 0..1 | For an origin recording-mode `global-conformance` item only, the FR-287 typed workflow key `{authority, kind: "workflow-instance", identity: [byte, ...]}` selected by the original runtime binding. Required for origin activation, forbidden on on-each, retained in request identity and echo, and compared with the FR-737 origin header before assessment. This is a supplied subject binding, never inferred from document identity. |
 | `workflow_bindings` | 0..1 | For an on-each recording-mode `global-conformance` item only, the closed selected carrier `{authority, entries:[{observation, instance, activation}]}` admitting external workflow keys to original-prefix activation occurrences/lifetimes, as below. Forbidden on origin and every nonrecording route. It supplies identity relationships only, never raw workflow-start fact coverage. |
 | `simulation` | 0..1 | For a `simulation` item only: `{mode, seed, samples, max_steps, max_states, max_state_key_bytes}`. `mode` is `enumerate` or `sample`; `seed` (a 64-bit unsigned integer) and `samples` (a positive count) belong to `sample` only; each bound is a positive count with FR-181's published default. A simulation item settles no claim and is not negotiated; its result carries traces, coverage and the unexplored frontier in FR-181's exploration contract. |
-
-### Supplied native closure request
-
-`native-analyze-closure/1` adds an explicit supplied-proof route to the
-ordinary Analyze command. Its document has exactly three members.
-`format` is the version string above, `request` is the intact
-`native-analyze/1` request object and `closure` is a closed object
-containing `mode: "check"` and `artifact: {"file": "<path>"}`. The path is
-a nonempty input file path resolved through the ordinary request path
-rules. This selection asks to check supplied evidence. It grants no
-evidence export or producer execution. A `native-analyze/1` document
-carrying `closure` refuses at that member.
-
-Version 1 admits one explicitly selected source-backed EN-1 safety item
-with one resolved instance and a native FR-338 closure proof form.
-Resolve the embedded request, provider selection, source and dependency
-bytes, logical input identities, subject, claim and effective options
-through ordinary request admission. Before starting checker traversal,
-refuse a request outside that fragment. Derive the complete original
-request-meaning digest by FSL FR-620's bounded canonical recovery-meaning
-operation and compare it with the envelope's binding. The wrapper
-version, mode and artifact path stand outside
-the original request meaning. The original meaning and proof content
-remain separate. A matching binding supplies no proof credit.
-
-The artifact SHALL be the native-closure arm of the versioned compact
-certificate envelope. The route SHALL read it under the applicable
-dependent-intake and proof-byte limits and SHALL use only the reader
-for its supplied version and family. Unknown versions, wrong families,
-ill-typed, unknown or duplicate wrapper members, malformed paths and
-wrong bindings retain the owning typed input refusal and locus.
-An available alternative format or producer result cannot remedy failed
-admission. The admitted route SHALL run FR-363's independent FR-338
-check with producer execution unreachable through admission, checking,
-failure recovery and terminal settlement.
 
 ## Behavior
 
@@ -519,24 +483,6 @@ replay evidence.
 
 ## Result schema
 
-A supplied-closure result SHALL use the ordinary `filament-outcome/1`
-Analyze writer and preserve the original admitted item and subject.
-FR-338 acceptance settles `proved` with basis `exhaustive`,
-certification `certified` and `checking: "checked"`. The checker derives
-the certificate identity from the admitted artifact using the compact
-envelope's identity rules. Certification requires the checker's actual
-acceptance of that artifact. Qualification records the executed route from
-passive runner observation alongside the public outcome.
-
-An admitted closure rejected by the checker settles `inconclusive`
-with the existing `certificate-rejected` rule and locus. A typed stop
-settles `incomplete` with its original limit, deadline or cancellation
-cause. A request or artifact admission failure retains its applicable
-typed refusal. These outcomes withhold certification for the supplied
-artifact. The result SHALL omit producer exploration statistics. The
-ordinary output SHALL neither copy the supplied proof into the output
-nor publish another proof artifact as a side effect of this route.
-
 The `checking` item member reports `checked` when independent verification
 completed, including when the check rejected, and `not-checked` otherwise.
 A proof that the ordinary native engine returns without a check is
@@ -561,11 +507,11 @@ universal population binding. It SHALL explicitly select independent
 checking to request certification. The result SHALL retain the checked
 parameterized scope. When the checker accepts the derivation, the result
 SHALL report `certified` and `checking: "checked"`. It SHALL distinguish
-that scope from an inductive result over
-one fixed population, even when both use the same target assertion. It
-SHALL omit exploration counts for a derivation that explores no states.
-FSL FR-1064 owns the checked parameterized proof selection and scope. FSL
-FR-620 and FR-621 own their closed, versioned request and result encodings.
+that scope from an inductive result over one fixed population, even when
+both use the same target assertion. It SHALL omit exploration counts for a
+derivation that explores no states. FSL FR-1064 owns the checked
+parameterized proof selection and scope. FSL FR-620 and FR-621 own their
+closed, versioned request and result encodings.
 
 The analyze result is a `filament-outcome/1` document, so its schema is the
 one published for that format: `urn:filament:outcome:1` (JSON Schema draft
@@ -691,8 +637,6 @@ is [FR-941](ix://agent-ix/filament-spec-language/FR-941).
 | FR-520-AC-26 | For the native FR-412 stationary-survival profile, a required `computed` item with verdict `proved` satisfies aggregate success when `require_certified` is false; verdict `refuted` does not. With `require_certified` true and checking omitted, the result is `inconclusive` with `proof-not-certified`. An accepted explicit check preserves the claim verdict: a holding value is `proved` with a checked `exact-value` certificate and `certified`, while a refuting value is `refuted` with its `computed` payload retaining the checked exact value and `refuted` verdict. A selected evidence refusal is `inconclusive` with `certificate-rejected`, distinct from the unchecked `proof-not-certified` disposition. Evidence writing alone leaves checking off, and checking supplied evidence alone writes no certificate. Other profiles keep the existing aggregate and certification behavior. | Test |
 | FR-520-AC-27 | The same native safety request reports its ordinary verdict and `checking: not-checked` without constructing proof evidence or starting its independent checker. With the opt-in it reports the completed check and its actual certification. A native counterexample is returned in either mode, and only a reproduced independent replay carries a replay receipt. An ill-typed option refuses before item dispatch. | Test |
 | FR-520-AC-28 | An ordinary source invariant established by native finite induction (FSL FR-951) reports `checking: not-checked`. When the effective policy allows uncertified proofs, it settles `proved` with the closed `finite-induction` basis and `uncertified`. If certification is required, it settles `inconclusive` with `proof-not-certified` carrying that basis and certification. Both omit exploration counts, a certificate and replay. An explicit check uses FR-951's checked route. A provider submission cannot claim the finite-induction basis. | Test |
-| FR-520-AC-29 | The ordinary Analyze entry with its producer disabled accepts a valid bound compact native closure through `native-analyze-closure/1` and writes an exhaustive result with the checked artifact identity, `certified` and `checking: "checked"`. The qualification runner observes the supplied-closure route. Changing only the artifact path preserves the original request binding. Changing the selected source, initial state, claim or effective original limit refuses a stale binding before checker traversal. A malformed wrapper, unsupported version or wrong certificate family refuses before proof checking. A `native-analyze/1` request carrying `closure` refuses. | Test |
-| FR-520-AC-30 | With producer execution disabled, deleting a required row from an admitted closure yields `inconclusive` with the existing rejection rule and locus. Bound, deadline and cancellation controls give typed incomplete outcomes. None starts an engine search, settles a certified result, publishes a proof artifact or reports producer exploration statistics. | Test |
 | FR-520-AC-31 | The linked Analyze product reports the accepted universal mutex proof with its original source and claim, a typed universal population scope, `certified` and `checking: "checked"`, with no exploration counts. The fixed-population result for the same assertion has its fixed scope. Its reader refuses a universal scope on the fixed route. An invalid parameterized derivation or a request that omits independent checking leaves the claim without certification. | Test |
 
 ## Dependencies
