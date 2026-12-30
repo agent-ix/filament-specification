@@ -62,6 +62,7 @@ The proposals are:
 | [`shared-reference-2-draft`](proposals/shared-reference-2-draft/README.md) | The current shared-reference structural schema and historical refusal inputs. |
 | [`checked-package-v2`](proposals/checked-package-v2/README.md) | The checked-package schema and its identity, model and operation vectors. |
 | [`backend-provider-v1`](proposals/backend-provider-v1/README.md) | The schema and vectors for how a backend advertises what it can check. |
+| [`exact-probability-corpus-v1`](proposals/exact-probability-corpus-v1/README.md) | The exact rational field-comparison inputs and tool result records. |
 | [`conformance-corpus-v1`](proposals/conformance-corpus-v1/README.md) | The closed schema and fixture for the qualification corpus. |
 
 ## Historical state-core proposal example

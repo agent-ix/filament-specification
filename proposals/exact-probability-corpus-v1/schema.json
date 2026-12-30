@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:filament:exact-probability-corpus:v1",
+  "title": "Exact probability comparison corpus",
+  "description": "Versioned inputs and results for exact probability field comparisons.",
+  "type": "object",
+  "required": ["contract_version", "rows"],
+  "properties": {
+    "contract_version": {"const": "filament.exact-probability-corpus/v1"},
+    "rows": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {"$ref": "#/$defs/Row"},
+      "allOf": [
+        {"contains": {"properties": {"id": {"const": "deliver-min"}}, "required": ["id"]}},
+        {"contains": {"properties": {"id": {"const": "deliver-max"}}, "required": ["id"]}},
+        {"contains": {"properties": {"id": {"const": "deliver-even"}}, "required": ["id"]}},
+        {"contains": {"properties": {"id": {"const": "nofault-1000"}}, "required": ["id"]}},
+        {"contains": {"properties": {"id": {"const": "seeded-sparse-1000"}}, "required": ["id"]}}
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Nonempty": {"type": "string", "minLength": 1},
+    "ModelPath": {"type": "string", "pattern": "^models/[A-Za-z0-9._-]+$"},
+    "ResultPath": {"type": "string", "pattern": "^results/[A-Za-z0-9._-]+$"},
+    "Rational": {
+      "type": "object",
+      "required": ["numerator", "denominator"],
+      "properties": {
+        "numerator": {"type": "string", "pattern": "^-?(0|[1-9][0-9]*)$"},
+        "denominator": {"type": "string", "pattern": "^[1-9][0-9]*$"}
+      },
+      "additionalProperties": false
+    },
+    "Oracle": {
+      "oneOf": [
+        {"type": "object", "required": ["rational"], "properties": {"rational": {"$ref": "#/$defs/Rational"}}, "additionalProperties": false},
+        {"type": "object", "required": ["expression", "definition"], "properties": {"expression": {"$ref": "#/$defs/Nonempty"}, "definition": {"$ref": "#/$defs/Nonempty"}}, "additionalProperties": false}
+      ]
+    },
+    "ToolRun": {
+      "type": "object",
+      "required": ["tool", "status"],
+      "properties": {
+        "tool": {"enum": ["storm", "prism"]},
+        "status": {"enum": ["recorded", "censored"]},
+        "version": {"$ref": "#/$defs/Nonempty"},
+        "configured_tolerance": {"$ref": "#/$defs/Nonempty"},
+        "command": {"$ref": "#/$defs/Nonempty"},
+        "reported_result": {"$ref": "#/$defs/Nonempty"},
+        "output_file": {"$ref": "#/$defs/ResultPath"},
+        "censor_reason": {"$ref": "#/$defs/Nonempty"}
+      },
+      "allOf": [
+        {"if": {"properties": {"status": {"const": "recorded"}}}, "then": {"required": ["version", "configured_tolerance", "command", "reported_result", "output_file"], "not": {"required": ["censor_reason"]}}},
+        {"if": {"properties": {"status": {"const": "censored"}}}, "then": {"required": ["censor_reason"], "not": {"anyOf": [{"required": ["version"]}, {"required": ["configured_tolerance"]}, {"required": ["command"]}, {"required": ["reported_result"]}, {"required": ["output_file"]}]}}}
+      ],
+      "additionalProperties": false
+    },
+    "Row": {
+      "type": "object",
+      "required": ["id", "model", "property_file", "property", "distribution", "scheduler", "horizon", "rewards", "oracle", "runs"],
+      "properties": {
+        "id": {"$ref": "#/$defs/Nonempty"},
+        "model": {"$ref": "#/$defs/ModelPath"},
+        "property_file": {"$ref": "#/$defs/ModelPath"},
+        "property": {"$ref": "#/$defs/Nonempty"},
+        "distribution": {"$ref": "#/$defs/Nonempty"},
+        "scheduler": {"$ref": "#/$defs/Nonempty"},
+        "horizon": {"$ref": "#/$defs/Nonempty"},
+        "rewards": {"$ref": "#/$defs/Nonempty"},
+        "oracle": {"$ref": "#/$defs/Oracle"},
+        "runs": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {"$ref": "#/$defs/ToolRun"},
+          "allOf": [
+            {"contains": {"properties": {"tool": {"const": "storm"}}, "required": ["tool"]}},
+            {"contains": {"properties": {"tool": {"const": "prism"}}, "required": ["tool"]}}
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
