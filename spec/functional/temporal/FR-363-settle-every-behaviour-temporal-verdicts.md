@@ -23,6 +23,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-366
     type: references
+  - target: ix://agent-ix/filament-specification/FR-347
+    type: references
   - target: ix://agent-ix/filament-spec-language/FR-338
     type: traces_to
 ---
@@ -205,38 +207,11 @@ states nothing about the object an operation creates under it.
 
 ### Parameterized safety proofs
 
-A parameterized safety proof SHALL name the original source subject, target
-claim and strengthening invariant. It SHALL bind an arbitrary positive
-finite population and use the original model's initial and transition
-schemas. Its conclusion ranges over every population admitted by those
-schemas and all finite execution prefixes, including stuttering.
-
-When a parameterized derivation is requested, the analyzer SHALL construct
-initialization, preservation and implication obligations. Initialization
-requires every admitted root to satisfy the strengthening invariant.
-Preservation requires the invariant after every admitted action from every
-state satisfying it. Each preservation obligation includes the original
-guard, receiver and parameter bindings, simultaneous effects, and frame
-conditions identifying what stays unchanged. Stuttering is the identity
-transition and has its own preservation obligation. Implication requires
-that the strengthening invariant entail the selected target claim.
-
-Before accepting the proof, the independent checker SHALL reconstruct
-the subject, population binding, target, strengthening invariant and
-obligation set from checked source. It SHALL verify every logical inference
-in the derivation, including the side conditions for equality, bounded
-domains, functional update, frame preservation and universal introduction.
-The temporal induction conclusion requires accepted initialization, every
-preservation obligation and implication. The checker SHALL refuse an
-omitted action, changed frame, stale source or unsupported inference. A
-solver answer or a list of proved population sizes discharges no obligation
-in this method. A cutoff can discharge the universal population obligation
-only with a checked theorem that reduces every admitted size to the covered
-sizes and preserves the claim.
-
-Only acceptance of the source-bound derivation certifies the parameterized
-claim. Failure to complete the proof supplies no counterexample. A reached
-resource limit, caller cancellation or deadline retains its typed outcome.
+An accepted [FR-347](../analysis/FR-347-admit-inductive-verification.md)
+transition-system derivation certifies its parameterized safety claim. The
+result retains the universally bound population scope. Failure to complete
+the proof supplies no counterexample. A reached resource limit, caller
+cancellation or deadline retains its typed outcome.
 
 ### Independent checking of a supplied native closure
 
@@ -328,7 +303,7 @@ step counterexample to it settles `induction-not-closed{depth: 1}`.
 | FR-363-AC-12 | A temporal state-key search in fingerprint mode that completes the requested search without a counterexample settles `inconclusive`, cause `fingerprint-collision-bound` with the selected `bits`, exact `seed` and `key_inputs`, and no basis, certification or certificate; the same run with a replayed counterexample settles ordinary `refuted`; exact-key mode retains its existing `proved` outcome. | Test (TC-431) |
 | FR-363-AC-11 | A k-induction run at depth 2 whose solver stops a base query at `temporal.limits.max_solver_steps` 1000 settles `incomplete`, `limit-reached{limit: max_solver_steps, value: 1000, setting: smt.max_solver_steps}`; one stopped at `max_solver_time` 5 settles `incomplete`, `limit-reached{limit: max_solver_time, value: 5, setting: smt.max_solver_time}`, never `timed-out`; neither is ever `induction-not-closed`. The same step-budget stop with the caller's deadline also ending the run settles `cancelled{source: deadline}`, and with the backend's own wall clock also expiring `timed-out` (rules 1 and 2 first). A run whose request carries `smt_encoding` `{max_constants: 7}` and whose encoder stops at that limit settles `incomplete`, `limit-reached{limit: max_constants, value: 7, setting: smt_encoding.max_constants}`. | Test (TC-294) |
 | FR-363-AC-13 | With producer execution unavailable, a complete native closure for the original finite safety subject is accepted. Removing an initial row or reached successor, forging a product key, or including a malformed unused dictionary entry refuses at the applicable FR-338 rule and locus. A closure bound to the named claim with a reachable bad state is rejected as `BadState`; stale-claim binding is tested separately by FR-520. Terminal stutter and an applicable non-progress control agree with the original checked rules. Carried duplicate occurrences count toward the row limit. A checker storage or traversal stop, deadline or cancellation preserves its typed incomplete result. Only the accepted case emits a certified proof. | Test |
-| FR-363-AC-14 | The checked mutex derivation proves `TypeOK` and `OwnerAgreement` for arbitrary positive finite populations and execution lengths. The checker rejects a mutated `Enter` action, an omitted action or stutter obligation, a changed frame and a substituted claim. Proofs for any finite list of population sizes and solver success without a checked derivation leave the parameterized claim uncertified. | Test |
+| FR-363-AC-14 | The checked mutex derivation proves `TypeOK` and `OwnerAgreement` for arbitrary positive finite populations and execution lengths. A derivation rejected for an undefined original guard or selected effect carries no certification or concrete counterexample. A separate concrete analysis that reaches the undefined evaluation still reports the FR-363 undefined refutation. | Test |
 
 ## Dependencies
 
