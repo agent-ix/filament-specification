@@ -1,0 +1,49 @@
+PRISM
+=====
+
+Version: 4.12
+Date: Tue Dec 29 23:13:08 PST 2026
+Hostname: terra
+Memory limits: cudd=1g, java(heap)=23.6g
+Command line: prism proposals/exact-probability-corpus-v1/models/deliver.prism proposals/exact-probability-corpus-v1/models/deliver-min.props -exact -epsilon 1e-6
+
+Parsing PRISM model file "proposals/exact-probability-corpus-v1/models/deliver.prism"...
+
+Type:        MDP
+Modules:     Link
+Actions:     [send_a] [send_b]
+Variables:   attempts delivered
+Labels:      "delivered"
+
+Parsing properties file "proposals/exact-probability-corpus-v1/models/deliver-min.props"...
+
+1 property:
+(1) Pmin=? [ F "delivered" ]
+
+---------------------------------------------------------------------
+
+Model checking: Pmin=? [ F "delivered" ]
+
+Building model (engine:exact)...
+
+Computing reachable states... 5 states
+Reachable states exploration and model construction done in 0.012 secs.
+Sorting reachable states list...
+
+Time for model construction: 0.039 seconds.
+
+Warning: Deadlocks detected and fixed in 3 states
+
+Type:        MDP
+States:      5 (1 initial)
+Transitions: 11
+Choices:     7
+Max/avg:     2/1.40
+
+Time for model checking: 0.026 seconds.
+
+Result: 24/25 (exact) (0.96)
+
+---------------------------------------------------------------------
+
+Note: There was 1 warning during computation.

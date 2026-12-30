@@ -1,0 +1,26 @@
+Storm 2.0.0
+
+Date: Tue Dec 29 23:13:03 2026
+Command line arguments: --prism proposals/exact-probability-corpus-v1/models/deliver.prism --prop 'Pmin=? [ F "delivered" ]' --exact rationals --precision 1e-6 --tolerance 1e-9
+Current working directory: /home/peter/dev/worktrees/QSL-5088-fspec
+
+Time for model input parsing: 0.001s.
+
+Time for model construction: 0.017s.
+
+--------------------------------------------------------------
+Model type: 	MDP (sparse)
+States: 	5
+Transitions: 	11
+Choices: 	7
+Reward Models:  none
+State Labels: 	3 labels
+   * init -> 1 item(s)
+   * deadlock -> 1 item(s)
+   * delivered -> 2 item(s)
+Choice Labels: 	none
+--------------------------------------------------------------
+
+Model checking property "1": Pmin=? [F "delivered"] ...
+Result (for initial states): 24/25 (approx. 0.96). Exact solution.
+Time for model checking: 0.000s.

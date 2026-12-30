@@ -1,0 +1,85 @@
+{
+  "contract_version": "filament.exact-probability-corpus/v1",
+  "rows": [
+    {
+      "id": "deliver-min",
+      "model": "models/deliver.prism",
+      "property_file": "models/deliver-min.props",
+      "source": {"repository": "agent-ix/filament-spec-language", "revision": "d599d92706c49899352670164e1f07b1d8895c9b", "path": "fsl-command/tests/it/cli_contract/analyze.rs", "test": "exact_probability_deliver_scheduler_extrema_match_the_field", "fixture": "deliver_scheduler_bounds_case; minimum scheduler choice"},
+      "property": "Pmin=? [ F \"delivered\" ]",
+      "distribution": "send_a succeeds with 9/10 and send_b with 4/5; each failed send has the complementary probability",
+      "scheduler": "minimum over all schedulers, two enabled sends at each live state",
+      "horizon": "two send activations; the terminal state follows delivery or the second loss",
+      "rewards": "none",
+      "oracle": {"rational": {"numerator": "24", "denominator": "25"}},
+      "runs": [
+        {"tool": "storm", "status": "recorded", "version": "2.0.0", "configured_tolerance": "exact rationals; --precision 1e-6; --tolerance 1e-9", "command": "storm --prism models/deliver.prism --prop 'Pmin=? [ F \"delivered\" ]' --exact rationals --precision 1e-6 --tolerance 1e-9", "reported_result": "24/25 (exact)", "output_file": "results/deliver-min-storm-2.0.0.log"},
+        {"tool": "prism", "status": "recorded", "version": "4.12", "configured_tolerance": "exact mode; -epsilon 1e-6", "command": "prism models/deliver.prism models/deliver-min.props -exact -epsilon 1e-6", "reported_result": "24/25 (exact)", "output_file": "results/deliver-min-prism-4.12.log"}
+      ]
+    },
+    {
+      "id": "deliver-max",
+      "model": "models/deliver.prism",
+      "property_file": "models/deliver-max.props",
+      "source": {"repository": "agent-ix/filament-spec-language", "revision": "d599d92706c49899352670164e1f07b1d8895c9b", "path": "fsl-command/tests/it/cli_contract/analyze.rs", "test": "exact_probability_deliver_scheduler_extrema_match_the_field", "fixture": "deliver_scheduler_bounds_case; maximum scheduler choice"},
+      "property": "Pmax=? [ F \"delivered\" ]",
+      "distribution": "send_a succeeds with 9/10 and send_b with 4/5; each failed send has the complementary probability",
+      "scheduler": "maximum over all schedulers, two enabled sends at each live state",
+      "horizon": "two send activations; the terminal state follows delivery or the second loss",
+      "rewards": "none",
+      "oracle": {"rational": {"numerator": "99", "denominator": "100"}},
+      "runs": [
+        {"tool": "storm", "status": "recorded", "version": "2.0.0", "configured_tolerance": "exact rationals; --precision 1e-6; --tolerance 1e-9", "command": "storm --prism models/deliver.prism --prop 'Pmax=? [ F \"delivered\" ]' --exact rationals --precision 1e-6 --tolerance 1e-9", "reported_result": "99/100 (exact)", "output_file": "results/deliver-max-storm-2.0.0.log"},
+        {"tool": "prism", "status": "recorded", "version": "4.12", "configured_tolerance": "exact mode; -epsilon 1e-6", "command": "prism models/deliver.prism models/deliver-max.props -exact -epsilon 1e-6", "reported_result": "99/100 (exact)", "output_file": "results/deliver-max-prism-4.12.log"}
+      ]
+    },
+    {
+      "id": "deliver-even",
+      "model": "models/deliver-even.prism",
+      "property_file": "models/deliver-even.props",
+      "source": {"repository": "agent-ix/filament-spec-language", "revision": "d599d92706c49899352670164e1f07b1d8895c9b", "path": "fsl-command/tests/it/cli_contract/analyze.rs", "test": "exact_probability_observer_reports_subphases_without_changing_the_outcome", "fixture": "finite_probability_case"},
+      "property": "P=? [ F \"delivered\" ]",
+      "distribution": "each send succeeds with 17/20 and fails with 3/20",
+      "scheduler": "fixed equal-weight workload selecting send_a and send_b with probability 1/2 each",
+      "horizon": "two send activations; the terminal state follows delivery or the second loss",
+      "rewards": "none",
+      "oracle": {"rational": {"numerator": "391", "denominator": "400"}},
+      "runs": [
+        {"tool": "storm", "status": "recorded", "version": "2.0.0", "configured_tolerance": "exact rationals; --precision 1e-6; --tolerance 1e-9", "command": "storm --prism models/deliver-even.prism --prop 'P=? [ F \"delivered\" ]' --exact rationals --precision 1e-6 --tolerance 1e-9", "reported_result": "391/400 (exact)", "output_file": "results/deliver-even-storm-2.0.0.log"},
+        {"tool": "prism", "status": "recorded", "version": "4.12", "configured_tolerance": "exact mode; -epsilon 1e-6", "command": "prism models/deliver-even.prism models/deliver-even.props -exact -epsilon 1e-6", "reported_result": "391/400 (exact)", "output_file": "results/deliver-even-prism-4.12.log"}
+      ]
+    },
+    {
+      "id": "nofault-1000",
+      "model": "models/nofault-1000.prism",
+      "property_file": "models/nofault-1000.props",
+      "source": {"repository": "agent-ix/filament-spec-language", "revision": "d599d92706c49899352670164e1f07b1d8895c9b", "path": "fsl-command/tests/it/cli_contract/analyze.rs", "test": "exact_probability_observer_profiles_nofault_size_ladder", "fixture": "no_fault_probability_case(1000)"},
+      "property": "P=? [ G \"healthy\" ]",
+      "distribution": "each of 1,000 ticks remains healthy with probability 9,999,999/10,000,000 and enters the absorbing fault state otherwise",
+      "scheduler": "fixed workload; one enabled transition at every live state",
+      "horizon": "1,000 ticks",
+      "rewards": "none",
+      "oracle": {"expression": "(9999999/10000000)^1000", "definition": "The product of the exact per-tick survival rational over exactly 1,000 independent transitions."},
+      "runs": [
+        {"tool": "storm", "status": "recorded", "version": "2.0.0", "configured_tolerance": "exact rationals; --precision 1e-6; --tolerance 1e-9", "command": "storm --prism models/nofault-1000.prism --prop 'P=? [ G \"healthy\" ]' --exact rationals --precision 1e-6 --tolerance 1e-9", "reported_result": "(9999999/10000000)^1000 (exact)", "output_file": "results/nofault-1000-storm-2.0.0.log"},
+        {"tool": "prism", "status": "recorded", "version": "4.12", "configured_tolerance": "exact mode; -epsilon 1e-6", "command": "prism models/nofault-1000.prism models/nofault-1000.props -exact -epsilon 1e-6", "reported_result": "(9999999/10000000)^1000 (exact)", "output_file": "results/nofault-1000-prism-4.12.log"}
+      ]
+    },
+    {
+      "id": "seeded-sparse-1000",
+      "model": "models/seeded-sparse-1000.prism",
+      "property_file": "models/seeded-sparse-1000.props",
+      "source": {"repository": "agent-ix/filament-specification", "revision": "corpus-v1", "path": "proposals/exact-probability-corpus-v1/generate_sparse.rs", "test": "seeded_permutation_and_model_are_stable", "fixture": "generated_model with the manifest seed"},
+      "property": "P=? [ F \"target\" ]",
+      "distribution": "each of 1,000 transient states advances with probability 9/10 and fails with probability 1/10",
+      "scheduler": "fixed workload; one enabled transition at every transient state",
+      "horizon": "1,000 transitions",
+      "rewards": "none",
+      "oracle": {"expression": "(9/10)^1000", "definition": "The product of the exact advance probability on the unique route through the 1,000 transient states."},
+      "runs": [
+        {"tool": "storm", "status": "recorded", "version": "2.0.0", "configured_tolerance": "exact rationals; --precision 1e-6; --tolerance 1e-9", "command": "storm --prism models/seeded-sparse-1000.prism --prop 'P=? [ F \"target\" ]' --exact rationals --precision 1e-6 --tolerance 1e-9", "reported_result": "(9/10)^1000 (exact)", "output_file": "results/seeded-sparse-1000-storm-2.0.0.log"},
+        {"tool": "prism", "status": "recorded", "version": "4.12", "configured_tolerance": "exact mode; -epsilon 1e-6", "command": "prism models/seeded-sparse-1000.prism models/seeded-sparse-1000.props -exact -epsilon 1e-6", "reported_result": "(9/10)^1000 (exact)", "output_file": "results/seeded-sparse-1000-prism-4.12.log"}
+      ]
+    }
+  ]
+}
