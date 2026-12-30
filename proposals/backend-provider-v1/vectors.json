@@ -23855,7 +23855,6 @@
         "request_item": {
           "kind": "probabilistic-satisfaction",
           "options": {
-            "exact_probability_route": "stationary-survival/v1",
             "exact_probability_check": "stationary-survival/v1"
           },
           "probabilistic": {
@@ -23966,7 +23965,6 @@
         "request_item": {
           "kind": "probabilistic-satisfaction",
           "options": {
-            "exact_probability_route": "stationary-survival/v1",
             "exact_probability_evidence": "expanded",
             "exact_probability_check": "stationary-survival/v1"
           },
@@ -24015,7 +24013,6 @@
         "request_item": {
           "kind": "probabilistic-satisfaction",
           "options": {
-            "exact_probability_route": "product/v1",
             "exact_probability_check": "expanded"
           },
           "probabilistic": {
@@ -24054,7 +24051,6 @@
         "request_item": {
           "kind": "probabilistic-satisfaction",
           "options": {
-            "exact_probability_route": "product/v1",
             "exact_probability_evidence": "expanded"
           },
           "probabilistic": {"evidence": "exact"}
@@ -24115,7 +24111,6 @@
         "request_item": {
           "kind": "probabilistic-satisfaction",
           "options": {
-            "exact_probability_route": "product/v1",
             "exact_probability_evidence": "expanded",
             "exact_probability_check": "expanded"
           },
@@ -24194,7 +24189,6 @@
         "request_item": {
           "kind": "probabilistic-satisfaction",
           "options": {
-            "exact_probability_route": "product/v1",
             "exact_probability_check": "expanded"
           },
           "probabilistic": {"evidence": "exact"}
@@ -24220,7 +24214,6 @@
         "request_item": {
           "kind": "probabilistic-satisfaction",
           "options": {
-            "exact_probability_route": "product/v1",
             "exact_probability_check": "expanded"
           },
           "probabilistic": {
@@ -24255,7 +24248,6 @@
         "request_item": {
           "kind": "probabilistic-satisfaction",
           "options": {
-            "exact_probability_route": "product/v1",
             "exact_probability_evidence": "expanded"
           },
           "probabilistic": {"evidence": "exact"}
@@ -24280,7 +24272,7 @@
         "request_index": 0,
         "request_item": {
           "kind": "probabilistic-satisfaction",
-          "options": {"exact_probability_route": "product/v1"},
+          "options": {},
           "probabilistic": {"evidence": "exact"}
         }
       },

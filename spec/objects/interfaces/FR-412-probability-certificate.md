@@ -711,12 +711,22 @@ This profile is admitted only for the fixed Even workload and the
 origin-event-position `always[0,n]` state predicate described by FSL FR-741.
 The top-level `ProbabilityCertificate` remains
 `{identity, objective, kind, values, ranking, policy, components, conditional}`;
-this profile adds no top-level member or alternate result envelope.
+this profile adds no top-level member or alternate result envelope. The
+`objective.recurrence` member defined below is the recurrence section of this
+versioned `ProbabilityCertificate` profile. It uses the existing FR-412
+certificate envelope and exact `Rational` wire type; it does not define a
+second certificate format or a universal evidence envelope. The versioned
+profile identifies the checked recurrence form while retaining the existing
+subject identity, exact value row, and FR-203 settlement boundary.
 
-The exact probabilistic item has three independent option selectors. The
-string `options.exact_probability_route` selects execution (`product/v1` or
-`stationary-survival/v1`); omission selects `product/v1`. The string
-`options.exact_probability_evidence` selects only certificate writing
+The native `native-analyze/1` request has an execution selector
+`options.exact_probability_route` (`product/v1` or
+`stationary-survival/v1`); omission selects `product/v1`. This is an FSL
+FR-741 native request field. FSL consumes it before constructing any FR-331
+provider request: `exact_probability_route` SHALL NOT appear in FR-331
+provider bytes. Provider evidence and check selectors remain independent
+provider-item options. The string `options.exact_probability_evidence`
+selects only certificate writing
 (`expanded` or `stationary-survival/v1`); omission means no certificate is
 written. The string `options.exact_probability_check` selects only independent
 checking of supplied evidence in the selected form (`expanded` or
@@ -727,8 +737,9 @@ the selected checker, and either `accepted` or its typed rejection. It does
 not emit the supplied certificate. A separately written `certificate` has its
 own identity and does not stand in for the checked input. Selecting one option
 does not select either of the others.
-The route and the independently selected write and check forms are compatible
-as follows:
+The native execution route and the independently selected provider write and
+check forms are compatible as follows. The route column describes the native
+request only and is never serialized into an FR-331 provider item:
 
 | Execution selector | Evidence selector, independently | Check selector, independently |
 | --- | --- | --- |
