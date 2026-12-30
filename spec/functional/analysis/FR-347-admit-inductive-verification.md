@@ -61,6 +61,38 @@ inconclusive rather than silently narrowed to finitely many checked
 instances. A claim no registered induction-capable backend can discharge
 settles `unsupported` with a warning naming the required capability.
 
+### Transition-system induction
+
+When a parameterized safety proof is requested, the planner SHALL bind the
+original checked source subject, target safety claim and named strengthening
+invariant. It SHALL bind an arbitrary positive finite population admitted
+by the original model. The theorem ranges over all such populations and all
+finite execution prefixes, including stuttering.
+
+The planner SHALL derive initialization, preservation and implication
+obligations from the checked source. Initialization covers every admitted
+root. There is a preservation obligation for every action schema with all
+original receiver and parameter bindings, whole guard, simultaneous effects
+and complete frame. An explicit stutter obligation preserves the invariant
+under the identity transition. The final implication establishes the safety
+claim from the strengthening invariant.
+
+The obligations SHALL establish definedness for each evaluation the original
+model demands under its evaluation and control order. This includes guards,
+selected effects, the strengthening invariant and the target predicate.
+A demanded undefined guard fails its definedness premise. An unproved
+definedness obligation withholds the proof.
+
+The derivation SHALL have a checked root for initialization, one for each
+action's directed acyclic proof graph, one for stutter and one for the final
+implication. The independent checker SHALL reconstruct these obligations
+from the original source and verify every inference reached by each root,
+including the side conditions for equality, bounded domains, functional
+update, frame preservation and universal introduction. Temporal induction
+requires every root. A cutoff for a finite list of proved population sizes
+requires an independently checked reduction covering every admitted size
+and preserving the claim. A solver may supply the derivation for checking.
+
 ## Acceptance Criteria
 
 | ID | Criteria | Verification |
@@ -71,6 +103,7 @@ settles `unsupported` with a warning naming the required capability.
 | FR-347-AC-4 | A claim no registered induction-capable backend can discharge settles `unsupported` with a warning naming the required capability. | Test (TC-250) |
 | FR-347-AC-5 | In a locked qualification run with a registered induction-capable SMT backend, the corpus settles at least one inductive obligation `proved` through that backend. | Test (TC-250, TC-266) |
 | FR-347-AC-6 | In that same locked run, the corpus settles at least one inductive obligation `refuted` through that backend; the AC-4 `unsupported`-with-warning path is unchanged in a locked run with no such backend registered. | Test (TC-250, TC-266) |
+| FR-347-AC-7 | The checker establishes the parameterized mutex obligations and checks every action's rooted proof graph. It rejects a mutated `Enter`, a missing action or stutter root, a changed frame and a substituted claim. Enumeration of finitely many population sizes and a solver answer without a checked derivation produce no universal proof. | Test |
 
 ## Dependencies
 

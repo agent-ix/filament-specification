@@ -23,6 +23,8 @@ relationships:
     type: references
   - target: ix://agent-ix/filament-specification/FR-366
     type: references
+  - target: ix://agent-ix/filament-specification/FR-347
+    type: references
 ---
 
 # FR-363: Settle a temporal claim over every behaviour of a model
@@ -201,6 +203,14 @@ could create, is an excluded key of the item
 ([FR-361](FR-361-read-model-behaviours-as-temporal-traces.md)), and the verdict
 states nothing about the object an operation creates under it.
 
+### Parameterized safety proofs
+
+An accepted [FR-347](../analysis/FR-347-admit-inductive-verification.md)
+transition-system derivation certifies its parameterized safety claim. The
+result retains the universally bound population scope. Failure to complete
+the proof supplies no counterexample. A reached resource limit, caller
+cancellation or deadline retains its typed outcome.
+
 ### Undecided k-induction runs
 
 A k-induction run that ends without a decision at depth `k` SHALL settle by
@@ -257,6 +267,7 @@ step counterexample to it settles `induction-not-closed{depth: 1}`.
 | FR-363-AC-10 | A k-induction run whose step case at depth 2 has a counterexample to induction, one whose solver returns `unknown` on the base query at depth 2, one on the step query, one on the search query, and one whose solver stops for a resource internal to it that no request limit names each settle `inconclusive`, basis `unsettled`, cause `induction-not-closed{depth: 2}`; a run stopped by the request's named time budget settles `incomplete`, `limit-reached` naming that limit; a run that overruns the request's `deadline_ms` settles `incomplete`, `timed-out`; a run cancelled by the caller, and one ended by the caller's own deadline, settle `incomplete`, `cancelled{source}` with `source` `requested` and `deadline`; none of these three stops is ever `induction-not-closed`, and a run where the solver answers `unknown` and the caller's deadline also ends it settles `cancelled{source: deadline}`. | Test (TC-294) |
 | FR-363-AC-12 | A temporal state-key search in fingerprint mode that completes the requested search without a counterexample settles `inconclusive`, cause `fingerprint-collision-bound` with the selected `bits`, exact `seed` and `key_inputs`, and no basis, certification or certificate; the same run with a replayed counterexample settles ordinary `refuted`; exact-key mode retains its existing `proved` outcome. | Test (TC-431) |
 | FR-363-AC-11 | A k-induction run at depth 2 whose solver stops a base query at `temporal.limits.max_solver_steps` 1000 settles `incomplete`, `limit-reached{limit: max_solver_steps, value: 1000, setting: smt.max_solver_steps}`; one stopped at `max_solver_time` 5 settles `incomplete`, `limit-reached{limit: max_solver_time, value: 5, setting: smt.max_solver_time}`, never `timed-out`; neither is ever `induction-not-closed`. The same step-budget stop with the caller's deadline also ending the run settles `cancelled{source: deadline}`, and with the backend's own wall clock also expiring `timed-out` (rules 1 and 2 first). A run whose request carries `smt_encoding` `{max_constants: 7}` and whose encoder stops at that limit settles `incomplete`, `limit-reached{limit: max_constants, value: 7, setting: smt_encoding.max_constants}`. | Test (TC-294) |
+| FR-363-AC-14 | The checked mutex derivation proves `TypeOK` and `OwnerAgreement` for arbitrary positive finite populations and execution lengths. A derivation rejected for an undefined original guard or selected effect carries no certification or concrete counterexample. A separate concrete analysis that reaches the undefined evaluation still reports the FR-363 undefined refutation. | Test |
 
 ## Dependencies
 
