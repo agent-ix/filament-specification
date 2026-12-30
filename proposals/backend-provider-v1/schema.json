@@ -2149,15 +2149,29 @@
         {
           "description": "FR-331/FR-412: accepted certificate checks belong to exact probabilistic outcomes, including a computed refutation, never operation contracts.",
           "if": {"required": ["certificate_check"], "properties": {"certificate_check": {"properties": {"result": {"const": "accepted"}}}}},
-          "then": {"required": ["kind"], "properties": {"kind": {"const": "probabilistic-satisfaction"}}, "anyOf": [{"required": ["basis"], "properties": {"basis": {"required": ["type"], "properties": {"type": {"const": "exact-value"}}}}}, {"required": ["result", "computed"], "properties": {"result": {"const": "refuted"}, "computed": {"required": ["verdict"], "properties": {"verdict": {"const": "refuted"}}}}}]}
+          "then": {"required": ["kind"], "properties": {"kind": {"const": "probabilistic-satisfaction"}}, "anyOf": [{"required": ["basis"], "properties": {"basis": {"required": ["type"], "properties": {"type": {"enum": ["exact-value", "value-bounds"]}}}}}, {"required": ["result", "computed"], "properties": {"result": {"const": "refuted"}, "computed": {"required": ["verdict"], "properties": {"verdict": {"const": "refuted"}}}}}]}
         },
         {
           "description": "FR-331/FR-412: a rejected selected probability-certificate check is an inconclusive certificate-rejected result, never an operation-contract receipt.",
           "if": {"required": ["certificate_check"], "properties": {"certificate_check": {"properties": {"result": {"const": "rejected"}}}}},
           "then": {"required": ["kind", "result", "cause"], "properties": {"kind": {"const": "probabilistic-satisfaction"}, "result": {"const": "inconclusive"}, "cause": {"properties": {"type": {"const": "certificate-rejected"}}, "required": ["type"]}}}
         },
-        {"description": "FR-331/FR-412: an emitted value-bounds document is a complete lower/upper pair, or the lower document alone for a partial exploration. Mathematical interval results may omit documents when they are uncertified and no document output was selected.", "if": {"required": ["basis"], "properties": {"basis": {"required": ["type"], "properties": {"type": {"const": "value-bounds"}}}}}, "then": {"if": {"required": ["certificate"], "properties": {"certificate": {"$ref": "#/$defs/ProbabilityCertificate"}}}, "then": {"properties": {"certificate": {"$ref": "#/$defs/ProbabilityCertificate"}}, "if": {"properties": {"basis": {"required": ["exploration"]}}, "then": {"properties": {"certificate": {"required": ["kind"], "properties": {"kind": {"const": "lower"}}}, "counterpart": false}}, "else": {"required": ["counterpart"]}}, "else": {"properties": {"counterpart": false}}}, "else": {"properties": {"counterpart": false}}}},
-        {"description": "FR-331/FR-412: a certified value-bounds proof requires the accepted certificate document or pair.", "if": {"required": ["basis", "certification"], "properties": {"basis": {"required": ["type"], "properties": {"type": {"const": "value-bounds"}}}, "certification": {"const": "certified"}}}, "then": {"required": ["certificate"]}},
+        {
+          "description": "FR-331/FR-412: a present value-bounds certificate is always a ProbabilityCertificate; a complete interval requires its lower/upper pair, and a partial interval permits only its lower document. The result may omit output documents independently of checking.",
+          "if": {"required": ["basis"], "properties": {"basis": {"required": ["type"], "properties": {"type": {"const": "value-bounds"}}}}},
+          "then": {
+            "if": {"required": ["certificate"]},
+            "then": {
+              "properties": {"certificate": {"$ref": "#/$defs/ProbabilityCertificate"}},
+              "allOf": [
+                {"if": {"properties": {"basis": {"required": ["exploration"]}}}, "then": {"properties": {"certificate": {"required": ["kind"], "properties": {"kind": {"const": "lower"}}}, "counterpart": false}}},
+                {"if": {"properties": {"basis": {"not": {"required": ["exploration"]}}}}, "then": {"required": ["counterpart"], "properties": {"certificate": {"properties": {"kind": {"enum": ["lower", "upper"]}}}, "counterpart": {"$ref": "#/$defs/ProbabilityCertificate"}}, "allOf": [{"if": {"properties": {"certificate": {"properties": {"kind": {"const": "lower"}}}}}, "then": {"properties": {"counterpart": {"properties": {"kind": {"const": "upper"}}}}}}, {"if": {"properties": {"certificate": {"properties": {"kind": {"const": "upper"}}}}}, "then": {"properties": {"counterpart": {"properties": {"kind": {"const": "lower"}}}}}}]}}
+              ]
+            },
+            "else": {"properties": {"counterpart": false}}
+          }
+        },
+        {"description": "FR-331/FR-412: an accepted selected value-bounds check certifies its proved interval regardless of output-document selection.", "if": {"required": ["basis", "certificate_check"], "properties": {"basis": {"required": ["type"], "properties": {"type": {"const": "value-bounds"}}}, "certificate_check": {"required": ["result"], "properties": {"result": {"const": "accepted"}}}}}, "then": {"required": ["result", "certification"], "properties": {"result": {"const": "proved"}, "certification": {"const": "certified"}}}},
         {"description": "FR-331/FR-412: a partial lower interval cannot carry an upper counterpart.", "if": {"required": ["basis", "counterpart"], "properties": {"basis": {"required": ["type", "exploration"], "properties": {"type": {"const": "value-bounds"}, "exploration": {"const": "partial"}}}}}, "then": {"properties": {"counterpart": false}}},
         {"if": {"properties": {"basis": {"properties": {"type": {"const": "zone-certified"}}}}, "required": ["basis"]}, "then": {"required": ["certificate"], "properties": {"certificate": {"$ref": "#/$defs/ZoneCertificate"}}}},
         {"if": {"properties": {"basis": {"properties": {"type": {"const": "closed-form"}}}}, "required": ["basis"]}, "then": {"required": ["evidence"]}},

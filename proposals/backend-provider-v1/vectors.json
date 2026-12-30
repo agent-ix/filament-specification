@@ -2896,12 +2896,20 @@
     },
     {
       "base": "probabilistic-outcome",
-      "name": "value-bounds-without-certificate",
+      "name": "value-bounds-with-zone-certificate",
       "owner": "FR-331",
       "patch": [
         {
-          "op": "remove",
-          "path": "/results/1/certificate"
+          "op": "replace",
+          "path": "/results/1/certificate",
+          "value": {
+            "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+            "scale": "1",
+            "bounds": [],
+            "nodes": [{"state": {"key": "AA"}, "automaton": 0, "zone": []}],
+            "edges": [],
+            "initials": [0]
+          }
         }
       ]
     },
@@ -23891,6 +23899,41 @@
       ]
     },
     {
+      "ac": ["FR-331-AC-15", "FR-331-AC-59"],
+      "base": "probabilistic-outcome",
+      "context": {
+        "backend": "fsl-prob",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 1,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {"exact_probability_check": "expanded"},
+          "probabilistic": {
+            "certificate": {
+              "identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0},
+              "kind": "lower",
+              "objective": {"optimisation": "workload"},
+              "values": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "value": {"denominator": "100", "numerator": "99"}}],
+              "ranking": [{"state": "WyJmaWxhbWVudC5wcm9iYWJpbGl0eS1wcm9kdWN0LWtleS92MSIsbnVsbCxudWxsLG51bGwsWyJmaWxhbWVudC5zaW11bGF0aW9uLnN0YXRlLWtleS92MSIseyJib3VuZHMiOnt9LCJjb250cm9sIjp7fSwibWVtb3J5Ijp7fSwib2JzZXJ2YXRpb25zIjp7fSwicXVldWVzIjp7fSwicm9sZXMiOnt9LCJzZW1hbnRpYyI6e30sInR5cGUiOiJzaW11bGF0aW9uLXN0YXRlIn1dLG51bGwsbnVsbCxudWxsXQ", "rank": 1}]
+            }
+          }
+        }
+      },
+      "expected": {
+        "basis": "value-bounds",
+        "certification": "certified",
+        "certificate": "absent",
+        "certificate_check": "accepted",
+        "stage": "reader"
+      },
+      "id": "FR331-A8-check-only-value-bounds-without-output-documents",
+      "mutation": [
+        {"op": "remove", "path": "/results/1/certificate"},
+        {"op": "add", "path": "/results/1/certificate_check", "value": {"identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0}, "checker": "expanded", "result": "accepted"}}
+      ]
+    },
+    {
       "ac": ["FR-331-AC-15"],
       "base": "ordinary-native-probability-outcome",
       "context": {
@@ -24107,14 +24150,15 @@
         }
       },
       "expected": {
-        "cause": "invalid-value",
+        "cause": "unknown-cause",
         "code": "invalid_result",
         "pointer": "/results/1/basis/type",
         "stage": "reader"
       },
       "id": "FR331-R37-plugin-value-bounds-core-only-basis",
       "mutation": [
-        {"op": "replace", "path": "/results/1/backend", "value": "plugin"}
+        {"op": "replace", "path": "/results/1/backend", "value": "plugin"},
+        {"op": "replace", "path": "/results/1/certification", "value": "trusted"}
       ]
     },
     {
