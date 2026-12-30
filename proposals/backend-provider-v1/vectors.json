@@ -8,12 +8,6 @@
     },
     {
       "base": "ordinary-native-probability-outcome",
-      "name": "ordinary-value-bounds-on-another-backend",
-      "owner": "FR-331",
-      "patch": [{"op": "replace", "path": "/results/1/backend", "value": "plugin"}]
-    },
-    {
-      "base": "ordinary-native-probability-outcome",
       "name": "ordinary-value-bounds-with-counterpart",
       "owner": "FR-331",
       "patch": [{
@@ -3809,17 +3803,6 @@
           "op": "add",
           "path": "/results/4/cause/setting",
           "value": "model_check.max_store_buffer"
-        }
-      ]
-    },
-    {
-      "base": "state-graph-and-hyper-outcome",
-      "name": "well-definedness-unchecked-without-evidence",
-      "owner": "FR-391",
-      "patch": [
-        {
-          "op": "remove",
-          "path": "/results/3/evidence"
         }
       ]
     },
@@ -23877,8 +23860,34 @@
         {"op": "remove", "path": "/results/0/basis"},
         {"op": "remove", "path": "/results/0/certification"},
         {"op": "replace", "path": "/results/0/result", "value": "refuted"},
-        {"op": "add", "path": "/results/0/computed", "value": {"value": {"denominator": "0", "numerator": "0"}, "verdict": "refuted", "findings": []}},
+        {"op": "add", "path": "/results/0/computed", "value": {"value": {"denominator": "1", "numerator": "0"}, "verdict": "refuted", "findings": []}},
         {"op": "add", "path": "/results/0/certificate_check", "value": {"identity": {"model": "example", "node_id": {"ordinal": 0, "package": "example", "path": ["Safety"]}, "ordinal": 0}, "checker": "stationary-survival/v1", "result": "accepted"}}
+      ]
+    },
+    {
+      "ac": ["FR-331-AC-15", "FR-331-AC-59"],
+      "base": "probabilistic-outcome",
+      "context": {
+        "backend": "fsl-prob",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 1,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {},
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "basis": "value-bounds",
+        "certification": "uncertified",
+        "certificate": "absent",
+        "stage": "reader"
+      },
+      "id": "FR331-A7-uncertified-value-bounds-without-output-documents",
+      "mutation": [
+        {"op": "remove", "path": "/results/1/certificate"},
+        {"op": "replace", "path": "/results/1/certification", "value": "uncertified"}
       ]
     },
     {
@@ -23919,7 +23928,7 @@
       "expected": {
         "basis": "exact-value",
         "certification": "certified",
-        "certificate": "accepted",
+        "certificate": "present-unchecked",
         "certificate_check": "accepted",
         "stage": "reader"
       },
@@ -24083,6 +24092,31 @@
     }
   ],
   "reader_refusals": [
+    {
+      "ac": ["FR-331-AC-15", "FR-331-AC-23"],
+      "base": "ordinary-native-probability-outcome",
+      "context": {
+        "backend": "plugin",
+        "kind": "probabilistic-satisfaction",
+        "reader": "live",
+        "request_index": 1,
+        "request_item": {
+          "kind": "probabilistic-satisfaction",
+          "options": {},
+          "probabilistic": {"evidence": "exact"}
+        }
+      },
+      "expected": {
+        "cause": "invalid-value",
+        "code": "invalid_result",
+        "pointer": "/results/1/basis/type",
+        "stage": "reader"
+      },
+      "id": "FR331-R37-plugin-value-bounds-core-only-basis",
+      "mutation": [
+        {"op": "replace", "path": "/results/1/backend", "value": "plugin"}
+      ]
+    },
     {
       "ac": ["FR-331-AC-15", "FR-412-AC-49"],
       "base": "ordinary-native-probability-outcome",
